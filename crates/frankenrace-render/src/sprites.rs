@@ -1,7 +1,7 @@
 use std::f64::consts::TAU;
 use std::sync::OnceLock;
 
-use frankenrace_sim::{CarState, LightMode};
+use frankenrace_sim::{CarModelSpec, CarState, LightMode};
 use masonry::imaging::{Composite, ImageBrushRef, PaintSink, Painter};
 use masonry::kurbo::{Affine, BezPath, Circle, Ellipse, Line, Point, Rect, Stroke, Vec2};
 use masonry::parley::{FontContext, FontWeight, LayoutContext};
@@ -10,6 +10,7 @@ use masonry::peniko::{
     RadialGradientPosition,
 };
 
+use crate::car_sprites::CarSpriteCache;
 use crate::text::{FontKind, TextAlign, draw_text};
 
 struct CarPaths {
@@ -458,6 +459,300 @@ pub fn draw_car_vector<S: PaintSink + ?Sized>(
         painter
             .fill(Rect::new(2.6, y0, 4.9, y0 + 0.8), Color::from_rgb8(0xee, 0xb8, 0x63))
             .transform(world_xf)
+            .draw();
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_car_model<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    font_cx: &mut FontContext,
+    layout_cx: &mut LayoutContext<masonry::core::BrushIndex>,
+    cam_xf: Affine,
+    car_x: f64,
+    car_y: f64,
+    car_angle: f64,
+    susp_xf: Affine,
+    heave: f64,
+    spec: &CarModelSpec,
+    sprites: &mut CarSpriteCache,
+    name: &str,
+    speed: f64,
+    pit_phase: i32,
+    braking_visual: bool,
+    wetness: f64,
+    light: LightMode,
+    beam: &ImageData,
+    roof_signal: i32,
+) {
+    let base_xf = cam_xf * Affine::translate((car_x, car_y)) * Affine::rotate(car_angle);
+    let car_xf = base_xf * susp_xf;
+
+    let Some(sprite_set) = sprites.get_car(spec) else {
+        draw_car_vector(
+            painter,
+            font_cx,
+            layout_cx,
+            car_xf,
+            name,
+            speed,
+            pit_phase,
+            braking_visual,
+            wetness,
+            light,
+            beam,
+            roof_signal,
+        );
+        return;
+    };
+
+    let (draw_w, draw_h) = spec.draw_dimensions();
+    let tail_x = spec.tail_local_x();
+    let half_w = spec.half_width_local();
+
+    // 1. Headlamp beams at dusk/night anchored to exact 3D headlamp coordinates
+    if light != LightMode::Day {
+        let base_alpha = if light == LightMode::Night { 0.65f32 } else { 0.26f32 };
+        let alpha = base_alpha * if pit_phase == 3 { 0.55 } else { 1.0 };
+        let scale_x = 137.0 / beam.width as f64;
+        let scale_y = (if spec.is_bike() { 54.0 } else { 68.0 }) / beam.height as f64;
+        for lamp in &spec.headlamps {
+            let (lx, ly) = spec.local_point(*lamp);
+            let side_sign = if ly < -0.5 {
+                -1.0
+            } else if ly > 0.5 {
+                1.0
+            } else {
+                0.0
+            };
+            let beam_xf = car_xf
+                * Affine::translate((lx, ly))
+                * Affine::rotate(side_sign * 0.045)
+                * Affine::translate((0.0, -(scale_y * beam.height as f64) * 0.5))
+                * Affine::scale_non_uniform(scale_x, scale_y);
+            painter
+                .fill(
+                    Rect::new(0.0, 0.0, beam.width as f64, beam.height as f64),
+                    ImageBrushRef::from(beam),
+                )
+                .transform(beam_xf)
+                .composite(Composite::new(BlendMode::default(), alpha))
+                .draw();
+        }
+    }
+
+    // 2. Wet track spray cone anchored behind actual rear bumper
+    if wetness > 0.14 && speed > 90.0 {
+        let size = (speed * 0.16).min(78.0) * wetness;
+        let mut spray = Gradient {
+            kind: RadialGradientPosition {
+                start_center: Point::new(tail_x - 2.0, 0.0),
+                start_radius: 1.0,
+                end_center: Point::new(tail_x - 4.0 - size * 0.25, 0.0),
+                end_radius: (size * 0.72 + 6.0) as f32,
+            }
+            .into(),
+            extend: Extend::Pad,
+            ..Default::default()
+        };
+        let a0 = (0.14 * wetness).clamp(0.0, 1.0) as f32;
+        spray.stops = ColorStops(
+            [
+                ColorStop::from((0.0, Color::from_rgba8(210, 219, 222, (a0 * 255.0) as u8))),
+                ColorStop::from((0.55, Color::from_rgba8(198, 210, 215, (a0 * 95.0) as u8))),
+                ColorStop::from((1.0, Color::from_rgba8(197, 208, 212, 0))),
+            ]
+            .into_iter()
+            .collect(),
+        );
+        let spray_hw = (half_w * 0.80).max(4.5);
+        let mut cone = BezPath::new();
+        cone.move_to((tail_x + 1.0, -spray_hw));
+        cone.line_to((tail_x - 14.0 - size * 1.15, -spray_hw - size * 0.34));
+        cone.line_to((tail_x - 14.0 - size * 1.15, spray_hw + size * 0.34));
+        cone.line_to((tail_x + 1.0, spray_hw));
+        cone.close_path();
+        painter.fill(&cone, &spray).transform(car_xf).draw();
+    }
+
+    // 3. Silhouette-accurate world-space cast shadow + grounded contact AO
+    let shadow_rect = Rect::new(
+        0.0,
+        0.0,
+        sprite_set.shadow.width as f64,
+        sprite_set.shadow.height as f64,
+    );
+    let sh_sx = draw_w / sprite_set.shadow.width as f64;
+    let sh_sy = draw_h / sprite_set.shadow.height as f64;
+    let lift = heave.abs() * 0.45;
+
+    // World-space directional sun cast shadow aligned with Dijon-Prenois aerial shadows (N-NW)
+    if light != LightMode::Night {
+        let (sun_dx, sun_dy, cast_alpha) = match light {
+            LightMode::Day => (-2.2 - lift * 0.65, -3.8 - lift * 0.95, 0.50f32),
+            LightMode::Dusk => (-3.4 - lift * 0.85, -5.4 - lift * 1.15, 0.38f32),
+            LightMode::Night => (0.0, 0.0, 0.0),
+        };
+        let cast_xf = cam_xf
+            * Affine::translate((car_x + sun_dx, car_y + sun_dy))
+            * Affine::rotate(car_angle)
+            * Affine::scale_non_uniform(sh_sx * 1.03, sh_sy * 1.03)
+            * Affine::translate((
+                -(sprite_set.shadow.width as f64) * 0.5,
+                -(sprite_set.shadow.height as f64) * 0.5,
+            ));
+        painter
+            .fill(shadow_rect, ImageBrushRef::from(&sprite_set.shadow))
+            .transform(cast_xf)
+            .composite(Composite::new(BlendMode::default(), cast_alpha))
+            .draw();
+    }
+
+    // Tight under-car contact AO grounds chassis and tires onto the asphalt in all light modes
+    let ao_alpha = match light {
+        LightMode::Day => 0.72f32,
+        LightMode::Dusk => 0.64f32,
+        LightMode::Night => 0.80f32,
+    };
+    let ao_xf = base_xf
+        * Affine::scale_non_uniform(sh_sx * 1.04, sh_sy * 1.04)
+        * Affine::translate((
+            -(sprite_set.shadow.width as f64) * 0.5,
+            -(sprite_set.shadow.height as f64) * 0.5,
+        ));
+    painter
+        .fill(shadow_rect, ImageBrushRef::from(&sprite_set.shadow))
+        .transform(ao_xf)
+        .composite(Composite::new(BlendMode::default(), ao_alpha))
+        .draw();
+
+    // 4. High-resolution Cycles PBR top-down car sprite (cached Day/Dusk/Night atmospheric grade)
+    let img = sprite_set.image_for_light(light);
+    let img_xf = car_xf
+        * Affine::scale_non_uniform(draw_w / img.width as f64, draw_h / img.height as f64)
+        * Affine::translate((-(img.width as f64) * 0.5, -(img.height as f64) * 0.5));
+    painter.draw_image(img, img_xf);
+
+    // 5. Night pit-garage warm floodlight reflection boost when in the lit pit complex
+    if light == LightMode::Night && (-860.0..=-90.0).contains(&car_x) && (660.0..=920.0).contains(&car_y) {
+        let dy = ((car_y - 806.0) / 110.0).abs();
+        let boost = (1.0 - dy).clamp(0.0, 1.0) as f32;
+        if boost > 0.05 {
+            let mut glow = Gradient {
+                kind: RadialGradientPosition {
+                    start_center: Point::new(0.0, 0.0),
+                    start_radius: 1.0,
+                    end_center: Point::new(0.0, 0.0),
+                    end_radius: (draw_w * 0.46) as f32,
+                }
+                .into(),
+                extend: Extend::Pad,
+                ..Default::default()
+            };
+            glow.stops = ColorStops(
+                [
+                    ColorStop::from((
+                        0.0,
+                        Color::from_rgba8(255, 214, 148, (boost * 68.0).round() as u8),
+                    )),
+                    ColorStop::from((1.0, Color::from_rgba8(255, 198, 120, 0))),
+                ]
+                .into_iter()
+                .collect(),
+            );
+            painter
+                .fill(
+                    Ellipse::new((0.0, 0.0), (draw_w * 0.42, half_w * 0.92), 0.0),
+                    &glow,
+                )
+                .transform(car_xf)
+                .draw();
+        }
+    }
+
+    // 6. Real-time headlamp optical bloom at dusk/night
+    if light != LightMode::Day {
+        let (core_a, halo_a) = if light == LightMode::Night {
+            (225u8, 125u8)
+        } else {
+            (135u8, 65u8)
+        };
+        let bloom_r = if spec.is_bike() { 5.2 } else { 4.6 };
+        for lamp in &spec.headlamps {
+            let (lx, ly) = spec.local_point(*lamp);
+            let mut glow = Gradient {
+                kind: RadialGradientPosition {
+                    start_center: Point::new(lx, ly),
+                    start_radius: 0.4,
+                    end_center: Point::new(lx, ly),
+                    end_radius: bloom_r as f32,
+                }
+                .into(),
+                extend: Extend::Pad,
+                ..Default::default()
+            };
+            glow.stops = ColorStops(
+                [
+                    ColorStop::from((0.0, Color::from_rgba8(255, 253, 240, core_a))),
+                    ColorStop::from((0.35, Color::from_rgba8(255, 244, 206, halo_a))),
+                    ColorStop::from((1.0, Color::from_rgba8(255, 238, 185, 0))),
+                ]
+                .into_iter()
+                .collect(),
+            );
+            painter
+                .fill(Circle::new((lx, ly), bloom_r), &glow)
+                .transform(car_xf)
+                .draw();
+        }
+    }
+
+    // 7. Real-time tail & brake lamp optical bloom anchored to exact 3D taillamp coordinates
+    if braking_visual || light != LightMode::Day {
+        let (core_a, mid_a, bloom_r) = if braking_visual {
+            (242u8, 138u8, if spec.is_bike() { 5.4 } else { 5.2 })
+        } else {
+            (185u8, 72u8, if spec.is_bike() { 3.8 } else { 3.6 })
+        };
+        for lamp in &spec.taillamps {
+            let (tx, ty) = spec.local_point(*lamp);
+            let mut glow = Gradient {
+                kind: RadialGradientPosition {
+                    start_center: Point::new(tx, ty),
+                    start_radius: 0.4,
+                    end_center: Point::new(tx, ty),
+                    end_radius: bloom_r as f32,
+                }
+                .into(),
+                extend: Extend::Pad,
+                ..Default::default()
+            };
+            glow.stops = ColorStops(
+                [
+                    ColorStop::from((0.0, Color::from_rgba8(255, 88, 66, core_a))),
+                    ColorStop::from((0.38, Color::from_rgba8(255, 36, 24, mid_a))),
+                    ColorStop::from((1.0, Color::from_rgba8(220, 20, 14, 0))),
+                ]
+                .into_iter()
+                .collect(),
+            );
+            painter
+                .fill(Circle::new((tx, ty), bloom_r), &glow)
+                .transform(car_xf)
+                .draw();
+        }
+    }
+
+    // 8. Piet roof proximity warning signal
+    if roof_signal != 0 {
+        let y0 = if roof_signal > 0 {
+            -(half_w + 1.0)
+        } else {
+            half_w + 0.2
+        };
+        painter
+            .fill(Rect::new(2.0, y0, 4.8, y0 + 0.85), Color::from_rgb8(0xee, 0xb8, 0x63))
+            .transform(car_xf)
             .draw();
     }
 }

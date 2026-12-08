@@ -12,7 +12,7 @@ use masonry::peniko::{BlendMode, Color};
 use crate::assets::RenderResources;
 use crate::hud::draw_hud;
 use crate::replay_render::render_replay_film;
-use crate::sprites::{draw_car_vector, draw_gantry, draw_pit_crew};
+use crate::sprites::{draw_car_model, draw_gantry, draw_pit_crew};
 use crate::text::{FontKind, TextAlign, draw_text};
 
 fn particle_color(color_id: f32) -> Color {
@@ -256,18 +256,29 @@ pub fn render_race_canvas(
             })
             .collect();
 
+        let car_specs: Vec<_> = sim
+            .cars
+            .iter()
+            .map(|c| sim.car_model_for(c.name))
+            .collect();
+
         for (i, car) in sim.cars.iter().enumerate() {
             let susp_xf = Affine::translate((0.0, car.heave + car.body_roll * 0.7))
                 * Affine::scale_non_uniform(1.0, 1.0 - car.body_roll.abs() * 0.035)
                 * Affine::rotate(car.heave * 0.012);
-            let car_xf =
-                cam_xf * Affine::translate((car.x, car.y)) * Affine::rotate(car.angle) * susp_xf;
             let wetness = water[sector_of(car.s)];
-            draw_car_vector(
+            draw_car_model(
                 painter,
                 font_cx,
                 layout_cx,
-                car_xf,
+                cam_xf,
+                car.x,
+                car.y,
+                car.angle,
+                susp_xf,
+                car.heave,
+                car_specs[i],
+                &mut resources.car_sprites,
                 car.name,
                 car.speed,
                 car.pit_phase,

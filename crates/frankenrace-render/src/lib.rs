@@ -1,6 +1,7 @@
 //! Pure Vello + `wgpu`/`naga` GLSL ES renderer for Frankenrace.
 
 pub mod assets;
+pub mod car_sprites;
 pub mod hud;
 pub mod lap_plot;
 pub mod replay_render;
@@ -10,5 +11,6 @@ pub mod wet_surface;
 pub mod world;
 
 pub use assets::RenderResources;
+pub use car_sprites::{CarSpriteCache, render_garage_preview, render_garage_thumb_strip};
 pub use lap_plot::render_lap_plot;
 pub use world::render_race_canvas;
