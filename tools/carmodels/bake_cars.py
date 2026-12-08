@@ -29,9 +29,9 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-BAKE_VERSION = "frankenrace-cycles-v1"
-SPRITE_W = 512
-SPRITE_H = 256
+BAKE_VERSION = "frankenrace-cycles-v2-hd"
+SPRITE_W = 1024
+SPRITE_H = 512
 THUMB_W = 128
 THUMB_H = 64
 THUMB_COLS = 8
@@ -232,71 +232,82 @@ def run_blender_worker(manifest_path: str) -> None:
         return
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "GPU"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "METAL"
     prefs.refresh_devices()
     for dev in prefs.devices:
         dev.use = dev.type == "METAL"
 
-    scene.cycles.samples = 48
-    scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.015
-    scene.cycles.use_denoising = True
-    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    scene.cycles.max_bounces = 6
-    scene.cycles.diffuse_bounces = 2
-    scene.cycles.glossy_bounces = 3
-    scene.cycles.transmission_bounces = 4
-    scene.cycles.transparent_max_bounces = 12
+    def setup_clean_studio():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        sc = bpy.context.scene
+        sc.render.engine = "CYCLES"
+        sc.cycles.device = "GPU"
+        p_cyc = bpy.context.preferences.addons["cycles"].preferences
+        p_cyc.compute_device_type = "METAL"
+        p_cyc.refresh_devices()
+        for dev in p_cyc.devices:
+            dev.use = dev.type == "METAL"
+        sc.cycles.samples = 96
+        sc.cycles.use_adaptive_sampling = True
+        sc.cycles.adaptive_threshold = 0.008
+        sc.cycles.use_denoising = True
+        sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+        if hasattr(sc.cycles, "denoising_prefilter"):
+            sc.cycles.denoising_prefilter = "ACCURATE"
+        sc.cycles.max_bounces = 8
+        sc.cycles.diffuse_bounces = 3
+        sc.cycles.glossy_bounces = 5
+        sc.cycles.transmission_bounces = 6
+        sc.cycles.transparent_max_bounces = 14
 
-    scene.render.film_transparent = True
-    scene.render.resolution_x = SPRITE_W
-    scene.render.resolution_y = SPRITE_H
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.compression = 15
-    scene.view_settings.view_transform = "Khronos PBR Neutral"
-    scene.view_settings.exposure = 0.05
+        sc.render.film_transparent = True
+        sc.render.resolution_x = SPRITE_W
+        sc.render.resolution_y = SPRITE_H
+        sc.render.resolution_percentage = 100
+        sc.render.image_settings.file_format = "PNG"
+        sc.render.image_settings.color_mode = "RGBA"
+        sc.render.image_settings.compression = 15
+        sc.view_settings.view_transform = "Khronos PBR Neutral"
+        sc.view_settings.exposure = 0.08
 
-    world = bpy.data.worlds.new("Studio")
-    scene.world = world
-    bg = world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (0.36, 0.39, 0.44, 1.0)
-    bg.inputs["Strength"].default_value = 0.78
+        wld = bpy.data.worlds.new("Studio")
+        sc.world = wld
+        bg_node = wld.node_tree.nodes.get("Background")
+        bg_node.inputs["Color"].default_value = (0.34, 0.38, 0.44, 1.0)
+        bg_node.inputs["Strength"].default_value = 0.62
 
-    cam_data = bpy.data.cameras.new("TopCam")
-    cam_data.type = "ORTHO"
-    cam_data.clip_start = 0.01
-    cam_data.clip_end = 100.0
-    cam_obj = bpy.data.objects.new("TopCam", cam_data)
-    scene.collection.objects.link(cam_obj)
-    scene.camera = cam_obj
+        cd = bpy.data.cameras.new("TopCam")
+        cd.type = "ORTHO"
+        cd.clip_start = 0.01
+        cd.clip_end = 100.0
+        co = bpy.data.objects.new("TopCam", cd)
+        sc.collection.objects.link(co)
+        sc.camera = co
 
-    def add_softbox(name, loc, rot, sx, sy, energy, color=(1.0, 0.99, 0.97)):
-        ld = bpy.data.lights.new(name, type="AREA")
-        ld.shape = "RECTANGLE"
-        ld.size = sx
-        ld.size_y = sy
-        ld.energy = energy
-        ld.color = color
-        lo = bpy.data.objects.new(name, ld)
-        scene.collection.objects.link(lo)
-        lo.location = loc
-        lo.rotation_euler = rot
-        return lo
+        def add_softbox(name, loc, rot, sx, sy, energy, color=(1.0, 0.99, 0.97)):
+            ld = bpy.data.lights.new(name, type="AREA")
+            ld.shape = "RECTANGLE"
+            ld.size = sx
+            ld.size_y = sy
+            ld.energy = energy
+            ld.color = color
+            lo = bpy.data.objects.new(name, ld)
+            sc.collection.objects.link(lo)
+            lo.location = loc
+            lo.rotation_euler = rot
+            return lo
 
-    lights = [
-        add_softbox("TopStrip", (0.0, 0.0, 6.0), (0.0, 0.0, 0.0), 1.8, 7.5, 115.0, (1.0, 0.99, 0.97)),
-        add_softbox("SideLeft", (-5.0, 0.0, 3.6), (0.0, -math.radians(52), 0.0), 2.4, 6.8, 95.0, (0.94, 0.97, 1.0)),
-        add_softbox("SideRight", (5.0, 0.0, 3.6), (0.0, math.radians(52), 0.0), 2.4, 6.8, 95.0, (1.0, 0.97, 0.93)),
-        add_softbox("EndA", (0.0, 5.4, 3.8), (math.radians(52), 0.0, 0.0), 4.2, 2.2, 58.0),
-        add_softbox("EndB", (0.0, -5.4, 3.8), (-math.radians(52), 0.0, 0.0), 4.2, 2.2, 58.0),
-    ]
-    keep_names = {o.name for o in [cam_obj, *lights]}
+        # Sculpted automotive 3-point overhead studio rig for crisp fender/roof clearcoat lines
+        l_objs = [
+            add_softbox("TopKeyStrip", (-0.65, 0.15, 5.8), (0.0, -math.radians(8), 0.0), 0.95, 7.6, 145.0, (1.0, 0.99, 0.96)),
+            add_softbox("TopFill", (0.55, -0.10, 6.2), (0.0, math.radians(6), 0.0), 2.4, 7.2, 72.0, (0.95, 0.98, 1.0)),
+            add_softbox("RimCool", (4.8, -0.3, 3.3), (0.0, math.radians(54), 0.0), 2.0, 6.8, 118.0, (0.91, 0.96, 1.0)),
+            add_softbox("RimWarm", (-4.8, 0.2, 3.3), (0.0, -math.radians(54), 0.0), 2.2, 6.8, 92.0, (1.0, 0.97, 0.92)),
+            add_softbox("EndA", (0.0, 5.2, 3.6), (math.radians(54), 0.0, 0.0), 4.0, 2.0, 68.0, (0.98, 0.99, 1.0)),
+            add_softbox("EndB", (0.0, -5.2, 3.6), (-math.radians(54), 0.0, 0.0), 4.0, 2.0, 68.0, (1.0, 0.98, 0.95)),
+        ]
+        return sc, co, cd, {o.name for o in [co, *l_objs]}
 
     def check_green_marker(bl_img):
         w, h = bl_img.size
@@ -468,18 +479,26 @@ def run_blender_worker(manifest_path: str) -> None:
         code = job["code"]
         g = job["game"]
         glb_path = pathlib.Path(job["glb"])
+        extra_glb_path = pathlib.Path(job["extra_glb"]) if job.get("extra_glb") else None
         out_webp = pathlib.Path(job["out_webp"])
         meta_path = pathlib.Path(job["meta_path"])
         tmp_png = pathlib.Path(job["tmp_png"])
         car_rgb = job["paint_rgb"]
 
         try:
+            scene, cam_obj, cam_data, keep_names = setup_clean_studio()
             doc = read_glb_doc(glb_path)
             bpy.ops.import_scene.gltf(filepath=str(glb_path))
 
             mat_meta = {}
             for mi, m in enumerate(doc.get("materials", [])):
                 mat_meta.setdefault(m.get("name", ""), []).append((mi, m))
+
+            if extra_glb_path is not None and extra_glb_path.is_file():
+                extra_doc = read_glb_doc(extra_glb_path)
+                bpy.ops.import_scene.gltf(filepath=str(extra_glb_path))
+                for mi, m in enumerate(extra_doc.get("materials", [])):
+                    mat_meta.setdefault(m.get("name", ""), []).append((mi, m))
 
             # Build GT4 finish-bearing paintTargets set across all variants (matching gt4-materials.mjs:66-70)
             gt4_paint_targets = set()
@@ -584,9 +603,35 @@ def run_blender_worker(manifest_path: str) -> None:
                         bsdf.inputs["Coat Roughness"].default_value = 0.22
 
                 elif g == "gran-turismo-4":
-                    # 1. Strip GT4 overlay pass (/mat-1[+vc]/BLEND/)
-                    if re.search(r"/mat-1(?:\+vc)?/BLEND/", base_name):
+                    # 1. Strip GT4 overlay pass (/mat-1[+vc]/BLEND/) and PS2 solid-alpha greyscale specular passes (/mat4/BLEND/)
+                    is_ps2_spec_overlay = False
+                    if "/BLEND/" in base_name and re.search(r"/mat4/BLEND/", base_name) and tex_node:
+                        bl_im = tex_node.image
+                        w_i, h_i = bl_im.size
+                        if 0 < w_i <= 1024 and 0 < h_i <= 1024:
+                            arr_i = np.empty(w_i * h_i * 4, dtype=np.float32)
+                            bl_im.pixels.foreach_get(arr_i)
+                            arr_i = arr_i.reshape((-1, 4))
+                            is_grey = float(np.max(np.abs(arr_i[:, 0] - arr_i[:, 1]) + np.abs(arr_i[:, 1] - arr_i[:, 2]))) < 0.02
+                            if is_grey and float(arr_i[:, 3].mean()) > 0.90:
+                                is_ps2_spec_overlay = True
+                    if re.search(r"/mat-1(?:\+vc)?/BLEND/", base_name) or is_ps2_spec_overlay:
                         make_invisible(mat)
+                        # Physically delete coplanar overlay polygons so Cycles never Z-fights or black-terminates underlying MASK panels
+                        for obj in meshes:
+                            if not obj.data or not obj.data.materials:
+                                continue
+                            bad_slots = {idx for idx, m_s in enumerate(obj.data.materials) if m_s == mat}
+                            if not bad_slots:
+                                continue
+                            bm_del = bmesh.new()
+                            bm_del.from_mesh(obj.data)
+                            del_faces = [f for f in bm_del.faces if f.material_index in bad_slots]
+                            if del_faces:
+                                bmesh.ops.delete(bm_del, geom=del_faces, context="FACES")
+                                bm_del.to_mesh(obj.data)
+                                obj.data.update()
+                            bm_del.free()
                         continue
                     if bsdf:
                         gt4m = extras.get("gt4_material") or {}
@@ -647,18 +692,24 @@ def run_blender_worker(manifest_path: str) -> None:
 
                 elif g == "midnight-club-3-remix":
                     cat = extras.get("shader_category") or ""
-                    if cat == "drop_shadow" or (cat == "composite_material_wrapper" and not has_tex):
+                    rt_tex = extras.get("runtime_bound_textures") or []
+                    if cat == "drop_shadow" or (cat == "composite_material_wrapper" and alpha_mode == "BLEND" and not has_tex):
                         make_invisible(mat)
                         continue
                     if not bsdf:
                         continue
-                    if cat == "carpaint":
+                    is_paint = (
+                        cat == "carpaint"
+                        or (cat == "composite_material_wrapper" and alpha_mode != "BLEND")
+                        or (cat == "aa_trim" and "__metalflake__" in rt_tex and not has_tex)
+                    )
+                    if is_paint:
                         if car_rgb is not None:
                             bsdf.inputs["Base Color"].default_value = (*car_rgb, 1.0)
-                        bsdf.inputs["Metallic"].default_value = 0.22
-                        bsdf.inputs["Roughness"].default_value = 0.22
+                        bsdf.inputs["Metallic"].default_value = 0.24
+                        bsdf.inputs["Roughness"].default_value = 0.20
                         bsdf.inputs["Coat Weight"].default_value = 1.0
-                        bsdf.inputs["Coat Roughness"].default_value = 0.05
+                        bsdf.inputs["Coat Roughness"].default_value = 0.04
                     elif cat in ("car_window", "colored_glass"):
                         bsdf.inputs["Base Color"].default_value = (0.015, 0.022, 0.032, 1.0)
                         bsdf.inputs["Metallic"].default_value = 0.12
@@ -780,7 +831,7 @@ def run_blender_worker(manifest_path: str) -> None:
             # Convert PNG -> high-quality WebP via cwebp (atomic rename for live TUI readers)
             tmp_webp = out_webp.with_name(out_webp.name + ".tmp")
             subprocess.run(
-                ["cwebp", "-q", "90", "-alpha_q", "95", "-m", "6", str(tmp_png), "-o", str(tmp_webp)],
+                ["cwebp", "-q", "93", "-alpha_q", "98", "-m", "6", str(tmp_png), "-o", str(tmp_webp)],
                 check=True,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -808,13 +859,6 @@ def run_blender_worker(manifest_path: str) -> None:
         except Exception as exc:
             print(f"[worker-error] {code}: {exc}", flush=True)
             raise
-        finally:
-            for obj in [o for o in list(bpy.data.objects) if o.name not in keep_names]:
-                bpy.data.objects.remove(obj, do_unlink=True)
-            for col in (bpy.data.meshes, bpy.data.materials, bpy.data.images, bpy.data.textures):
-                for db in list(col):
-                    if db.users == 0:
-                        col.remove(db)
 
 
 # ---------------------------------------------------------------------------
@@ -920,6 +964,134 @@ def build_thumbnail_sheets(entries: list[dict]) -> int:
     return sheet_count
 
 
+_MC3_HELPER_CACHE: dict = {}
+
+
+def build_mc3_extra_stock_glb(
+    source_code: str, carmodels_dir: pathlib.Path
+) -> pathlib.Path | None:
+    """Build an overlay GLB containing factory MC3 stock parts (hoods/bumpers/skirts/coplights) missed by strict `_stk_` matching."""
+    code = source_code.lower()
+    cars_root = carmodels_dir / "games" / "midnight-club-3-remix" / "cars"
+    mf_path = cars_root / code / "manifest.json"
+    if not mf_path.is_file():
+        return None
+
+    cached_out = CACHE_DIR / "mc3_complete" / f"{code}_extra.glb"
+    tools_dir = str(carmodels_dir / "tools")
+    if "mod" not in _MC3_HELPER_CACHE:
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import mc3_model  # type: ignore
+        idx_path = cars_root / "index.json"
+        _MC3_HELPER_CACHE["mod"] = mc3_model
+        _MC3_HELPER_CACHE["index"] = json.loads(idx_path.read_text()) if idx_path.is_file() else {}
+    mc3 = _MC3_HELPER_CACHE["mod"]
+    ext_index = _MC3_HELPER_CACHE["index"]
+
+    manifest = json.loads(mf_path.read_text())
+    assets = [
+        mc3.source_path(cars_root, row["file"])
+        for row in manifest["members"]
+        if row["file"].endswith(".pck")
+    ]
+    main_list = [p for p in assets if p.name == code + ".pck"]
+    if len(main_list) != 1:
+        return None
+
+    veh = mc3.read_vehicle(main_list[0])
+    by_name_exact = {p.name.removesuffix(".pck"): p for p in assets if p.name.endswith(".mesh.pck")}
+    by_name_ci = {k.lower(): v for k, v in by_name_exact.items()}
+
+    def is_aftermarket(name: str) -> bool:
+        return bool(re.search(
+            r"(?:^|_)(?:onesht\d|lonsht\d|lbum[fr]\d|mbum[fr]\d|sbum[fr]\d|bum[fr]\d|lfg_stk|m?l?s?splr\d|m?l?s?hd\d|m?l?s?ss\d|kit0?[1-9]|kit[1-9]\d)",
+            name,
+            re.I,
+        ))
+
+    exact_stk_names = {
+        p["name"] for p in veh["lods"]["high"]
+        if p["mesh"] is None and "_stk_" in p["name"] and p["name"] in by_name_exact
+    }
+    has_any_stk = any(p["mesh"] is None and "_stk_" in p["name"].lower() for p in veh["lods"]["high"])
+
+    extra_names: list[str] = []
+    for p in veh["lods"]["high"]:
+        if p["mesh"] is not None:
+            continue
+        nm = p["name"]
+        nl = nm.lower()
+        if nm in exact_stk_names or nl not in by_name_ci:
+            continue
+        if "_stk_" in nl:
+            extra_names.append(nm)
+        elif not has_any_stk:
+            if not is_aftermarket(nm):
+                extra_names.append(nm)
+        elif re.search(r"(_stk\.mesh|_stock\.mesh|_kit_stock_|_kit00_)", nl) and not is_aftermarket(nm):
+            extra_names.append(nm)
+
+    if not extra_names:
+        return None
+
+    if cached_out.is_file() and cached_out.stat().st_size > 256:
+        return cached_out
+
+    # Build lightweight overlay GLB containing ONLY the recovered stock parts in exact native bone rest poses
+    main_data = main_list[0].read_bytes()
+    materials = mc3.read_material_table(main_data, veh["material_collection_offset"])
+    inputs = mc3.native_input_table(main_data, veh["material_collection_offset"])
+    for mat in materials:
+        mat["native_input_table"] = inputs
+    textures, shared_rows = {}, mc3.shared_texture_rows(ext_index)
+    mc3.bind_textures(
+        main_data,
+        materials,
+        textures,
+        shared_rows,
+        cars_root,
+        main_list[0].relative_to(cars_root).as_posix(),
+    )
+
+    sources = [veh["source"]]
+    extra_set = set(extra_names)
+    bones = veh["skeleton"]["bones"]
+    frames = mc3.native_rest_frames(bones)
+    posed = []
+    for part in veh["lods"]["high"]:
+        if part["mesh"] is not None or part["name"] not in extra_set:
+            continue
+        src_pck = by_name_ci.get(part["name"].lower())
+        if src_pck is None or not (0 <= part["bone"] < len(bones)):
+            continue
+        mesh = mc3.read_mesh(src_pck)
+        sources.append(mesh["source"])
+        bone = bones[part["bone"]]
+        posed.append({
+            **part,
+            "mesh": mesh,
+            "translation": frames[part["bone"]]["translation"],
+            "rotation_raw": bone["rotation_raw"],
+            "rotation": frames[part["bone"]]["rotation"],
+        })
+
+    if not posed:
+        return None
+
+    for s in sources:
+        s["file"] = pathlib.Path(s["file"]).relative_to(cars_root).as_posix()
+    appearance = mc3.read_native_appearance(cars_root, ext_index, code)
+    skeleton = {**veh["skeleton"], "source_sha256": veh["source"]["sha256"]}
+    glb_bytes, _ = mc3.build_glb(code, posed, materials, sources, textures, appearance, skeleton)
+    cached_out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cached_out.with_suffix(".glb.tmp")
+    tmp.write_bytes(glb_bytes)
+    os.replace(tmp, cached_out)
+    print(f"  [mc3-complete] {code}: recovered +{len(posed)} stock part(s) ({', '.join(extra_names[:4])}{'...' if len(extra_names) > 4 else ''})")
+    return cached_out
+
+
 def run_coordinator(args: argparse.Namespace) -> None:
     carmodels_root = pathlib.Path(args.carmodels)
     dealership_dir = carmodels_root / "dealership"
@@ -988,6 +1160,10 @@ def run_coordinator(args: argparse.Namespace) -> None:
 
         if need_bake:
             glb_path = dealership_dir / c["model"]["source"]["glb"]
+            extra_glb = None
+            if g == "midnight-club-3-remix":
+                mc3_src_code = c.get("sourceCode") or code.removeprefix("MC3_")
+                extra_glb = build_mc3_extra_stock_glb(mc3_src_code, carmodels_root)
             doc_colors = []
             if g in ("midnight-club-3-remix", "midnight-club-los-angeles"):
                 doc = read_glb_doc(glb_path)
@@ -997,6 +1173,7 @@ def run_coordinator(args: argparse.Namespace) -> None:
                 "code": code,
                 "game": g,
                 "glb": str(glb_path),
+                "extra_glb": str(extra_glb) if extra_glb else None,
                 "glb_sha256": glb_sha,
                 "out_webp": str(out_webp),
                 "meta_path": str(meta_path),

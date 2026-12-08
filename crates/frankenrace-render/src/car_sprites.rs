@@ -297,23 +297,25 @@ fn find_cars_assets_dir() -> Option<std::path::PathBuf> {
     None
 }
 
-/// Builds a soft 256x128 silhouette contact/cast shadow mask from a 512x256 car sprite's alpha.
+/// Builds a soft 256x128 silhouette contact/cast shadow mask from any resolution car sprite's alpha.
 fn build_silhouette_shadow(rgba: &[u8], w: u32, h: u32) -> ImageData {
-    let sw = (w / 2).max(1) as usize;
-    let sh = (h / 2).max(1) as usize;
+    let step = (w / 256).max(2) as usize;
+    let sw = (w as usize / step).max(1);
+    let sh = (h as usize / step).max(1);
     let mut alpha = vec![0.0f32; sw * sh];
+    let inv_area = 1.0 / (step * step) as f32;
 
     for y in 0..sh {
         for x in 0..sw {
             let mut sum = 0.0f32;
-            for dy in 0..2 {
-                let sy = (y * 2 + dy).min(h as usize - 1);
-                for dx in 0..2 {
-                    let sx = (x * 2 + dx).min(w as usize - 1);
+            for dy in 0..step {
+                let sy = (y * step + dy).min(h as usize - 1);
+                for dx in 0..step {
+                    let sx = (x * step + dx).min(w as usize - 1);
                     sum += rgba[(sy * w as usize + sx) * 4 + 3] as f32 / 255.0;
                 }
             }
-            alpha[y * sw + x] = sum * 0.25;
+            alpha[y * sw + x] = sum * inv_area;
         }
     }
 
@@ -621,12 +623,18 @@ mod tests {
             let set = cache
                 .get_car(spec)
                 .unwrap_or_else(|| panic!("expected baked sprite for {}", spec.id));
-            assert_eq!((set.day.width, set.day.height), (512, 256));
+            assert!(
+                matches!((set.day.width, set.day.height), (512, 256) | (1024, 512)),
+                "unexpected sprite size for {}: {}x{}",
+                spec.id,
+                set.day.width,
+                set.day.height
+            );
             assert_eq!((set.shadow.width, set.shadow.height), (256, 128));
             let dusk = set.image_for_light(LightMode::Dusk);
-            assert_eq!((dusk.width, dusk.height), (512, 256));
+            assert_eq!((dusk.width, dusk.height), (set.day.width, set.day.height));
             let night = set.image_for_light(LightMode::Night);
-            assert_eq!((night.width, night.height), (512, 256));
+            assert_eq!((night.width, night.height), (set.day.width, set.day.height));
         }
 
         // Verify LRU eviction prevents unbounded Vello atlas growth
