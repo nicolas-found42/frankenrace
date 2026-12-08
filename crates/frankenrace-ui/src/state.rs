@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use frankenrace_render::RenderResources;
 use frankenrace_runtimes::load_source_text;
-use frankenrace_sim::{InputState, WeekendSim};
+use frankenrace_sim::{GameFilter, InputState, WeekendSim};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
@@ -23,6 +23,7 @@ pub struct SharedControl {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PitTab {
     Timing,
+    Garage,
     Programme,
 }
 
@@ -33,6 +34,10 @@ pub struct AppState {
     pub input: InputState,
     pub viewport: (f64, f64),
     pub active_tab: PitTab,
+    pub garage_slot: usize,
+    pub garage_filter: GameFilter,
+    pub garage_query: String,
+    pub garage_page: usize,
     pub open_drills: bool,
     pub open_laps: bool,
     pub open_consistency: bool,
@@ -57,6 +62,10 @@ impl AppState {
             input: InputState::default(),
             viewport: (1000.0, 680.0),
             active_tab: PitTab::Timing,
+            garage_slot: 0,
+            garage_filter: GameFilter::All,
+            garage_query: String::new(),
+            garage_page: 0,
             open_drills: false,
             open_laps: false,
             open_consistency: false,
@@ -118,7 +127,10 @@ impl AppState {
     /// True when keyboard input should be routed to UI text controls or modals
     /// rather than steering the race car.
     pub fn keyboard_captured_by_ui(&self) -> bool {
-        self.sim.replay_open || !self.sim.started || self.sim.ended
+        self.sim.replay_open
+            || !self.sim.started
+            || self.sim.ended
+            || self.active_tab == PitTab::Garage
     }
 
     pub fn toggle_language_source(&mut self, id: &str) {

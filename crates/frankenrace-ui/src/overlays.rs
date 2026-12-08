@@ -30,9 +30,15 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
         .iter()
         .enumerate()
         .map(|(i, drv)| {
+            let spec = state.sim.car_model_for(drv);
+            let mut car_name = spec.name.clone();
+            if car_name.chars().count() > 28 {
+                car_name = car_name.chars().take(27).collect();
+                car_name.push('…');
+            }
             let color = if drv == "YOU" { ACCENT_GOLD } else { TEXT_PRIMARY };
-            label(format!("P{}   {drv}", i + 1))
-                .text_size(13.0)
+            label(format!("P{}  {:<4} · [{}] {car_name}", i + 1, drv, spec.game_short))
+                .text_size(12.5)
                 .font(mono_font())
                 .weight(FontWeight::BOLD)
                 .color(color)
@@ -69,6 +75,10 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
                     text_button("Run Full Weekend", |state: &mut AppState| {
                         state.sim.start_weekend();
                     }),
+                    text_button("Shuffle Cars", |state: &mut AppState| {
+                        let f = state.garage_filter;
+                        state.sim.shuffle_grid_models(f);
+                    }),
                 ))
                 .main_axis_alignment(MainAxisAlignment::Center)
                 .gap(8.px()),
@@ -79,7 +89,7 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(10.px()),
         )
-        .dims((410.px(), 320.px()))
+        .dims((490.px(), 336.px()))
         .padding(Padding::all(20.px()))
         .background_color(BG_OVERLAY)
         .border(BORDER_ACCENT, 1.5.px())
