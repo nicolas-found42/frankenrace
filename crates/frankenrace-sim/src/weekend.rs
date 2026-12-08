@@ -2066,4 +2066,34 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn car_model_selection_cycling_shuffling_and_invalid_id_safety() {
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        assert_eq!(sim.car_model_for("YOU").id, "gran-turismo-4/gt4_mazd0013");
+
+        sim.set_car_model(0, "ford-racing-2/cobra");
+        assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+
+        // Unknown model ID and out-of-range slot must be ignored safely
+        sim.set_car_model(0, "nonexistent/car");
+        sim.set_car_model(99, "gran-turismo-4/gt4_niss0021");
+        assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+
+        // Cycling forward and backward wraps within the selected game filter
+        sim.cycle_slot_model(0, GameFilter::FordRacing2, 1);
+        assert_ne!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+        assert_eq!(sim.car_model_for("YOU").game, "ford-racing-2");
+        sim.cycle_slot_model(0, GameFilter::FordRacing2, -1);
+        assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+
+        // Shuffling selects 4 distinct models inside the active game filter
+        sim.shuffle_grid_models(GameFilter::MidnightClubLA);
+        let unique: std::collections::HashSet<&str> =
+            sim.car_models.iter().map(String::as_str).collect();
+        assert_eq!(unique.len(), 4);
+        for drv in ROSTER {
+            assert_eq!(sim.car_model_for(drv).game, "midnight-club-los-angeles");
+        }
+    }
 }

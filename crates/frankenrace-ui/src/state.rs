@@ -206,3 +206,30 @@ impl AppState {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn garage_tab_captures_keyboard_during_live_race() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        assert!(state.keyboard_captured_by_ui(), "pre-start grid captures keys");
+
+        state.sim.start_from_grid();
+        assert!(
+            !state.keyboard_captured_by_ui(),
+            "Timing tab releases keys for driving"
+        );
+
+        state.active_tab = PitTab::Garage;
+        assert!(
+            state.keyboard_captured_by_ui(),
+            "Garage tab captures keys so search typing never steers or restarts"
+        );
+
+        state.active_tab = PitTab::Timing;
+        assert!(!state.keyboard_captured_by_ui());
+    }
+}
