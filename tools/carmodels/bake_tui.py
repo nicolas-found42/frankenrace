@@ -146,40 +146,7 @@ def render_car_halfblocks(webp_path: pathlib.Path, cols: int, rows: int) -> list
 
 def scan_state() -> dict:
     """Scan assets/cars, bake_cache, blender worker processes, and QA/Jev reports."""
-    by_game: dict[str, list[tuple[float, pathlib.Path, int]]] = {g[0]: [] for g in GAMES}
-    all_files: list[tuple[float, str, pathlib.Path, int]] = []
-    total_bytes = 0
-
-    for g_slug, *_ in GAMES:
-        g_dir = ASSETS_CARS / g_slug
-        if not g_dir.is_dir():
-            continue
-        for p in g_dir.iterdir():
-            if p.suffix == ".webp" and p.is_file():
-                try:
-                    st = p.stat()
-                except OSError:
-                    continue
-                by_game[g_slug].append((st.st_mtime, p, st.st_size))
-                all_files.append((st.st_mtime, g_slug, p, st.st_size))
-                total_bytes += st.st_size
-
-    all_files.sort(key=lambda t: t[0], reverse=True)
-
-    # Read worker shard manifests
-    workers = []
-    for wi in range(8):
-        wp = CACHE_DIR / f"worker_{wi}.json"
-        if not wp.is_file():
-            continue
-        try:
-            shard = json.loads(wp.read_text())
-            done_in_shard = sum(1 for item in shard if pathlib.Path(item["out_webp"]).is_file())
-            workers.append((wi, done_in_shard, len(shard)))
-        except Exception:
-            pass
-
-    # Check live Blender processes via ps
+    # Check live Blender processes via ps first so we know if a live --force re-bake is active
     blender_procs = []
     try:
         out = subprocess.check_output(
@@ -197,6 +164,64 @@ def scan_state() -> dict:
                 })
     except Exception:
         pass
+
+    force_since: float | None = None
+    run_state_path = CACHE_DIR / "run_state.json"
+    if run_state_path.is_file():
+        try:
+            rs = json.loads(run_state_path.read_text())
+            if rs.get("force") and not rs.get("done") and (
+                blender_procs or (time.time() - float(rs.get("started_at", 0.0))) < 20.0
+            ):
+                force_since = float(rs.get("started_at", 0.0)) - 0.5
+        except Exception:
+            pass
+
+    by_game: dict[str, list[tuple[float, pathlib.Path, int]]] = {g[0]: [] for g in GAMES}
+    all_files: list[tuple[float, str, pathlib.Path, int]] = []
+    total_bytes = 0
+
+    for g_slug, *_ in GAMES:
+        g_dir = ASSETS_CARS / g_slug
+        if not g_dir.is_dir():
+            continue
+        for p in g_dir.iterdir():
+            if p.suffix == ".webp" and p.is_file():
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if force_since is not None and st.st_mtime < force_since:
+                    continue
+                by_game[g_slug].append((st.st_mtime, p, st.st_size))
+                all_files.append((st.st_mtime, g_slug, p, st.st_size))
+                total_bytes += st.st_size
+
+    all_files.sort(key=lambda t: t[0], reverse=True)
+
+    # Read worker shard manifests
+    workers = []
+    for wi in range(8):
+        wp = CACHE_DIR / f"worker_{wi}.json"
+        if not wp.is_file():
+            continue
+        try:
+            shard = json.loads(wp.read_text())
+            done_in_shard = 0
+            for item in shard:
+                op = pathlib.Path(item["out_webp"])
+                if not op.is_file():
+                    continue
+                if force_since is not None:
+                    try:
+                        if op.stat().st_mtime < force_since:
+                            continue
+                    except OSError:
+                        continue
+                done_in_shard += 1
+            workers.append((wi, done_in_shard, len(shard)))
+        except Exception:
+            pass
 
     qa = None
     qa_path = CACHE_DIR / "qa_report.json"

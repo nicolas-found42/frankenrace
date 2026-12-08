@@ -777,13 +777,15 @@ def run_blender_worker(manifest_path: str) -> None:
             scene.render.filepath = str(tmp_png)
             bpy.ops.render.render(write_still=True)
 
-            # Convert PNG -> high-quality WebP via cwebp
+            # Convert PNG -> high-quality WebP via cwebp (atomic rename for live TUI readers)
+            tmp_webp = out_webp.with_name(out_webp.name + ".tmp")
             subprocess.run(
-                ["cwebp", "-q", "90", "-alpha_q", "95", "-m", "6", str(tmp_png), "-o", str(out_webp)],
+                ["cwebp", "-q", "90", "-alpha_q", "95", "-m", "6", str(tmp_png), "-o", str(tmp_webp)],
                 check=True,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
+            os.replace(tmp_webp, out_webp)
             tmp_png.unlink(missing_ok=True)
 
             meta = {
@@ -1005,6 +1007,15 @@ def run_coordinator(args: argparse.Namespace) -> None:
     if jobs:
         t_start = time.time()
         n_workers = max(1, min(args.workers, len(jobs)))
+        run_state_path = CACHE_DIR / "run_state.json"
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        run_state_path.write_text(json.dumps({
+            "started_at": t_start,
+            "force": bool(args.force),
+            "total": len(jobs),
+            "workers": n_workers,
+            "done": False,
+        }))
         print(f"Baking {len(jobs)} cars with {n_workers} Blender Cycles Metal GPU worker(s)...")
         shards = [jobs[i::n_workers] for i in range(n_workers)]
         manifest_paths = []
@@ -1025,13 +1036,23 @@ def run_coordinator(args: argparse.Namespace) -> None:
                 raise RuntimeError(f"Blender worker failed ({mp.name}):\n{proc.stdout[-1500:]}\n{proc.stderr[-1500:]}")
             return len(json.loads(mp.read_text())), proc.stdout
 
-        with ThreadPoolExecutor(max_workers=n_workers) as pool:
-            futs = [pool.submit(run_shard, mp) for mp in manifest_paths]
-            for fut in as_completed(futs):
-                cnt, out = fut.result()
-                for line in out.splitlines():
-                    if line.startswith("[worker"):
-                        print(" ", line, flush=True)
+        try:
+            with ThreadPoolExecutor(max_workers=n_workers) as pool:
+                futs = [pool.submit(run_shard, mp) for mp in manifest_paths]
+                for fut in as_completed(futs):
+                    cnt, out = fut.result()
+                    for line in out.splitlines():
+                        if line.startswith("[worker"):
+                            print(" ", line, flush=True)
+        finally:
+            run_state_path.write_text(json.dumps({
+                "started_at": t_start,
+                "force": bool(args.force),
+                "total": len(jobs),
+                "workers": n_workers,
+                "done": True,
+                "finished_at": time.time(),
+            }))
         print(f"Finished baking {len(jobs)} cars in {time.time() - t_start:.1f}s.")
     else:
         print("All requested cars are already up to date in cache.")
