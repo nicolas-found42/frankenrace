@@ -105,6 +105,7 @@ def supports_kitty_graphics(mode: str = "auto") -> bool:
         or "ghostty" in term
         or "kitty" in term
         or bool(os.environ.get("KITTY_WINDOW_ID"))
+        or bool(os.environ.get("GHOSTTY_RESOURCES_DIR"))
     )
 
 
