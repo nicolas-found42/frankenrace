@@ -1,9 +1,9 @@
 use masonry::core::{BrushIndex, StyleProperty, render_text};
 use masonry::imaging::{PaintSink, Painter};
 use masonry::kurbo::Affine;
-use masonry::parley::{
-    FontContext, FontFamily, FontFamilyName, FontWeight, GenericFamily, LayoutContext,
-};
+#[cfg(not(target_arch = "wasm32"))]
+use masonry::parley::{FontFamilyName, GenericFamily};
+use masonry::parley::{FontContext, FontFamily, FontWeight, LayoutContext};
 use masonry::peniko::{Brush, Color};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,11 +40,21 @@ pub fn draw_text<S: PaintSink + ?Sized>(
     builder.push_default(StyleProperty::Brush(BrushIndex(0)));
     match kind {
         FontKind::Sans => {
+            #[cfg(target_arch = "wasm32")]
+            builder.push_default(StyleProperty::FontFamily(FontFamily::Source(
+                "Barlow Condensed".into(),
+            )));
+            #[cfg(not(target_arch = "wasm32"))]
             builder.push_default(StyleProperty::FontFamily(FontFamily::Single(
                 FontFamilyName::Generic(GenericFamily::SansSerif),
             )));
         }
         FontKind::Mono => {
+            #[cfg(target_arch = "wasm32")]
+            builder.push_default(StyleProperty::FontFamily(FontFamily::Source(
+                "Barlow Condensed".into(),
+            )));
+            #[cfg(not(target_arch = "wasm32"))]
             builder.push_default(StyleProperty::FontFamily(FontFamily::Single(
                 FontFamilyName::Generic(GenericFamily::Monospace),
             )));

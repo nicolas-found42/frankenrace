@@ -79,7 +79,7 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(10.px()),
         )
-        .width(380.px())
+        .dims((410.px(), 320.px()))
         .padding(Padding::all(20.px()))
         .background_color(BG_OVERLAY)
         .border(BORDER_ACCENT, 1.5.px())
@@ -141,7 +141,7 @@ pub fn result_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(10.px()),
         )
-        .width(500.px())
+        .dims((520.px(), 410.px()))
         .padding(Padding::all(20.px()))
         .background_color(BG_OVERLAY)
         .border(BORDER_ACCENT, 1.5.px())
@@ -248,7 +248,7 @@ pub fn replay_controls_overlay(state: &AppState) -> Option<impl WidgetView<AppSt
             .cross_axis_alignment(CrossAxisAlignment::Stretch)
             .gap(6.px()),
         )
-        .width(640.px())
+        .dims((640.px(), 132.px()))
         .padding(Padding::all(10.px()))
         .background_color(BG_OVERLAY)
         .border(BORDER_ACCENT, 1.px())

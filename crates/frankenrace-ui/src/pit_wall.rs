@@ -75,7 +75,7 @@ fn timing_tower_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
 }
 
 fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
-    let cam_lbl = format!("Camera: {}", state.sim.camera.label());
+    let cam_lbl = format!("Cam: {}", state.sim.camera.label());
     let light_lbl = format!("Light: {}", state.sim.light.label());
     let wx_lbl = format!("Weather: {}", state.sim.weather_mode.label());
     let show_labels = state.sim.show_labels;
@@ -89,18 +89,13 @@ fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
                 state.sim.camera = state.sim.camera.next();
                 state.sim.pursuit_angle = None;
             }),
-            flex_row((
-                text_button(light_lbl, |state: &mut AppState| {
-                    state.sim.light = state.sim.light.next();
-                })
-                .flex(1.0),
-                text_button(wx_lbl, |state: &mut AppState| {
-                    let next = state.sim.weather_mode.next();
-                    state.sim.set_weather_mode(next);
-                })
-                .flex(1.0),
-            ))
-            .gap(6.px()),
+            text_button(light_lbl, |state: &mut AppState| {
+                state.sim.light = state.sim.light.next();
+            }),
+            text_button(wx_lbl, |state: &mut AppState| {
+                let next = state.sim.weather_mode.next();
+                state.sim.set_weather_mode(next);
+            }),
             checkbox(
                 "AI drives my car (Java/Kotlin)",
                 auto_drive,
@@ -150,12 +145,12 @@ fn conditions_and_pit_card(state: &AppState) -> impl WidgetView<AppState> + use<
 
     card_box(
         flex_col((
-            section_heading("CONDITIONS & PIT WALL · PYTHON / LUA / C#"),
+            section_heading("CONDITIONS & PIT · PY / LUA / C#"),
             flex_row((body_text(weather_now), muted_text(tire_status)))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween),
             flex_row(sectors)
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .gap(4.px()),
+                .gap(2.px()),
             flex_row((
                 text_button(
                     if tire_choice == 0 { "[Slicks]" } else { "Slicks" },
@@ -171,14 +166,13 @@ fn conditions_and_pit_card(state: &AppState) -> impl WidgetView<AppState> + use<
                     },
                 )
                 .flex(1.0),
-                text_button(pit_label, |state: &mut AppState| {
-                    let comp = state.sim.tire_choice;
-                    state.sim.request_pit(comp);
-                })
-                .disabled(!can_pit)
-                .flex(1.4),
             ))
             .gap(5.px()),
+            text_button(pit_label, |state: &mut AppState| {
+                let comp = state.sim.tire_choice;
+                state.sim.request_pit(comp);
+            })
+            .disabled(!can_pit),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(6.px()),
@@ -281,7 +275,7 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
 
     card_box(
         flex_col((
-            section_heading("WORKSHOP · BASH / DART / R / F# / VB.NET"),
+            section_heading("WORKSHOP · BASH / DART / R / F# / VB"),
             // 1. Practice Drills (Bash)
             text_button(
                 if open_drills {
@@ -316,9 +310,9 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
             // 2. Compare Laps (Dart + Vello Canvas)
             text_button(
                 if open_laps {
-                    "v Compare Laps (Dart + Vello)"
+                    "v Compare Laps (Dart)"
                 } else {
-                    "> Compare Laps (Dart + Vello)"
+                    "> Compare Laps (Dart)"
                 },
                 |state: &mut AppState| {
                     state.open_laps = !state.open_laps;
@@ -407,9 +401,9 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
             // 4. Championship & Season Save (F# + VB.NET)
             text_button(
                 if open_season {
-                    "v Championship & Save (F# / VB)"
+                    "v Championship (F# / VB)"
                 } else {
-                    "> Championship & Save (F# / VB)"
+                    "> Championship (F# / VB)"
                 },
                 |state: &mut AppState| state.open_season = !state.open_season,
             ),
@@ -563,10 +557,17 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             ))
             .gap(6.px()),
             // Scrollable pit wall content
-            portal(tab_body)
-                .constrain_horizontal(true)
-                .must_fill(true)
-                .flex(1.0),
+            portal(
+                sized_box(tab_body).padding(Padding {
+                    left: 0.px(),
+                    right: 14.px(),
+                    top: 0.px(),
+                    bottom: 0.px(),
+                }),
+            )
+            .constrain_horizontal(true)
+            .must_fill(true)
+            .flex(1.0),
             // Footer controls
             flex_row((
                 text_button(
@@ -592,7 +593,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(8.px()),
     )
-    .width(308.px())
+    .width(348.px())
     .padding(Padding::all(10.px()))
     .background_color(BG_RAIL)
     .border(BORDER_CARD, 1.px())
