@@ -47,10 +47,14 @@ async function buildCore() {
 
   const asmFile = path.join(OUT_DIR, "racer-arm64.s");
   const objFile = path.join(OUT_DIR, "racer-arm64.o");
-  execFileSync("clang", ["-arch", "arm64", "-c", asmFile, "-o", objFile], {
-    cwd: OUT_DIR,
-    stdio: "inherit",
-  });
+  execFileSync(
+    resolveLlvmClang(),
+    ["--target=aarch64-apple-darwin", "-c", `-I${OUT_DIR}`, asmFile, "-o", objFile],
+    {
+      cwd: OUT_DIR,
+      stdio: "inherit",
+    },
+  );
 
   const lifted = liftObject(objFile, OUT_DIR, path.join(CORE_DIR, "runtime.ts"));
   console.log(

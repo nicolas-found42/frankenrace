@@ -1,0 +1,12 @@
+frankenrace.html linguist-generated=true
+game/prebuilt/** linguist-vendored=true
+manual/** linguist-documentation=true
+game/ui/research.html linguist-documentation=true
+evidence/** linguist-generated=true
+
+game/languages/steward.pl linguist-language=Prolog
+game/languages/diary.pl linguist-language=Perl
+game/languages/suspension.m linguist-language=MATLAB
+game/languages/gantry.v linguist-language=Verilog
+game/languages/circuit.logo linguist-language=Logo
+game/languages/podium.rock linguist-language=Rockstar

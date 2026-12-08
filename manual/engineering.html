@@ -238,11 +238,14 @@
             typefaces are stored locally so the site can be previewed from disk.
           </p>
           <p>
-            To run the publishing checks, use Python 3.9 or later, Node.js 22
-            and desktop Google Chrome. Install the pinned developer dependencies,
-            then run these commands in a POSIX shell.
+            To run the publishing checks, use Python 3.9 or later, Node.js 22,
+            LLVM clang/lld, Rust with the <code>wasm32-unknown-unknown</code>
+            target, and desktop Google Chrome. Install the pinned developer
+            dependencies, build the standalone HTML bundle, then run these
+            commands in a POSIX shell.
           </p>
           <pre data-shell="checked-in-ci"><code>npm ci
+npm run build
 npm run check:docs
 BROWSER_CHANNEL=chrome npm run test:browser</code></pre>
           <p>
