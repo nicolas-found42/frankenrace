@@ -1,0 +1,75 @@
+//! Experimental Xilem 0.5 + Masonry 0.5 desktop UI for Frankenrace.
+
+pub mod overlays;
+pub mod pit_wall;
+pub mod state;
+pub mod theme;
+
+use std::time::Duration;
+
+use frankenrace_render::render_race_canvas;
+use masonry::imaging::record::Scene;
+use masonry::kurbo::Size;
+use masonry::layout::UnitPoint;
+use masonry::properties::types::CrossAxisAlignment;
+use xilem::core::fork;
+use xilem::style::Style as _;
+use xilem::tokio::time;
+use xilem::view::{FlexExt as _, ZStackExt as _, canvas, flex_row, task, zstack};
+use xilem::WidgetView;
+
+use crate::overlays::{grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay};
+use crate::pit_wall::pit_wall_rail;
+use crate::theme::BG_ROOT;
+
+pub use state::{AppState, KeyCommand, PitTab, SharedControl};
+
+pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
+    let grid = grid_sheet_overlay(state);
+    let result = result_sheet_overlay(state);
+    let replay_bar = replay_controls_overlay(state);
+
+    let race_stage = zstack((
+        canvas(|state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
+            state.viewport = (size.width, size.height);
+            let (font_cx, layout_cx) = ctx.text_contexts();
+            render_race_canvas(
+                &mut state.sim,
+                &mut state.resources,
+                font_cx,
+                layout_cx,
+                scene,
+                size,
+            );
+        })
+        .alt_text("Frankenrace live circuit canvas"),
+        grid,
+        result,
+        replay_bar.map(|bar| bar.alignment(UnitPoint::BOTTOM)),
+    ));
+
+    let rail = pit_wall_rail(state);
+
+    let layout = flex_row((race_stage.flex(1.0), rail))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .background_color(BG_ROOT);
+
+    fork(
+        layout,
+        task(
+            |proxy, _| async move {
+                let mut ticker = time::interval(Duration::from_millis(16));
+                ticker.set_missed_tick_behavior(time::MissedTickBehavior::Skip);
+                loop {
+                    ticker.tick().await;
+                    if proxy.message(()).is_err() {
+                        break;
+                    }
+                }
+            },
+            |state: &mut AppState, ()| {
+                state.tick_frame();
+            },
+        ),
+    )
+}

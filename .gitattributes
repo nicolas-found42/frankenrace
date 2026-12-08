@@ -1,0 +1,20 @@
+# Documentation, website shell, and generated evidence excluded from GitHub language statistics
+index.html linguist-documentation=true
+manual/** linguist-documentation=true
+web/** linguist-documentation=true
+styles/** linguist-documentation=true
+tools/** linguist-documentation=true
+scripts/** linguist-documentation=true
+evidence/** linguist-generated=true
+assets/** linguist-vendored=true
+
+# Explicit Linguist language overrides for all polyglot sources in languages/
+languages/prolog/steward.pl linguist-language=Prolog
+languages/perl/diary.pl linguist-language=Perl
+languages/matlab/suspension.m linguist-language=MATLAB
+languages/verilog/gantry.v linguist-language=Verilog
+languages/logo/circuit.logo linguist-language=Logo
+languages/rockstar/podium.rock linguist-language=Rockstar
+languages/glsl/wet.frag linguist-language=GLSL
+languages/asm/*.S linguist-language=Assembly
+languages/asm/*.wat linguist-language=WebAssembly

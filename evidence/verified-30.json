@@ -33,7 +33,7 @@
     "Rockstar",
     "Rust",
     "C",
-    "TypeScript",
+    "Zig",
     "Assembly"
   ],
   "executed": {
@@ -63,10 +63,10 @@
     "Rockstar": 1,
     "Scala": 1,
     "Perl": 3,
-    "TypeScript": "render",
-    "Assembly": "drawStartFinishGantry",
-    "Rust": "updateCarPhysics",
-    "C": "resolveCarCollisions"
+    "Zig": "synth_render",
+    "Assembly": "asm_pack_gantry",
+    "Rust": "WeekendSim::step",
+    "C": "c_resolve_car_collisions"
   },
   "javaFixtureCount": 128,
   "sharedJava": {

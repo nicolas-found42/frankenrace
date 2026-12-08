@@ -1,0 +1,46 @@
+[package]
+name = "frankenrace-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "frankenrace"
+path = "src/main.rs"
+
+[dependencies]
+frankenrace-runtimes = { path = "../frankenrace-runtimes" }
+frankenrace-audio = { path = "../frankenrace-audio" }
+frankenrace-sim = { path = "../frankenrace-sim" }
+frankenrace-render = { path = "../frankenrace-render" }
+masonry.workspace = true
+imaging.workspace = true
+wgpu.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+frankenrace-ui = { path = "../frankenrace-ui" }
+xilem.workspace = true
+masonry_winit.workspace = true
+imaging_vello.workspace = true
+winit.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+vello = "0.12.1"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+console_error_panic_hook = "0.1"
+web-sys = { version = "0.3", features = [
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlButtonElement",
+    "HtmlCanvasElement",
+    "HtmlElement",
+    "KeyboardEvent",
+    "Performance",
+    "Window",
+] }

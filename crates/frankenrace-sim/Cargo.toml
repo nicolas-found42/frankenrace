@@ -1,0 +1,12 @@
+[package]
+name = "frankenrace-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+frankenrace-runtimes = { path = "../frankenrace-runtimes" }
+frankenrace-audio = { path = "../frankenrace-audio" }
+serde.workspace = true
+serde_json.workspace = true
+directories.workspace = true

@@ -14,7 +14,7 @@
           ><span class="flag" aria-hidden="true"></span>Frankenrace</a
         >
         <nav aria-label="Main">
-          <a href="../frankenrace.html">Play in browser</a
+          <a href="../web/index.html">Play in browser</a
           ><a href="https://github.com/nicolas-found42/frankenrace"
             >GitHub ↗</a
           >
@@ -47,8 +47,9 @@
           <h2 id="watch">Run your first weekend</h2>
           <ol>
             <li>
-              <a href="../frankenrace.html">Open the game</a> and wait for the
-              starting-grid buttons to become available.
+              <a href="../web/index.html">Open the WebAssembly preview</a> or
+              launch the native desktop app with <code>cargo run --release</code>
+              and wait for the starting grid.
             </li>
             <li>
               Choose <a href="controls.html#weekend">Start race weekend</a>.
@@ -106,10 +107,10 @@
           <h2 id="offline">Run the game offline</h2>
           <ol>
             <li>
-              <a href="../frankenrace.html" download
-                >Download frankenrace.html</a
-              >
-              to a folder you can find again. Keep the .html extension.
+              Clone the repository and run
+              <code>cargo run --release --bin frankenrace</code> for the full
+              30-language native desktop experience (or open the
+              <a href="../web/index.html">WebAssembly Vello build</a>).
             </li>
             <li>
               Open the saved HTML in a desktop browser. Wait for the grid,
