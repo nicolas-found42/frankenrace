@@ -233,8 +233,8 @@ def main() -> None:
     qa_flagged = json.loads(qa_report_path.read_text()).get("flagged", []) if qa_report_path.is_file() else []
 
     controls = []
-    # Positive controls: 3 iconic clearly directional cars
-    for code in ("COBRA", "GT4_MAZD0013", "MC3_VP_350Z_04"):
+    # Positive controls: 3 iconic clearly directional cars (GT4_NISS0021 pairs directly with neg_teal_glitch_GT4)
+    for code in ("COBRA", "GT4_NISS0021", "MC3_VP_350Z_04"):
         if code in cars_by_code:
             controls.append(("pos_" + code, ASSETS_CARS_DIR / cars_by_code[code]["file"], False, "right", False))
     # Negative orientation control: deliberately 180-deg flipped COBRA (must detect 'left'!)
