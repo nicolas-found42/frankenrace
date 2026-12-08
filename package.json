@@ -1,0 +1,11 @@
+{
+  "name": "frankenrace-site",
+  "private": true,
+  "scripts": {
+    "check:docs": "python3 scripts/check-docs.py",
+    "test:browser": "node scripts/check-browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

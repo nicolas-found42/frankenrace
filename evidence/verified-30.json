@@ -1,0 +1,416 @@
+{
+  "browser": "158.0.8127.108",
+  "offline": true,
+  "networkRequests": [],
+  "errors": [],
+  "languageCount": 30,
+  "names": [
+    "Python",
+    "C++",
+    "Java",
+    "C#",
+    "Lua",
+    "Kotlin",
+    "Ruby",
+    "Go",
+    "Swift",
+    "Dart",
+    "R",
+    "GLSL ES",
+    "Scala",
+    "MATLAB",
+    "F#",
+    "Visual Basic .NET",
+    "Perl",
+    "Bash",
+    "Verilog",
+    "Logo",
+    "Fortran",
+    "Piet",
+    "Prolog",
+    "SQL",
+    "COBOL",
+    "Rockstar",
+    "Rust",
+    "C",
+    "TypeScript",
+    "Assembly"
+  ],
+  "executed": {
+    "F#": 6,
+    "Visual Basic .NET": 5,
+    "Bash": 2,
+    "R": 10,
+    "Fortran": 320,
+    "Logo": 1,
+    "Python": 538,
+    "Lua": 3228,
+    "Go": 4765,
+    "Verilog": 16,
+    "SQL": 124,
+    "GLSL ES": 7719,
+    "Piet": 39292,
+    "Swift": 104022,
+    "Kotlin": 585,
+    "MATLAB": 79,
+    "C++": 21344,
+    "Java": 19303,
+    "C#": 21344,
+    "Ruby": 292,
+    "Prolog": 132,
+    "Dart": 24,
+    "COBOL": 22,
+    "Rockstar": 1,
+    "Scala": 1,
+    "Perl": 3,
+    "TypeScript": "render",
+    "Assembly": "drawStartFinishGantry",
+    "Rust": "updateCarPhysics",
+    "C": "resolveCarCollisions"
+  },
+  "javaFixtureCount": 128,
+  "sharedJava": {
+    "APEX": {
+      "entry": "Strategy.drive",
+      "ticks": 2776,
+      "pitOrders": 1,
+      "passing": [
+        2776,
+        0,
+        0
+      ]
+    },
+    "YOU": {
+      "entry": "Strategy.drive",
+      "ticks": 2880,
+      "pitOrders": 1,
+      "passing": [
+        1060,
+        564,
+        1256
+      ]
+    },
+    "VOLT": {
+      "entry": "Strategy.drive",
+      "ticks": 2849,
+      "pitOrders": 1,
+      "passing": [
+        1534,
+        470,
+        845
+      ]
+    },
+    "NOVA": {
+      "entry": "Strategy.drive",
+      "ticks": 2815,
+      "pitOrders": 1,
+      "passing": [
+        2279,
+        296,
+        240
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "session": "Practice",
+      "grid": [
+        "APEX",
+        "VOLT",
+        "NOVA",
+        "YOU"
+      ],
+      "order": [
+        {
+          "driver": "APEX",
+          "rank": 1,
+          "time": 15.333333333333037,
+          "best": 15.333333333333037
+        },
+        {
+          "driver": "YOU",
+          "rank": 2,
+          "time": 15.733333333333057,
+          "best": 15.733333333333057
+        },
+        {
+          "driver": "VOLT",
+          "rank": 3,
+          "time": 16.14999999999976,
+          "best": 16.14999999999976
+        },
+        {
+          "driver": "NOVA",
+          "rank": 4,
+          "time": 16.16666666666643,
+          "best": 16.16666666666643
+        }
+      ],
+      "splits": 24
+    },
+    {
+      "session": "Qualifying",
+      "grid": [
+        "APEX",
+        "VOLT",
+        "NOVA",
+        "YOU"
+      ],
+      "order": [
+        {
+          "driver": "APEX",
+          "rank": 1,
+          "time": 15.399999999999727,
+          "best": 15.399999999999727
+        },
+        {
+          "driver": "YOU",
+          "rank": 2,
+          "time": 15.816666666666325,
+          "best": 15.816666666666325
+        },
+        {
+          "driver": "VOLT",
+          "rank": 3,
+          "time": 16.249999999999613,
+          "best": 16.249999999999613
+        },
+        {
+          "driver": "NOVA",
+          "rank": 4,
+          "time": 16.26666666666628,
+          "best": 16.26666666666628
+        }
+      ],
+      "splits": 24
+    },
+    {
+      "session": "Grand Prix",
+      "grid": [
+        "APEX",
+        "YOU",
+        "VOLT",
+        "NOVA"
+      ],
+      "order": [
+        {
+          "driver": "APEX",
+          "rank": 1,
+          "time": 54.783333333342064,
+          "best": 15.616666666672437
+        },
+        {
+          "driver": "NOVA",
+          "rank": 2,
+          "time": 55.41666666667563,
+          "best": 15.63333333333911
+        },
+        {
+          "driver": "VOLT",
+          "rank": 3,
+          "time": 55.98333333334251,
+          "best": 15.766666666672492
+        },
+        {
+          "driver": "YOU",
+          "rank": 4,
+          "time": 56.500000000009365,
+          "best": 16.00000000000591
+        }
+      ],
+      "splits": 72
+    }
+  ],
+  "race": {
+    "water": 0.94,
+    "fragmentAlpha": 81,
+    "stops": [
+      [
+        "APEX",
+        1,
+        1
+      ],
+      [
+        "YOU",
+        1,
+        1
+      ],
+      [
+        "VOLT",
+        1,
+        1
+      ],
+      [
+        "NOVA",
+        1,
+        1
+      ]
+    ],
+    "serviceMs": 2000,
+    "serviceLocation": [
+      -519.6055299398229,
+      853.0172615729145,
+      290.95,
+      217
+    ],
+    "peakRaceRoll": 1.68519634410612,
+    "peakDrillKerbHeave": 1.4972296901681104
+  },
+  "film": {
+    "frames": 584,
+    "duration": 56500,
+    "finalFourPositionsMatch": true,
+    "highlight": [
+      13883,
+      20383,
+      16
+    ],
+    "diaryHits": [
+      "4.7 s · NOVA · Pit request",
+      "15.4 s · NOVA · Pit entry",
+      "19.8 s · NOVA · Crew servicing",
+      "21.8 s · NOVA · Wets fitted",
+      "23.9 s · NOVA · Rejoined"
+    ]
+  },
+  "lapComparison": [
+    "25% distance · A 146 km/h · throttle 65% · brake 0% / B 143 km/h · throttle 65% · brake 0%",
+    "75% distance · A 179 km/h · throttle 65% · brake 0% / B 179 km/h · throttle 65% · brake 0%"
+  ],
+  "consistency": "2 clean sectors · median 2.95 s · median absolute deviation 0.00 s.",
+  "standings": [
+    "APEX · 25 pts · 1 win",
+    "NOVA · 18 pts · 0 wins",
+    "VOLT · 15 pts · 0 wins",
+    "YOU · 12 pts · 0 wins"
+  ],
+  "portableSave": {
+    "samples": 72,
+    "roundTrip": true,
+    "legacyMigration": true,
+    "invalidRejected": true,
+    "countbackAt126Points": true
+  },
+  "drills": [
+    [
+      {
+        "station": 42,
+        "speed": 320,
+        "lateral": -81,
+        "tire": "slick",
+        "water": 0
+      },
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        [
+          41.515490276969466,
+          355.05878684503045,
+          0
+        ],
+        [
+          39.22431174809547,
+          355.0588849187783,
+          0
+        ],
+        [
+          36.735593601120094,
+          355.0591001164527,
+          0
+        ],
+        [
+          44.31697051081379,
+          355.05877050537435,
+          0
+        ]
+      ],
+      1.4972296901681104
+    ],
+    [
+      {
+        "station": 42,
+        "speed": 320,
+        "lateral": -81,
+        "tire": "slick",
+        "water": 0.75
+      },
+      [
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      [
+        [
+          41.40861276968741,
+          323.4817560451385,
+          0
+        ],
+        [
+          39.117414747004936,
+          323.4817998029399,
+          0
+        ],
+        [
+          36.628680468414906,
+          323.4818964624174,
+          0
+        ],
+        [
+          44.21083579060554,
+          323.48174029677034,
+          0
+        ]
+      ],
+      1.4972296901681104
+    ],
+    [
+      {
+        "station": 42,
+        "speed": 320,
+        "lateral": -81,
+        "tire": "slick",
+        "water": 0
+      },
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        [
+          41.515490276969466,
+          355.05878684503045,
+          0
+        ],
+        [
+          39.22431174809547,
+          355.0588849187783,
+          0
+        ],
+        [
+          36.735593601120094,
+          355.0591001164527,
+          0
+        ],
+        [
+          44.31697051081379,
+          355.05877050537435,
+          0
+        ]
+      ],
+      1.4972296901681104
+    ]
+  ]
+}
