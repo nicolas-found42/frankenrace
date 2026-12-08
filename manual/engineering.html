@@ -254,10 +254,11 @@ BROWSER_CHANNEL=chrome npm run test:browser</code></pre>
           <p>
             The browser check starts the game from the landing page, opens it
             offline, drives the weekend through its three sessions, exercises
-            the replay and runs the handbook examples. The Pages workflow
-            repeats the checks before publishing the static site. Pull requests
-            run the checks. A push to main or the release branch gh-pages can
-            deploy.
+            the replay and runs the handbook examples. The Pages workflow checks
+            the handbook, the launch target and all three examples before
+            publishing. A parallel browser job verifies the full weekend and
+            replay. Pull requests run both checks. A push to main or the release
+            branch gh-pages can deploy.
           </p>
         </section>
         <section>

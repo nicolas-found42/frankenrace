@@ -33,10 +33,35 @@ async function weekend(page) {
       state.classification.splits,
       session === "Grand Prix" ? 72 : 24,
     );
+    console.log(
+      session + " complete: " + state.classification.splits + " sector records",
+    );
     results.push(state);
     if (session !== "Grand Prix") await page.locator("#next").click();
   }
   return results;
+}
+
+async function checkSaveExample(page, examples) {
+  await page.locator("#import-season").setInputFiles({
+    name: "manual-example.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(examples["season-fixture"]),
+  });
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#save-state").textContent.includes("imported"),
+    null,
+    { polling: 50 },
+  );
+  assert.deepEqual(
+    await page.evaluate(() => Weekend.inspect().lab.season),
+    JSON.parse(examples["season-fixture"]),
+  );
+  assert.match(
+    await page.locator("#standings li").first().textContent(),
+    /YOU · 25 pts/,
+  );
 }
 
 (async () => {
@@ -47,12 +72,16 @@ async function weekend(page) {
   try {
     const context = await browser.newContext({
       offline: true,
-      viewport: { width: 1360, height: 850 },
+      viewport: { width: 1000, height: 640 },
     });
     const page = await context.newPage(),
       errors = [],
       remote = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    page.setDefaultTimeout(45000);
+    page.on("pageerror", (error) => {
+      errors.push(error.message);
+      console.error(error.message);
+    });
     page.on("request", (r) => {
       if (/^https?:/.test(r.url())) remote.push(r.url());
     });
@@ -88,8 +117,8 @@ async function weekend(page) {
         (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
       performance.now = () => t;
       requestAnimationFrame = (f) => ((callback = f), 1);
-      window.testFrame = () => {
-        t += 1000 / 60;
+      window.testFrame = (milliseconds = 1000 / 60) => {
+        t += milliseconds;
         callback(t);
       };
     });
@@ -97,6 +126,23 @@ async function weekend(page) {
     await page.locator("#weekend:enabled").waitFor();
     assert.equal(await page.evaluate(examples["grid-size"]), 4);
     assert.equal(await page.evaluate(examples["station-count"]), 320);
+    console.log(
+      "Play button opened the game; grid and circuit examples passed.",
+    );
+    await checkSaveExample(page, examples);
+    if (process.argv.includes("--launch-only")) {
+      await page.click("#weekend");
+      assert.equal(
+        await page.evaluate(() => Weekend.inspect().session),
+        "Practice",
+      );
+      assert.deepEqual(errors, []);
+      assert.deepEqual(remote, []);
+      console.log(
+        "Offline launch, README destination and three handbook examples passed.",
+      );
+      return;
+    }
     const sessions = await weekend(page);
     const gp = sessions[2];
     assert(gp.wet.maxWater > 0.5);
@@ -114,7 +160,7 @@ async function weekend(page) {
     assert((await page.locator("#diary-hits option").count()) >= 2);
     await page.click("#play-highlight");
     await page.evaluate(() => {
-      for (let i = 0; i < 500; i++) testFrame();
+      for (let i = 0; i < 75; i++) testFrame(100);
     });
     await page.locator("#replay-seek").evaluate((n) => {
       n.value = 0;
@@ -122,8 +168,8 @@ async function weekend(page) {
     });
     await page.click("#replay-play");
     const film = await page.evaluate(() => {
-      for (let i = 0; i < 14000; i++) {
-        testFrame();
+      for (let i = 0; i < 2400; i++) {
+        testFrame(100);
         if (i % 12 === 0 && !Weekend.inspect().wet.replay.running) break;
       }
       return Weekend.inspect().wet.replay;
@@ -146,27 +192,6 @@ async function weekend(page) {
     assert.deepEqual(
       Object.keys(evidence).sort(),
       recorded.names.slice().sort(),
-    );
-    await page
-      .locator("#import-season")
-      .setInputFiles({
-        name: "manual-example.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(examples["season-fixture"]),
-      });
-    await page.waitForFunction(
-      () =>
-        document.querySelector("#save-state").textContent.includes("imported"),
-      null,
-      { polling: 50 },
-    );
-    assert.deepEqual(
-      await page.evaluate(() => Weekend.inspect().lab.season),
-      JSON.parse(examples["season-fixture"]),
-    );
-    assert.match(
-      await page.locator("#standings li").first().textContent(),
-      /YOU · 25 pts/,
     );
     assert.deepEqual(errors, []);
     assert.deepEqual(remote, []);

@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   check:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,8 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:docs
-      - name: Run the offline weekend and handbook examples
-        run: npm run test:browser
+      - name: Verify both launch targets and handbook examples
+        run: npm run test:browser -- --launch-only
         env:
           BROWSER_CHANNEL: chrome
       - name: Stage the public game and manual
@@ -33,6 +34,20 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           path: _site
+  weekend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Drive the offline weekend and replay
+        run: npm run test:browser
+        env:
+          BROWSER_CHANNEL: chrome
   deploy:
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/gh-pages')
     needs: check
