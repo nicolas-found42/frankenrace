@@ -83,10 +83,11 @@
             <a href="controls.html#programme-tab">Programme</a>. For the
             artefacts behind it, choose
             <a href="controls.html#get-tools">Save sources and test records</a>
-            in the research dialog. Inside the ZIP, compiler.cjs, decode.cjs and
-            lift.cjs describe the core pipeline. The twenty/src and thirty/src
-            directories contain weekend subsystems. The track-study directory
-            holds the surveyed venue scripts and coordinates.
+            in the research dialog. Inside the ZIP, game/core/ holds the modular
+            engine and compiler/decoder/lifter pipeline, game/host/ holds the
+            browser host modules, game/languages/ holds the embedded language
+            sources, and game/track-study/ holds the surveyed venue scripts and
+            coordinates.
           </p>
           <p>
             Playing the release requires only the HTML and a browser. Working on
@@ -238,7 +239,7 @@
           </p>
           <p>
             To run the publishing checks, use Python 3.9 or later, Node.js 22
-            and desktop Google Chrome. Install the pinned developer dependency,
+            and desktop Google Chrome. Install the pinned developer dependencies,
             then run these commands in a POSIX shell.
           </p>
           <pre data-shell="checked-in-ci"><code>npm ci
