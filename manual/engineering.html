@@ -1,20 +1,298 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inside Frankenrace · Frankenrace pit manual</title><link rel="stylesheet" href="../styles/site.css"></head><body>
-<a class="skip" href="#main">Skip to content</a><header><div class="nav"><a class="brand" href="../"><span class="flag" aria-hidden="true"></span>Frankenrace</a><nav aria-label="Main"><a href="../frankenrace.html">Play in browser</a><a href="https://github.com/nicolas-found42/frankenrace">GitHub ↗</a></nav></div></header>
-<main class="wrap book" id="main"><aside><nav aria-label="Pit manual"><a href="start.html">Quick starts</a><a href="learn.html">Learn</a><a href="guides.html">Guides</a><a href="controls.html">Controls</a><a href="languages.html">Language jobs</a><a href="engineering.html" aria-current="page">Engineering</a></nav></aside><article><h1 id="inside-frankenrace">Inside Frankenrace</h1><p class="lead">Trace the machine-code pipeline, inspect the live simulation and read the recorded evidence for the 30-language weekend.</p><nav class="contents" aria-label="On this page"><a href="#architecture">From the original race loop to the browser</a> · <a href="#file">What is inside the HTML</a> · <a href="#diagnostics">Read the running game</a> · <a href="#verified-weekend">The verified offline weekend</a> · <a href="#storage">Season file format</a> · <a href="#troubleshooting">When the race behaves unexpectedly</a> · <a href="#maintain">Check a documentation change</a> · <a href="#credits">Scenery, software and research</a></nav>
-<section><h2 id="architecture">From the original race loop to the browser</h2>
-<p>The core takes an unusual trip through machine code. The build compiles supported game logic into an ARM64 object, decodes its instructions, then emits TypeScript, Rust, C and WebAssembly text routines. A shared runtime dispatches calls across the four backends. The browser runs JavaScript and the assembled or compiled WebAssembly modules. The ARM64 object and a function map travel in the release so a reader can inspect their relationship.</p><p>Around that core the weekend host initializes the language jobs, lays out the pit wall and provides data to each subsystem. For example, a car update reads local surface water, asks the tyre model for grip and then passes observations to the driver. An accepted checkpoint reaches the timing database. A completed Grand Prix sends its final order to the standings and exposes the recorded film. Follow each owner in the <a href="languages.html">language reference</a>.</p></section><section><h2 id="file">What is inside the HTML</h2>
-<p>The page embeds its markup, styling, scripts, image plates, sprites drawn by the renderer, source listings, Wasm modules and tool archive. Binary resources are held in script elements and decoded in memory. SQL uses an embedded SQLite Wasm binary. The replay module uses an embedded Go host. The track imagery and pavement survey share the coordinate system used by the cars.</p><p>To inspect the original text, open <a href="controls.html#programme-tab">Programme</a>. For the artefacts behind it, choose <a href="controls.html#get-tools">Save sources and test records</a> in the research dialog. Inside the ZIP, compiler.cjs, decode.cjs and lift.cjs describe the core pipeline. The twenty/src and thirty/src directories contain weekend subsystems. The track-study directory holds the surveyed venue scripts and coordinates.</p><p>Playing the release requires only the HTML and a browser. Working on the compiler pipeline is a separate undertaking. The archive preserves build-stage material and test records. A clean, cross-platform rebuild of every historical compiler and dependency has not been established by the Pages release checks.</p></section><section><h2 id="diagnostics">Read the running game</h2>
-<p>Open the browser console on the game after the grid enables. These two read-only inspection methods are used by the release checks. The game page and landing page are separate documents.</p><div class="entry" data-diagnostic="inspect"><h3 id="Weekend.inspect">Weekend.inspect()</h3><p>Returns a snapshot with session, time, grid, cars, splits and completed classifications. The metrics field holds measured language calls. coreWitness maps the four original backends to an observed function. wet contains weather, driver and replay data. lab contains workshop and championship results.</p><pre data-test="grid-size"><code>Weekend.inspect().cars.length</code></pre><p>At the starting grid the result is 4.</p><p class="back"><a href="learn.html#programmes">Learn about language programmes</a></p></div><div class="entry" data-diagnostic="circuit"><h3 id="Weekend.circuit">Weekend.circuit()</h3><p>Returns copied [x, y] coordinate pairs for the circuit centerline in world units. The pit path uses a lateral offset from these stations. One lap wraps from the last station to the first.</p><pre data-test="station-count"><code>Weekend.circuit().length</code></pre><p>The surveyed layout contains 320 stations.</p><p class="back"><a href="learn.html#service">Learn about pit service</a></p></div></section><section><h2 id="verified-weekend">The verified offline weekend</h2>
-<p>The recorded test opened the standalone release from disk in Chrome with networking disabled, simulated input and a fixed stepping clock. Practice and qualifying each recorded 24 sector crossings. The Grand Prix recorded 72. All four drivers called the same Java entry point and stopped for wet tyres. The player’s stationary service measured 2,000 ms.</p><p>The browser agreed with native Java on 128 sampled driving decisions. The Go film stored 584 frames and reached the recorded final positions of all four cars within its position precision. Across the weekend and interactive tools, the test saw either measured calls or a named execution witness for each of the 30 jobs. Counts and finishing order belong to this recorded run.</p><p><a href="../evidence/verified-30.json">Read the full weekend record</a> · <a href="../evidence/verified-joins.json">Read the pit-route samples</a></p><p>The separate geometry check tested the center and two lateral sample points along each of four service routes. Each route contributed 3,423 points. All 13,692 samples fell on fully covered pavement in the material map. The entry and exit cross-sections were also sampled independently.</p></section><section><h2 id="storage">Season file format</h2>
-<p>The current version is 2. Each rounds entry contains order, an array containing YOU, APEX, NOVA and VOLT exactly once, and samples, an array of clean sector observations. Each observation stores driver, sector 1–6, condition 0–2 and elapsed seconds. The condition codes are dry, damp and wet in that order. A saved season can contain up to 1,000 rounds with up to 240 observations per round. Import rejects files over 1 MiB.</p><pre data-test="season-fixture"><code>{"version":2,"rounds":[{"order":["YOU","APEX","VOLT","NOVA"],"samples":[]}]}</code></pre><p>This example represents one win for YOU and yields 25 points. The validator also accepts a version 1 races array of finishing orders and migrates it to version 2. Local storage uses frankenrace-season-v2. Use <a href="controls.html#export-season">Export season</a> to transfer or back up this data.</p></section><section><h2 id="troubleshooting">When the race behaves unexpectedly</h2>
-<h3 id="the-car-is-steering-itself">The car is steering itself</h3><p>Automatic driving is enabled on a fresh load. Open <a href="controls.html#shared-driver">AI drives my car</a> and clear it. On a small screen use Pit wall to reveal the setting.</p><h3 id="the-sector-report-is-empty">The sector report is empty</h3><p>Check the driver, sector and surface filters. The consistency report needs two matching clean measurements. A pit stop marks the stop lap and the next lap as unsuitable for the report.</p><h3 id="the-shader-has-no-execution-record">The shader has no execution record</h3><p>Use a browser with WebGL enabled and run a wet session. The renderer skips the wet-surface shader if a WebGL context cannot be created. The archived weekend check used Chrome with WebGL available.</p><h3 id="the-file-opens-as-source-text">The file opens as source text</h3><p>Use the download button on the project homepage and open the saved .html file in a browser. GitHub’s source viewer displays the file as repository content. The hosted Play in browser link launches it as a page.</p></section><section><h2 id="maintain">Check a documentation change</h2>
-<p>Clone the repository and work from its root. The static site has no build step. Open index.html to preview it, or serve the directory with a static HTTP server. The handbook lives in manual/. Media and typefaces are stored locally so the site can be previewed from disk.</p>
-<p>To run the publishing checks, use Python 3.9 or later, Node.js 22 and desktop Google Chrome. Install the pinned developer dependency, then run these commands in a POSIX shell.</p>
-<pre data-shell="checked-in-ci"><code>npm ci
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inside Frankenrace · Frankenrace pit manual</title>
+    <link rel="stylesheet" href="../styles/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="nav">
+        <a class="brand" href="../"
+          ><span class="flag" aria-hidden="true"></span>Frankenrace</a
+        >
+        <nav aria-label="Main">
+          <a href="../frankenrace.html">Play in browser</a
+          ><a href="https://github.com/nicolas-found42/frankenrace"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap book" id="main">
+      <aside>
+        <nav aria-label="Pit manual">
+          <a href="start.html">Quick starts</a><a href="learn.html">Learn</a
+          ><a href="guides.html">Guides</a><a href="controls.html">Controls</a
+          ><a href="languages.html">Language jobs</a
+          ><a href="engineering.html" aria-current="page">Engineering</a>
+        </nav>
+      </aside>
+      <article>
+        <h1 id="inside-frankenrace">Inside Frankenrace</h1>
+        <p class="lead">
+          Trace the machine-code pipeline, inspect the live simulation and read
+          the recorded evidence for the 30-language weekend.
+        </p>
+        <nav class="contents" aria-label="On this page">
+          <a href="#architecture">From the original race loop to the browser</a>
+          · <a href="#file">What is inside the HTML</a> ·
+          <a href="#diagnostics">Read the running game</a> ·
+          <a href="#verified-weekend">The verified offline weekend</a> ·
+          <a href="#storage">Season file format</a> ·
+          <a href="#troubleshooting">When the race behaves unexpectedly</a> ·
+          <a href="#maintain">Check a documentation change</a> ·
+          <a href="#credits">Scenery, software and research</a>
+        </nav>
+        <section>
+          <h2 id="architecture">From the original race loop to the browser</h2>
+          <p>
+            The core takes an unusual trip through machine code. The build
+            compiles supported game logic into an ARM64 object, decodes its
+            instructions, then emits TypeScript, Rust, C and WebAssembly text
+            routines. A shared runtime dispatches calls across the four
+            backends. The browser runs JavaScript and the assembled or compiled
+            WebAssembly modules. The ARM64 object and a function map travel in
+            the release so a reader can inspect their relationship.
+          </p>
+          <p>
+            Around that core the weekend host initializes the language jobs,
+            lays out the pit wall and provides data to each subsystem. For
+            example, a car update reads local surface water, asks the tyre model
+            for grip and then passes observations to the driver. An accepted
+            checkpoint reaches the timing database. A completed Grand Prix sends
+            its final order to the standings and exposes the recorded film.
+            Follow each owner in the
+            <a href="languages.html">language reference</a>.
+          </p>
+        </section>
+        <section>
+          <h2 id="file">What is inside the HTML</h2>
+          <p>
+            The page embeds its markup, styling, scripts, image plates, sprites
+            drawn by the renderer, source listings, Wasm modules and tool
+            archive. Binary resources are held in script elements and decoded in
+            memory. SQL uses an embedded SQLite Wasm binary. The replay module
+            uses an embedded Go host. The track imagery and pavement survey
+            share the coordinate system used by the cars.
+          </p>
+          <p>
+            To inspect the original text, open
+            <a href="controls.html#programme-tab">Programme</a>. For the
+            artefacts behind it, choose
+            <a href="controls.html#get-tools">Save sources and test records</a>
+            in the research dialog. Inside the ZIP, compiler.cjs, decode.cjs and
+            lift.cjs describe the core pipeline. The twenty/src and thirty/src
+            directories contain weekend subsystems. The track-study directory
+            holds the surveyed venue scripts and coordinates.
+          </p>
+          <p>
+            Playing the release requires only the HTML and a browser. Working on
+            the compiler pipeline is a separate undertaking. The archive
+            preserves build-stage material and test records. A clean,
+            cross-platform rebuild of every historical compiler and dependency
+            has not been established by the Pages release checks.
+          </p>
+        </section>
+        <section>
+          <h2 id="diagnostics">Read the running game</h2>
+          <p>
+            Open the browser console on the game after the grid enables. These
+            two read-only inspection methods are used by the release checks. The
+            game page and landing page are separate documents.
+          </p>
+          <div class="entry" data-diagnostic="inspect">
+            <h3 id="Weekend.inspect">Weekend.inspect()</h3>
+            <p>
+              Returns a snapshot with session, time, grid, cars, splits and
+              completed classifications. The metrics field holds measured
+              language calls. coreWitness maps the four original backends to an
+              observed function. wet contains weather, driver and replay data.
+              lab contains workshop and championship results.
+            </p>
+            <pre
+              data-test="grid-size"
+            ><code>Weekend.inspect().cars.length</code></pre>
+            <p>At the starting grid the result is 4.</p>
+            <p class="back">
+              <a href="learn.html#programmes"
+                >Learn about language programmes</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-diagnostic="circuit">
+            <h3 id="Weekend.circuit">Weekend.circuit()</h3>
+            <p>
+              Returns copied [x, y] coordinate pairs for the circuit centerline
+              in world units. The pit path uses a lateral offset from these
+              stations. One lap wraps from the last station to the first.
+            </p>
+            <pre
+              data-test="station-count"
+            ><code>Weekend.circuit().length</code></pre>
+            <p>The surveyed layout contains 320 stations.</p>
+            <p class="back">
+              <a href="learn.html#service">Learn about pit service</a>
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2 id="verified-weekend">The verified offline weekend</h2>
+          <p>
+            The recorded test opened the standalone release from disk in Chrome
+            with networking disabled, simulated input and a fixed stepping
+            clock. Practice and qualifying each recorded 24 sector crossings.
+            The Grand Prix recorded 72. All four drivers called the same Java
+            entry point and stopped for wet tyres. The player’s stationary
+            service measured 2,000 ms.
+          </p>
+          <p>
+            The browser agreed with native Java on 128 sampled driving
+            decisions. The Go film stored 584 frames and reached the recorded
+            final positions of all four cars within its position precision.
+            Across the weekend and interactive tools, the test saw either
+            measured calls or a named execution witness for each of the 30 jobs.
+            Counts and finishing order belong to this recorded run.
+          </p>
+          <p>
+            <a href="../evidence/verified-30.json"
+              >Read the full weekend record</a
+            >
+            ·
+            <a href="../evidence/verified-joins.json"
+              >Read the pit-route samples</a
+            >
+          </p>
+          <p>
+            The separate geometry check tested the center and two lateral sample
+            points along each of four service routes. Each route contributed
+            3,423 points. All 13,692 samples fell on fully covered pavement in
+            the material map. The entry and exit cross-sections were also
+            sampled independently.
+          </p>
+        </section>
+        <section>
+          <h2 id="storage">Season file format</h2>
+          <p>
+            The current version is 2. Each rounds entry contains order, an array
+            containing YOU, APEX, NOVA and VOLT exactly once, and samples, an
+            array of clean sector observations. Each observation stores driver,
+            sector 1–6, condition 0–2 and elapsed seconds. The condition codes
+            are dry, damp and wet in that order. A saved season can contain up
+            to 1,000 rounds with up to 240 observations per round. Import
+            rejects files over 1 MiB.
+          </p>
+          <pre
+            data-test="season-fixture"
+          ><code>{"version":2,"rounds":[{"order":["YOU","APEX","VOLT","NOVA"],"samples":[]}]}</code></pre>
+          <p>
+            This example represents one win for YOU and yields 25 points. The
+            validator also accepts a version 1 races array of finishing orders
+            and migrates it to version 2. Local storage uses
+            frankenrace-season-v2. Use
+            <a href="controls.html#export-season">Export season</a> to transfer
+            or back up this data.
+          </p>
+        </section>
+        <section>
+          <h2 id="troubleshooting">When the race behaves unexpectedly</h2>
+          <h3 id="the-car-is-steering-itself">The car is steering itself</h3>
+          <p>
+            Automatic driving is enabled on a fresh load. Open
+            <a href="controls.html#shared-driver">AI drives my car</a> and clear
+            it. On a small screen use Pit wall to reveal the setting.
+          </p>
+          <h3 id="the-sector-report-is-empty">The sector report is empty</h3>
+          <p>
+            Check the driver, sector and surface filters. The consistency report
+            needs two matching clean measurements. A pit stop marks the stop lap
+            and the next lap as unsuitable for the report.
+          </p>
+          <h3 id="the-shader-has-no-execution-record">
+            The shader has no execution record
+          </h3>
+          <p>
+            Use a browser with WebGL enabled and run a wet session. The renderer
+            skips the wet-surface shader if a WebGL context cannot be created.
+            The archived weekend check used Chrome with WebGL available.
+          </p>
+          <h3 id="the-file-opens-as-source-text">
+            The file opens as source text
+          </h3>
+          <p>
+            Use the download button on the project homepage and open the saved
+            .html file in a browser. GitHub’s source viewer displays the file as
+            repository content. The hosted Play in browser link launches it as a
+            page.
+          </p>
+        </section>
+        <section>
+          <h2 id="maintain">Check a documentation change</h2>
+          <p>
+            Clone the repository and work from its root. The static site has no
+            build step. Open index.html to preview it, or serve the directory
+            with a static HTTP server. The handbook lives in manual/. Media and
+            typefaces are stored locally so the site can be previewed from disk.
+          </p>
+          <p>
+            To run the publishing checks, use Python 3.9 or later, Node.js 22
+            and desktop Google Chrome. Install the pinned developer dependency,
+            then run these commands in a POSIX shell.
+          </p>
+          <pre data-shell="checked-in-ci"><code>npm ci
 npm run check:docs
 BROWSER_CHANNEL=chrome npm run test:browser</code></pre>
-<p>The first check compares the handbook to the real game controls and language inventory, follows links and preserves published anchors. For a new heading, update manual/urls.txt with <kbd>python3 scripts/check-docs.py --update</kbd>. Give a moved heading an alias or redirect at its old address.</p>
-<p>The browser check starts the game from the landing page, opens it offline, drives the weekend through its three sessions, exercises the replay and runs the handbook examples. The Pages workflow repeats the checks before publishing the static site. Pull requests run the checks. A push to main or the release branch gh-pages can deploy.</p></section>
-<section><h2 id="credits">Scenery, software and research</h2>
-<p>The circuit layout is original. The surface and paddock artwork adapt IGN BD ORTHO imagery of Dijon-Prenois, France, retrieved 8 December 2026 via Géoplateforme. The garage, roof shadows and yard helped register the fictional pit complex. <a href="https://www.data.gouv.fr/datasets/bd-ortho-r">IGN dataset</a> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Open Licence 2.0</a></p><p>The game retains third-party notices in the HTML’s notices element and the source archive. The documentation uses Barlow Condensed under the SIL Open Font License. Both README animations were captured from this release. <a href="../styles/OFL.txt">Font licence</a> · <a href="readme-research.md">README design research and primary sources</a></p></section>
-</article></main><footer><div class="foot"><a href="../">Frankenrace home</a><a href="engineering.html#credits">Scenery and software credits</a></div></footer></body></html>
+          <p>
+            The first check compares the handbook to the real game controls and
+            language inventory, follows links and preserves published anchors.
+            For a new heading, update manual/urls.txt with
+            <kbd>python3 scripts/check-docs.py --update</kbd>. Give a moved
+            heading an alias or redirect at its old address.
+          </p>
+          <p>
+            The browser check starts the game from the landing page, opens it
+            offline, drives the weekend through its three sessions, exercises
+            the replay and runs the handbook examples. The Pages workflow
+            repeats the checks before publishing the static site. Pull requests
+            run the checks. A push to main or the release branch gh-pages can
+            deploy.
+          </p>
+        </section>
+        <section>
+          <h2 id="credits">Scenery, software and research</h2>
+          <p>
+            The circuit layout is original. The surface and paddock artwork
+            adapt IGN BD ORTHO imagery of Dijon-Prenois, France, retrieved 8
+            December 2026 via Géoplateforme. The garage, roof shadows and yard
+            helped register the fictional pit complex.
+            <a href="https://www.data.gouv.fr/datasets/bd-ortho-r"
+              >IGN dataset</a
+            >
+            ·
+            <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+              >Open Licence 2.0</a
+            >
+          </p>
+          <p>
+            The game retains third-party notices in the HTML’s notices element
+            and the source archive. The documentation uses Barlow Condensed
+            under the SIL Open Font License. Both README animations were
+            captured from this release.
+            <a href="../styles/OFL.txt">Font licence</a> ·
+            <a href="readme-research.md"
+              >README design research and primary sources</a
+            >
+          </p>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <div class="foot">
+        <a href="../">Frankenrace home</a
+        ><a href="engineering.html#credits">Scenery and software credits</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -6,7 +6,7 @@ Frankenrace runs an entire race weekend inside **one offline HTML file**. Thirty
 
 [![Play in browser](media/play-in-browser.png)](https://nicolas-found42.github.io/frankenrace/frankenrace.html)
 
-[Download the offline game](https://github.com/nicolas-found42/frankenrace/raw/refs/heads/main/frankenrace.html) · [Open the pit manual](https://nicolas-found42.github.io/frankenrace/manual/start.html) · [Meet all 30 languages](https://nicolas-found42.github.io/frankenrace/manual/languages.html)
+[Get the offline game](https://nicolas-found42.github.io/frankenrace/manual/start.html#offline) · [Open the pit manual](https://nicolas-found42.github.io/frankenrace/manual/start.html) · [Meet all 30 languages](https://nicolas-found42.github.io/frankenrace/manual/languages.html)
 
 [![Four cars accelerate off the grid in the rotating pursuit camera](media/field.gif)](https://nicolas-found42.github.io/frankenrace/frankenrace.html)
 
@@ -23,7 +23,7 @@ Ready to drive? In **Timing → Driver controls**, clear **AI drives my car**. T
 | Drift | Space |
 | Call for your selected tyres | P while driving manually |
 
-For an offline weekend, download **frankenrace.html** above and open the saved file in your browser. The cars, circuit, sound, language runtimes and replay recorder travel with it.
+For an offline weekend, choose **Download offline HTML** on the project homepage and open the saved file in your browser. The cars, circuit, sound, language runtimes and replay recorder travel with it.
 
 ## Watch the pit wall work
 
