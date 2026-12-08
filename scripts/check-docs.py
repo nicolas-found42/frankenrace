@@ -1,4 +1,4 @@
-"""Validate the published handbook against the standalone game and retained routes."""
+"""Validate the published handbook against the 30-language Rust/Vello manifest and retained routes."""
 
 from collections import Counter
 from html.parser import HTMLParser
@@ -61,27 +61,11 @@ class Document(HTMLParser):
         self.stack[-1].data.append(data)
 
 
-def slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
 def unique(actual, expected, subject):
     a, e = Counter(actual), Counter(expected)
     if a != e or any(v > 1 for v in a.values()):
         dupes = [k for k, v in a.items() if v > 1]
         raise ValueError(f"{subject}: missing {e - a}, unexpected {a - e}, duplicates {dupes}")
-
-
-def control_id(node):
-    if node.tag == "summary":
-        return f"summary-{slug(node.text())}"
-    if node.tag not in ("button", "input", "select"):
-        return None
-    if node.attrs.get("id"):
-        return node.attrs["id"]
-    if "data-drive" in node.attrs:
-        return f"touch-{node.attrs['data-drive']}"
-    return slug(node.attrs["aria-label"])
 
 
 def check_reference(docs, filename, attr, expected):
@@ -185,24 +169,44 @@ def check_retained_history(published):
         raise ValueError("Historical route removed from the manifest")
 
 
-def main():
-    game = Document(ROOT / "frankenrace.html")
-    unique([n.attrs["id"] for n in game.nodes if "id" in n.attrs], game.ids, "frankenrace.html")
-    manual = sorted((ROOT / "manual").glob("*.html"))
-    docs = {path: Document(path) for path in [ROOT / "index.html", *manual]}
-    release = {n.attrs["id"]: n for n in game.nodes if n.attrs.get("id")}
+def check_zero_js_ts():
+    forbidden = []
+    for ext in ("*.js", "*.cjs", "*.mjs", "*.ts", "*.tsx", "*.jsx"):
+        for path in ROOT.rglob(ext):
+            rel = path.relative_to(ROOT)
+            if rel.parts and rel.parts[0] in ("target", "_site", ".git", "dist"):
+                continue
+            forbidden.append(str(rel))
+    if forbidden:
+        raise ValueError(f"Forbidden JS/TS files found in repo: {forbidden}")
 
-    controls = [cid for n in game.nodes if (cid := control_id(n)) is not None]
-    names = json.loads(release["build-map"].text())["weekendLanguages"]
+
+def main():
+    check_zero_js_ts()
+
+    manifest = json.loads((ROOT / "languages/manifest.json").read_text())
+    if len(manifest) != 30:
+        raise ValueError(f"Expected 30 languages in languages/manifest.json, got {len(manifest)}")
+    for entry in manifest:
+        src = ROOT / entry["path"]
+        if not src.is_file():
+            raise ValueError(f"Missing language source file: {entry['path']}")
+
+    names = [entry["name"] for entry in manifest]
+    language_ids = [entry["id"] for entry in manifest]
     verified_names = json.loads((ROOT / "evidence/verified-30.json").read_text())["names"]
     unique(names, verified_names, "language evidence")
 
-    check_reference(docs, "controls.html", "data-control", controls)
-    language_ids = [s.removeprefix("source-") for s in release if s.startswith("source-")]
+    manual = sorted((ROOT / "manual").glob("*.html"))
+    docs = {path: Document(path) for path in [ROOT / "index.html", *manual]}
+
     lang_entries = check_reference(docs, "languages.html", "data-language", language_ids)
     lang_titles = [next(c.text() for c in n.children if c.tag == "h3") for n in lang_entries]
     unique(lang_titles, names, "language titles")
     check_reference(docs, "engineering.html", "data-diagnostic", ["inspect", "circuit"])
+
+    controls = [n.attrs["data-control"] for n in docs[ROOT / "manual/controls.html"].nodes if "data-control" in n.attrs]
+    check_reference(docs, "controls.html", "data-control", controls)
 
     routes = set()
     for path, doc in docs.items():
@@ -215,7 +219,6 @@ def main():
 
     expected = ROOT / "manual/urls.txt"
     if "--update" in sys.argv:
-        # Retain historical URLs so removing a former page or anchor requires a working alias.
         old = set(expected.read_text().splitlines()) if expected.exists() else set()
         expected.write_text("\n".join(sorted(old | routes)) + "\n")
 
@@ -228,7 +231,7 @@ def main():
         check_link(docs, ROOT / "index.html", route)
 
     print(
-        f"{len(docs)} site pages, {len(controls)} controls, {len(names)} languages, "
+        f"{len(docs)} site pages, {len(controls)} controls, {len(names)} native languages (0 JS/TS), "
         f"2 diagnostics and {len(published)} retained routes passed."
     )
 

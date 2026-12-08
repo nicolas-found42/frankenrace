@@ -1,0 +1,579 @@
+use std::f64::consts::PI;
+
+use frankenrace_sim::{
+    COUNTDOWN_SECONDS, MAX_SPEED, RacePhase, SECTOR_COUNT, WeekendSim, format_time,
+};
+use masonry::core::BrushIndex;
+use masonry::imaging::{Composite, PaintSink, Painter};
+use masonry::kurbo::{Arc, BezPath, Cap, Circle, Point, Rect, RoundedRect, Stroke, Vec2};
+use masonry::parley::{FontContext, FontWeight, LayoutContext};
+use masonry::peniko::{BlendMode, Color};
+
+use crate::text::{FontKind, TextAlign, draw_text};
+
+fn draw_panel<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+    radius: f64,
+    border_alpha: u8,
+) {
+    let rr = RoundedRect::new(x, y, x + w, y + h, radius);
+    painter.fill(rr, Color::from_rgba8(13, 17, 26, 214)).draw();
+    painter
+        .stroke(rr, &Stroke::new(1.5), Color::from_rgba8(255, 255, 255, border_alpha))
+        .draw();
+}
+
+pub fn draw_hud<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    font_cx: &mut FontContext,
+    layout_cx: &mut LayoutContext<BrushIndex>,
+    sim: &mut WeekendSim,
+    vw: f64,
+    vh: f64,
+) {
+    let Some(player_idx) = sim.cars.iter().position(|c| c.is_player) else {
+        return;
+    };
+    let rank = sim.cars[player_idx].rank;
+    let ordinal = sim.rt.ordinal(rank);
+    let car_count = sim.cars.len();
+    let lap = sim.cars[player_idx].lap.clamp(1, sim.total_laps);
+    let finished = sim.cars[player_idx].finished;
+    let next_cp = sim.cars[player_idx].next_cp;
+    let last_lap = sim.cars[player_idx].last_lap_time;
+    let lap_start = sim.cars[player_idx].lap_start_time;
+    let best_lap = sim.cars[player_idx].best_lap;
+    let speed = sim.cars[player_idx].speed;
+    let drift_level = sim.cars[player_idx].drift_level;
+    let on_grass = sim.cars[player_idx].on_grass;
+
+    // 1. Position card (top-left)
+    draw_panel(painter, 18.0, 18.0, 210.0, 86.0, 12.0, 36);
+    let rank_color = match rank {
+        1 => Color::from_rgb8(0xff, 0xd1, 0x66),
+        2 => Color::from_rgb8(0xe2, 0xe8, 0xf0),
+        3 => Color::from_rgb8(0xf4, 0xa2, 0x61),
+        _ => Color::from_rgb8(0x94, 0xa3, 0xb8),
+    };
+    let label_c = Color::from_rgb8(0x94, 0xa3, 0xb8);
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "POSITION",
+        32.0,
+        38.0,
+        11.0,
+        FontWeight::BOLD,
+        label_c,
+        TextAlign::Left,
+        FontKind::Sans,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "LAP",
+        142.0,
+        38.0,
+        11.0,
+        FontWeight::BOLD,
+        label_c,
+        TextAlign::Left,
+        FontKind::Sans,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &ordinal,
+        32.0,
+        72.0,
+        32.0,
+        FontWeight::BLACK,
+        rank_color,
+        TextAlign::Left,
+        FontKind::Display,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &format!("/ {car_count}"),
+        92.0,
+        72.0,
+        16.0,
+        FontWeight::BOLD,
+        Color::from_rgb8(0x64, 0x74, 0x8b),
+        TextAlign::Left,
+        FontKind::Sans,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &format!("{lap}/{}", sim.total_laps),
+        142.0,
+        72.0,
+        30.0,
+        FontWeight::BLACK,
+        Color::from_rgb8(0xf8, 0xfa, 0xfc),
+        TextAlign::Left,
+        FontKind::Display,
+    );
+    let cleared = if finished {
+        SECTOR_COUNT as i32
+    } else {
+        (if next_cp == 0 {
+            SECTOR_COUNT as i32
+        } else {
+            next_cp
+        }) - 1
+    };
+    for s in 0..SECTOR_COUNT as i32 {
+        let col = if s < cleared {
+            Color::from_rgb8(0x00, 0xd4, 0xff)
+        } else {
+            Color::from_rgba8(255, 255, 255, 36)
+        };
+        let sx = 32.0 + f64::from(s) * 29.0;
+        painter
+            .fill(RoundedRect::new(sx, 86.0, sx + 24.0, 92.0, 3.0), col)
+            .draw();
+    }
+
+    // 2. Timer card (top-right)
+    let tr_w = 228.0;
+    let tr_x = vw - tr_w - 18.0;
+    draw_panel(painter, tr_x, 18.0, tr_w, 92.0, 12.0, 36);
+    let cur_lap_sec = if sim.phase == RacePhase::Countdown {
+        0.0
+    } else if finished {
+        last_lap
+    } else {
+        sim.race_time - lap_start
+    };
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "CURRENT LAP",
+        tr_x + 16.0,
+        40.0,
+        11.0,
+        FontWeight::BOLD,
+        label_c,
+        TextAlign::Left,
+        FontKind::Sans,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "BEST LAP",
+        tr_x + 16.0,
+        66.0,
+        11.0,
+        FontWeight::BOLD,
+        label_c,
+        TextAlign::Left,
+        FontKind::Sans,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "AUDIO [M]",
+        tr_x + 16.0,
+        92.0,
+        11.0,
+        FontWeight::BOLD,
+        label_c,
+        TextAlign::Left,
+        FontKind::Sans,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &format_time(cur_lap_sec),
+        tr_x + tr_w - 16.0,
+        41.0,
+        16.0,
+        FontWeight::EXTRA_BOLD,
+        Color::from_rgb8(0xf8, 0xfa, 0xfc),
+        TextAlign::Right,
+        FontKind::Mono,
+    );
+    let best_col = if best_lap.is_finite() {
+        Color::from_rgb8(0x38, 0xef, 0x7d)
+    } else {
+        Color::from_rgb8(0x64, 0x74, 0x8b)
+    };
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &format_time(best_lap),
+        tr_x + tr_w - 16.0,
+        67.0,
+        16.0,
+        FontWeight::EXTRA_BOLD,
+        best_col,
+        TextAlign::Right,
+        FontKind::Mono,
+    );
+    let muted = sim.audio.is_muted();
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        if muted { "MUTED" } else { "SYNTH ON" },
+        tr_x + tr_w - 16.0,
+        92.0,
+        11.0,
+        FontWeight::BOLD,
+        if muted {
+            Color::from_rgb8(0xff, 0x2a, 0x54)
+        } else {
+            Color::from_rgb8(0x00, 0xd4, 0xff)
+        },
+        TextAlign::Right,
+        FontKind::Sans,
+    );
+
+    // 3. Logo Minimap (bottom-left)
+    let map_w = 184.0;
+    let map_h = 136.0;
+    let map_x = 18.0;
+    let map_y = vh - map_h - 18.0;
+    draw_panel(painter, map_x, map_y, map_w, map_h, 12.0, 38);
+    let span_x = (sim.track.max_x - sim.track.min_x).max(1.0);
+    let span_y = (sim.track.max_y - sim.track.min_y).max(1.0);
+    let m_scale = ((map_w - 40.0) / span_x).min((map_h - 40.0) / span_y);
+    let m_off_x = map_x + map_w * 0.5 - (sim.track.min_x + sim.track.max_x) * 0.5 * m_scale;
+    let m_off_y = map_y + map_h * 0.5 - (sim.track.min_y + sim.track.max_y) * 0.5 * m_scale;
+
+    if !sim.logo_path.is_empty() {
+        let portion = if sim.phase == RacePhase::Countdown && sim.started {
+            ((COUNTDOWN_SECONDS - sim.countdown_timer) / 3.05).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        let n = ((sim.logo_path.len() as f64 * portion).floor() as usize).max(1);
+        let mut path = BezPath::new();
+        let first = sim.logo_path[0].0;
+        path.move_to((m_off_x + m_scale * first[0], m_off_y - m_scale * first[1]));
+        for seg in sim.logo_path.iter().take(n) {
+            let p = seg.1;
+            path.line_to((m_off_x + m_scale * p[0], m_off_y - m_scale * p[1]));
+        }
+        if portion >= 1.0 {
+            path.close_path();
+        }
+        painter
+            .stroke(
+                &path,
+                &Stroke::new(7.0),
+                Color::from_rgba8(148, 163, 184, 115),
+            )
+            .draw();
+        painter
+            .stroke(&path, &Stroke::new(4.0), Color::from_rgb8(0x1e, 0x29, 0x3b))
+            .draw();
+        if portion < 1.0 {
+            let tip = sim.logo_path[n - 1].1;
+            let tx = m_off_x + tip[0] * m_scale;
+            let ty = m_off_y - tip[1] * m_scale;
+            painter
+                .fill(
+                    Rect::new(tx - 2.0, ty - 2.0, tx + 2.0, ty + 2.0),
+                    Color::from_rgb8(0xf7, 0xf4, 0xd4),
+                )
+                .draw();
+        }
+    }
+    // Start/finish line marker on minimap
+    let sfx = sim.track.pts_x[0] * m_scale + m_off_x;
+    let sfy = sim.track.pts_y[0] * m_scale + m_off_y;
+    painter
+        .fill(
+            Rect::new(sfx - 2.0, sfy - 6.0, sfx + 2.0, sfy + 6.0),
+            Color::WHITE,
+        )
+        .draw();
+    for pass in 0..2 {
+        for c in &sim.cars {
+            if (pass == 0 && c.is_player) || (pass == 1 && !c.is_player) {
+                continue;
+            }
+            let cx = c.x * m_scale + m_off_x;
+            let cy = c.y * m_scale + m_off_y;
+            let r = if c.is_player { 5.2 } else { 4.0 };
+            let col = Color::from_rgb8(c.color[0], c.color[1], c.color[2]);
+            painter.fill(Circle::new((cx, cy), r), col).draw();
+            if c.is_player {
+                painter
+                    .stroke(Circle::new((cx, cy), r), &Stroke::new(1.8), Color::WHITE)
+                    .draw();
+            }
+        }
+    }
+
+    // 4. Speedometer (bottom-right)
+    let sp_w = 176.0;
+    let sp_h = 136.0;
+    let sp_x = vw - sp_w - 18.0;
+    let sp_y = vh - sp_h - 18.0;
+    draw_panel(painter, sp_x, sp_y, sp_w, sp_h, 12.0, 38);
+    let g_cx = sp_x + sp_w * 0.5;
+    let g_cy = sp_y + 82.0;
+    let start_a = PI * 0.8;
+    let sweep_full = PI * 1.4;
+    let kmh = ((speed / MAX_SPEED) * 240.0).round() as i32;
+    let frac = (f64::from(kmh) / 245.0).clamp(0.0, 1.0);
+    let gauge_stroke = Stroke::new(9.0).with_caps(Cap::Round);
+    let bg_arc = Arc::new(Point::new(g_cx, g_cy), Vec2::new(50.0, 50.0), start_a, sweep_full, 0.0);
+    painter
+        .stroke(bg_arc, &gauge_stroke, Color::from_rgba8(255, 255, 255, 31))
+        .draw();
+    if frac > 0.005 {
+        let fg_arc = Arc::new(
+            Point::new(g_cx, g_cy),
+            Vec2::new(50.0, 50.0),
+            start_a,
+            sweep_full * frac,
+            0.0,
+        );
+        let col = if frac > 0.82 {
+            Color::from_rgb8(0xff, 0x2a, 0x54)
+        } else if frac > 0.5 {
+            Color::from_rgb8(0xff, 0xb7, 0x03)
+        } else {
+            Color::from_rgb8(0x00, 0xd4, 0xff)
+        };
+        painter.stroke(fg_arc, &gauge_stroke, col).draw();
+    }
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &kmh.to_string(),
+        g_cx,
+        g_cy + 4.0,
+        30.0,
+        FontWeight::BLACK,
+        Color::from_rgb8(0xf8, 0xfa, 0xfc),
+        TextAlign::Center,
+        FontKind::Display,
+    );
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "KM / H",
+        g_cx,
+        g_cy + 20.0,
+        10.0,
+        FontWeight::BOLD,
+        label_c,
+        TextAlign::Center,
+        FontKind::Sans,
+    );
+    if drift_level > 0.35 && !on_grass {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            ">> DRIFT <<",
+            g_cx,
+            sp_y + 22.0,
+            11.0,
+            FontWeight::EXTRA_BOLD,
+            Color::from_rgb8(0xff, 0xb7, 0x03),
+            TextAlign::Center,
+            FontKind::Sans,
+        );
+    } else if on_grass && speed > 40.0 {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            "OFF-TRACK DRAG",
+            g_cx,
+            sp_y + 22.0,
+            11.0,
+            FontWeight::EXTRA_BOLD,
+            Color::from_rgb8(0x38, 0xef, 0x7d),
+            TextAlign::Center,
+            FontKind::Sans,
+        );
+    }
+
+    // 5. Controls legend (bottom center)
+    if vw > 620.0 {
+        let leg_w = (vw - 420.0).min(470.0);
+        if leg_w > 270.0 {
+            let alpha = if sim.phase == RacePhase::Countdown {
+                0.95
+            } else {
+                (0.38 + (sim.legend_fade_timer / 9.0) * 0.55).clamp(0.38, 0.92)
+            } as f32;
+            let leg_x = (vw - leg_w) * 0.5;
+            let leg_y = vh - 50.0;
+            let rr = RoundedRect::new(leg_x, leg_y, leg_x + leg_w, leg_y + 32.0, 8.0);
+            let comp = Composite::new(BlendMode::default(), alpha);
+            painter
+                .fill(rr, Color::from_rgba8(13, 17, 26, 209))
+                .composite(comp)
+                .draw();
+            painter
+                .stroke(rr, &Stroke::new(1.0), Color::from_rgba8(255, 255, 255, 36))
+                .composite(comp)
+                .draw();
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                "WASD / ARROWS: Drive   |   SPACE: Drift   |   P: Pit   |   R: Restart   |   M: Mute",
+                vw * 0.5,
+                leg_y + 20.0,
+                11.0,
+                FontWeight::SEMI_BOLD,
+                Color::from_rgba8(203, 213, 225, (alpha * 255.0) as u8),
+                TextAlign::Center,
+                FontKind::Sans,
+            );
+        }
+    }
+
+    // 6. Countdown lights overlay (Verilog gantry lamps)
+    if sim.started && (sim.phase == RacePhase::Countdown || sim.go_banner_timer > 0.0) {
+        let cw = 250.0;
+        let cx = (vw - cw) * 0.5;
+        let cy = 24.0;
+        let alpha = if sim.phase == RacePhase::Countdown {
+            1.0
+        } else {
+            (sim.go_banner_timer * 1.3).clamp(0.0, 1.0)
+        } as f32;
+        let comp = Composite::new(BlendMode::default(), alpha);
+        let rr = RoundedRect::new(cx, cy, cx + cw, cy + 104.0, 14.0);
+        painter
+            .fill(rr, Color::from_rgba8(12, 15, 23, 235))
+            .composite(comp)
+            .draw();
+        painter
+            .stroke(rr, &Stroke::new(2.0), Color::from_rgba8(255, 255, 255, 51))
+            .composite(comp)
+            .draw();
+        let lit_red = sim.red_count();
+        let is_go = sim.phase != RacePhase::Countdown;
+        for i in 0..3 {
+            let lx = cx + 65.0 + f64::from(i) * 60.0;
+            let ly = cy + 36.0;
+            let col = if is_go {
+                Color::from_rgb8(0x38, 0xef, 0x7d)
+            } else if i < lit_red {
+                Color::from_rgb8(0xff, 0x2a, 0x54)
+            } else {
+                Color::from_rgb8(0x25, 0x2a, 0x38)
+            };
+            painter
+                .fill(Circle::new((lx, ly), 17.0), col)
+                .composite(comp)
+                .draw();
+            painter
+                .stroke(
+                    Circle::new((lx, ly), 17.0),
+                    &Stroke::new(2.0),
+                    Color::from_rgba8(255, 255, 255, 64),
+                )
+                .composite(comp)
+                .draw();
+        }
+        let msg = if is_go {
+            "GO!".to_string()
+        } else {
+            (sim.countdown_timer.ceil() as i32).clamp(1, 3).to_string()
+        };
+        let col = if is_go {
+            Color::from_rgba8(0x38, 0xef, 0x7d, (alpha * 255.0) as u8)
+        } else {
+            Color::from_rgba8(0xf8, 0xfa, 0xfc, (alpha * 255.0) as u8)
+        };
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &msg,
+            vw * 0.5,
+            cy + 90.0,
+            28.0,
+            FontWeight::BLACK,
+            col,
+            TextAlign::Center,
+            FontKind::Display,
+        );
+    }
+
+    // 7. Lap / Wrong-way alerts
+    if sim.phase == RacePhase::Racing {
+        if sim.banner_timer > 0.0 {
+            let a = (sim.banner_timer.clamp(0.0, 1.0) * 255.0) as u8;
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                &sim.banner_text,
+                vw * 0.5,
+                82.0,
+                32.0,
+                FontWeight::BLACK,
+                Color::from_rgba8(0xff, 0xd1, 0x66, a),
+                TextAlign::Center,
+                FontKind::Display,
+            );
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                &sim.banner_sub,
+                vw * 0.5,
+                105.0,
+                15.0,
+                FontWeight::BOLD,
+                Color::from_rgba8(0xf8, 0xfa, 0xfc, a),
+                TextAlign::Center,
+                FontKind::Mono,
+            );
+        }
+        if sim.wrong_way_timer > 0.25 {
+            let pulse = (0.65 + 0.35 * (sim.race_time * 15.0).sin()) as f32;
+            let rr = RoundedRect::new(vw * 0.5 - 105.0, 128.0, vw * 0.5 + 105.0, 170.0, 8.0);
+            painter
+                .fill(
+                    rr,
+                    Color::from_rgba8(220, 20, 60, (230.0 * pulse) as u8),
+                )
+                .draw();
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                "! WRONG WAY !",
+                vw * 0.5,
+                156.0,
+                20.0,
+                FontWeight::BLACK,
+                Color::from_rgba8(255, 255, 255, (255.0 * pulse) as u8),
+                TextAlign::Center,
+                FontKind::Display,
+            );
+        }
+    }
+}

@@ -127,6 +127,7 @@ manual/languages.html#tower
 manual/languages.html#typescript
 manual/languages.html#vb
 manual/languages.html#verilog
+manual/languages.html#zig
 manual/learn.html
 manual/learn.html#cameras
 manual/learn.html#championship

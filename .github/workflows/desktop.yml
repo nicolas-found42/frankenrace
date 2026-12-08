@@ -1,0 +1,41 @@
+name: Native desktop build and 30-language verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-native:
+    timeout-minutes: 25
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust 1.100+ toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install native polyglot compilers via Homebrew
+        run: |
+          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r swi-prolog octave lua
+      - name: Verify zero JS or TS files in repository
+        run: |
+          JS_TS=$(git ls-files '*.js' '*.cjs' '*.mjs' '*.ts' '*.tsx' '*.jsx')
+          if [ -n "$JS_TS" ]; then
+            echo "Found forbidden JS/TS files:"
+            echo "$JS_TS"
+            exit 1
+          fi
+      - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
+        run: cargo test --workspace -- --nocapture
+      - name: Run Clippy lints
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build release native binary
+        run: cargo build --release --bin frankenrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frankenrace-macos-arm64
+          path: target/release/frankenrace
+          retention-days: 7

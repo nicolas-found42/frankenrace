@@ -14,7 +14,7 @@
           ><span class="flag" aria-hidden="true"></span>Frankenrace</a
         >
         <nav aria-label="Main">
-          <a href="../frankenrace.html">Play in browser</a
+          <a href="../web/index.html">Play in browser</a
           ><a href="https://github.com/nicolas-found42/frankenrace"
             >GitHub ↗</a
           >
@@ -411,13 +411,14 @@
               >
             </p>
           </div>
-          <div class="entry" data-language="typescript">
-            <h3 id="typescript">TypeScript</h3>
+          <div class="entry" data-language="zig">
+            <span id="typescript"></span>
+            <h3 id="zig">Zig</h3>
             <p>
-              The browser host supplies the lifted instruction runtime,
-              rendering, audio and controls. Compiler-emitted JavaScript
-              executes in the browser. Entry to render is the core witness for
-              this backend.
+              Compiled via <code>zig build-lib</code> into a native static C-ABI
+              library, Zig runs the real-time audio synthesizer DSP—dual
+              oscillators, biquad tire-screech and crash filters, and a
+              32-voice polyphonic tone queue feeding <code>cpal</code>.
             </p>
             <p class="back">
               <a href="learn.html#programmes"

@@ -1,0 +1,360 @@
+use serde::{Deserialize, Serialize};
+
+pub const TRACK_N: usize = 320;
+pub const SECTOR_COUNT: usize = 6;
+pub const CP_INDICES: [i32; 6] = [0, 53, 107, 160, 213, 267];
+pub const ROAD_HALF_W: f64 = 88.0;
+pub const CAR_LEN: f64 = 46.0;
+pub const CAR_WID: f64 = 24.0;
+pub const MAX_SPEED: f64 = 635.0;
+pub const MAX_KMH: f64 = 240.0;
+pub const KMH_PER_UNIT: f64 = MAX_KMH / MAX_SPEED;
+pub const COUNTDOWN_SECONDS: f64 = 3.25;
+pub const YELLOW_SPEED_CAP: f64 = 430.0;
+pub const CLEAR_SPEED_CAP: f64 = 999.0;
+pub const WORLD_BOUNDS: [f64; 4] = [-2080.0, -1730.0, 4200.0, 3400.0];
+pub const ROSTER: [&str; 4] = ["YOU", "NOVA", "APEX", "VOLT"];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SessionKind {
+    Practice,
+    Qualifying,
+    GrandPrix,
+}
+
+impl SessionKind {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Practice => "Practice",
+            Self::Qualifying => "Qualifying",
+            Self::GrandPrix => "Grand Prix",
+        }
+    }
+    pub fn code(self) -> i32 {
+        match self {
+            Self::Practice => 0,
+            Self::Qualifying => 1,
+            Self::GrandPrix => 2,
+        }
+    }
+    pub fn laps(self) -> i32 {
+        match self {
+            Self::GrandPrix => 3,
+            _ => 1,
+        }
+    }
+    pub fn allow_pit(self) -> bool {
+        self == Self::GrandPrix
+    }
+    pub fn records_round(self) -> bool {
+        self == Self::GrandPrix
+    }
+    pub fn next(self) -> Self {
+        match self {
+            Self::Practice => Self::Qualifying,
+            Self::Qualifying => Self::GrandPrix,
+            Self::GrandPrix => Self::GrandPrix,
+        }
+    }
+    pub fn next_label(self) -> &'static str {
+        match self {
+            Self::Practice => "Begin qualifying ->",
+            Self::Qualifying => "Start Grand Prix ->",
+            Self::GrandPrix => "Race again ->",
+        }
+    }
+    pub fn clear_on_next(self) -> bool {
+        self == Self::GrandPrix
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CameraView {
+    Follow,
+    Wide,
+    Stand,
+    Entry,
+    Exit,
+    Pursuit,
+    Service,
+}
+
+impl CameraView {
+    pub const ALL: [Self; 7] = [
+        Self::Follow,
+        Self::Wide,
+        Self::Stand,
+        Self::Entry,
+        Self::Exit,
+        Self::Pursuit,
+        Self::Service,
+    ];
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Follow => "Driver aerial",
+            Self::Wide => "Whole circuit",
+            Self::Stand => "Pit grandstand",
+            Self::Entry => "Pit entry",
+            Self::Exit => "Pit exit",
+            Self::Pursuit => "Rotating pursuit",
+            Self::Service => "Car close-up",
+        }
+    }
+    pub fn next(self) -> Self {
+        let i = Self::ALL.iter().position(|&c| c == self).unwrap_or(0);
+        Self::ALL[(i + 1) % Self::ALL.len()]
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LightMode {
+    Day,
+    Dusk,
+    Night,
+}
+
+impl LightMode {
+    pub const ALL: [Self; 3] = [Self::Day, Self::Dusk, Self::Night];
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Day => "Daylight",
+            Self::Dusk => "Dusk",
+            Self::Night => "Floodlights",
+        }
+    }
+    pub fn level(self) -> f32 {
+        match self {
+            Self::Day => 0.0,
+            Self::Dusk => 0.55,
+            Self::Night => 1.0,
+        }
+    }
+    pub fn next(self) -> Self {
+        let i = Self::ALL.iter().position(|&c| c == self).unwrap_or(0);
+        Self::ALL[(i + 1) % Self::ALL.len()]
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WeatherMode {
+    Session,
+    Dry,
+    Rain,
+}
+
+impl WeatherMode {
+    pub const ALL: [Self; 3] = [Self::Session, Self::Dry, Self::Rain];
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Session => "Weekend forecast",
+            Self::Dry => "Dry",
+            Self::Rain => "Steady rain",
+        }
+    }
+    pub fn next(self) -> Self {
+        let i = Self::ALL.iter().position(|&c| c == self).unwrap_or(0);
+        Self::ALL[(i + 1) % Self::ALL.len()]
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RacePhase {
+    Countdown,
+    Racing,
+    Finished,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct InputState {
+    pub left: bool,
+    pub right: bool,
+    pub throttle: bool,
+    pub brake: bool,
+    pub handbrake: bool,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct CarDef {
+    pub name: &'static str,
+    pub color: [u8; 3],
+    pub is_player: bool,
+}
+
+pub const CAR_DEFS: [CarDef; 4] = [
+    CarDef {
+        name: "APEX",
+        color: [0x00, 0xd4, 0xff],
+        is_player: false,
+    },
+    CarDef {
+        name: "VOLT",
+        color: [0xff, 0xb7, 0x03],
+        is_player: false,
+    },
+    CarDef {
+        name: "NOVA",
+        color: [0x38, 0xef, 0x7d],
+        is_player: false,
+    },
+    CarDef {
+        name: "YOU",
+        color: [0xff, 0x2a, 0x54],
+        is_player: true,
+    },
+];
+
+#[derive(Debug, Clone)]
+pub struct CarState {
+    pub name: &'static str,
+    pub color: [u8; 3],
+    pub is_player: bool,
+    pub x: f64,
+    pub y: f64,
+    pub angle: f64,
+    pub vx: f64,
+    pub vy: f64,
+    pub ang_vel: f64,
+    pub wheel_angle: f64,
+    pub speed: f64,
+    pub v_fwd: f64,
+    pub v_lat: f64,
+    pub throttle: f64,
+    pub brake: f64,
+    pub steer: f64,
+    pub handbrake: bool,
+    pub braking_visual: bool,
+    pub on_grass: bool,
+    pub grip: f64,
+    pub drift_level: f64,
+    pub drift_charge: f64,
+    pub boost_timer: f64,
+    pub prev_rl_x: f64,
+    pub prev_rl_y: f64,
+    pub prev_rr_x: f64,
+    pub prev_rr_y: f64,
+    pub has_prev_skid: bool,
+    pub seg_idx: i32,
+    pub s: f64,
+    pub lat: f64,
+    pub lap: i32,
+    pub next_cp: i32,
+    pub lap_start_time: f64,
+    pub best_lap: f64,
+    pub last_lap_time: f64,
+    pub progress: f64,
+    pub rank: i32,
+    pub finished: bool,
+    pub finish_time: f64,
+    pub finish_rank: i32,
+    // Driving / Pit / Suspension state
+    pub compound: i32,
+    pub wanted: i32,
+    pub pit_phase: i32,
+    pub phase_since: f64,
+    pub wear: f64,
+    pub stops: i32,
+    pub pit_anchor: f64,
+    pub pit_start_lat: f64,
+    pub plan_at: f64,
+    pub stall_index: i32,
+    pub ai_ticks: u32,
+    pub ai_orders: u32,
+    pub body_roll: f64,
+    pub heave: f64,
+    pub impact_at: f64,
+    pub impact_gain: f64,
+    pub on_kerb_last: bool,
+    pub roof_signal: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SeasonRound {
+    pub order: Vec<String>,
+    pub samples: Vec<(String, i32, i32, f64)>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SeasonFile {
+    pub version: i32,
+    pub rounds: Vec<SeasonRound>,
+}
+
+impl Default for SeasonFile {
+    fn default() -> Self {
+        Self {
+            version: 2,
+            rounds: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct StandingRow {
+    pub place: i32,
+    pub name: String,
+    pub points: i32,
+    pub wins: i32,
+    pub values: [i32; 5],
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LapRecord {
+    pub label: String,
+    pub samples: Vec<[i32; 4]>, // [bin, kmh, throttle%, brake%]
+}
+
+#[derive(Debug, Clone)]
+pub struct DiaryEvent {
+    pub ms: i32,
+    pub text: String,
+    pub lap: i32,
+}
+
+#[derive(Debug, Clone)]
+pub struct CompletedSession {
+    pub session: SessionKind,
+    pub splits: usize,
+    pub order: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct Rng {
+    seed: u32,
+}
+
+impl Rng {
+    pub fn new(seed: u32) -> Self {
+        Self { seed }
+    }
+    pub fn next_f64(&mut self) -> f64 {
+        self.seed = self.seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        f64::from(self.seed) / 4294967296.0
+    }
+}
+
+pub fn sector_of(station: f64) -> usize {
+    ((station * SECTOR_COUNT as f64 / TRACK_N as f64).floor() as isize)
+        .clamp(0, (SECTOR_COUNT - 1) as isize) as usize
+}
+
+pub fn wrap_delta(from: f64, to: f64, period: f64) -> f64 {
+    let mut d = to - from;
+    if d > period * 0.5 {
+        d -= period;
+    }
+    if d < -period * 0.5 {
+        d += period;
+    }
+    d
+}
+
+pub fn format_time(sec: f64) -> String {
+    if !sec.is_finite() || sec < 0.0 {
+        return "--:--.--".into();
+    }
+    let cs = (sec * 100.0).round() as u64;
+    let mins = cs / 6000;
+    let s = (cs / 100) % 60;
+    let h = cs % 100;
+    format!("{mins:02}:{s:02}.{h:02}")
+}

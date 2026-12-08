@@ -1,0 +1,4 @@
+[build]
+target = "web/index.html"
+dist = "target/trunk-dist"
+public_url = "./"

@@ -14,7 +14,7 @@
           ><span class="flag" aria-hidden="true"></span>Frankenrace</a
         >
         <nav aria-label="Main">
-          <a href="../frankenrace.html">Play in browser</a
+          <a href="../web/index.html">Play in browser</a
           ><a href="https://github.com/nicolas-found42/frankenrace"
             >GitHub ↗</a
           >
@@ -49,13 +49,17 @@
         <section>
           <h2 id="architecture">From the original race loop to the browser</h2>
           <p>
-            The core takes an unusual trip through machine code. The build
-            compiles supported game logic into an ARM64 object, decodes its
-            instructions, then emits TypeScript, Rust, C and WebAssembly text
-            routines. A shared runtime dispatches calls across the four
-            backends. The browser runs JavaScript and the assembled or compiled
-            WebAssembly modules. The ARM64 object and a function map travel in
-            the release so a reader can inspect their relationship.
+            The native desktop architecture compiles all 30 language subsystems
+            directly into a Cargo workspace with zero JavaScript and zero
+            TypeScript. Rust coordinates the race loop, renders 100% of track
+            vectors, HUD, replay film, telemetry plots, and the Xilem/Masonry
+            Pit Wall on Vello, and compiles <code>languages/glsl/wet.frag</code>
+            natively on the GPU via <code>wgpu</code> and <code>naga</code>.
+            Zig, C, C++, native Assembly, Swift, Fortran, and Go link directly
+            via C-ABI; Java, Kotlin, Scala, C#, and VB.NET execute compiled
+            JVM and CIL bytecode in-process; SQLite and Lua embed natively; and
+            Python, Ruby, Perl, Bash, F#, Dart, COBOL, and R run natively on
+            installed system toolchains.
           </p>
           <p>
             Around that core the weekend host initializes the language jobs,
@@ -238,16 +242,16 @@
             typefaces are stored locally so the site can be previewed from disk.
           </p>
           <p>
-            To run the publishing checks, use Python 3.9 or later, Node.js 22,
-            LLVM clang/lld, Rust with the <code>wasm32-unknown-unknown</code>
-            target, and desktop Google Chrome. Install the pinned developer
-            dependencies, build the standalone HTML bundle, then run these
-            commands in a POSIX shell.
+            To run the full native verification and publishing checks, use Rust
+            <code>1.100+</code> (with <code>wasm32-unknown-unknown</code>),
+            Trunk, Python 3.9+, and the native language compilers listed in the
+            desktop workflow, then run:
           </p>
-          <pre data-shell="checked-in-ci"><code>npm ci
-npm run build
-npm run check:docs
-BROWSER_CHANNEL=chrome npm run test:browser</code></pre>
+          <pre data-shell="checked-in-ci"><code>cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --release --bin frankenrace
+trunk build --release
+python3 -O scripts/check-docs.py</code></pre>
           <p>
             The first check compares the handbook to the real game controls and
             language inventory, follows links and preserves published anchors.

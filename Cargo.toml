@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/frankenrace-runtimes",
+    "crates/frankenrace-audio",
+    "crates/frankenrace-sim",
+    "crates/frankenrace-render",
+    "crates/frankenrace-ui",
+    "crates/frankenrace-app",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+xilem = "0.5.0"
+xilem_core = "0.5.0"
+masonry = "0.5.0"
+masonry_winit = "0.5.0"
+imaging = "0.0.2"
+imaging_vello = "0.0.3"
+wgpu = { version = "30.0.1", features = ["glsl"] }
+winit = "0.30.13"
+pollster = "0.4.0"
+cpal = "0.18"
+rusqlite = { version = "0.43", features = ["bundled"] }
+mlua = { version = "0.12", features = ["lua54", "vendored"] }
+directories = "6.0"
+rfd = "0.15"
+cc = "1.2"

@@ -1,0 +1,2028 @@
+use crate::physics::*;
+use crate::types::*;
+use frankenrace_audio::AudioEngine;
+use frankenrace_runtimes::ffi::{self, CarCollisionBody, CarRankEntry, TrackData};
+use frankenrace_runtimes::sql::{GainRow, LeaderRow, TowerRow};
+use frankenrace_runtimes::workers::{DartComparison, DrillPreset};
+use frankenrace_runtimes::{LanguageEntry, Runtimes, load_manifest};
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+
+const PIT_ENTRY_START: f64 = 262.0;
+const PIT_ENTRY_END: f64 = 265.0;
+const PIT_MERGE_END: f64 = 280.0;
+const PIT_EXIT_STATION: f64 = 319.0;
+const PIT_SPEED: f64 = 210.0;
+const STATION_METERS: f64 = 20.12;
+const PIT_APPROACH_PAD: f64 = 0.52;
+
+pub struct WeekendSim {
+    pub rt: Runtimes,
+    pub audio: AudioEngine,
+    pub track: TrackData,
+    pub barriers: Barriers,
+    pub logo_path: Vec<([f64; 2], [f64; 2])>,
+    pub manifest: Vec<LanguageEntry>,
+    pub fx: Effects,
+    pub rng: Rng,
+
+    // Core race state
+    pub session: SessionKind,
+    pub phase: RacePhase,
+    pub started: bool,
+    pub ended: bool,
+    pub active: bool,
+    pub total_laps: i32,
+    pub race_time: f64,
+    pub countdown_timer: f64,
+    pub last_countdown_stage: i32,
+    pub go_banner_timer: f64,
+    pub banner_text: String,
+    pub banner_sub: String,
+    pub banner_timer: f64,
+    pub wrong_way_timer: f64,
+    pub legend_fade_timer: f64,
+    pub finished_count: i32,
+    pub cam_x: f64,
+    pub cam_y: f64,
+    pub cam_zoom: f64,
+    pub cam_shake: f64,
+    pub pursuit_angle: Option<f64>,
+
+    // Gantry & clock
+    pub clock_acc: f64,
+    pub clock_ticks: i32,
+    pub red_mask: i32,
+    pub green: bool,
+
+    // Cars & grid
+    pub cars: Vec<CarState>,
+    pub grid: Vec<String>,
+    pub qualifying_grid: Option<Vec<String>>,
+    pub completed: Vec<CompletedSession>,
+
+    // Weather & flags
+    pub water: [f64; 6],
+    pub forecast: [f64; 6],
+    pub showers: [f64; 6],
+    pub flags: [i32; 6],
+    pub max_water: f64,
+    pub seen_rain: bool,
+    pub last_weather_at: f64,
+    pub weather_label: String,
+
+    // Controls & camera settings
+    pub camera: CameraView,
+    pub light: LightMode,
+    pub weather_mode: WeatherMode,
+    pub show_labels: bool,
+    pub show_hud: bool,
+    pub auto_drive: bool,
+    pub tire_choice: i32,
+    pub manual_steer: f64,
+    pub pit_call_label: String,
+
+    // Timing, Steward & Radio
+    prev_s: HashMap<String, f64>,
+    last_split_at: HashMap<String, f64>,
+    initial_crossings: HashSet<String>,
+    pub crossings: usize,
+    pub tower: Vec<TowerRow>,
+    pub gains: Vec<GainRow>,
+    pub leaders: Vec<LeaderRow>,
+    pub ruling: String,
+    pub radio_msg: String,
+    pub tire_status: String,
+    pub target_kmh: i32,
+    pub actual_kmh: i32,
+    pub printout: String,
+    pub official: bool,
+    pub last_radio_at: f64,
+    pub last_leader: String,
+    last_lap_seen: HashMap<String, i32>,
+    finished_marked: HashSet<String>,
+    result_finalized: bool,
+
+    // Suspension / Kerbs
+    kerbs: HashSet<(i32, i32)>,
+    roll_cache: HashMap<i32, f64>,
+    kerb_cache: HashMap<(i32, i32), f64>,
+    pub max_bounce: f64,
+    pub max_roll: f64,
+
+    // Workshop: Drills, Laps (Dart), Coach (R), Season (F# + VB.NET)
+    pub drill_dry: DrillPreset,
+    pub drill_wet: DrillPreset,
+    pub active_drill: Option<DrillPreset>,
+    pub drill_weather_wet: bool,
+    pending_drill_launch: bool,
+    pub drill_state: String,
+
+    prev_bin: HashMap<String, (i32, i32)>,
+    lap_buffers: HashMap<String, Vec<[i32; 4]>>,
+    pub laps: Vec<LapRecord>,
+    pub lap_a: usize,
+    pub lap_b: usize,
+    pub lap_distance: i32,
+    pub dart_plot: DartComparison,
+
+    dirty_laps: HashSet<String>,
+    session_splits: Vec<(String, i32, i32, i32, f64)>,
+    recent_samples: Vec<(String, i32, i32, f64)>,
+    pub season: SeasonFile,
+    pub saved_season_json: String,
+    pub standings: Vec<StandingRow>,
+    pub save_state: String,
+    pub coach_driver: usize,
+    pub coach_sector: i32,
+    pub coach_surface: i32,
+    pub coach_text: String,
+    season_path: Option<PathBuf>,
+
+    // Replay (Go + Scala + Perl)
+    pub replay_available: bool,
+    pub replay_open: bool,
+    pub replay_running: bool,
+    pub replay_playhead_ms: f64,
+    pub replay_duration_ms: i32,
+    pub replay_clip: Option<[f64; 3]>,
+    pub replay_clip_end: Option<f64>,
+    pub replay_clip_note: String,
+    pub replay_sample: Option<[f64; 19]>,
+    pub replay_events: Vec<(i32, String)>,
+    pub diary_events: Vec<DiaryEvent>,
+    pub diary_query: String,
+    pub diary_hits: Vec<DiaryEvent>,
+    pub replay_frames: i32,
+    pub last_scene: [f64; 16],
+    last_frame_at: f64,
+    dirty_frame: bool,
+}
+
+impl WeekendSim {
+    pub fn new(headless: bool) -> Result<Self, String> {
+        let (db_path, season_path) = if headless {
+            (None, None)
+        } else if let Some(dirs) =
+            directories::ProjectDirs::from("io.github.nicolas-found42", "Frankenrace", "Frankenrace")
+        {
+            let dir = dirs.data_dir().to_path_buf();
+            let _ = std::fs::create_dir_all(&dir);
+            (
+                Some(dir.join("timing.sqlite")),
+                Some(dir.join("frankenrace-season-v2.json")),
+            )
+        } else {
+            (None, None)
+        };
+
+        let mut rt = Runtimes::new(db_path.as_deref())?;
+        let audio = if headless {
+            AudioEngine::headless()
+        } else {
+            AudioEngine::start()
+        };
+        rt.count("Rust");
+        rt.count("Zig");
+
+        let track = rt.build_track();
+        let barriers = Barriers::load();
+        let logo_pts: Vec<[f64; 2]> = (0..TRACK_N)
+            .step_by(2)
+            .map(|i| [track.pts_x[i], -track.pts_y[i]])
+            .collect();
+        let logo_path = rt.trace_logo_minimap(&logo_pts)?;
+
+        let mut kerbs = HashSet::new();
+        for kerb in track.kerbs.iter().take(track.kerb_count.max(0) as usize) {
+            kerbs.insert((kerb.idx, kerb.side));
+        }
+
+        let drill_dry = rt.bash_drill("dry")?;
+        let drill_wet = rt.bash_drill("wet")?;
+        let manifest = load_manifest();
+
+        let mut sim = Self {
+            rt,
+            audio,
+            track,
+            barriers,
+            logo_path,
+            manifest,
+            fx: Effects::default(),
+            rng: Rng::new(181),
+            session: SessionKind::GrandPrix,
+            phase: RacePhase::Countdown,
+            started: false,
+            ended: false,
+            active: false,
+            total_laps: 3,
+            race_time: 0.0,
+            countdown_timer: COUNTDOWN_SECONDS,
+            last_countdown_stage: 4,
+            go_banner_timer: 0.0,
+            banner_text: String::new(),
+            banner_sub: String::new(),
+            banner_timer: 0.0,
+            wrong_way_timer: 0.0,
+            legend_fade_timer: 9.0,
+            finished_count: 0,
+            cam_x: 0.0,
+            cam_y: 0.0,
+            cam_zoom: 1.0,
+            cam_shake: 0.0,
+            pursuit_angle: None,
+            clock_acc: 0.0,
+            clock_ticks: 0,
+            red_mask: 0,
+            green: false,
+            cars: Vec::new(),
+            grid: Vec::new(),
+            qualifying_grid: None,
+            completed: Vec::new(),
+            water: [0.0; 6],
+            forecast: [0.0; 6],
+            showers: [0.0; 6],
+            flags: [0; 6],
+            max_water: 0.0,
+            seen_rain: false,
+            last_weather_at: -1.0,
+            weather_label: "Dry".into(),
+            camera: CameraView::Follow,
+            light: LightMode::Day,
+            weather_mode: WeatherMode::Session,
+            show_labels: true,
+            show_hud: true,
+            auto_drive: true,
+            tire_choice: 1,
+            manual_steer: 0.0,
+            pit_call_label: "Call pit stop".into(),
+            prev_s: HashMap::new(),
+            last_split_at: HashMap::new(),
+            initial_crossings: HashSet::new(),
+            crossings: 0,
+            tower: Vec::new(),
+            gains: Vec::new(),
+            leaders: Vec::new(),
+            ruling: "Grid inspection complete.".into(),
+            radio_msg: "Pit wall ready.".into(),
+            tire_status: "Slicks · fresh".into(),
+            target_kmh: 0,
+            actual_kmh: 0,
+            printout: String::new(),
+            official: false,
+            last_radio_at: -1.0,
+            last_leader: String::new(),
+            last_lap_seen: HashMap::new(),
+            finished_marked: HashSet::new(),
+            result_finalized: false,
+            kerbs,
+            roll_cache: HashMap::new(),
+            kerb_cache: HashMap::new(),
+            max_bounce: 0.0,
+            max_roll: 0.0,
+            drill_dry,
+            drill_wet,
+            active_drill: None,
+            drill_weather_wet: false,
+            pending_drill_launch: false,
+            drill_state: String::new(),
+            prev_bin: HashMap::new(),
+            lap_buffers: HashMap::new(),
+            laps: Vec::new(),
+            lap_a: 0,
+            lap_b: 0,
+            lap_distance: 50,
+            dart_plot: DartComparison {
+                readout: "Complete a lap to compare telemetry.".into(),
+                cursor_x: 220.0,
+                series: Vec::new(),
+            },
+            dirty_laps: HashSet::new(),
+            session_splits: Vec::new(),
+            recent_samples: Vec::new(),
+            season: SeasonFile::default(),
+            saved_season_json: r#"{"version":2,"rounds":[]}"#.into(),
+            standings: Vec::new(),
+            save_state: String::new(),
+            coach_driver: 0,
+            coach_sector: 1,
+            coach_surface: 0,
+            coach_text: String::new(),
+            season_path,
+            replay_available: false,
+            replay_open: false,
+            replay_running: false,
+            replay_playhead_ms: 0.0,
+            replay_duration_ms: 0,
+            replay_clip: None,
+            replay_clip_end: None,
+            replay_clip_note: String::new(),
+            replay_sample: None,
+            replay_events: Vec::new(),
+            diary_events: Vec::new(),
+            diary_query: String::new(),
+            diary_hits: Vec::new(),
+            replay_frames: 0,
+            last_scene: [0.0; 16],
+            last_frame_at: -1.0,
+            dirty_frame: false,
+        };
+
+        // Load persisted season or initialize empty season via F# + VB.NET + R
+        let initial_json = sim
+            .season_path
+            .as_ref()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .unwrap_or_else(|| r#"{"version":2,"rounds":[]}"#.into());
+        if sim.commit_season(&initial_json, false).is_err() {
+            let _ = sim.commit_season(r#"{"version":2,"rounds":[]}"#, false);
+            sim.save_state = "Saved season could not be read. Import a valid copy.".into();
+        }
+        sim.update_coach();
+        sim.reset_race();
+        Ok(sim)
+    }
+
+    pub fn player(&self) -> &CarState {
+        self.cars
+            .iter()
+            .find(|c| c.is_player)
+            .unwrap_or(&self.cars[0])
+    }
+
+    pub fn red_count(&mut self) -> i32 {
+        self.rt.pack_gantry(self.red_mask, self.green).0
+    }
+
+    pub fn can_request_pit(&self) -> bool {
+        let player = self.player();
+        !self.auto_drive && self.started && !self.ended && !player.finished && player.pit_phase < 2
+    }
+
+    pub fn request_pit(&mut self, compound: i32) {
+        if !self.can_request_pit() {
+            return;
+        }
+        if let Some(p) = self.cars.iter_mut().find(|c| c.is_player) {
+            p.wanted = compound;
+            self.pit_call_label = format!(
+                "Box requested · {}",
+                if compound != 0 { "wets" } else { "slicks" }
+            );
+        }
+    }
+
+    pub fn start_from_grid(&mut self) {
+        if self.started {
+            return;
+        }
+        self.started = true;
+    }
+
+    pub fn start_session(&mut self, session: SessionKind, clear_weekend: bool, keep_drill: bool) {
+        if clear_weekend {
+            self.recent_samples.clear();
+            self.completed.clear();
+            self.qualifying_grid = None;
+            if !keep_drill {
+                self.active_drill = None;
+                self.drill_state.clear();
+            }
+        } else if !keep_drill && self.active_drill.is_some() {
+            self.active_drill = None;
+            self.drill_state.clear();
+        }
+        self.session = session;
+        self.started = false;
+        self.reset_race();
+        self.started = true;
+    }
+
+    pub fn start_weekend(&mut self) {
+        self.start_session(SessionKind::Practice, true, false);
+    }
+
+    pub fn start_gp_only(&mut self) {
+        self.start_session(SessionKind::GrandPrix, true, false);
+    }
+
+    pub fn start_corner_drill(&mut self, wet: bool) {
+        self.drill_weather_wet = wet;
+        self.active_drill = Some(if wet {
+            self.drill_wet.clone()
+        } else {
+            self.drill_dry.clone()
+        });
+        self.start_session(SessionKind::Practice, true, true);
+    }
+
+    pub fn advance_next_session(&mut self) {
+        if self.phase != RacePhase::Finished {
+            return;
+        }
+        if self.session == SessionKind::Qualifying && self.qualifying_grid.is_none() {
+            return;
+        }
+        self.start_session(self.session.next(), self.session.clear_on_next(), false);
+    }
+
+    pub fn set_weather_mode(&mut self, mode: WeatherMode) {
+        self.weather_mode = mode;
+        self.sample_weather(self.race_time);
+    }
+
+    pub fn reset_race(&mut self) {
+        self.total_laps = self.session.laps();
+        let lineup: Vec<CarDef> = if self.session.records_round()
+            && let Some(qual) = &self.qualifying_grid
+        {
+            qual.iter()
+                .filter_map(|name| CAR_DEFS.iter().find(|d| d.name == name).copied())
+                .collect()
+        } else {
+            CAR_DEFS.to_vec()
+        };
+
+        self.cars = lineup
+            .iter()
+            .enumerate()
+            .map(|(i, &def)| create_car(&self.track, def, i))
+            .collect();
+        self.grid = self.cars.iter().map(|c| c.name.to_string()).collect();
+
+        self.fx.clear();
+        self.phase = RacePhase::Countdown;
+        self.countdown_timer = COUNTDOWN_SECONDS;
+        self.last_countdown_stage = 4;
+        self.go_banner_timer = 0.0;
+        self.race_time = 0.0;
+        self.finished_count = 0;
+        self.banner_text.clear();
+        self.banner_sub.clear();
+        self.banner_timer = 0.0;
+        self.wrong_way_timer = 0.0;
+        self.legend_fade_timer = 9.0;
+        self.cam_shake = 0.0;
+        self.pursuit_angle = None;
+        let (px, py) = {
+            let player = self.player();
+            (player.x, player.y)
+        };
+        self.cam_x = px;
+        self.cam_y = py;
+        self.cam_zoom = 1.0;
+
+        self.clock_acc = 0.0;
+        self.clock_ticks = 0;
+        let (rm, gr) = self.rt.pulse_gantry(true);
+        self.red_mask = rm;
+        self.green = gr;
+
+        self.active = false;
+        self.ended = false;
+        self.manual_steer = 0.0;
+        self.pit_call_label = "Call pit stop".into();
+        self.tire_choice = 1;
+        self.radio_msg = "Pit wall ready.".into();
+        self.tire_status = "Slicks · fresh".into();
+        self.last_radio_at = -1.0;
+        self.last_weather_at = -1.0;
+        self.last_frame_at = -1.0;
+        self.dirty_frame = false;
+        self.last_leader.clear();
+        self.last_lap_seen.clear();
+        self.finished_marked.clear();
+        self.result_finalized = false;
+
+        self.prev_s = self
+            .cars
+            .iter()
+            .map(|c| (c.name.to_string(), c.s))
+            .collect();
+        self.last_split_at.clear();
+        self.initial_crossings.clear();
+        self.crossings = 0;
+        self.printout.clear();
+        self.official = false;
+        self.completed.retain(|c| c.session != self.session);
+        let _ = self.rt.db.clear();
+        self.refresh_tower();
+        self.ruling = if self.session == SessionKind::Qualifying {
+            "One timed lap sets the starting grid.".into()
+        } else {
+            "Grid inspection complete.".into()
+        };
+
+        self.max_bounce = 0.0;
+        self.max_roll = 0.0;
+        self.pending_drill_launch = self.active_drill.is_some();
+        self.prev_bin.clear();
+        self.lap_buffers.clear();
+        self.dirty_laps.clear();
+        self.session_splits.clear();
+        self.drill_state = match &self.active_drill {
+            Some(d) => format!(
+                "Turn drill · {} · {}",
+                if d.water > 0.0 { "wet" } else { "dry" },
+                if d.tire == "wet" { "wets" } else { "slicks" }
+            ),
+            None => String::new(),
+        };
+
+        self.replay_available = false;
+        self.replay_open = false;
+        self.replay_running = false;
+        self.replay_clip = None;
+        self.replay_clip_end = None;
+        self.replay_clip_note.clear();
+        self.replay_sample = None;
+        self.replay_events.clear();
+        self.diary_events.clear();
+        self.diary_query.clear();
+        self.diary_hits.clear();
+        self.rt.go_replay_reset();
+
+        self.water = [0.0; 6];
+        self.forecast = [0.0; 6];
+        self.showers = [0.0; 6];
+        self.flags = [0; 6];
+        self.max_water = 0.0;
+        self.seen_rain = false;
+        self.sample_weather(0.0);
+        self.record_frame(0.0, false);
+        self.update_rankings();
+    }
+
+    pub fn step(&mut self, raw_dt: f64, input: InputState, view_w: f64, view_h: f64) {
+        let dt = raw_dt.clamp(0.001, 0.05);
+        self.rt.count("Rust");
+
+        if self.replay_open && self.replay_running {
+            let limit = self
+                .replay_clip_end
+                .unwrap_or(self.replay_duration_ms as f64);
+            self.replay_playhead_ms = (self.replay_playhead_ms + dt * 1000.0).min(limit);
+            if self.replay_playhead_ms >= limit {
+                self.replay_running = false;
+                self.replay_clip_end = None;
+            }
+            self.replay_sample = self.rt.go_replay_seek(self.replay_playhead_ms.round() as i32);
+            return;
+        }
+
+        if self.ended {
+            self.audio.silence_engine();
+            return;
+        }
+
+        if self.legend_fade_timer > 0.0 {
+            self.legend_fade_timer = (self.legend_fade_timer - dt).max(0.0);
+        }
+        if self.banner_timer > 0.0 {
+            self.banner_timer = (self.banner_timer - dt).max(0.0);
+        }
+        if self.go_banner_timer > 0.0 {
+            self.go_banner_timer = (self.go_banner_timer - dt).max(0.0);
+        }
+        if self.cam_shake > 0.0 {
+            self.cam_shake = (self.cam_shake - dt * 28.0).max(0.0);
+        }
+
+        if self.phase == RacePhase::Countdown {
+            if !self.started {
+                return;
+            }
+            self.countdown_timer -= dt;
+            self.clock_acc += dt;
+            let edges = ((self.clock_acc + 0.75 + 1e-9).floor() as i32).min(4);
+            while self.clock_ticks < edges {
+                let (rm, gr) = self.rt.pulse_gantry(false);
+                self.red_mask = rm;
+                self.green = gr;
+                self.clock_ticks += 1;
+            }
+            let stage = self.countdown_timer.ceil() as i32;
+            if stage < self.last_countdown_stage && (1..=3).contains(&stage) {
+                self.last_countdown_stage = stage;
+                self.audio.play_countdown_beep(false);
+            }
+            if self.green {
+                self.phase = RacePhase::Racing;
+                self.go_banner_timer = 1.05;
+                self.audio.play_countdown_beep(true);
+            }
+            for car in &mut self.cars {
+                if car.is_player && !self.auto_drive {
+                    car.steer = f64::from(input.right) - f64::from(input.left);
+                }
+                car.vx = 0.0;
+                car.vy = 0.0;
+                car.speed = 0.0;
+                car.wheel_angle = lerp(car.wheel_angle, car.steer * 0.48, (dt * 14.0).clamp(0.0, 1.0));
+            }
+            let pedal = self
+                .rt
+                .kotlin_pedals(0, i32::from(input.throttle))
+                .unwrap_or(0);
+            let parked_gas = (pedal & 1) != 0;
+            self.audio
+                .set_engine(if parked_gas { 0.25 } else { 0.04 }, parked_gas, 0.0);
+            self.rt.count("Zig");
+        } else {
+            self.race_time += dt;
+            if !self.active {
+                self.apply_drill_if_pending();
+                self.active = true;
+                self.mark_event(0.0, "Lights out");
+            }
+            if self.race_time - self.last_weather_at >= 0.16 {
+                self.sample_weather(self.race_time);
+                self.last_weather_at = self.race_time;
+            }
+
+            let n_cars = self.cars.len();
+            for i in 0..n_cars {
+                self.update_car(i, dt, input);
+            }
+            self.resolve_collisions();
+            self.update_rankings();
+            self.update_roof_signals();
+
+            let p = self.player();
+            let spd_norm = (p.speed / MAX_SPEED).clamp(0.0, 1.0) as f32;
+            let slip_sound = if !p.on_grass && p.drift_level > 0.28 {
+                ((p.drift_level - 0.28) / 0.72) as f32
+            } else {
+                0.0
+            };
+            self.audio
+                .set_engine(spd_norm, p.throttle > 0.0 && !p.finished, slip_sound);
+            self.rt.count("Zig");
+        }
+
+        // Advance skids & particles via Native Assembly
+        self.rt.step_skids(&mut self.fx.skids, dt as f32);
+        let drag_mul = (-3.5 * dt).exp() as f32;
+        let mut idx = self.fx.particles.len();
+        while idx > 0 {
+            idx -= 1;
+            if !self
+                .rt
+                .step_particle(&mut self.fx.particles[idx], dt as f32, drag_mul)
+            {
+                self.fx.particles.swap_remove(idx);
+            }
+        }
+
+        // Camera follow
+        let (px, py, pvx, pvy, pspd, pseg) = {
+            let p = self.player();
+            (p.x, p.y, p.vx, p.vy, p.speed, p.seg_idx as usize)
+        };
+        let cam_follow = (dt * 8.5).clamp(0.0, 1.0);
+        self.cam_x = lerp(self.cam_x, px + pvx * 0.17, cam_follow);
+        self.cam_y = lerp(self.cam_y, py + pvy * 0.17, cam_follow);
+        let base_scale = (view_w.min(view_h) / 860.0).clamp(0.72, 1.18);
+        let speed_zoom = base_scale * (1.0 - (pspd / 650.0).clamp(0.0, 1.0) * 0.11);
+        self.cam_zoom = lerp(self.cam_zoom, speed_zoom, (dt * 4.5).clamp(0.0, 1.0));
+        self.target_kmh = (self.track.target_speed[pseg % TRACK_N] * KMH_PER_UNIT).round() as i32;
+        self.actual_kmh = (pspd * KMH_PER_UNIT).round() as i32;
+
+        self.step_telemetry();
+    }
+
+    fn apply_drill_if_pending(&mut self) {
+        if !self.pending_drill_launch {
+            return;
+        }
+        let Some(drill) = self.active_drill.clone() else {
+            return;
+        };
+        self.pending_drill_launch = false;
+        let mut order: Vec<usize> = (0..self.cars.len()).collect();
+        order.sort_by_key(|&i| !self.cars[i].is_player);
+        for (rank_i, ci) in order.into_iter().enumerate() {
+            let s = drill.station - 2.4 * rank_i as f64;
+            let lat = if rank_i == 0 {
+                drill.lateral
+            } else if rank_i % 2 != 0 {
+                18.0
+            } else {
+                -18.0
+            };
+            let (x, y, angle) = self.lane_at(s, lat);
+            let car = &mut self.cars[ci];
+            car.x = x;
+            car.y = y;
+            car.angle = angle;
+            car.seg_idx = s.floor() as i32;
+            car.s = s;
+            car.lat = lat;
+            car.speed = drill.speed;
+            car.vx = angle.cos() * drill.speed;
+            car.vy = angle.sin() * drill.speed;
+            car.compound = i32::from(drill.tire == "wet");
+            self.prev_s.insert(car.name.to_string(), s);
+        }
+    }
+
+    fn lane_frame(&self, s: f64) -> (f64, f64, f64, f64, f64) {
+        let floor_s = s.floor();
+        let i = (floor_s as isize).rem_euclid(TRACK_N as isize) as usize;
+        let next = (i + 1) % TRACK_N;
+        let dx = self.track.pts_x[next] - self.track.pts_x[i];
+        let dy = self.track.pts_y[next] - self.track.pts_y[i];
+        let len = dx.hypot(dy).max(1e-9);
+        let f = s - floor_s;
+        (
+            self.track.pts_x[i] + dx * f,
+            self.track.pts_y[i] + dy * f,
+            -dy / len,
+            dx / len,
+            dy.atan2(dx),
+        )
+    }
+
+    pub fn lane_at(&self, s: f64, lateral: f64) -> (f64, f64, f64) {
+        let (x, y, nx, ny, angle) = self.lane_frame(s);
+        (x + nx * lateral, y + ny * lateral, angle)
+    }
+
+    fn update_car(&mut self, i: usize, dt: f64, input: InputState) {
+        // 1. MATLAB suspension step
+        let (speed, ang_vel, s_val, lat_val, pit_phase, on_kerb_last, impact_at, body_roll) = {
+            let c = &self.cars[i];
+            (
+                c.speed,
+                c.ang_vel,
+                c.s,
+                c.lat,
+                c.pit_phase,
+                c.on_kerb_last,
+                c.impact_at,
+                c.body_roll,
+            )
+        };
+        let lateral_q = (((speed * ang_vel / 30.0).round() as i32) * 30).clamp(-2400, 2400);
+        let roll_target = if let Some(&cached) = self.roll_cache.get(&lateral_q) {
+            cached
+        } else {
+            let val = self.rt.matlab_roll(f64::from(lateral_q));
+            self.roll_cache.insert(lateral_q, val);
+            val
+        };
+        let new_roll = body_roll + 0.14 * (roll_target - body_roll);
+        self.max_roll = self.max_roll.max(new_roll.abs());
+
+        let sign_lat = if lat_val > 0.0 {
+            1
+        } else if lat_val < 0.0 {
+            -1
+        } else {
+            0
+        };
+        let on_kerb =
+            self.kerbs.contains(&(s_val.floor() as i32, sign_lat)) && (lat_val.abs() - 83.0).abs() < 17.0;
+        let contact = on_kerb && pit_phase < 2 && speed > 30.0;
+        let (new_impact_at, new_impact_gain) =
+            if contact && (!on_kerb_last || self.race_time - impact_at > 0.18) {
+                (
+                    self.race_time,
+                    (speed / 135.0).clamp(0.35, 3.8) * f64::from(sign_lat),
+                )
+            } else {
+                (impact_at, self.cars[i].impact_gain)
+            };
+        let age = self.race_time - new_impact_at;
+        let heave = if (0.0..=0.65).contains(&age) {
+            let frame = (age * 60.0).round() as i32;
+            let gain_q = (new_impact_gain * 4.0).round() as i32;
+            if let Some(&cached) = self.kerb_cache.get(&(frame, gain_q)) {
+                cached
+            } else {
+                let val = self.rt.matlab_kerb(f64::from(frame) / 60.0, f64::from(gain_q) / 4.0);
+                self.kerb_cache.insert((frame, gain_q), val);
+                val
+            }
+        } else {
+            0.0
+        };
+        self.max_bounce = self.max_bounce.max(heave.abs());
+        {
+            let c = &mut self.cars[i];
+            c.body_roll = new_roll;
+            c.on_kerb_last = contact;
+            c.impact_at = new_impact_at;
+            c.impact_gain = new_impact_gain;
+            c.heave = heave;
+        }
+
+        // 2. C++ tire wear & grip
+        let sec = sector_of(self.cars[i].s);
+        let local_water = self.water[sec];
+        let (new_wear, new_grip) = self.rt.tire_step(
+            self.cars[i].wear,
+            self.cars[i].speed,
+            self.cars[i].steer,
+            local_water,
+            self.cars[i].compound != 0,
+            dt,
+        );
+        self.cars[i].wear = new_wear;
+        self.cars[i].grip = new_grip;
+
+        // 3. Java shared driver (when AI or finished)
+        if (!self.cars[i].is_player || self.auto_drive || self.cars[i].finished)
+            && self.cars[i].pit_phase < 2
+        {
+            self.drive_car_java(i, local_water, sec);
+        }
+
+        // 4. C# pit FSM + Swift pit lane spline
+        if self.step_pit_stop(i, dt) {
+            if !self.cars[i].finished && self.cars[i].next_cp > 0 && self.check_crossing(i) {
+                self.cars[i].next_cp = (self.cars[i].next_cp + 1) % 6;
+            }
+            return;
+        }
+
+        // 5. Kotlin manual controls
+        if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
+            let new_steer = self
+                .rt
+                .kotlin_steering(
+                    f64::from(input.left),
+                    f64::from(input.right),
+                    self.manual_steer,
+                    dt,
+                )
+                .unwrap_or(0.0);
+            self.manual_steer = new_steer;
+            let key_mask = i32::from(input.throttle)
+                | (i32::from(input.brake) << 1)
+                | (i32::from(input.handbrake) << 2);
+            let pedals = self.rt.kotlin_pedals(0, key_mask).unwrap_or(key_mask);
+            let c = &mut self.cars[i];
+            c.steer = new_steer;
+            c.throttle = f64::from(pedals & 1);
+            c.brake = f64::from((pedals >> 1) & 1);
+            c.handbrake = (pedals & 4) != 0;
+            if c.throttle > 0.0 || c.brake > 0.0 || c.steer != 0.0 || c.handbrake {
+                self.legend_fade_timer = self.legend_fade_timer.min(2.5);
+            }
+        }
+
+        // 6. Rust car dynamics, tire effects, barrier collision, checkpoints
+        let sector_cap = if self.flags[sec] != 0 {
+            YELLOW_SPEED_CAP
+        } else {
+            CLEAR_SPEED_CAP
+        };
+        let basis = step_car_dynamics(
+            &mut self.cars[i],
+            &self.track,
+            sector_cap,
+            dt,
+            &mut self.fx,
+            &mut self.rng,
+        );
+        emit_tire_effects(&mut self.cars[i], &basis, &mut self.fx, &mut self.rng);
+        let (tk, impact) = resolve_barrier_collision(
+            &mut self.cars[i],
+            &self.track,
+            &self.barriers,
+            &basis,
+            &mut self.fx,
+            &mut self.rng,
+        );
+        if impact > 0.0 && self.cars[i].is_player {
+            self.cam_shake = self.cam_shake.max(impact * 9.5);
+            self.audio.play_crash(impact as f32);
+        }
+
+        if !self.cars[i].finished {
+            if self.check_crossing(i) {
+                let c = &mut self.cars[i];
+                if c.next_cp > 0 {
+                    c.next_cp = (c.next_cp + 1) % 6;
+                } else {
+                    let lap_dur = self.race_time - c.lap_start_time;
+                    c.last_lap_time = lap_dur;
+                    if lap_dur < c.best_lap {
+                        c.best_lap = lap_dur;
+                    }
+                    c.lap_start_time = self.race_time;
+                    if c.lap >= self.total_laps {
+                        c.finished = true;
+                        c.finish_time = self.race_time;
+                        self.finished_count += 1;
+                        c.finish_rank = self.finished_count;
+                        if c.is_player {
+                            self.phase = RacePhase::Finished;
+                            if self.session.records_round() && c.finish_rank == 1 {
+                                if let Ok(notes) = self.rt.rockstar_notes() {
+                                    self.audio.play_podium_notes(&notes);
+                                }
+                            } else {
+                                self.audio.play_finish_chime();
+                            }
+                        }
+                    } else {
+                        c.lap += 1;
+                        c.next_cp = 1;
+                        if c.is_player {
+                            self.audio.play_lap_chime();
+                            self.banner_text = if c.lap == self.total_laps {
+                                "FINAL LAP!".into()
+                            } else {
+                                format!("LAP {} / {}", c.lap, self.total_laps)
+                            };
+                            self.banner_sub = format!("SPLIT  {}", format_time(lap_dur));
+                            self.banner_timer = 2.3;
+                        }
+                    }
+                }
+            }
+            if self.cars[i].is_player {
+                let dot = basis.nfx * tk.tx + basis.nfy * tk.ty;
+                if dot < -0.45 && self.cars[i].speed > 75.0 {
+                    self.wrong_way_timer = (self.wrong_way_timer + dt * 3.0).min(1.0);
+                } else {
+                    self.wrong_way_timer = (self.wrong_way_timer - dt * 4.0).max(0.0);
+                }
+            }
+        }
+    }
+
+    fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
+        let c_s = self.cars[i].s;
+        let c_speed = self.cars[i].speed;
+        let look = self.rt.java_look_ahead(c_speed).unwrap_or(5.0);
+        let sample = (c_s + look).rem_euclid(TRACK_N as f64);
+        let (tx, ty, nx, ny, _) = self.lane_frame(sample);
+
+        let mut gap = TRACK_N as f64;
+        let mut offset = 0.0;
+        for (j, other) in self.cars.iter().enumerate() {
+            if j == i || other.pit_phase >= 2 || other.finished {
+                continue;
+            }
+            let ahead = (other.s - c_s).rem_euclid(TRACK_N as f64);
+            if ahead > 0.0 && ahead < gap {
+                gap = ahead;
+                offset = other.lat;
+            }
+        }
+
+        let may_pit = !self.cars[i].finished
+            && self.session.allow_pit()
+            && self.cars[i].pit_phase == 0
+            && self.race_time - self.cars[i].plan_at > 0.65;
+        let corner_idx = ((c_s + 3.0).floor() as usize) % TRACK_N;
+        let forecast_mean = self.forecast.iter().sum::<f64>() / 6.0;
+        let remaining = (f64::from(self.session.laps() + 1 - self.cars[i].lap) - c_s / TRACK_N as f64)
+            .clamp(0.0, f64::from(self.session.laps()));
+        let limit = if self.flags[sec] != 0 {
+            YELLOW_SPEED_CAP
+        } else {
+            CLEAR_SPEED_CAP
+        };
+
+        let command = self
+            .rt
+            .java_drive(
+                tx - self.cars[i].x,
+                ty - self.cars[i].y,
+                nx,
+                ny,
+                self.cars[i].angle,
+                c_speed,
+                self.cars[i].lat,
+                gap,
+                offset,
+                self.track.target_speed[corner_idx],
+                self.cars[i].grip,
+                limit,
+                self.race_time,
+                local_water,
+                forecast_mean,
+                remaining,
+                self.cars[i].wear,
+                self.cars[i].compound,
+                i32::from(may_pit),
+                i32::from(self.cars[i].finished),
+            )
+            .unwrap_or(0) as u32;
+
+        let pedal = ((((command >> 10) & 2047) as f64) - 1000.0) / 1000.0;
+        let steer = (((command & 1023) as f64) - 500.0) / 500.0;
+        let order = ((command >> 22) & 3) as i32;
+        let c = &mut self.cars[i];
+        c.steer = steer;
+        c.throttle = pedal.max(0.0);
+        c.brake = (-pedal).max(0.0);
+        c.handbrake = (command & (1 << 21)) != 0;
+        if may_pit {
+            c.wanted = order - 1;
+            c.plan_at = self.race_time;
+        }
+        if !c.finished {
+            c.ai_ticks += 1;
+            if order != 0 {
+                c.ai_orders += 1;
+            }
+        }
+    }
+
+    fn pit_travel_times(anchor: f64, box_station: f64) -> (f64, f64) {
+        let t_in = ((box_station - anchor) * STATION_METERS) / PIT_SPEED + PIT_APPROACH_PAD;
+        let t_out = ((PIT_EXIT_STATION - box_station) * STATION_METERS) / PIT_SPEED + PIT_APPROACH_PAD;
+        (t_in, t_out)
+    }
+
+    fn place_car_on_pit_lane(&mut self, i: usize, station: f64) {
+        let anchor = self.cars[i].pit_anchor;
+        let start_lat = self.cars[i].pit_start_lat;
+        let stall = self.cars[i].stall_index;
+        let denom = (PIT_MERGE_END - anchor).max(0.1);
+        let q1 = ((station - anchor) / denom).clamp(0.0, 1.0);
+        let lat1 = self.rt.swift_service_offset(station, stall)
+            + start_lat * (1.0 - q1 * q1 * (3.0 - 2.0 * q1));
+        let q2 = ((station + 0.04 - anchor) / denom).clamp(0.0, 1.0);
+        let lat2 = self.rt.swift_service_offset(station + 0.04, stall)
+            + start_lat * (1.0 - q2 * q2 * (3.0 - 2.0 * q2));
+        let (px, py, _) = self.lane_at(station, lat1);
+        let (qx, qy, _) = self.lane_at(station + 0.04, lat2);
+        let c = &mut self.cars[i];
+        c.x = px;
+        c.y = py;
+        c.angle = (qy - py).atan2(qx - px);
+        c.s = station;
+        c.seg_idx = station.floor() as i32;
+        c.lat = lat1;
+    }
+
+    fn step_pit_stop(&mut self, i: usize, dt: f64) -> bool {
+        let prev_phase = self.cars[i].pit_phase;
+        let ms = ((self.race_time - self.cars[i].phase_since) * 1000.0).round() as i32;
+        let at_entry = self.cars[i].s >= PIT_ENTRY_START
+            && self.cars[i].s < PIT_ENTRY_END
+            && self.cars[i].lap >= 1
+            && self.cars[i].speed > 12.0;
+
+        let mut box_station = 0.0;
+        let mut travel_in = 1.0;
+        let mut travel_out = 1.0;
+        let mut crew_clock = ms;
+        if prev_phase >= 2 {
+            box_station = self.rt.swift_stall_station(self.cars[i].stall_index);
+            (travel_in, travel_out) = Self::pit_travel_times(self.cars[i].pit_anchor, box_station);
+            if prev_phase == 2 {
+                crew_clock = ((f64::from(ms) * 0.5) / travel_in).round() as i32;
+            } else if prev_phase == 4 {
+                crew_clock = ((f64::from(ms) * 0.6) / travel_out).round() as i32;
+            }
+        }
+
+        let next_phase = self
+            .rt
+            .csharp_advance_pit(
+                prev_phase,
+                i32::from(!self.cars[i].finished && self.cars[i].wanted >= 0),
+                i32::from(at_entry),
+                crew_clock,
+            )
+            .unwrap_or(prev_phase);
+
+        if next_phase != prev_phase {
+            self.cars[i].pit_phase = next_phase;
+            self.cars[i].phase_since = self.race_time;
+            if next_phase == 2 {
+                let name = self.cars[i].name.to_string();
+                let lap = self.cars[i].lap;
+                self.dirty_laps.insert(format!("{name}/{lap}"));
+                self.dirty_laps.insert(format!("{name}/{}", lap + 1));
+                let s_now = self.cars[i].s;
+                let stall = self.cars[i].stall_index;
+                let svc = self.rt.swift_service_offset(s_now, stall);
+                self.cars[i].pit_anchor = s_now;
+                self.cars[i].pit_start_lat = self.cars[i].lat - svc;
+                self.cars[i].ang_vel = 0.0;
+                box_station = self.rt.swift_stall_station(stall);
+                (travel_in, travel_out) = Self::pit_travel_times(s_now, box_station);
+            } else if next_phase == 4 {
+                let c = &mut self.cars[i];
+                c.compound = c.wanted.max(0);
+                c.wanted = -1;
+                c.wear = 0.0;
+                c.stops += 1;
+            } else if next_phase == 0 {
+                self.place_car_on_pit_lane(i, PIT_EXIT_STATION);
+                let c = &mut self.cars[i];
+                c.speed = PIT_SPEED;
+                c.vx = PIT_SPEED * c.angle.cos();
+                c.vy = PIT_SPEED * c.angle.sin();
+                c.ang_vel = 0.0;
+                if c.is_player {
+                    self.pit_call_label = "Call pit stop".into();
+                }
+            }
+            let note = match next_phase {
+                0 => "Rejoined",
+                1 => "Pit request",
+                2 => "Pit entry",
+                3 => "Crew servicing",
+                _ => {
+                    if self.cars[i].compound != 0 {
+                        "Wets fitted"
+                    } else {
+                        "Slicks fitted"
+                    }
+                }
+            };
+            let car_name = self.cars[i].name;
+            self.mark_event(self.race_time, &format!("{car_name} · {note}"));
+        }
+
+        if self.cars[i].pit_phase < 2 {
+            return false;
+        }
+        let elapsed = self.race_time - self.cars[i].phase_since;
+        let denom = if self.cars[i].pit_phase == 4 {
+            travel_out
+        } else {
+            travel_in
+        };
+        let q = (elapsed / denom).clamp(0.0, 1.0);
+        let station = if self.cars[i].pit_phase == 2 {
+            self.cars[i].pit_anchor + (box_station - self.cars[i].pit_anchor) * (q + q * q - q * q * q)
+        } else if self.cars[i].pit_phase == 4 {
+            box_station + (PIT_EXIT_STATION - box_station) * (2.0 * q * q - q * q * q)
+        } else {
+            box_station
+        };
+        let (prev_x, prev_y) = (self.cars[i].x, self.cars[i].y);
+        self.place_car_on_pit_lane(i, station);
+        let c = &mut self.cars[i];
+        c.vx = (c.x - prev_x) / dt;
+        c.vy = (c.y - prev_y) / dt;
+        c.speed = if c.pit_phase == 3 {
+            0.0
+        } else {
+            c.vx.hypot(c.vy)
+        };
+        c.braking_visual = c.pit_phase == 3;
+        c.handbrake = false;
+        true
+    }
+
+    fn check_crossing(&mut self, i: usize) -> bool {
+        let name = self.cars[i].name.to_string();
+        let cur_s = self.cars[i].s;
+        let before = self.prev_s.get(&name).copied().unwrap_or(cur_s);
+        self.prev_s.insert(name.clone(), cur_s);
+        let delta = wrap_delta(before, cur_s, TRACK_N as f64);
+        if delta == 0.0 {
+            return false;
+        }
+        for (seen, &gate) in CP_INDICES.iter().enumerate() {
+            let g = f64::from(gate);
+            let dist = if delta > 0.0 {
+                (g - before).rem_euclid(TRACK_N as f64)
+            } else {
+                (before - g).rem_euclid(TRACK_N as f64)
+            };
+            if dist <= 0.0 || dist > delta.abs() + 1e-9 {
+                continue;
+            }
+            let launching = delta > 0.0
+                && !self.initial_crossings.contains(&name)
+                && seen == 0
+                && self.cars[i].lap == 1
+                && self.cars[i].next_cp == 1;
+            let dir = if launching {
+                "launch"
+            } else if delta > 0.0 {
+                "forward"
+            } else {
+                "reverse"
+            };
+            let ruling = self
+                .rt
+                .prolog_ruling(self.cars[i].next_cp, seen as i32, dir)
+                .unwrap_or_else(|_| "out_of_order".into());
+            if launching || ruling == "clear" {
+                self.initial_crossings.insert(name.clone());
+            }
+            if ruling == "release" {
+                return false;
+            }
+            if ruling != "clear" {
+                if self.cars[i].is_player {
+                    self.ruling = if ruling == "wrong_direction" {
+                        "Crossing denied · wrong direction.".into()
+                    } else {
+                        format!(
+                            "Crossing denied · expected gate {}, saw {seen}.",
+                            self.cars[i].next_cp
+                        )
+                    };
+                }
+                return false;
+            }
+
+            let prev_t = self.last_split_at.get(&name).copied().unwrap_or(0.0);
+            let sector = if seen == 0 { 6 } else { seen as i32 };
+            let elapsed = self.race_time - prev_t;
+            let lap = self.cars[i].lap;
+            let rank = self.cars[i].rank;
+            let water = self.water[(sector - 1) as usize];
+            let cond = if water < 0.1 {
+                0
+            } else if water < 0.45 {
+                1
+            } else {
+                2
+            };
+            self.session_splits
+                .push((name.clone(), lap, sector, cond, elapsed));
+            if sector == 6 {
+                let key = format!("{name}/{lap}");
+                if let Some(samples) = self.lap_buffers.remove(&key)
+                    && samples.len() > 1
+                {
+                    let prefix = if self.active_drill.is_some() {
+                        "Drill"
+                    } else {
+                        self.session.name()
+                    };
+                    self.laps.push(LapRecord {
+                        label: format!("{prefix} · {name} L{lap}"),
+                        samples,
+                    });
+                    if self.laps.len() > 64 {
+                        self.laps.remove(0);
+                    }
+                    self.lap_b = self.laps.len().saturating_sub(1);
+                    self.refresh_dart_plot();
+                }
+            }
+
+            let _ = self
+                .rt
+                .db
+                .insert_split(&name, lap, sector, self.race_time, elapsed, rank);
+            self.last_split_at.insert(name, self.race_time);
+            self.crossings += 1;
+            self.refresh_tower();
+            if self.cars[i].is_player {
+                self.ruling = format!(
+                    "Lap {lap} · {}",
+                    if seen != 0 {
+                        format!("Gate {seen} cleared.")
+                    } else {
+                        "Finish crossing confirmed.".into()
+                    }
+                );
+            }
+            return true;
+        }
+        false
+    }
+
+    fn resolve_collisions(&mut self) {
+        let mut bodies: Vec<CarCollisionBody> = self
+            .cars
+            .iter()
+            .map(|c| CarCollisionBody {
+                x: c.x,
+                y: c.y,
+                vx: c.vx,
+                vy: c.vy,
+                angle: c.angle,
+                speed: c.speed,
+                pit_phase: c.pit_phase,
+                is_player: i32::from(c.is_player),
+            })
+            .collect();
+        self.rt.count("C");
+        let sparks = ffi::resolve_car_collisions(&mut bodies);
+        for (c, b) in self.cars.iter_mut().zip(bodies.iter()) {
+            c.x = b.x;
+            c.y = b.y;
+            c.vx = b.vx;
+            c.vy = b.vy;
+            c.speed = b.speed;
+        }
+        for ev in sparks {
+            for _ in 0..6 {
+                self.fx.spawn_particle(
+                    ev.hit_x,
+                    ev.hit_y,
+                    (self.rng.next_f64() - 0.5) * 190.0,
+                    (self.rng.next_f64() - 0.5) * 190.0,
+                    2.5 + self.rng.next_f64() * 2.0,
+                    0.24,
+                    COL_SPARK_GOLD,
+                );
+            }
+            if ev.involves_player != 0 {
+                self.cam_shake = self.cam_shake.max(ev.strength * 7.5);
+                self.audio.play_crash((ev.strength * 0.9) as f32);
+            }
+        }
+    }
+
+    fn update_rankings(&mut self) {
+        let mut entries: Vec<CarRankEntry> = self
+            .cars
+            .iter()
+            .map(|c| CarRankEntry {
+                s: c.s,
+                lap: c.lap,
+                next_cp: c.next_cp,
+                finished: i32::from(c.finished),
+                finish_rank: c.finish_rank,
+                progress: c.progress,
+                rank: c.rank,
+            })
+            .collect();
+        self.rt.count("C");
+        ffi::update_rankings(&mut entries);
+        for (c, e) in self.cars.iter_mut().zip(entries.iter()) {
+            c.progress = e.progress;
+            c.rank = e.rank;
+        }
+    }
+
+    fn update_roof_signals(&mut self) {
+        let snapshot: Vec<(f64, f64)> = self.cars.iter().map(|c| (c.s, c.lat)).collect();
+        for i in 0..self.cars.len() {
+            let (si, li) = snapshot[i];
+            let mut nearest_lat = None;
+            let mut best = 12.0;
+            for (j, &(sj, lj)) in snapshot.iter().enumerate() {
+                if i == j {
+                    continue;
+                }
+                let gap = wrap_delta(si, sj, TRACK_N as f64).abs();
+                if gap < best {
+                    best = gap;
+                    nearest_lat = Some(lj);
+                }
+            }
+            let (near, diff) = match nearest_lat {
+                Some(lj) => (1, (lj - li).round() as i32),
+                None => (0, 0),
+            };
+            self.cars[i].roof_signal = self.rt.piet_proximity(near, diff).unwrap_or(0);
+        }
+    }
+
+    fn sample_weather(&mut self, time: f64) {
+        if let Some(drill) = &self.active_drill {
+            self.water = [drill.water; 6];
+            self.forecast = [drill.water; 6];
+            self.showers = [drill.water; 6];
+        } else if self.weather_mode != WeatherMode::Session {
+            let (fixed, model) = if self.weather_mode == WeatherMode::Rain {
+                (17.0, 2)
+            } else {
+                (0.0, 0)
+            };
+            if let Ok(wx) = self.rt.python_weather(fixed, fixed, model) {
+                self.water = wx.water;
+                self.forecast = wx.water;
+                self.showers = wx.showers;
+            }
+        } else if let Ok(wx) = self
+            .rt
+            .python_weather(time, time + 6.0, self.session.code())
+        {
+            self.water = wx.water;
+            self.forecast = wx.forecast;
+            self.showers = wx.showers;
+        }
+
+        for &w in &self.water {
+            self.max_water = self.max_water.max(w);
+        }
+
+        let prev_flags = self.flags;
+        for i in 0..6 {
+            let blocked = self.cars.iter().any(|c| {
+                !c.finished
+                    && c.pit_phase < 2
+                    && c.speed < 25.0
+                    && c.lat.abs() > 63.0
+                    && sector_of(c.s) == i
+                    && time > 5.0
+            });
+            self.flags[i] = self
+                .rt
+                .lua_marshal(self.water[i], blocked, prev_flags[i])
+                .unwrap_or(0);
+        }
+
+        if time > 0.0 {
+            for i in 0..6 {
+                if self.flags[i] != prev_flags[i] {
+                    self.mark_event(
+                        time,
+                        &format!(
+                            "S{}{}",
+                            i + 1,
+                            if self.flags[i] != 0 {
+                                " · Yellow flag"
+                            } else {
+                                " · Green flag"
+                            }
+                        ),
+                    );
+                }
+            }
+            if !self.seen_rain && self.showers.iter().copied().fold(0.0f64, f64::max) > 0.04 {
+                self.seen_rain = true;
+                self.mark_event(time, "Rain reaches the circuit");
+            }
+        }
+
+        self.sync_weather_label();
+    }
+
+    fn sync_weather_label(&mut self) {
+        if self.race_time > 0.0 && !self.cars.is_empty() {
+            let sec = sector_of(self.player().s);
+            let kind = if self.showers[sec] > 0.08 {
+                "Rain"
+            } else if self.water[sec] > 0.12 {
+                "Damp"
+            } else {
+                "Dry"
+            };
+            self.weather_label = format!("{kind} · S{}", sec + 1);
+        } else {
+            let max_s = self.showers.iter().copied().fold(0.0f64, f64::max);
+            let max_w = self.water.iter().copied().fold(0.0f64, f64::max);
+            self.weather_label = if max_s > 0.08 {
+                "Rain".into()
+            } else if max_w > 0.12 {
+                "Damp".into()
+            } else {
+                "Dry".into()
+            };
+        }
+    }
+
+    fn step_telemetry(&mut self) {
+        if self.phase == RacePhase::Finished {
+            self.update_classification();
+        }
+        if !self.active || self.ended {
+            return;
+        }
+
+        // Sample cars for Dart lap comparison
+        for c in &self.cars {
+            if c.finished || (c.s > 300.0 && !self.prev_bin.contains_key(c.name)) {
+                continue;
+            }
+            let bin = ((c.s / TRACK_N as f64) * 100.0).floor().clamp(0.0, 99.0) as i32;
+            if self.prev_bin.get(c.name) == Some(&(c.lap, bin)) {
+                continue;
+            }
+            self.prev_bin.insert(c.name.to_string(), (c.lap, bin));
+            let key = format!("{}/{}", c.name, c.lap);
+            let buf = self.lap_buffers.entry(key).or_default();
+            if buf.is_empty() || bin > buf.last().unwrap()[0] {
+                buf.push([
+                    bin,
+                    (c.speed * KMH_PER_UNIT).round() as i32,
+                    (100.0 * c.throttle).round() as i32,
+                    (100.0 * c.brake).round() as i32,
+                ]);
+            }
+        }
+
+        // Ruby team radio every 300ms
+        let player = self.player().clone();
+        let sec = sector_of(player.s);
+        if self.race_time - self.last_radio_at > 0.3 {
+            let own = self.tower.iter().find(|t| t.driver == player.name);
+            let ahead = own.and_then(|o| {
+                self.tower
+                    .iter()
+                    .find(|t| t.lap == o.lap && t.sector == o.sector && t.elapsed < o.elapsed)
+            });
+            let delta = match (own, ahead) {
+                (Some(o), Some(a)) => o.elapsed - a.elapsed,
+                _ => 0.0,
+            };
+            let gain = self
+                .gains
+                .first()
+                .filter(|g| g.driver == player.name)
+                .map_or(0.0, |g| g.gain);
+            if let Ok(msg) = self.rt.ruby_radio(
+                self.forecast[sec],
+                gain,
+                player.pit_phase,
+                player.compound,
+                player.lap,
+                delta,
+            ) {
+                self.radio_msg = msg;
+            }
+            self.tire_status = format!(
+                "{} · {}% grip",
+                if player.compound != 0 { "Wets" } else { "Slicks" },
+                (player.grip * 100.0).round() as i32
+            );
+            self.sync_weather_label();
+            self.last_radio_at = self.race_time;
+        }
+
+        // Lead changes & lap/finish events
+        if let Some(leader) = self.cars.iter().find(|c| c.rank == 1).map(|c| c.name) {
+            if !self.last_leader.is_empty() && leader != self.last_leader {
+                self.mark_event(self.race_time, &format!("{leader} takes the lead"));
+            }
+            self.last_leader = leader.to_string();
+        }
+
+        let lap_marks: Vec<String> = self
+            .cars
+            .iter()
+            .filter_map(|c| {
+                if c.finished {
+                    if !self.finished_marked.contains(c.name) {
+                        return Some(format!("FINISH:{}", c.name));
+                    }
+                    return None;
+                }
+                let prev = self.last_lap_seen.get(c.name).copied().unwrap_or(1);
+                if prev != c.lap && c.lap > 1 && self.session.records_round() {
+                    return Some(format!("LAP:{}:{}", c.name, c.lap));
+                }
+                None
+            })
+            .collect();
+        for c in &self.cars {
+            if !c.finished {
+                self.last_lap_seen.insert(c.name.to_string(), c.lap);
+            }
+        }
+        for item in lap_marks {
+            if let Some(name) = item.strip_prefix("FINISH:") {
+                self.finished_marked.insert(name.to_string());
+                self.mark_event(self.race_time, &format!("{name} · Finish"));
+            } else if let Some(rest) = item.strip_prefix("LAP:")
+                && let Some((name, lap)) = rest.split_once(':')
+            {
+                self.mark_event(self.race_time, &format!("{name} · Lap {lap}"));
+            }
+        }
+
+        let all_done = self.cars.iter().all(|c| c.finished);
+        if all_done || self.dirty_frame || self.race_time - self.last_frame_at >= 0.098 {
+            self.record_frame(self.race_time, all_done || self.dirty_frame);
+        }
+        if all_done {
+            self.ended = true;
+            self.update_classification();
+            if self.session.records_round() {
+                self.prepare_replay((self.race_time * 1000.0).round() as i32);
+            }
+        }
+    }
+
+    fn refresh_tower(&mut self) {
+        self.rt.count("SQL");
+        self.tower = self.rt.db.query_tower().unwrap_or_default();
+        self.gains = self.rt.db.query_gains().unwrap_or_default();
+        self.leaders = self.rt.db.query_leaders().unwrap_or_default();
+    }
+
+    fn update_classification(&mut self) {
+        let mut sorted = self.cars.clone();
+        sorted.sort_by_key(|c| c.rank);
+        let all_finished = sorted.iter().all(|c| c.finished);
+        let mut rows = Vec::with_capacity(sorted.len());
+        for c in &sorted {
+            if !c.finished {
+                rows.push(format!("–  {:6}  On lap {}", c.name, c.lap));
+            } else {
+                let total_cs = (c.finish_time * 100.0).round() as i64;
+                let best_cs = (c.best_lap * 100.0).round() as i64;
+                let line = self
+                    .rt
+                    .cobol_format_row(c.finish_rank, c.name, total_cs, best_cs)
+                    .unwrap_or_else(|_| {
+                        frankenrace_runtimes::interpreters::eval_cobol_row(
+                            c.finish_rank,
+                            c.name,
+                            total_cs,
+                            best_cs,
+                        )
+                    });
+                rows.push(line);
+            }
+        }
+        self.printout = format!("P  DRIVER  TOTAL       BEST LAP\n{}", rows.join("\n"));
+        self.official = all_finished;
+
+        if all_finished && !self.result_finalized {
+            self.result_finalized = true;
+            let order: Vec<String> = sorted.iter().map(|c| c.name.to_string()).collect();
+            self.completed.push(CompletedSession {
+                session: self.session,
+                splits: self.crossings,
+                order: order.clone(),
+            });
+            if self.session == SessionKind::Qualifying {
+                self.qualifying_grid = Some(order.clone());
+            }
+            self.finalize_season_round(&order);
+            if self.session.records_round() && self.player().finish_rank != 1
+                && let Ok(notes) = self.rt.rockstar_notes()
+            {
+                self.audio.play_podium_notes(&notes);
+            }
+        }
+    }
+
+    fn finalize_season_round(&mut self, order: &[String]) {
+        let clean: Vec<(String, i32, i32, f64)> = self
+            .session_splits
+            .iter()
+            .filter(|(d, lap, _, _, _)| !self.dirty_laps.contains(&format!("{d}/{lap}")))
+            .map(|(d, _, sec, cond, t)| (d.clone(), *sec, *cond, *t))
+            .collect();
+        if self.session.records_round() && self.active_drill.is_none() {
+            let mut combined = self.recent_samples.clone();
+            combined.extend(clean);
+            let mut next_season = self.season.clone();
+            next_season.rounds.push(SeasonRound {
+                order: order.to_vec(),
+                samples: combined,
+            });
+            if let Ok(json) = serde_json::to_string(&next_season)
+                && let Err(e) = self.commit_season(&json, true)
+            {
+                self.save_state = format!("Round could not be saved. {e}");
+            }
+            self.recent_samples.clear();
+        } else if self.active_drill.is_none() {
+            self.recent_samples.extend(clean);
+            if self.recent_samples.len() > 96 {
+                let drop = self.recent_samples.len() - 96;
+                self.recent_samples.drain(..drop);
+            }
+        }
+        self.update_coach();
+    }
+
+    pub fn commit_season(&mut self, json: &str, persist: bool) -> Result<(), String> {
+        let checked = self.rt.fsharp_validate_season(json)?;
+        let parsed: SeasonFile = serde_json::from_str(&checked).map_err(|e| e.to_string())?;
+        self.season = parsed;
+        self.saved_season_json = checked.clone();
+        self.recompute_standings();
+        if persist && let Some(path) = &self.season_path {
+            if let Err(e) = std::fs::write(path, &checked) {
+                self.save_state = format!("Could not persist season file: {e}");
+            } else {
+                self.save_state = "Season saved.".into();
+            }
+        }
+        Ok(())
+    }
+
+    fn recompute_standings(&mut self) {
+        let mut rows: Vec<StandingRow> = ROSTER
+            .iter()
+            .map(|&name| StandingRow {
+                place: 1,
+                name: name.to_string(),
+                points: 0,
+                wins: 0,
+                values: [0; 5],
+            })
+            .collect();
+        for round in &self.season.rounds {
+            for row in &mut rows {
+                let place = round
+                    .order
+                    .iter()
+                    .position(|n| n == &row.name)
+                    .map_or(0, |idx| (idx + 1) as i32);
+                for (k, val) in row.values.iter_mut().enumerate() {
+                    *val += self.rt.vb_order_key(place, k as i32).unwrap_or(0);
+                }
+            }
+        }
+        // Sort via VB.NET Compare
+        for i in 0..rows.len() {
+            for j in (i + 1)..rows.len() {
+                let mut swap = false;
+                for k in 0..5 {
+                    let diff = self
+                        .rt
+                        .vb_compare(rows[j].values[k], rows[i].values[k])
+                        .unwrap_or(0);
+                    if diff != 0 {
+                        swap = diff > 0;
+                        break;
+                    }
+                    if k == 4 {
+                        swap = rows[j].name < rows[i].name;
+                    }
+                }
+                if swap {
+                    rows.swap(i, j);
+                }
+            }
+        }
+        for i in 0..rows.len() {
+            rows[i].points = rows[i].values[0];
+            rows[i].wins = rows[i].values[1];
+            rows[i].place = if i > 0 && rows[i - 1].values == rows[i].values {
+                rows[i - 1].place
+            } else {
+                (i + 1) as i32
+            };
+        }
+        self.standings = rows;
+    }
+
+    pub fn update_coach(&mut self) {
+        let driver = ROSTER[self.coach_driver % ROSTER.len()];
+        let sec = self.coach_sector;
+        let cond = self.coach_surface;
+        let all: Vec<f64> = self
+            .season
+            .rounds
+            .iter()
+            .flat_map(|r| r.samples.iter())
+            .chain(self.recent_samples.iter())
+            .filter(|(d, s, c, _)| d == driver && *s == sec && *c == cond)
+            .map(|(_, _, _, t)| *t)
+            .collect();
+        let slice = if all.len() > 20 {
+            &all[all.len() - 20..]
+        } else {
+            &all
+        };
+        let (n, med, mad) = self.rt.r_consistency(slice).unwrap_or((0, 0.0, 0.0));
+        self.coach_text = if n < 2 {
+            format!("Need two clean sector times in these conditions ({n}/2).")
+        } else {
+            format!("{n} clean sectors · median {med:.2} s · median absolute deviation {mad:.2} s.")
+        };
+    }
+
+    pub fn refresh_dart_plot(&mut self) {
+        if self.laps.is_empty() {
+            self.dart_plot = DartComparison {
+                readout: "Complete a lap to compare telemetry.".into(),
+                cursor_x: f64::from(self.lap_distance) * 440.0 / 100.0,
+                series: Vec::new(),
+            };
+            return;
+        }
+        let payload = serde_json::json!({
+            "laps": self.laps,
+            "indexA": self.lap_a.min(self.laps.len() - 1),
+            "indexB": self.lap_b.min(self.laps.len() - 1),
+            "distance": self.lap_distance,
+            "width": 440.0,
+            "height": 110.0,
+        });
+        if let Ok(comp) = self.rt.dart_compare_laps(&payload.to_string()) {
+            self.dart_plot = comp;
+        }
+    }
+
+    fn mark_event(&mut self, time: f64, text: &str) {
+        self.dirty_frame = true;
+        let ms = (time * 1000.0).round() as i32;
+        self.rt.go_replay_mark(ms, text);
+    }
+
+    fn record_frame(&mut self, time: f64, force: bool) {
+        let mut raw = [0.0f64; 16];
+        for (i, c) in self.cars.iter().take(4).enumerate() {
+            let base = i * 4;
+            raw[base] = c.x;
+            raw[base + 1] = c.y;
+            raw[base + 2] = c.angle;
+            raw[base + 3] = f64::from((c.rank << 4) | (if c.pit_phase > 1 { 2 } else { 0 }) | c.compound);
+        }
+        let peak_w = self.water.iter().copied().fold(0.0f64, f64::max);
+        let flag_mask = self
+            .flags
+            .iter()
+            .enumerate()
+            .fold(0i32, |acc, (i, &f)| acc | (i32::from(f != 0) << i));
+        self.replay_frames = self.rt.go_replay_record(
+            (time * 1000.0).round() as i32,
+            (peak_w * 100.0).round() as i32,
+            flag_mask,
+            &raw,
+            force,
+        );
+        self.last_scene = raw;
+        self.last_frame_at = time;
+        self.dirty_frame = false;
+    }
+
+    fn prepare_replay(&mut self, duration_ms: i32) {
+        self.replay_duration_ms = duration_ms;
+        self.replay_events = self.rt.go_replay_events();
+        let mut lap_by_driver: HashMap<&str, i32> = ROSTER.iter().map(|&n| (n, 1)).collect();
+        self.diary_events = self
+            .replay_events
+            .iter()
+            .map(|(ms, text)| {
+                let drv = ROSTER.iter().copied().find(|n| text.starts_with(&format!("{n} ")));
+                if let Some(d) = drv
+                    && let Some(after) = text.split(" · Lap ").nth(1)
+                    && let Ok(lap) = after.trim().parse::<i32>()
+                {
+                    lap_by_driver.insert(d, lap);
+                }
+                DiaryEvent {
+                    ms: *ms,
+                    text: text.clone(),
+                    lap: drv.map_or(0, |d| lap_by_driver[d]),
+                }
+            })
+            .collect();
+
+        let times: Vec<f64> = self.replay_events.iter().map(|(ms, _)| f64::from(*ms)).collect();
+        let notes: Vec<String> = self.replay_events.iter().map(|(_, t)| t.clone()).collect();
+        if let Ok(clip) = self
+            .rt
+            .scala_pick_highlight(times, notes, f64::from(duration_ms))
+        {
+            let label = self
+                .replay_events
+                .get(clip[2] as usize)
+                .map_or("Opening lap", |e| e.1.as_str());
+            self.replay_clip_note = format!("{label} · {:.1} s", (clip[1] - clip[0]) / 1000.0);
+            self.replay_clip = Some(clip);
+        }
+        self.refresh_diary_search();
+        self.replay_available = true;
+    }
+
+    pub fn open_replay(&mut self) {
+        if !self.replay_available {
+            return;
+        }
+        self.replay_open = true;
+        self.replay_running = true;
+        self.replay_playhead_ms = 0.0;
+        self.replay_clip_end = None;
+        self.replay_sample = self.rt.go_replay_seek(0);
+    }
+
+    pub fn close_replay(&mut self) {
+        self.replay_open = false;
+        self.replay_running = false;
+    }
+
+    pub fn play_replay_highlight(&mut self) {
+        if let Some(clip) = self.replay_clip {
+            self.replay_playhead_ms = clip[0];
+            self.replay_clip_end = Some(clip[1]);
+            self.replay_running = true;
+            self.replay_sample = self.rt.go_replay_seek(clip[0].round() as i32);
+        }
+    }
+
+    pub fn seek_replay(&mut self, ms: f64) {
+        self.replay_running = false;
+        self.replay_clip_end = None;
+        self.replay_playhead_ms = ms.clamp(0.0, self.replay_duration_ms as f64);
+        self.replay_sample = self.rt.go_replay_seek(self.replay_playhead_ms.round() as i32);
+    }
+
+    pub fn refresh_diary_search(&mut self) {
+        let q = self.diary_query.trim().to_string();
+        let mut hits = Vec::new();
+        for ev in &self.diary_events {
+            if self
+                .rt
+                .perl_diary_matches(&q, &ev.text, ev.lap)
+                .unwrap_or(false)
+            {
+                hits.push(ev.clone());
+            }
+        }
+        self.diary_hits = hits;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn full_offline_weekend_executes_all_29_sim_languages_with_parity() {
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.start_weekend();
+
+        let input = InputState::default();
+        for expected_session in [
+            SessionKind::Practice,
+            SessionKind::Qualifying,
+            SessionKind::GrandPrix,
+        ] {
+            assert_eq!(sim.session, expected_session);
+            let mut done = false;
+            for _ in 0..12000 {
+                sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+                if sim.completed.iter().any(|c| c.session == expected_session) {
+                    done = true;
+                    break;
+                }
+            }
+            assert!(done, "Timed out completing {:?}", expected_session);
+            let splits = sim
+                .completed
+                .iter()
+                .find(|c| c.session == expected_session)
+                .unwrap()
+                .splits;
+            assert_eq!(
+                splits,
+                if expected_session == SessionKind::GrandPrix {
+                    72
+                } else {
+                    24
+                }
+            );
+            if expected_session != SessionKind::GrandPrix {
+                sim.advance_next_session();
+            }
+        }
+
+        // Verify wet GP conditions, 4 pit stops, 72 clean weekend samples, dry consistency report
+        assert!(sim.max_water > 0.5, "expected wet GP, max_water={}", sim.max_water);
+        assert!(
+            sim.cars.iter().all(|c| c.stops >= 1 && c.compound == 1),
+            "every car must pit for wets"
+        );
+        assert_eq!(sim.season.rounds.last().unwrap().samples.len(), 72);
+        assert!(
+            sim.coach_text.contains("clean sectors"),
+            "unexpected coach: {}",
+            sim.coach_text
+        );
+
+        // Verify replay, highlight, diary search, and final car position precision
+        assert!(sim.replay_available);
+        sim.open_replay();
+        sim.diary_query = "NOVA pit lap:1".into();
+        sim.refresh_diary_search();
+        assert!(sim.diary_hits.len() >= 2, "expected >=2 NOVA pit lap:1 hits");
+        let clip = sim.replay_clip.expect("Scala highlight clip");
+        assert!(clip[1] > clip[0]);
+        sim.play_replay_highlight();
+        for _ in 0..300 {
+            sim.step(0.05, input, 1000.0, 640.0);
+            if !sim.replay_running {
+                break;
+            }
+        }
+        assert!((sim.replay_playhead_ms - clip[1]).abs() < 1.0);
+
+        sim.seek_replay(sim.replay_duration_ms as f64);
+        let sample = sim.replay_sample.expect("final replay frame");
+        for i in 0..4 {
+            for k in 0..2 {
+                assert!(
+                    (sample[3 + i * 4 + k] - sim.last_scene[i * 4 + k]).abs() <= 0.126,
+                    "replay position drift on car {i}"
+                );
+            }
+        }
+
+        // Verify all 29 non-GLSL languages executed (GLSL ES is verified in frankenrace-render!)
+        let expected_29: Vec<&str> = sim
+            .manifest
+            .iter()
+            .filter(|m| m.name != "GLSL ES")
+            .map(|m| m.name.as_str())
+            .collect();
+        for lang in &expected_29 {
+            assert!(
+                sim.rt.metrics.get(*lang).copied().unwrap_or(0) > 0,
+                "Language {lang} did not record execution! Metrics: {:?}",
+                sim.rt.metrics
+            );
+        }
+    }
+}
