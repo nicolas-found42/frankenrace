@@ -1,0 +1,59 @@
+{
+  "routes": [
+    {
+      "slot": 0,
+      "station": 285.25,
+      "box": 217,
+      "besideFastLane": 64,
+      "min": 255,
+      "lowAt": null,
+      "samples": 3423,
+      "crossings": 0
+    },
+    {
+      "slot": 1,
+      "station": 290.95,
+      "box": 217,
+      "besideFastLane": 64,
+      "min": 255,
+      "lowAt": null,
+      "samples": 3423,
+      "crossings": 0
+    },
+    {
+      "slot": 2,
+      "station": 296.65,
+      "box": 217,
+      "besideFastLane": 64,
+      "min": 255,
+      "lowAt": null,
+      "samples": 3423,
+      "crossings": 0
+    },
+    {
+      "slot": 3,
+      "station": 302.35,
+      "box": 217,
+      "besideFastLane": 64,
+      "min": 255,
+      "lowAt": null,
+      "samples": 3423,
+      "crossings": 0
+    }
+  ],
+  "throat": [
+    {
+      "name": "entry",
+      "minimum": 255,
+      "samples": 77
+    },
+    {
+      "name": "exit",
+      "minimum": 255,
+      "samples": 100
+    }
+  ],
+  "entry": 0,
+  "exitAtLine": 53.856000000000016,
+  "end": 0
+}

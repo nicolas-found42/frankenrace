@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Race a three-lap Grand Prix, call for wet tyres, and replay the finish. Thirty languages power one offline browser game."
+    />
+    <meta name="theme-color" content="#203e30" />
+    <title>Frankenrace — Play the 30-language racing game</title>
+    <link rel="stylesheet" href="styles/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="nav">
+        <a class="brand" href="./"
+          ><span class="flag" aria-hidden="true"></span>Frankenrace</a
+        >
+        <nav aria-label="Main">
+          <a href="manual/start.html">Pit manual</a
+          ><a href="https://github.com/nicolas-found42/frankenrace"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero wrap">
+        <div>
+          <h1 id="frankenrace">Frankenrace</h1>
+          <p class="intro">A whole race weekend run by 30 languages.</p>
+          <p class="body">
+            Take the wheel, pick your moment to pit, and chase the finish
+            through a moving rain front. Or give Java the keys and watch from
+            the pit wall.
+          </p>
+          <div class="actions">
+            <a class="play" href="frankenrace.html"
+              ><i aria-hidden="true"></i>Play in browser</a
+            ><a class="text-link" href="frankenrace.html" download
+              >Download offline HTML ↓</a
+            >
+          </div>
+        </div>
+        <figure class="raceart">
+          <img
+            src="media/race-weekend.webp"
+            width="1236"
+            height="800"
+            alt="Red, green and yellow cars run three abreast around a dry right-hand bend in Frankenrace"
+          />
+          <figcaption>In-game camera · Dry running</figcaption>
+        </figure>
+      </section>
+      <section class="weekend">
+        <div class="wrap">
+          <h2 id="the-weekend">The weekend</h2>
+          <div class="stages">
+            <div>
+              <h3 id="practice">Practice</h3>
+              <p>
+                Take a lap on slicks. Find the braking points while the track is
+                dry.
+              </p>
+            </div>
+            <div>
+              <h3 id="qualifying">Qualifying</h3>
+              <p>
+                Set your place on the grid as the first shower reaches the
+                circuit.
+              </p>
+            </div>
+            <div>
+              <h3 id="grand-prix">Grand Prix</h3>
+              <p>
+                Three laps, four cars and a wet-weather call. Every second in
+                the pit lane counts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="inside wrap">
+        <figure>
+          <picture
+            ><source
+              media="(prefers-reduced-motion: reduce)"
+              srcset="media/pitlane-still.webp" />
+            <img
+              src="media/pitlane.gif"
+              width="700"
+              height="350"
+              alt="The field peels off the straight to take wet tyres under the pit lights"
+          /></picture>
+          <figcaption>In-game camera · Pit grandstand, rain at dusk</figcaption>
+        </figure>
+        <div>
+          <h2 class="display" id="meet-your-pit-crew">Meet your pit crew.</h2>
+          <p>
+            Python sends the shower across six sectors. C++ works out how much
+            grip you have left. Swift guides the car into its box and C# clocks
+            the stop. You can open each programme and see it run.
+          </p>
+          <a href="manual/languages.html">Explore the 30 language jobs →</a>
+        </div>
+      </section>
+      <div class="wrap">
+        <nav class="manual-links" aria-label="Explore the game">
+          <div>
+            <a href="manual/start.html">Your first race →</a>
+            <p>Drive, spectate, or take the game offline.</p>
+          </div>
+          <div>
+            <a href="manual/guides.html">From the pit wall →</a>
+            <p>Call a stop, compare laps and find a moment in the film.</p>
+          </div>
+          <div>
+            <a href="manual/engineering.html">Inside the HTML →</a>
+            <p>Follow the simulation from machine code to the browser.</p>
+          </div>
+        </nav>
+      </div>
+    </main>
+    <footer>
+      <div class="foot">
+        <span>Frankenrace</span
+        ><a href="manual/engineering.html#credits"
+          >Scenery and software credits</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

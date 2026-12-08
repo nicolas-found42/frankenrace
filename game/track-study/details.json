@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Dijon gravel and kerbs",
+    "id": "dijon-gravel-and-kerbs",
+    "lat": 47.35903108435379,
+    "lon": 4.897916004605069,
+    "km": 0.265,
+    "bounds": [
+      545037.915371313,
+      6000679.655661155,
+      545429.1157904095,
+      6001070.856080251
+    ],
+    "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=HR.ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG%3A3857&BBOX=545037.915%2C6000679.656%2C545429.116%2C6001070.856&WIDTH=1350&HEIGHT=1350&FORMAT=image%2Fjpeg"
+  },
+  {
+    "name": "Dijon meadow",
+    "id": "dijon-meadow",
+    "lat": 47.36862711889402,
+    "lon": 4.892764287049225,
+    "km": 0.325,
+    "bounds": [
+      544420.0983157352,
+      6002212.413261926,
+      544899.9596959326,
+      6002692.274642123
+    ],
+    "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=HR.ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG%3A3857&BBOX=544420.098%2C6002212.413%2C544899.960%2C6002692.275&WIDTH=1700&HEIGHT=1700&FORMAT=image%2Fjpeg"
+  },
+  {
+    "name": "Dijon pit building",
+    "id": "dijon-pit-building",
+    "lat": 47.36388621327462,
+    "lon": 4.898615966229503,
+    "km": 0.485,
+    "bounds": [
+      544953.4167172714,
+      6001315.13200076,
+      545669.4531876646,
+      6002031.168471153
+    ],
+    "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=HR.ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG%3A3857&BBOX=544953.417%2C6001315.132%2C545669.453%2C6002031.168&WIDTH=2400&HEIGHT=2400&FORMAT=image%2Fjpeg"
+  },
+  {
+    "name": "Dijon woodlot",
+    "id": "dijon-woodlot",
+    "lat": 47.362274208297805,
+    "lon": 4.890272423666235,
+    "km": 0.345,
+    "bounds": [
+      544127.9710595404,
+      6001153.559389117,
+      544637.3010262857,
+      6001662.889355863
+    ],
+    "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=HR.ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG%3A3857&BBOX=544127.971%2C6001153.559%2C544637.301%2C6001662.889&WIDTH=1800&HEIGHT=1800&FORMAT=image%2Fjpeg"
+  },
+  {
+    "name": "Le Mans paddock overview",
+    "id": "le-mans-paddock-overview",
+    "lat": 47.95514472837086,
+    "lon": 0.20740673971970514,
+    "km": 0.69,
+    "bounds": [
+      22573.265988430667,
+      6098880.610762597,
+      23603.55931695054,
+      6099910.904091117
+    ],
+    "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=HR.ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG%3A3857&BBOX=22573.266%2C6098880.611%2C23603.559%2C6099910.904&WIDTH=1150&HEIGHT=1150&FORMAT=image%2Fjpeg"
+  }
+]

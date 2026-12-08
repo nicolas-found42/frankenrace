@@ -1,0 +1,334 @@
+<aside id="pitwall" aria-label="Pit wall">
+  <header class="mast">
+    <div class="mastline">
+      <span class="flagmark" aria-hidden="true"></span>
+      <span>GRAND PRIX / PIT WALL</span>
+    </div>
+    <h1>Frankenrace<span>.</span></h1>
+  </header>
+  <nav class="tabs" aria-label="Pit wall views">
+    <button id="timing-tab" aria-pressed="true">Timing</button>
+    <button id="programme-tab" aria-pressed="false">Programme</button>
+  </nav>
+  <div id="timing-pane" class="pane">
+    <section>
+      <div class="sectionhead">
+        <h2>Timing tower</h2>
+        <span class="stamp" id="session-state">GRID</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Driver</th>
+            <th>Split</th>
+            <th>Elapsed</th>
+          </tr>
+        </thead>
+        <tbody id="tower"></tbody>
+      </table>
+      <p id="tower-caption" class="small">Starting grid</p>
+    </section>
+    <section>
+      <h2>Track camera</h2>
+      <div class="track-settings">
+        <label>
+          View
+          <select id="track-camera">
+            <option value="follow">Driver aerial</option>
+            <option value="wide">Whole circuit</option>
+            <option value="stand">Pit grandstand</option>
+            <option value="entry">Pit entry</option>
+            <option value="exit">Pit exit</option>
+            <option value="pursuit">Rotating pursuit</option>
+            <option value="service">Car close-up</option>
+          </select>
+        </label>
+        <label>
+          Light
+          <select id="track-light">
+            <option value="day">Daylight</option>
+            <option value="dusk">Dusk</option>
+            <option value="night">Floodlights</option>
+          </select>
+        </label>
+        <label>
+          Weather
+          <select id="track-weather">
+            <option value="session">Weekend forecast</option>
+            <option value="dry">Dry</option>
+            <option value="rain">Steady rain</option>
+          </select>
+        </label>
+        <label class="camera-check">
+          <input id="track-labels" type="checkbox" checked /> Driver labels
+        </label>
+        <label class="camera-check">
+          <input id="track-hud" type="checkbox" checked /> Race graphics
+        </label>
+      </div>
+    </section>
+    <section>
+      <div class="sectionhead">
+        <h2>Track conditions</h2>
+        <span class="stamp" id="weather-now">Dry</span>
+      </div>
+      <div id="weather-strip" aria-label="Water by sector">
+        <i>S1</i><i>S2</i><i>S3</i><i>S4</i><i>S5</i><i>S6</i>
+      </div>
+      <dl>
+        <dt>On the car</dt>
+        <dd id="tire-status">Slicks · fresh</dd>
+      </dl>
+      <div class="pit-actions">
+        <select id="tire-choice" aria-label="Tires for next stop">
+          <option value="1">Fit wets</option>
+          <option value="0">Fit slicks</option>
+        </select>
+        <button id="pit-call">Call pit stop</button>
+      </div>
+      <p class="small">P calls the crew for the next pit entry.</p>
+    </section>
+    <section>
+      <h2>Team radio</h2>
+      <p id="radio-msg" role="status">Pit wall ready.</p>
+    </section>
+    <section>
+      <h2>Driver controls</h2>
+      <label class="driver-mode">
+        <input id="shared-driver" type="checkbox" checked /> AI drives my car
+      </label>
+    </section>
+    <section>
+      <h2>Corner engineer</h2>
+      <div class="speeds">
+        <div><small>Target</small><b id="target">—</b></div>
+        <div><small>Your speed</small><b id="actual">—</b></div>
+        <em>km/h</em>
+      </div>
+    </section>
+    <section>
+      <h2>Sector analysis</h2>
+      <dl>
+        <dt>Biggest S2 gain</dt>
+        <dd id="sector-gain">Awaiting lap two</dd>
+        <dt>Leaders at the line</dt>
+        <dd id="leaders">Awaiting the first lap</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Race control</h2>
+      <p id="ruling" role="status">Grid inspection complete.</p>
+    </section>
+    <details class="workshop">
+      <summary>Practice drills</summary>
+      <p>Repeat the same turn on slicks at the same approach speed.</p>
+      <label>
+        Surface
+        <select id="drill-weather">
+          <option value="dry">Dry</option>
+          <option value="wet">Wet</option>
+        </select>
+      </label>
+      <button type="button" id="run-drill" disabled>Start corner drill</button>
+      <output id="drill-state"></output>
+    </details>
+    <details class="workshop">
+      <summary>Compare laps</summary>
+      <label>Lap A <select id="lap-a"></select></label>
+      <label>Lap B <select id="lap-b"></select></label>
+      <canvas
+        id="lap-plot"
+        width="440"
+        height="110"
+        aria-label="Lap A in mint, lap B in gold. Speed by distance."
+      ></canvas>
+      <label>
+        Lap distance
+        <input id="lap-distance" type="range" min="0" max="100" step="1" value="50" />
+      </label>
+      <output id="lap-readout"></output>
+    </details>
+    <details class="workshop">
+      <summary>Consistency report</summary>
+      <label>
+        Driver
+        <select id="coach-driver">
+          <option>YOU</option>
+          <option>APEX</option>
+          <option>NOVA</option>
+          <option>VOLT</option>
+        </select>
+      </label>
+      <label>
+        Sector
+        <select id="coach-sector">
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option>5</option>
+          <option>6</option>
+        </select>
+      </label>
+      <label>
+        Surface
+        <select id="coach-surface">
+          <option value="0">Dry</option>
+          <option value="1">Damp</option>
+          <option value="2">Wet</option>
+        </select>
+      </label>
+      <output id="coach-text"></output>
+    </details>
+    <details class="workshop">
+      <summary>Championship &amp; season save</summary>
+      <p id="round-count"></p>
+      <ol id="standings"></ol>
+      <p>
+        25 / 18 / 15 / 12 points. Ties go to the driver with more wins, then
+        more second places, then thirds.
+      </p>
+      <button id="export-season">Export season</button>
+      <label class="import">
+        Import season
+        <input type="file" id="import-season" accept=".json,application/json" />
+      </label>
+      <output id="save-state" aria-live="polite"></output>
+    </details>
+  </div>
+  <div id="programme-pane" class="pane" hidden>
+    <h2>30-language programme</h2>
+    <p class="small">
+      Circuit scenery adapted from IGN BD ORTHO imagery of Dijon-Prenois,
+      France. Source imagery supplied by IGN / Géoplateforme under the
+      <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+        >Open Licence 2.0</a
+      >, retrieved 8 December 2026. Frankenrace uses an original circuit layout.
+    </p>
+    <p class="small">Practice · Qualifying · Three-lap Grand Prix</p>
+    <div id="languages"></div>
+    <button id="read-research" class="secondary">
+      Read research and weekend tests →
+    </button>
+  </div>
+  <footer>
+    <span id="mode-label">Grand Prix</span>
+    <button id="sound" aria-pressed="false" title="Toggle audio">
+      Sound on
+    </button>
+  </footer>
+</aside>
+<button id="wall-toggle" aria-expanded="false">Pit wall</button>
+<div id="stage-ui">
+  <section id="grid-sheet" class="paper" aria-label="Starting grid">
+    <div class="tickethead">
+      <span class="flagmark"></span>
+      <span>RACE ENTRY</span>
+    </div>
+    <h2>Frankenrace</h2>
+    <p class="intro">
+      Four drivers. A wet Grand Prix. Set your grid time, choose your tires, and
+      race the weather.
+    </p>
+    <button id="weekend" class="primary" disabled>
+      Start race weekend <span aria-hidden="true">→</span>
+    </button>
+    <button id="start" class="secondary" disabled>Start Grand Prix only</button>
+    <p class="keys">WASD / arrows to drive · Space to drift</p>
+  </section>
+  <section
+    id="result-sheet"
+    class="paper"
+    hidden
+    aria-label="Session classification"
+  >
+    <div class="tickethead">
+      <span class="flagmark"></span>
+      <span id="result-session"></span>
+    </div>
+    <h2 id="result-title"></h2>
+    <p id="personal"></p>
+    <div class="sectionhead">
+      <h3>Classification</h3>
+      <span id="official" class="stamp"></span>
+    </div>
+    <pre id="printout"></pre>
+    <p class="small" id="result-foot"></p>
+    <button id="next" class="primary"></button>
+    <button id="watch-replay" class="secondary" hidden>
+      Watch race replay →
+    </button>
+    <div class="sheet-actions">
+      <button id="print-sheet" class="secondary" hidden>
+        Print classification
+      </button>
+      <button id="new-weekend" class="secondary" hidden>New weekend</button>
+    </div>
+  </section>
+</div>
+<div id="touch-controls" hidden aria-label="Driving controls">
+  <div>
+    <button data-drive="left" aria-label="Steer left">◀</button>
+    <button data-drive="right" aria-label="Steer right">▶</button>
+  </div>
+  <div>
+    <button data-drive="drift">Drift</button>
+    <button data-drive="brake">Brake</button>
+    <button data-drive="gas">Gas</button>
+  </div>
+</div>
+<section
+  id="replay-sheet"
+  class="paper"
+  hidden
+  aria-label="Grand Prix replay"
+>
+  <div class="tickethead">
+    <span class="flagmark"></span>
+    <span>GRAND PRIX / REPLAY</span>
+  </div>
+  <div class="sectionhead">
+    <h2>Race film</h2>
+    <output id="replay-time"></output>
+  </div>
+  <canvas
+    id="replay-film"
+    width="720"
+    height="360"
+    aria-label="Recorded positions of four cars on the circuit"
+  ></canvas>
+  <div id="replay-order"></div>
+  <p id="replay-caption"></p>
+  <input
+    type="range"
+    id="replay-seek"
+    aria-label="Replay time"
+    min="0"
+    step="10"
+    value="0"
+  />
+  <details class="workshop" id="film-notebook">
+    <summary>Highlights &amp; race diary</summary>
+    <button id="play-highlight">Play highlight</button>
+    <output id="clip-note"></output>
+    <label>
+      Search race diary
+      <input type="search" id="diary-q" placeholder="NOVA pit lap:1" />
+    </label>
+    <select id="diary-hits" aria-label="Matching race events"></select>
+    <button id="jump-diary">Jump to event</button>
+  </details>
+  <div class="replay-actions">
+    <button id="replay-play">Play</button>
+    <select id="replay-event" aria-label="Jump to recorded event"></select>
+    <button id="replay-close">Results</button>
+  </div>
+</section>
+<dialog id="research-dialog">
+  <form method="dialog">
+    <button autofocus aria-label="Close research">Close ×</button>
+  </form>
+  <button id="get-tools" type="button">Save sources and test records</button>
+  <article id="research-notes"><!-- RESEARCH_NOTES --></article>
+</dialog>
