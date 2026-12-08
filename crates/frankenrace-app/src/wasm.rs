@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use frankenrace_render::{RenderResources, render_race_canvas};
-use frankenrace_sim::{InputState, WeekendSim};
+use frankenrace_sim::{GameFilter, InputState, ROSTER, WeekendSim, car_catalog};
 use imaging::{
     BlurredRoundedRect, ClipRef, FillRef, GeometryRef, GlyphRunRef, GroupRef, PaintSink,
     StrokeRef, record,
@@ -15,7 +15,11 @@ use masonry::parley::{FontContext, LayoutContext};
 use masonry::peniko::{BlendMode, Color, Fill};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
-use web_sys::{HtmlCanvasElement, KeyboardEvent};
+use wasm_bindgen_futures::JsFuture;
+use web_sys::{
+    HtmlCanvasElement, HtmlInputElement, HtmlOptionElement, HtmlSelectElement, KeyboardEvent,
+    Response,
+};
 
 const BLIT_WGSL: &str = r#"
 @group(0) @binding(0) var src_tex: texture_2d<f32>;
@@ -214,6 +218,9 @@ struct WasmState {
     layout_cx: LayoutContext<masonry::core::BrushIndex>,
     last_ts: f64,
     ui_tick: u32,
+    garage_slot: usize,
+    garage_filter: GameFilter,
+    garage_query: String,
 }
 
 #[wasm_bindgen(start)]
@@ -385,9 +392,17 @@ async fn run_webgpu_app() -> Result<(), String> {
         layout_cx: LayoutContext::new(),
         last_ts: 0.0,
         ui_tick: 0,
+        garage_slot: 0,
+        garage_filter: GameFilter::All,
+        garage_query: String::new(),
     }));
 
-    bind_keyboard(&window, Rc::clone(&state));
+    bind_keyboard(&window, &document, Rc::clone(&state));
+    bind_garage_controls(&document, Rc::clone(&state));
+    {
+        let st = state.borrow();
+        sync_garage_dom(&document, &st);
+    }
     bind_button(&document, "btn-start", Rc::clone(&state), |st| {
         st.sim.start_from_grid();
     });
@@ -457,6 +472,13 @@ async fn run_webgpu_app() -> Result<(), String> {
                 Size::new(f64::from(width), f64::from(height)),
             );
         }
+
+        let pending_fetches = st.resources.car_sprites.take_pending_car_fetches();
+        drop(st);
+        for (car_id, rel_file) in pending_fetches {
+            spawn_car_sprite_fetch(win_loop.clone(), Rc::clone(&state), car_id, rel_file);
+        }
+        let mut st = state.borrow_mut();
 
         if let (Ok(mut rend), Ok(mut vscene)) =
             (renderer.try_borrow_mut(), vello_scene.try_borrow_mut())
@@ -577,10 +599,21 @@ fn bind_button(
     }
 }
 
-fn bind_keyboard(window: &web_sys::Window, state: Rc<RefCell<WasmState>>) {
+fn bind_keyboard(
+    window: &web_sys::Window,
+    doc: &web_sys::Document,
+    state: Rc<RefCell<WasmState>>,
+) {
     for (event_name, pressed) in [("keydown", true), ("keyup", false)] {
         let st_clone = Rc::clone(&state);
+        let doc_clone = doc.clone();
         let cb = Closure::wrap(Box::new(move |ev: KeyboardEvent| {
+            if let Some(active) = doc_clone.active_element() {
+                let tag = active.tag_name();
+                if tag == "INPUT" || tag == "SELECT" || tag == "TEXTAREA" {
+                    return;
+                }
+            }
             let Ok(mut st) = st_clone.try_borrow_mut() else {
                 return;
             };
@@ -622,4 +655,187 @@ fn bind_keyboard(window: &web_sys::Window, state: Rc<RefCell<WasmState>>) {
         let _ = window.add_event_listener_with_callback(event_name, cb.as_ref().unchecked_ref());
         cb.forget();
     }
+}
+
+fn spawn_car_sprite_fetch(
+    window: web_sys::Window,
+    state: Rc<RefCell<WasmState>>,
+    car_id: String,
+    rel_file: String,
+) {
+    wasm_bindgen_futures::spawn_local(async move {
+        let url = format!("./cars/{rel_file}");
+        let ok = async {
+            let resp_val = JsFuture::from(window.fetch_with_str(&url)).await.ok()?;
+            let resp: Response = resp_val.dyn_into().ok()?;
+            if !resp.ok() {
+                return None;
+            }
+            let buf_promise = resp.array_buffer().ok()?;
+            let buf_val = JsFuture::from(buf_promise).await.ok()?;
+            let bytes = js_sys::Uint8Array::new(&buf_val).to_vec();
+            Some(bytes)
+        }
+        .await;
+
+        if let Ok(mut st) = state.try_borrow_mut() {
+            match ok {
+                Some(bytes) => {
+                    st.resources.car_sprites.insert_car_webp(&car_id, &bytes);
+                }
+                None => {
+                    st.resources.car_sprites.mark_car_fetch_failed(&car_id);
+                }
+            }
+        }
+    });
+}
+
+fn sync_garage_dom(doc: &web_sys::Document, st: &WasmState) {
+    let cat = car_catalog();
+    let slot = st.garage_slot.min(ROSTER.len() - 1);
+    let current_id = &st.sim.car_models[slot];
+    let matches = cat.filter_indices(st.garage_filter, &st.garage_query);
+
+    if let Some(el) = doc
+        .get_element_by_id("garage-car")
+        .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+    {
+        el.set_inner_html("");
+        let mut included_current = false;
+        for &idx in matches.iter().take(250) {
+            let car = &cat.cars[idx];
+            if let Ok(opt_el) = doc.create_element("option")
+                && let Ok(opt) = opt_el.dyn_into::<HtmlOptionElement>()
+            {
+                opt.set_value(&car.id);
+                opt.set_text(&car.short_display());
+                if &car.id == current_id {
+                    opt.set_selected(true);
+                    included_current = true;
+                }
+                let _ = el.add_with_html_option_element(&opt);
+            }
+        }
+        if !included_current && let Some(car) = cat.by_id(current_id)
+            && let Ok(opt_el) = doc.create_element("option")
+            && let Ok(opt) = opt_el.dyn_into::<HtmlOptionElement>()
+        {
+            opt.set_value(&car.id);
+            opt.set_text(&format!("* {}", car.short_display()));
+            opt.set_selected(true);
+            let _ = el.add_with_html_option_element(&opt);
+        }
+    }
+
+    let spec = st.sim.car_model_for(ROSTER[slot]);
+    if let Some(img) = doc.get_element_by_id("garage-preview") {
+        let _ = img.set_attribute("src", &format!("./cars/{}", spec.file));
+        let _ = img.set_attribute("alt", &format!("{} top-down sprite", spec.name));
+    }
+    if let Some(info) = doc.get_element_by_id("garage-info") {
+        let shown = matches.len().min(250);
+        let note = if matches.len() > 250 {
+            format!("showing first {shown} of {} matches — refine search", matches.len())
+        } else {
+            format!("{} matches", matches.len())
+        };
+        info.set_text_content(Some(&format!(
+            "{}: {} ({:.2}m × {:.2}m) · {note}",
+            ROSTER[slot], spec.name, spec.length_m, spec.width_m
+        )));
+    }
+}
+
+fn bind_garage_controls(doc: &web_sys::Document, state: Rc<RefCell<WasmState>>) {
+    if let Some(el) = doc.get_element_by_id("garage-slot") {
+        let st_c = Rc::clone(&state);
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(sel) = d_c
+                .get_element_by_id("garage-slot")
+                .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+                && let Ok(slot) = sel.value().parse::<usize>()
+                && let Ok(mut st) = st_c.try_borrow_mut()
+            {
+                st.garage_slot = slot.min(ROSTER.len() - 1);
+                sync_garage_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    if let Some(el) = doc.get_element_by_id("garage-game") {
+        let st_c = Rc::clone(&state);
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(sel) = d_c
+                .get_element_by_id("garage-game")
+                .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+                && let Ok(mut st) = st_c.try_borrow_mut()
+            {
+                st.garage_filter = GameFilter::from_slug(&sel.value());
+                sync_garage_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    if let Some(el) = doc.get_element_by_id("garage-search") {
+        let st_c = Rc::clone(&state);
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(inp) = d_c
+                .get_element_by_id("garage-search")
+                .and_then(|e| e.dyn_into::<HtmlInputElement>().ok())
+                && let Ok(mut st) = st_c.try_borrow_mut()
+            {
+                st.garage_query = inp.value();
+                sync_garage_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("input", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    if let Some(el) = doc.get_element_by_id("garage-car") {
+        let st_c = Rc::clone(&state);
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(sel) = d_c
+                .get_element_by_id("garage-car")
+                .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+                && let Ok(mut st) = st_c.try_borrow_mut()
+            {
+                let slot = st.garage_slot.min(ROSTER.len() - 1);
+                st.sim.set_car_model(slot, &sel.value());
+                sync_garage_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    let d_prev = doc.clone();
+    bind_button(doc, "btn-car-prev", Rc::clone(&state), move |st| {
+        let slot = st.garage_slot.min(ROSTER.len() - 1);
+        let filter = st.garage_filter;
+        st.sim.cycle_slot_model(slot, filter, -1);
+        sync_garage_dom(&d_prev, st);
+    });
+    let d_next = doc.clone();
+    bind_button(doc, "btn-car-next", Rc::clone(&state), move |st| {
+        let slot = st.garage_slot.min(ROSTER.len() - 1);
+        let filter = st.garage_filter;
+        st.sim.cycle_slot_model(slot, filter, 1);
+        sync_garage_dom(&d_next, st);
+    });
+    let d_shuf = doc.clone();
+    bind_button(doc, "btn-car-shuffle", Rc::clone(&state), move |st| {
+        let filter = st.garage_filter;
+        st.sim.shuffle_grid_models(filter);
+        sync_garage_dom(&d_shuf, st);
+    });
 }

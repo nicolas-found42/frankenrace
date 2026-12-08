@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Frankenrace — WebAssembly Vello Edition</title>
   <link data-trunk rel="rust" href="../crates/frankenrace-app/Cargo.toml" data-target-name="frankenrace_app" data-wasm-opt="0" />
+  <link data-trunk rel="copy-dir" href="../assets/cars" data-target-path="cars" />
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -60,6 +61,34 @@
       cursor: pointer;
     }
     button:hover { background: #334155; }
+    select, input {
+      width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .garage-stack { display: flex; flex-direction: column; gap: 6px; }
+    .garage-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .garage-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .garage-preview-wrap {
+      background: radial-gradient(circle at 50% 48%, #2b3342 0%, #181f2c 65%, #10151f 100%);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 86px;
+    }
+    #garage-preview {
+      max-width: 100%;
+      max-height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(2px 4px 5px rgba(0, 0, 0, 0.72));
+    }
     a { color: #00d4ff; text-decoration: none; font-size: 12px; }
   </style>
 </head>
@@ -87,6 +116,38 @@
         <button id="btn-ai">Toggle AI</button>
         <button id="btn-pit">Call Pit</button>
         <button id="btn-restart">Restart</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>GARAGE · 1,262 MODELS</h2>
+      <div class="garage-stack">
+        <div class="garage-preview-wrap">
+          <img id="garage-preview" alt="Selected top-down car preview" />
+        </div>
+        <div class="garage-row">
+          <select id="garage-slot" aria-label="Driver slot">
+            <option value="0">YOU</option>
+            <option value="1">NOVA</option>
+            <option value="2">APEX</option>
+            <option value="3">VOLT</option>
+          </select>
+          <select id="garage-game" aria-label="Game filter">
+            <option value="all">All (1,262)</option>
+            <option value="gran-turismo-4">GT4 (730)</option>
+            <option value="gran-turismo">GT1 (339)</option>
+            <option value="midnight-club-3-remix">MC3 (94)</option>
+            <option value="midnight-club-los-angeles">MCLA (64)</option>
+            <option value="ford-racing-2">FR2 (35)</option>
+          </select>
+        </div>
+        <input id="garage-search" type="search" placeholder="Search 1,262 cars (e.g. 787b, r34, cobra)" aria-label="Search cars" />
+        <select id="garage-car" aria-label="Select car model"></select>
+        <div class="garage-btns">
+          <button id="btn-car-prev">Prev</button>
+          <button id="btn-car-next">Next</button>
+          <button id="btn-car-shuffle">Shuffle 4</button>
+        </div>
+        <div id="garage-info" class="sub">Loading car catalog…</div>
       </div>
     </div>
     <div class="card">
