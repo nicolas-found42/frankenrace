@@ -12,14 +12,25 @@ permissions:
 jobs:
   macos-native:
     timeout-minutes: 25
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust 1.100+ toolchain
         uses: dtolnay/rust-toolchain@stable
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
       - name: Install native polyglot compilers via Homebrew
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
-          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r swi-prolog octave lua
+          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r
       - name: Verify zero JS or TS files in repository
         run: |
           JS_TS=$(git ls-files '*.js' '*.cjs' '*.mjs' '*.ts' '*.tsx' '*.jsx')
