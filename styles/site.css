@@ -113,8 +113,7 @@ h2 {
   letter-spacing: -0.035em;
 }
 h1,
-h2.display,
-.stamp-heading {
+h2.display {
   font-family: var(--display);
   font-style: italic;
   font-weight: 700;

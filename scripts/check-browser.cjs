@@ -14,27 +14,24 @@ async function weekend(page) {
     const state = await page.evaluate((name) => {
       for (let frame = 0; frame < 10800; frame++) {
         window.testFrame();
-        if (frame % 12 === 0) {
-          const s = Weekend.inspect();
-          const classification = s.completed.find((c) => c.session === name);
-          if (classification)
-            return {
-              classification,
-              wet: s.wet,
-              cars: s.cars,
-              metrics: s.metrics,
-              core: s.coreWitness,
-            };
-        }
+        if (frame % 12 !== 0) continue;
+        const s = Weekend.inspect();
+        const classification = s.completed.find((c) => c.session === name);
+        if (!classification) continue;
+        return {
+          classification,
+          wet: s.wet,
+          cars: s.cars,
+        };
       }
-      throw Error("Timed out completing " + name);
+      throw new Error(`Timed out completing ${name}`);
     }, session);
     assert.equal(
       state.classification.splits,
       session === "Grand Prix" ? 72 : 24,
     );
     console.log(
-      session + " complete: " + state.classification.splits + " sector records",
+      `${session} complete: ${state.classification.splits} sector records`,
     );
     results.push(state);
     if (session !== "Grand Prix") await page.locator("#next").click();
@@ -64,19 +61,65 @@ async function checkSaveExample(page, examples) {
   );
 }
 
+async function checkReplay(page, gp) {
+  await page.locator("#watch-replay").click();
+  await page.locator("#film-notebook summary").click();
+  await page.locator("#diary-q").fill("NOVA pit lap:1");
+  assert((await page.locator("#diary-hits option").count()) >= 2);
+  await page.locator("#play-highlight").click();
+  const highlight = await page.evaluate(() => {
+    for (let i = 0; i < 120; i++) {
+      testFrame(100);
+      if (!Weekend.inspect().wet.replay.running) break;
+    }
+    const s = Weekend.inspect();
+    return { clip: s.lab.clip, replay: s.wet.replay };
+  });
+  assert(
+    Array.isArray(highlight.clip) &&
+      highlight.clip.length === 3 &&
+      highlight.clip[1] > highlight.clip[0],
+  );
+  assert.equal(highlight.replay.running, false);
+  assert.equal(highlight.replay.playhead, highlight.clip[1]);
+  await page.locator("#replay-seek").evaluate((n) => {
+    n.value = 0;
+    n.dispatchEvent(new Event("input"));
+  });
+  await page.locator("#replay-play").click();
+  const film = await page.evaluate(() => {
+    for (let i = 0; i < 2400; i++) {
+      testFrame(100);
+      if (i % 12 === 0 && !Weekend.inspect().wet.replay.running) break;
+    }
+    return Weekend.inspect().wet.replay;
+  });
+  assert.equal(film.playhead, film.duration);
+  for (let i = 0; i < 4; i++) {
+    for (let k = 0; k < 2; k++) {
+      assert(
+        Math.abs(film.sample[3 + i * 4 + k] - gp.wet.lastScene[i * 4 + k]) <=
+          0.126,
+      );
+    }
+  }
+  await page.locator("#replay-close").click();
+}
+
 (async () => {
   const options = { args: ["--enable-unsafe-swiftshader"] };
-  if (process.env.BROWSER_CHANNEL)
+  if (process.env.BROWSER_CHANNEL) {
     options.channel = process.env.BROWSER_CHANNEL;
+  }
   const browser = await chromium.launch(options);
   try {
     const context = await browser.newContext({
       offline: true,
       viewport: { width: 1000, height: 640 },
     });
-    const page = await context.newPage(),
-      errors = [],
-      remote = [];
+    const page = await context.newPage();
+    const errors = [];
+    const remote = [];
     page.setDefaultTimeout(45000);
     page.on("pageerror", (error) => {
       errors.push(error.message);
@@ -85,7 +128,6 @@ async function checkSaveExample(page, examples) {
     page.on("request", (r) => {
       if (/^https?:/.test(r.url())) remote.push(r.url());
     });
-    // The handbook's runnable examples are the source for these checks.
     await page.goto(file("manual/engineering.html"));
     const examples = await page
       .locator("pre[data-test]")
@@ -110,13 +152,18 @@ async function checkSaveExample(page, examples) {
       "https://nicolas-found42.github.io/frankenrace/frankenrace.html",
     );
     await page.addInitScript(() => {
-      let t = 0,
-        callback,
-        seed = 181;
-      Math.random = () =>
-        (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+      let t = 0;
+      let callback;
+      let seed = 181;
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 2 ** 32;
+      };
       performance.now = () => t;
-      requestAnimationFrame = (f) => ((callback = f), 1);
+      requestAnimationFrame = (f) => {
+        callback = f;
+        return 1;
+      };
       window.testFrame = (milliseconds = 1000 / 60) => {
         t += milliseconds;
         callback(t);
@@ -131,7 +178,7 @@ async function checkSaveExample(page, examples) {
     );
     await checkSaveExample(page, examples);
     if (process.argv.includes("--launch-only")) {
-      await page.click("#weekend");
+      await page.locator("#weekend").click();
       assert.equal(
         await page.evaluate(() => Weekend.inspect().session),
         "Practice",
@@ -154,34 +201,13 @@ async function checkSaveExample(page, examples) {
     const service = gp.wet.events.find((e) => e[1] === "YOU · Crew servicing");
     const fitted = gp.wet.events.find((e) => e[1] === "YOU · Wets fitted");
     assert(service && fitted && Math.abs(fitted[0] - service[0] - 2000) < 26);
-    await page.locator("#watch-replay").click();
-    await page.locator("#film-notebook summary").click();
-    await page.fill("#diary-q", "NOVA pit lap:1");
-    assert((await page.locator("#diary-hits option").count()) >= 2);
-    await page.click("#play-highlight");
-    await page.evaluate(() => {
-      for (let i = 0; i < 75; i++) testFrame(100);
-    });
-    await page.locator("#replay-seek").evaluate((n) => {
-      n.value = 0;
-      n.dispatchEvent(new Event("input"));
-    });
-    await page.click("#replay-play");
-    const film = await page.evaluate(() => {
-      for (let i = 0; i < 2400; i++) {
-        testFrame(100);
-        if (i % 12 === 0 && !Weekend.inspect().wet.replay.running) break;
-      }
-      return Weekend.inspect().wet.replay;
-    });
-    assert.equal(film.playhead, film.duration);
-    for (let i = 0; i < 4; i++)
-      for (let k = 0; k < 2; k++)
-        assert(
-          Math.abs(film.sample[3 + i * 4 + k] - gp.wet.lastScene[i * 4 + k]) <=
-            0.126,
-        );
-    await page.click("#replay-close");
+    const labAfterGp = await page.evaluate(() => Weekend.inspect().lab);
+    assert.equal(labAfterGp.season.rounds.at(-1).samples.length, 72);
+    assert.match(
+      labAfterGp.coach,
+      /\d+ clean sectors · median \d+\.\d{2} s · median absolute deviation \d+\.\d{2} s\./,
+    );
+    await checkReplay(page, gp);
     const evidence = await page.evaluate(() => {
       const s = Weekend.inspect();
       return { ...s.metrics, ...s.coreWitness };
