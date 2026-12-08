@@ -1,3 +1,4 @@
+use crate::car_catalog::{CarModelSpec, GameFilter, car_catalog, roster_slot};
 use crate::physics::*;
 use crate::types::*;
 use frankenrace_audio::AudioEngine;
@@ -58,6 +59,7 @@ pub struct WeekendSim {
     // Cars & grid
     pub cars: Vec<CarState>,
     pub grid: Vec<String>,
+    pub car_models: [String; 4],
     pub qualifying_grid: Option<Vec<String>>,
     pub completed: Vec<CompletedSession>,
 
@@ -238,6 +240,7 @@ impl WeekendSim {
             green: false,
             cars: Vec::new(),
             grid: Vec::new(),
+            car_models: car_catalog().default_grid.clone(),
             qualifying_grid: None,
             completed: Vec::new(),
             water: [0.0; 6],
@@ -430,6 +433,44 @@ impl WeekendSim {
     pub fn set_weather_mode(&mut self, mode: WeatherMode) {
         self.weather_mode = mode;
         self.sample_weather(self.race_time);
+    }
+
+    pub fn car_model_for(&self, driver: &str) -> &'static CarModelSpec {
+        let cat = car_catalog();
+        let slot = roster_slot(driver);
+        cat.by_id(&self.car_models[slot]).unwrap_or(&cat.cars[0])
+    }
+
+    pub fn set_car_model(&mut self, slot: usize, model_id: &str) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        let cat = car_catalog();
+        if cat.by_id(model_id).is_some() {
+            self.car_models[slot] = model_id.to_string();
+        }
+    }
+
+    pub fn shuffle_grid_models(&mut self, filter: GameFilter) {
+        self.car_models = car_catalog().pick_four_distinct(filter, &mut self.rng);
+    }
+
+    pub fn cycle_slot_model(&mut self, slot: usize, filter: GameFilter, delta: isize) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        let cat = car_catalog();
+        let indices = cat.filter_indices(filter, "");
+        if indices.is_empty() {
+            return;
+        }
+        let cur_pos = indices
+            .iter()
+            .position(|&i| cat.cars[i].id == self.car_models[slot])
+            .unwrap_or(0);
+        let next_pos =
+            (cur_pos as isize + delta).rem_euclid(indices.len() as isize) as usize;
+        self.car_models[slot] = cat.cars[indices[next_pos]].id.clone();
     }
 
     pub fn reset_race(&mut self) {

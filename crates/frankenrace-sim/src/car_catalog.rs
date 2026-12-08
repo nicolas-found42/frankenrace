@@ -1,0 +1,319 @@
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+use serde::Deserialize;
+
+use crate::types::Rng;
+
+pub const CAR_CATALOG_JSON: &str = include_str!("../../../assets/cars/catalog.json");
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GameFilter {
+    All,
+    GranTurismo4,
+    GranTurismo,
+    MidnightClub3,
+    MidnightClubLA,
+    FordRacing2,
+}
+
+impl GameFilter {
+    pub const ALL: [Self; 6] = [
+        Self::All,
+        Self::GranTurismo4,
+        Self::GranTurismo,
+        Self::MidnightClub3,
+        Self::MidnightClubLA,
+        Self::FordRacing2,
+    ];
+
+    pub fn slug(self) -> Option<&'static str> {
+        match self {
+            Self::All => None,
+            Self::GranTurismo4 => Some("gran-turismo-4"),
+            Self::GranTurismo => Some("gran-turismo"),
+            Self::MidnightClub3 => Some("midnight-club-3-remix"),
+            Self::MidnightClubLA => Some("midnight-club-los-angeles"),
+            Self::FordRacing2 => Some("ford-racing-2"),
+        }
+    }
+
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Self::All => "All",
+            Self::GranTurismo4 => "GT4",
+            Self::GranTurismo => "GT1",
+            Self::MidnightClub3 => "MC3",
+            Self::MidnightClubLA => "MCLA",
+            Self::FordRacing2 => "FR2",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::All => "All games",
+            Self::GranTurismo4 => "Gran Turismo 4",
+            Self::GranTurismo => "Gran Turismo",
+            Self::MidnightClub3 => "Midnight Club 3",
+            Self::MidnightClubLA => "Midnight Club LA",
+            Self::FordRacing2 => "Ford Racing 2",
+        }
+    }
+
+    pub fn matches(self, game: &str) -> bool {
+        self.slug().is_none_or(|slug| slug == game)
+    }
+
+    pub fn next(self) -> Self {
+        let i = Self::ALL.iter().position(|&g| g == self).unwrap_or(0);
+        Self::ALL[(i + 1) % Self::ALL.len()]
+    }
+
+    pub fn from_slug(s: &str) -> Self {
+        match s {
+            "gran-turismo-4" | "gt4" => Self::GranTurismo4,
+            "gran-turismo" | "gt1" => Self::GranTurismo,
+            "midnight-club-3-remix" | "mc3" => Self::MidnightClub3,
+            "midnight-club-los-angeles" | "mcla" => Self::MidnightClubLA,
+            "ford-racing-2" | "fr2" => Self::FordRacing2,
+            _ => Self::All,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CarModelSpec {
+    pub id: String,
+    pub code: String,
+    pub name: String,
+    pub game: String,
+    pub game_short: String,
+    pub year: String,
+    #[serde(rename = "class")]
+    pub vehicle_class: String,
+    pub file: String,
+    pub length_m: f64,
+    pub width_m: f64,
+    pub canvas_m: f64,
+    pub nose_x: f64,
+    pub tail_x: f64,
+    pub half_w: f64,
+    pub headlamps: Vec<[f64; 2]>,
+    pub taillamps: Vec<[f64; 2]>,
+    pub accent_hex: String,
+    pub thumb_sheet: usize,
+    pub thumb_idx: usize,
+}
+
+impl CarModelSpec {
+    /// Target sprite canvas `(width, height)` in Frankenrace world units.
+    /// Keeps real vehicle proportions intact while clamping extremes (motorcycles and
+    /// 6.4m tank cars) so every vehicle stays readable and fits inside pit stalls.
+    pub fn draw_dimensions(&self) -> (f64, f64) {
+        let len_m = self.length_m.max(0.5);
+        let target_len = (len_m * 10.11).clamp(30.0, 56.0);
+        let world_per_m = target_len / len_m;
+        let canvas_w = self.canvas_m * world_per_m;
+        (canvas_w, canvas_w * 0.5)
+    }
+
+    /// Converts a normalized sprite coordinate `(nx, ny)` into car-local world units.
+    pub fn local_point(&self, norm: [f64; 2]) -> (f64, f64) {
+        let (canvas_w, _) = self.draw_dimensions();
+        (norm[0] * canvas_w, norm[1] * canvas_w)
+    }
+
+    pub fn nose_local_x(&self) -> f64 {
+        let (canvas_w, _) = self.draw_dimensions();
+        self.nose_x * canvas_w
+    }
+
+    pub fn tail_local_x(&self) -> f64 {
+        let (canvas_w, _) = self.draw_dimensions();
+        self.tail_x * canvas_w
+    }
+
+    pub fn half_width_local(&self) -> f64 {
+        let (canvas_w, _) = self.draw_dimensions();
+        self.half_w * canvas_w
+    }
+
+    pub fn is_bike(&self) -> bool {
+        self.vehicle_class == "bike" || self.width_m < 1.05
+    }
+
+    pub fn short_display(&self) -> String {
+        if self.year.is_empty() || self.name.contains(&self.year) {
+            format!("[{}] {}", self.game_short, self.name)
+        } else {
+            format!("[{}] {} ({})", self.game_short, self.name, self.year)
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct RawCarCatalog {
+    thumb_size: [u32; 2],
+    thumb_grid: [u32; 2],
+    thumb_sheets: usize,
+    default_grid: Vec<String>,
+    cars: Vec<CarModelSpec>,
+}
+
+pub struct CarCatalog {
+    pub cars: Vec<CarModelSpec>,
+    pub default_grid: [String; 4],
+    pub thumb_size: [u32; 2],
+    pub thumb_grid: [u32; 2],
+    pub thumb_sheets: usize,
+    index_by_id: HashMap<String, usize>,
+    search_index: Vec<String>,
+}
+
+impl CarCatalog {
+    fn load() -> Self {
+        let raw: RawCarCatalog =
+            serde_json::from_str(CAR_CATALOG_JSON).expect("valid assets/cars/catalog.json");
+        assert!(!raw.cars.is_empty(), "car catalog must not be empty");
+        let mut index_by_id = HashMap::with_capacity(raw.cars.len());
+        let mut search_index = Vec::with_capacity(raw.cars.len());
+        for (i, c) in raw.cars.iter().enumerate() {
+            index_by_id.insert(c.id.clone(), i);
+            search_index.push(format!(
+                "{} {} {} {} {} {}",
+                c.name.to_lowercase(),
+                c.code.to_lowercase(),
+                c.game_short.to_lowercase(),
+                c.game.to_lowercase(),
+                c.year.to_lowercase(),
+                c.vehicle_class.to_lowercase(),
+            ));
+        }
+
+        let fallback = raw.cars[0].id.clone();
+        let default_grid = [
+            raw.default_grid.first().cloned().unwrap_or_else(|| fallback.clone()),
+            raw.default_grid.get(1).cloned().unwrap_or_else(|| fallback.clone()),
+            raw.default_grid.get(2).cloned().unwrap_or_else(|| fallback.clone()),
+            raw.default_grid.get(3).cloned().unwrap_or(fallback),
+        ];
+
+        Self {
+            cars: raw.cars,
+            default_grid,
+            thumb_size: raw.thumb_size,
+            thumb_grid: raw.thumb_grid,
+            thumb_sheets: raw.thumb_sheets,
+            index_by_id,
+            search_index,
+        }
+    }
+
+    pub fn by_id(&self, id: &str) -> Option<&CarModelSpec> {
+        self.index_by_id.get(id).map(|&i| &self.cars[i])
+    }
+
+    pub fn index_of(&self, id: &str) -> Option<usize> {
+        self.index_by_id.get(id).copied()
+    }
+
+    pub fn count_by_game(&self, filter: GameFilter) -> usize {
+        match filter.slug() {
+            None => self.cars.len(),
+            Some(slug) => self.cars.iter().filter(|c| c.game == slug).count(),
+        }
+    }
+
+    pub fn filter_indices(&self, filter: GameFilter, query: &str) -> Vec<usize> {
+        let terms: Vec<String> = query
+            .split_whitespace()
+            .map(|t| t.to_lowercase())
+            .filter(|t| !t.is_empty())
+            .collect();
+        self.cars
+            .iter()
+            .enumerate()
+            .filter(|(i, c)| {
+                filter.matches(&c.game)
+                    && terms.iter().all(|term| self.search_index[*i].contains(term))
+            })
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    pub fn pick_four_distinct(&self, filter: GameFilter, rng: &mut Rng) -> [String; 4] {
+        let mut pool = self.filter_indices(filter, "");
+        if pool.len() < 4 {
+            pool = (0..self.cars.len()).collect();
+        }
+        let mut chosen = Vec::with_capacity(4);
+        for _ in 0..4 {
+            if pool.is_empty() {
+                break;
+            }
+            let pick = ((rng.next_f64() * pool.len() as f64) as usize).min(pool.len() - 1);
+            let idx = pool.swap_remove(pick);
+            chosen.push(self.cars[idx].id.clone());
+        }
+        let fallback = self.cars[0].id.clone();
+        [
+            chosen.first().cloned().unwrap_or_else(|| fallback.clone()),
+            chosen.get(1).cloned().unwrap_or_else(|| fallback.clone()),
+            chosen.get(2).cloned().unwrap_or_else(|| fallback.clone()),
+            chosen.get(3).cloned().unwrap_or(fallback),
+        ]
+    }
+}
+
+pub fn car_catalog() -> &'static CarCatalog {
+    static CATALOG: OnceLock<CarCatalog> = OnceLock::new();
+    CATALOG.get_or_init(CarCatalog::load)
+}
+
+pub fn roster_slot(driver: &str) -> usize {
+    match driver {
+        "YOU" => 0,
+        "NOVA" => 1,
+        "APEX" => 2,
+        _ => 3,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalog_contains_all_1262_non_traffic_vehicles_with_valid_geometry() {
+        let cat = car_catalog();
+        assert_eq!(cat.cars.len(), 1262);
+        assert_eq!(cat.count_by_game(GameFilter::GranTurismo4), 730);
+        assert_eq!(cat.count_by_game(GameFilter::GranTurismo), 339);
+        assert_eq!(cat.count_by_game(GameFilter::MidnightClub3), 94);
+        assert_eq!(cat.count_by_game(GameFilter::MidnightClubLA), 64);
+        assert_eq!(cat.count_by_game(GameFilter::FordRacing2), 35);
+
+        for id in &cat.default_grid {
+            assert!(cat.by_id(id).is_some(), "missing default grid model {id}");
+        }
+
+        for car in &cat.cars {
+            assert!(
+                !car.code.starts_with("MCLA_VA_")
+                    && car.code != "MCLA_VP_CITYBUS_07"
+                    && !car.code.starts_with("MC3_VA_"),
+                "traffic model leaked into catalog: {}",
+                car.code
+            );
+            assert!(car.length_m > 1.0 && car.width_m > 0.4 && car.canvas_m >= car.length_m);
+            let (dw, dh) = car.draw_dimensions();
+            assert!((30.0..=80.0).contains(&dw) && (dh - dw * 0.5).abs() < 1e-6);
+            assert!(!car.headlamps.is_empty(), "missing headlamps on {}", car.code);
+            assert!(!car.taillamps.is_empty(), "missing taillamps on {}", car.code);
+            assert!(car.thumb_sheet < cat.thumb_sheets);
+        }
+
+        let hits = cat.filter_indices(GameFilter::GranTurismo4, "787b");
+        assert!(!hits.is_empty(), "expected Mazda 787B match");
+    }
+}
