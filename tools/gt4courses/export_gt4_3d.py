@@ -514,23 +514,22 @@ def export_gt4_world(
                             ))
 
     # Snap GT4 circuit RNW4 spline elevation directly to decoded MDLS road mesh height
-    # (fixes courses like Tsukuba where RNW4 y is offset from MDLS roadbed elevation!)
+    # (fixes courses like Tsukuba where RNW4 y differs from MDLS roadbed elevation by +8.5..+11.5 m!)
     y_shift = 0.0
     if not is_showroom and spline_320:
         road_pts = []
         for (bkt, _), (gp, gn, _, _, _, _) in grouped.items():
             if bkt in (0, 1, 4):
                 for p, n in zip(gp[::2], gn[::2]):
-                    if abs(n[1]) > 0.7:
+                    if abs(n[1]) > 0.82:
                         road_pts.append(p)
         if road_pts:
-            # Bucket road points into 12m spatial cells for instant lookup
             grid_y: dict[tuple[int, int], list[float]] = {}
             for px, py, pz in road_pts:
-                grid_y.setdefault((int(px // 12), int(pz // 12)), []).append(py)
+                grid_y.setdefault((int(px // 8), int(pz // 8)), []).append(py)
             deltas = []
             for sx, sy, sz, _ in spline_320[::4]:
-                ys_c = grid_y.get((int(sx // 12), int(sz // 12)))
+                ys_c = grid_y.get((int(sx // 8), int(sz // 8)))
                 if ys_c:
                     med_y = sorted(ys_c)[len(ys_c) // 2]
                     if abs(med_y - sy) < 25.0:
@@ -539,12 +538,34 @@ def export_gt4_world(
                 deltas.sort()
                 y_shift = deltas[len(deltas) // 2]
                 if abs(y_shift) > 0.35:
-                    spline_320 = [(x, y + y_shift, z, hw) for x, y, z, hw in spline_320]
+                    # Per-station exact local asphalt snap (avoids global-shift hover on varying grade)
+                    def local_road_y(x: float, y_old: float, z: float) -> float:
+                        cand = []
+                        gx, gz = int(x // 8), int(z // 8)
+                        for dx in (-1, 0, 1):
+                            for dz in (-1, 0, 1):
+                                cell = grid_y.get((gx + dx, gz + dz))
+                                if cell:
+                                    cand.extend(cell)
+                        if not cand:
+                            return y_old + y_shift
+                        # Filter to points near expected road level (within 3m of global shift)
+                        near = [v for v in cand if abs(v - (y_old + y_shift)) < 3.5]
+                        use = sorted(near) if near else sorted(cand)
+                        return use[len(use) // 2]
+
+                    raw_ys = [local_road_y(x, y, z) for x, y, z, _ in spline_320]
+                    n_sp = len(raw_ys)
+                    smooth_ys = [
+                        0.25 * raw_ys[(i - 1) % n_sp] + 0.50 * raw_ys[i] + 0.25 * raw_ys[(i + 1) % n_sp]
+                        for i in range(n_sp)
+                    ]
+                    spline_320 = [(x, smooth_ys[i], z, hw) for i, (x, _, z, hw) in enumerate(spline_320)]
                     coll_tris = [
                         (
-                            (p0[0], p0[1] + y_shift, p0[2]),
-                            (p1[0], p1[1] + y_shift, p1[2]),
-                            (p2[0], p2[1] + y_shift, p2[2]),
+                            (p0[0], local_road_y(p0[0], p0[1], p0[2]), p0[2]),
+                            (p1[0], local_road_y(p1[0], p1[1], p1[2]), p1[2]),
+                            (p2[0], local_road_y(p2[0], p2[1], p2[2]), p2[2]),
                             n,
                             surf,
                         )
