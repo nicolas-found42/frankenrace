@@ -40,6 +40,23 @@ def drive_fields(layout):
     return fields
 
 
+def gt1_render_wheelbase(archive, code):
+    day = (archive / f"_{code}/day/model.car").read_bytes()
+    night = (archive / f"_{code}/night/model.car").read_bytes()
+    if (
+        len(day) < 56 or len(night) < 56
+        or day[:11] != b"@(#)GT-CAR\0"
+        or night[:11] != b"@(#)GT-CAR\0"
+        or day[16:56] != night[16:56]
+    ):
+        raise ValueError(f"GT1 CAR wheel header differs for {code}")
+    # GTMAIN 0x8007144c and GTMENU 0x80033860 consume four Q12 anchors.
+    wheel = struct.unpack_from("<16h", day, 16)
+    if wheel[2] != wheel[6] or wheel[10] != wheel[14] or wheel[2] <= wheel[10]:
+        raise ValueError(f"GT1 CAR wheel anchors differ for {code}")
+    return round((wheel[2] - wheel[10]) / 4096, 6)
+
+
 def read_gt1(carmodels):
     from gt_metadata import load_database
 
@@ -78,6 +95,16 @@ def read_gt1(carmodels):
             if values["torque_rpm"] > 0:
                 profile["torque_rpm"] = values["torque_rpm"]
         profiles[catalog_code] = profile
+    # Unregistered bodies have their own wheel anchors even when the stock
+    # equipment owner is unknown. These supply geometry only.
+    for code in sorted(set(database["native_codes"]) - database["specs"].keys()):
+        catalog_code = "GT_SIMULATION__" + code.upper().replace("-", "_")
+        if catalog_code in profiles:
+            raise ValueError(f"GT1 code collision for {code}")
+        profiles[catalog_code] = {
+            "source": "GT1 render wheelbase + class estimates",
+            "wheelbase_m": gt1_render_wheelbase(folder.parent / "simulation", code),
+        }
     return profiles
 
 

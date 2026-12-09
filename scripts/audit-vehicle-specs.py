@@ -28,6 +28,35 @@ def check_published(identifier, record):
                 raise ValueError(f"{identifier}: gear count differs from ratio count")
 
 
+def field_sources(car, game, published):
+    fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight",
+              "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load")
+    source = {}
+    estimates = published.get("estimated", {})
+    overrides = {**estimates, **published}
+    changed_engine = any(k in overrides for k in ("power_kw", "power_rpm", "torque_nm", "torque_rpm"))
+    for key in fields:
+        if key in published:
+            source[key] = published["source"]
+        elif key in estimates:
+            source[key] = "Profile-specific estimate"
+        elif key == "torque_curve" and changed_engine:
+            source[key] = "Curve estimated from effective engine ratings"
+        elif key == "gears" and "gear_count" in overrides and overrides["gear_count"] != game.get("gear_count"):
+            source[key] = "Ratios estimated for published gear count"
+        elif key in game:
+            source[key] = game.get("source", "MC3 game data")
+        elif key == "power_kw" and "hp_base" in game:
+            source[key] = "MC3 base horsepower"
+        elif key == "gear_count" and "num_gears" in game:
+            source[key] = "MC3 game data"
+        elif key in ("length_m", "width_m") and key in car:
+            source[key] = "Catalog mesh bounds"
+        else:
+            source[key] = "Class or solver fallback"
+    return source
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--car", help="exact catalog ID")
@@ -46,6 +75,7 @@ def main():
         parser.error("Unknown catalog ID")
     coverage = collections.Counter()
     published_fields = collections.Counter()
+    missing_inputs = collections.Counter()
     listings = {}
     for car in cars:
         identifier = car["id"]
@@ -65,15 +95,24 @@ def main():
                     published_fields[k] += 1
         if not records and not donor:
             coverage["class estimate only"] += 1
+        # MC3 provides base horsepower and mass but only a count of forward gears.
+        game_fields = donor or {}
+        external_fields = records or {}
+        for k in ("mass_kg", "power_kw", "gears"):
+            game_value = "hp_base" if k == "power_kw" and "hp_base" in game_fields else k
+            if k not in external_fields and game_value not in game_fields:
+                missing_inputs[k] += 1
         if args.list:
             listings[identifier] = layers
         if identifier == args.car:
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
-                              "published_record": records, "layers": layers},
+                              "published_record": records, "layers": layers,
+                              "input_sources": field_sources(car, game_fields, external_fields)},
                              indent=2, ensure_ascii=False))
             return
     result = {"catalog_entries": len(cars), "by_game": dict(collections.Counter(c["game"] for c in cars)),
-              "coverage": dict(coverage), "published_fields": dict(published_fields)}
+              "coverage": dict(coverage), "published_fields": dict(published_fields),
+              "without_published_or_donor_field": dict(missing_inputs)}
     if args.list:
         result["entries"] = listings
     print(json.dumps(result, indent=2, ensure_ascii=False))
