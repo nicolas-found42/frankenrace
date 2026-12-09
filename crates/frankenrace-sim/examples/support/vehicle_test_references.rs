@@ -466,6 +466,21 @@ const COBALT_SS_TEST: RoadTest = RoadTest {
     endpoints: &[("70–0 mph", 160.0), ("300-ft skidpad", 0.88)],
 };
 
+const SCION_TC_TEST: RoadTest = RoadTest {
+    configuration: "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+    published: "Car and Driver, August 1, 2004",
+    source: "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+    protocol: "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+    endpoints: &[
+        ("0–60 mph", 7.4),
+        ("0–100 mph", 20.9),
+        ("quarter-mile elapsed", 15.7),
+        ("quarter-mile final 66-ft average", 88.0),
+        ("70–0 mph", 179.0),
+        ("300-ft skidpad", 0.81),
+    ],
+};
+
 const CADILLAC_XLR_TEST: RoadTest = RoadTest {
     configuration: "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
     published: "Car and Driver, October 2003 issue",
@@ -484,8 +499,16 @@ const CADILLAC_XLR_RT_TEST: RoadTest = RoadTest {
     configuration: CADILLAC_XLR_TEST.configuration,
     published: "Road & Track, July 2003 issue, p. 73",
     source: "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
-    protocol: "Instrumented 60–0 mph braking distance and 200-ft-diameter skidpad. 3840 lb test weight, Michelin Pilot HX MXM4 ZP P235/50R18 tires and heavy wind.",
-    endpoints: &[("60–0 mph", 122.0), ("200-ft skidpad", 0.88)],
+    protocol: "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
+    endpoints: &[
+        ("0–30 mph", 2.1),
+        ("0–60 mph", 5.6),
+        ("0–100 mph", 13.3),
+        ("quarter-mile elapsed", 14.0),
+        ("quarter-mile final 66-ft average", 102.6),
+        ("60–0 mph", 122.0),
+        ("200-ft skidpad", 0.88),
+    ],
 };
 
 const CADILLAC_CTS_V_TEST: RoadTest = RoadTest {
@@ -786,9 +809,16 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             "instrumented",
             "same trim with optional limited-slip package unconfirmed for asset",
         ),
+        "midnight-club-3-remix/mc3_vp_d_scion_tc_05" => (
+            &SCION_TC_TEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
         "midnight-club-3-remix/mc3_vp_d_xlr_04" => {
             let test = match metric {
-                "60–0 mph" | "200-ft skidpad" => &CADILLAC_XLR_RT_TEST,
+                "0–30 mph" | "quarter-mile final 66-ft average" | "60–0 mph" | "200-ft skidpad" => {
+                    &CADILLAC_XLR_RT_TEST
+                }
                 _ => &CADILLAC_XLR_TEST,
             };
             (
@@ -819,6 +849,13 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
 
 pub(super) fn additional_reference(id: &str, metric: &str) -> Option<Reference> {
     let (test, model_match) = match (id, metric) {
+        (
+            "midnight-club-3-remix/mc3_vp_d_xlr_04",
+            "0–60 mph" | "0–100 mph" | "quarter-mile elapsed",
+        ) => (
+            &CADILLAC_XLR_RT_TEST,
+            "exact model year, trim and transmission",
+        ),
         ("gran-turismo-4/gt4_toyt0010", "0–60 mph") => (&PRIUS_THS_SCE, PRIUS_SCE_MATCH),
         ("gran-turismo-4/gt4_toyt0008", "0–60 mph") => (&PRIUS_THS_II_AVTA, PRIUS_THS_II_MATCH),
         (
@@ -875,6 +912,12 @@ fn test_reference(
         ),
         ("midnight-club-3-remix/mc3_vp_d_cobalt_05", _) => Some(
             "The measured car has the factory optional Quaife limited-slip differential. The asset's original option package is unspecified.",
+        ),
+        ("midnight-club-3-remix/mc3_vp_d_scion_tc_05", "quarter-mile final 66-ft average") => Some(
+            "The publisher reports 88 mph without a trap timing window. It is compared conditionally with the simulator's final 66-ft average. The tested manual matches the inferred MC3 transmission.",
+        ),
+        ("midnight-club-3-remix/mc3_vp_d_scion_tc_05", _) => Some(
+            "Five donor forward gears distinguish the manual from the US four-speed automatic. The equipped test car's 3016 lb curb reading includes dealer audio and interior-light accessories. Its occupied test mass is unpublished.",
         ),
         (_, "quarter-mile final 66-ft average")
             if [C4_ZR1_TEST.source, C6_REPEAT_TEST.source].contains(&test.source) =>

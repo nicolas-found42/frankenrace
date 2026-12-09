@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 37,
-  "catalog_ids_without_references": 1225,
-  "sources": 50,
-  "published_observations": 187,
+  "catalog_ids_with_references": 38,
+  "catalog_ids_without_references": 1224,
+  "sources": 51,
+  "published_observations": 198,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -18,21 +18,21 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 11
+      "with_reference": 12
     },
     "0–60 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 29
+      "with_reference": 30
     },
     "0–100 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1230,
       "unavailable": 32,
-      "with_reference": 17
+      "with_reference": 18
     },
     "0–100 km/h": {
       "unit": "s",
@@ -46,7 +46,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 24
+      "with_reference": 25
     },
     "quarter-mile exit speed": {
       "unit": "mph",
@@ -60,7 +60,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 18
+      "with_reference": 20
     },
     "60–0 mph": {
       "unit": "ft",
@@ -74,7 +74,7 @@
       "run": 1262,
       "available": 1251,
       "unavailable": 11,
-      "with_reference": 17
+      "with_reference": 18
     },
     "100–0 mph": {
       "unit": "ft",
@@ -134,10 +134,10 @@
     },
     "300-ft skidpad": {
       "unit": "g",
-      "run": 17,
-      "available": 17,
+      "run": 18,
+      "available": 18,
       "unavailable": 0,
-      "with_reference": 17
+      "with_reference": 18
     },
     "0–60 mph (1-ft rollout)": {
       "unit": "s",
@@ -170,11 +170,11 @@
       "scored_comparisons": 3
     },
     "instrumented": {
-      "catalog_ids": 30,
-      "sources": 39,
-      "published_observations": 167,
-      "comparisons": 182,
-      "scored_comparisons": 182
+      "catalog_ids": 31,
+      "sources": 40,
+      "published_observations": 178,
+      "comparisons": 193,
+      "scored_comparisons": 193
     },
     "manufacturer claim": {
       "catalog_ids": 6,
@@ -207,11 +207,11 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 31,
-      "sources": 42,
-      "published_observations": 158,
-      "comparisons": 175,
-      "scored_comparisons": 175
+      "catalog_ids": 32,
+      "sources": 43,
+      "published_observations": 169,
+      "comparisons": 186,
+      "scored_comparisons": 186
     },
     "model_selection_control": {
       "catalog_ids": 3,
@@ -274,16 +274,16 @@
     "same_configuration": {
       "catalog_ids": 11,
       "sources": 17,
-      "published_observations": 57,
-      "comparisons": 62,
-      "scored_comparisons": 62
+      "published_observations": 62,
+      "comparisons": 67,
+      "scored_comparisons": 67
     },
     "same_road_model_donor_inputs": {
-      "catalog_ids": 8,
-      "sources": 9,
-      "published_observations": 41,
-      "comparisons": 47,
-      "scored_comparisons": 47
+      "catalog_ids": 9,
+      "sources": 10,
+      "published_observations": 47,
+      "comparisons": 53,
+      "scored_comparisons": 53
     },
     "year_and_market_proxy": {
       "catalog_ids": 4,
@@ -566,29 +566,29 @@
     "same_configuration": {
       "0–100 mph": {
         "unit": "s",
-        "published_observations": 7,
+        "published_observations": 8,
         "catalog_ids": 8,
-        "asset_comparisons": 8,
-        "mean_signed_error": -0.5376201891141623,
-        "mean_absolute_error": 0.7832450951099797,
+        "asset_comparisons": 9,
+        "mean_signed_error": -0.5889851309564301,
+        "mean_absolute_error": 0.8039069237027704,
         "largest_asset_absolute_error": 1.6485397238523039
       },
       "0–30 mph": {
         "unit": "s",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": 0.6335502704965141,
-        "mean_absolute_error": 0.6335502704965141,
-        "largest_asset_absolute_error": 0.6632111067366977
+        "published_observations": 3,
+        "catalog_ids": 3,
+        "asset_comparisons": 3,
+        "mean_signed_error": 0.6907430626003165,
+        "mean_absolute_error": 0.6907430626003165,
+        "largest_asset_absolute_error": 0.8051286468079213
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 9,
+        "published_observations": 10,
         "catalog_ids": 8,
-        "asset_comparisons": 10,
-        "mean_signed_error": 0.54264134887624,
-        "mean_absolute_error": 0.6472483293067287,
+        "asset_comparisons": 11,
+        "mean_signed_error": 0.5177525283303652,
+        "mean_absolute_error": 0.6118988107178049,
         "largest_asset_absolute_error": 1.181828624453824
       },
       "100–0 mph": {
@@ -638,20 +638,20 @@
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 8,
+        "published_observations": 9,
         "catalog_ids": 8,
-        "asset_comparisons": 9,
-        "mean_signed_error": 0.3723374912503582,
-        "mean_absolute_error": 0.3723374912503582,
+        "asset_comparisons": 10,
+        "mean_signed_error": 0.3571356939998178,
+        "mean_absolute_error": 0.3571356939998178,
         "largest_asset_absolute_error": 0.7649135481688116
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
-        "published_observations": 5,
-        "catalog_ids": 4,
-        "asset_comparisons": 5,
-        "mean_signed_error": 4.344252032328882,
-        "mean_absolute_error": 4.344252032328882,
+        "published_observations": 6,
+        "catalog_ids": 5,
+        "asset_comparisons": 6,
+        "mean_signed_error": 4.07605259838122,
+        "mean_absolute_error": 4.07605259838122,
         "largest_asset_absolute_error": 6.7793219991928595
       },
       "top speed": {
@@ -667,11 +667,11 @@
     "same_road_model_donor_inputs": {
       "0–100 mph": {
         "unit": "s",
-        "published_observations": 3,
-        "catalog_ids": 3,
-        "asset_comparisons": 3,
-        "mean_signed_error": 0.4021479938742664,
-        "mean_absolute_error": 0.8095253541290912,
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": 0.11177712432716902,
+        "mean_absolute_error": 0.7657269466970273,
         "largest_asset_absolute_error": 0.9263002848431885
       },
       "0–100 mph (1-ft rollout)": {
@@ -712,12 +712,12 @@
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 5,
-        "catalog_ids": 5,
-        "asset_comparisons": 6,
-        "mean_signed_error": 1.1126350626465922,
-        "mean_absolute_error": 1.1126350626465922,
-        "largest_asset_absolute_error": 1.9050932718255558
+        "published_observations": 6,
+        "catalog_ids": 6,
+        "asset_comparisons": 7,
+        "mean_signed_error": 0.9711078796826736,
+        "mean_absolute_error": 0.9711078796826736,
+        "largest_asset_absolute_error": 1.8211153982644488
       },
       "0–60 mph (1-ft rollout)": {
         "unit": "s",
@@ -757,12 +757,12 @@
       },
       "300-ft skidpad": {
         "unit": "g",
-        "published_observations": 5,
-        "catalog_ids": 6,
-        "asset_comparisons": 6,
-        "mean_signed_error": 0.07463156406231763,
-        "mean_absolute_error": 0.07463156406231763,
-        "largest_asset_absolute_error": 0.10052517947929007
+        "published_observations": 6,
+        "catalog_ids": 7,
+        "asset_comparisons": 7,
+        "mean_signed_error": 0.08633748133123469,
+        "mean_absolute_error": 0.08633748133123469,
+        "largest_asset_absolute_error": 0.1448784643460539
       },
       "60–0 mph": {
         "unit": "ft",
@@ -775,21 +775,21 @@
       },
       "70–0 mph": {
         "unit": "ft",
-        "published_observations": 5,
-        "catalog_ids": 6,
-        "asset_comparisons": 6,
-        "mean_signed_error": -14.86972221238887,
-        "mean_absolute_error": 14.86972221238887,
+        "published_observations": 6,
+        "catalog_ids": 7,
+        "asset_comparisons": 7,
+        "mean_signed_error": -15.739463984402354,
+        "mean_absolute_error": 15.739463984402354,
         "largest_asset_absolute_error": 25.64468756708743
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 5,
-        "catalog_ids": 5,
-        "asset_comparisons": 6,
-        "mean_signed_error": 0.7241948355947638,
-        "mean_absolute_error": 0.7241948355947638,
-        "largest_asset_absolute_error": 1.5554522237842843
+        "published_observations": 6,
+        "catalog_ids": 6,
+        "asset_comparisons": 7,
+        "mean_signed_error": 0.6468292135822331,
+        "mean_absolute_error": 0.6468292135822331,
+        "largest_asset_absolute_error": 1.4875609797420957
       },
       "quarter-mile elapsed (1-ft rollout)": {
         "unit": "s",
@@ -811,11 +811,11 @@
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
-        "published_observations": 5,
-        "catalog_ids": 5,
-        "asset_comparisons": 6,
-        "mean_signed_error": 2.3120027553904463,
-        "mean_absolute_error": 3.614079478584901,
+        "published_observations": 6,
+        "catalog_ids": 6,
+        "asset_comparisons": 7,
+        "mean_signed_error": 2.1100734372520074,
+        "mean_absolute_error": 3.1951373732473862,
         "largest_asset_absolute_error": 7.072130465422362
       },
       "top speed": {
@@ -823,8 +823,8 @@
         "published_observations": 2,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.7863498797541268,
-        "mean_absolute_error": 8.270191317154811,
+        "mean_signed_error": -1.1547535703308114,
+        "mean_absolute_error": 7.901787626578127,
         "largest_asset_absolute_error": 9.056541196908938
       }
     },
@@ -1200,13 +1200,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.505093271825555,
-          "delta": 1.9050932718255558
+          "simulated_value": 6.421115398264448,
+          "delta": 1.8211153982644488
         }
       ]
     },
@@ -1222,13 +1222,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.491209737161848,
-          "delta": 0.8912097371618479
+          "simulated_value": 11.428707857205204,
+          "delta": 0.8287078572052042
         }
       ]
     },
@@ -1244,13 +1244,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.455452223784285,
-          "delta": 1.5554522237842843
+          "simulated_value": 14.387560979742096,
+          "delta": 1.4875609797420957
         }
       ]
     },
@@ -1267,13 +1267,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 113.47806069365551,
-          "delta": 2.4780606936555074
+          "simulated_value": 113.51763101728586,
+          "delta": 2.517631017285865
         }
       ]
     },
@@ -1289,7 +1289,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -1311,13 +1311,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.960858723340946,
-          "delta": 0.09085872334094602
+          "simulated_value": 0.960847326670712,
+          "delta": 0.09084732667071205
         }
       ]
     },
@@ -1334,13 +1334,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 183.48384143740068,
-          "delta": 7.4838414374006845
+          "simulated_value": 182.74703405624732,
+          "delta": 6.7470340562473154
         }
       ]
     },
@@ -4064,6 +4064,144 @@
       "metric": "0–60 mph",
       "unit": "s",
       "reference_kind": "instrumented",
+      "published_value": 7.4,
+      "configuration": "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+      "published": "Car and Driver, August 1, 2004",
+      "source": "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+      "reference_protocol": "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+      "reference_note": "Five donor forward gears distinguish the manual from the US four-speed automatic. The equipped test car's 3016 lb curb reading includes dealer audio and interior-light accessories. Its occupied test mass is unpublished.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 7.747449838424188,
+          "delta": 0.347449838424188
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 20.9,
+      "configuration": "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+      "published": "Car and Driver, August 1, 2004",
+      "source": "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+      "reference_protocol": "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+      "reference_note": "Five donor forward gears distinguish the manual from the US four-speed automatic. The equipped test car's 3016 lb curb reading includes dealer audio and interior-light accessories. Its occupied test mass is unpublished.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 20.20316639564252,
+          "delta": -0.6968336043574794
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 15.7,
+      "configuration": "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+      "published": "Car and Driver, August 1, 2004",
+      "source": "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+      "reference_protocol": "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+      "reference_note": "Five donor forward gears distinguish the manual from the US four-speed automatic. The equipped test car's 3016 lb curb reading includes dealer audio and interior-light accessories. Its occupied test mass is unpublished.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 16.027892347561767,
+          "delta": 0.3278923475617681
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 88.0,
+      "configuration": "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+      "published": "Car and Driver, August 1, 2004",
+      "source": "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+      "reference_protocol": "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+      "reference_note": "The publisher reports 88 mph without a trap timing window. It is compared conditionally with the simulator's final 66-ft average. The tested manual matches the inferred MC3 transmission.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 89.06085652292946,
+          "delta": 1.0608565229294555
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 179.0,
+      "configuration": "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+      "published": "Car and Driver, August 1, 2004",
+      "source": "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+      "reference_protocol": "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+      "reference_note": "Five donor forward gears distinguish the manual from the US four-speed automatic. The equipped test car's 3016 lb curb reading includes dealer audio and interior-light accessories. Its occupied test mass is unpublished.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.91182715553023,
+          "delta": -20.088172844469767
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.81,
+      "configuration": "2005 US Scion tC liftback, naturally aspirated 2.4 L 2AZ-FE, 5MT, Bridgestone Potenza RE92 215/45R17",
+      "published": "Car and Driver, August 1, 2004",
+      "source": "https://www.caranddriver.com/reviews/a15132327/scion-tc-road-test/",
+      "reference_protocol": "Instrumented standing-start acceleration and quarter mile, 70–0 mph braking and 300-ft-diameter skidpad. The period article does not specify launch technique, rollout, trap timing window, occupied mass or conditions.",
+      "reference_note": "Five donor forward gears distinguish the manual from the US four-speed automatic. The equipped test car's 3016 lb curb reading includes dealer audio and interior-light accessories. Its occupied test mass is unpublished.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.954878464346054,
+          "delta": 0.1448784643460539
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
       "published_value": 3.9,
       "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
       "published": "Car and Driver, November 2002 issue",
@@ -4261,6 +4399,28 @@
       ]
     },
     {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.1,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.9051286468079214,
+          "delta": 0.8051286468079213
+        }
+      ]
+    },
+    {
       "metric": "0–60 mph",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -4279,6 +4439,28 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 5.8937531434174915,
           "delta": 0.09375314341749164
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.6,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.8937531434174915,
+          "delta": 0.2937531434174918
         }
       ]
     },
@@ -4305,6 +4487,28 @@
       ]
     },
     {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.3,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.351460276147696,
+          "delta": -0.9485397238523046
+        }
+      ]
+    },
+    {
       "metric": "quarter-mile elapsed",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -4327,6 +4531,51 @@
       ]
     },
     {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.0,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.235521315995495,
+          "delta": 0.23552131599549497
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 102.6,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 105.3350554286429,
+          "delta": 2.7350554286429087
+        }
+      ]
+    },
+    {
       "metric": "60–0 mph",
       "unit": "ft",
       "reference_kind": "instrumented",
@@ -4334,7 +4583,7 @@
       "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
       "published": "Road & Track, July 2003 issue, p. 73",
       "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
-      "reference_protocol": "Instrumented 60–0 mph braking distance and 200-ft-diameter skidpad. 3840 lb test weight, Michelin Pilot HX MXM4 ZP P235/50R18 tires and heavy wind.",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
@@ -4378,7 +4627,7 @@
       "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
       "published": "Road & Track, July 2003 issue, p. 73",
       "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
-      "reference_protocol": "Instrumented 60–0 mph braking distance and 200-ft-diameter skidpad. 3840 lb test weight, Michelin Pilot HX MXM4 ZP P235/50R18 tires and heavy wind.",
+      "reference_protocol": "Instrumented test at 3840 lb and 48/52 front/rear with driver, on Michelin Pilot HX MXM4 ZP P235/50R18 tires in heavy wind. The article reports its quickest launches at 2500 rpm with brake torque. Timing trigger, rollout and quarter-mile speed window are unspecified.",
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",

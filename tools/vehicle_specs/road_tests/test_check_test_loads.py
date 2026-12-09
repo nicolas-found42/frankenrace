@@ -43,6 +43,22 @@ class TestRoadTestLoads(unittest.TestCase):
             ],
         }
 
+    def test_xlr_enrolls_measured_panel_under_its_own_load(self):
+        self.assertEqual(self.case["reported_total_lb"], 3840)
+        self.assertEqual(self.case["front_fraction"], 0.48)
+        self.assertEqual(
+            {name: (metric["value"], metric["unit"]) for name, metric in self.case["metrics"].items()},
+            {
+                "0–30 mph": (2.1, "s"),
+                "0–60 mph": (5.6, "s"),
+                "0–100 mph": (13.3, "s"),
+                "quarter-mile elapsed": (14.0, "s"),
+                "quarter-mile final 66-ft average": (102.6, "mph"),
+                "60–0 mph": (122.0, "ft"),
+                "200-ft skidpad": (0.88, "g"),
+            },
+        )
+
     def test_exact_source_among_growing_enrollment(self):
         self.loaded["metrics"][0]["additional_references"].append(
             {

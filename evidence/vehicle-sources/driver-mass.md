@@ -1,5 +1,7 @@
 # Default driver mass feasibility
 
+This study used the profiles before the later Scion tC curb-mass correction. Counts and sensitivity results below refer to that input snapshot.
+
 A nominal driver can be added to a verified unoccupied vehicle for an explicit scenario. The current comparison does not support changing the gameplay default. The tested +75 kg brings the two documented occupied road-test totals closer, but the same addition worsens several measured performance endpoints and has uneven effects across the rest of the catalog.
 
 ## Eligibility and model

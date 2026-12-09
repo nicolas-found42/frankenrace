@@ -79,8 +79,28 @@
       "separate_curb_lb": 3660,
       "front_fraction": 0.48,
       "front_fraction_kind": "reported",
-      "confounds": "R&T July 2003 p. 73 General Data distinguishes 3660 lb curb, 3840 lb test, 48/52 axle split with driver. Scale acquisition and fuel state unresolved. Heavy wind, Michelin Pilot HX MXM4 ZP run-flats; only the two enrolled endpoints from this panel.",
+      "confounds": "R&T July 2003 p. 73 reports 3660 lb curb, 3840 lb test and 48/52 with driver. Heavy wind, 69°F, 47% humidity, 150 ft elevation and Michelin Pilot HX MXM4 ZP run-flats. The quickest launches used 2500 rpm with brake torque. Weigh-in method, fuel state, timing trigger, rollout and trap window unresolved.",
       "metrics": {
+        "0–30 mph": {
+          "value": 2.1,
+          "unit": "s"
+        },
+        "0–60 mph": {
+          "value": 5.6,
+          "unit": "s"
+        },
+        "0–100 mph": {
+          "value": 13.3,
+          "unit": "s"
+        },
+        "quarter-mile elapsed": {
+          "value": 14.0,
+          "unit": "s"
+        },
+        "quarter-mile final 66-ft average": {
+          "value": 102.6,
+          "unit": "mph"
+        },
         "60–0 mph": {
           "value": 122.0,
           "unit": "ft"
