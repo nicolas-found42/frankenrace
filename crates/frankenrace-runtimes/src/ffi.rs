@@ -201,6 +201,7 @@ unsafe extern "C" {
     pub fn franken_synth_set_muted(muted: u8);
     pub fn franken_synth_is_muted() -> u8;
     pub fn franken_synth_set_engine(speed_norm: f32, throttle_on: u8, slip_norm: f32);
+    pub fn franken_synth_set_tires_only(slip_norm: f32);
     pub fn franken_synth_silence();
     pub fn franken_synth_crash(intensity: f32);
     pub fn franken_synth_tone(freq: f32, dur: f32, waveform: u8, delay: f32, gain: f32);
@@ -372,6 +373,11 @@ pub fn zig_synth_is_muted() -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_set_engine(speed_norm: f32, throttle_on: bool, slip_norm: f32) {
     unsafe { franken_synth_set_engine(speed_norm, u8::from(throttle_on), slip_norm) };
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn zig_synth_set_tires_only(slip_norm: f32) {
+    unsafe { franken_synth_set_tires_only(slip_norm) };
 }
 
 #[cfg(not(target_arch = "wasm32"))]

@@ -31,7 +31,7 @@ def check_published(identifier, record):
 def field_sources(car, game, published, game_sources):
     fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight",
               "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load",
-              "governed_speed_mps", "redline_rpm", "rear_track_m")
+              "governed_speed_mps", "redline_rpm", "rear_track_m", "electric_drive", "cvt")
     source = {}
     estimates = published.get("estimated", {})
     overrides = {**estimates, **published}
@@ -47,12 +47,18 @@ def field_sources(car, game, published, game_sources):
             source[key] = "Ratios estimated for published gear count"
         elif key in game:
             source[key] = game_sources[key]
+            if game.get(key + "_estimated"):
+                source[key] += " (estimated)"
         elif key == "power_kw" and "hp_base" in game:
             source[key] = "MC3 base horsepower"
         elif key == "redline_rpm" and "max_rpm" in game:
             source[key] = "MC3 game data"
         elif key == "gear_count" and "num_gears" in game:
             source[key] = "MC3 game data"
+        elif key == "governed_speed_mps":
+            source[key] = "No vehicle governor specified"
+        elif key == "cvt":
+            source[key] = "No CVT range specified"
         elif key in ("length_m", "width_m") and key in car:
             source[key] = "Catalog mesh bounds"
         else:
@@ -79,7 +85,7 @@ def main():
     coverage = collections.Counter()
     supplemental_fields = collections.Counter()
     published_fields = collections.Counter()
-    missing_inputs = collections.Counter()
+    missing_inputs = collections.Counter(dict.fromkeys(("wheelbase_m", "mass_kg", "power_kw", "gears"), 0))
     listings = {}
     for car in cars:
         identifier = car["id"]
@@ -109,7 +115,7 @@ def main():
         # MC3 provides base horsepower and mass but only a count of forward gears.
         game_fields = donor or {}
         external_fields = records or {}
-        for k in ("mass_kg", "power_kw", "gears"):
+        for k in missing_inputs:
             game_value = "hp_base" if k == "power_kw" and "hp_base" in game_fields else k
             if k not in external_fields and game_value not in game_fields:
                 missing_inputs[k] += 1

@@ -400,18 +400,22 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         TextAlign::Center,
         FontKind::Display,
     );
+    let player = &sim.cars[player_idx];
+    let player_gear = sim.car_model_for(player.name).running_gear();
     draw_text(
         painter,
         font_cx,
         layout_cx,
         &format!(
             "km/h · {} · {:.0} rpm",
-            if sim.cars[player_idx].dynamics.reverse_selected {
+            if player.dynamics.reverse_selected {
                 "R".into()
+            } else if player_gear.cvt.is_some() {
+                "D".into()
             } else {
-                sim.cars[player_idx].dynamics.gear.max(1).to_string()
+                player.dynamics.gear.max(1).to_string()
             },
-            sim.cars[player_idx].dynamics.rpm
+            player.dynamics.rpm
         ),
         g_cx,
         g_cy + 20.0,

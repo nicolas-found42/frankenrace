@@ -590,6 +590,7 @@ pub fn zig_synth_is_muted() -> bool {
     MUTED.with(|x| *x.borrow())
 }
 pub fn zig_synth_set_engine(_s: f32, _t: bool, _sl: f32) {}
+pub fn zig_synth_set_tires_only(_sl: f32) {}
 pub fn zig_synth_silence() {}
 pub fn zig_synth_crash(_i: f32) {}
 pub fn zig_synth_tone(_f: f32, _d: f32, _w: u8, _dl: f32, _g: f32) {}

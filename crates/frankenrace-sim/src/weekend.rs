@@ -763,8 +763,16 @@ impl WeekendSim {
                 .unwrap_or(0);
             let parked_gas = (pedal & 1) != 0
                 || (!self.auto_drive && gamepad.is_some_and(|pad| pad.throttle > 0.0));
-            self.audio
-                .set_engine(if parked_gas { 0.25 } else { 0.04 }, parked_gas, 0.0);
+            if self
+                .car_model_for(self.player().name)
+                .running_gear()
+                .electric_drive
+            {
+                self.audio.silence_engine();
+            } else {
+                self.audio
+                    .set_engine(if parked_gas { 0.25 } else { 0.04 }, parked_gas, 0.0);
+            }
             self.rt.count("Zig");
         } else {
             self.race_time += dt;
@@ -787,15 +795,19 @@ impl WeekendSim {
             self.update_roof_signals();
 
             let p = self.player();
-            let rpm_norm = (p.dynamics.rpm / self.car_model_for(p.name).running_gear().redline_rpm)
-                .clamp(0.0, 1.0) as f32;
+            let powertrain = self.car_model_for(p.name).running_gear();
             let slip_sound = if !p.on_grass && p.drift_level > 0.28 {
                 ((p.drift_level - 0.28) / 0.72) as f32
             } else {
                 0.0
             };
-            self.audio
-                .set_engine(rpm_norm, p.throttle > 0.0 && !p.finished, slip_sound);
+            if powertrain.electric_drive {
+                self.audio.set_tires_only(slip_sound);
+            } else {
+                let rpm_norm = (p.dynamics.rpm / powertrain.redline_rpm).clamp(0.0, 1.0) as f32;
+                self.audio
+                    .set_engine(rpm_norm, p.throttle > 0.0 && !p.finished, slip_sound);
+            }
             self.rt.count("Zig");
         }
 
@@ -1239,7 +1251,10 @@ impl WeekendSim {
         let order = ((command >> 22) & 3) as i32;
         // Engine torque at low gearing can use the driven axle's entire grip
         // budget. Leave room for the lateral force requested by the steering.
-        let gear_ratio = gear.gears[car.dynamics.gear.saturating_sub(1)];
+        let gear_ratio = car
+            .dynamics
+            .cvt_ratio
+            .unwrap_or(gear.gears[car.dynamics.gear.saturating_sub(1)]);
         let peak_drive_accel =
             gear.torque_nm * gear_ratio * gear.final_drive * gear.drive_efficiency
                 / (gear.operating_mass_kg() * gear.tire_radius_m);

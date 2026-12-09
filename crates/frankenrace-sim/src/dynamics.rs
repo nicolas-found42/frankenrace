@@ -1,7 +1,7 @@
 use crate::car_catalog::WORLD_UNITS_PER_METER;
 use crate::motorcycle::step_lean;
 use crate::types::CarState;
-use crate::vehicle::RunningGear;
+use crate::vehicle::{CvtRange, RunningGear};
 use std::f64::consts::{PI, TAU};
 
 const GRAVITY: f64 = 9.81;
@@ -26,6 +26,8 @@ pub struct AxleForces {
 pub struct DynamicsState {
     pub rpm: f64,
     pub gear: usize,
+    /// Active Drive variator input/output ratio, before final drive. Dimensionless.
+    pub cvt_ratio: Option<f64>,
     pub reverse_selected: bool,
     pub ax_mps2: f64,
     pub ay_mps2: f64,
@@ -344,12 +346,31 @@ fn drive_force(
     state.shift_remaining_s = (state.shift_remaining_s - dt).max(0.0);
     state.shift_cooldown_s = (state.shift_cooldown_s - dt).max(0.0);
     let wheel_rpm = 60.0 * speed.abs() / (TAU * spec.tire_radius_m);
-    let gear = state.gear - 1;
-    let ratio = spec.gears[gear] * spec.final_drive;
-    let locked_rpm = wheel_rpm * ratio;
-    let current_pull = full_torque(spec, locked_rpm) * ratio;
 
-    if !state.reverse_selected && state.shift_cooldown_s == 0.0 {
+    if let Some(cvt) = spec.cvt {
+        state.gear = 1;
+        state.shift_remaining_s = 0.0;
+        state.shift_cooldown_s = 0.0;
+        state.cvt_ratio = if state.reverse_selected {
+            None
+        } else {
+            Some(cvt_drive_ratio(
+                cvt,
+                state.cvt_ratio,
+                wheel_rpm * spec.final_drive,
+                spec.power_rpm.min(spec.redline_rpm),
+                throttle,
+                dt,
+            ))
+        };
+    } else {
+        state.cvt_ratio = None;
+    }
+    if spec.cvt.is_none() && !state.reverse_selected && state.shift_cooldown_s == 0.0 {
+        let gear = state.gear - 1;
+        let ratio = spec.gears[gear] * spec.final_drive;
+        let locked_rpm = wheel_rpm * ratio;
+        let current_pull = full_torque(spec, locked_rpm) * ratio;
         let upshift = gear + 1 < gear_count && {
             let next_ratio = spec.gears[gear + 1] * spec.final_drive;
             let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
@@ -385,16 +406,21 @@ fn drive_force(
     let (ratio, direction) = if state.reverse_selected {
         (spec.reverse_ratio * spec.final_drive, -1.0)
     } else {
-        (spec.gears[state.gear - 1] * spec.final_drive, 1.0)
+        (
+            state.cvt_ratio.unwrap_or(spec.gears[state.gear - 1]) * spec.final_drive,
+            1.0,
+        )
     };
     let locked_rpm = wheel_rpm * ratio;
     // A single-speed curve explicitly defined at zero shaft RPM is modeled as
     // directly coupled. Other profiles use a simple slipping launch clutch.
-    let direct_drive = gear_count == 1
-        && spec
-            .torque_curve
-            .first()
-            .is_some_and(|point| point[0] == 0.0 && point[1] > 0.0);
+    let direct_drive = spec.cvt.is_none()
+        && gear_count == 1
+        && (spec.electric_drive
+            || spec
+                .torque_curve
+                .first()
+                .is_some_and(|point| point[0] == 0.0 && point[1] > 0.0));
     let launch_rpm = (0.48 * spec.torque_rpm)
         .clamp(1500.0, 3300.0)
         .min(0.72 * spec.redline_rpm);
@@ -436,11 +462,38 @@ fn drive_force(
     (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m
 }
 
-fn full_torque(spec: &RunningGear, rpm: f64) -> f64 {
-    let torque = if spec.torque_curve.is_empty() {
-        estimated_torque(spec, rpm)
+fn cvt_drive_ratio(
+    cvt: CvtRange,
+    previous: Option<f64>,
+    output_rpm: f64,
+    power_rpm: f64,
+    throttle: f64,
+    dt: f64,
+) -> f64 {
+    // Estimated Drive controller. At part demand use a lower shaft target.
+    // Output speed zero selects the shortest ratio without a division by zero.
+    let target_rpm = power_rpm * (0.38 + 0.62 * throttle);
+    let target_ratio = if output_rpm > 0.0 {
+        (target_rpm / output_rpm).clamp(cvt.min_ratio, cvt.max_ratio)
     } else {
+        cvt.max_ratio
+    };
+    let current = previous
+        .unwrap_or(target_ratio)
+        .clamp(cvt.min_ratio, cvt.max_ratio);
+    // Exact integration of a first-order response with a constant target in this substep.
+    current + (target_ratio - current) * -(-dt / 0.20).exp_m1()
+}
+
+fn full_torque(spec: &RunningGear, rpm: f64) -> f64 {
+    let torque = if !spec.torque_curve.is_empty() {
         curve_torque(spec.torque_curve, rpm)
+    } else if spec.electric_drive {
+        // The shared power cap below converts this peak torque into a
+        // constant-power envelope above base motor speed.
+        spec.torque_nm
+    } else {
+        estimated_torque(spec, rpm)
     };
     let angular_speed = rpm.max(1.0) * TAU / 60.0;
     torque
@@ -531,6 +584,8 @@ mod tests {
             cg_height_m: 0.48,
             front_weight: 0.53,
             front_drive_fraction: 0.0,
+            electric_drive: false,
+            cvt: None,
             power_kw: 190.0,
             power_rpm: 6200.0,
             torque_nm: 335.0,
@@ -623,6 +678,54 @@ mod tests {
     }
 
     #[test]
+    fn cvt_holds_rated_rpm_between_ratio_limits_and_keeps_positive_pull() {
+        for id in ["gran-turismo-4/gt4_niss0019", "gran-turismo-4/gt4_niss0087"] {
+            let spec = crate::car_catalog().by_id(id).unwrap().running_gear();
+            let range = spec.cvt.expect("published CVT range");
+            let mut state = DynamicsState::default();
+            assert_eq!(
+                drive_force(&mut state, &spec, 0.0, 0.0, MAX_SUBSTEP_S, 0.0),
+                0.0
+            );
+            assert_eq!(state.cvt_ratio, Some(range.max_ratio));
+            assert!(drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0) > 0.0);
+
+            let target_ratio = (range.min_ratio + range.max_ratio) / 2.0;
+            let speed = spec.power_rpm * TAU * spec.tire_radius_m
+                / (60.0 * spec.final_drive * target_ratio);
+            let mut previous = range.max_ratio;
+            for tick in 1..=1680 {
+                let current_speed = speed * f64::from(tick.min(1200)) / 1200.0;
+                let force = drive_force(
+                    &mut state,
+                    &spec,
+                    current_speed,
+                    1.0,
+                    MAX_SUBSTEP_S,
+                    current_speed,
+                );
+                let ratio = state.cvt_ratio.unwrap();
+                assert!(force > 0.0, "{id} force {force}");
+                assert!((target_ratio..=previous).contains(&ratio));
+                assert_eq!(state.shift_remaining_s, 0.0);
+                assert_eq!(state.gear, 1);
+                previous = ratio;
+            }
+            assert!((state.rpm - spec.power_rpm).abs() < 1.0);
+            assert!((state.cvt_ratio.unwrap() - target_ratio).abs() < 1e-4);
+            assert!(drive_force(&mut state, &spec, speed, 0.0, MAX_SUBSTEP_S, speed) <= 0.0);
+
+            state.reverse_selected = true;
+            let reverse = drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0);
+            assert!(reverse.is_finite() && reverse < 0.0);
+            assert_eq!(state.cvt_ratio, None);
+            state.reverse_selected = false;
+            assert!(drive_force(&mut state, &spec, 200.0, 1.0, MAX_SUBSTEP_S, 200.0) == 0.0);
+            assert_eq!(state.cvt_ratio, Some(range.min_ratio));
+        }
+    }
+
+    #[test]
     fn sourced_curve_interpolates_and_preserves_peak_power_at_the_governor() {
         let mut spec = fixture();
         spec.power_kw = 515.0;
@@ -694,6 +797,47 @@ mod tests {
         assert_eq!(
             drive_force(&mut state, &spec, 10.0, 0.0, MAX_SUBSTEP_S, 0.0),
             0.0
+        );
+    }
+
+    #[test]
+    fn electric_reduction_uses_motor_speed_and_power_without_ice_losses() {
+        let mut spec = fixture();
+        spec.electric_drive = true;
+        spec.gear_count = 1;
+        spec.gears[0] = 1.0;
+        spec.reverse_ratio = 1.0;
+        spec.final_drive = 7.9377;
+        spec.power_kw = 80.0;
+        spec.power_rpm = 80_000.0 * 60.0 / (TAU * 280.0);
+        spec.torque_nm = 280.0;
+        spec.torque_rpm = 0.0;
+        spec.redline_rpm = 10_390.0;
+        let mut state = DynamicsState::default();
+        let launch = drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0);
+        let expected =
+            spec.torque_nm * spec.final_drive * spec.drive_efficiency / spec.tire_radius_m;
+        assert!((launch - expected).abs() < 1e-8);
+        assert_eq!(state.gear, 1);
+        assert_eq!(state.rpm, 0.0);
+
+        let speed = 25.0;
+        let pulling = drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S, speed);
+        let shaft_rpm = speed * spec.final_drive * 60.0 / (TAU * spec.tire_radius_m);
+        assert!((state.rpm - shaft_rpm).abs() < 1e-8);
+        assert!((pulling * speed - 80_000.0 * spec.drive_efficiency).abs() < 1e-8);
+        assert_eq!(
+            drive_force(&mut state, &spec, speed, 0.0, MAX_SUBSTEP_S, speed),
+            0.0
+        );
+        assert_eq!(
+            drive_force(&mut state, &spec, 100.0, 1.0, MAX_SUBSTEP_S, 100.0),
+            0.0
+        );
+
+        state.reverse_selected = true;
+        assert!(
+            (drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0) + launch).abs() < 1e-8
         );
     }
 

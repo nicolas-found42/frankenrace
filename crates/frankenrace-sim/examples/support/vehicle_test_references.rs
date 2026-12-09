@@ -53,6 +53,14 @@ const NISSAN_TEST: RoadTest = RoadTest {
     ],
 };
 
+const CUBE_CVT_TEST: RoadTest = RoadTest {
+    configuration: "October 2002 Nissan Cube 1.4 L with JATCO CVT; precise trim unspecified",
+    published: "JATCO Technical Review No. 4, Fig. 13",
+    source: "https://www.jatco.co.jp/wp-jatco/wp-content/themes/JATCO/assets/document/review/4/JTR04.pdf#page=19",
+    protocol: "The transmission supplier reports 0–100 km/h time for the CVT vehicle. Trim, tires, load, launch timing, road and weather are unspecified.",
+    endpoints: &[("0–100 km/h", 13.1)],
+};
+
 const VANTAGE_CLAIM: RoadTest = RoadTest {
     configuration: "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
     published: "Aston Martin, 2007 model brochure",
@@ -145,6 +153,11 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             &NISSAN_TEST,
             "instrumented",
             "representative trim for asset",
+        ),
+        "gran-turismo-4/gt4_niss0019" => (
+            &CUBE_CVT_TEST,
+            "manufacturer test",
+            "same launch period, 1.4 L engine and CVT; representative trim",
         ),
         "midnight-club-los-angeles/mcla_vp_am_vantage_07" => (
             &VANTAGE_CLAIM,

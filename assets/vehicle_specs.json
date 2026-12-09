@@ -11499,13 +11499,64 @@
   },
   "gran-turismo-4/gt4_niss0019": {
     "name": "Nissan CUBE EX (FF/CVT) '02",
-    "variant": "2002 Japan Nissan Cube BZ11 EX FWD Xtronic CVT-M6",
-    "notes": "Nissan’s original 2002 launch identifies the 3,730 mm Cube EX and exact FWD CVT variant. The Xtronic CVT has six programmed ratios in manual mode and a continuous automatic range.",
+    "variant": "October 2002 Japan, UA-BZ11 1.4 EX front-wheel drive with Xtronic CVT-M6",
+    "notes": "Nissan names EX 2WD CVT-M6 in the original price table. The co-branded October 2002 Rider brochure is a same-market and same-month component reference with the same UA-BZ11 CR14DE CVT-M6 driveline. Exact FWD EX numeric corroboration is from the Japanese model catalog. The brochure gives D as a continuous range and labels the six manual ratios as representative values. The driver selects manual positions using the steering-wheel switches. Donor GT4's four ratios and final drive correspond exactly to the alternate E-ATx shown in the same brochure.",
     "references": [
-      "https://global.nissannews.com/en/releases/021008-01"
+      "https://global.nissannews.com/en/releases/021008-01",
+      "https://www.autech.co.jp/history/sv/PDF/cube_rider_2002.pdf#page=4",
+      "https://www.goo-net.com/catalog/NISSAN/CUBE/1507406/",
+      "https://www.jatco.co.jp/wp-jatco/wp-content/themes/JATCO/assets/document/review/4/JTR04.pdf#page=12"
     ],
-    "source": "2002 Japan Nissan Cube BZ11 EX FWD Xtronic CVT-M6 reference",
-    "length_m": 3.73
+    "source": "Nissan Cube Xtronic CVT + estimates",
+    "length_m": 3.73,
+    "power_kw": 72,
+    "power_rpm": 5600,
+    "torque_nm": 137,
+    "torque_rpm": 3200,
+    "reverse_ratio": 2.689,
+    "final_drive": 5.473,
+    "front_drive_fraction": 1,
+    "cvt": {
+      "min_ratio": 0.427,
+      "max_ratio": 2.561
+    },
+    "gears": [
+      2.561
+    ],
+    "gear_count": 1,
+    "evidence": {
+      "transmission": {
+        "name": "Nissan CUBE EX (FF/CVT) '02",
+        "variant": "October 2002 Japan, UA-BZ11 1.4 EX front-wheel drive with Xtronic CVT-M6",
+        "native_label": "cube_ex_2wd_02",
+        "engine_code": "CR14DE",
+        "power_kw": 72,
+        "power_rpm": 5600,
+        "torque_nm": 137,
+        "torque_rpm": 3200,
+        "transmission": "Xtronic CVT-M6",
+        "forward_ratio_min": 0.427,
+        "forward_ratio_max": 2.561,
+        "final_drive_ratio": 5.473,
+        "reverse_ratio": 2.689,
+        "manual_mode_positions": 6,
+        "manual_mode_reference_ratios": [
+          2.561,
+          1.695,
+          1.172,
+          0.95,
+          0.77,
+          0.592
+        ],
+        "source": "Nissan launch release, Nissan/Autech October 2002 component table, and exact-grade catalog cross-check",
+        "notes": "Nissan names EX 2WD CVT-M6 in the original price table. The co-branded October 2002 Rider brochure is a same-market and same-month component reference with the same UA-BZ11 CR14DE CVT-M6 driveline. Exact FWD EX numeric corroboration is from the Japanese model catalog. The brochure gives D as a continuous range and labels the six manual ratios as representative values. The driver selects manual positions using the steering-wheel switches. Donor GT4's four ratios and final drive correspond exactly to the alternate E-ATx shown in the same brochure.",
+        "references": [
+          "https://global.nissannews.com/en/releases/021008-01",
+          "https://www.autech.co.jp/history/sv/PDF/cube_rider_2002.pdf#page=4",
+          "https://www.goo-net.com/catalog/NISSAN/CUBE/1507406/"
+        ]
+      }
+    }
   },
   "gran-turismo-4/gt4_niss0020": {
     "name": "Nissan March G# '99",
@@ -11898,14 +11949,61 @@
   },
   "gran-turismo-4/gt4_niss0087": {
     "name": "Nissan SKYLINE SEDAN 350GT-8 '02",
-    "variant": "2002 Japan Nissan Skyline V35 350GT-8 sedan with Extroid CVT-M8",
-    "notes": "Nissan specifies an Extroid CVT with eight programmed positions in manual mode and continuously variable automatic ratios.",
+    "variant": "February 2002 Japan, UA-PV35 rear-wheel drive sedan with Extroid CVT-M8",
+    "notes": "Nissan's January 2002 launch press gives the exact model and explains continuous automatic ratio selection under normal driving and eight driver-selected paddle-shift positions in manual mode. The exact February 2002 Japanese catalog supplies the numeric limits, reverse and final drive, corroborated by the Nissan Extroid wider technical evidence and the GT4 donor's matching range endpoints and final drive. Nissan's 2005 model sheet directly lists the same ratio limits and reverse for the 350GT-8 but uses a later 4.363 final drive. Its figure is excluded. Individual manual mode ratios from GT4 lack independent original verification. OEM D-mode target rpm, converter maps and ratio ramp limits remain unknown.",
     "references": [
-      "https://global.nissannews.com/ja-JP/releases/release-ec87448d8335ad0eb9d804c04a2a9143"
+      "https://global.nissannews.com/ja-JP/releases/release-ec87448d8335ad0eb9d804c04a2a9143",
+      "https://global.nissannews.com/ja-JP/releases/020131-01?downloadUrl=%2Fja-JP%2Freleases%2Frelease-ec87448d8335ad0eb9d804c04a2a9143%2Fdownload&la=1",
+      "https://www.goo-net.com/catalog/NISSAN/SKYLINE/1507031/",
+      "https://gazoo.com/catalog/maker/NISSAN/SKYLINE/200106/1507031/",
+      "https://history.nissan.co.jp/SKYLINE/V35/0511/GRADE/main3.html",
+      "https://www.nissan-global.com/PDF/tcvt_e.pdf#page=4",
+      "https://kotobank.jp/word/%E3%81%88%E3%81%8F%E3%81%99%E3%81%A8%E3%82%8D%E3%81%84%E3%81%A9cvt-179578"
     ],
-    "source": "2002 Japan Nissan Skyline V35 350GT-8 sedan with Extroid CVT-M8 reference",
+    "source": "Nissan Skyline Extroid CVT + estimates",
     "power_kw": 200,
-    "torque_nm": 353
+    "torque_nm": 353,
+    "power_rpm": 6000,
+    "torque_rpm": 4800,
+    "reverse_ratio": 1.957,
+    "final_drive": 3.692,
+    "front_drive_fraction": 0,
+    "cvt": {
+      "min_ratio": 0.66,
+      "max_ratio": 2.857
+    },
+    "gears": [
+      2.857
+    ],
+    "gear_count": 1,
+    "evidence": {
+      "transmission": {
+        "name": "Nissan SKYLINE SEDAN 350GT-8 '02",
+        "variant": "February 2002 Japan, UA-PV35 rear-wheel drive sedan with Extroid CVT-M8",
+        "native_label": "skyline_350gt8_02",
+        "engine_code": "VQ35DE (NEO)",
+        "power_kw": 200,
+        "power_rpm": 6000,
+        "torque_nm": 353,
+        "torque_rpm": 4800,
+        "transmission": "Extroid CVT-M8",
+        "forward_ratio_min": 0.66,
+        "forward_ratio_max": 2.857,
+        "final_drive_ratio": 3.692,
+        "reverse_ratio": 1.957,
+        "manual_mode_positions": 8,
+        "source": "Nissan January 2002 exact launch release, Nissan published Extroid evidence, exact-year Japanese catalog cross-check",
+        "notes": "Nissan's January 2002 launch press gives the exact model and explains continuous automatic ratio selection under normal driving and eight driver-selected paddle-shift positions in manual mode. The exact February 2002 Japanese catalog supplies the numeric limits, reverse and final drive, corroborated by the Nissan Extroid wider technical evidence and the GT4 donor's matching range endpoints and final drive. Nissan's 2005 model sheet directly lists the same ratio limits and reverse for the 350GT-8 but uses a later 4.363 final drive. Its figure is excluded. Individual manual mode ratios from GT4 lack independent original verification. OEM D-mode target rpm, converter maps and ratio ramp limits remain unknown.",
+        "references": [
+          "https://global.nissannews.com/ja-JP/releases/020131-01?downloadUrl=%2Fja-JP%2Freleases%2Frelease-ec87448d8335ad0eb9d804c04a2a9143%2Fdownload&la=1",
+          "https://www.goo-net.com/catalog/NISSAN/SKYLINE/1507031/",
+          "https://gazoo.com/catalog/maker/NISSAN/SKYLINE/200106/1507031/",
+          "https://history.nissan.co.jp/SKYLINE/V35/0511/GRADE/main3.html",
+          "https://www.nissan-global.com/PDF/tcvt_e.pdf#page=4",
+          "https://kotobank.jp/word/%E3%81%88%E3%81%8F%E3%81%99%E3%81%A8%E3%82%8D%E3%81%84%E3%81%A9cvt-179578"
+        ]
+      }
+    }
   },
   "gran-turismo-4/gt4_niss0091": {
     "name": "Nissan STAGEA 260RS AutechVersion '98",
@@ -14627,6 +14725,31 @@
     "power_kw": 432.5059,
     "gear_count": 6
   },
+  "gran-turismo-4/gt4_toyt0030": {
+    "source": "Toyota electric prototype + GT4 motor estimate",
+    "electric_drive": true,
+    "references": [
+      "https://media.toyota.co.uk/off-road-sports-car-from-toyota-to-star-at-geneva-motor-show/"
+    ],
+    "notes": "Toyota identifies four in-wheel electric motors powered by a hydrogen fuel cell. The simulation treats the GT4 table as an equivalent driveline motor curve with its donor reduction and shaft limit. Low-speed extrapolation, torque distribution and fuel-cell limits are unmeasured. Regenerative braking and hydrogen consumption remain unmodeled."
+  },
+  "midnight-club-3-remix/mc3_vp_d_deville_66": {
+    "name": "1966 Cadillac Coupe de Ville",
+    "variant": "Six-passenger fixed-roof two-door hardtop, Cadillac body style 68357",
+    "source": "Cadillac factory wheelbase + MC3 game handling",
+    "wheelbase_m": 3.2893,
+    "field_sources": {
+      "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=39"
+    },
+    "field_source_types": {
+      "wheelbase_m": "manufacturer_document"
+    },
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=39",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=137"
+    ],
+    "notes": "Factory drawing gives 129.5 in, converted by 0.0254 m/in. The recovered model depicts a fixed-roof two-door hardtop. Its raw right-side wheel anchors independently give 3.289000 m. The 10.425 mm stagger of its native front anchors disqualifies the render axle midpoint from the symmetric render-only extraction path."
+  },
   "gran-turismo-4/gt4_pnoz0001": {
     "source": "FIA 1998 Panoz GT1 homologation + estimates",
     "variant": "Panoz GTR, GT1-004 with 1 January 1998 body extension",
@@ -14863,22 +14986,5 @@
         }
       ]
     }
-  },
-  "midnight-club-3-remix/mc3_vp_d_deville_66": {
-    "name": "1966 Cadillac Coupe de Ville",
-    "variant": "Six-passenger fixed-roof two-door hardtop, Cadillac body style 68357",
-    "source": "Cadillac factory wheelbase + MC3 game handling",
-    "wheelbase_m": 3.2893,
-    "field_sources": {
-      "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=39"
-    },
-    "field_source_types": {
-      "wheelbase_m": "manufacturer_document"
-    },
-    "references": [
-      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=39",
-      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=137"
-    ],
-    "notes": "Factory drawing gives 129.5 in, converted by 0.0254 m/in. The recovered model depicts a fixed-roof two-door hardtop. Its raw right-side wheel anchors independently give 3.289000 m. The 10.425 mm stagger of its native front anchors disqualifies the render axle midpoint from the symmetric render-only extraction path."
   }
 }

@@ -149,6 +149,15 @@ export fn franken_synth_set_engine(speed_norm: f32, throttle_on: u8, slip_norm: 
     g.target_eng_cutoff = 240.0 + spd * 620.0 + load * 190.0;
     g.target_eng_gain = 0.11 + load * 0.11 + spd * 0.06;
 
+    setTireScreech(slip_norm);
+}
+
+export fn franken_synth_set_tires_only(slip_norm: f32) callconv(.c) void {
+    g.target_eng_gain = 0.0;
+    setTireScreech(slip_norm);
+}
+
+fn setTireScreech(slip_norm: f32) void {
     const screech = clampF(slip_norm, 0.0, 1.0);
     g.target_screech_gain = screech * 0.22;
     g.target_screech_freq = 1150.0 + screech * 520.0;

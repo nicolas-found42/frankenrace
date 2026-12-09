@@ -6,6 +6,13 @@ use crate::{CarModelSpec, mc3_handling_catalog};
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
 
+/// Bounds of the forward variator, as input RPM divided by output RPM.
+#[derive(Debug, Clone, Copy, Deserialize, serde::Serialize)]
+pub struct CvtRange {
+    pub min_ratio: f64,
+    pub max_ratio: f64,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct RunningGear {
     pub source: &'static str,
@@ -23,6 +30,8 @@ pub struct RunningGear {
     pub front_drive_fraction: f64,
     /// Fixed-reduction electric traction, including fuel-cell-powered motors.
     pub electric_drive: bool,
+    /// An explicitly configured continuously variable forward Drive range.
+    pub cvt: Option<CvtRange>,
     pub power_kw: f64,
     pub power_rpm: f64,
     pub torque_nm: f64,
@@ -63,6 +72,7 @@ struct Fields {
     cg_height_m: Option<f64>,
     front_drive_fraction: Option<f64>,
     electric_drive: Option<bool>,
+    cvt: Option<CvtRange>,
     power_kw: Option<f64>,
     power_rpm: Option<f64>,
     torque_nm: Option<f64>,
@@ -139,6 +149,7 @@ impl RunningGear {
             cg_height_m: 0.50,
             front_drive_fraction: 0.0,
             electric_drive: false,
+            cvt: None,
             power_kw: donor_handling.hp_base * 0.745699872,
             power_rpm: donor_handling.opt_rpm.max(1500.),
             torque_nm: 0.0,
@@ -189,22 +200,25 @@ impl RunningGear {
             v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
         }
         v.electric_drive &= v.gear_count == 1;
+        if v.electric_drive {
+            v.cvt = None;
+        } else if let Some(cvt) = v.cvt {
+            // The fixed gear slot is the launch ratio. Drive uses the live CVT ratio.
+            v.gear_count = 1;
+            v.gears = [0.0; 8];
+            v.gears[0] = cvt.max_ratio;
+        }
         let power_to_torque = v.power_kw * (30_000.0 / std::f64::consts::PI);
+        if v.torque_nm <= 0.0 {
+            v.torque_nm = 1.12 * power_to_torque / v.power_rpm;
+        }
         if v.electric_drive && v.torque_curve.is_empty() {
-            if v.torque_nm <= 0.0 {
-                // With no motor map, assume the constant-power region starts at
-                // one third of the maximum modeled motor speed.
-                v.torque_nm = power_to_torque / (v.redline_rpm / 3.0);
-            }
+            // Preserve the class torque and power ceilings when no motor map is
+            // available. Their intersection sets the estimated base speed.
             v.power_rpm = (power_to_torque / v.torque_nm).min(v.redline_rpm);
             v.torque_rpm = 0.0;
-        } else {
-            if v.torque_rpm <= 0.0 {
-                v.torque_rpm = 0.72 * v.power_rpm;
-            }
-            if v.torque_nm <= 0.0 {
-                v.torque_nm = 1.12 * power_to_torque / v.power_rpm;
-            }
+        } else if !v.electric_drive && v.torque_rpm <= 0.0 {
+            v.torque_rpm = 0.72 * v.power_rpm;
         }
         if v.gears[0] == 0.0 {
             for (i, ratio) in v.gears[..v.gear_count].iter_mut().enumerate() {
@@ -275,6 +289,14 @@ impl RunningGear {
         );
         if let Some(load) = f.road_load {
             self.road_load = Some(load);
+        }
+        if let Some(cvt) = f.cvt.filter(|range| {
+            range.min_ratio.is_finite()
+                && range.max_ratio.is_finite()
+                && range.min_ratio > 0.0
+                && range.max_ratio > range.min_ratio
+        }) {
+            self.cvt = Some(cvt);
         }
         if let Some(speed) = f
             .governed_speed_mps
@@ -353,7 +375,6 @@ mod tests {
                 v.power_kw,
                 v.power_rpm,
                 v.torque_nm,
-                v.torque_rpm,
                 v.redline_rpm,
                 v.tire_radius_m,
                 v.final_drive,
@@ -365,6 +386,12 @@ mod tests {
             );
             assert!((0.0..=1.0).contains(&v.front_drive_fraction));
             assert!((0.0..1.0).contains(&v.front_weight));
+            assert!(
+                v.torque_rpm.is_finite()
+                    && (v.torque_rpm > 0. || (v.electric_drive && v.torque_rpm == 0.)),
+                "{}",
+                car.id
+            );
             assert!((1..=v.gears.len()).contains(&v.gear_count), "{}", car.id);
             assert!(
                 v.gears[..v.gear_count]
@@ -384,6 +411,28 @@ mod tests {
                     .all(|p| p[0].is_finite() && p[1].is_finite() && p[1] >= 0.)
             );
         }
+    }
+
+    #[test]
+    fn mtrc_uses_the_donor_motor_map_and_fixed_reduction() {
+        let catalog = car_catalog();
+        let mtrc = catalog
+            .by_id("gran-turismo-4/gt4_toyt0030")
+            .unwrap()
+            .running_gear();
+        assert!(mtrc.electric_drive);
+        assert_eq!(mtrc.gear_count, 1);
+        assert!((mtrc.gears[0] * mtrc.final_drive - 2.968).abs() < 1e-9);
+        assert!((mtrc.power_kw - 195.905256).abs() < 1e-6);
+        assert_eq!(mtrc.redline_rpm, 7500.0);
+        assert_eq!(mtrc.torque_curve.len(), 15);
+        assert_eq!(mtrc.torque_curve[0], [0.0, mtrc.torque_nm]);
+        assert_eq!(mtrc.torque_rpm, 0.0);
+        let nike = catalog
+            .by_id("gran-turismo-4/gt4_nike0001")
+            .unwrap()
+            .running_gear();
+        assert!(!nike.electric_drive);
     }
 
     #[test]

@@ -54,6 +54,10 @@ impl AudioEngine {
         ffi::zig_synth_set_engine(speed_norm, throttle_on, slip_norm);
     }
 
+    pub fn set_tires_only(&self, slip_norm: f32) {
+        ffi::zig_synth_set_tires_only(slip_norm);
+    }
+
     pub fn silence_engine(&self) {
         ffi::zig_synth_silence();
     }
@@ -155,5 +159,14 @@ mod tests {
             .map(|s| s.abs())
             .fold(0.0f32, f32::max);
         assert!(tail_peak < 0.005, "expected silence tail, got {tail_peak}");
+
+        audio.set_tires_only(1.0);
+        ffi::zig_synth_mix(&mut active_buf, 2);
+        assert!(active_buf.iter().all(|s| s.is_finite()));
+        assert!(active_buf.iter().any(|s| s.abs() > 0.0001));
+
+        audio.set_tires_only(0.0);
+        ffi::zig_synth_mix(&mut decay, 2);
+        assert!(decay[decay.len() - 256..].iter().all(|s| s.abs() < 0.005));
     }
 }

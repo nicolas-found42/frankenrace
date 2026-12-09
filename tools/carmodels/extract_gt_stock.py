@@ -165,6 +165,48 @@ def calibrated_gt4_curve(engine, profile):
     return curve
 
 
+def gt4_mtrc_motor_map(engine):
+    # The fuel-cell MTRC stock ENGINE has zero display ratings, but it has a
+    # populated simulation map. Apply torquevol in percent before converting
+    # hundredths of kgf·m to N·m. These are virtual shaft values from the donor.
+    count = engine[84]
+    multiplier = engine[111] * NM_PER_KGFM / 10_000
+    knots = [
+        (rpm * 100, raw_torque * multiplier)
+        for rpm, raw_torque in zip(engine[85:109][:count], struct.unpack_from("<24h", engine, 30)[:count])
+    ]
+    if (
+        len(knots) != 14
+        or struct.unpack_from("<2h", engine, 26) != (0, 0)
+        or [rpm for rpm, _ in knots[:3]] != [1000, 1500, 2000]
+        or len({torque for _, torque in knots[:3]}) != 1
+        or knots[-1][0] != engine[81] * 100
+        or any(r0 >= r1 for (r0, _), (r1, _) in zip(knots, knots[1:]))
+        or any(torque <= 0 for _, torque in knots)
+    ):
+        raise ValueError("Unexpected MTRC motor map")
+    # The three lowest observed points sit on a plateau. Extend it to rest
+    # since the donor table does not expose lower-speed data.
+    knots.insert(0, (0, knots[0][1]))
+    power_candidates = [(rpm * torque, rpm) for rpm, torque in knots]
+    for (r0, t0), (r1, t1) in zip(knots, knots[1:]):
+        slope = (t1 - t0) / (r1 - r0)
+        if slope < 0:
+            peak_rpm = (slope * r0 - t0) / (2 * slope)
+            if r0 < peak_rpm < r1:
+                power_candidates.append((peak_rpm * (t0 + slope * (peak_rpm - r0)), peak_rpm))
+    power, rpm = max(power_candidates)
+    peak_torque = max(torque for _, torque in knots)
+    return {
+        "source": "GT4 stock MTRC motor map + zero-speed torque estimate",
+        "power_kw": round(power * math.tau / 60_000, 6),
+        "power_rpm": round(rpm, 6),
+        "torque_nm": round(peak_torque, 6),
+        "torque_rpm": next(rpm for rpm, torque in knots if torque == peak_torque),
+        "torque_curve": [[rpm, round(torque, 6)] for rpm, torque in knots],
+    }
+
+
 def gt4_spring_rate(rate, lever):
     """0x360b60 multiplies three positive binary32 operands toward zero."""
     def truncate_f32(value):
@@ -269,7 +311,9 @@ def read_gt4(carmodels):
         if engine[81] > 0:
             profile["redline_rpm"] = engine[81] * 100
         curve = calibrated_gt4_curve(engine, profile)
-        if curve is not None:
+        if code == "toyt0030" and spec["label"] == "mtr_gmv_04":
+            profile.update(gt4_mtrc_motor_map(engine))
+        elif curve is not None:
             profile["source"] = "GT4 stock game data + calibrated donor torque shape"
             profile["torque_curve"] = curve
         if final_drive > 0:

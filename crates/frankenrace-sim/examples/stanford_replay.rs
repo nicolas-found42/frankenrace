@@ -68,6 +68,8 @@ impl Chassis {
             front_weight: self.mass_front / self.mass,
             cg_height_m: 0.50,
             front_drive_fraction: 0.0,
+            electric_drive: false,
+            cvt: None,
             power_kw: 362.0,
             power_rpm: 6000.0,
             // Torque derived at the published peak-power point. Torque at other RPM is estimated.
