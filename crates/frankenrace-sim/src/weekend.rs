@@ -20,6 +20,15 @@ const PIT_SPEED: f64 = 210.0;
 const STATION_METERS: f64 = 20.12;
 const PIT_APPROACH_PAD: f64 = 0.52;
 
+struct CarPhysicsFrame {
+    gear: RunningGear,
+    slipstream: f64,
+    speed_cap: f64,
+    basis: Option<CarBasis>,
+    strongest_wall: Option<crate::barrier_impact::WallStrike>,
+    contact_delta: [f64; 3],
+}
+
 pub struct WeekendSim {
     pub rt: Runtimes,
     pub audio: AudioEngine,
@@ -800,11 +809,7 @@ impl WeekendSim {
                 self.last_weather_at = self.race_time;
             }
 
-            let n_cars = self.cars.len();
-            for i in 0..n_cars {
-                self.update_car(i, dt, input);
-            }
-            self.resolve_collisions();
+            self.step_cars(dt, input);
             self.update_rankings();
             self.update_roof_signals();
 
@@ -913,7 +918,7 @@ impl WeekendSim {
         (x + nx * lateral, y + ny * lateral, angle)
     }
 
-    fn update_car(&mut self, i: usize, dt: f64, input: InputState) {
+    fn prepare_car(&mut self, i: usize, dt: f64, input: InputState) -> Option<RunningGear> {
         // 1. MATLAB suspension step
         let (speed, lateral_mps2, s_val, lat_val, pit_phase, on_kerb_last, impact_at, body_roll) = {
             let c = &self.cars[i];
@@ -1015,7 +1020,7 @@ impl WeekendSim {
             if !self.cars[i].finished && self.cars[i].next_cp > 0 && self.check_crossing(i) {
                 self.cars[i].next_cp = (self.cars[i].next_cp + 1) % 6;
             }
-            return;
+            return None;
         }
 
         let handling = self.car_model_for(self.cars[i].name).running_gear();
@@ -1063,44 +1068,106 @@ impl WeekendSim {
             }
         }
 
-        // 6. Physical vehicle dynamics, slipstream drafting, tire effects, barrier collision, checkpoints
-        let sector_cap = if self.flags[sec] != 0 {
-            YELLOW_SPEED_CAP
-        } else {
-            f64::INFINITY
-        };
-        let slipstream = self.slipstream_factor(i);
+        Some(handling)
+    }
+
+    fn step_cars(&mut self, dt: f64, input: InputState) {
+        let prepared: Vec<_> = (0..self.cars.len())
+            .map(|i| self.prepare_car(i, dt, input))
+            .collect();
+        let mut frame: Vec<_> = prepared
+            .into_iter()
+            .enumerate()
+            .map(|(i, gear)| {
+                gear.map(|gear| CarPhysicsFrame {
+                    gear,
+                    slipstream: self.slipstream_factor(i),
+                    speed_cap: if self.flags[sector_of(self.cars[i].s)] != 0 {
+                        YELLOW_SPEED_CAP
+                    } else {
+                        f64::INFINITY
+                    },
+                    basis: None,
+                    strongest_wall: None,
+                    contact_delta: [0.0; 3],
+                })
+            })
+            .collect();
         let route = self.active_route();
-        let basis = step_car_on_surface(
-            &mut self.cars[i],
-            &self.track,
-            TrackSurface { barriers: &self.barriers, route: Some(route) },
-            &handling,
-            slipstream,
-            sector_cap,
-            dt,
-        );
-        emit_tire_effects(
-            &mut self.cars[i],
-            &handling,
-            &basis,
-            &mut self.fx,
-            &mut self.rng,
-        );
-        let (tk, impact) = resolve_barrier_collision(
-            &mut self.cars[i],
-            &self.track,
-            &self.barriers,
-            &handling,
-            &basis,
-            &mut self.fx,
-            &mut self.rng,
-        );
-        if impact > 0.0 && self.cars[i].is_player {
-            self.cam_shake = self.cam_shake.max(impact * 9.5);
-            self.audio.play_crash(impact as f32);
+        let slices = crate::dynamics::chassis_substeps(dt);
+        let h = dt / slices as f64;
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let mut sparks = Vec::new();
+        let mut bodies = vec![CarCollisionBody::default(); self.cars.len()];
+        // Advance all chassis to the same instant before resolving pair contacts.
+        for _ in 0..slices {
+            for (car, frame) in self.cars.iter_mut().zip(frame.iter_mut()) {
+                let Some(frame) = frame else { continue };
+                let basis = step_car_on_surface(
+                    car,
+                    &self.track,
+                    TrackSurface { barriers: &self.barriers, route: Some(route) },
+                    &frame.gear,
+                    frame.slipstream,
+                    frame.speed_cap,
+                    h,
+                );
+                resolve_wall_pose(car, &self.track, &self.barriers, &frame.gear, &basis);
+                if let Some(strike) = car.dynamics.wall_strike
+                    && frame
+                        .strongest_wall
+                        .is_none_or(|best| strike.approaching_mps > best.approaching_mps)
+                {
+                    frame.strongest_wall = Some(strike);
+                }
+                frame.basis = Some(basis);
+            }
+            sparks.extend(self.resolve_pair_poses(&frame, &mut bodies));
+            for (car, frame) in self.cars.iter().zip(frame.iter_mut()) {
+                let Some(frame) = frame else { continue };
+                let after = [car.vx / scale, car.vy / scale, car.ang_vel];
+                for (total, (after, before)) in frame
+                    .contact_delta
+                    .iter_mut()
+                    .zip(after.into_iter().zip(car.dynamics.pre_contact_velocity))
+                {
+                    *total += after - before;
+                }
+            }
         }
 
+        let mut camera_impact = 0.0_f64;
+        let mut audio_impact = 0.0_f64;
+        for (i, frame) in frame.into_iter().enumerate() {
+            let Some(frame) = frame else { continue };
+            let Some(basis) = frame.basis else { continue };
+            let car = &mut self.cars[i];
+            let tk = ffi::track_query(&self.track, car.x, car.y, car.seg_idx);
+            car.seg_idx = tk.seg_idx;
+            car.s = tk.s;
+            car.lat = tk.lat;
+            car.dynamics.wall_strike = frame.strongest_wall;
+            car.dynamics.frame_contact_velocity_delta = Some(frame.contact_delta);
+            emit_tire_effects(car, &frame.gear, &basis, &mut self.fx, &mut self.rng);
+            if let Some(strike) = frame.strongest_wall {
+                let impact = emit_wall_strike(strike, &mut self.fx, &mut self.rng);
+                if car.is_player {
+                    audio_impact = audio_impact.max(impact);
+                    camera_impact = camera_impact.max(impact * 9.5);
+                }
+            }
+            self.finish_car(i, dt, basis, tk);
+        }
+        let pair_impact = self.emit_pair_sparks(sparks);
+        audio_impact = audio_impact.max(pair_impact * 0.9);
+        camera_impact = camera_impact.max(pair_impact * 7.5);
+        if audio_impact > 0.0 {
+            self.cam_shake = self.cam_shake.max(camera_impact);
+            self.audio.play_crash(audio_impact as f32);
+        }
+    }
+
+    fn finish_car(&mut self, i: usize, dt: f64, basis: CarBasis, tk: ffi::TrackQuery) {
         if !self.cars[i].finished {
             if self.check_crossing(i) {
                 let c = &mut self.cars[i];
@@ -1727,40 +1794,52 @@ impl WeekendSim {
         best
     }
 
-    fn resolve_collisions(&mut self) {
-        let mut bodies: Vec<CarCollisionBody> = self
-            .cars
-            .iter()
-            .map(|c| {
-                let gear = self.car_model_for(c.name).running_gear();
-                let half_scale = 0.5 * crate::car_catalog::WORLD_UNITS_PER_METER;
-                CarCollisionBody {
-                    x: c.x,
-                    y: c.y,
-                    vx: c.vx,
-                    vy: c.vy,
-                    angle: c.angle,
-                    ang_vel: c.ang_vel,
-                    speed: c.speed,
-                    half_length: gear.length_m * half_scale,
-                    half_width: gear.width_m * half_scale,
-                    center_offset: gear.body_center_offset_m() * crate::WORLD_UNITS_PER_METER,
-                    mass_kg: gear.operating_mass_kg(),
-                    pit_phase: c.pit_phase,
-                    is_player: i32::from(c.is_player),
-                }
-            })
-            .collect();
-        self.rt.count("C");
-        let sparks = ffi::resolve_car_collisions(&mut bodies);
-        for (c, b) in self.cars.iter_mut().zip(bodies) {
-            c.x = b.x;
-            c.y = b.y;
-            c.vx = b.vx;
-            c.vy = b.vy;
-            c.ang_vel = b.ang_vel;
-            c.speed = c.vx.hypot(c.vy);
+    fn resolve_pair_poses(
+        &mut self,
+        frame: &[Option<CarPhysicsFrame>],
+        bodies: &mut [CarCollisionBody],
+    ) -> Vec<ffi::CollisionSparkEvent> {
+        let half_scale = 0.5 * crate::WORLD_UNITS_PER_METER;
+        for ((car, frame), body) in self.cars.iter().zip(frame).zip(bodies.iter_mut()) {
+            let Some(frame) = frame else {
+                body.pit_phase = 2;
+                continue;
+            };
+            let gear = &frame.gear;
+            *body = CarCollisionBody {
+                x: car.x,
+                y: car.y,
+                vx: car.vx,
+                vy: car.vy,
+                angle: car.angle,
+                ang_vel: car.ang_vel,
+                speed: car.speed,
+                half_length: gear.length_m * half_scale,
+                half_width: gear.width_m * half_scale,
+                center_offset: gear.body_center_offset_m() * crate::WORLD_UNITS_PER_METER,
+                mass_kg: gear.operating_mass_kg(),
+                pit_phase: car.pit_phase,
+                is_player: i32::from(car.is_player),
+            };
         }
+        self.rt.count("C");
+        let sparks = ffi::resolve_car_collisions(bodies);
+        for ((car, frame), body) in self.cars.iter_mut().zip(frame).zip(bodies) {
+            if frame.is_none() {
+                continue;
+            }
+            car.x = body.x;
+            car.y = body.y;
+            car.vx = body.vx;
+            car.vy = body.vy;
+            car.ang_vel = body.ang_vel;
+            car.speed = car.vx.hypot(car.vy);
+        }
+        sparks
+    }
+
+    fn emit_pair_sparks(&mut self, sparks: Vec<ffi::CollisionSparkEvent>) -> f64 {
+        let mut player_strength = 0.0_f64;
         for ev in sparks {
             for _ in 0..6 {
                 self.fx.spawn_particle(
@@ -1774,10 +1853,10 @@ impl WeekendSim {
                 );
             }
             if ev.involves_player != 0 {
-                self.cam_shake = self.cam_shake.max(ev.strength * 7.5);
-                self.audio.play_crash((ev.strength * 0.9) as f32);
+                player_strength = player_strength.max(ev.strength);
             }
         }
+        player_strength
     }
 
     fn update_rankings(&mut self) {
@@ -2471,6 +2550,73 @@ pub(crate) mod tests {
 
     /// Serializes tests that exercise the process-global Go replay FFI buffer.
     pub(crate) static REPLAY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn contact_slices_catch_a_bike_encounter_at_every_frame_rate() {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        let bike = "midnight-club-los-angeles/mcla_vp_kaw_ninja_zx14_06";
+        sim.set_car_model(0, bike);
+        sim.set_car_model(1, bike);
+        let mass = sim.car_model_for("YOU").running_gear().operating_mass_kg();
+        let station = 27.0;
+        let (x, y, heading) = sim.lane_at(station, 0.0);
+        let (sin, cos) = heading.sin_cos();
+        let mut reference = None;
+        for hz in [30, 60, 120, 240] {
+            let dt = 1.0 / f64::from(hz);
+            for lateral_m in [0.0, 4.0] {
+                sim.start_weekend();
+                sim.cars.retain(|car| matches!(car.name, "YOU" | "NOVA"));
+                sim.phase = RacePhase::Racing;
+                sim.active = true;
+                sim.auto_drive = false;
+                sim.race_time = 1.0;
+                sim.last_weather_at = 1.0;
+                for car in &mut sim.cars {
+                    let reversed = car.name == "YOU";
+                    let speed = 55.0 * if reversed { -1.0 } else { 1.0 };
+                    let approach = -speed * 0.075 * SCALE;
+                    let lateral = if reversed { 0.0 } else { lateral_m * SCALE };
+                    car.x = x + cos * approach - sin * lateral;
+                    car.y = y + sin * approach + cos * lateral;
+                    car.angle = heading + if reversed { std::f64::consts::PI } else { 0.0 };
+                    car.vx = speed * cos * SCALE;
+                    car.vy = speed * sin * SCALE;
+                    car.speed = speed.abs() * SCALE;
+                    car.seg_idx = station as i32;
+                    car.s = station;
+                    car.lat = lateral;
+                }
+                let mut player_impulse = [0.0; 2];
+                for _ in 0..(hz / 5) {
+                    sim.step(dt, InputState::default(), 1000.0, 640.0);
+                    let mut total = [0.0; 2];
+                    for car in &sim.cars {
+                        assert!(car.dynamics.wall_strike.is_none());
+                        let [dx, dy, _] = car.dynamics.frame_contact_velocity_delta.unwrap();
+                        total[0] += mass * dx;
+                        total[1] += mass * dy;
+                        if car.is_player {
+                            player_impulse[0] += mass * dx;
+                            player_impulse[1] += mass * dy;
+                        }
+                    }
+                    assert!(total[0].hypot(total[1]) < 1e-8);
+                }
+                let impulse = player_impulse[0].hypot(player_impulse[1]);
+                if lateral_m > 0.0 {
+                    assert!(impulse < 1e-8, "{hz} Hz near miss: {impulse} N·s");
+                } else {
+                    assert!(impulse > mass * 70.0, "{hz} Hz encounter: {impulse} N·s");
+                    let baseline = *reference.get_or_insert(impulse);
+                    assert!((impulse - baseline).abs() < 0.002 * baseline);
+                }
+            }
+        }
+    }
 
     #[test]
     fn manual_driver_applies_analog_steering_and_both_pedals() {

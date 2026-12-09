@@ -35,9 +35,10 @@ impl RaceRecorder {
             let mass = gear.operating_mass_kg();
             let yaw_inertia_kg_m2 = gear.yaw_inertia_kg_m2();
             let [free_vx, free_vy, free_yaw] = d.pre_contact_velocity;
-            let delta_yaw_rate = car.ang_vel - free_yaw;
             let vx = car.vx / WORLD_UNITS_PER_METER;
             let vy = car.vy / WORLD_UNITS_PER_METER;
+            let [delta_vx, delta_vy, delta_yaw_rate] = d.frame_contact_velocity_delta
+                .unwrap_or([vx - free_vx, vy - free_vy, car.ang_vel - free_yaw]);
             let road_profile = d.road_station.and_then(|s| route.elevation_and_grade_at(s));
             let cg_m = [car.x / WORLD_UNITS_PER_METER, car.y / WORLD_UNITS_PER_METER];
             let offset = gear.body_center_offset_m();
@@ -59,8 +60,8 @@ impl RaceRecorder {
                          "front_wheel_centers_m": gear.front_wheel_centers_m(cg_m, car.angle),
                          "heading_rad": car.angle, "yaw_rate_rad_s": car.ang_vel,
                          "vx_world_mps": vx, "vy_world_mps": vy},
-                "contact": {"wall": d.wall_strike, "net_impulse_world_x_ns": mass * (vx - free_vx),
-                            "net_impulse_world_y_ns": mass * (vy - free_vy),
+                "contact": {"wall": d.wall_strike, "net_impulse_world_x_ns": mass * delta_vx,
+                            "net_impulse_world_y_ns": mass * delta_vy,
                             "delta_yaw_rate_rad_s": delta_yaw_rate,
                             "net_angular_impulse_z_nms": yaw_inertia_kg_m2 * delta_yaw_rate},
                 "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
@@ -120,10 +121,9 @@ mod tests {
         for frame in 1..600 {
             sim.step(1.0 / 60.0, InputState::default(), 800.0, 600.0);
             if sim.race_time > 1.0 {
-                // A known post-chassis change isolates the impulse reported by the recorder.
+                // The frame sum can differ from the last slice's velocity change.
                 let car = &mut sim.cars[0];
-                car.vx = (car.dynamics.pre_contact_velocity[0] + 2.0) * WORLD_UNITS_PER_METER;
-                car.ang_vel = car.dynamics.pre_contact_velocity[2] - 0.125;
+                car.dynamics.frame_contact_velocity_delta = Some([2.0, 0.0, -0.125]);
                 // Put the next car into a known oblique strike before recording that frame.
                 let gear = sim.car_model_for(sim.cars[1].name).running_gear();
                 let car = &mut sim.cars[1];
@@ -141,6 +141,7 @@ mod tests {
                 car.vy = s * 10.0 * WORLD_UNITS_PER_METER;
                 car.ang_vel = 0.0;
                 car.dynamics.pre_contact_velocity = [10.0 * c, 10.0 * s, 0.0];
+                car.dynamics.frame_contact_velocity_delta = None;
                 let basis = crate::physics::CarBasis {
                     nfx: c,
                     nfy: s,

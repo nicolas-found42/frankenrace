@@ -7,6 +7,10 @@ use std::f64::consts::{PI, TAU};
 const GRAVITY: f64 = 9.81;
 const AIR_DENSITY: f64 = 1.225;
 const MAX_SUBSTEP_S: f64 = 1.0 / 240.0;
+
+pub(crate) fn chassis_substeps(dt: f64) -> usize {
+    (dt / MAX_SUBSTEP_S).next_down().ceil().max(1.0) as usize
+}
 const SLIP_SOFT_SPEED: f64 = 2.0;
 /// Default maximum virtual axle-center steering angle.
 pub const STEER_LIMIT_RAD: f64 = 0.46;
@@ -50,6 +54,8 @@ pub struct DynamicsState {
     pub drive_request_n: f64,
     /// World X/Y velocity (m/s) and yaw rate (rad/s) immediately before contact resolution.
     pub pre_contact_velocity: [f64; 3],
+    /// Frame sum of contact-only world Δv (m/s) and Δyaw rate (rad/s).
+    pub frame_contact_velocity_delta: Option<[f64; 3]>,
     pub(crate) wall_strike: Option<crate::barrier_impact::WallStrike>,
     shift_remaining_s: f64,
     shift_cooldown_s: f64,
@@ -79,7 +85,7 @@ pub(crate) fn advance_on_road(
         return;
     }
 
-    let steps = (dt / MAX_SUBSTEP_S).ceil() as usize;
+    let steps = chassis_substeps(dt);
     let step_s = dt / steps as f64;
     let mut motion = Motion {
         vx: car.vx / WORLD_UNITS_PER_METER,
@@ -124,6 +130,7 @@ pub(crate) fn advance_on_road(
     }
 
     state.pre_contact_velocity = [motion.vx, motion.vy, motion.yaw_rate];
+    state.frame_contact_velocity_delta = None;
     car.dynamics = state;
     car.angle = motion.heading;
     car.ang_vel = motion.yaw_rate;

@@ -409,6 +409,21 @@ pub fn resolve_barrier_collision(
     fx: &mut Effects,
     rng: &mut Rng,
 ) -> (TrackQuery, f64) {
+    let track_query = resolve_wall_pose(car, track, barriers, gear, basis);
+    let impact = car
+        .dynamics
+        .wall_strike
+        .map_or(0.0, |strike| emit_wall_strike(strike, fx, rng));
+    (track_query, impact)
+}
+
+pub(crate) fn resolve_wall_pose(
+    car: &mut CarState,
+    track: &TrackData,
+    barriers: &Barriers,
+    gear: &RunningGear,
+    basis: &CarBasis,
+) -> TrackQuery {
     car.dynamics.wall_strike = None;
     let tk = ffi::track_query(track, car.x, car.y, car.seg_idx);
     car.seg_idx = tk.seg_idx;
@@ -438,7 +453,7 @@ pub fn resolve_barrier_collision(
         tk.lat.abs() - (barriers.limit(tk.s, tk.lat) - contact.extent_m * scale)
     };
     if penetration <= 0.0 {
-        return (tk, 0.0);
+        return tk;
     }
 
     car.x += nx * penetration;
@@ -454,7 +469,7 @@ pub fn resolve_barrier_collision(
         gear.operating_mass_kg(),
         gear.yaw_inertia_kg_m2(),
     ) else {
-        return (tk, 0.0);
+        return tk;
     };
     car.vx += scale * (nx * impact.delta_normal_mps + tx * impact.delta_tangent_mps);
     car.vy += scale * (ny * impact.delta_normal_mps + ty * impact.delta_tangent_mps);
@@ -474,12 +489,21 @@ pub fn resolve_barrier_collision(
         tangent_impulse_ns: gear.operating_mass_kg() * impact.delta_tangent_mps,
         angular_impulse_z_nms: gear.yaw_inertia_kg_m2() * impact.delta_yaw_rad_s,
     });
-    let impact_norm = (impact.approaching_mps * scale / 320.0).clamp(0.0, 1.0);
+    tk
+}
+
+pub(crate) fn emit_wall_strike(
+    strike: crate::barrier_impact::WallStrike,
+    fx: &mut Effects,
+    rng: &mut Rng,
+) -> f64 {
+    let impact_norm = (strike.approaching_mps * WORLD_UNITS_PER_METER / 320.0).clamp(0.0, 1.0);
     if impact_norm <= 0.1 {
-        return (tk, 0.0);
+        return 0.0;
     }
 
-    let [hit_x, hit_y] = point_world_m.map(|v| v * scale);
+    let [hit_x, hit_y] = strike.point_world_m.map(|v| v * WORLD_UNITS_PER_METER);
+    let [nx, ny] = strike.inward_normal_world;
     for sp in 0..7 {
         fx.spawn_particle(
             hit_x,
@@ -495,7 +519,7 @@ pub fn resolve_barrier_collision(
             },
         );
     }
-    (tk, impact_norm)
+    impact_norm
 }
 
 #[cfg(test)]
