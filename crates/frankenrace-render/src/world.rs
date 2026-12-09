@@ -1,8 +1,8 @@
 use std::f64::consts::FRAC_PI_2;
 
 use frankenrace_sim::{
-    CameraView, LightMode, RacePhase, TRACK_N, WORLD_BOUNDS, WeatherMode, WeekendSim, physics,
-    sector_of,
+    CameraView, LightMode, RacePhase, TRACK_N, WORLD_BOUNDS, WORLD_UNITS_PER_METER, WeatherMode,
+    WeekendSim, physics, sector_of,
 };
 use masonry::core::BrushIndex;
 use masonry::imaging::{Composite, PaintSink, Painter, record::Scene};
@@ -568,8 +568,16 @@ pub fn render_race_canvas(
             .collect();
 
         for (i, car) in sim.cars.iter().enumerate() {
-            let susp_xf = Affine::translate((0.0, car.heave + car.body_roll * 0.7))
-                * Affine::scale_non_uniform(1.0, 1.0 - car.body_roll.abs() * 0.035)
+            let spec = car_specs[i];
+            let (offset_y, width_scale) = if spec.is_bike() {
+                let (lean_sin, lean_cos) = car.dynamics.lean_rad.sin_cos();
+                let cg_height = spec.running_gear().operating_cg_height_m();
+                (lean_sin * cg_height * WORLD_UNITS_PER_METER, lean_cos)
+            } else {
+                (car.body_roll * 0.7, 1.0 - car.body_roll.abs() * 0.035)
+            };
+            let susp_xf = Affine::translate((0.0, car.heave + offset_y))
+                * Affine::scale_non_uniform(1.0, width_scale)
                 * Affine::rotate(car.heave * 0.012);
             let wetness = water[sector_of(car.s)];
             draw_car_model(
@@ -582,7 +590,7 @@ pub fn render_race_canvas(
                 car.angle,
                 susp_xf,
                 car.heave,
-                car_specs[i],
+                spec,
                 &mut resources.car_sprites,
                 car.name,
                 car.speed,

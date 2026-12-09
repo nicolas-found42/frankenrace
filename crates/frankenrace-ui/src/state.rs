@@ -47,6 +47,8 @@ pub struct AppState {
     pub expanded_lang_source: String,
     pub selected_diary_hit: usize,
     pub frame_counter: u64,
+    #[cfg(not(target_arch = "wasm32"))]
+    recorder: Option<frankenrace_sim::telemetry::RaceRecorder>,
     last_tick: Option<Instant>,
 }
 
@@ -76,6 +78,12 @@ impl AppState {
             expanded_lang_source: String::new(),
             selected_diary_hit: 0,
             frame_counter: 0,
+            #[cfg(not(target_arch = "wasm32"))]
+            recorder: std::env::var_os("FRANKENRACE_TELEMETRY_JSONL").and_then(|path| {
+                frankenrace_sim::telemetry::RaceRecorder::create(std::path::Path::new(&path))
+                    .inspect_err(|e| eprintln!("Could not start race telemetry at {path:?}: {e}"))
+                    .ok()
+            }),
             last_tick: None,
         })
     }
@@ -118,8 +126,18 @@ impl AppState {
         }
 
         let (vw, vh) = self.viewport;
+        #[cfg(not(target_arch = "wasm32"))]
+        let previous_time = self.sim.race_time;
         self.sim.step(dt, self.input, vw.max(320.0), vh.max(240.0));
         self.frame_counter = self.frame_counter.wrapping_add(1);
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.sim.race_time > previous_time
+            && let Some(recorder) = &mut self.recorder
+            && let Err(e) = recorder.frame(self.frame_counter, &self.sim)
+        {
+            eprintln!("Race telemetry capture stopped: {e}");
+            self.recorder = None;
+        }
 
         if let Ok(mut guard) = self.control.lock() {
             guard.ui_capturing_keys = self.keyboard_captured_by_ui();

@@ -6,7 +6,8 @@ use std::rc::Rc;
 
 use frankenrace_render::{MapFetchRequest, RenderResources, render_race_canvas};
 use frankenrace_sim::{
-    CityFilter, GameFilter, InputState, ROSTER, WeekendSim, car_catalog, track_catalog,
+    CityFilter, GameFilter, GamepadInput, InputState, ROSTER, WORLD_UNITS_PER_METER, WeekendSim,
+    car_catalog, track_catalog,
 };
 use imaging::{
     BlurredRoundedRect, ClipRef, FillRef, GeometryRef, GlyphRunRef, GroupRef, PaintSink,
@@ -19,8 +20,8 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{
-    HtmlCanvasElement, HtmlInputElement, HtmlOptionElement, HtmlSelectElement, KeyboardEvent,
-    Response,
+    Gamepad, GamepadButton, GamepadMappingType, HtmlCanvasElement, HtmlInputElement,
+    HtmlOptionElement, HtmlSelectElement, KeyboardEvent, Response,
 };
 
 const BLIT_WGSL: &str = r#"
@@ -459,7 +460,17 @@ async fn run_webgpu_app() -> Result<(), String> {
             ((ts - st.last_ts) / 1000.0).clamp(0.001, 0.05)
         };
         st.last_ts = ts;
-        let input = st.input;
+        let input = if doc_loop.has_focus().unwrap_or(false)
+            && !doc_loop.hidden()
+            && !editing_field(&doc_loop)
+        {
+            let mut input = st.input;
+            input.gamepad = poll_gamepad(&win_loop);
+            input
+        } else {
+            st.input = InputState::default();
+            st.input
+        };
         st.sim.step(dt, input, f64::from(width), f64::from(height));
 
         let mut img_scene = record::Scene::new();
@@ -611,6 +622,31 @@ fn bind_button(
     }
 }
 
+fn poll_gamepad(window: &web_sys::Window) -> Option<GamepadInput> {
+    let pads = window.navigator().get_gamepads().ok()?;
+    pads.iter().find_map(|slot| {
+        let pad: Gamepad = slot.dyn_into().ok()?;
+        if !pad.connected() || pad.mapping() != GamepadMappingType::Standard {
+            return None;
+        }
+        // W3C Standard Gamepad layout: left-stick X, left trigger, right trigger.
+        let steer = pad.axes().get(0).as_f64()?;
+        let buttons = pad.buttons();
+        let left_trigger: GamepadButton = buttons.get(6).dyn_into().ok()?;
+        let right_trigger: GamepadButton = buttons.get(7).dyn_into().ok()?;
+        Some(GamepadInput::from_standard_axes(
+            steer,
+            left_trigger.value(),
+            right_trigger.value(),
+        ))
+    })
+}
+
+fn editing_field(doc: &web_sys::Document) -> bool {
+    doc.active_element()
+        .is_some_and(|el| matches!(el.tag_name().as_str(), "INPUT" | "SELECT" | "TEXTAREA"))
+}
+
 fn bind_keyboard(
     window: &web_sys::Window,
     doc: &web_sys::Document,
@@ -620,18 +656,20 @@ fn bind_keyboard(
         let st_clone = Rc::clone(&state);
         let doc_clone = doc.clone();
         let cb = Closure::wrap(Box::new(move |ev: KeyboardEvent| {
-            if let Some(active) = doc_clone.active_element() {
-                let tag = active.tag_name();
-                if tag == "INPUT" || tag == "SELECT" || tag == "TEXTAREA" {
-                    return;
-                }
-            }
             let Ok(mut st) = st_clone.try_borrow_mut() else {
                 return;
             };
+            if editing_field(&doc_clone) {
+                st.input = InputState::default();
+                return;
+            }
             match ev.code().as_str() {
                 "KeyW" | "ArrowUp" => {
                     st.input.throttle = pressed;
+                    ev.prevent_default();
+                }
+                "KeyB" => {
+                    st.input.reverse = pressed;
                     ev.prevent_default();
                 }
                 "KeyS" | "ArrowDown" => {
@@ -667,6 +705,11 @@ fn bind_keyboard(
         let _ = window.add_event_listener_with_callback(event_name, cb.as_ref().unchecked_ref());
         cb.forget();
     }
+    let cb = Closure::wrap(Box::new(move || {
+        state.borrow_mut().input = InputState::default();
+    }) as Box<dyn FnMut()>);
+    let _ = window.add_event_listener_with_callback("blur", cb.as_ref().unchecked_ref());
+    cb.forget();
 }
 
 fn spawn_map_asset_fetch(
@@ -877,19 +920,51 @@ fn sync_garage_dom(doc: &web_sys::Document, st: &WasmState) {
     if let Some(img) = doc.get_element_by_id("garage-preview") {
         let _ = img.set_attribute("src", &format!("./cars/{}", spec.file));
         let _ = img.set_attribute("alt", &format!("{} top-down sprite", spec.name));
-        let pct = (spec.canvas_m / 7.0 * 100.0).clamp(18.0, 100.0);
-        let _ = img.set_attribute("style", &format!("width: {pct:.1}%; height: auto;"));
+        let (canvas_w, canvas_h) = spec.draw_dimensions();
+        let canvas_w_m = canvas_w / WORLD_UNITS_PER_METER;
+        let canvas_h_m = canvas_h / WORLD_UNITS_PER_METER;
+        let fit = (7.0 / canvas_w_m).min(3.5 / canvas_h_m).min(1.0);
+        let bay_width_pct = canvas_w_m * fit / 7.0 * 100.0;
+        let bay_height_factor = canvas_w_m * fit / 3.5;
+        let aspect_ratio = canvas_w / canvas_h;
+        let _ = img.set_attribute(
+            "style",
+            &format!(
+                "--bay-width: {bay_width_pct:.3}%; --bay-height-factor: {bay_height_factor:.5}; --car-aspect: {aspect_ratio:.5};"
+            ),
+        );
     }
     if let Some(info) = doc.get_element_by_id("garage-info") {
+        let running_gear = spec.running_gear();
+        let mass_label = if running_gear.is_motorcycle {
+            format!(
+                "{:.0} kg base · {:.0} kg with rider",
+                running_gear.mass_kg,
+                running_gear.operating_mass_kg(),
+            )
+        } else {
+            format!("{:.0} kg", running_gear.mass_kg)
+        };
         let shown = matches.len().min(250);
         let note = if matches.len() > 250 {
-            format!("showing first {shown} of {} matches — refine search", matches.len())
+            format!(
+                "showing first {shown} of {} matches — refine search",
+                matches.len()
+            )
+        } else if matches.len() == 1 {
+            "1 match".to_owned()
         } else {
             format!("{} matches", matches.len())
         };
         info.set_text_content(Some(&format!(
-            "{}: {} ({:.2}m × {:.2}m) · {note}",
-            ROSTER[slot], spec.name, spec.length_m, spec.width_m
+            "{} · {} · {:.2} m × {:.2} m · {mass_label} · {:.0} kW · {} gears · {} · {note}",
+            ROSTER[slot],
+            spec.name,
+            running_gear.length_m,
+            running_gear.width_m,
+            running_gear.power_kw,
+            running_gear.gear_count,
+            running_gear.source,
         )));
     }
 }

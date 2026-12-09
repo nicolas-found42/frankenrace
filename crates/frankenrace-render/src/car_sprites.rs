@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
-use frankenrace_sim::{CarModelSpec, LightMode};
+use frankenrace_sim::{CarModelSpec, LightMode, WORLD_UNITS_PER_METER};
 use masonry::imaging::{Composite, ImageBrushRef, PaintSink, Painter};
 use masonry::kurbo::{Affine, Point, Rect, RoundedRect, Size, Stroke};
 use masonry::parley::{FontContext, FontWeight, LayoutContext};
@@ -464,14 +464,14 @@ pub fn render_garage_preview<S: PaintSink + ?Sized>(
     if let Some(set) = cache.get_car(spec) {
         let avail_w = (w - 28.0).max(40.0);
         let avail_h = (h - 46.0).max(20.0);
-        // Calibrated 7.0m x 3.5m pit bay so every car displays at its true physical length & width
+        // Fit the sprite's calibrated canvas inside a 7.0 × 3.5 m pit bay.
         let px_per_m = (avail_w / 7.0).min(avail_h / 3.5);
-        let raw_w = spec.canvas_m.max(0.5) * px_per_m;
-        let raw_h = raw_w * (set.day.height as f64 / set.day.width.max(1) as f64);
+        let (canvas_w, canvas_h) = spec.draw_dimensions();
+        let raw_w = canvas_w / WORLD_UNITS_PER_METER * px_per_m;
+        let raw_h = canvas_h / WORLD_UNITS_PER_METER * px_per_m;
         let fit = (avail_w / raw_w).min(avail_h / raw_h).min(1.0);
         let draw_w = raw_w * fit;
         let draw_h = raw_h * fit;
-        let scale = draw_w / set.day.width.max(1) as f64;
         let ox = (w - draw_w) * 0.5;
         let oy = (h - draw_h) * 0.5 + 1.0;
 
@@ -491,7 +491,11 @@ pub fn render_garage_preview<S: PaintSink + ?Sized>(
             .draw();
 
         // Crisp 1024x512 top-down Cycles car render
-        let car_xf = Affine::translate((ox, oy)) * Affine::scale(scale);
+        let car_xf = Affine::translate((ox, oy))
+            * Affine::scale_non_uniform(
+                draw_w / f64::from(set.day.width),
+                draw_h / f64::from(set.day.height),
+            );
         painter.draw_image(&set.day, car_xf);
     }
 
@@ -508,11 +512,15 @@ pub fn render_garage_preview<S: PaintSink + ?Sized>(
         TextAlign::Left,
         FontKind::Mono,
     );
+    let running_gear = spec.running_gear();
     draw_text(
         painter,
         font_cx,
         layout_cx,
-        &format!("{:.2}m × {:.2}m", spec.length_m, spec.width_m),
+        &format!(
+            "{:.2} m × {:.2} m",
+            running_gear.length_m, running_gear.width_m
+        ),
         w - 10.0,
         15.0,
         10.0,
@@ -577,13 +585,15 @@ pub fn render_garage_thumb_strip<S: PaintSink + ?Sized>(
             let sx_col = (spec.thumb_idx % grid_cols) as f64;
             let sy_row = (spec.thumb_idx / grid_cols) as f64;
             let pad = 3.0;
-            let scale = ((cell_w - pad * 2.0) / tw).min((cell_h - pad * 2.0) / th);
-            let dw = tw * scale;
-            let dh = th * scale;
+            let (canvas_w, canvas_h) = spec.draw_dimensions();
+            let scale = ((cell_w - pad * 2.0) / canvas_w).min((cell_h - pad * 2.0) / canvas_h);
+            let dw = canvas_w * scale;
+            let dh = canvas_h * scale;
             let dx = x0 + (cell_w - dw) * 0.5;
             let dy = (cell_h - dh) * 0.5;
             let clip_rect = Rect::new(dx, dy, dx + dw, dy + dh);
-            let xf = Affine::translate((dx - sx_col * dw, dy - sy_row * dh)) * Affine::scale(scale);
+            let xf = Affine::translate((dx - sx_col * dw, dy - sy_row * dh))
+                * Affine::scale_non_uniform(dw / tw, dh / th);
             painter.with_fill_clip(clip_rect, |p| {
                 p.draw_image(sheet, xf);
             });

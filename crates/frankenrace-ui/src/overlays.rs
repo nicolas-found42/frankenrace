@@ -85,11 +85,15 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
                 label("WASD / Arrows drive · Space drift · P pit · M mute · R restart")
                     .text_size(11.0)
                     .color(TEXT_MUTED),
+                #[cfg(target_os = "macos")]
+                label("Gamepad · Left stick steer · LT brake · RT throttle")
+                    .text_size(11.0)
+                    .color(TEXT_MUTED),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(10.px()),
         )
-        .dims((490.px(), 336.px()))
+        .dims((490.px(), 356.px()))
         .padding(Padding::all(20.px()))
         .background_color(BG_OVERLAY)
         .border(BORDER_ACCENT, 1.5.px())

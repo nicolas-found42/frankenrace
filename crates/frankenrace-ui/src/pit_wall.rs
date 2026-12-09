@@ -587,7 +587,7 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let filter = state.garage_filter;
     let query = state.garage_query.clone();
     let active_model_id = state.sim.car_models[slot].clone();
-    let active_spec = cat.by_id(&active_model_id).unwrap_or(&cat.cars[0]);
+    let active_spec = state.sim.car_model_for(slot_name);
 
     let matches = cat.filter_indices(filter, &query);
     let total_matches = matches.len();
@@ -677,22 +677,30 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
         })
         .collect();
 
-    let active_handling = state.sim.car_handling_for(slot_name);
-    let preview_title = format!(
-        "{} · {} · {:.2}m × {:.2}m",
-        active_spec.game_short,
-        active_spec.vehicle_class.to_uppercase(),
-        active_spec.length_m,
-        active_spec.width_m
+    let running_gear = active_spec.running_gear();
+    let preview_title = format!("{} · {}", active_spec.game_short, active_spec.vehicle_class);
+    let preview_alt = format!(
+        "{} top-down studio preview. {:.2} metres long and {:.2} metres wide.",
+        active_spec.name, running_gear.length_m, running_gear.width_m,
     );
+    let mass_label = if running_gear.is_motorcycle {
+        format!("{:.0} kg base", running_gear.mass_kg)
+    } else {
+        format!("{:.0} kg", running_gear.mass_kg)
+    };
     let handling_line = format!(
-        "MC3 {} · {:.0} kg · {:.0} HP · {:.0} mph · {}-spd",
-        active_handling.mc3_class,
-        active_handling.mass_kg,
-        active_handling.tuned_hp(),
-        active_handling.tuned_top_mph(),
-        active_handling.num_gears
+        "{mass_label} · {:.0} kW · {} gears",
+        running_gear.power_kw, running_gear.gear_count,
     );
+    let source_line = if running_gear.is_motorcycle {
+        format!(
+            "{:.0} kg with rider · {}",
+            running_gear.operating_mass_kg(),
+            running_gear.source,
+        )
+    } else {
+        format!("Vehicle data · {}", running_gear.source)
+    };
     let range_text = if total_matches == 0 {
         "0 matching vehicles".to_string()
     } else {
@@ -714,27 +722,30 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
                 section_heading(format!("GARAGE · {} TOP-DOWN MODELS", cat.cars.len())),
                 flex_row(slot_buttons).gap(4.px()),
                 sized_box(
-                    canvas(move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
-                        let (font_cx, layout_cx) = ctx.text_contexts();
-                        state.resources.ensure_fonts(font_cx);
-                        let s = state.garage_slot.min(ROSTER.len() - 1);
-                        let spec = state.sim.car_model_for(ROSTER[s]);
-                        let mut painter = masonry::imaging::Painter::new(scene);
-                        render_garage_preview(
-                            &mut painter,
-                            font_cx,
-                            layout_cx,
-                            &mut state.resources.car_sprites,
-                            spec,
-                            &preview_slot_lbl,
-                            size,
-                        );
-                    })
-                    .alt_text("Selected car top-down studio preview"),
+                    canvas(
+                        move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
+                            let (font_cx, layout_cx) = ctx.text_contexts();
+                            state.resources.ensure_fonts(font_cx);
+                            let s = state.garage_slot.min(ROSTER.len() - 1);
+                            let spec = state.sim.car_model_for(ROSTER[s]);
+                            let mut painter = masonry::imaging::Painter::new(scene);
+                            render_garage_preview(
+                                &mut painter,
+                                font_cx,
+                                layout_cx,
+                                &mut state.resources.car_sprites,
+                                spec,
+                                &preview_slot_lbl,
+                                size,
+                            );
+                        },
+                    )
+                    .alt_text(preview_alt),
                 )
                 .height(132.px()),
                 muted_text(preview_title),
                 mono_text(handling_line, ACCENT_CYAN),
+                prose(source_line).text_size(11.0).text_color(TEXT_MUTED),
                 flex_row((
                     text_button("Shuffle 4", |state: &mut AppState| {
                         let f = state.garage_filter;

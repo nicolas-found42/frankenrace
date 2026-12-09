@@ -20,6 +20,8 @@ mod desktop {
         masonry_state: MasonryState,
         app_driver: Box<dyn AppDriver>,
         control: Arc<Mutex<SharedControl>>,
+        #[cfg(target_os = "macos")]
+        focused: bool,
     }
 
     impl FrankenraceApp {
@@ -38,6 +40,10 @@ mod desktop {
             match code {
                 KeyCode::KeyW | KeyCode::ArrowUp => {
                     ctrl.input.throttle = pressed;
+                    true
+                }
+                KeyCode::KeyB => {
+                    ctrl.input.reverse = pressed;
                     true
                 }
                 KeyCode::KeyS | KeyCode::ArrowDown => {
@@ -73,6 +79,24 @@ mod desktop {
         }
     }
 
+    #[cfg(target_os = "macos")]
+    fn poll_gamepad() -> Option<frankenrace_sim::GamepadInput> {
+        use objc2_game_controller::GCController;
+
+        // These read-only GameController methods run on winit's main thread.
+        unsafe {
+            let controllers = GCController::controllers();
+            let pad = controllers
+                .iter()
+                .find_map(|controller| controller.extendedGamepad())?;
+            Some(frankenrace_sim::GamepadInput::from_standard_axes(
+                f64::from(pad.leftThumbstick().xAxis().value()),
+                f64::from(pad.leftTrigger().value()),
+                f64::from(pad.rightTrigger().value()),
+            ))
+        }
+    }
+
     impl ApplicationHandler<MasonryUserEvent> for FrankenraceApp {
         fn resumed(&mut self, event_loop: &ActiveEventLoop) {
             self.masonry_state
@@ -80,6 +104,13 @@ mod desktop {
         }
 
         fn suspended(&mut self, event_loop: &ActiveEventLoop) {
+            #[cfg(target_os = "macos")]
+            {
+                self.focused = false;
+            }
+            if let Ok(mut ctrl) = self.control.lock() {
+                ctrl.input = Default::default();
+            }
             self.masonry_state.handle_suspended(event_loop);
         }
 
@@ -96,8 +127,12 @@ mod desktop {
             event: WindowEvent,
         ) {
             match &event {
-                WindowEvent::Focused(false) => {
-                    if let Ok(mut ctrl) = self.control.lock() {
+                WindowEvent::Focused(focused) => {
+                    #[cfg(target_os = "macos")]
+                    {
+                        self.focused = *focused;
+                    }
+                    if !focused && let Ok(mut ctrl) = self.control.lock() {
                         ctrl.input = Default::default();
                     }
                 }
@@ -124,6 +159,15 @@ mod desktop {
         }
 
         fn user_event(&mut self, event_loop: &ActiveEventLoop, event: MasonryUserEvent) {
+            // Xilem delivers the simulation's timer ticks as async actions.
+            #[cfg(target_os = "macos")]
+            if matches!(&event, MasonryUserEvent::AsyncAction(..))
+                && let Ok(mut ctrl) = self.control.lock()
+            {
+                ctrl.input.gamepad = (self.focused && !ctrl.ui_capturing_keys)
+                    .then(poll_gamepad)
+                    .flatten();
+            }
             self.masonry_state
                 .handle_user_event(event_loop, event, self.app_driver.as_mut());
         }
@@ -186,6 +230,8 @@ mod desktop {
             masonry_state,
             app_driver: Box::new(driver),
             control,
+            #[cfg(target_os = "macos")]
+            focused: false,
         };
         event_loop.run_app(&mut app)
     }

@@ -39,7 +39,7 @@
         </p>
         <nav class="contents" aria-label="On this page">
           <a href="#grid">Grid and classification</a> ·
-          <a href="#wheel">Driving and touch</a> ·
+          <a href="#wheel">Driving controls</a> ·
           <a href="#pitwall">Pit wall and cameras</a> ·
           <a href="#tyres">Tyres and service</a> ·
           <a href="#workshop">Practice and analysis</a> ·
@@ -103,18 +103,33 @@
           </div>
         </section>
         <section>
-          <h2 id="wheel">Driving and touch</h2>
+          <h2 id="wheel">Driving controls</h2>
           <div class="entry" data-control="shared-driver">
             <h3 id="shared-driver">AI drives my car</h3>
             <p>
               Checked on first load. All four cars then share Java driving and
-              pit strategy. Clear the box to control YOU with the keyboard or
-              touch controls. A manual pit request is available in this mode.
+              pit strategy. Clear the box to drive YOU yourself. A manual pit
+              request is available in this mode.
             </p>
             <p class="back">
               <a href="learn.html#driving"
                 >Learn about the driver and the car</a
               >
+            </p>
+          </div>
+          <div class="entry">
+            <h3 id="gamepad">Gamepad</h3>
+            <p>
+              Use the left stick to steer, the left trigger to brake and the
+              right trigger to accelerate. The triggers work independently.
+              Start the race and turn off AI driving to use the controller.
+            </p>
+            <p>
+              On macOS, connect a controller that supports Apple’s extended
+              gamepad profile. In the Wasm preview, focus the page and press a
+              button on a controller that your browser maps to its standard
+              layout. The first compatible controller is selected. While you
+              hold a keyboard or touch driving control, it takes priority.
             </p>
           </div>
           <div class="entry" data-control="touch-left">
@@ -157,7 +172,7 @@
             <h3 id="touch-brake">Brake</h3>
             <p>
               Hold to brake. Keyboard equivalents are S and ↓. Combine braking
-              with steering to set up a turn.
+              with steering to set up a turn. Hold B to back up. Changing direction brakes the car to a stop before engaging the new gear.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -166,7 +181,7 @@
             </p>
           </div>
           <div class="entry" data-control="touch-drift">
-            <h3 id="touch-drift">Drift</h3>
+            <h3 id="touch-drift">Handbrake</h3>
             <p>
               Hold the handbrake while steering. The keyboard equivalent is
               Space. Release it to let grip build again.

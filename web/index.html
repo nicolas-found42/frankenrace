@@ -42,14 +42,14 @@
       overflow-y: auto;
     }
     h1 { margin: 0; font-size: 16px; letter-spacing: 0.08em; }
-    .sub { font-size: 11px; color: #94a3b8; }
+    .sub { font-size: 12px; color: #94a3b8; }
     .card {
       background: #161d2b;
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 8px;
       padding: 10px;
     }
-    .card h2 { margin: 0 0 6px; font-size: 11px; color: #00d4ff; letter-spacing: 0.08em; }
+    .card h2 { margin: 0 0 6px; font-size: 12px; color: #00d4ff; letter-spacing: 0.08em; }
     pre { margin: 0; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
     .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     button {
@@ -85,9 +85,11 @@
       height: 86px;
     }
     #garage-preview {
+      width: min(var(--bay-width, 100%), calc(74px * var(--bay-height-factor, 2)));
+      height: auto;
       max-width: 100%;
-      max-height: 74px;
-      object-fit: contain;
+      aspect-ratio: var(--car-aspect, 2);
+      object-fit: fill;
       filter: drop-shadow(2px 4px 5px rgba(0, 0, 0, 0.72));
     }
     a { color: #00d4ff; text-decoration: none; font-size: 12px; }
@@ -118,6 +120,8 @@
         <button id="btn-pit">Call Pit</button>
         <button id="btn-restart">Restart</button>
       </div>
+      <div class="sub">WASD / arrows drive · Space handbrake</div>
+      <div class="sub">Gamepad · Left stick steer · LT brake · RT throttle</div>
     </div>
     <div class="card">
       <h2>CITY &amp; ROUTE · MC3 OPEN WORLD</h2>
@@ -142,7 +146,7 @@
       <h2>GARAGE · 1,262 MODELS</h2>
       <div class="garage-stack">
         <div class="garage-preview-wrap">
-          <img id="garage-preview" alt="Selected top-down car preview" />
+          <img id="garage-preview" src="./cars/gran-turismo-4/gt4_mazd0013.webp" alt="1991 Mazda 787B top-down sprite" />
         </div>
         <div class="garage-row">
           <select id="garage-slot" aria-label="Driver slot">

@@ -1,7 +1,7 @@
 use std::f64::consts::PI;
 
 use frankenrace_sim::{
-    COUNTDOWN_SECONDS, MAX_SPEED, RacePhase, SECTOR_COUNT, WeekendSim, format_time,
+    COUNTDOWN_SECONDS, KMH_PER_UNIT, RacePhase, SECTOR_COUNT, WeekendSim, format_time,
 };
 use masonry::core::BrushIndex;
 use masonry::imaging::{Composite, PaintSink, Painter};
@@ -363,7 +363,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     let g_cy = sp_y + 82.0;
     let start_a = PI * 0.8;
     let sweep_full = PI * 1.4;
-    let kmh = ((speed / MAX_SPEED) * 240.0).round() as i32;
+    let kmh = (speed * KMH_PER_UNIT).round() as i32;
     let frac = (f64::from(kmh) / 245.0).clamp(0.0, 1.0);
     let gauge_stroke = Stroke::new(9.0).with_caps(Cap::Round);
     let bg_arc = Arc::new(Point::new(g_cx, g_cy), Vec2::new(50.0, 50.0), start_a, sweep_full, 0.0);
@@ -404,7 +404,15 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         painter,
         font_cx,
         layout_cx,
-        "KM / H",
+        &format!(
+            "km/h · {} · {:.0} rpm",
+            if sim.cars[player_idx].dynamics.reverse_selected {
+                "R".into()
+            } else {
+                sim.cars[player_idx].dynamics.gear.max(1).to_string()
+            },
+            sim.cars[player_idx].dynamics.rpm
+        ),
         g_cx,
         g_cy + 20.0,
         10.0,
@@ -468,7 +476,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                 painter,
                 font_cx,
                 layout_cx,
-                "WASD / ARROWS: Drive   |   SPACE: Drift   |   P: Pit   |   R: Restart   |   M: Mute",
+                "WASD / Arrows  Drive    B  Reverse    Space  Handbrake    P  Pit    R  Restart    M  Mute",
                 vw * 0.5,
                 leg_y + 20.0,
                 11.0,

@@ -27,6 +27,18 @@ masonry_winit.workspace = true
 imaging_vello.workspace = true
 winit.workspace = true
 
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-game-controller = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "GCController",
+    "GCControllerAxisInput",
+    "GCControllerButtonInput",
+    "GCControllerDirectionPad",
+    "GCControllerElement",
+    "GCExtendedGamepad",
+    "GCPhysicalInputProfile",
+] }
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 vello = "0.12.1"
 js-sys = "0.3"
@@ -38,6 +50,9 @@ web-sys = { version = "0.3", features = [
     "Element",
     "Event",
     "EventTarget",
+    "Gamepad",
+    "GamepadButton",
+    "GamepadMappingType",
     "HtmlButtonElement",
     "HtmlCanvasElement",
     "HtmlElement",
@@ -45,6 +60,7 @@ web-sys = { version = "0.3", features = [
     "HtmlOptionElement",
     "HtmlSelectElement",
     "KeyboardEvent",
+    "Navigator",
     "Performance",
     "Response",
     "Window",
