@@ -65,6 +65,7 @@ impl RaceRecorder {
                             "delta_yaw_rate_rad_s": delta_yaw_rate,
                             "net_angular_impulse_z_nms": yaw_inertia_kg_m2 * delta_yaw_rate},
                 "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
+                            "rear_steer_rad": d.rear_wheel_angle_rad,
                             "ideal_front_steer_angles_rad": gear.ideal_front_steer_angles_rad(car.wheel_angle),
                             "selected_overall_ratio": d.selected_overall_ratio,
                             "wheel_implied_input_rpm": d.wheel_implied_input_rpm,

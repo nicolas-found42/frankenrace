@@ -16621,5 +16621,67 @@
         "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
       }
     }
+  },
+  "gran-turismo-4/gt4_toyt0049": {
+    "estimated": {
+      "steering_lock_rad": 0.581185538748,
+      "rear_steering": {
+        "max_angle_rad": 0.08726646259971647,
+        "counter_phase_end_mps": 2.7777777777777777,
+        "crossover_speed_mps": 11.11111111111111,
+        "in_phase_full_mps": 19.444444444444443
+      }
+    },
+    "source": "GT4 stock game data + calibrated donor torque shape + Toyota Dual-Mode 4WS factory geometry",
+    "references": [
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA/199108/1002184/"
+    ],
+    "evidence": {
+      "steering_lock": {
+        "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA/199108/1002184/",
+        "locator": "Toyota ST183 Celica GT-R 4WS catalog (4.7 m minimum turning radius), Toyota New Car Features 61355 ch. 2-11 / 2-22, and ST183 Steering Workshop Manual 62315-009 p. 9-107",
+        "model_code": "E-ST183",
+        "outer_radius_m": 4.7,
+        "wheelbase_m": 2.525,
+        "front_track_m": 1.465,
+        "rear_track_m": 1.43,
+        "front_stops_deg": [36.0, 31.0],
+        "rear_stop_deg": 5.0,
+        "crossover_speed_kph": 40.0,
+        "mode": "Normal (factory default; REVS 2WS off)",
+        "method": "Virtual front axle-center lock (33.2995 deg) derived from factory 36 deg inner / 31 deg outer front stops with -5 deg counter-phase rear steer. Speed ramp knees (10 and 70 km/h) are symmetric diagram-read estimates around the published 40 km/h Normal-mode crossover."
+      }
+    }
+  },
+  "gran-turismo-4/gt4_toyt0011": {
+    "estimated": {
+      "steering_lock_rad": 0.581185538748,
+      "rear_steering": {
+        "max_angle_rad": 0.08726646259971647,
+        "counter_phase_end_mps": 2.7777777777777777,
+        "crossover_speed_mps": 11.11111111111111,
+        "in_phase_full_mps": 19.444444444444443
+      }
+    },
+    "source": "GT4 stock game data + calibrated donor torque shape + Toyota Dual-Mode 4WS factory geometry",
+    "references": [
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001981/"
+    ],
+    "evidence": {
+      "steering_lock": {
+        "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001981/",
+        "locator": "Toyota ST183 Carina ED 2.0 X Dual-Mode 4WS catalog (4.7 m minimum turning radius), Toyota New Car Features 61356 ch. 2-11 / 2-22, and ST183 Steering Workshop Manual 62315-009 p. 9-107",
+        "model_code": "E-ST183",
+        "outer_radius_m": 4.7,
+        "wheelbase_m": 2.525,
+        "front_track_m": 1.465,
+        "rear_track_m": 1.43,
+        "front_stops_deg": [36.0, 31.0],
+        "rear_stop_deg": 5.0,
+        "crossover_speed_kph": 40.0,
+        "mode": "Normal (factory default; REVS 2WS off)",
+        "method": "Virtual front axle-center lock (33.2995 deg) derived from factory 36 deg inner / 31 deg outer front stops with -5 deg counter-phase rear steer. Speed ramp knees (10 and 70 km/h) are symmetric diagram-read estimates around the published 40 km/h Normal-mode crossover."
+      }
+    }
   }
 }

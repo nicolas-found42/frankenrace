@@ -68,6 +68,7 @@ impl Chassis {
             front_track_m: self.track_front,
             rear_track_m: self.track_rear,
             steering_lock_rad: STEER_LIMIT_RAD,
+            rear_steering: None,
             mass_kg: self.mass,
             is_motorcycle: false,
             motorcycle_fuel_l: 0.0,

@@ -6,6 +6,54 @@ use crate::{CarModelSpec, mc3_handling_catalog};
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
 
+/// Speed-sensitive rear-axle steering law (such as Toyota Dual-Mode 4WS).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, serde::Serialize)]
+pub struct RearSteering {
+    pub max_angle_rad: f64,
+    pub counter_phase_end_mps: f64,
+    pub crossover_speed_mps: f64,
+    pub in_phase_full_mps: f64,
+}
+
+impl RearSteering {
+    pub(crate) fn is_valid(self) -> bool {
+        self.max_angle_rad.is_finite()
+            && self.max_angle_rad > 0.0
+            && self.max_angle_rad < std::f64::consts::FRAC_PI_4
+            && self.counter_phase_end_mps.is_finite()
+            && self.crossover_speed_mps.is_finite()
+            && self.in_phase_full_mps.is_finite()
+            && self.counter_phase_end_mps >= 0.0
+            && self.counter_phase_end_mps < self.crossover_speed_mps
+            && self.crossover_speed_mps < self.in_phase_full_mps
+    }
+
+    pub fn rear_angle_rad(self, front_steer_rad: f64, front_lock_rad: f64, speed_mps: f64) -> f64 {
+        if !self.is_valid()
+            || !front_steer_rad.is_finite()
+            || !front_lock_rad.is_finite()
+            || front_lock_rad <= 0.0
+            || !speed_mps.is_finite()
+        {
+            return 0.0;
+        }
+        let steer_fraction = (front_steer_rad / front_lock_rad).clamp(-1.0, 1.0);
+        let speed = speed_mps.abs();
+        let phase = if speed <= self.counter_phase_end_mps {
+            -1.0
+        } else if speed < self.crossover_speed_mps {
+            -(self.crossover_speed_mps - speed)
+                / (self.crossover_speed_mps - self.counter_phase_end_mps)
+        } else if speed < self.in_phase_full_mps {
+            (speed - self.crossover_speed_mps)
+                / (self.in_phase_full_mps - self.crossover_speed_mps)
+        } else {
+            1.0
+        };
+        (steer_fraction * phase * self.max_angle_rad).clamp(-self.max_angle_rad, self.max_angle_rad)
+    }
+}
+
 /// Bounds of the forward variator, as input RPM divided by output RPM.
 #[derive(Debug, Clone, Copy, Deserialize, serde::Serialize)]
 pub struct CvtRange {
@@ -45,6 +93,8 @@ pub struct RunningGear {
     pub rear_track_m: f64,
     /// Maximum virtual front axle-center steering angle in radians.
     pub steering_lock_rad: f64,
+    /// Optional speed-sensitive rear-axle steering law.
+    pub rear_steering: Option<RearSteering>,
     pub mass_kg: f64,
     pub is_motorcycle: bool,
     pub motorcycle_fuel_l: f64,
@@ -107,6 +157,7 @@ struct Fields {
     front_track_m: Option<f64>,
     rear_track_m: Option<f64>,
     steering_lock_rad: Option<f64>,
+    rear_steering: Option<RearSteering>,
     mass_kg: Option<f64>,
     motorcycle_fuel_l: Option<f64>,
     motorcycle_fluids_and_battery_kg: Option<f64>,
@@ -217,6 +268,7 @@ impl RunningGear {
             front_track_m: None,
             rear_track_m: 0.0,
             steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
+            rear_steering: None,
             front_weight: 0.52,
             cg_height_m: 0.50,
             front_drive_fraction: mc3_drivetrains()
@@ -528,6 +580,9 @@ impl RunningGear {
             .filter(|lock| *lock > 0.0 && *lock < std::f64::consts::FRAC_PI_2)
         {
             self.steering_lock_rad = lock;
+        }
+        if let Some(rear) = f.rear_steering.filter(|rear| rear.is_valid()) {
+            self.rear_steering = Some(rear);
         }
         if let Some(cvt) = cvt {
             self.cvt = Some(cvt);

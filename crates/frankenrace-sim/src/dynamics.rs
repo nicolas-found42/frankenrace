@@ -48,6 +48,8 @@ pub struct DynamicsState {
     pub lean_rad: f64,
     pub front_slip_rad: f64,
     pub rear_slip_rad: f64,
+    /// Active rear-axle steer angle in radians (positive turns left, matching front `wheel_angle`).
+    pub rear_wheel_angle_rad: f64,
     pub front_axle: AxleForces,
     pub rear_axle: AxleForces,
     /// Longitudinal force requested by the driveline before tire limits or brakes.
@@ -268,12 +270,24 @@ fn step_chassis(
     let u = cos * road_vx + sin * road_vy;
     let v = -sin * road_vx + cos * road_vy;
     let (steer_sin, steer_cos) = steer.sin_cos();
+    let speed = u.hypot(v);
+    let rear_steer = spec
+        .rear_steering
+        .map_or(0.0, |law| law.rear_angle_rad(steer, spec.steering_lock_rad, speed));
+    state.rear_wheel_angle_rad = rear_steer;
+    let (rear_sin, rear_cos) = if rear_steer == 0.0 {
+        (0.0, 1.0)
+    } else {
+        rear_steer.sin_cos()
+    };
     let front_v = v + front_arm * motion.yaw_rate;
     let rear_v = v - rear_arm * motion.yaw_rate;
     let front_long = u * steer_cos + front_v * steer_sin;
     let front_lat = -u * steer_sin + front_v * steer_cos;
     let front_slip = front_lat.atan2(front_long.hypot(SLIP_SOFT_SPEED));
-    let rear_slip = rear_v.atan2(u.hypot(SLIP_SOFT_SPEED));
+    let rear_long = u * rear_cos + rear_v * rear_sin;
+    let rear_lat = -u * rear_sin + rear_v * rear_cos;
+    let rear_slip = rear_lat.atan2(rear_long.hypot(SLIP_SOFT_SPEED));
     let direction = if state.reverse_selected { -1.0 } else { 1.0 };
     let forward_speed = direction * (cos * motion.vx + sin * motion.vy);
 
@@ -283,7 +297,7 @@ fn step_chassis(
         1.0
     };
     let throttle = pedals.throttle * limiter;
-    let driven_speed = u + spec.front_drive_fraction * (front_long - u);
+    let driven_speed = rear_long + spec.front_drive_fraction * (front_long - rear_long);
     let engine_force = drive_force_with_policy(
         state, spec, driven_speed, throttle, dt, u, pedals.shift_policy,
     );
@@ -292,7 +306,6 @@ fn step_chassis(
         brake_force_limits(pedals, limiter_brake, weight, spec.brake_force_caps_n);
     let front_drive = engine_force * spec.front_drive_fraction;
     let rear_drive = engine_force - front_drive;
-    let speed = u.hypot(v);
     let static_load = weight * normal_fraction;
     let total_aero = aero_load(spec.lift_area_m2, speed);
     let tyre_load = (static_load + total_aero).max(0.0);
@@ -322,8 +335,11 @@ fn step_chassis(
         );
     let rear_target = rear_drive
         - braking_force(
-            u,
-            rear_drive + gravity_u / normal_fraction * mass * (1.0 - FRONT_BRAKE_FRACTION),
+            rear_long,
+            rear_drive
+                + (gravity_u * rear_cos + gravity_v * rear_sin) / normal_fraction
+                    * mass
+                    * (1.0 - FRONT_BRAKE_FRACTION),
             rear_brake,
             mass * (1.0 - FRONT_BRAKE_FRACTION),
             dt,
@@ -353,7 +369,7 @@ fn step_chassis(
         rear_target,
         rear_slip,
         rear_load,
-        if rear_target * u < 0.0 {
+        if rear_target * rear_long < 0.0 {
             service_mu
         } else {
             longitudinal_mu
@@ -375,22 +391,26 @@ fn step_chassis(
         let front_lat = -front_x * steer_sin + front_y * steer_cos;
         let rear_x = hold_x - front_x;
         let rear_y = hold_y - front_y;
+        let rear_hold_long = rear_x * rear_cos + rear_y * rear_sin;
+        let rear_hold_lat = -rear_x * rear_sin + rear_y * rear_cos;
         if static_tire_reaction_fits(front_long, front_lat, front_brake, front_load, longitudinal_mu, lateral_mu)
-            && static_tire_reaction_fits(rear_x, rear_y, rear_brake, rear_load, longitudinal_mu, lateral_mu)
+            && static_tire_reaction_fits(rear_hold_long, rear_hold_lat, rear_brake, rear_load, longitudinal_mu, lateral_mu)
         {
             front_fx = front_long;
             front_fy = front_lat;
-            rear_fx = rear_x;
-            rear_fy = rear_y;
+            rear_fx = rear_hold_long;
+            rear_fy = rear_hold_lat;
         }
     }
     let front_body_x = front_fx * steer_cos - front_fy * steer_sin;
     let front_body_y = front_fx * steer_sin + front_fy * steer_cos;
+    let rear_body_x = rear_fx * rear_cos - rear_fy * rear_sin;
+    let rear_body_y = rear_fx * rear_sin + rear_fy * rear_cos;
 
     let (resistance_x, resistance_y) = road_resistance(spec, road, tyre_load, u, v, speed);
-    let body_ax = (front_body_x + rear_fx + resistance_x) / mass;
-    let body_ay = (front_body_y + rear_fy + resistance_y) / mass;
-    let yaw_acc = (front_arm * front_body_y - rear_arm * rear_fy) / inertia;
+    let body_ax = (front_body_x + rear_body_x + resistance_x) / mass;
+    let body_ay = (front_body_y + rear_body_y + resistance_y) / mass;
+    let yaw_acc = (front_arm * front_body_y - rear_arm * rear_body_y) / inertia;
     let [force_ax, force_ay] = scale_along_grade(
         [body_ax * cos - body_ay * sin, body_ax * sin + body_ay * cos],
         road.gradient, -normal_fraction.powi(2) / (1.0 + normal_fraction),
@@ -438,7 +458,7 @@ fn step_chassis(
         lateral_n: rear_fy,
     };
     state.drive_request_n = engine_force;
-    let ground_ax = (front_body_x + rear_fx) / mass;
+    let ground_ax = (front_body_x + rear_body_x) / mass;
     state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
 }
 
@@ -722,9 +742,19 @@ pub(crate) fn ai_launch_throttle(
     let forward = (car.vx * cos + car.vy * sin) / WORLD_UNITS_PER_METER;
     let lateral = (-car.vx * sin + car.vy * cos) / WORLD_UNITS_PER_METER;
     let front_lateral = lateral + spec.wheelbase_m * (1.0 - spec.front_weight) * car.ang_vel;
+    let rear_lateral = lateral - spec.wheelbase_m * spec.front_weight * car.ang_vel;
     let (steer_sin, steer_cos) = car.wheel_angle.sin_cos();
+    let rear_steer = spec.rear_steering.map_or(0.0, |law| {
+        law.rear_angle_rad(car.wheel_angle, spec.steering_lock_rad, forward.hypot(lateral))
+    });
+    let (rear_sin, rear_cos) = if rear_steer == 0.0 {
+        (0.0, 1.0)
+    } else {
+        rear_steer.sin_cos()
+    };
     let front_rolling = forward * steer_cos + front_lateral * steer_sin;
-    let driven_speed = forward + spec.front_drive_fraction * (front_rolling - forward);
+    let rear_rolling = forward * rear_cos + rear_lateral * rear_sin;
+    let driven_speed = rear_rolling + spec.front_drive_fraction * (front_rolling - rear_rolling);
     let fits = |throttle| {
         let mut state = car.dynamics;
         drive_force(
@@ -875,6 +905,7 @@ mod tests {
             front_track_m: Some(1.55),
             rear_track_m: 1.55,
             steering_lock_rad: STEER_LIMIT_RAD,
+            rear_steering: None,
             length_m: 4.25,
             width_m: 1.85,
             height_m: None,
@@ -1849,5 +1880,99 @@ mod tests {
         assert!((left.vx - right.vx).abs() < 1e-8);
         assert!((left.vy + right.vy).abs() < 1e-8);
         assert!((left.yaw_rate + right.yaw_rate).abs() < 1e-8);
+    }
+
+    #[test]
+    fn toyota_dual_mode_4ws_matches_factory_turning_circle_and_phase_crossover() {
+        let track = frankenrace_runtimes::ffi::c_build_track();
+        let template = crate::physics::create_car(&track, crate::CAR_DEFS[0], 0);
+        for id in ["gran-turismo-4/gt4_toyt0049", "gran-turismo-4/gt4_toyt0011"] {
+            let gear = crate::car_catalog()
+                .by_id(id)
+                .expect("catalog ID present")
+                .running_gear();
+            let law = gear.rear_steering.expect("factory 4WS law present");
+            let lock = gear.steering_lock_rad;
+            assert!((law.rear_angle_rad(lock, lock, 1.0) + 5.0_f64.to_radians()).abs() < 1e-12);
+            assert!(law.rear_angle_rad(lock, lock, 40.0 / 3.6).abs() < 1e-12);
+            assert!((law.rear_angle_rad(lock, lock, 70.0 / 3.6) - 5.0_f64.to_radians()).abs() < 1e-12);
+            assert!((law.rear_angle_rad(lock, lock, -1.0) + 5.0_f64.to_radians()).abs() < 1e-12);
+
+            // Standstill with full 4WS lock must not drift.
+            let mut parked = template.clone();
+            (parked.x, parked.y, parked.angle, parked.ang_vel, parked.vx, parked.vy) =
+                (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+            parked.steer = 1.0;
+            parked.wheel_angle = lock;
+            parked.brake = 1.0;
+            for _ in 0..240 {
+                advance(&mut parked, &gear, 1.0, false, 0.0, f64::INFINITY, 1.0 / 120.0);
+            }
+            assert!(parked.x.hypot(parked.y) < 1e-12 && parked.angle.abs() < 1e-12);
+            assert!((parked.dynamics.rear_wheel_angle_rad + 5.0_f64.to_radians()).abs() < 1e-9);
+
+            // Low-speed full-lock outer front tire-center radius matches Toyota's 4.7 m factory figure
+            // in both directions, forward and reverse, at 120 and 240 Hz.
+            let front_track = gear.front_track_m.expect("front track present");
+            let rear_arm = gear.front_weight * gear.wheelbase_m;
+            let front_arm = gear.wheelbase_m - rear_arm;
+            for hz in [120_u32, 240] {
+                let dt = 1.0 / hz as f64;
+                for (speed_mps, reverse) in [(1.0, false), (-1.0, true)] {
+                    for turn in [-1.0_f64, 1.0] {
+                        let mut car = template.clone();
+                        (car.x, car.y, car.angle, car.ang_vel, car.vy) = (0.0, 0.0, 0.0, 0.0, 0.0);
+                        car.vx = speed_mps * WORLD_UNITS_PER_METER;
+                        car.v_fwd = car.vx;
+                        car.speed = car.vx.abs();
+                        car.steer = turn;
+                        car.wheel_angle = turn * lock;
+                        car.dynamics.reverse_selected = reverse;
+                        let direction = if reverse { -1.0 } else { 1.0 };
+                        let mut integral = 0.0;
+                        let mut sweep = 0.0;
+                        let mut outer_arc = 0.0;
+                        let outer_front = |c: &crate::types::CarState| {
+                            let (s, cs) = c.angle.sin_cos();
+                            let x = c.x / WORLD_UNITS_PER_METER;
+                            let y = c.y / WORLD_UNITS_PER_METER;
+                            let y_out = -turn * front_track * 0.5;
+                            [x + front_arm * cs - y_out * s, y + front_arm * s + y_out * cs]
+                        };
+                        for tick in 0..(120 * hz) {
+                            let prev = outer_front(&car);
+                            let heading = car.angle;
+                            let err = 1.0 - car.speed / WORLD_UNITS_PER_METER;
+                            integral = (integral + 0.4 * err * dt).clamp(-0.2, 0.6);
+                            let effort = integral + 0.55 * err;
+                            car.throttle = effort.clamp(0.0, 1.0);
+                            car.brake = (-effort).clamp(0.0, 1.0);
+                            advance(&mut car, &gear, 1.0, false, 0.0, f64::INFINITY, dt);
+                            if tick < 10 * hz {
+                                continue;
+                            }
+                            let step = turn * direction * crate::physics::norm_angle(car.angle - heading);
+                            assert!(step > 0.0, "{id} reverse={reverse} turn={turn}: wrong turn sense");
+                            let frac = ((TAU - sweep) / step).min(1.0);
+                            let next = outer_front(&car);
+                            outer_arc += (next[0] - prev[0]).hypot(next[1] - prev[1]) * frac;
+                            sweep += step;
+                            if sweep >= TAU {
+                                break;
+                            }
+                        }
+                        assert!(sweep >= TAU, "{id} did not complete circle");
+                        let outer_radius_m = outer_arc / TAU;
+                        assert!(
+                            (outer_radius_m - 4.7).abs() < 0.04,
+                            "{id} hz={hz} reverse={reverse} turn={turn}: outer radius {outer_radius_m:.4} m vs 4.7 m factory"
+                        );
+                        assert!(
+                            (car.dynamics.rear_wheel_angle_rad + turn * 5.0_f64.to_radians()).abs() < 1e-6
+                        );
+                    }
+                }
+            }
+        }
     }
 }

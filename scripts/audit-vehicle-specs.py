@@ -17,7 +17,7 @@ PHYSICAL_FIELDS = (
     "mass_kg", "front_weight", "cg_height_m", "front_drive_fraction", "power_kw", "power_rpm",
     "torque_nm", "torque_rpm", "redline_rpm", "gears", "gear_count", "final_drive",
     "reverse_ratio", "gearset_reduction", "torque_curve", "road_load", "governed_speed_mps",
-    "electric_drive", "cvt", "steering_lock_rad", "service_brake_mu", "front_brake_torque_nm",
+    "electric_drive", "cvt", "steering_lock_rad", "rear_steering", "service_brake_mu", "front_brake_torque_nm",
     "rear_brake_torque_nm", "handbrake_torque_nm", "front_tire_radius_m", "rear_tire_radius_m",
     "tire_radius_m", "drag_area_m2", "lift_area_m2", "axle_lift_area_m2", "lateral_mu", "tire_mu",
 )

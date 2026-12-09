@@ -30,7 +30,7 @@ MC3_OVERHANG_PINS = {
 }
 DIRECT = {
     "length_m", "width_m", "wheelbase_m", "front_track_m", "rear_track_m",
-    "steering_lock_rad", "mass_kg", "front_weight", "motorcycle_fuel_l",
+    "steering_lock_rad", "rear_steering", "mass_kg", "front_weight", "motorcycle_fuel_l",
     "motorcycle_fluids_and_battery_kg", "cg_height_m", "front_drive_fraction", "electric_drive",
     "power_kw", "power_rpm", "torque_nm", "torque_rpm",
     "redline_rpm", "final_drive", "gearset_reduction", "reverse_ratio", "lift_area_m2",

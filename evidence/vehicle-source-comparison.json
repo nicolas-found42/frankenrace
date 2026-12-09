@@ -2824,7 +2824,7 @@
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
     "assets/gt_stock.json": "8a089cce8b371ed0b7a0848e6f2875acd648a1ad5ffc1e6f0dc4965cbf76d240",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",
-    "assets/vehicle_specs.json": "718785da391d4f45b3d97a84fe47ac6f3793a7df75ca17597c6a017f00c8320b"
+    "assets/vehicle_specs.json": "9911ea31c9b129565f4df3eadb9fa19b42aa1d517e75725aa4f2f88a02e6644f"
   },
   "lower_bound_checks": [
     {
@@ -23242,12 +23242,12 @@
   },
   "primary_point_pairs": 1962,
   "primary_point_vehicle_ids": 314,
-  "published_profile_entries": 448,
+  "published_profile_entries": 450,
   "reference_field_filter_counts": {
     "adjacent_or_representative_identity": 6,
     "donor_informed_identity": 17,
     "primary_point": 1962,
-    "profile_specific_estimates_excluded": 42,
+    "profile_specific_estimates_excluded": 44,
     "published_operating_interval": 4,
     "secondary": 4,
     "untyped_or_no_independent_field_source": 1247

@@ -2686,6 +2686,49 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn manual_controls_engage_toyota_4ws_in_forward_and_reverse() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.set_car_model(0, "gran-turismo-4/gt4_toyt0049");
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+
+        let forward_turn = InputState {
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(1.0, 0.25, 0.0)),
+            ..InputState::default()
+        };
+        for _ in 0..30 {
+            sim.step(1.0 / 60.0, forward_turn, 1000.0, 640.0);
+        }
+        assert!(sim.player().wheel_angle > 0.3, "front wheel should turn right");
+        assert!(
+            sim.player().dynamics.rear_wheel_angle_rad < -0.02,
+            "low-speed 4WS should counter-steer rear axle, got {}",
+            sim.player().dynamics.rear_wheel_angle_rad
+        );
+
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let reverse_turn = InputState {
+            reverse: true,
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(-1.0, 0.25, 0.0)),
+            ..InputState::default()
+        };
+        for _ in 0..30 {
+            sim.step(1.0 / 60.0, reverse_turn, 1000.0, 640.0);
+        }
+        assert!(sim.player().dynamics.reverse_selected);
+        assert!(sim.player().wheel_angle < -0.3, "front wheel should turn left in reverse");
+        assert!(
+            sim.player().dynamics.rear_wheel_angle_rad > 0.02,
+            "low-speed 4WS should counter-steer rear axle in reverse, got {}",
+            sim.player().dynamics.rear_wheel_angle_rad
+        );
+    }
+
+    #[test]
     fn manual_reverse_respects_each_historical_transmission() {
         let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut sim = WeekendSim::new(true).expect("init weekend sim");
