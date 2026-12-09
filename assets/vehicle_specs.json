@@ -14626,5 +14626,259 @@
     },
     "power_kw": 432.5059,
     "gear_count": 6
+  },
+  "gran-turismo-4/gt4_pnoz0001": {
+    "source": "FIA 1998 Panoz GT1 homologation + estimates",
+    "variant": "Panoz GTR, GT1-004 with 1 January 1998 body extension",
+    "length_m": 4.739,
+    "width_m": 1.95,
+    "wheelbase_m": 2.645,
+    "front_drive_fraction": 0,
+    "gear_count": 6,
+    "gears": [
+      2.733333,
+      2.0625,
+      1.684211,
+      1.428571,
+      1.217391,
+      1.045455
+    ],
+    "final_drive": 2.8,
+    "reverse_ratio": 2.111111,
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=10",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=2",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=5",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=6",
+      "https://panoz.com/wp-content/uploads/2018/02/Panoz_Motorsports_History_FINAL-Jan-2018.pdf#page=1",
+      "https://assets.lemans.org/explorer/pdf/courses/2018/24-heures-du-mans/press-kit/uk/statistiques-historiques-en.pdf#page=44",
+      "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1998&Numero=45&Type=Course",
+      "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1998&Numero=44&Type=Course",
+      "https://www.theautochannel.com/news/date/19980609/news013327.html",
+      "https://www.motorsportmagazine.com/archive/article/august-2006/82/panoz-gtr-1/"
+    ],
+    "notes": [
+      "FIA nominal overall width is floor width at the center line, tolerance ±1%. Current catalog payload uses shorter geometry. The FIA figure represents the 1998 homologated body.",
+      "FIA art. 601 strikes out front YES and rear NO, leaving rear drive. Gear values in art. 603 are output/input speed fractions and are inverted by tooth counts into reduction ratios. This is the homologated gear set and final drive rather than a particular race setup.",
+      "ACO reports 320 km/h at Mulsanne Post 35 in the 1998 race without identifying an individual Panoz. It is a speed-trap observation, not an unrestricted terminal speed or CdA input.",
+      "The game sprite has Visteon markings. The exact race or chassis is unconfirmed. The #44 and #45 1998 Le Mans archives give 310 and 314 km/h respectively and identical listed engine output and restrictor diameter, but lack speed-trap station or timing logs.",
+      "The specialist archive marks its engine column Power bhp but its original unit is cv. 600 metric hp is 441.3 kW. Its quoted 700 Nm at 6250 rpm implies 458.1 kW, which would exceed the quoted peak. The ratings are not included in runtime fields. Panoz estimates for its restored road homologation special, Q9 hybrid and later LMP Roadster S are separate."
+    ],
+    "evidence": {
+      "field_sources": {
+        "length_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=10",
+        "width_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=2",
+        "wheelbase_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=2",
+        "front_drive_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=5",
+        "gear_count": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=5",
+        "gears": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=5",
+        "final_drive": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=6",
+        "reverse_ratio": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_g.pdf#page=5"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary",
+        "gears": "primary",
+        "final_drive": "primary",
+        "reverse_ratio": "primary"
+      },
+      "reported_secondary_le_mans_pretest": {
+        "year": 1998,
+        "cars": [
+          "#44 chassis 006",
+          "#45 chassis 007"
+        ],
+        "engine": "5999 cc Ford V8",
+        "power_cv": 600,
+        "power_rpm": 7200,
+        "restrictor_bores_mm": [
+          37.5,
+          37.5
+        ],
+        "listed_mass_kg": [
+          961,
+          962
+        ],
+        "mass_basis": "unspecified",
+        "sources": [
+          "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1998&Numero=44&Type=Course",
+          "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1998&Numero=45&Type=Course"
+        ]
+      },
+      "observed_track_speed": [
+        {
+          "year": 1998,
+          "event": "24 Hours of Le Mans",
+          "session": "race",
+          "location": "Mulsanne Post 35, before first chicane",
+          "kmh": 320,
+          "entry_number": null,
+          "source": "https://assets.lemans.org/explorer/pdf/courses/2018/24-heures-du-mans/press-kit/uk/statistiques-historiques-en.pdf#page=44",
+          "source_type": "official timing summary"
+        },
+        {
+          "year": 1998,
+          "event": "24 Hours of Le Mans",
+          "session": "race",
+          "entry_number": 45,
+          "kmh": 314,
+          "source": "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1998&Numero=45&Type=Course",
+          "source_type": "secondary archive, measurement point unspecified"
+        },
+        {
+          "year": 1998,
+          "event": "24 Hours of Le Mans",
+          "session": "race",
+          "entry_number": 44,
+          "kmh": 310,
+          "source": "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1998&Numero=44&Type=Course",
+          "source_type": "secondary archive, measurement point unspecified"
+        }
+      ]
+    }
+  },
+  "gran-turismo-4/gt4_mcln0001": {
+    "source": "McLaren 1997 GTR specification + estimates",
+    "variant": "1997 McLaren F1 GTR Longtail, game livery corresponds to Le Mans BMW Motorsport #42",
+    "length_m": 4.933,
+    "width_m": 1.92,
+    "wheelbase_m": 2.723,
+    "rear_track_m": 1.582,
+    "power_kw": 441,
+    "power_rpm": 7500,
+    "gear_count": 6,
+    "front_drive_fraction": 0,
+    "references": [
+      "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=2",
+      "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=1",
+      "https://www.motorsportmagazine.com/archive/article/march-1997/14/a-twist-of-the-tail/",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601080801/homologation_form_number_1_group_gt1__0.pdf#page=5",
+      "https://www.24h-lemans.com/en/track-record/constructors/mclaren",
+      "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1997&Numero=42&Type=Course",
+      "https://m-flight-europe.com/wp-content/uploads/2021/08/BMW-E36-Evolution-Prospekt-englisch-UK-Modelle-Mflight.pdf#page=11",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601080801/homologation_form_number_1_group_gt1__0.pdf#page=20"
+    ],
+    "notes": [
+      "McLaren 1997 GTR spec sheet states 441 kW / 600 PS at 7500 rpm. This is the nominal manufacturer grade. Exact Le Mans restrictor diameters and the #42 engine map are unverified. The sheet also lists 6064 cc, whereas the #42 1997 ACO result and race dossier show the 5990 cc competition engine.",
+      "The sheet maximum 527 Nm is inconsistent with 441 kW at 7500 rpm, which implies 561.5 Nm at the power peak. Quoted mass units 915 kg and 1872 lb disagree. BMW quotes a 950 kg development figure without fuel conditions. Race mass and torque remain unresolved.",
+      "Road homologation F1 GT body extension lists 4928 mm overall length and 1940 mm overall width, separate from the race sheet body dimensions. No road gearing is transferred. The Le Mans #42 archive reports 308 km/h with the measurement location unspecified."
+    ],
+    "evidence": {
+      "field_sources": {
+        "length_m": "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=2",
+        "width_m": "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=2",
+        "wheelbase_m": "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=2",
+        "rear_track_m": "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=2",
+        "power_kw": "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=1",
+        "power_rpm": "https://www.allcarcentral.com/McLaren_pdf/McLAREN_F1_GTR_97_RACECAR-SPECIFICATION.pdf#page=1",
+        "gear_count": "https://www.motorsportmagazine.com/archive/article/march-1997/14/a-twist-of-the-tail/",
+        "front_drive_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1601080801/homologation_form_number_1_group_gt1__0.pdf#page=5"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "gear_count": "primary",
+        "front_drive_fraction": "primary"
+      },
+      "observed_track_speed": [
+        {
+          "year": 1997,
+          "event": "24 Hours of Le Mans",
+          "session": "race",
+          "entry_number": 42,
+          "chassis": "024R",
+          "kmh": 308,
+          "source": "https://www.24h-en-piste.com/en/AfficherDetails.php?Annee=1997&Numero=42&Type=Course",
+          "source_type": "secondary archive, measurement point unspecified"
+        }
+      ]
+    }
+  },
+  "gran-turismo-4/gt4_chry0003": {
+    "source": "FIA Viper GT2 homologation + estimates",
+    "variant": "2000 Chrysler/Dodge Viper GTS-R Team ORECA #51, Le Mans LM GTS",
+    "wheelbase_m": 2.444,
+    "front_drive_fraction": 0,
+    "gear_count": 6,
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=2",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=5",
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/attachments/08192002_VIPER_OVERVIEW.pdf#page=9",
+      "https://www.24h-lemans.com/fr/palmares/equipe/VIPER-TEAM-ORECA",
+      "https://24h-en-piste.com/fr/AfficherDetails.php?Annee=2000&Numero=51&Type=Course",
+      "https://lbilimited.com/offerings/2000-chrysler-team-oreca-viper/",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=6"
+    ],
+    "notes": [
+      "Catalog sprite displays #51 and its European Chrysler branding. ACO lists the Team ORECA entry. The secondary history identifies chassis C31.",
+      "Original GT2-005 base papers establish wheelbase, rear drive and six gears. The homologated road ratios 2.664, 1.783, 1.302, 1.000, 0.741, 0.503 and final drive 3.071 are not confirmed for #51 at Le Mans. The exact race body width/length, tyre rolling radius and CdA are unverified.",
+      "Dodge’s 2002 model overview describes approximately 700 hp for the general Viper GTS-R competition type. It does not provide a restricted Le Mans mapping. Specialist #51 pretest data are attached as secondary evidence.",
+      "The #51 race dossier reports 304 km/h at the 2000 Le Mans race with no trap station or published timing sheet."
+    ],
+    "evidence": {
+      "field_sources": {
+        "wheelbase_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=2",
+        "front_drive_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=5",
+        "gear_count": "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=5"
+      },
+      "field_source_types": {
+        "wheelbase_m": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      },
+      "reported_secondary_le_mans_pretest": {
+        "year": 2000,
+        "entry_number": 51,
+        "chassis": "C31",
+        "power_cv": 650,
+        "power_rpm": 6700,
+        "torque_nm": 700,
+        "torque_rpm": 5000,
+        "maximum_engine_rpm": 7000,
+        "restrictor_bores_mm": [
+          33.6,
+          33.6
+        ],
+        "mass_kg": 1163,
+        "mass_basis": "unspecified",
+        "source": "https://24h-en-piste.com/fr/AfficherDetails.php?Annee=2000&Numero=51&Type=Course"
+      },
+      "observed_track_speed": [
+        {
+          "year": 2000,
+          "event": "24 Hours of Le Mans",
+          "session": "race",
+          "entry_number": 51,
+          "chassis": "C31",
+          "kmh": 304,
+          "source": "https://24h-en-piste.com/fr/AfficherDetails.php?Annee=2000&Numero=51&Type=Course",
+          "source_type": "secondary archive, measurement point unspecified"
+        }
+      ]
+    }
+  },
+  "midnight-club-3-remix/mc3_vp_d_deville_66": {
+    "name": "1966 Cadillac Coupe de Ville",
+    "variant": "Six-passenger fixed-roof two-door hardtop, Cadillac body style 68357",
+    "source": "Cadillac factory wheelbase + MC3 game handling",
+    "wheelbase_m": 3.2893,
+    "field_sources": {
+      "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=39"
+    },
+    "field_source_types": {
+      "wheelbase_m": "manufacturer_document"
+    },
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=39",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/cadillac/1966_Cadillac_VVI.pdf#page=137"
+    ],
+    "notes": "Factory drawing gives 129.5 in, converted by 0.0254 m/in. The recovered model depicts a fixed-roof two-door hardtop. Its raw right-side wheel anchors independently give 3.289000 m. The 10.425 mm stagger of its native front anchors disqualifies the render axle midpoint from the symmetric render-only extraction path."
   }
 }

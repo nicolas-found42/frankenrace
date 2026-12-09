@@ -147,7 +147,8 @@ def mcla_render_wheelbase(folder, entry, native_hashes):
 
     # The sibling preview copies these named model-space translations from the
     # body skeleton. Wheel mesh scaling and radii use preview approximations.
-    names = ("axl_0", "axl_1", "axl_2", "axl_3")
+    car_names = ("axl_0", "axl_1", "axl_2", "axl_3")
+    bike_names = ("axl_front", "axl_rear")
     centers = {}
     for wheel in extras["wheels"]:
         center = tuple(wheel["translation"])
@@ -155,15 +156,20 @@ def mcla_render_wheelbase(folder, entry, native_hashes):
             raise ValueError("invalid MCLA wheel translation")
         if centers.setdefault(wheel["bone"], center) != center:
             raise ValueError("MCLA wheel records disagree on the anchor")
-    if set(centers) != set(names):
-        raise ValueError("MCLA preview does not have four named car axles")
+    bike = set(centers) == set(bike_names)
+    if not bike and set(centers) != set(car_names):
+        raise ValueError("Unexpected MCLA named wheel set")
 
+    tire_model = "tir_bike" if bike else "tir_car"
     for name, center in centers.items():
-        tire_name = f"shared/resources/tires/models/tir_car@{name}/model0"
+        tire_name = f"shared/resources/tires/models/{tire_model}@{name}/model0"
         nodes = [node for node in glb["nodes"] if node.get("name") == tire_name]
         if len(nodes) != 1 or tuple(nodes[0]["matrix"][12:15]) != center:
             raise ValueError("MCLA tire node differs from the recorded axle")
-    left_front, right_front, left_rear, right_rear = (centers[name] for name in names)
+    if bike:
+        return motorcycle_wheelbase(*(centers[name] for name in bike_names))
+
+    left_front, right_front, left_rear, right_rear = (centers[name] for name in car_names)
     fronts = (left_front, right_front)
     rears = (left_rear, right_rear)
     for left, right in (fronts, rears):
@@ -188,7 +194,7 @@ def mcla_profiles(carmodels, cars, published):
     native_hashes = {entry["file"]: entry["sha256"] for entry in json.loads(native_index)["files"]}
     profiles = {}
     for car in cars:
-        if car.get("class") == "bike" or published.get(car["id"], {}).get("wheelbase_m"):
+        if published.get(car["id"], {}).get("wheelbase_m"):
             continue
         code = car["code"].removeprefix("MCLA_").lower()
         try:
@@ -201,6 +207,15 @@ def mcla_profiles(carmodels, cars, published):
             "wheelbase_m": wheelbase_m,
         }
     return profiles
+
+
+def motorcycle_wheelbase(front, rear):
+    # Frame centerline tolerance includes the small offset on the police Kawasaki.
+    if not all(abs(x) <= 0.02 and y > 0 for x, y, _ in (front, rear)):
+        raise ValueError("Motorcycle wheel anchors differ from the centered frame")
+    if not front[2] < 0 < rear[2]:
+        raise ValueError("Motorcycle axle order differs")
+    return round(rear[2] - front[2], 6)
 
 
 def mc3_render_wheelbase(folder, entry):
@@ -219,7 +234,8 @@ def mc3_render_wheelbase(folder, entry):
     if native_kind not in (0, 1) or bool(native_kind) != (len(slots) == 2):
         raise ValueError("MC3 native vehicle kind differs from its wheel joints")
     if native_kind:
-        return None
+        front, rear = sorted(slots, key=lambda slot: slot["axle"])
+        return motorcycle_wheelbase(front["translation"], rear["translation"])
 
     axles = [[slot["translation"] for slot in slots if slot["axle"] == end] for end in (0, 1)]
     for axle in axles:
