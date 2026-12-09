@@ -347,121 +347,211 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     let m_off_x = map_x + map_w * 0.5 - (sim.track.min_x + sim.track.max_x) * 0.5 * m_scale;
     let m_off_y = map_y + map_h * 0.5 - (sim.track.min_y + sim.track.max_y) * 0.5 * m_scale;
 
+    let mut full_path = BezPath::new();
     if !sim.logo_path.is_empty() {
-        let portion = if sim.phase == RacePhase::Countdown && sim.started {
-            ((COUNTDOWN_SECONDS - sim.countdown_timer) / 3.05).clamp(0.0, 1.0)
-        } else {
-            1.0
-        };
-        let n = ((sim.logo_path.len() as f64 * portion).floor() as usize).max(1);
-        let mut path = BezPath::new();
         let first = sim.logo_path[0].0;
-        path.move_to((m_off_x + m_scale * first[0], m_off_y - m_scale * first[1]));
-        for seg in sim.logo_path.iter().take(n) {
+        full_path.move_to((m_off_x + m_scale * first[0], m_off_y - m_scale * first[1]));
+        for seg in &sim.logo_path {
             let p = seg.1;
-            path.line_to((m_off_x + m_scale * p[0], m_off_y - m_scale * p[1]));
+            full_path.line_to((m_off_x + m_scale * p[0], m_off_y - m_scale * p[1]));
         }
-        if portion >= 1.0 {
-            path.close_path();
+        full_path.close_path();
+    } else if !sim.track.pts_x.is_empty() {
+        full_path.move_to((
+            m_off_x + m_scale * sim.track.pts_x[0],
+            m_off_y + m_scale * sim.track.pts_y[0],
+        ));
+        for i in (2..sim.track.pts_x.len()).step_by(2) {
+            full_path.line_to((
+                m_off_x + m_scale * sim.track.pts_x[i],
+                m_off_y + m_scale * sim.track.pts_y[i],
+            ));
         }
-        painter
-            .stroke(
-                &path,
-                &Stroke::new(7.0),
-                Color::from_rgba8(148, 163, 184, 115),
-            )
-            .draw();
-        painter
-            .stroke(&path, &Stroke::new(4.0), Color::from_rgb8(0x1e, 0x29, 0x3b))
-            .draw();
-        if portion < 1.0 {
+        full_path.close_path();
+    }
+    painter
+        .stroke(
+            &full_path,
+            &Stroke::new(6.8),
+            Color::from_rgba8(186, 204, 226, 165),
+        )
+        .draw();
+    painter
+        .stroke(&full_path, &Stroke::new(3.6), Color::from_rgb8(0x1e, 0x29, 0x3b))
+        .draw();
+    if !sim.logo_path.is_empty() && sim.phase == RacePhase::Countdown && sim.started {
+        let portion = ((COUNTDOWN_SECONDS - sim.countdown_timer) / 3.05).clamp(0.0, 1.0);
+        if portion > 0.01 && portion < 1.0 {
+            let n = ((sim.logo_path.len() as f64 * portion).floor() as usize).max(1);
+            let mut trace_path = BezPath::new();
+            let first = sim.logo_path[0].0;
+            trace_path.move_to((m_off_x + m_scale * first[0], m_off_y - m_scale * first[1]));
+            for seg in sim.logo_path.iter().take(n) {
+                let p = seg.1;
+                trace_path.line_to((m_off_x + m_scale * p[0], m_off_y - m_scale * p[1]));
+            }
+            painter
+                .stroke(
+                    &trace_path,
+                    &Stroke::new(2.2),
+                    Color::from_rgba8(0, 212, 255, 190),
+                )
+                .draw();
             let tip = sim.logo_path[n - 1].1;
             let tx = m_off_x + tip[0] * m_scale;
             let ty = m_off_y - tip[1] * m_scale;
             painter
                 .fill(
-                    Rect::new(tx - 2.0, ty - 2.0, tx + 2.0, ty + 2.0),
+                    Circle::new((tx, ty), 2.5),
                     Color::from_rgb8(0xf7, 0xf4, 0xd4),
                 )
                 .draw();
         }
     }
-    // Start/finish line marker on minimap
+    // Start/finish line marker on minimap (perpendicular to track direction)
     let sfx = sim.track.pts_x[0] * m_scale + m_off_x;
     let sfy = sim.track.pts_y[0] * m_scale + m_off_y;
+    let sf_tx = sim.track.pts_x[1] - sim.track.pts_x[0];
+    let sf_ty = sim.track.pts_y[1] - sim.track.pts_y[0];
+    let sf_len = sf_tx.hypot(sf_ty).max(1e-6);
+    let sf_nx = -sf_ty / sf_len;
+    let sf_ny = sf_tx / sf_len;
     painter
-        .fill(
-            Rect::new(sfx - 2.0, sfy - 6.0, sfx + 2.0, sfy + 6.0),
+        .stroke(
+            Line::new(
+                (sfx - sf_nx * 5.5, sfy - sf_ny * 5.5),
+                (sfx + sf_nx * 5.5, sfy + sf_ny * 5.5),
+            ),
+            &Stroke::new(2.5),
             Color::WHITE,
         )
         .draw();
+
+    // Project car markers and deterministically de-cluster tight packs so all 4 dots remain visible.
+    let pad_x0 = map_x + 11.0;
+    let pad_x1 = map_x + map_w - 11.0;
+    let pad_y0 = map_y + 11.0;
+    let pad_y1 = map_y + map_h - 11.0;
+    let mut marker_pos: Vec<(f64, f64)> = sim
+        .cars
+        .iter()
+        .map(|c| {
+            (
+                (c.x * m_scale + m_off_x).clamp(pad_x0, pad_x1),
+                (c.y * m_scale + m_off_y).clamp(pad_y0, pad_y1),
+            )
+        })
+        .collect();
+    let min_sep = 10.5_f64;
+    for _ in 0..5 {
+        for i in 0..marker_pos.len() {
+            for j in (i + 1)..marker_pos.len() {
+                let mut dx = marker_pos[j].0 - marker_pos[i].0;
+                let mut dy = marker_pos[j].1 - marker_pos[i].1;
+                let dist = dx.hypot(dy);
+                if dist < min_sep {
+                    if dist < 1e-3 {
+                        // Deterministic spread aligned to car headings/grid index when coinciding
+                        let a = sim.cars[i].angle + ((i + j) as f64) * 1.15;
+                        dx = a.cos();
+                        dy = a.sin();
+                    } else {
+                        dx /= dist;
+                        dy /= dist;
+                    }
+                    let push = (min_sep - dist) * 0.52;
+                    marker_pos[i].0 = (marker_pos[i].0 - dx * push).clamp(pad_x0, pad_x1);
+                    marker_pos[i].1 = (marker_pos[i].1 - dy * push).clamp(pad_y0, pad_y1);
+                    marker_pos[j].0 = (marker_pos[j].0 + dx * push).clamp(pad_x0, pad_x1);
+                    marker_pos[j].1 = (marker_pos[j].1 + dy * push).clamp(pad_y0, pad_y1);
+                }
+            }
+        }
+    }
     for pass in 0..2 {
-        for c in &sim.cars {
+        for (idx, c) in sim.cars.iter().enumerate() {
             if (pass == 0 && c.is_player) || (pass == 1 && !c.is_player) {
                 continue;
             }
-            let cx = c.x * m_scale + m_off_x;
-            let cy = c.y * m_scale + m_off_y;
-            let r = if c.is_player { 5.2 } else { 4.0 };
+            let (cx, cy) = marker_pos[idx];
+            let r = if c.is_player { 5.2 } else { 4.1 };
             let col = Color::from_rgb8(c.color[0], c.color[1], c.color[2]);
             painter.fill(Circle::new((cx, cy), r), col).draw();
             if c.is_player {
                 painter
                     .stroke(Circle::new((cx, cy), r), &Stroke::new(1.8), Color::WHITE)
                     .draw();
+                let hx = cx + c.angle.cos() * (r + 1.8);
+                let hy = cy + c.angle.sin() * (r + 1.8);
+                painter.fill(Circle::new((hx, hy), 1.6), Color::WHITE).draw();
+            } else {
+                painter
+                    .stroke(
+                        Circle::new((cx, cy), r),
+                        &Stroke::new(1.3),
+                        Color::from_rgba8(11, 15, 22, 235),
+                    )
+                    .draw();
             }
         }
     }
 
-    // 4. Speedometer (bottom-right)
+    // 4. Speedometer + Tachometer Arc (bottom-right)
     let sp_w = 176.0;
     let sp_h = 136.0;
     let sp_x = vw - sp_w - 18.0;
     let sp_y = vh - sp_h - 18.0;
     draw_panel(painter, sp_x, sp_y, sp_w, sp_h, 12.0, 38);
+    let player = &sim.cars[player_idx];
+    let player_gear = sim.effective_running_gear(player.name);
     let g_cx = sp_x + sp_w * 0.5;
-    let g_cy = sp_y + 82.0;
-    let start_a = PI * 0.8;
-    let sweep_full = PI * 1.4;
+    let g_cy = sp_y + 70.0;
+    let arc_r = 44.0;
+    let start_a = PI * 0.86;
+    let sweep_full = PI * 1.28;
     let kmh = (speed * KMH_PER_UNIT).round() as i32;
-    let frac = (f64::from(kmh) / 245.0).clamp(0.0, 1.0);
-    let gauge_stroke = Stroke::new(9.0).with_caps(Cap::Round);
-    let bg_arc = Arc::new(Point::new(g_cx, g_cy), Vec2::new(50.0, 50.0), start_a, sweep_full, 0.0);
+    let redline_rpm = player_gear.redline_rpm.max(1500.0);
+    let rpm_frac = (player.dynamics.rpm / redline_rpm).clamp(0.0, 1.0);
+    let display_frac = rpm_frac.max(0.06);
+    let gauge_stroke = Stroke::new(8.0).with_caps(Cap::Round);
+    let bg_arc = Arc::new(
+        Point::new(g_cx, g_cy),
+        Vec2::new(arc_r, arc_r),
+        start_a,
+        sweep_full,
+        0.0,
+    );
     painter
-        .stroke(bg_arc, &gauge_stroke, Color::from_rgba8(255, 255, 255, 31))
+        .stroke(bg_arc, &gauge_stroke, Color::from_rgba8(255, 255, 255, 34))
         .draw();
-    if frac > 0.005 {
-        let fg_arc = Arc::new(
-            Point::new(g_cx, g_cy),
-            Vec2::new(50.0, 50.0),
-            start_a,
-            sweep_full * frac,
-            0.0,
-        );
-        let col = if frac > 0.82 {
-            Color::from_rgb8(0xff, 0x2a, 0x54)
-        } else if frac > 0.5 {
-            Color::from_rgb8(0xff, 0xb7, 0x03)
-        } else {
-            Color::from_rgb8(0x00, 0xd4, 0xff)
-        };
-        painter.stroke(fg_arc, &gauge_stroke, col).draw();
-    }
+    let fg_arc = Arc::new(
+        Point::new(g_cx, g_cy),
+        Vec2::new(arc_r, arc_r),
+        start_a,
+        sweep_full * display_frac,
+        0.0,
+    );
+    let col = if rpm_frac > 0.85 {
+        Color::from_rgb8(0xff, 0x2a, 0x54)
+    } else if rpm_frac > 0.65 {
+        Color::from_rgb8(0xff, 0xb7, 0x03)
+    } else {
+        Color::from_rgb8(0x00, 0xd4, 0xff)
+    };
+    painter.stroke(fg_arc, &gauge_stroke, col).draw();
     draw_text(
         painter,
         font_cx,
         layout_cx,
         &kmh.to_string(),
         g_cx,
-        g_cy + 4.0,
-        30.0,
+        g_cy + 7.0,
+        28.0,
         FontWeight::BLACK,
         Color::from_rgb8(0xf8, 0xfa, 0xfc),
         TextAlign::Center,
         FontKind::Display,
     );
-    let player = &sim.cars[player_idx];
-    let player_gear = sim.effective_running_gear(player.name);
     draw_text(
         painter,
         font_cx,
@@ -478,10 +568,10 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             player.dynamics.rpm
         ),
         g_cx,
-        g_cy + 20.0,
+        sp_y + 115.0,
         10.0,
         FontWeight::BOLD,
-        label_c,
+        Color::from_rgb8(0xcb, 0xd5, 0xe1),
         TextAlign::Center,
         FontKind::Sans,
     );
@@ -492,8 +582,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             layout_cx,
             ">> DRIFT <<",
             g_cx,
-            sp_y + 22.0,
-            11.0,
+            sp_y + 16.0,
+            10.5,
             FontWeight::EXTRA_BOLD,
             Color::from_rgb8(0xff, 0xb7, 0x03),
             TextAlign::Center,
@@ -506,8 +596,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             layout_cx,
             "OFF-TRACK DRAG",
             g_cx,
-            sp_y + 22.0,
-            11.0,
+            sp_y + 16.0,
+            10.5,
             FontWeight::EXTRA_BOLD,
             Color::from_rgb8(0x38, 0xef, 0x7d),
             TextAlign::Center,
@@ -792,25 +882,25 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         );
     }
 
-    // 5. Controls legend (bottom center)
+    // 5. Controls legend (bottom center) — always framed inside a crisp dark pill
     if vw > 620.0 {
-        let leg_w = (vw - 420.0).min(470.0);
+        let leg_w = (vw - 420.0).min(524.0);
         if leg_w > 270.0 {
             let alpha = if sim.phase == RacePhase::Countdown {
-                0.95
+                0.96
             } else {
-                (0.38 + (sim.legend_fade_timer / 9.0) * 0.55).clamp(0.38, 0.92)
+                (0.86 + (sim.legend_fade_timer / 9.0) * 0.10).clamp(0.86, 0.96)
             } as f32;
             let leg_x = (vw - leg_w) * 0.5;
             let leg_y = vh - 50.0;
-            let rr = RoundedRect::new(leg_x, leg_y, leg_x + leg_w, leg_y + 32.0, 8.0);
+            let rr = RoundedRect::new(leg_x, leg_y, leg_x + leg_w, leg_y + 32.0, 9.0);
             let comp = Composite::new(BlendMode::default(), alpha);
             painter
-                .fill(rr, Color::from_rgba8(13, 17, 26, 209))
+                .fill(rr, Color::from_rgba8(13, 17, 26, 224))
                 .composite(comp)
                 .draw();
             painter
-                .stroke(rr, &Stroke::new(1.0), Color::from_rgba8(255, 255, 255, 36))
+                .stroke(rr, &Stroke::new(1.2), Color::from_rgba8(255, 255, 255, 44))
                 .composite(comp)
                 .draw();
             draw_text(
@@ -822,7 +912,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                 leg_y + 20.0,
                 11.0,
                 FontWeight::SEMI_BOLD,
-                Color::from_rgba8(203, 213, 225, (alpha * 255.0) as u8),
+                Color::from_rgba8(226, 232, 240, (alpha * 255.0) as u8),
                 TextAlign::Center,
                 FontKind::Sans,
             );
