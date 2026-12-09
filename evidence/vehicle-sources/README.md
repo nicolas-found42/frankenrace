@@ -61,9 +61,11 @@ python3 tools/vehicle_specs/compile_profiles.py --check
 python3 tools/vehicle_specs/check_federal_receipts.py
 python3 tools/vehicle_specs/registry/check_receipts.py
 cargo run --locked --quiet -p frankenrace-sim --example vehicle_inputs > /tmp/frankenrace-inputs.json
-python3 scripts/verify-vehicle-inputs.py --challenge /tmp/frankenrace-inputs.json > /tmp/frankenrace-checks.json
+python3 scripts/verify-vehicle-inputs.py --challenge --field-report /tmp/frankenrace-fleet-inputs.csv /tmp/frankenrace-inputs.json > /tmp/frankenrace-checks.json
 diff -u evidence/vehicle-sources/runtime-checks.json /tmp/frankenrace-checks.json
 python3 scripts/audit-vehicle-specs.py --car midnight-club-los-angeles/mcla_vpd_mit_eclipse_09
 ```
+
+The optional fleet CSV lists each runtime field for every catalog ID, its value in JSON and the source layer the verifier compared. Filter `input_check` for `matched`, `mismatch`, `unverified` or `absent`. A matched field agrees with the selected input, which can itself be a game value or an estimate. Unverified fields carry their running values. Absent fields carry JSON null. Forward ratio arrays include only the active gears. For comparisons with real vehicles, the [performance report](../vehicle-performance-validation.json) identifies the tested configuration, measurement role, simulated value and error for each available observation.
 
 The challenge mutates wheelbase, road load, engine torque, hybrid tractive effort, stock brake-force capacity, axle-specific lift and the service-braking coefficient. It also changes a secondary reduction, substitutes first gear for every differing reverse ratio among donor and externally sourced reverse profiles, and drops a catalog ID. Each mutation must be detected. The `source_layers_by_field` table counts the effective source for each checked field, including flagged estimates of a donor’s AWD split. Original-source replays independently check identity, dimensions and units. The [instrumented comparisons](../vehicle-benchmark-references.md) and [two recorded steering replays](../stanford-replay.md) evaluate vehicle motion.

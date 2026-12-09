@@ -2,6 +2,7 @@
 """Compare authored, donor and bulk inputs with every configuration used by the race."""
 import argparse
 import copy
+import csv
 import json
 import math
 import sys
@@ -143,7 +144,7 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
     return fields
 
 
-def compare(runtime, assets=ASSETS):
+def compare(runtime, assets=ASSETS, field_rows=None):
     cars = read(assets / "cars/catalog.json")["cars"]
     ids = {car["id"] for car in cars}
     if len(ids) != len(cars) or runtime.keys() != ids:
@@ -184,6 +185,15 @@ def compare(runtime, assets=ASSETS):
             if key not in expected and actual.get(key) is not None:
                 errors.append({"vehicle": ident, "field": key, "source": "unqualified",
                                "expected": None, "actual": actual[key]})
+        if field_rows is not None:
+            # Keep unchecked solver inputs in the export, including absent optional equipment.
+            # The padded gearbox array only has gear_count active elements in the race.
+            for key in sorted((actual.keys() | expected.keys()) - {"source"}):
+                value = actual.get(key)
+                if key == "gears" and isinstance(value, list):
+                    value = value[:actual["gear_count"]]
+                layer = expected[key][1] if key in expected else ""
+                field_rows.append((ident, key, layer, json.dumps(value, separators=(",", ":"))))
     return {"catalog_ids": len(cars), "field_checks": sum(checks.values()),
             "checks_by_input_layer": dict(sorted(checks.items())),
             "checks_by_field": {key: sum(counts.values()) for key, counts in sorted(by_field.items())},
@@ -250,11 +260,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime_json", type=Path, help="output from the vehicle_inputs Rust example")
     parser.add_argument("--challenge", action="store_true", help="also verify known corruptions are detected")
+    parser.add_argument("--field-report", type=Path, metavar="CSV",
+                        help="write every active input and its checked source layer, including unsourced inputs")
     args = parser.parse_args()
     runtime = read(args.runtime_json)
-    result = compare(runtime)
+    field_rows = [] if args.field_report else None
+    result = compare(runtime, field_rows=field_rows)
     if args.challenge and not result["mismatches"]:
         challenge(runtime)
+    if field_rows is not None:
+        failures = {(row["vehicle"], row["field"]) for row in result["mismatches"]}
+        with args.field_report.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(("catalog_id", "field", "input_check", "source_layer", "runtime_value_json"))
+            for ident, key, layer, value in field_rows:
+                if (ident, key) in failures:
+                    status = "mismatch"
+                elif layer:
+                    status = "matched"
+                else:
+                    status = "absent" if value == "null" else "unverified"
+                writer.writerow((ident, key, status, layer, value))
     print(json.dumps(result, indent=2))
     return bool(result["mismatches"])
 
