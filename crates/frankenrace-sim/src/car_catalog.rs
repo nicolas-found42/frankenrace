@@ -149,7 +149,7 @@ impl CarModelSpec {
     }
 
     pub fn is_bike(&self) -> bool {
-        matches!(self.vehicle_class.as_str(), "bike" | "copbike")
+        matches!(self.vehicle_class.as_str(), "bike" | "chopper" | "copbike")
     }
 
     pub fn short_display(&self) -> String {

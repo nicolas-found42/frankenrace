@@ -21,6 +21,8 @@ pub struct RunningGear {
     pub front_weight: f64,
     pub cg_height_m: f64,
     pub front_drive_fraction: f64,
+    /// Fixed-reduction electric traction, including fuel-cell-powered motors.
+    pub electric_drive: bool,
     pub power_kw: f64,
     pub power_rpm: f64,
     pub torque_nm: f64,
@@ -60,6 +62,7 @@ struct Fields {
     front_weight: Option<f64>,
     cg_height_m: Option<f64>,
     front_drive_fraction: Option<f64>,
+    electric_drive: Option<bool>,
     power_kw: Option<f64>,
     power_rpm: Option<f64>,
     torque_nm: Option<f64>,
@@ -135,6 +138,7 @@ impl RunningGear {
             front_weight: 0.52,
             cg_height_m: 0.50,
             front_drive_fraction: 0.0,
+            electric_drive: false,
             power_kw: donor_handling.hp_base * 0.745699872,
             power_rpm: donor_handling.opt_rpm.max(1500.),
             torque_nm: 0.0,
@@ -184,11 +188,23 @@ impl RunningGear {
             // A higher published rating can supersede a donor's lower engine limit.
             v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
         }
-        if v.torque_rpm <= 0.0 {
-            v.torque_rpm = 0.72 * v.power_rpm;
-        }
-        if v.torque_nm <= 0.0 {
-            v.torque_nm = 1.12 * v.power_kw * (30_000.0 / std::f64::consts::PI) / v.power_rpm;
+        v.electric_drive &= v.gear_count == 1;
+        let power_to_torque = v.power_kw * (30_000.0 / std::f64::consts::PI);
+        if v.electric_drive && v.torque_curve.is_empty() {
+            if v.torque_nm <= 0.0 {
+                // With no motor map, assume the constant-power region starts at
+                // one third of the maximum modeled motor speed.
+                v.torque_nm = power_to_torque / (v.redline_rpm / 3.0);
+            }
+            v.power_rpm = (power_to_torque / v.torque_nm).min(v.redline_rpm);
+            v.torque_rpm = 0.0;
+        } else {
+            if v.torque_rpm <= 0.0 {
+                v.torque_rpm = 0.72 * v.power_rpm;
+            }
+            if v.torque_nm <= 0.0 {
+                v.torque_nm = 1.12 * power_to_torque / v.power_rpm;
+            }
         }
         if v.gears[0] == 0.0 {
             for (i, ratio) in v.gears[..v.gear_count].iter_mut().enumerate() {
@@ -244,6 +260,7 @@ impl RunningGear {
             front_weight,
             cg_height_m,
             front_drive_fraction,
+            electric_drive,
             power_kw,
             power_rpm,
             torque_nm,
@@ -297,11 +314,14 @@ mod tests {
     use crate::car_catalog;
 
     #[test]
-    fn operating_mass_includes_a_rider_for_bikes_and_police_bikes() {
+    fn operating_mass_includes_a_rider_for_all_motorcycle_classes() {
         let catalog = car_catalog();
         for id in [
             "midnight-club-los-angeles/mcla_vpd_duc_1098_07",
             "midnight-club-3-remix/mc3_vp_kwz_cop_98",
+            "midnight-club-3-remix/mc3_vp_cuevito_99",
+            "midnight-club-3-remix/mc3_vp_delegance_03",
+            "midnight-club-3-remix/mc3_vp_skully_01",
         ] {
             let mut bike = catalog.by_id(id).unwrap().running_gear();
             bike.mass_kg = 200.0;
