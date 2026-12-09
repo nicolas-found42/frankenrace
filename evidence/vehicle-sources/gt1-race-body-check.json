@@ -1,0 +1,142 @@
+{
+  "car_archive_sha256": "674f872d6a71a6e0d1d0fea08918970db2d903f2e25de80d4e0ded7c1ef83792",
+  "corroborating_display_controls_lb": {
+    "a-emr": 1210,
+    "ademr": 1417,
+    "adglr": 1417,
+    "adlxr": 1342,
+    "ccamr": 2317,
+    "ccrcr": 2156,
+    "ccrvr": 2156,
+    "dvpgr": 2169,
+    "dvprr": 2134,
+    "hinsr": 1785,
+    "ld7cr": 2738,
+    "ld7vr": 2976,
+    "n-00r": 2460,
+    "tceer": 2189,
+    "tstlr": 1459,
+    "vgr5r": 1565
+  },
+  "decoded_carinf_sha256": "1b2b04070faced8e402053b2cc3fb98dff6aaf9230693132ffea803570c3f73a",
+  "disc_sha256": "e1ba7def96b7f213637fa82658b53c34a3a5f6c54df7d7e5ab9c3f53a2d41f03",
+  "gt1_compiled_rows_sha256": "b0f097dbbee85481f5ca4bbb2d9e5a5ee9b6ba1cfccbb372f608bb7ca0d5b9e1",
+  "gtmain_memory_image_sha256": "0d7e00755c0d9234113607daf39ced3728ffe42d4e1984e32eb664f4542f48fd",
+  "gtmenu_memory_image_sha256": "fbe8308992c9dfedf32cf78a6e36e37f05649d85370812b72c05281695961764",
+  "longitudinal_checks": {
+    "base_menu_vs_render_length_mae_mm": 18.1258,
+    "collision_extents_mm": [
+      2260,
+      2260
+    ],
+    "mechanical_and_render_controls": {
+      "ccrcr": {
+        "base_menu_length_mm": 4564,
+        "native_wheelbase_mm": 2657,
+        "render_length_mm": 4619,
+        "render_wheelbase_mm": 2443.359
+      },
+      "ccrvr": {
+        "base_menu_length_mm": 4564,
+        "native_wheelbase_mm": 2657,
+        "render_length_mm": 4619,
+        "render_wheelbase_mm": 2443.359
+      },
+      "dvpgr": {
+        "base_menu_length_mm": 4488,
+        "native_wheelbase_mm": 2443,
+        "render_length_mm": 4549,
+        "render_wheelbase_mm": 2489.502
+      },
+      "n-00r": {
+        "base_menu_length_mm": 4675,
+        "native_wheelbase_mm": 2720,
+        "render_length_mm": 4679,
+        "render_wheelbase_mm": 2748.779
+      },
+      "tceer": {
+        "base_menu_length_mm": 4420,
+        "native_wheelbase_mm": 2535,
+        "render_length_mm": 4449,
+        "render_wheelbase_mm": 2530.029
+      }
+    },
+    "native_vs_render_wheelbase_mae_mm": 11.3757,
+    "native_vs_render_wheelbase_max_mm": 213.641,
+    "road_family_wheelbase_controls": {
+      "ccrcr": {
+        "native_absolute_error_mm": 213,
+        "nominal_oem_mm": 2444,
+        "render_absolute_error_mm": 0.641
+      },
+      "n-00r": {
+        "native_absolute_error_mm": 0,
+        "nominal_oem_mm": 2720,
+        "render_absolute_error_mm": 28.779
+      },
+      "tceer": {
+        "native_absolute_error_mm": 0,
+        "nominal_oem_mm": 2535,
+        "render_absolute_error_mm": 4.971
+      }
+    },
+    "road_family_wheelbase_mae_mm": {
+      "native": 71,
+      "render": 11.464
+    },
+    "unique_in_all_matched_bodies": 159
+  },
+  "matched_body_only_catalog_ids": 159,
+  "packed_gtmain_sha256": "3fd17ae24e23b9c939d15951d6dafe254fa6611488327c128dfe4637f83d36f8",
+  "packed_gtmenu_sha256": "dd1b0e6e8b203f989b34a8d661e78b81c973f41ef04cc44a47711e02f73c0959",
+  "primary_racing_controls_kg_and_mm": {
+    "dvpgr": {
+      "front_tread_mm": 1574,
+      "mass_kg": 984,
+      "rear_tread_mm": 1599,
+      "width_mm": 1923
+    },
+    "tceer": {
+      "front_tread_mm": 1570,
+      "mass_kg": 993,
+      "rear_tread_mm": 1540,
+      "width_mm": 1750
+    }
+  },
+  "shipped_or_shop_multiple_engine_part_tuples": [
+    "acoer",
+    "afa7r",
+    "afd7r",
+    "altsr",
+    "ccamr",
+    "ccrcr",
+    "ccrvr",
+    "hacsr",
+    "hcvor",
+    "hnsnr",
+    "ld7cr",
+    "ld7vr",
+    "mgntr",
+    "mlnnr",
+    "n-00r",
+    "npror",
+    "nr32r",
+    "texvr",
+    "tspnr",
+    "tspor",
+    "vcrbr",
+    "vgr5r",
+    "vgrfr"
+  ],
+  "source_recipes": {
+    "shipped": 803,
+    "shipped_with_racing_part": 80,
+    "shop": 158
+  },
+  "synthetic_viper_stacked_mass_kg": 767,
+  "system_sha256": "1af60e0df9d44ff890c2a82979f4b689228cc6128b45053685873b6c2c97223b",
+  "unresolved_body_codes": [
+    "a-odn",
+    "c-67n"
+  ]
+}

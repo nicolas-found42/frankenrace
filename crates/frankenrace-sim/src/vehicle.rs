@@ -34,6 +34,8 @@ pub struct RunningGear {
     pub width_m: f64,
     pub visible_width_m: f64,
     pub wheelbase_m: f64,
+    /// Nominal front wheel-center spacing. Absent when the selected sources omit it.
+    pub front_track_m: Option<f64>,
     pub rear_track_m: f64,
     /// Maximum virtual front axle-center steering angle in radians.
     pub steering_lock_rad: f64,
@@ -92,6 +94,7 @@ struct Fields {
     width_m: Option<f64>,
     width_with_mirrors_m: Option<f64>,
     wheelbase_m: Option<f64>,
+    front_track_m: Option<f64>,
     rear_track_m: Option<f64>,
     steering_lock_rad: Option<f64>,
     mass_kg: Option<f64>,
@@ -197,6 +200,7 @@ impl RunningGear {
             motorcycle_fuel_l: 0.0,
             motorcycle_fluids_and_battery_kg: 0.0,
             wheelbase_m: car.length_m * 0.60,
+            front_track_m: None,
             rear_track_m: 0.0,
             steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
             front_weight: 0.52,
@@ -326,6 +330,25 @@ impl RunningGear {
         self.operating_mass_kg() * (self.length_m.powi(2) + self.width_m.powi(2)) / 12.0
     }
 
+    /// Nominal front wheel centers in the ground plane, positive then negative body-lateral offset.
+    pub fn front_wheel_centers_m(&self, cg_m: [f64; 2], heading_rad: f64) -> Option<[[f64; 2]; 2]> {
+        let half_track = 0.5 * self.front_track_m?;
+        let front_arm = self.wheelbase_m * (1.0 - self.front_weight);
+        let (sin, cos) = heading_rad.sin_cos();
+        let axle = [cg_m[0] + front_arm * cos, cg_m[1] + front_arm * sin];
+        Some([half_track, -half_track].map(|offset| [axle[0] - offset * sin, axle[1] + offset * cos]))
+    }
+
+    /// Ideal no-slip steering with a fixed rear axle, positive then negative body-lateral side.
+    pub fn ideal_front_steer_angles_rad(&self, axle_steer_rad: f64) -> Option<[f64; 2]> {
+        let half_track_over_wheelbase = 0.5 * self.front_track_m? / self.wheelbase_m;
+        let (sin, cos) = axle_steer_rad.sin_cos();
+        Some([
+            sin.atan2(cos - half_track_over_wheelbase * sin),
+            sin.atan2(cos + half_track_over_wheelbase * sin),
+        ])
+    }
+
     pub(crate) fn fixed_drive_ratio(&self, gear_index: usize) -> f64 {
         let final_drive = match self.gearset_reduction {
             Some(GearsetReduction {
@@ -436,6 +459,9 @@ impl RunningGear {
         if let Some(load) = f.road_load {
             self.road_load = Some(load);
         }
+        if let Some(track) = f.front_track_m.filter(|value| value.is_finite() && *value > 0.0) {
+            self.front_track_m = Some(track);
+        }
         if let Some(lock) = f
             .steering_lock_rad
             .filter(|lock| *lock > 0.0 && *lock < std::f64::consts::FRAC_PI_2)
@@ -507,6 +533,28 @@ impl RunningGear {
 mod tests {
     use super::*;
     use crate::car_catalog;
+
+    #[test]
+    fn sourced_front_track_resolves_both_wheels_and_mirrored_steer() {
+        let mut gear = car_catalog()
+            .by_id("midnight-club-3-remix/mc3_vp_350z_04").unwrap().running_gear();
+        assert_eq!(gear.front_track_m, Some(1.535));
+        let start = [12.0, -3.0];
+        let [positive, negative] = gear.front_wheel_centers_m(start, std::f64::consts::FRAC_PI_2).unwrap();
+        let front_arm = (1.0 - gear.front_weight) * gear.wheelbase_m;
+        assert!((positive[0] - (12.0 - 1.535 / 2.0)).abs() < 1e-12);
+        assert!((negative[0] - (12.0 + 1.535 / 2.0)).abs() < 1e-12);
+        assert!((positive[1] - (-3.0 + front_arm)).abs() < 1e-12);
+        assert_eq!(gear.ideal_front_steer_angles_rad(0.0), Some([0.0, 0.0]));
+        let [inside, outside] = gear.ideal_front_steer_angles_rad(gear.steering_lock_rad).unwrap();
+        assert!((inside.to_degrees() - 40.45).abs() < 0.01);
+        assert!((outside.to_degrees() - 29.72).abs() < 0.01);
+        assert_eq!(gear.ideal_front_steer_angles_rad(-gear.steering_lock_rad), Some([-outside, -inside]));
+
+        gear.front_track_m = None;
+        assert!(gear.front_wheel_centers_m(start, 0.0).is_none());
+        assert!(gear.ideal_front_steer_angles_rad(0.0).is_none());
+    }
 
     #[test]
     fn operating_mass_includes_a_rider_for_all_motorcycle_classes() {

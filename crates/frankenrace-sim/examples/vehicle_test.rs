@@ -18,7 +18,7 @@ use std::{
 };
 
 use vehicle_test_references::{
-    NISSAN, ONE_FOOT_METRICS, Reference, additional_reference, reference,
+    NISSAN, ONE_FOOT_METRICS, Reference, THREE_MPH_METRICS, additional_reference, reference,
 };
 
 const MPH: f64 = 0.44704;
@@ -43,8 +43,10 @@ Launch: full throttle from rest using native shifts, timed from the first comman
 with zero rollout. The runner interpolates quarter-mile exit speed and speed-trap
 line crossings. It reports time to travel 1 ft and the average speed over the final
 66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the
-first foot of motion when the published panel specifies this convention. The articles'
-period trap timing windows are unverified.
+first foot of motion when the published panel specifies this convention. A documented
+3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep
+the simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows
+are unverified.
 Brake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes
 with zero throttle. Stops end at the interpolated crossing of 0.1 m/s.
 Vehicles with a published 200 km/h comparison also report time from rest to 200 km/h
@@ -260,6 +262,7 @@ struct Report<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     lateral_mu_override: Option<f64>,
     time_to_one_foot_s: Option<f64>,
+    time_to_three_mph_s: Option<f64>,
     protocol: &'static str,
     metrics: Vec<Metric>,
     skidpad_start: SkidpadStart,
@@ -433,6 +436,7 @@ fn run(
     let mut trap_entry_s = None;
     let mut brake_start = [None, None, None, None];
     let mut time_to_one_foot_s = None;
+    let mut time_to_three_mph_s = None;
     trace_row(trace, id, "launch", 0.0, 0.0, &car)?;
     for tick in 1..=((60.0 / dt).ceil() as u32) {
         let last = State::read(&car);
@@ -467,6 +471,11 @@ fn run(
         if let (None, Some(fraction)) = (time_to_one_foot_s, rising_crossing(last.x, now.x, FOOT_M))
         {
             time_to_one_foot_s = Some(time - (1.0 - fraction) * dt);
+        }
+        if time_to_three_mph_s.is_none()
+            && let Some(fraction) = rising_crossing(last.speed, now.speed, 3.0 * MPH)
+        {
+            time_to_three_mph_s = Some(time - (1.0 - fraction) * dt);
         }
         if let (None, Some(fraction)) = (
             trap_entry_s,
@@ -566,16 +575,16 @@ fn run(
             skidpad_200_ft.as_ref().map(|lap| lap.lateral_g),
         ),
     ];
-    for (name, time) in
-        ONE_FOOT_METRICS
-            .into_iter()
-            .zip([times[1], times[3], quarter.map(|(time, _)| time)])
-    {
-        if reference(id, name).is_some() {
-            let timed = time
-                .zip(time_to_one_foot_s)
-                .map(|(finish, rollout)| finish - rollout);
-            metrics.push(metric(id, name, "s", timed));
+    let finish_times = [times[1], times[3], quarter.map(|(time, _)| time)];
+    for (names, time_origin) in [
+        (ONE_FOOT_METRICS, time_to_one_foot_s),
+        (THREE_MPH_METRICS, time_to_three_mph_s),
+    ] {
+        for (name, time) in names.into_iter().zip(finish_times) {
+            if reference(id, name).is_some() {
+                let timed = time.zip(time_origin).map(|(finish, start)| finish - start);
+                metrics.push(metric(id, name, "s", timed));
+            }
         }
     }
     if compare_high_speed {
@@ -645,6 +654,7 @@ fn run(
         lateral_mu: gear.lateral_mu.unwrap_or(gear.tire_mu),
         lateral_mu_override,
         time_to_one_foot_s,
+        time_to_three_mph_s,
         protocol: USAGE,
         metrics,
         skidpad_start,
@@ -921,12 +931,46 @@ fn main() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::*;
 
-    const NISSAN_FRONT_TRACK_M: f64 = 1.534;
-
     fn initial_car() -> CarState {
         let mut runtimes = Runtimes::new(None).expect("load default track");
         let track = runtimes.build_track();
         create_car(&track, CAR_DEFS[3], 0)
+    }
+
+    #[test]
+    fn documented_cl_rollout_subtracts_only_the_interpolated_three_mph_origin() {
+        let mut initial = initial_car();
+        (initial.x, initial.y, initial.angle) = (0.0, 0.0, 0.0);
+        let report = run(
+            "gran-turismo-4/gt4_acra0009",
+            &initial,
+            RunOptions::default(),
+            &mut None,
+        )
+        .expect("run CL Type-S benchmark");
+        let t3 = report.time_to_three_mph_s.expect("3 mph crossing");
+        let tfoot = report.time_to_one_foot_s.expect("one-foot crossing");
+        assert!((t3 - 0.404504).abs() < 1e-5);
+        assert!((t3 * 120.0 - (t3 * 120.0).round()).abs() > 0.01);
+        assert!(tfoot > t3);
+        let find = |name| report.metrics.iter().find(|item| item.name == name);
+        for (name, base, published) in [
+            (THREE_MPH_METRICS[0], "0–60 mph", 5.9),
+            (THREE_MPH_METRICS[1], "0–100 mph", 15.2),
+            (THREE_MPH_METRICS[2], "quarter-mile elapsed", 14.6),
+        ] {
+            let measured = find(name).expect("rollout endpoint");
+            let raw = find(base).expect("standing endpoint");
+            assert!(raw.reference.is_none());
+            assert_eq!(measured.reference.as_ref().unwrap().value, published);
+            assert!((measured.value.unwrap() - (raw.value.unwrap() - t3)).abs() < 1e-10);
+        }
+        assert!(ONE_FOOT_METRICS.iter().all(|name| find(name).is_none()));
+        assert!(
+            THREE_MPH_METRICS
+                .iter()
+                .all(|name| reference("gran-turismo-4/gt4_ford0011", name).is_none())
+        );
     }
 
     #[test]
@@ -1024,14 +1068,13 @@ mod tests {
             let (sin, cos) = car.angle.sin_cos();
             let state = State::read(car);
             let rear = -spec.front_weight * spec.wheelbase_m;
-            let front = (1.0 - spec.front_weight) * spec.wheelbase_m;
-            let outside = -direction * NISSAN_FRONT_TRACK_M / 2.0;
+            let front_centers = spec
+                .front_wheel_centers_m([state.x, state.y], car.angle)
+                .expect("turning fixture needs a sourced front track");
+            let outside = front_centers[usize::from(direction > 0.0)];
             [
                 (state.x + rear * cos, state.y + rear * sin),
-                (
-                    state.x + front * cos - outside * sin,
-                    state.y + front * sin + outside * cos,
-                ),
+                (outside[0], outside[1]),
             ]
         };
 
@@ -1075,7 +1118,7 @@ mod tests {
             let rear_geometric = spec.wheelbase_m / lock.tan();
             let outer_geometric = spec
                 .wheelbase_m
-                .hypot(rear_geometric + NISSAN_FRONT_TRACK_M / 2.0);
+                .hypot(rear_geometric + spec.front_track_m.unwrap() / 2.0);
             let counterclockwise = turning_paths(&initial, &spec, 1.0);
             let clockwise = turning_paths(&initial, &spec, -1.0);
             for (radii, direction) in [(counterclockwise, "CCW"), (clockwise, "CW")] {

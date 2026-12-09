@@ -252,6 +252,23 @@ pub(super) const ONE_FOOT_METRICS: [&str; 3] = [
     "0–100 mph (1-ft rollout)",
     "quarter-mile elapsed (1-ft rollout)",
 ];
+pub(super) const THREE_MPH_METRICS: [&str; 3] = [
+    "0–60 mph (3-mph rollout)",
+    "0–100 mph (3-mph rollout)",
+    "quarter-mile elapsed (3-mph rollout)",
+];
+
+const ACURA_CL_TEST: RoadTest = RoadTest {
+    configuration: "2003 US Acura 3.2CL Type-S coupe, 3.2 L V6, 6MT, Michelin Pilot HX MXM4 215/50VR17, 3481 lb tested curb",
+    published: "Car and Driver, July 2002 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a60357725/2002-acura-3-2-cl-type-s-vs-2002-bmw-330ci-archive-test/",
+    protocol: "Car and Driver's Acura retrospective explicitly identifies this July 2002 panel as using 3-mph rollout. Timing starts at the first rising 3 mph crossing during a standing launch. The simulation keeps the quarter-mile finish at 1320 ft from nominal rest. The original panel's exact distance datum and trap averaging window are unspecified.",
+    endpoints: &[
+        (THREE_MPH_METRICS[0], 5.9),
+        (THREE_MPH_METRICS[1], 15.2),
+        (THREE_MPH_METRICS[2], 14.6),
+    ],
+};
 
 const COBRA_R_TEST: RoadTest = RoadTest {
     configuration: "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
@@ -419,6 +436,11 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
         return Some(claim);
     }
     let (test, kind, model_match) = match id {
+        "gran-turismo-4/gt4_acra0009" => (
+            &ACURA_CL_TEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
         "gran-turismo-4/gt4_hond0029" => (
             &JAZZ_CVT_CLAIM,
             "manufacturer claim",
@@ -607,6 +629,9 @@ fn test_reference(
 ) -> Option<Reference> {
     let (_, value) = test.endpoints.iter().find(|(name, _)| *name == metric)?;
     let note = match (id, metric) {
+        ("gran-turismo-4/gt4_acra0009", _) => Some(
+            "The July 2002 test panel labels the car 2002. Its six-speed manual first went on sale in March 2002 for model year 2003 and matches the GT4 donor gearbox. The test car weighed 3481 lb versus the stock model's 3446 lb curb mass.",
+        ),
         (NISSAN, "100–0 mph") => Some(
             "The source’s online unit label is garbled. Feet are inferred from the companion stopping-distance row.",
         ),

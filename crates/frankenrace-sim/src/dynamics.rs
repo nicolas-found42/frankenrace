@@ -742,6 +742,7 @@ mod tests {
             motorcycle_fuel_l: 0.0,
             motorcycle_fluids_and_battery_kg: 0.0,
             wheelbase_m: 2.65,
+            front_track_m: Some(1.55),
             rear_track_m: 1.55,
             steering_lock_rad: STEER_LIMIT_RAD,
             length_m: 4.25,

@@ -10,7 +10,7 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 DIRECT = {
-    "length_m", "width_m", "wheelbase_m", "rear_track_m",
+    "length_m", "width_m", "wheelbase_m", "front_track_m", "rear_track_m",
     "steering_lock_rad", "mass_kg", "front_weight", "motorcycle_fuel_l",
     "motorcycle_fluids_and_battery_kg", "cg_height_m", "front_drive_fraction", "electric_drive",
     "power_kw", "power_rpm", "torque_nm", "torque_rpm",
@@ -179,7 +179,8 @@ def compare(runtime, assets=ASSETS):
                                "expected": value, "actual": observed})
             checks[source] += 1
             by_field[key][source] += 1
-        for key in ("brake_force_caps_n", "service_brake_mu", "gearset_reduction", "axle_lift_area_m2"):
+        for key in ("brake_force_caps_n", "service_brake_mu", "gearset_reduction", "axle_lift_area_m2",
+                    "cvt", "road_load", "hybrid", "governed_speed_mps", "front_track_m"):
             if key not in expected and actual.get(key) is not None:
                 errors.append({"vehicle": ident, "field": key, "source": "unqualified",
                                "expected": None, "actual": actual[key]})
@@ -194,7 +195,7 @@ def challenge(runtime):
     """Demonstrate detection on real selected fields without editing any source asset."""
     mutated = copy.deepcopy(runtime)
     expected = set()
-    challenge_fields = ("wheelbase_m", "road_load", "torque_curve", "hybrid",
+    challenge_fields = ("wheelbase_m", "road_load", "torque_curve", "hybrid", "cvt",
                         "brake_force_caps_n", "service_brake_mu", "gearset_reduction", "axle_lift_area_m2")
     for field in challenge_fields:
         for ident, row in mutated.items():
@@ -203,6 +204,8 @@ def challenge(runtime):
                 continue
             if field == "hybrid":
                 value["samples"][0][1] += 100.0
+            elif field == "cvt":
+                value["min_ratio"] *= 0.5
             elif field == "gearset_reduction":
                 value["ratio"] += 1.0
             elif field == "torque_curve":
@@ -215,6 +218,12 @@ def challenge(runtime):
             break
     if len(expected) != len(challenge_fields):
         raise ValueError("one or more mutation controls have no runtime examples")
+    # A transferred configuration can also introduce equipment the selected car did not have.
+    for field in ("cvt", "road_load", "hybrid", "governed_speed_mps"):
+        donor_value = next(row[field] for row in runtime.values() if row.get(field))
+        ident = next(ident for ident, row in runtime.items() if row[field] is None)
+        mutated[ident][field] = donor_value
+        expected.add((ident, field))
     reverse_ids = {
         ident for path in ("gt_stock.json", "bulk_vehicle_specs.json", "vehicle_specs.json")
         for ident, profile in read(ASSETS / path).items() if "reverse_ratio" in profile

@@ -1,16 +1,16 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 20844,
+  "field_checks": 22364,
   "checks_by_input_layer": {
     "MC3": 374,
     "MC3 drivetrain": 47,
     "catalog": 1262,
-    "donor": 14548,
+    "donor": 16335,
     "donor estimate": 190,
-    "external": 3478,
+    "external": 3529,
     "external estimate": 89,
     "hybrid chart": 2,
-    "mesh": 782,
+    "mesh": 464,
     "motorcycle constraint": 19,
     "qualified bulk": 53
   },
@@ -23,6 +23,7 @@
     "electric_drive": 1,
     "final_drive": 987,
     "front_drive_fraction": 1069,
+    "front_track_m": 1202,
     "front_weight": 750,
     "gear_count": 1075,
     "gears": 982,
@@ -33,12 +34,12 @@
     "lateral_mu": 1,
     "length_m": 1262,
     "lift_area_m2": 3,
-    "mass_kg": 1095,
+    "mass_kg": 1254,
     "motorcycle_fluids_and_battery_kg": 2,
     "motorcycle_fuel_l": 4,
     "power_kw": 1080,
     "power_rpm": 1009,
-    "rear_track_m": 1050,
+    "rear_track_m": 1209,
     "redline_rpm": 865,
     "reverse_ratio": 772,
     "road_load": 19,
@@ -87,6 +88,10 @@
       "external estimate": 34,
       "qualified bulk": 6
     },
+    "front_track_m": {
+      "donor": 1151,
+      "external": 51
+    },
     "front_weight": {
       "donor": 726,
       "external": 21,
@@ -131,7 +136,7 @@
     },
     "mass_kg": {
       "MC3": 78,
-      "donor": 810,
+      "donor": 969,
       "external": 201,
       "external estimate": 2,
       "qualified bulk": 4
@@ -157,7 +162,7 @@
       "qualified bulk": 2
     },
     "rear_track_m": {
-      "donor": 987,
+      "donor": 1146,
       "external": 62,
       "qualified bulk": 1
     },
@@ -212,9 +217,9 @@
       "qualified bulk": 2
     },
     "visible_width_m": {
-      "donor": 670,
+      "donor": 829,
       "external": 327,
-      "mesh": 261,
+      "mesh": 102,
       "qualified bulk": 4
     },
     "wheelbase_m": {
@@ -223,9 +228,9 @@
       "qualified bulk": 4
     },
     "width_m": {
-      "donor": 670,
+      "donor": 829,
       "external": 326,
-      "mesh": 261,
+      "mesh": 102,
       "qualified bulk": 5
     }
   },

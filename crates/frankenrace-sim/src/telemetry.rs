@@ -39,6 +39,7 @@ impl RaceRecorder {
             let vx = car.vx / WORLD_UNITS_PER_METER;
             let vy = car.vy / WORLD_UNITS_PER_METER;
             let road_profile = d.road_station.and_then(|s| route.elevation_and_grade_at(s));
+            let cg_m = [car.x / WORLD_UNITS_PER_METER, car.y / WORLD_UNITS_PER_METER];
             let mut sample = json!({
                 "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
                 "route": sim.active_route_id, "driver": car.name,
@@ -52,7 +53,8 @@ impl RaceRecorder {
                          "gravity_body_long_mps2": d.gravity_body_long_mps2},
                 "controls": {"steer": car.steer, "throttle": car.throttle, "brake": car.brake,
                              "handbrake": car.handbrake, "reverse": d.reverse_selected},
-                "pose": {"x_m": car.x / WORLD_UNITS_PER_METER, "y_m": car.y / WORLD_UNITS_PER_METER,
+                "pose": {"x_m": cg_m[0], "y_m": cg_m[1],
+                         "front_wheel_centers_m": gear.front_wheel_centers_m(cg_m, car.angle),
                          "heading_rad": car.angle, "yaw_rate_rad_s": car.ang_vel,
                          "vx_world_mps": vx, "vy_world_mps": vy},
                 "contact": {"wall": d.wall_strike, "net_impulse_world_x_ns": mass * (vx - free_vx),
@@ -60,6 +62,7 @@ impl RaceRecorder {
                             "delta_yaw_rate_rad_s": delta_yaw_rate,
                             "net_angular_impulse_z_nms": yaw_inertia_kg_m2 * delta_yaw_rate},
                 "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
+                            "ideal_front_steer_angles_rad": gear.ideal_front_steer_angles_rad(car.wheel_angle),
                             "selected_overall_ratio": d.selected_overall_ratio,
                             "wheel_implied_input_rpm": d.wheel_implied_input_rpm,
                             "cvt_input_output_ratio": d.cvt_ratio,
@@ -166,8 +169,16 @@ mod tests {
         let mut seen = HashSet::new();
         for row in &samples {
             let id = row["vehicle_id"].as_str().unwrap();
+            let gear = crate::car_catalog().by_id(id).unwrap().running_gear();
+            let centers = &row["pose"]["front_wheel_centers_m"];
+            if let Some(track) = gear.front_track_m {
+                let dx = centers[0][0].as_f64().unwrap() - centers[1][0].as_f64().unwrap();
+                let dy = centers[0][1].as_f64().unwrap() - centers[1][1].as_f64().unwrap();
+                assert!((dx.hypot(dy) - track).abs() < 1e-10);
+            } else {
+                assert!(centers.is_null());
+            }
             if seen.insert(id) {
-                let gear = crate::car_catalog().by_id(id).unwrap().running_gear();
                 let input = &row["model_inputs"];
                 assert_eq!(input["running_gear"]["gear_count"], gear.gear_count);
                 assert_eq!(input["running_gear"]["source"], gear.source);

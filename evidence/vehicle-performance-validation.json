@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 29,
-  "catalog_ids_without_references": 1233,
-  "sources": 37,
-  "published_observations": 127,
+  "catalog_ids_with_references": 30,
+  "catalog_ids_without_references": 1232,
+  "sources": 38,
+  "published_observations": 130,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -97,6 +97,27 @@
       "unavailable": 2,
       "with_reference": 13
     },
+    "0–60 mph (3-mph rollout)": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
+    },
+    "0–100 mph (3-mph rollout)": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
+    },
+    "quarter-mile elapsed (3-mph rollout)": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
+    },
     "0–200 km/h": {
       "unit": "s",
       "run": 1,
@@ -149,11 +170,11 @@
       "scored_comparisons": 2
     },
     "instrumented": {
-      "catalog_ids": 22,
-      "sources": 26,
-      "published_observations": 108,
-      "comparisons": 123,
-      "scored_comparisons": 123
+      "catalog_ids": 23,
+      "sources": 27,
+      "published_observations": 111,
+      "comparisons": 126,
+      "scored_comparisons": 126
     },
     "manufacturer claim": {
       "catalog_ids": 6,
@@ -186,11 +207,11 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 23,
-      "sources": 29,
-      "published_observations": 108,
-      "comparisons": 125,
-      "scored_comparisons": 125
+      "catalog_ids": 24,
+      "sources": 30,
+      "published_observations": 111,
+      "comparisons": 128,
+      "scored_comparisons": 128
     },
     "published_claim": {
       "catalog_ids": 6,
@@ -251,11 +272,11 @@
       "scored_comparisons": 55
     },
     "same_road_model_donor_inputs": {
-      "catalog_ids": 7,
-      "sources": 8,
-      "published_observations": 38,
-      "comparisons": 44,
-      "scored_comparisons": 44
+      "catalog_ids": 8,
+      "sources": 9,
+      "published_observations": 41,
+      "comparisons": 47,
+      "scored_comparisons": 47
     },
     "year_and_market_proxy": {
       "catalog_ids": 2,
@@ -563,6 +584,15 @@
         "mean_absolute_error": 0.06778531376095387,
         "largest_asset_absolute_error": 0.06778531376095387
       },
+      "0–100 mph (3-mph rollout)": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -1.7638145934100695,
+        "mean_absolute_error": 1.7638145934100695,
+        "largest_asset_absolute_error": 1.7638145934100695
+      },
       "0–200 km/h": {
         "unit": "s",
         "published_observations": 1,
@@ -598,6 +628,15 @@
         "mean_signed_error": 1.3797293748434294,
         "mean_absolute_error": 1.3797293748434294,
         "largest_asset_absolute_error": 1.3797293748434294
+      },
+      "0–60 mph (3-mph rollout)": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -0.0800749872504607,
+        "mean_absolute_error": 0.0800749872504607,
+        "largest_asset_absolute_error": 0.0800749872504607
       },
       "200-ft skidpad": {
         "unit": "g",
@@ -661,6 +700,15 @@
         "mean_signed_error": 0.8647234100676364,
         "mean_absolute_error": 0.8647234100676364,
         "largest_asset_absolute_error": 0.8647234100676364
+      },
+      "quarter-mile elapsed (3-mph rollout)": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -0.3141784073804441,
+        "mean_absolute_error": 0.3141784073804441,
+        "largest_asset_absolute_error": 0.3141784073804441
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
@@ -739,9 +787,78 @@
     }
   },
   "simulation_protocols": [
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds mass to the modeled vehicle body at its existing center of gravity.\nThe default is 0 kg. Positive loads are sensitivity runs with the original road-load coefficients.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. The articles'\nperiod trap timing windows are unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds mass to the modeled vehicle body at its existing center of gravity.\nThe default is 0 kg. Positive loads are sensitivity runs with the original road-load coefficients.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
   ],
   "observations": [
+    {
+      "metric": "0–60 mph (3-mph rollout)",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.9,
+      "configuration": "2003 US Acura 3.2CL Type-S coupe, 3.2 L V6, 6MT, Michelin Pilot HX MXM4 215/50VR17, 3481 lb tested curb",
+      "published": "Car and Driver, July 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60357725/2002-acura-3-2-cl-type-s-vs-2002-bmw-330ci-archive-test/",
+      "reference_protocol": "Car and Driver's Acura retrospective explicitly identifies this July 2002 panel as using 3-mph rollout. Timing starts at the first rising 3 mph crossing during a standing launch. The simulation keeps the quarter-mile finish at 1320 ft from nominal rest. The original panel's exact distance datum and trap averaging window are unspecified.",
+      "reference_note": "The July 2002 test panel labels the car 2002. Its six-speed manual first went on sale in March 2002 for model year 2003 and matches the GT4 donor gearbox. The test car weighed 3481 lb versus the stock model's 3446 lb curb mass.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_acra0009",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.81992501274954,
+          "delta": -0.0800749872504607
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph (3-mph rollout)",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 15.2,
+      "configuration": "2003 US Acura 3.2CL Type-S coupe, 3.2 L V6, 6MT, Michelin Pilot HX MXM4 215/50VR17, 3481 lb tested curb",
+      "published": "Car and Driver, July 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60357725/2002-acura-3-2-cl-type-s-vs-2002-bmw-330ci-archive-test/",
+      "reference_protocol": "Car and Driver's Acura retrospective explicitly identifies this July 2002 panel as using 3-mph rollout. Timing starts at the first rising 3 mph crossing during a standing launch. The simulation keeps the quarter-mile finish at 1320 ft from nominal rest. The original panel's exact distance datum and trap averaging window are unspecified.",
+      "reference_note": "The July 2002 test panel labels the car 2002. Its six-speed manual first went on sale in March 2002 for model year 2003 and matches the GT4 donor gearbox. The test car weighed 3481 lb versus the stock model's 3446 lb curb mass.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_acra0009",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.43618540658993,
+          "delta": -1.7638145934100695
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed (3-mph rollout)",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.6,
+      "configuration": "2003 US Acura 3.2CL Type-S coupe, 3.2 L V6, 6MT, Michelin Pilot HX MXM4 215/50VR17, 3481 lb tested curb",
+      "published": "Car and Driver, July 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60357725/2002-acura-3-2-cl-type-s-vs-2002-bmw-330ci-archive-test/",
+      "reference_protocol": "Car and Driver's Acura retrospective explicitly identifies this July 2002 panel as using 3-mph rollout. Timing starts at the first rising 3 mph crossing during a standing launch. The simulation keeps the quarter-mile finish at 1320 ft from nominal rest. The original panel's exact distance datum and trap averaging window are unspecified.",
+      "reference_note": "The July 2002 test panel labels the car 2002. Its six-speed manual first went on sale in March 2002 for model year 2003 and matches the GT4 donor gearbox. The test car weighed 3481 lb versus the stock model's 3446 lb curb mass.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_acra0009",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.285821592619556,
+          "delta": -0.3141784073804441
+        }
+      ]
+    },
     {
       "metric": "0–30 mph",
       "unit": "s",

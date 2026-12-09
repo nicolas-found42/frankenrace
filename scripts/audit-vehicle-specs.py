@@ -11,7 +11,7 @@ MCLA_MASS_COMPARISONS = ASSETS.parent / "evidence/vehicle-sources/mcla-mass/phys
 
 
 PHYSICAL_FIELDS = (
-    "length_m", "width_m", "width_with_mirrors_m", "wheelbase_m", "rear_track_m",
+    "length_m", "width_m", "width_with_mirrors_m", "wheelbase_m", "front_track_m", "rear_track_m",
     "mass_kg", "front_weight", "cg_height_m", "front_drive_fraction", "power_kw", "power_rpm",
     "torque_nm", "torque_rpm", "redline_rpm", "gears", "gear_count", "final_drive",
     "reverse_ratio", "gearset_reduction", "torque_curve", "road_load", "governed_speed_mps",
@@ -102,6 +102,8 @@ def field_sources(car, game, published, game_sources):
             source[key] = "MC3 game data"
         elif key == "gear_count" and "num_gears" in game:
             source[key] = "MC3 game data"
+        elif key == "front_track_m":
+            source[key] = "No sourced front track"
         elif key == "governed_speed_mps":
             source[key] = "No vehicle governor specified"
         elif key == "cvt":

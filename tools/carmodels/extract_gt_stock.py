@@ -15,13 +15,14 @@ https://www.mazda.com/en/experience/mspr/motorsports/lemans/mazda787b/
 """
 
 import argparse
-from bisect import bisect_right
 import json
 import math
-from pathlib import Path
 import struct
 import sys
+from bisect import bisect_right
+from pathlib import Path
 
+from gt1_race_body import read_race_bodies
 from gt4_generated_gears import stock_gear_fields
 
 REPO = Path(__file__).resolve().parents[2]
@@ -84,6 +85,7 @@ def read_gt1(carmodels):
             "length_m": values["length_mm"] / 1000,
             "width_m": values["width_mm"] / 1000,
             "wheelbase_m": values["wheelbase_mm"] / 1000,
+            "front_track_m": values["front_tread_mm"] / 1000,
             "rear_track_m": values["rear_tread_mm"] / 1000,
             "rear_track_source": "GT1 native SPEC rear tread",
             "mass_kg": values["mass_kg"],
@@ -99,16 +101,31 @@ def read_gt1(carmodels):
             if values["torque_rpm"] > 0:
                 profile["torque_rpm"] = values["torque_rpm"]
         profiles[catalog_code] = profile
-    # Unregistered bodies have their own wheel anchors even when the stock
-    # equipment owner is unknown. These supply geometry only.
+    # Body-only records retain their native render wheelbase. Add invariant
+    # mechanical fields where original RACING equipment selects that body.
+    race_bodies = read_race_bodies(folder)
     for code in sorted(set(database["native_codes"]) - database["specs"].keys()):
         catalog_code = "GT_SIMULATION__" + code.upper().replace("-", "_")
         if catalog_code in profiles:
             raise ValueError(f"GT1 code collision for {code}")
-        profiles[catalog_code] = {
+        profile = {
             "source": "GT1 render wheelbase + class estimates",
             "wheelbase_m": gt1_render_wheelbase(folder.parent / "simulation", code),
         }
+        if race_fields := race_bodies.get(code):
+            profile["source"] = "GT1 native racing-modification chassis + estimates"
+            if "mass_kg" in race_fields:
+                profile["mass_kg"] = race_fields["mass_kg"]
+            for output, original in (
+                ("width_m", "width_mm"),
+                ("front_track_m", "front_tread_mm"),
+                ("rear_track_m", "rear_tread_mm"),
+            ):
+                if original in race_fields:
+                    profile[output] = race_fields[original] / 1000
+            if "rear_track_m" in profile:
+                profile["rear_track_source"] = "GT1 native RACING rear tread"
+        profiles[catalog_code] = profile
     return profiles
 
 

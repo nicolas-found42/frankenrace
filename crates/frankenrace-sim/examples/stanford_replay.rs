@@ -36,6 +36,7 @@ struct Fixture {
 #[serde(rename_all = "camelCase")]
 struct Chassis {
     wheelbase: f64,
+    track_front: Option<f64>,
     track_rear: f64,
     mass: f64,
     mass_front: f64,
@@ -60,6 +61,7 @@ impl Chassis {
             width_m: 1.8,
             visible_width_m: 1.8,
             wheelbase_m: self.wheelbase,
+            front_track_m: self.track_front,
             rear_track_m: self.track_rear,
             steering_lock_rad: STEER_LIMIT_RAD,
             mass_kg: self.mass,

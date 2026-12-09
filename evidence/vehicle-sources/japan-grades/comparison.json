@@ -5746,7 +5746,7 @@
           "ucar": 4.111
         },
         "front_track_m": {
-          "native_donor_value": null,
+          "native_donor_value": 1.48,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 1.48
@@ -5999,7 +5999,7 @@
           "ucar": 4.111
         },
         "front_track_m": {
-          "native_donor_value": null,
+          "native_donor_value": 1.48,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 1.48
@@ -6099,7 +6099,7 @@
           "ucar": 4.111
         },
         "front_track_m": {
-          "native_donor_value": null,
+          "native_donor_value": 1.48,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 1.48
@@ -6199,7 +6199,7 @@
           "ucar": 4.111
         },
         "front_track_m": {
-          "native_donor_value": null,
+          "native_donor_value": 1.48,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 1.48
@@ -6439,7 +6439,7 @@
           "ucar": 4.111
         },
         "front_track_m": {
-          "native_donor_value": null,
+          "native_donor_value": 1.48,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 1.48
