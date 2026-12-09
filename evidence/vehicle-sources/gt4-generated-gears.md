@@ -34,10 +34,10 @@ A 127-car simulator A/B compared only the generated donor tuple against the prio
 
 ## Reproduce
 
-The portable tests compare every shipped generated ratio with the digest of all 854 original outputs recorded by the independent interpreter. The tests run from this checkout, including in CI. Full regeneration takes the pinned source extraction from the sibling `carmodels` checkout, or from the path supplied with `--carmodels`.
+The portable tests compare every shipped generated ratio with the digest of all 854 original outputs recorded by the independent interpreter. A scoped receipt also covers the declared gear counts, exact final drives, the three mode-1 CVT bounds and reverse ratios, and the 730 GT4 catalog IDs and variant codes used for the stock joins. The 603 flag-zero rows contribute to source coverage counts. The original opcode check does not exercise their fixed transmission ratios. Unrelated fields such as body geometry do not affect the receipt. The tests run from this checkout in the existing carmodels CI step. Full regeneration uses the sibling `carmodels` checkout or the path supplied with `--carmodels`.
 
 ```sh
-python3 -B -m unittest discover -s tools/carmodels -p test_gt4_generated_gears.py -v
+python3 -B -m unittest discover -s tools/carmodels -v
 python3 -B tools/carmodels/extract_gt_stock.py --output /tmp/frankenrace-gt4-recheck.json
 cmp assets/gt_stock.json /tmp/frankenrace-gt4-recheck.json
 ```
@@ -50,5 +50,7 @@ python3 -B tools/carmodels/check_gt4_original_gears.py \
   --specdb ../carmodels/games/gran-turismo-4/cars/provenance/specdb/GT4_EU2560 \
   --decoder ../carmodels/tools/gt4_specdb.py \
   --play-controls ../neural-games/car/crates/neural_racing_core/tests/fixtures/gt4_original_calibration.json \
-  --m3-receipt ../neural-games/car/docs/reference/gt4/m3-native-constructor.json
+  --m3-receipt ../neural-games/car/docs/reference/gt4/m3-native-constructor.json \
+  > /tmp/frankenrace-gt4-original-gears.json
+cmp /tmp/frankenrace-gt4-original-gears.json evidence/vehicle-sources/gt4-original-gears-check.json
 ```

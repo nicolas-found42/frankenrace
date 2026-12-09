@@ -400,7 +400,8 @@ def select_stock(directory, decoder, catalog):
             flag in flag_counts, f"unknown selected gear flag {flag} for {car['id']}"
         )
         require(
-            mode in transmission_modes, f"unknown selected transmission mode {mode} for {car['id']}"
+            mode in transmission_modes,
+            f"unknown selected transmission mode {mode} for {car['id']}",
         )
         flag_counts[flag] += 1
         transmission_modes[mode] += 1
@@ -449,8 +450,14 @@ def select_stock(directory, decoder, catalog):
 
 
 def compare_variators(variators, donor):
-    exported = {car_id for car_id, profile in donor.items() if "cvt" in profile}
-    require(exported == variators.keys(), "the stock CVT export differs from native mode 1")
+    exported = {
+        car_id
+        for car_id, profile in donor.items()
+        if car_id.startswith("gran-turismo-4/") and "cvt" in profile
+    }
+    require(
+        exported == variators.keys(), "the stock CVT export differs from native mode 1"
+    )
     for car_id, row in variators.items():
         gear = bytes.fromhex(row["gear_record_hex"])
         maximum, minimum = struct.unpack_from("<2h", gear)
@@ -475,7 +482,9 @@ def compare_original_variator(cpu, variators):
         )
         controls += 1
     for car_id, row in variators.items():
-        maximum, minimum = struct.unpack_from("<2h", bytes.fromhex(row["gear_record_hex"]))
+        maximum, minimum = struct.unpack_from(
+            "<2h", bytes.fromhex(row["gear_record_hex"])
+        )
         relative_minimum = minimum / maximum
         for speed, expected in (
             (300.0, 1.0),
@@ -523,20 +532,62 @@ def compare_stock(cpu, stock, donor_asset):
             f"unexpected tail write for {car}",
         )
         donor = donor_asset[car]
-        projected = [
-            round(value * 1000) for value in [donor["reverse_ratio"], *donor["gears"]]
-        ]
+        projected = [donor["reverse_ratio"], *donor["gears"]]
+        exact_ratios = [ratio / 1000 for ratio in active]
         require(
-            active == projected,
-            f"generated ratios differ for {car}: {active} vs {projected}",
+            donor["gear_count"] == count and projected == exact_ratios,
+            f"generated ratios differ for {car}: {exact_ratios} vs {projected}",
         )
         require(
-            round(donor["final_drive"] * 1000) == row["final_milli"],
+            donor["final_drive"] == row["final_milli"] / 1000,
             f"stock final differs for {car}",
         )
         runs[car] = active
         steps.append(executed)
     return runs, steps
+
+
+def gearbox_projection(donor, generated, variators):
+    generated = set(generated)
+    variators = set(variators)
+    require(
+        len(generated) == 127 and len(variators) == 3 and not generated & variators,
+        "Unexpected GT4 gearbox projection cohorts",
+    )
+    rows = {}
+    for car_id in sorted(generated):
+        row = donor[car_id]
+        require(
+            row["gear_count"] == len(row["gears"]),
+            f"Wrong declared gear count for {car_id}",
+        )
+        rows[car_id] = {
+            field: row[field]
+            for field in ("gear_count", "gears", "reverse_ratio", "final_drive")
+        }
+    for car_id in sorted(variators):
+        row = donor[car_id]
+        require("gears" not in row, f"Fixed gear steps exported for CVT: {car_id}")
+        rows[car_id] = {
+            field: row[field] for field in ("cvt", "reverse_ratio", "final_drive")
+        }
+    return rows
+
+
+def projection_digest(projection):
+    return digest(
+        json.dumps(projection, sort_keys=True, separators=(",", ":")).encode()
+    )
+
+
+def stock_catalog_projection(catalog):
+    rows = {
+        row["id"]: row["code"]
+        for row in catalog["cars"]
+        if row["game"] == "gran-turismo-4"
+    }
+    require(len(rows) == 730, "Unexpected GT4 catalog identity count")
+    return rows
 
 
 def main():
@@ -575,12 +626,11 @@ def main():
         decoder = ModuleType("fixture_specdb")
         # Load the bytes already checked against the manifest instead of reading a cached .pyc.
         exec(compile(decoder_source, str(args.decoder), "exec"), vars(decoder))  # noqa: S102
-        catalog = args.catalog.read_bytes()
-        donor_stock = args.donor_stock.read_bytes()
-        rows, flags, modes, variators = select_stock(args.specdb, decoder, json.loads(catalog))
+        catalog = json.loads(args.catalog.read_bytes())
+        donor = json.loads(args.donor_stock.read_bytes())
+        rows, flags, modes, variators = select_stock(args.specdb, decoder, catalog)
         cpu = Machine(elf)
         controls = compare_play(cpu, play)
-        donor = json.loads(donor_stock)
         runs, steps = compare_stock(cpu, rows, donor)
         compare_variators(variators, donor)
         variator_controls = compare_original_variator(cpu, variators)
@@ -602,8 +652,12 @@ def main():
             "source_region": manifest["specdb_region"],
             "original_elf_sha256": ELF_SHA,
             "original_play_elf_sha256": play["target_sha256"],
-            "catalog_sha256": digest(catalog),
-            "donor_stock_sha256": digest(donor_stock),
+            "stock_catalog_identities_sha256": projection_digest(
+                stock_catalog_projection(catalog)
+            ),
+            "donor_transmission_fields_sha256": projection_digest(
+                gearbox_projection(donor, rows, variators)
+            ),
             "specdb_manifest_sha256": digest(MANIFEST.read_bytes()),
             "original_entry": hex(ENTRY),
             "stock_flag_counts": flags,

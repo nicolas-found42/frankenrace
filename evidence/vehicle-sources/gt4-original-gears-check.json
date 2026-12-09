@@ -2,8 +2,8 @@
   "source_region": "GT4_EU2560",
   "original_elf_sha256": "7d8359eb1e4807973c96e4a01d3a3abcb0aa5c2707bf18116f376585dbad5825",
   "original_play_elf_sha256": "e0db8fec04eec28594c9d6946567d0bd7c6b1b50177427204e054fa34fcf7804",
-  "catalog_sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
-  "donor_stock_sha256": "1c7858516ee71060f25dedd35267dbcbaeaee958f36783dba286bfc8cf0778f4",
+  "stock_catalog_identities_sha256": "5b2903ef69d7403679d6f3e0193de0c0b08fb7b42d6493802b7a7513585ff520",
+  "donor_transmission_fields_sha256": "bb8c98a435727e72131e4589fc2efa41aadd4d03b187f1c4812c32bb4b505c67",
   "specdb_manifest_sha256": "b9ee9c5be814a94a676d1d1573de95c9d08ac6335844dc3b44242db443a859ed",
   "original_entry": "0x354ff8",
   "stock_flag_counts": {

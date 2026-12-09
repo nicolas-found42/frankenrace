@@ -11,6 +11,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from gt1_overhang import restored_body
 from gt1_race_body import (
     CARINF_SHA256,
     FIELDS,
@@ -24,7 +25,6 @@ from gt1_race_body import (
     verify,
     word,
 )
-from gt1_race_powertrain import read_race_powertrain
 
 ROOT = Path(__file__).resolve().parents[2]
 DISC_SHA256 = "e1ba7def96b7f213637fa82658b53c34a3a5f6c54df7d7e5ab9c3f53a2d41f03"
@@ -74,7 +74,7 @@ def hash_bytes(data, expected, label):
     verify(hashlib.sha256(data).hexdigest() == expected, f"Wrong {label} digest")
 
 
-def original_inputs(args, *, include_menu=False):
+def original_inputs(args, *, include_menu=False, include_archive=False):
     sys.path.insert(0, str(args.carmodels / "tools"))
     from gt_archive import Disc, decompress, file_digest
 
@@ -112,11 +112,12 @@ def original_inputs(args, *, include_menu=False):
     hash_bytes(database, CARINF_SHA256, "decoded CARINF")
     hash_bytes(system, SYSTEM_SHA256, "SYSTEM directory")
     hash_bytes(car_dat, CAR_DAT_SHA256, "CAR archive")
-    return (
-        (image, database, system, menu_image)
-        if include_menu
-        else (image, database, system)
-    )
+    inputs = (image, database, system)
+    if include_menu:
+        inputs += (menu_image,)
+    if include_archive:
+        inputs += (car_dat,)
+    return inputs
 
 
 class Original:
@@ -194,15 +195,97 @@ def verify_asset(stock, catalog, candidates, specs):
         )
 
 
+RACE_CHASSIS_FIELDS = ("mass_kg", "width_m", "front_track_m", "rear_track_m")
+
+
+def chassis_projection(stock, direct, configured, unresolved):
+    cohorts = [set(direct), set(configured), set(unresolved)]
+    verify(
+        tuple(map(len, cohorts)) == (178, 159, 2)
+        and len(set.union(*cohorts)) == sum(map(len, cohorts)),
+        "Unexpected chassis projection cohorts",
+    )
+    published = {car_id for car_id in stock if car_id.startswith("gran-turismo/")}
+    verify(published == set.union(*cohorts), "Unexpected GT1 identities in stock asset")
+    projection = {
+        car_id: {"front_track_m": stock[car_id]["front_track_m"]} for car_id in direct
+    }
+    for car_id in configured:
+        projection[car_id] = {
+            field: stock[car_id][field]
+            for field in (*RACE_CHASSIS_FIELDS, "wheelbase_m")
+        }
+    for car_id in unresolved:
+        row = stock[car_id]
+        verify(
+            not any(field in row for field in RACE_CHASSIS_FIELDS),
+            f"Unresolved GT1 alias gained configured chassis fields: {car_id}",
+        )
+        projection[car_id] = {"wheelbase_m": row["wheelbase_m"]}
+    return projection
+
+
+def chassis_sha256(projection):
+    return hashlib.sha256(
+        json.dumps(projection, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def chassis_catalog_projection(catalog, configured):
+    configured = set(configured)
+    return {
+        car["id"]: (
+            {"code": car["code"], "render_length_m": car["length_m"]}
+            if car["id"] in configured
+            else {"code": car["code"]}
+        )
+        for car in catalog
+        if car["game"] == "gran-turismo"
+    }
+
+
+def verify_render_wheelbases(carmodels, car_dat, stock, catalog, codes):
+    from gt_archive import archive_entries
+
+    archived = archive_entries(car_dat)
+    directory = carmodels / "games/gran-turismo/cars/simulation"
+    for code in codes:
+        anchors = []
+        for period in ("day", "night"):
+            body, local = restored_body(directory, code, period)
+            original = archived[local["index"]]
+            verify(
+                body == original["data"]
+                and local["stored_sha256"] == original["stored_sha256"],
+                f"Sibling GT1 render payload differs from disc for {code} {period}",
+            )
+            verify(
+                body.startswith(b"@(#)GT-CAR\0"),
+                f"Unexpected GT1 CAR format for {code}",
+            )
+            anchors.append(struct.unpack_from("<16h", body, 16)[2::4])
+        front, front_right, rear, rear_right = anchors[0]
+        verify(
+            anchors[0] == anchors[1] and front == front_right > rear == rear_right,
+            f"Unexpected original GT1 axle coordinates for {code}",
+        )
+        verify(
+            stock[catalog[code]]["wheelbase_m"] == round((front - rear) / 4096, 6),
+            f"GT1 render wheelbase differs for {code}",
+        )
+
+
 def run(args):
-    original = Original(*original_inputs(args))
+    image, database, system, car_dat = original_inputs(args, include_archive=True)
+    original = Original(image, database, system)
     metadata = args.carmodels / "games/gran-turismo/cars/_metadata"
     directory, specs, race_parts, equipment = read_tables(metadata)
     archive_codes = set(directory)
     base_codes = [row[:5].decode("ascii") for row in specs]
+    full_catalog = json.loads(args.catalog.read_text())["cars"]
     catalog_rows = {
         row["code"].removeprefix("GT_SIMULATION__").lower().replace("_", "-"): row
-        for row in json.loads(args.catalog.read_text())["cars"]
+        for row in full_catalog
         if row["game"] == "gran-turismo"
     }
     catalog = {code: row["id"] for code, row in catalog_rows.items()}
@@ -297,15 +380,13 @@ def run(args):
         )
     stock = json.loads(args.assets.read_text())
     verify_asset(stock, catalog, observed, specs)
-    # Keep this receipt about chassis. Powertrain provenance has a separate
-    # source replay, with each installed recipe checked against the same archive.
-    for code, fields in read_race_powertrain(metadata).items():
-        profile = stock[catalog[code]]
-        for field in fields.keys() - {"source"}:
-            profile.pop(field, None)
-        profile["source"] = "GT1 native racing-modification chassis + estimates"
-    for code in base_codes:
-        stock[catalog[code]].pop("reverse_ratio", None)
+    verify_render_wheelbases(args.carmodels, car_dat, stock, catalog, sorted(target))
+    chassis_cohorts = {
+        "direct": sorted(catalog[code] for code in base_codes),
+        "configured": sorted(catalog[code] for code in observed),
+        "unresolved": sorted(catalog[code] for code in unresolved),
+    }
+    projection = chassis_projection(stock, **chassis_cohorts)
     longitudinal_comparison = {}
     for code, options in longitudinal.items():
         verify(len(options) == 1, f"Conflicting longitudinal values for {code}")
@@ -337,12 +418,6 @@ def run(args):
                 abs(row["render_wheelbase_mm"] - reference), 3
             ),
         }
-    for code in unresolved:
-        row = stock[catalog[code]]
-        verify(
-            set(row) == {"source", "wheelbase_m"},
-            f"Unresolved GT1 alias gained physics for {code}",
-        )
     return {
         "disc_sha256": DISC_SHA256,
         "packed_gtmain_sha256": PACKED_MAIN_SHA256,
@@ -393,16 +468,13 @@ def run(args):
             },
         },
         "corroborating_display_controls_lb": DISPLAY_MASS_LB,
-        "gt1_compiled_rows_sha256": hashlib.sha256(
-            json.dumps(
-                {
-                    key: val
-                    for key, val in stock.items()
-                    if key.startswith("gran-turismo/")
-                },
-                sort_keys=True,
-            ).encode()
-        ).hexdigest(),
+        "verified_render_wheelbases": len(target),
+        "verified_original_render_payloads": 2 * len(target),
+        "gt1_chassis_cohorts": chassis_cohorts,
+        "gt1_chassis_fields_sha256": chassis_sha256(projection),
+        "gt1_catalog_fields_sha256": chassis_sha256(
+            chassis_catalog_projection(full_catalog, chassis_cohorts["configured"])
+        ),
     }
 
 

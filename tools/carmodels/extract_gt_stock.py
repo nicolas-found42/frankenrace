@@ -22,6 +22,7 @@ import sys
 from bisect import bisect_right
 from pathlib import Path
 
+from gt1_overhang import add_overhangs
 from gt1_race_body import read_default_reverse_ratios, read_race_bodies
 from gt1_race_powertrain import read_race_powertrain
 from gt4_generated_gears import stock_gear_fields
@@ -488,13 +489,17 @@ def main():
     parser.add_argument("--carmodels", type=Path, default=REPO.parent / "carmodels")
     parser.add_argument("--catalog", type=Path, default=REPO / "assets/cars/catalog.json")
     parser.add_argument("--published", type=Path, default=REPO / "assets/vehicle_specs.json")
+    parser.add_argument("--bulk", type=Path, default=REPO / "assets/bulk_vehicle_specs.json")
+    parser.add_argument("--gt1-overhang-receipt", type=Path)
     parser.add_argument("--output", type=Path, default=REPO / "assets/gt_stock.json")
     args = parser.parse_args()
     sys.path.insert(0, str(args.carmodels.resolve() / "tools"))
 
+    published = json.loads(args.published.read_text())
+    catalog = json.loads(args.catalog.read_text())["cars"]
     published_ratings = {
         car_id.removeprefix(f"{GT4}/gt4_")
-        for car_id, profile in json.loads(args.published.read_text()).items()
+        for car_id, profile in published.items()
         if car_id.startswith(f"{GT4}/gt4_")
         and any(profile.get(field, 0) > 0 for field in ("power_kw", "torque_nm"))
     }
@@ -503,12 +508,15 @@ def main():
         GT4: read_gt4(args.carmodels, published_ratings),
     }
     profiles = {}
-    for car in json.loads(args.catalog.read_text())["cars"]:
+    for car in catalog:
         profile = source.get(car["game"], {}).get(car["code"])
         if profile is not None:
             if car["id"] in profiles:
                 raise ValueError(f"Duplicate catalog ID: {car['id']}")
             profiles[car["id"]] = profile
+    receipt = add_overhangs(args.carmodels, catalog, profiles, json.loads(args.bulk.read_text()), published)
+    if args.gt1_overhang_receipt:
+        args.gt1_overhang_receipt.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
     rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]
     args.output.write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 

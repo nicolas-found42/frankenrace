@@ -45,12 +45,14 @@ Every matched race body has the same 2,260 mm front and 2,260 mm rear collision 
 
 The [stock extractor](../../tools/carmodels/extract_gt_stock.py) uses the sibling `carmodels` native CARINF and SYSTEM archive files through [the GT1 chassis reader](../../tools/carmodels/gt1_race_body.py). It requires neither the disc nor Unicorn for regeneration. The independent replay requires the pinned owned disc and the external [PSLZ unpacker source](https://github.com/LorenzoAlfaro/GTStaticRecomp/blob/e5d5d9417a272d9acb8dc34738008d5571aae6d8/tools/extract.py), which the verifier checks by hash before importing. Git contains the tools and derived numerical receipt. The disc and original game executables stay local.
 
+The original replay now checks the **161 retained render wheelbases** directly from the two original wheel headers per body. It validates the sibling payloads against the **322 original archive entries** before comparing the wheelbases. The replay digest covers the 178 direct SPEC front tracks, the admitted race-body chassis fields, and the 161 render wheelbases. A separate scoped catalog digest covers their ID/code inputs and the render lengths used in the longitudinal comparison. Body-overhang splits and powertrain fields have separate evidence. The portable receipt test checks these projections on every run of the existing carmodels CI tests.
+
 The normal `vehicle_inputs` example confirmed the effective mass, width, both tracks and render wheelbase against the donor row for every one of the 159 admitted IDs.
 
 ```bash
 python3 -O tools/carmodels/extract_gt_stock.py --output /tmp/frankenrace-gt-stock.json
 cmp /tmp/frankenrace-gt-stock.json assets/gt_stock.json
-python3 -O -m unittest discover -s tools/carmodels -p test_gt1_race_body.py
+python3 -O -m unittest discover -s tools/carmodels
 uv run --no-project --with 'unicorn==2.1.4' python3 -O \
   tools/carmodels/check_gt1_race_bodies.py \
   --disc "$GT1_US_REV1_DISC" --unpacker "$GT1_PSLZ_UNPACKER" \
