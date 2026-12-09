@@ -1468,9 +1468,9 @@
       "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
     },
     "vehicle_specs": {
-      "bytes": 745539,
+      "bytes": 755968,
       "name": "vehicle_specs.json",
-      "sha256": "60c2d3aa891b88b8e6bd612b268c17dbfe9cbfa90ba1ab0ffb47774396574989"
+      "sha256": "2ad027430bd35886d38da8040f6e73b413c16020ff7a86e9b4a1de2fcc8a32b4"
     }
   },
   "inputs_by_schema": {

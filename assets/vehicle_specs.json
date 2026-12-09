@@ -828,9 +828,23 @@
         {
           "url": "https://www.honda.co.jp/ACCESS/press/pdf/2011102501.pdf#page=1"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/factbook/auto/BEAT/19910515/be91-019.html",
+        "locator": "May 1991 Honda Beat launch, two-door 5MT specifications",
+        "model_code": "E-PP1",
+        "outer_radius_m": 4.6,
+        "wheelbase_m": 2.28,
+        "front_track_m": 1.21,
+        "rear_track_m": 1.21,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "estimated": {
+      "steering_lock_rad": 0.592048974816
+    }
   },
   "gran-turismo-4/gt4_hond0012": {
     "length_m": 3.94,
@@ -1077,9 +1091,23 @@
         {
           "url": "https://global.honda/jp/news/1999/4990415.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/auto-archive/s2000/2005/grade-data/",
+        "locator": "Honda S2000 Japan major specifications, standard and Type V radius row (shared where shown)",
+        "model_code": "AP1",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.4,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.51,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "estimated": {
+      "steering_lock_rad": 0.529339322254
+    }
   },
   "gran-turismo-4/gt4_hond0031": {
     "length_m": 4.43,
@@ -1362,7 +1390,18 @@
         {
           "url": "https://global.honda/jp/news/1999/4990415.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/factbook/auto/s2000/199904/050.html",
+        "locator": "Honda S2000 Japan major specifications, standard and Type V radius row (shared where shown)",
+        "model_code": "AP1",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.4,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.51,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
     "front_drive_fraction": 0,
     "redline_rpm": 9000,
@@ -1460,7 +1499,8 @@
           8800,
           191.0
         ]
-      ]
+      ],
+      "steering_lock_rad": 0.529339322254
     },
     "notes": "Honda engineering Table 4 gives an 8800 rpm red zone and 9000 rpm fuel cutoff. The solver uses the cutoff. The estimated JDM F20C torque curve is digitized from Honda engineering Figure 15 at about 1–2 N·m graph resolution. The 7500 and 8300 rpm anchors use Honda’s published peak torque and power. The plotted curve ends around 8800 rpm."
   },
@@ -1475,7 +1515,8 @@
     "torque_rpm": 7500,
     "references": [
       "https://www.honda.co.jp/auto-archive/s2000/2001/shogen.html",
-      "https://global.honda/jp/news/1999/4990415.html"
+      "https://global.honda/jp/news/1999/4990415.html",
+      "https://www.honda.co.jp/factbook/auto/s2000/200007/007.html"
     ],
     "source": "Published grade data + estimates",
     "evidence": {
@@ -1538,9 +1579,23 @@
         {
           "url": "https://global.honda/jp/news/1999/4990415.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/factbook/auto/s2000/200007/007.html",
+        "locator": "Honda S2000 Japan major specifications, standard and Type V radius row (shared where shown)",
+        "model_code": "AP1",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.4,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.51,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "estimated": {
+      "steering_lock_rad": 0.529339322254
+    }
   },
   "gran-turismo-4/gt4_hond0055": {
     "length_m": 4.135,
@@ -1616,9 +1671,23 @@
         {
           "url": "https://global.honda/jp/news/1999/4990415.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/auto-archive/s2000/2003/shogen.html",
+        "locator": "Honda S2000 Japan major specifications, standard and Type V radius row (shared where shown)",
+        "model_code": "AP1",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.4,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.51,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "estimated": {
+      "steering_lock_rad": 0.529339322254
+    }
   },
   "gran-turismo-4/gt4_hond0057": {
     "length_m": 4.135,
@@ -1694,9 +1763,23 @@
         {
           "url": "https://global.honda/jp/news/1999/4990415.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/auto-archive/s2000/2003/shogen.html",
+        "locator": "Honda S2000 Japan major specifications, standard and Type V radius row (shared where shown)",
+        "model_code": "AP1",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.4,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.51,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "estimated": {
+      "steering_lock_rad": 0.529339322254
+    }
   },
   "gran-turismo-4/gt4_hond0059": {
     "length_m": 4.665,
@@ -1863,9 +1946,23 @@
         {
           "url": "https://www.honda.co.jp/factbook/auto/civic-r/200110/08.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/factbook/auto/civic-r/200110/08.html",
+        "locator": "October 2001 Honda Civic Type R launch, Japanese EP3 6MT major specifications",
+        "model_code": "LA-EP3",
+        "outer_radius_m": 5.7,
+        "wheelbase_m": 2.57,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.47,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 1
+    "front_drive_fraction": 1,
+    "estimated": {
+      "steering_lock_rad": 0.533354997708
+    }
   },
   "gran-turismo-4/gt4_hond0065": {
     "length_m": 4.38,
@@ -2595,9 +2692,23 @@
         {
           "url": "https://www.honda.co.jp/sportscar/sportscar/civic_type_r/"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html",
+        "locator": "August 1997 Honda Civic Type R launch, road grade (shared radius row)",
+        "model_code": "E-EK9",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.62,
+        "front_track_m": 1.48,
+        "rear_track_m": 1.48,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 1
+    "front_drive_fraction": 1,
+    "estimated": {
+      "steering_lock_rad": 0.581971803222
+    }
   },
   "gran-turismo-4/gt4_hond0083": {
     "power_kw": 162,
@@ -2677,9 +2788,23 @@
         {
           "url": "https://www.honda.co.jp/auto-archive/civic/type-r/2005/grade-data/"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/auto-archive/civic/type-r/2005/grade-data/",
+        "locator": "January 2004–August 2005 Honda archive, Japanese EP3 6MT grade",
+        "model_code": "ABA-EP3",
+        "outer_radius_m": 5.7,
+        "wheelbase_m": 2.57,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.47,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 1
+    "front_drive_fraction": 1,
+    "estimated": {
+      "steering_lock_rad": 0.533354997708
+    }
   },
   "gran-turismo-4/gt4_hond0086": {
     "length_m": 4.135,
@@ -2755,9 +2880,23 @@
         {
           "url": "https://global.honda/jp/news/1999/4990415.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.honda.co.jp/auto-archive/s2000/2005/grade-data/",
+        "locator": "Honda S2000 Japan major specifications, standard and Type V radius row (shared where shown)",
+        "model_code": "AP1",
+        "outer_radius_m": 5.4,
+        "wheelbase_m": 2.4,
+        "front_track_m": 1.47,
+        "rear_track_m": 1.51,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "estimated": {
+      "steering_lock_rad": 0.529339322254
+    }
   },
   "gran-turismo-4/gt4_hond0087": {
     "length_m": 4.43,
@@ -6488,10 +6627,22 @@
         {
           "url": "https://www.subaru.co.jp/news/archives/98_1_3/3_16_1.html"
         }
-      ]
+      ],
+      "steering_lock": {
+        "source": "https://www.subaru.co.jp/news/archives/98_1_3/3_16_1.html",
+        "locator": "March 1998 Subaru 22B-STi Version 4WD/5MT launch, single grade major specifications",
+        "model_code": "E-GC8改",
+        "outer_radius_m": 5.2,
+        "wheelbase_m": 2.52,
+        "front_track_m": 1.48,
+        "rear_track_m": 1.5,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
     },
     "estimated": {
-      "front_drive_fraction": 0.5
+      "front_drive_fraction": 0.5,
+      "steering_lock_rad": 0.584530901648
     }
   },
   "gran-turismo-4/gt4_subr0020": {
@@ -16335,5 +16486,49 @@
       "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200208/1011312/",
       "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5"
     ]
+  },
+  "gran-turismo-4/gt4_subr0014": {
+    "estimated": {
+      "steering_lock_rad": 0.562781727639
+    },
+    "source": "GT4 stock game data + calibrated donor torque shape + factory turning-radius estimate",
+    "references": [
+      "https://www.subaru.co.jp/news/archives/98_10_12/12_21_2.html"
+    ],
+    "evidence": {
+      "steering_lock": {
+        "source": "https://www.subaru.co.jp/news/archives/98_10_12/12_21_2.html",
+        "locator": "December 1998 Subaru Legacy B4 launch annex, RSK 5MT / Sports Shift E-4AT colspan",
+        "model_code": "GF-BE5 RSK",
+        "outer_radius_m": 5.6,
+        "wheelbase_m": 2.65,
+        "front_track_m": 1.465,
+        "rear_track_m": 1.465,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
+    }
+  },
+  "gran-turismo/gt_simulation_an16n": {
+    "estimated": {
+      "steering_lock_rad": 0.601342829186
+    },
+    "source": "GT1 stock game data + factory turning-radius estimate",
+    "references": [
+      "https://atelier-nii.com/cars/rs_catalog/jp/1989_07jp_Roadster_brochure.pdf#page=6"
+    ],
+    "evidence": {
+      "steering_lock": {
+        "source": "https://atelier-nii.com/cars/rs_catalog/jp/1989_07jp_Roadster_brochure.pdf#page=6",
+        "locator": "July 1989 Mazda/Eunos brochure, UKR20A 8907T, page 6, base 5MT specification",
+        "model_code": "E-NA6CE",
+        "outer_radius_m": 4.6,
+        "wheelbase_m": 2.265,
+        "front_track_m": 1.405,
+        "rear_track_m": 1.42,
+        "radius_semantics": "outer_tire_center_path_radius",
+        "method": "Ideal front-steer axle-center angle inferred from the published Japanese minimum turning radius. Use the outside front tire contact-patch center path and the published axle geometry. See evidence/vehicle-sources/japan-steering/README.md."
+      }
+    }
   }
 }
