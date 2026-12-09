@@ -17,6 +17,8 @@ The 120i test specimen wore optional 205/55 R16 tires, versus factory standard 1
 
 [Km77 measurement procedure](https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/mediciones-propias) · [Recovery speed interval](https://www.km77.com/glosario/recuperacion)
 
+The [BMW physics study](bmw-physics.md) compares primary driveline and engine inputs with the independent fixed-gear measurements and documents the adopted aerodynamic field.
+
 ## Archive scale and identity checks
 
 The bounded discovery extracted 327 measured columns from 51 of 55 pages and deduplicated them to 109 publisher trim paths. Forty-seven appeared on their own detail page. Trim links, publisher variant-selector IDs, metric labels and units must agree for a column to qualify. The same measurement often appears in a column on an unrelated car's page, so repetitions share the same event ID. The accepted adapter checks both the exact source-owner column and the contemporaneous original road report identity. It then checks the independent European catalog qualification, gearbox count and published engine rating. Manufacturer specifications from `/datos` identify the trim. The measurements come from the explicitly labeled `Prestaciones` table under `mediciones-propias/detalle`. [European variant qualification](../registry/research.md) · [Source receipt](source-panel.json)

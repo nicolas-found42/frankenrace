@@ -75,9 +75,28 @@ pub fn advance(
     advance_on_road(car, spec, Road::new(grip, on_grass, draft, speed_limit_mps, [0.0; 2]), dt);
 }
 
-/// Advances a flat-road recovery test without automatic kickdown or early upshifts.
-/// Start in the selected fixed gear. An upshift is permitted at the engine limit.
-pub fn advance_recovery(car: &mut CarState, spec: &RunningGear, dt: f64) {
+/// Advances a named-gear rolling test with an already engaged conventional clutch.
+/// Returns false when the car cannot enter or continue the test above modeled idle.
+pub fn advance_recovery(car: &mut CarState, spec: &RunningGear, dt: f64) -> bool {
+    let gear = car.dynamics.gear;
+    if !dt.is_finite()
+        || dt <= 0.0
+        || spec.cvt.is_some()
+        || spec.hybrid.is_some()
+        || spec.electric_drive
+        || spec.is_motorcycle
+        || car.dynamics.reverse_selected
+        || !(1..=spec.gear_count.min(spec.gears.len())).contains(&gear)
+    {
+        return false;
+    }
+    let (sin, cos) = car.angle.sin_cos();
+    let speed_mps = (car.vx * cos + car.vy * sin) / WORLD_UNITS_PER_METER;
+    let wheel_implied_rpm =
+        60.0 * speed_mps * spec.fixed_drive_ratio(gear - 1) / (TAU * spec.tire_radius_m);
+    if !wheel_implied_rpm.is_finite() || wheel_implied_rpm < idle_rpm(spec) {
+        return false;
+    }
     advance_on_road_with_policy(
         car,
         spec,
@@ -85,6 +104,7 @@ pub fn advance_recovery(car: &mut CarState, spec: &RunningGear, dt: f64) {
         dt,
         ShiftPolicy::LimitOnly,
     );
+    true
 }
 
 pub(crate) fn advance_on_road(
@@ -650,7 +670,9 @@ fn drive_force_with_policy(
         .clamp(1500.0, 3300.0)
         .min(0.72 * spec.redline_rpm);
     let idle = idle_rpm(spec);
-    let rpm_floor = if direct_drive {
+    // A rolling benchmark starts with the clutch engaged in the named gear.
+    let coupled_recovery = matches!(policy, ShiftPolicy::LimitOnly);
+    let rpm_floor = if direct_drive || coupled_recovery {
         0.0
     } else {
         idle + (launch_rpm - idle) * throttle
@@ -665,7 +687,7 @@ fn drive_force_with_policy(
     // small overspeed band to avoid abrupt fuel-cut cycling in the final gear.
     let overrun = (locked_rpm - spec.redline_rpm).max(0.0);
     let fuel = (1.0 - overrun / (0.015 * spec.redline_rpm)).clamp(0.0, 1.0);
-    let clutch = if direct_drive {
+    let clutch = if direct_drive || coupled_recovery {
         1.0
     } else {
         0.60 + 0.40 * (locked_rpm / launch_rpm).clamp(0.0, 1.0)
@@ -674,7 +696,7 @@ fn drive_force_with_policy(
         && spec
             .governed_speed_mps
             .is_some_and(|limit| forward_road_speed_mps >= limit);
-    let tractive_torque = if governed {
+    let tractive_torque = if governed || (coupled_recovery && locked_rpm < idle) {
         0.0
     } else {
         direction * full_torque(spec, state.rpm.min(spec.redline_rpm)) * throttle * fuel * clutch

@@ -46,10 +46,15 @@ pub(super) fn measure(
     car.dynamics.gear = start_gear;
 
     let mut lower_time = None;
-    sample(0.0, &car)?;
+    let start = car.clone();
     for tick in 0..(MAX_RUN_S / dt).ceil() as u32 {
         let before = car.vx / WORLD_UNITS_PER_METER;
-        advance_recovery(&mut car, gear, dt);
+        if !advance_recovery(&mut car, gear, dt) {
+            return Ok(None);
+        }
+        if tick == 0 {
+            sample(0.0, &start)?;
+        }
         let after = car.vx / WORLD_UNITS_PER_METER;
         let time = f64::from(tick) * dt;
         sample(time + dt, &car)?;
@@ -88,21 +93,54 @@ mod tests {
         let (initial, gear) = fixture();
         let mut samples = 0;
         let mut previous_time = -1.0;
-        let elapsed = measure(&initial, &gear, 5, 1.0 / 120.0, |time, car| {
+        let elapsed = measure(&initial, &gear, 6, 1.0 / 120.0, |time, car| {
             if samples == 0 {
                 assert!(car.vx / WORLD_UNITS_PER_METER < LOWER_MPS);
                 assert_eq!(time, 0.0);
+            } else {
+                assert_eq!(car.dynamics.rpm, car.dynamics.wheel_implied_input_rpm.unwrap());
             }
             assert!(time > previous_time);
             assert_eq!(car.throttle, 1.0);
-            assert_eq!(car.dynamics.gear, 5);
+            assert_eq!(car.dynamics.gear, 6);
             samples += 1;
             previous_time = time;
             Ok(())
         })
         .unwrap()
         .unwrap();
-        assert!((elapsed - 8.4375).abs() < 0.002);
+        let mut car = initial;
+        car.angle = 0.0;
+        car.vx = (70.0 / 3.6) * WORLD_UNITS_PER_METER;
+        car.vy = 0.0;
+        car.speed = car.vx;
+        car.throttle = 1.0;
+        car.dynamics.gear = 6;
+        let reference_dt = 1.0 / 240.0;
+        let mut crossings = [None, None];
+        for frame in 0..(90 * 240) {
+            let old = car.vx;
+            assert!(advance_recovery(&mut car, &gear, reference_dt));
+            assert_eq!(car.dynamics.gear, 6);
+            let shaft_rpm = old / WORLD_UNITS_PER_METER * gear.gears[5] * gear.final_drive
+                * 60.0 / (std::f64::consts::TAU * gear.tire_radius_m);
+            assert!((car.dynamics.rpm - shaft_rpm).abs() < 1e-8);
+            for (target_kmh, crossing) in [80.0, 120.0].into_iter().zip(&mut crossings) {
+                let target = target_kmh / 3.6 * WORLD_UNITS_PER_METER;
+                if crossing.is_none() && old < target && car.vx >= target {
+                    *crossing = Some(
+                        reference_dt * (f64::from(frame) + (target - old) / (car.vx - old)),
+                    );
+                }
+            }
+            if crossings[1].is_some() {
+                break;
+            }
+        }
+        let [Some(lower), Some(upper)] = crossings else {
+            panic!("reference driver did not reach both gates");
+        };
+        assert!((elapsed - (upper - lower)).abs() < 1e-5);
         assert!(previous_time > elapsed && samples > 1);
     }
 
@@ -134,6 +172,22 @@ mod tests {
                 measure(&initial, &spec, 1, 1.0 / 120.0, never).unwrap(),
                 None
             );
+        }
+    }
+
+    #[test]
+    fn a_below_idle_roll_cannot_start_the_named_gear_protocol() {
+        let (mut car, gear) = fixture();
+        car.angle = 0.0;
+        car.throttle = 1.0;
+        car.dynamics.gear = 6;
+        for speed_kmh in [0.0, 20.0] {
+            car.vx = speed_kmh / 3.6 * WORLD_UNITS_PER_METER;
+            let initial = [car.x, car.y, car.vx];
+            assert!(!advance_recovery(&mut car, &gear, 1.0 / 120.0));
+            assert_eq!([car.x, car.y, car.vx], initial);
+            assert_eq!(car.dynamics.gear, 6);
+            assert_eq!(car.dynamics.wheel_implied_input_rpm, None);
         }
     }
 
