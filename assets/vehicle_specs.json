@@ -14503,12 +14503,14 @@
       "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
       "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
       "https://www.igcd.net/game.php?id=10000294&resultsStyle=asImages&type=vehicules",
-      "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+      "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+      "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg"
     ],
     "notes": [
       "Manufacturer milestone sheet establishes the US-production 385 hp six-speed Cobra R. The FR2 catalog short name is supported by the matching year and the IGCD roster, which labels it Cobra R. C/D quotes 3580 lb curb for its test vehicle.",
       "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here.",
-      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here."
+      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here.",
+      "Car and Driver and Road & Track April 2000 specifications both list 52.2 in overall height. Road & Track General Data also lists 59.7 in front and rear track. The dimensions are published to 0.1 in; load and measurement method are unspecified. The 3790 lb test mass and with-driver axle distribution are separate entries."
     ],
     "evidence": {
       "name": "Ford MUSTANG SVT Cobra R '00",
@@ -14526,7 +14528,10 @@
         "redline_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
         "gears": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
         "final_drive": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
-        "reverse_ratio": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+        "reverse_ratio": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "height_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "front_track_m": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+        "rear_track_m": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg"
       },
       "field_source_types": {
         "length_m": "primary",
@@ -14542,7 +14547,10 @@
         "redline_rpm": "primary",
         "gears": "primary",
         "final_drive": "primary",
-        "reverse_ratio": "primary"
+        "reverse_ratio": "primary",
+        "height_m": "primary",
+        "front_track_m": "primary",
+        "rear_track_m": "primary"
       }
     },
     "length_m": 4.6609,
@@ -14565,7 +14573,11 @@
       0.62
     ],
     "final_drive": 3.55,
-    "reverse_ratio": 3.28
+    "reverse_ratio": 3.28,
+    "height_m": 1.32588,
+    "front_track_m": 1.51638,
+    "rear_track_m": 1.51638,
+    "height_source": "Car and Driver and Road & Track April 2000 Cobra R specifications, load unspecified"
   },
   "ford-racing-2/cobra": {
     "source": "Ford SVT and Car and Driver road test",
@@ -14574,12 +14586,14 @@
       "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
       "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
       "https://www.igcd.net/game.php?id=10000294&resultsStyle=asImages&type=vehicules",
-      "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+      "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+      "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg"
     ],
     "notes": [
       "Manufacturer milestone sheet establishes the US-production 385 hp six-speed Cobra R. The FR2 catalog short name is supported by the matching year and the IGCD roster, which labels it Cobra R. C/D quotes 3580 lb curb for its test vehicle.",
       "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here.",
-      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here."
+      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here.",
+      "Car and Driver and Road & Track April 2000 specifications both list 52.2 in overall height. Road & Track General Data also lists 59.7 in front and rear track. The dimensions are published to 0.1 in; load and measurement method are unspecified. The 3790 lb test mass and with-driver axle distribution are separate entries."
     ],
     "evidence": {
       "name": "SVT COBRA",
@@ -14597,7 +14611,10 @@
         "redline_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
         "gears": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
         "final_drive": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
-        "reverse_ratio": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+        "reverse_ratio": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "height_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "front_track_m": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+        "rear_track_m": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg"
       },
       "field_source_types": {
         "length_m": "primary",
@@ -14613,7 +14630,10 @@
         "redline_rpm": "primary",
         "gears": "primary",
         "final_drive": "primary",
-        "reverse_ratio": "primary"
+        "reverse_ratio": "primary",
+        "height_m": "primary",
+        "front_track_m": "primary",
+        "rear_track_m": "primary"
       }
     },
     "length_m": 4.6609,
@@ -14636,7 +14656,11 @@
       0.62
     ],
     "final_drive": 3.55,
-    "reverse_ratio": 3.28
+    "reverse_ratio": 3.28,
+    "height_m": 1.32588,
+    "front_track_m": 1.51638,
+    "rear_track_m": 1.51638,
+    "height_source": "Car and Driver and Road & Track April 2000 Cobra R specifications, load unspecified"
   },
   "gran-turismo-4/gt4_ford0011": {
     "source": "Ford VTS and Car and Driver road test",

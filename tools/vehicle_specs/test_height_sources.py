@@ -2,6 +2,7 @@
 
 import unittest
 from copy import deepcopy
+from decimal import Decimal
 
 from compile_profiles import compile_profiles
 from height_sources import EVIDENCE, ROOT, SUPPLEMENT, read, resolve_heights
@@ -115,6 +116,49 @@ class HeightSourceTests(unittest.TestCase):
         modified["held"]["wrong/crown-victoria"] = modified["held"][IMPALA]
         with self.assertRaisesRegex(ValueError, "held source has stale catalog identity"):
             resolve_heights(self.receipt, self.catalog, modified)
+
+    def test_cobra_r_period_dimensions_bind_only_to_production_grade(self):
+        authored = read(ROOT / "assets/vehicle_specs.json")
+        cars = {car["id"]: car for car in self.catalog}
+        exact = {
+            "gran-turismo-4/gt4_ford0008": "GT4_FORD0008",
+            "ford-racing-2/cobra": "COBRA",
+        }
+        car_and_driver = "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/"
+        road_and_track = (
+            "https://bringatrailer.com/wp-content/uploads/2020/10/"
+            "16019223032498ef18cadCobra-R-04012000-73-scaled.jpg"
+        )
+        dimensions = {
+            "height_m": ("52.2", car_and_driver),
+            "front_track_m": ("59.7", road_and_track),
+            "rear_track_m": ("59.7", road_and_track),
+        }
+        for ident, code in exact.items():
+            with self.subTest(ident=ident):
+                car, row = cars[ident], authored[ident]
+                self.assertEqual((car["code"], car["year"]), (code, "2000"))
+                self.assertEqual(row["evidence"]["name"], car["name"])
+                self.assertEqual(row["variant"], "US 2000 SVT Mustang Cobra R 5.4 6MT")
+                self.assertIn("load unspecified", row["height_source"])
+                self.assertIn(road_and_track, row["references"])
+                for field, (inches, url) in dimensions.items():
+                    self.assertEqual(Decimal(str(row[field])), Decimal(inches) * Decimal("0.0254"))
+                    self.assertEqual(row["evidence"]["field_sources"][field], url)
+                    self.assertEqual(row["evidence"]["field_source_types"][field], "primary")
+        for field, (_, url) in dimensions.items():
+            recipients = {
+                ident for ident, row in authored.items()
+                if row.get("evidence", {}).get("field_sources", {}).get(field) == url
+            }
+            self.assertEqual(recipients, exact.keys())
+        for ident, name in (
+            ("gran-turismo-4/gt4_ford0011", "Ford Mustang GT '05"),
+            ("ford-racing-2/fr500", "MUSTANG FR500"),
+            ("midnight-club-los-angeles/mcla_vp_frd_cobra_04", "COBRA CONCEPT"),
+        ):
+            self.assertEqual(cars[ident]["name"], name)
+            self.assertTrue({car_and_driver, road_and_track}.isdisjoint(authored.get(ident, {}).get("references", [])))
 
 
 if __name__ == "__main__":

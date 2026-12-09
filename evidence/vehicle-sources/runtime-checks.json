@@ -1,13 +1,13 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 26167,
+  "field_checks": 26170,
   "checks_by_input_layer": {
     "MC3": 364,
     "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 19955,
+    "donor": 19952,
     "donor estimate": 233,
-    "external": 3647,
+    "external": 3653,
     "external estimate": 102,
     "hybrid chart": 2,
     "mesh": 453,
@@ -24,13 +24,13 @@
     "final_drive": 1150,
     "front_drive_fraction": 1228,
     "front_overhang_fraction": 935,
-    "front_track_m": 1202,
+    "front_track_m": 1203,
     "front_weight": 753,
     "gear_count": 1235,
     "gears": 1145,
     "gearset_reduction": 25,
     "governed_speed_mps": 16,
-    "height_m": 915,
+    "height_m": 916,
     "hybrid": 2,
     "is_motorcycle": 1262,
     "lateral_mu": 1,
@@ -41,7 +41,7 @@
     "motorcycle_fuel_l": 4,
     "power_kw": 1240,
     "power_rpm": 1169,
-    "rear_track_m": 1209,
+    "rear_track_m": 1210,
     "redline_rpm": 1028,
     "reverse_ratio": 1092,
     "road_load": 19,
@@ -95,8 +95,8 @@
       "external": 29
     },
     "front_track_m": {
-      "donor": 1146,
-      "external": 56
+      "donor": 1145,
+      "external": 58
     },
     "front_weight": {
       "donor": 725,
@@ -122,8 +122,8 @@
       "external": 16
     },
     "height_m": {
-      "donor": 884,
-      "external": 1,
+      "donor": 883,
+      "external": 3,
       "qualified bulk": 30
     },
     "hybrid": {
@@ -173,8 +173,8 @@
       "qualified bulk": 2
     },
     "rear_track_m": {
-      "donor": 1141,
-      "external": 67,
+      "donor": 1140,
+      "external": 69,
       "qualified bulk": 1
     },
     "redline_rpm": {
@@ -308,11 +308,12 @@
   "active_height_sources": {
     "Acura US press-kit nominal overall height": 1,
     "Audi 2008 4.2 FSI coup\u00e9 published unloaded height": 1,
+    "Car and Driver and Road & Track April 2000 Cobra R specifications, load unspecified": 2,
     "Chevrolet period brochure overall height": 1,
     "Chrysler manufacturer specifications overall height": 2,
     "Ford period brochure overall height": 1,
     "GT1 original native SPEC exterior height": 177,
-    "GT4 original default CHASSIS exterior height": 707,
+    "GT4 original default CHASSIS exterior height": 706,
     "Honda Japanese Fact Book nominal overall height": 1,
     "Mazda 787B published overall height": 1,
     "Mazda Japanese launch nominal overall height": 2,
@@ -326,7 +327,8 @@
   },
   "height_checks_by_game": {
     "ford-racing-2": {
-      "no qualified exterior height": 34,
+      "external": 1,
+      "no qualified exterior height": 33,
       "qualified bulk": 1
     },
     "gran-turismo": {
@@ -335,7 +337,8 @@
       "qualified bulk": 1
     },
     "gran-turismo-4": {
-      "donor": 707,
+      "donor": 706,
+      "external": 1,
       "qualified bulk": 23
     },
     "midnight-club-3-remix": {
