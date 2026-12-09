@@ -85,6 +85,53 @@ Held-out absolute position errors were **0.256, 0.736, 2.111 and 4.463 m** at 0.
 - The Revs Institute’s chassis 004 record identifies its historical configuration and power rating, and its collection finding aid lists Gulf Oil chassis 004 research binders (Box 4, items 43–44) with technical engine drawings and competition entries. The finding aid describes research access but does not expose any relevant measurements. A period tire or setup record would still need to be matched to the 2013 running configuration. [Revs chassis 004 record](https://revsinstitute.org/vehicle/1963-chevrolet-corvette-grand-sport) · [Miles Collier Collections, Archival Collection 86](https://revsinstitute.org/WMS/Revscat117677.pdf#page=5)
 - The sources establish the event dates, track, instrumented body pitch and roll, and GNSS path. I found no synchronized tire make or compound, state/temperature/pressure, pavement temperature or grip, test fuel load, or surveyed grade and banking for the selected windows. Body pitch/roll and measured positional elevation are signals with chassis motion and sensor offsets, so they cannot substitute for road-plane measurements without additional calibration. No measured coefficients were added to the model.
 
+## Optional chassis 004 tire calibration
+
+Pass `--empirical-tires` to compare a chassis 004 fit against the default replay. It sets front and rear cornering stiffness per axle normal load to **13.982 and 16.587 rad⁻¹** and the common lateral force limit per normal load to **1.07978**. The longitudinal friction input remains 1.0. The flag accepts Grand Sport source sessions from the Stanford chassis 004 archive. The default replay and garage cars retain the existing 9 rad⁻¹ per axle.
+
+The [window selector](../scripts/stanford/select_stanford_004_windows.py) scans five bounded archive slices using steering, RPM, pedal inputs and GNSS position and fix. It selected three 2.5 s right turns with zero brake and clutch, 55–64° of steering excursion and a minimum sampled distance of 254–362 m from the two frozen benchmark paths. The [pinned manifest](../scripts/stanford/stanford-004-calibration-windows.json) records the source digests and selected intervals. August 11 session 02 contributes 1184.000–1186.500 s and 1192.000–1194.500 s. August 11 session 01 contributes 1035.000–1037.500 s. [Stanford source archive](https://purl.stanford.edu/tt103jr6546)
+
+The [fit script](../scripts/stanford/fit_stanford_004.py) derives slip angles from measured steering, speed and yaw rate. It fits the two slopes and one lateral force limit against measured lateral acceleration and differentiated yaw rate, using the measured chassis mass, front axle load and wheelbase and the replay's estimated yaw inertia and CG height. The nominal fit had a scaled local Jacobian condition number of 2.39 and reached no bounds. Two of four starts settled at higher costs. Leaving out a training turn put the front slope between 13.68 and 20.51 rad⁻¹. A smooth saturation law returned 20.68 and 21.89 rad⁻¹ with a limit of 1.195. The values are therefore specific to this clipped-force model and three right-turn windows. The Python diagnostic conditions on recorded forward speed and acceleration. The Rust evaluation below runs both frozen fixtures using driver inputs and the ordinary forward solver.
+
+| Metric | Session 02 default | Session 02 fit | Session 01 default | Session 01 fit |
+|---|---:|---:|---:|---:|
+| Final position error (m) | 4.035 | 2.076 | 4.463 | 2.407 |
+| Forward speed RMSE (m/s) | 2.046 | 1.487 | 2.490 | 1.327 |
+| Lateral speed RMSE (m/s) | 2.133 | 0.862 | 2.098 | 0.621 |
+| Yaw rate RMSE (°/s) | 2.944 | 2.915 | 5.694 | 5.029 |
+| Heading RMSE (°) | 0.874 | 0.647 | 1.180 | **3.181** |
+| Longitudinal acceleration RMSE (m/s²) | 1.779 | **1.830** | 2.001 | 1.811 |
+| Lateral acceleration RMSE (m/s²) | 3.340 | 2.795 | 3.345 | 3.173 |
+| Forward position RMSE (m) | 0.246 | 0.235 | 0.564 | 0.220 |
+| Lateral position RMSE (m) | 1.576 | 0.645 | 1.720 | 0.814 |
+
+The fit reduced final position error by about 2 m on each test while the first pass's longitudinal acceleration and the second pass's heading became less accurate. The second pass's heading RMSE rose from 1.180° to 3.181°. Each run reported zero shifts. Driver, car and test corner are shared across both holdouts. Coverage of other drivers, opposite steering, other corners and tire conditions remains unmeasured.
+
+Both modes run offline using the checked-in fixtures.
+
+```sh
+for fixture in stanford-grandsport stanford-grandsport-same-turn-holdout; do
+  cargo run -q -p frankenrace-sim --example stanford_replay -- \
+    --input "evidence/fixtures/$fixture.json"
+  cargo run -q -p frankenrace-sim --example stanford_replay -- \
+    --input "evidence/fixtures/$fixture.json" --empirical-tires
+done
+```
+
+Rebuilding the fit is optional. It uses Python 3.13, NumPy 2.5.5 and SciPy 1.18.1. Fetching the source ranges uses curl 8.4 or later and downloads about 98 MB into a temporary directory. The selector fails on unexpected HTTP range, byte count or digest. The fitter verifies the pinned source digests and 100 Hz row continuity before estimating parameters. Both commands can use the verified cache on subsequent runs.
+
+```sh
+python3.13 -m venv /tmp/stanford-004-env
+/tmp/stanford-004-env/bin/python -m pip install numpy==2.5.5 scipy==1.18.1
+/tmp/stanford-004-env/bin/python scripts/stanford/select_stanford_004_windows.py \
+  /tmp/stanford-004-source --fetch --output /tmp/stanford-004-windows.json
+cmp /tmp/stanford-004-windows.json scripts/stanford/stanford-004-calibration-windows.json
+/tmp/stanford-004-env/bin/python -B scripts/stanford/fit_stanford_004.py \
+  /tmp/stanford-004-source --out /tmp/stanford-004-fit.json
+```
+
+The fit JSON exposes all starts, active bounds, parameter sensitivity and Python diagnostic scores. Different scientific library builds can change the optimizer's last digits, so compare the parameters to the displayed precision when using another build. Keep the range cache outside the repository.
+
 ### Attribution
 
 Contains information from Kegelman, John C., Lene K. Harbott, and J. Christian Gerdes (2016), *2013 Monterey Motorsports Reunion*, Stanford Digital Repository, available under the Open Data Commons Attribution License 1.0. The redistributed fixture extracts a subset of the time series and setup measurements without personal identifiers or video. Its license URI and attribution are included in the fixture and the JSON replay summary. Keep that notice alongside any shared comparison CSV. The replay and extraction code use the project’s [MIT license declaration](../Cargo.toml). [Stanford dataset and attribution](https://purl.stanford.edu/tt103jr6546) · [License](https://opendatacommons.org/licenses/by/1-0/)

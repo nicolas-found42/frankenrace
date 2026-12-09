@@ -16,7 +16,7 @@ use std::{
 };
 
 const FIXTURE: &str = include_str!("../../../evidence/fixtures/stanford-grandsport.json");
-const HELP: &str = "Usage: stanford_replay [--input prepared.json] [--trace-csv comparison.csv]\nDefaults to the pinned 1963 Corvette Grand Sport fixture. Refer to evidence/stanford-replay.md.";
+const HELP: &str = "Usage: stanford_replay [--input prepared.json] [--trace-csv comparison.csv] [--empirical-tires]\nDefaults to the pinned 1963 Corvette Grand Sport fixture. --empirical-tires selects the experimental chassis 004 lateral fit. Refer to evidence/stanford-replay.md.";
 
 #[derive(Deserialize)]
 struct Fixture {
@@ -92,9 +92,11 @@ impl Chassis {
             tire_radius_m: rear_circumference / TAU,
             drag_area_m2: 0.70,
             road_load: None,
+            governed_speed_mps: None,
             rolling_coeff: 0.013,
             tire_mu: 1.0,
             lateral_mu: None,
+            cornering_stiffness_per_load: [9.0; 2],
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         }
@@ -240,7 +242,27 @@ const METRIC_NAMES: [&str; 8] = [
     "lateral_position_m",
 ];
 
-fn run(fixture: Fixture, csv: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
+fn run(
+    fixture: Fixture,
+    csv: Option<PathBuf>,
+    empirical_tires: bool,
+) -> Result<(), Box<dyn Error>> {
+    let mut gear = fixture.chassis.running_gear();
+    if empirical_tires {
+        if fixture.dataset != "https://purl.stanford.edu/tt103jr6546"
+            || !fixture
+                .source_csv
+                .strip_prefix("https://stacks.stanford.edu/file/druid:tt103jr6546/")
+                .is_some_and(|name| name.ends_with("_grandsport.csv") && !name.contains('/'))
+        {
+            return Err(
+                "--empirical-tires requires a Stanford Corvette Grand Sport 004 fixture".into(),
+            );
+        }
+        // See scripts/stanford/fit_stanford_004.py and evidence/stanford-replay.md.
+        gear.cornering_stiffness_per_load = [13.981807515971747, 16.587090175394106];
+        gear.lateral_mu = Some(1.079781412195874);
+    }
     let mut trace = csv.map(File::create).transpose()?.map(BufWriter::new);
     if let Some(writer) = &mut trace {
         write!(
@@ -273,7 +295,6 @@ fn run(fixture: Fixture, csv: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
         );
     }
 
-    let gear = fixture.chassis.running_gear();
     let initial_gear = first.estimated_gear(&gear);
     let frame = LocalFrame {
         latitude_rad: first.latitude.to_radians(),
@@ -409,6 +430,7 @@ fn run(fixture: Fixture, csv: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
 fn main() -> Result<(), Box<dyn Error>> {
     let mut input = None;
     let mut output = None;
+    let mut empirical_tires = false;
     let mut args = std::env::args_os().skip(1);
     while let Some(arg) = args.next() {
         match arg.to_str() {
@@ -420,6 +442,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     args.next().ok_or("--trace-csv requires a path")?,
                 ))
             }
+            Some("--empirical-tires") => empirical_tires = true,
             Some("-h" | "--help") => {
                 println!("{HELP}");
                 return Ok(());
@@ -434,5 +457,5 @@ fn main() -> Result<(), Box<dyn Error>> {
     } else {
         serde_json::from_str(FIXTURE)?
     };
-    run(fixture, output)
+    run(fixture, output, empirical_tires)
 }
