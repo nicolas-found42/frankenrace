@@ -563,6 +563,8 @@ mod barrier_tests {
         gear.is_motorcycle = false;
         gear.length_m = 4.0;
         gear.width_m = 1.8;
+        gear.wheelbase_m = 2.5;
+        gear.front_weight = 0.5;
         let basis = CarBasis {
             nfx: 1.0,
             nfy: 0.0,
@@ -576,7 +578,8 @@ mod barrier_tests {
                 .map(|i| (12.0 + (3.0 * i as f64 - 120.0) * slope).clamp(5.0, 20.0) * scale)
                 .collect();
             let barriers = Barriers::from_symmetric(widths, false);
-            for side in [-1.0, 1.0] {
+            for (side, front_share) in [(-1.0, 0.25), (1.0, 0.75)] {
+                gear.front_overhang_fraction = Some(front_share);
                 let mut car = create_car(&track, CAR_DEFS[0], 0);
                 car.x = 120.25 * scale;
                 car.y = side * 11.25 * scale;
@@ -602,7 +605,10 @@ mod barrier_tests {
                 let nx = slope / hypot;
                 let ny = -side / hypot;
                 let clearance = (car.x / scale - 120.0) * nx + (car.y / scale - side * 12.0) * ny;
-                let extent = 0.5 * (gear.length_m * nx.abs() + gear.width_m * ny.abs());
+                let overhang = gear.length_m - gear.wheelbase_m;
+                let nose = 0.5 * gear.wheelbase_m + front_share * overhang;
+                let tail = nose - gear.length_m;
+                let extent = -(nose * nx).min(tail * nx) + 0.5 * gear.width_m * ny.abs();
                 assert!((clearance - extent).abs() < 1e-10, "{slope}, {side}");
                 if slope < 0.0 {
                     assert!(car.x < start_x && car.vx < 20.0 * scale);
