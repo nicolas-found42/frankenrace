@@ -181,10 +181,9 @@ fn main() -> Result<(), String> {
     } else {
         LightMode::Day
     };
+    sim.set_weather_preset(f64::from(args.wet), f64::from(args.rain));
     sim.start_from_grid();
-    sim.water = [f64::from(args.wet); 6];
-    sim.showers = [f64::from(args.rain); 6];
-    sim.max_water = f64::from(args.wet);
+    sim.set_weather_preset(f64::from(args.wet), f64::from(args.rain));
 
     let mut tracker = Visual3dTracker::new();
     tracker.time_of_day_hours = args.tod;

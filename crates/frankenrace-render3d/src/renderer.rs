@@ -1101,6 +1101,7 @@ impl Renderer3d {
     ) -> wgpu::Texture {
         let w = tex.width.max(1);
         let h = tex.height.max(1);
+        let mip_count = (w.max(h).ilog2() + 1).max(1);
         let gpu_tex = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("3d-baked-tex"),
             size: wgpu::Extent3d {
@@ -1108,32 +1109,111 @@ impl Renderer3d {
                 height: h,
                 depth_or_array_layers: 1,
             },
-            mip_level_count: 1,
+            mip_level_count: mip_count,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::Rgba8Unorm,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
         });
-        queue.write_texture(
-            wgpu::TexelCopyTextureInfo {
-                texture: &gpu_tex,
-                mip_level: 0,
-                origin: wgpu::Origin3d::ZERO,
-                aspect: wgpu::TextureAspect::All,
-            },
-            &tex.rgba,
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(w * 4),
-                rows_per_image: Some(h),
-            },
-            wgpu::Extent3d {
-                width: w,
-                height: h,
-                depth_or_array_layers: 1,
-            },
-        );
+
+        let expected = (w as usize) * (h as usize) * 4;
+        let mut cur_w = w;
+        let mut cur_h = h;
+        let mut cur_rgba = if tex.rgba.len() >= expected {
+            tex.rgba[..expected].to_vec()
+        } else {
+            let mut padded = vec![255u8; expected];
+            padded[..tex.rgba.len()].copy_from_slice(&tex.rgba);
+            padded
+        };
+
+        for level in 0..mip_count {
+            queue.write_texture(
+                wgpu::TexelCopyTextureInfo {
+                    texture: &gpu_tex,
+                    mip_level: level,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::All,
+                },
+                &cur_rgba,
+                wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(cur_w * 4),
+                    rows_per_image: Some(cur_h),
+                },
+                wgpu::Extent3d {
+                    width: cur_w,
+                    height: cur_h,
+                    depth_or_array_layers: 1,
+                },
+            );
+            if level + 1 >= mip_count {
+                break;
+            }
+            let next_w = (cur_w / 2).max(1);
+            let next_h = (cur_h / 2).max(1);
+            let mut next_rgba = vec![0u8; (next_w as usize) * (next_h as usize) * 4];
+            for ny in 0..next_h {
+                let sy0 = (ny * 2).min(cur_h - 1);
+                let sy1 = (sy0 + 1).min(cur_h - 1);
+                for nx in 0..next_w {
+                    let sx0 = (nx * 2).min(cur_w - 1);
+                    let sx1 = (sx0 + 1).min(cur_w - 1);
+                    let coords = [(sx0, sy0), (sx1, sy0), (sx0, sy1), (sx1, sy1)];
+                    let mut wr = 0u32;
+                    let mut wg = 0u32;
+                    let mut wb = 0u32;
+                    let mut wsum = 0u32;
+                    let mut pr = 0u32;
+                    let mut pg = 0u32;
+                    let mut pb = 0u32;
+                    let mut asum = 0u32;
+                    let mut amin = 255u8;
+                    let mut amax = 0u8;
+                    for (sx, sy) in coords {
+                        let off = ((sy * cur_w + sx) * 4) as usize;
+                        let r = u32::from(cur_rgba[off]);
+                        let g = u32::from(cur_rgba[off + 1]);
+                        let b = u32::from(cur_rgba[off + 2]);
+                        let a = cur_rgba[off + 3];
+                        let au = u32::from(a);
+                        pr += r;
+                        pg += g;
+                        pb += b;
+                        asum += au;
+                        amin = amin.min(a);
+                        amax = amax.max(a);
+                        if au > 0 {
+                            wr += r * au;
+                            wg += g * au;
+                            wb += b * au;
+                            wsum += au;
+                        }
+                    }
+                    let (r_out, g_out, b_out) = if let (Some(r), Some(g), Some(b)) =
+                        (wr.checked_div(wsum), wg.checked_div(wsum), wb.checked_div(wsum))
+                    {
+                        (r.min(255) as u8, g.min(255) as u8, b.min(255) as u8)
+                    } else {
+                        ((pr / 4) as u8, (pg / 4) as u8, (pb / 4) as u8)
+                    };
+                    let mut a_avg = (asum / 4) as f32;
+                    // Preserve thin alpha-cutout structure (e.g. chain-link fences) across mip levels
+                    if amin < 32 && amax > 200 {
+                        a_avg = (a_avg * 1.15).min(255.0);
+                    }
+                    let dst = ((ny * next_w + nx) * 4) as usize;
+                    next_rgba[dst] = r_out;
+                    next_rgba[dst + 1] = g_out;
+                    next_rgba[dst + 2] = b_out;
+                    next_rgba[dst + 3] = a_avg.round().clamp(0.0, 255.0) as u8;
+                }
+            }
+            cur_w = next_w;
+            cur_h = next_h;
+            cur_rgba = next_rgba;
+        }
         gpu_tex
     }
 
@@ -1414,7 +1494,13 @@ impl Renderer3d {
         );
     }
 
-    fn build_fx_geometry(&self, snap: &RenderSnapshot3d, cam_eye: Vec3, rain_intensity: f32) -> Vec<FxVertex> {
+    fn build_fx_geometry(
+        &self,
+        snap: &RenderSnapshot3d,
+        cam_eye: Vec3,
+        rain_intensity: f32,
+        night_factor: f32,
+    ) -> Vec<FxVertex> {
         let mut verts = Vec::with_capacity(2048);
 
         // 1. 3D Tire skid ribbons
@@ -1599,6 +1685,82 @@ impl Renderer3d {
                     (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
                 ] {
                     verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 2, seed: 0.0 });
+                }
+            }
+        }
+
+        // 5. Smooth circular radial streetlamp glow halos (kind == 3 -> guaranteed 0.0 before r >= 0.48, zero square boxes)
+        if night_factor > 0.14
+            && let Some(world) = &self.world
+        {
+            let glow_a = ((night_factor - 0.14) / 0.65).clamp(0.0, 1.0);
+            for lp in &world.streetlamps {
+                let p = Vec3::from_array(lp.pos);
+                let to_cam = cam_eye - p;
+                let dist = to_cam.length();
+                if !(2.5..185.0).contains(&dist) {
+                    continue;
+                }
+                let dir = to_cam / dist;
+                let right = Vec3::Y.cross(dir).normalize_or_zero();
+                let up = dir.cross(right).normalize_or_zero();
+                let dist_fade = (1.0 - (dist / 185.0).powi(2)).clamp(0.0, 1.0);
+                let r = (1.55 + dist * 0.012).min(2.8);
+                let col = [
+                    lp.color[0] * 1.45,
+                    lp.color[1] * 1.32,
+                    lp.color[2] * 1.15,
+                    0.46 * glow_a * dist_fade,
+                ];
+                let p0 = p - right * r - up * r;
+                let p1 = p + right * r - up * r;
+                let p2 = p + right * r + up * r;
+                let p3 = p - right * r + up * r;
+                for &(pt, uv) in &[
+                    (p0, [0.0, 0.0]), (p1, [1.0, 0.0]), (p2, [1.0, 1.0]),
+                    (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
+                ] {
+                    verts.push(FxVertex { pos: pt.to_array(), uv, color: col, kind: 3, seed: 0.0 });
+                }
+            }
+        }
+        // 5b. Subtle front-facing headlamp lens glints at dusk/night (recessed over lenses, strictly front-hemisphere)
+        if night_factor > 0.25 {
+            let hl_a = ((night_factor - 0.25) / 0.55).clamp(0.0, 1.0);
+            for car in &snap.cars {
+                let fwd = car.forward_xz();
+                let right_c = car.right_xz();
+                let front_x = car.body_center_offset_m + car.length_m * 0.39;
+                for side in [-1.0f32, 1.0f32] {
+                    let lp = car.pos_m
+                        + fwd * front_x
+                        + right_c * (side * car.width_m * 0.33)
+                        + Vec3::Y * 0.39;
+                    let to_cam = cam_eye - lp;
+                    let dist = to_cam.length();
+                    if !(0.8..120.0).contains(&dist) {
+                        continue;
+                    }
+                    let dir = to_cam / dist;
+                    let facing = dir.dot(fwd);
+                    if facing < 0.22 {
+                        continue;
+                    }
+                    let face_f = ((facing - 0.22) / 0.55).clamp(0.0, 1.0);
+                    let right_b = Vec3::Y.cross(dir).normalize_or_zero();
+                    let up_b = dir.cross(right_b).normalize_or_zero();
+                    let r = 0.14 * (0.8 + 0.2 * face_f);
+                    let col = [2.4, 2.2, 1.82, 0.42 * hl_a * face_f];
+                    let p0 = lp - right_b * r - up_b * r;
+                    let p1 = lp + right_b * r - up_b * r;
+                    let p2 = lp + right_b * r + up_b * r;
+                    let p3 = lp - right_b * r + up_b * r;
+                    for &(pt, uv) in &[
+                        (p0, [0.0, 0.0]), (p1, [1.0, 0.0]), (p2, [1.0, 1.0]),
+                        (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
+                    ] {
+                        verts.push(FxVertex { pos: pt.to_array(), uv, color: col, kind: 3, seed: 0.0 });
+                    }
                 }
             }
         }
@@ -1816,7 +1978,7 @@ impl Renderer3d {
 
         let mut gpu_spots = [GpuSpotBeam { pos_range: [0.0; 4], dir_cos: [0.0; 4], color_int: [0.0; 4] }; MAX_DYNAMIC_SPOTS];
         let mut spot_count = 0usize;
-        let headlamp_strength = (0.15 + 1.40 * atmo.night_factor).clamp(0.0, 1.85);
+        let headlamp_strength = (0.30 + 5.0 * atmo.night_factor).clamp(0.0, 5.4);
 
         let mut car_ao = [GpuCarShadowBox { pos_yaw: [0.0; 4], half_ext: [0.0; 4] }; 4];
         for (ci, car) in snap.cars.iter().enumerate() {
@@ -1830,27 +1992,30 @@ impl Renderer3d {
             }
             let fwd = car.forward_xz();
             let right = car.right_xz();
-            let beam_dir = (fwd - Vec3::Y * 0.14).normalize();
+            let beam_dir = (fwd - Vec3::Y * 0.34).normalize();
             if headlamp_strength > 0.25 && spot_count + 2 <= MAX_DYNAMIC_SPOTS {
-                let front_x = car.body_center_offset_m + car.length_m * 0.48;
+                let front_x = car.body_center_offset_m + car.length_m * 0.44;
                 for side in [-1.0f32, 1.0f32] {
                     let origin = car.pos_m
                         + fwd * front_x
                         + right * (side * car.width_m * 0.32)
                         + Vec3::Y * 0.56;
                     gpu_spots[spot_count] = GpuSpotBeam {
-                        pos_range: [origin.x, origin.y, origin.z, 56.0],
-                        dir_cos: [beam_dir.x, beam_dir.y, beam_dir.z, 0.78],
+                        pos_range: [origin.x, origin.y, origin.z, 72.0],
+                        dir_cos: [beam_dir.x, beam_dir.y, beam_dir.z, 0.40],
                         color_int: [1.0, 0.94, 0.82, headlamp_strength],
                     };
                     spot_count += 1;
                 }
             }
             if car.braking_visual && light_count < MAX_DYNAMIC_LIGHTS {
-                let tail = car.pos_m - fwd * (car.length_m * 0.55) + Vec3::Y * 0.65;
+                // Soft crimson road sheen right behind the diffuser without blasting the bumper or creating a foreground dot
+                let tail = car.pos_m
+                    + fwd * (car.body_center_offset_m - car.length_m * 0.5 - 0.38)
+                    + Vec3::Y * 0.44;
                 gpu_lights[light_count] = GpuLightPoint {
-                    pos_radius: [tail.x, tail.y, tail.z, 10.5],
-                    color_int: [1.0, 0.05, 0.03, 1.35 + 0.95 * atmo.night_factor],
+                    pos_radius: [tail.x, tail.y, tail.z, 4.2],
+                    color_int: [1.0, 0.06, 0.04, 0.14 + 0.16 * atmo.night_factor],
                 };
                 light_count += 1;
             }
@@ -2047,7 +2212,7 @@ impl Renderer3d {
         }
 
         // Upload dynamic FX geometry
-        let fx_verts = self.build_fx_geometry(snap, cam.eye, atmo.rain_intensity);
+        let fx_verts = self.build_fx_geometry(snap, cam.eye, atmo.rain_intensity, atmo.night_factor);
         if fx_verts.len() > self.fx_vbuf_cap {
             self.fx_vbuf_cap = fx_verts.len().next_power_of_two();
             self.fx_vbuf = self.device.create_buffer(&wgpu::BufferDescriptor {

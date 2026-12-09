@@ -117,6 +117,17 @@ fn eval_sky_radiance(dir: vec3<f32>, include_stars: bool) -> vec3<f32> {
     let mie = pow(cos_s, 14.0) * 0.45 * (1.0 - 0.65 * night) + pow(cos_s, 180.0) * 1.4;
     col += frame.sun_color.rgb * mie * (0.35 + 0.45 * frame.sun_dir.w);
 
+    // Subtle high-altitude wispy clouds during daytime & twilight so clear skies never look flat
+    if (d.y > 0.035 && night < 0.55) {
+        let cloud_uv = d.xz / (d.y + 0.16) * 0.72 + vec2<f32>(frame.camera_pos.w * 0.0025, 0.0);
+        let c1 = fbm2(cloud_uv * 1.15);
+        let c2 = fbm2(cloud_uv * 2.6 + vec2<f32>(7.4, -3.1));
+        let wisp = smoothstep(0.50, 0.84, c1 * 0.68 + c2 * 0.32) * smoothstep(0.035, 0.24, d.y) * (1.0 - smoothstep(0.65, 0.98, d.y));
+        let day_w = 1.0 - smoothstep(0.18, 0.55, night);
+        let cloud_col = mix(vec3<f32>(0.94, 0.96, 1.0), frame.sky_horizon.rgb * 1.15, smoothstep(0.0, 0.35, night));
+        col = mix(col, cloud_col, wisp * 0.26 * day_w);
+    }
+
     if (include_stars && cos_s > 0.9991 && d.y > -0.02) {
         let disc = smoothstep(0.9991, 0.99965, cos_s);
         let disc_boost = mix(12.0, 3.2, night);
@@ -308,16 +319,20 @@ fn eval_dynamic_lights(
         let to_p = world_pos - sp.pos_range.xyz;
         let dist2 = dot(to_p, to_p);
         let range = sp.pos_range.w;
-        if (dist2 < range * range && dist2 > 0.01) {
+        if (dist2 < range * range && dist2 > 0.04) {
             let dist = sqrt(dist2);
             let dir_to_p = to_p / dist;
             let cone = dot(dir_to_p, sp.dir_cos.xyz);
-            let spot_f = smoothstep(sp.dir_cos.w, sp.dir_cos.w + 0.22, cone);
+            let spot_f = smoothstep(sp.dir_cos.w, sp.dir_cos.w + 0.28, cone);
             if (spot_f > 0.001) {
-                let atten = pow(clamp(1.0 - dist / range, 0.0, 1.0), 1.8) * spot_f / (1.0 + 0.04 * dist2);
+                let atten = pow(clamp(1.0 - dist / range, 0.0, 1.0), 1.5) * spot_f / (1.0 + 0.014 * dist2);
                 let l = -dir_to_p;
-                total += eval_pbr_direct(n, v, l, albedo, metallic, roughness, clearcoat)
-                    * sp.color_int.rgb * sp.color_int.w * atten * 2.6;
+                let direct_s = eval_pbr_direct(n, v, l, albedo, metallic, roughness, clearcoat);
+                // Grazing-angle road scatter floor ensures headlamps visibly illuminate even dark wet asphalt
+                let road_wrap = max(dot(n, l), 0.28 * smoothstep(-0.10, 0.22, dot(n, l))) * step(0.55, n.y);
+                let road_albedo = max(albedo, vec3<f32>(0.095));
+                let road_bounce = (road_albedo / PI) * road_wrap * 1.15;
+                total += (direct_s + road_bounce) * sp.color_int.rgb * sp.color_int.w * atten * 3.4;
             }
         }
     }
@@ -508,11 +523,14 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
         discard;
     }
 
-    // Additive neon / glowing billboards (`sb=3`)
+    // Additive neon / glowing billboards (`sb=3`) — luminance-clamped to prevent white tower bloom blowouts
     if (bucket == 3u) {
         let night = frame.sun_color.w;
-        let boost = mix(1.5, 4.8, night);
-        let emissive = albedo * boost;
+        let boost = mix(0.45, 1.35, night);
+        let raw_e = albedo * boost;
+        let luma_e = dot(raw_e, vec3<f32>(0.2126, 0.7152, 0.0722));
+        let max_luma = mix(0.60, 1.42, night);
+        let emissive = raw_e * (min(luma_e, max_luma) / max(luma_e, 1e-4));
         return vec4<f32>(apply_fog(emissive, in.world_pos), alpha);
     }
 
@@ -522,34 +540,36 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
     var metallic = 0.0;
     var clearcoat = spec_mask * 0.75;
 
-    // Roadbed (`bucket == 1`): micro-grain asphalt + smooth multi-octave wet sheen & soft reflections
+    // Roadbed (`bucket == 1`): micro-grain asphalt + cohesive damp sheen (no cellular puddle blotches)
     if (bucket == 1u) {
-        let grain_hi = value_noise(in.world_pos.xz * 7.5) - 0.5;
-        let grain_lo = fbm2(in.world_pos.xz * 0.45) - 0.5;
-        albedo *= (0.91 + 0.14 * grain_lo + 0.06 * grain_hi);
-        n = normalize(n + vec3<f32>(grain_hi * 0.055, 0.0, grain_lo * 0.04));
-        roughness = clamp(0.78 + 0.12 * grain_lo, 0.42, 0.92);
+        if (n.y < 0.0) {
+            n = -n;
+        }
+        let grain_hi = value_noise(in.world_pos.xz * 12.0) - 0.5;
+        let grain_lo = fbm2(in.world_pos.xz * 0.35) - 0.5;
+        albedo *= (0.93 + 0.10 * grain_lo + 0.05 * grain_hi);
+        n = normalize(n + vec3<f32>(grain_hi * 0.018, 0.0, grain_lo * 0.008));
+        roughness = clamp(0.78 + 0.10 * grain_lo, 0.45, 0.92);
 
         var local_wet = frame.ambient_sky.w;
         if (frame.post_params.w > 0.5) {
             let wuv = (in.world_pos.xz - frame.wet_bounds.xy) * frame.wet_bounds.zw;
             if (wuv.x >= 0.0 && wuv.x <= 1.0 && wuv.y >= 0.0 && wuv.y <= 1.0) {
                 let wet_s = textureSample(wet_tex, linear_samp, wuv);
-                local_wet = max(local_wet * 0.72, wet_s.a * 0.95);
+                local_wet = mix(local_wet * 0.88, max(local_wet * 0.80, wet_s.a * 0.90), 0.25);
             }
         }
         if (local_wet > 0.02) {
-            let p_lo = value_noise(in.world_pos.xz * 0.065);
-            let p_mid = value_noise(in.world_pos.xz * 0.19 + vec2<f32>(11.3, 4.7));
-            let p_hi = value_noise(in.world_pos.xz * 0.52 + vec2<f32>(29.1, 17.8));
-            let puddle_n = 0.50 * p_lo + 0.34 * p_mid + 0.16 * p_hi;
-            let puddle = smoothstep(0.26, 0.78, puddle_n + (local_wet - 0.5) * 0.35) * local_wet;
-            albedo *= mix(1.0, 0.54, clamp(local_wet * 0.65 + puddle * 0.25, 0.0, 0.80));
-            // Keep wet tarmac cohesive (roughness 0.18..0.38) instead of binary mirror islands
-            let damp_rough = mix(roughness, 0.36, clamp(local_wet * 0.82, 0.0, 0.85));
-            roughness = mix(damp_rough, 0.18, clamp(puddle * 0.88, 0.0, 0.88));
-            clearcoat = max(clearcoat, puddle * 0.65 + local_wet * 0.25);
-            n = normalize(mix(n, vec3<f32>(0.0, 1.0, 0.0), clamp(local_wet * 0.55 + puddle * 0.40, 0.0, 0.92)));
+            let p_lo = value_noise(in.world_pos.xz * 0.022);
+            let p_mid = value_noise(in.world_pos.xz * 0.065 + vec2<f32>(11.3, 4.7));
+            let puddle_n = 0.65 * p_lo + 0.35 * p_mid;
+            let puddle = mix(0.45, 0.85, smoothstep(0.18, 0.84, puddle_n)) * local_wet;
+            albedo *= mix(1.0, 0.62, clamp(local_wet * 0.58 + puddle * 0.14, 0.0, 0.72));
+            // Cohesive satin-wet tarmac (roughness 0.24..0.40) and subtle clearcoat so reflections stay silky, never blotchy
+            let damp_rough = mix(roughness, 0.40, clamp(local_wet * 0.85, 0.0, 0.88));
+            roughness = mix(damp_rough, 0.24, clamp(puddle * 0.72, 0.0, 0.76));
+            clearcoat = max(clearcoat, local_wet * 0.20 + puddle * 0.14);
+            n = normalize(mix(n, vec3<f32>(0.0, 1.0, 0.0), clamp(local_wet * 0.92, 0.0, 0.96)));
         }
     } else if (bucket == 5u) {
         // Animated reflective water (`0x7A1F58`)
@@ -562,7 +582,9 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
         clearcoat = 1.0;
     } else {
         let det = fbm2(in.world_pos.xz * 0.28 + in.world_pos.yy * 0.4) - 0.5;
-        albedo *= (0.94 + 0.12 * det);
+        let macro_det = fbm2(in.world_pos.xz * 0.042 + vec2<f32>(3.7, 8.2)) - 0.5;
+        let terrain_boost = select(0.0, 0.16 * macro_det, bucket == 0u && n.y > 0.55);
+        albedo *= (0.94 + 0.12 * det + terrain_boost);
         if (has_spec_alpha) {
             roughness = mix(0.82, 0.22, spec_mask);
             metallic = spec_mask * 0.24;
