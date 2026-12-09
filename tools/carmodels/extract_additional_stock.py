@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Generate additional stock profiles from the retained Ford Racing 2 game data."""
+"""Generate additional profiles from Ford Racing 2 data and MCLA preview axles."""
 
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
+import struct
+import sys
 
 REPO = Path(__file__).resolve().parents[2]
 FR2 = "ford-racing-2"
+MCLA = "midnight-club-los-angeles"
+MCLA_NATIVE_INDEX_SHA256 = "a851c26638ba8f700d062886394e6c8d8d9ffb1cd579da810b7e353c8fdafbb8"
+MCLA_INDEX_SHA256 = "a8fe37bef1e4a13e5adccfa9eaf2a512dc25780f980a0a680268ae63fbf1d319"
 CONFIG = Path("games") / FR2 / "_shared" / "config"
 KW_PER_BHP = 0.7456998715822702
 INPUTS = {
@@ -116,14 +122,96 @@ def fr2_profiles(carmodels, cars):
     return profiles
 
 
+def mcla_render_wheelbase(folder, entry, native_hashes):
+    expected_file = f"previews/{entry['code']}.glb"
+    if entry["file"] != expected_file or entry["source_profile"] != "mcla-xbox360-static-stock-v3":
+        raise ValueError("unexpected MCLA profile or path")
+    data = (folder / expected_file).read_bytes()
+    if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError("MCLA GLB differs from its pinned preview")
+    magic, version, total, size, kind = struct.unpack_from("<4sIII4s", data)
+    if (magic, version, total, kind) != (b"glTF", 2, len(data), b"JSON") or 20 + size > len(data):
+        raise ValueError("invalid MCLA GLB header")
+    glb = json.loads(data[20:20 + size])
+    extras = glb["extras"]
+    if extras["vehicle"] != entry["code"] or extras["profile"] != entry["source_profile"]:
+        raise ValueError("MCLA GLB identity differs")
+
+    code = entry["code"]
+    native_file = f"{code}/resources/vehicle/{code}/body_lod_0.xrsc"
+    body_sources = [source for source in extras["sources"] if source["file"] == native_file]
+    if len(body_sources) != 1 or body_sources[0]["sha256"] != native_hashes[native_file]:
+        raise ValueError("MCLA GLB native body source differs")
+
+    # The sibling preview copies these named model-space translations from the
+    # body skeleton. Wheel mesh scaling and radii use preview approximations.
+    names = ("axl_0", "axl_1", "axl_2", "axl_3")
+    centers = {}
+    for wheel in extras["wheels"]:
+        center = tuple(wheel["translation"])
+        if len(center) != 3 or not all(map(math.isfinite, center)):
+            raise ValueError("invalid MCLA wheel translation")
+        if centers.setdefault(wheel["bone"], center) != center:
+            raise ValueError("MCLA wheel records disagree on the anchor")
+    if set(centers) != set(names):
+        raise ValueError("MCLA preview does not have four named car axles")
+
+    for name, center in centers.items():
+        tire_name = f"shared/resources/tires/models/tir_car@{name}/model0"
+        nodes = [node for node in glb["nodes"] if node.get("name") == tire_name]
+        if len(nodes) != 1 or tuple(nodes[0]["matrix"][12:15]) != center:
+            raise ValueError("MCLA tire node differs from the recorded axle")
+    left_front, right_front, left_rear, right_rear = (centers[name] for name in names)
+    fronts = (left_front, right_front)
+    rears = (left_rear, right_rear)
+    for left, right in (fronts, rears):
+        if not left[0] < 0 < right[0] or min(left[1], right[1]) <= 0:
+            raise ValueError("MCLA wheel anchoring frame differs")
+        if abs(left[2] - right[2]) > 0.0001:
+            raise ValueError("MCLA axle anchors disagree longitudinally")
+    if not max(p[2] for p in fronts) < 0 < min(p[2] for p in rears):
+        raise ValueError("MCLA axle order differs")
+    return round((left_rear[2] + right_rear[2] - left_front[2] - right_front[2]) / 2, 6)
+
+
+def mcla_profiles(carmodels, cars, published):
+    folder = carmodels / "dealership/public" / MCLA
+    data = (folder / "index.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != MCLA_INDEX_SHA256:
+        raise ValueError("Unexpected MCLA stock preview index")
+    entries = {entry["code"]: entry for entry in json.loads(data)["cars"]}
+    native_index = (carmodels / "games" / MCLA / "cars/index.json").read_bytes()
+    if hashlib.sha256(native_index).hexdigest() != MCLA_NATIVE_INDEX_SHA256:
+        raise ValueError("Unexpected MCLA native extraction index")
+    native_hashes = {entry["file"]: entry["sha256"] for entry in json.loads(native_index)["files"]}
+    profiles = {}
+    for car in cars:
+        if car.get("class") == "bike" or published.get(car["id"], {}).get("wheelbase_m"):
+            continue
+        code = car["code"].removeprefix("MCLA_").lower()
+        try:
+            wheelbase_m = mcla_render_wheelbase(folder, entries[code], native_hashes)
+        except (KeyError, OSError, TypeError, ValueError, struct.error) as error:
+            print(f"Skipping {car['id']}: {error}", file=sys.stderr)
+            continue
+        profiles[car["id"]] = {
+            "source": "MCLA render wheelbase + class estimates",
+            "wheelbase_m": wheelbase_m,
+        }
+    return profiles
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--carmodels", type=Path, default=REPO.parent / "carmodels")
     parser.add_argument("--catalog", type=Path, default=REPO / "assets/cars/catalog.json")
     parser.add_argument("--output", type=Path, default=REPO / "assets/additional_stock.json")
+    parser.add_argument("--published", type=Path, default=REPO / "assets/vehicle_specs.json")
     args = parser.parse_args()
-    cars = [car for car in json.loads(args.catalog.read_text())["cars"] if car["game"] == FR2]
-    profiles = fr2_profiles(args.carmodels, cars)
+    cars = json.loads(args.catalog.read_text())["cars"]
+    profiles = fr2_profiles(args.carmodels, [car for car in cars if car["game"] == FR2])
+    published = json.loads(args.published.read_text())
+    profiles.update(mcla_profiles(args.carmodels, [car for car in cars if car["game"] == MCLA], published))
     rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]
     args.output.write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 

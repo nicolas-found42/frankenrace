@@ -33,5 +33,17 @@
   "ford-racing-2/taurus_stock_d": {"source": "FR2 stock game data", "mass_kg": 1564.0, "power_kw": 260.994955, "wheelbase_m": 2.81, "front_drive_fraction": 0.0, "gear_count": 6, "gears": [3.2, 2.67, 2.01, 1.53, 1.21, 1.07], "final_drive": 3.76},
   "ford-racing-2/thunderbird": {"source": "FR2 stock game data", "mass_kg": 1310.0, "power_kw": 143.920075, "wheelbase_m": 2.54, "front_drive_fraction": 0.0, "gear_count": 5, "gears": [3.53, 2.49, 1.76, 1.35, 1.0], "final_drive": 3.05, "redline_rpm": 6000},
   "ford-racing-2/thunderbird_2002": {"source": "FR2 stock game data", "mass_kg": 1716.0, "power_kw": 187.916368, "wheelbase_m": 2.74, "front_drive_fraction": 0.0, "gear_count": 5, "gears": [3.53, 2.49, 1.76, 1.35, 1.0], "final_drive": 2.812, "redline_rpm": 6000},
-  "ford-racing-2/thunderbird_movie": {"source": "FR2 stock game data", "mass_kg": 1716.0, "power_kw": 187.916368, "wheelbase_m": 2.74, "front_drive_fraction": 0.0, "gear_count": 5, "gears": [3.53, 2.49, 1.76, 1.35, 1.0], "final_drive": 2.812, "redline_rpm": 6000}
+  "ford-racing-2/thunderbird_movie": {"source": "FR2 stock game data", "mass_kg": 1716.0, "power_kw": 187.916368, "wheelbase_m": 2.74, "front_drive_fraction": 0.0, "gear_count": 5, "gears": [3.53, 2.49, 1.76, 1.35, 1.0], "final_drive": 2.812, "redline_rpm": 6000},
+  "midnight-club-los-angeles/mcla_vp_aud_r8_08": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.649979},
+  "midnight-club-los-angeles/mcla_vp_aud_rs4_07": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.61294},
+  "midnight-club-los-angeles/mcla_vp_chv_camaro_06_dub": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.79},
+  "midnight-club-los-angeles/mcla_vp_chv_police_96": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 3.081466},
+  "midnight-club-los-angeles/mcla_vp_dge_challenger_06_dub": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.946198},
+  "midnight-club-los-angeles/mcla_vp_lam_miura_71": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.502854},
+  "midnight-club-los-angeles/mcla_vp_lam_murcielago_06_dub": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.625984},
+  "midnight-club-los-angeles/mcla_vp_mbz_s600_07_dub": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 3.148608},
+  "midnight-club-los-angeles/mcla_vp_mzd_rx7_95": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.442665},
+  "midnight-club-los-angeles/mcla_vp_vw_golf_07": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.58},
+  "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.686118},
+  "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08": {"source": "MCLA render wheelbase + class estimates", "wheelbase_m": 2.949054}
 }
