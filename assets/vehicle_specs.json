@@ -9143,7 +9143,21 @@
       "drag_area_m2": 0.6,
       "cg_height_m": 0.5,
       "lateral_mu": 0.9,
-      "steering_lock_rad": 0.59974
+      "steering_lock_rad": 0.59974,
+      "tires": {
+        "front_width_m": 0.225,
+        "rear_width_m": 0.245,
+        "front_radius_m": 0.32985,
+        "rear_radius_m": 0.33885,
+        "wet_grip_scale": 0.8,
+        "grass_grip_scale": 0.53
+      },
+      "rear_diff": {
+        "kind": "viscous",
+        "initial": 50.0,
+        "accel": 45.0,
+        "decel": 0.0
+      }
     },
     "notes": "Trim is absent from the asset name. Track coupe 6MT is the instrumented comparison. Published curb mass excludes any additional test payload. Radius is nominal unloaded size. EPA 2004 FE015 350Z M6 target road load 43.570, 0, 0.023320 in pound-force/mph units. Trim unspecified. Combined load replaces generic rolling and aerodynamic terms on level asphalt. Lateral friction fitted to the 200 ft skidpad at grip 1. Other maneuvers are comparisons.",
     "references": [

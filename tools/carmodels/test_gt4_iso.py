@@ -78,6 +78,37 @@ class Gt4IsoSpecsTests(unittest.TestCase):
         ]
         self.assertEqual(missing, ["gran-turismo-4/gt4_nike0001"])
 
+        # Verify full 21-table GT4 physics transfer across all 5 drive types and active aero.
+        dc5 = self.stock["gran-turismo-4/gt4_hond0036"]
+        self.assertEqual(dc5["front_diff"]["kind"], "helical")
+        self.assertEqual(dc5["rear_diff"]["kind"], "open")
+
+        m3 = self.stock["gran-turismo-4/gt4_bmw_0010"]
+        self.assertEqual(m3["rear_diff"]["kind"], "mechanical")
+        self.assertAlmostEqual(m3["tires"]["front_width_m"], 0.225, places=4)
+        self.assertAlmostEqual(m3["tires"]["rear_width_m"], 0.255, places=4)
+
+        nsx = self.stock["gran-turismo-4/gt4_hond0031"]
+        self.assertEqual(nsx["estimated"]["yaw_inertia_scale"], 0.8)
+        self.assertEqual(nsx["rear_diff"]["kind"], "helical")
+
+        ruf = self.stock["gran-turismo-4/gt4_ruf_0005"]
+        self.assertTrue(ruf["turbo"]["twin_stage"])
+        self.assertGreater(ruf["suspension"]["rear_spring_rate_n_m"], ruf["suspension"]["front_spring_rate_n_m"])
+
+        evo = self.stock["gran-turismo-4/gt4_mits0046"]
+        self.assertEqual(evo["rear_diff"]["kind"], "active_yaw")
+
+        r34 = self.stock["gran-turismo-4/gt4_niss0051"]
+        self.assertEqual(r34["awd_control"]["awd_type"], 3)
+
+        chap = self.stock["gran-turismo-4/gt4_chap0002"]
+        self.assertEqual(chap["fan_downforce_n"], 2940.0)
+        self.assertEqual(chap["abs_enabled"], [False, False])
+
+        slr = self.stock["gran-turismo-4/gt4_mbnz0018"]
+        self.assertGreater(slr["active_wing_rear_area_m2"], 0.0)
+
     def test_gt4_stock_helper_edge_cases(self):
         self.assertEqual(gt4_rpm_value("6000"), 6000)
         self.assertEqual(gt4_rpm_value("3500-5500"), 4500)

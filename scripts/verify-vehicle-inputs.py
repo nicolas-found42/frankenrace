@@ -36,6 +36,9 @@ DIRECT = {
     "redline_rpm", "final_drive", "gearset_reduction", "reverse_ratio", "lift_area_m2",
     "axle_lift_area_m2",
     "tire_radius_m", "drag_area_m2", "tire_mu", "lateral_mu", "service_brake_mu",
+    "suspension", "tires", "front_diff", "rear_diff", "awd_control", "turbo",
+    "drivetrain_inertia", "abs_enabled", "active_wing_rear_area_m2",
+    "fan_downforce_n", "yaw_inertia_scale",
     "cvt", "road_load", "governed_speed_mps", "gears",
     "gear_count", "torque_curve",
 }

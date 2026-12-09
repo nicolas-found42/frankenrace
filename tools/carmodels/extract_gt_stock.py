@@ -28,6 +28,7 @@ from gt1_race_powertrain import read_race_powertrain
 from gt4_generated_gears import stock_gear_fields
 from gt4_iso import (
     MODEL_CODE_TO_US_LABEL,
+    decode_full_car,
     load_specdb_context,
     open_dir_specdb,
     open_iso_specdb,
@@ -396,6 +397,162 @@ def gt4_native_engine_map(engine, profile):
     return result
 
 
+LSD_KIND_BY_TYPE = {
+    102: "open",
+    104: "helical",
+    109: "mechanical",
+    110: "open",
+    116: "active_yaw",
+    118: "viscous",
+    121: "active_yaw",
+}
+
+
+def gt4_diff_spec(lsd_row):
+    if not lsd_row:
+        return {"kind": "open", "initial": 0.0, "accel": 0.0, "decel": 0.0}
+    kind = LSD_KIND_BY_TYPE.get(lsd_row.get("type"), "open")
+    if kind == "open":
+        return {"kind": "open", "initial": 0.0, "accel": 0.0, "decel": 0.0}
+    return {
+        "kind": kind,
+        "initial": float(lsd_row.get("initial", 0)),
+        "accel": float(lsd_row.get("accel", 0)),
+        "decel": float(lsd_row.get("decel", 0)),
+    }
+
+
+def gt4_full_physics_fields(rec, standard_wheels):
+    """Map a decoded 21-table GT4 SpecDB record into RunningGear physics structs."""
+    out = {}
+    est = {}
+    ch = rec["chassis"]
+    dt = rec["drivetrain"]
+    susp = rec["suspension"]
+    tires = rec["tires"]
+    eng = rec["engine"]
+    aero = rec["aero"]
+    brakes = rec["brakes"]
+
+    kf = susp.get("front_spring_rate_n_m")
+    kr = susp.get("rear_spring_rate_n_m")
+    if standard_wheels and kf and kr and kf > 0 and kr > 0:
+        out["suspension"] = {
+            "front_spring_rate_n_m": round(kf, 4),
+            "rear_spring_rate_n_m": round(kr, 4),
+            "front_stabilizer": float(susp.get("stabilizer_front", 1)),
+            "rear_stabilizer": float(susp.get("stabilizer_rear", 1)),
+            "damper_bound_front": float(susp.get("damper_bound_front", 2)),
+            "damper_rebound_front": float(susp.get("damper_rebound_front", 3)),
+            "damper_bound_rear": float(susp.get("damper_bound_rear", 2)),
+            "damper_rebound_rear": float(susp.get("damper_rebound_rear", 3)),
+            "camber_front_deg": float(susp.get("camber_front_deg", 0.0)),
+            "camber_rear_deg": float(susp.get("camber_rear_deg", 0.0)),
+            "toe_front_rad": round((susp.get("toe_front_raw", 128) - 128) * 0.02 * math.pi / 180.0, 6),
+            "toe_rear_rad": round((susp.get("toe_rear_raw", 128) - 128) * 0.02 * math.pi / 180.0, 6),
+            "ride_height_front_m": round(max(0.03, susp["ride_height_front_mm"]["default"] / 1000.0), 4),
+            "ride_height_rear_m": round(max(0.03, susp["ride_height_rear_mm"]["default"] / 1000.0), 4),
+        }
+
+    ft, rt = tires["front"], tires["rear"]
+    if standard_wheels and ft.get("width_mm", 0) > 40 and rt.get("width_mm", 0) > 40:
+        tarmac = ft.get("tarmac_force_vol") or 100
+        wet = ft.get("wet_force_vol") or 80
+        grass = ft.get("grass_force_vol") or 80
+        out["tires"] = {
+            "front_width_m": round(ft["width_mm"] / 1000.0, 4),
+            "rear_width_m": round(rt["width_mm"] / 1000.0, 4),
+            "front_radius_m": round(ft["radius_m"], 6),
+            "rear_radius_m": round(rt["radius_m"], 6),
+            "wet_grip_scale": round(max(0.4, min(1.1, wet / max(tarmac, 1))), 4),
+            "grass_grip_scale": round(max(0.35, min(0.95, 0.53 * (grass / 80.0))), 4),
+        }
+
+    out["front_diff"] = gt4_diff_spec(dt.get("lsd_front"))
+    out["rear_diff"] = gt4_diff_spec(dt.get("lsd_rear"))
+
+    if dt["layout"] == "4WD" and dt.get("awd_type") is not None:
+        awd_def = dt.get("awd_front_default_pct")
+        awd_min = dt.get("awd_front_min_pct")
+        awd_max = dt.get("awd_front_max_pct")
+        f_def = round(awd_def / 100.0, 4) if awd_def and 0 < awd_def <= 100 else 0.5
+        f_min = round(awd_min / 100.0, 4) if awd_min is not None and 0 <= awd_min <= 100 else f_def
+        f_max = round(awd_max / 100.0, 4) if awd_max is not None and 0 <= awd_max <= 100 else f_def
+        if f_min > f_max:
+            f_min, f_max = f_max, f_min
+        out["awd_control"] = {
+            "awd_type": int(dt["awd_type"]),
+            "front_min": f_min,
+            "front_max": f_max,
+            "front_default": f_def,
+        }
+
+    iwf = dt.get("front_wheel_inertia_kg_m2") or 5.25
+    iwr = dt.get("rear_wheel_inertia_kg_m2") or 5.50
+    ifly = dt.get("flywheel_inertia_raw") or 113
+    eb = dt.get("engine_brake_raw") or 125
+    out["drivetrain_inertia"] = {
+        "front_wheel_kg_m2": round(max(0.5, iwf * 0.28), 4),
+        "rear_wheel_kg_m2": round(max(0.5, iwr * 0.28), 4),
+        "flywheel_kg_m2": round(max(0.04, ifly * 0.0014), 4),
+        "engine_brake_scale": round(max(0.04, min(0.16, eb / 125.0 * 0.08)), 4),
+    }
+
+    turbo = eng.get("turbo")
+    if turbo:
+        boost_raw = max(turbo.get("boost1", 0), turbo.get("boost2", 0))
+        if boost_raw > 0:
+            rev_limit = eng.get("rev_limit_rpm") or 7000
+            twin_stage = bool(turbo.get("peak_rpm2", 0) > 0 and turbo.get("response2", 0) > 0)
+            resp_raw = max(turbo.get("response1", 30), turbo.get("response2", 0))
+            out["turbo"] = {
+                "peak_boost_bar": round(boost_raw / 100.0, 3),
+                "spool_rpm": round(max(2200.0, min(5500.0, rev_limit * (0.48 if twin_stage else 0.44))), 1),
+                "response_s": round(max(0.14, min(0.45, 0.14 + 0.004 * resp_raw)), 4),
+                "twin_stage": twin_stage,
+            }
+
+    year = rec.get("year")
+    has_abs = (year is None or year >= 1978) and bool(brakes.get("abs_front_default"))
+    out["abs_enabled"] = [has_abs, has_abs]
+
+    if aero.get("has_active_wing"):
+        deploy_kmh = aero.get("active_wing_type", 0)
+        if deploy_kmh == 0 and "chaparral_2j" in rec.get("gt4_label", ""):
+            out["fan_downforce_n"] = 2940.0
+        elif deploy_kmh >= 1 and aero.get("frontal_area_m2", 0) > 0:
+            out["active_wing_rear_area_m2"] = round(0.18 * aero["frontal_area_m2"], 4)
+
+    height = ch.get("height_m")
+    cg_fac = ch.get("cg_height_factor")
+    if height and height > 0.5 and cg_fac is not None:
+        cg = max(0.24, min(0.78, height * (0.26 + 0.14 * (cg_fac / 100.0))))
+        est["cg_height_m"] = round(cg, 4)
+
+    layout = dt["layout"]
+    base_yaw = {
+        "MR": 0.80,
+        "FR": 0.93,
+        "FF": 0.96,
+        "4WD": 0.95,
+        "RR": 0.98,
+    }.get(layout, 0.95)
+    if rec.get("category") == 6:
+        base_yaw = 0.68
+    est["yaw_inertia_scale"] = round(base_yaw, 4)
+
+    cl_f = aero.get("cl_front_default_pct", 0)
+    cl_r = aero.get("cl_rear_default_pct", 0)
+    area = aero.get("frontal_area_m2", 0)
+    if (cl_f > 0 or cl_r > 0) and area > 0:
+        k = area * (1.2 / 1.225) / 100.0
+        est["axle_lift_area_m2"] = [round(cl_f * k, 5), round(cl_r * k, 5)]
+
+    if est:
+        out["estimated"] = est
+    return out
+
+
 def read_gt4(carmodels, published_ratings, gt4_iso=None):
     from gt4_specdb import Table, car_specs, strings
 
@@ -410,16 +567,18 @@ def read_gt4(carmodels, published_ratings, gt4_iso=None):
         raise ValueError("Unexpected GT4 EU2560 row layout")
 
     iso_ctx = load_specdb_context(open_iso_specdb(gt4_iso)) if gt4_iso is not None else None
+    pal_ctx = load_specdb_context(open_dir_specdb(folder, locale="british"))
     iso_source_tag = f" ({iso_ctx['src'].disc_id} ISO)" if iso_ctx is not None else ""
 
     try:
-        return _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, iso_source_tag, car_specs, strings)
+        return _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, pal_ctx, iso_source_tag, car_specs, strings)
     finally:
         if iso_ctx is not None:
             iso_ctx["src"].close()
+        pal_ctx["src"].close()
 
 
-def _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, iso_source_tag, car_specs, strings):
+def _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, pal_ctx, iso_source_tag, car_specs, strings):
     cars = tables["GENERIC_CAR"].by_label()
     parts = tables["DEFAULT_PARTS"].by_id()
     engines = tables["ENGINE"].by_id()
@@ -583,6 +742,20 @@ def _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, iso_sourc
             profile.update(gt4_fixed_gear_fields(gear, gear_count))
             if reduction := gt4_gearset_reduction(gear):
                 profile["gearset_reduction"] = reduction
+
+        if use_iso:
+            full_rec = decode_full_car(iso_label, iso_ctx["cars"][iso_label], iso_ctx)
+        elif iso_ctx is not None and code in MODEL_CODE_TO_US_LABEL and MODEL_CODE_TO_US_LABEL[code] in iso_ctx["cars"]:
+            alias_label = MODEL_CODE_TO_US_LABEL[code]
+            full_rec = decode_full_car(alias_label, iso_ctx["cars"][alias_label], iso_ctx)
+        else:
+            full_rec = decode_full_car(spec["label"], pal_ctx["cars"][spec["label"]], pal_ctx)
+        extra = gt4_full_physics_fields(full_rec, standard_wheels)
+        est = extra.pop("estimated", None)
+        profile.update(extra)
+        if est:
+            profile.setdefault("estimated", {}).update(est)
+
         profiles["GT4_" + code.upper()] = profile
     return profiles
 
