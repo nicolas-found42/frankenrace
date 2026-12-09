@@ -26,6 +26,12 @@ from gt1_overhang import add_overhangs
 from gt1_race_body import read_default_reverse_ratios, read_race_bodies
 from gt1_race_powertrain import read_race_powertrain
 from gt4_generated_gears import stock_gear_fields
+from gt4_iso import (
+    MODEL_CODE_TO_US_LABEL,
+    load_specdb_context,
+    open_dir_specdb,
+    open_iso_specdb,
+)
 from gt4_overhang import RECEIPT as GT4_OVERHANG_RECEIPT, add_gt4_overhangs, read_receipt
 
 REPO = Path(__file__).resolve().parents[2]
@@ -45,11 +51,12 @@ def native_height_fields(height_mm, source):
     return {"height_m": height_mm / 1000, "height_source": source}
 
 
-def drive_fields(layout):
-    fields = {"front_drive_fraction": FRONT_DRIVE_FRACTIONS[layout]}
+def drive_fields(layout, awd_front_pct=None):
     if layout == "4WD":
-        fields["front_drive_fraction_estimated"] = True
-    return fields
+        if awd_front_pct is not None and 0 < awd_front_pct <= 100:
+            return {"front_drive_fraction": round(awd_front_pct / 100, 4)}
+        return {"front_drive_fraction": 0.5, "front_drive_fraction_estimated": True}
+    return {"front_drive_fraction": FRONT_DRIVE_FRACTIONS[layout]}
 
 
 def gt1_render_wheelbase(archive, code):
@@ -354,7 +361,42 @@ def gt4_fixed_gear_fields(gear, count):
     }
 
 
-def read_gt4(carmodels, published_ratings):
+def gt4_rpm_value(label):
+    """Parse a GT4 UnistrDB RPM string, including plateau ranges like '3500-5500'."""
+    if label.isdigit():
+        return int(label)
+    parts = label.split("-")
+    if len(parts) == 2 and all(p.isdigit() for p in parts):
+        low, high = int(parts[0]), int(parts[1])
+        if 0 < low < high:
+            return (low + high) // 2
+    return None
+
+
+def gt4_native_engine_map(engine, profile):
+    """Return GT4's own native ENGINE simulation torque curve (clipped at revlimit)."""
+    estimate = gt4_unrated_engine_map(engine)
+    if estimate is None:
+        count = engine[84]
+        multiplier = engine[111] * NM_PER_KGFM / 10_000
+        if not 2 <= count <= 24 or multiplier <= 0:
+            return None
+        knots = [
+            (rpm * 100, torque * multiplier)
+            for rpm, torque in zip(engine[85:85 + count], struct.unpack_from("<24h", engine, 30)[:count])
+            if rpm > 0 and torque > 0
+        ]
+        if len(knots) < 2 or any(r0 >= r1 for (r0, _), (r1, _) in zip(knots, knots[1:])):
+            return None
+        estimate = gt4_map_ratings(knots)
+    result = {"torque_curve": estimate["torque_curve"]}
+    for field in ("power_kw", "power_rpm", "torque_nm", "torque_rpm"):
+        if field not in profile:
+            result[field] = estimate[field]
+    return result
+
+
+def read_gt4(carmodels, published_ratings, gt4_iso=None):
     from gt4_specdb import Table, car_specs, strings
 
     folder = carmodels / GT4_SPECDB
@@ -366,6 +408,9 @@ def read_gt4(carmodels, published_ratings):
     tables = {name: Table(folder, name) for name in expected_sizes}
     if any(tables[name].row_size != size for name, size in expected_sizes.items()):
         raise ValueError("Unexpected GT4 EU2560 row layout")
+
+    iso_ctx = load_specdb_context(open_iso_specdb(gt4_iso)) if gt4_iso is not None else None
+    iso_source_tag = f" ({iso_ctx['src'].disc_id} ISO)" if iso_ctx is not None else ""
 
     cars = tables["GENERIC_CAR"].by_label()
     parts = tables["DEFAULT_PARTS"].by_id()
@@ -379,30 +424,66 @@ def read_gt4(carmodels, published_ratings):
     text = strings(folder / "UnistrDB.sdb")
     profiles = {}
     for code, spec in car_specs(folder).items():
-        default_parts_id = struct.unpack_from("<i", cars[spec["label"]])[0]
-        keys = {table_id: row_id for row_id, table_id in struct.iter_unpack("<ii", parts[default_parts_id])}
-        engine = engines[keys[tables["ENGINE"].table_id]]
-        drivetrain = drivetrains[keys[tables["DRIVETRAIN"].table_id]]
-        gear = gears[keys[tables["GEAR"].table_id]]
-        chassis = chassis_parts[keys[tables["CHASSIS"].table_id]]
-        racing = racing_parts[keys[tables["RACINGMODIFY"].table_id]]
-        suspension = suspensions[keys[tables["SUSPENSION"].table_id]]
-        brake = brakes[keys[tables["BRAKE"].table_id]]
+        # Prefer the user's GT4 ISO SpecDB for every car directly present in it;
+        # retain PAL SpecDB for PAL-only/regional-receipt rows where the US ISO
+        # carries a different regional vehicle variant.
+        use_iso = iso_ctx is not None and code in iso_ctx["model_to_label"] and code != "hond0010"
+        if use_iso:
+            iso_label = iso_ctx["model_to_label"][code]
+            crow = iso_ctx["cars"][iso_label]
+            dp_id = struct.unpack_from("<i", crow, 0)[0]
+            keys = {tid: rid for rid, tid in struct.iter_unpack("<ii", iso_ctx["rows"]["DEFAULT_PARTS"][dp_id])}
+            tids = iso_ctx["tids"]
+            rows = iso_ctx["rows"]
+            engine = rows["ENGINE"][keys[tids["ENGINE"]]]
+            drivetrain = rows["DRIVETRAIN"][keys[tids["DRIVETRAIN"]]]
+            gear = rows["GEAR"][keys[tids["GEAR"]]]
+            chassis = rows["CHASSIS"][keys[tids["CHASSIS"]]]
+            racing = rows["RACINGMODIFY"][keys[tids["RACINGMODIFY"]]]
+            suspension = rows["SUSPENSION"][keys[tids["SUSPENSION"]]]
+            brake = rows["BRAKE"][keys[tids["BRAKE"]]]
+            ft_row = rows["FRONTTIRE"][keys[tids["FRONTTIRE"]]]
+            tc_row = rows["TIRECOMPOUND"].get(struct.unpack_from("<i", ft_row, 8)[0])
+            active_text = iso_ctx["unistr"]
+            car_category = crow[19]
+        else:
+            default_parts_id = struct.unpack_from("<i", cars[spec["label"]])[0]
+            keys = {table_id: row_id for row_id, table_id in struct.iter_unpack("<ii", parts[default_parts_id])}
+            engine = engines[keys[tables["ENGINE"].table_id]]
+            drivetrain = drivetrains[keys[tables["DRIVETRAIN"].table_id]]
+            gear = gears[keys[tables["GEAR"].table_id]]
+            chassis = chassis_parts[keys[tables["CHASSIS"].table_id]]
+            racing = racing_parts[keys[tables["RACINGMODIFY"].table_id]]
+            suspension = suspensions[keys[tables["SUSPENSION"].table_id]]
+            brake = brakes[keys[tables["BRAKE"].table_id]]
+            tc_row = None
+            if iso_ctx is not None and code in MODEL_CODE_TO_US_LABEL and MODEL_CODE_TO_US_LABEL[code] in iso_ctx["cars"]:
+                iso_label = MODEL_CODE_TO_US_LABEL[code]
+                iso_dp = struct.unpack_from("<i", iso_ctx["cars"][iso_label], 0)[0]
+                iso_keys = {tid: rid for rid, tid in struct.iter_unpack("<ii", iso_ctx["rows"]["DEFAULT_PARTS"][iso_dp])}
+                ft_row = iso_ctx["rows"]["FRONTTIRE"][iso_keys[iso_ctx["tids"]["FRONTTIRE"]]]
+                tc_row = iso_ctx["rows"]["TIRECOMPOUND"].get(struct.unpack_from("<i", ft_row, 8)[0])
+            active_text = text
+            car_category = cars[spec["label"]][19]
         layout = DRIVE_LAYOUTS[drivetrain[16]]
+        awd_front_pct = drivetrain[20] if layout == "4WD" else None
         power, torque = struct.unpack_from("<2h", engine, 26)
         power_rpm_id, torque_rpm_id = struct.unpack_from("<2i", engine, 16)
         final_drive = struct.unpack_from("<h", gear, 28)[0]
         gear_count, gear_flag = gear[36:38]
         profile = {
-            "source": "GT4 stock game data",
+            "source": f"GT4 stock game data{iso_source_tag}",
             "length_m": spec["length_mm"] / 1000,
             **native_height_fields(spec["height_mm"], "GT4 original default CHASSIS exterior height"),
             "wheelbase_m": spec["wheelbase_mm"] / 1000,
             "mass_kg": spec["mass_kg"],
             # The stock CHASSIS stores percentageF as a whole percent.
             "front_weight": chassis[28] / 100,
-            **drive_fields(layout),
+            **drive_fields(layout, awd_front_pct),
         }
+        if tc_row is not None and tc_row[1] > 0 and tc_row[1] != 135:
+            # Normalize GT4 stock tire compound Mu against street baseline (135 = 1.0).
+            profile["tire_mu"] = round(tc_row[1] / 135.0, 4)
         # In this GT4 revision the default RACINGMODIFY carries the chassis
         # dimensions. CHASSIS tread and VARIATION model bounds are distinct.
         front_track_mm, rear_track_mm, width_mm = struct.unpack_from("<3h", racing, 2)
@@ -449,30 +530,35 @@ def read_gt4(carmodels, published_ratings):
             profile["tire_radius_m"] = gt4_tire_radius(tire)
         if power > 0:
             profile["power_kw"] = round(power * KW_PER_PS, 6)
-            if text[power_rpm_id].isdigit():
-                profile["power_rpm"] = int(text[power_rpm_id])
+            if (prpm := gt4_rpm_value(active_text[power_rpm_id])) is not None:
+                profile["power_rpm"] = prpm
         if torque > 0:
             profile["torque_nm"] = round(torque * NM_PER_KGFM / 100, 6)
-            if text[torque_rpm_id].isdigit():
-                profile["torque_rpm"] = int(text[torque_rpm_id])
+            if (trpm := gt4_rpm_value(active_text[torque_rpm_id])) is not None:
+                profile["torque_rpm"] = trpm
         if engine[81] > 0:
             profile["redline_rpm"] = engine[81] * 100
         curve = calibrated_gt4_curve(engine, profile)
         if code == "toyt0030" and spec["label"] == "mtr_gmv_04":
             profile.update(gt4_mtrc_motor_map(engine))
         elif curve is not None:
-            profile["source"] = "GT4 stock game data + calibrated donor torque shape"
+            profile["source"] = f"GT4 stock game data{iso_source_tag} + calibrated donor torque shape"
             profile["torque_curve"] = curve
         elif (
             power == torque == 0
-            and text[power_rpm_id] == text[torque_rpm_id] == "-"
+            and active_text[power_rpm_id] == active_text[torque_rpm_id] == "-"
             and code != "nike0001"  # Independent electric drivetrain donor.
             and code not in published_ratings
         ):
-            estimate = gt4_unrated_engine_map(engine)
+            estimate = gt4_unrated_engine_map(engine) or gt4_native_engine_map(engine, profile)
             if estimate is not None:
                 profile.update(estimate)
-                profile["source"] = "GT4 stock game data + native engine map peak estimates"
+                profile["source"] = f"GT4 stock game data{iso_source_tag} + native engine map peak estimates"
+        elif code != "nike0001":
+            fallback_map = gt4_native_engine_map(engine, profile)
+            if fallback_map is not None:
+                profile.update(fallback_map)
+                profile["source"] = f"GT4 stock game data{iso_source_tag} + native engine map torque curve"
         if final_drive > 0:
             profile["final_drive"] = final_drive / 1000
         if not 1 <= gear_count <= 8:
@@ -481,7 +567,7 @@ def read_gt4(carmodels, published_ratings):
             profile.update(cvt)
             profile["source"] += " + native CVT"
         elif gear_flag != 0:
-            if not standard_wheels or cars[spec["label"]][19] == 6:
+            if not standard_wheels or car_category == 6:
                 raise ValueError(f"Unsupported GT4 stock gear radius for {code}")
             profile["gear_count"] = gear_count
             profile.update(stock_gear_fields(gear, engine, drivetrain, spec))
@@ -496,6 +582,7 @@ def read_gt4(carmodels, published_ratings):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--carmodels", type=Path, default=REPO.parent / "carmodels")
+    parser.add_argument("--gt4-iso", type=Path, default=REPO / "reference/gt4.iso")
     parser.add_argument("--catalog", type=Path, default=REPO / "assets/cars/catalog.json")
     parser.add_argument("--published", type=Path, default=REPO / "assets/vehicle_specs.json")
     parser.add_argument("--bulk", type=Path, default=REPO / "assets/bulk_vehicle_specs.json")
@@ -512,9 +599,10 @@ def main():
         if car_id.startswith(f"{GT4}/gt4_")
         and any(profile.get(field, 0) > 0 for field in ("power_kw", "torque_nm"))
     }
+    gt4_iso = args.gt4_iso if args.gt4_iso and args.gt4_iso.exists() else None
     source = {
         GT1: read_gt1(args.carmodels),
-        GT4: read_gt4(args.carmodels, published_ratings),
+        GT4: read_gt4(args.carmodels, published_ratings, gt4_iso=gt4_iso),
     }
     profiles = {}
     for car in catalog:

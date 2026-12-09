@@ -247,8 +247,9 @@ def main():
     bulk = load("bulk_vehicle_specs.json")
     published = load("vehicle_specs.json")
     hybrid = load("prius_hybrid.json")
+    gt4_iso = load("gt4_iso_specs.json")["vehicles"]
     ids = {c["id"] for c in cars}
-    if len(ids) != len(cars) or (stock.keys() | mc3_drive.keys() | bulk.keys() | published.keys() | hybrid.keys()) - ids:
+    if len(ids) != len(cars) or (stock.keys() | mc3_drive.keys() | bulk.keys() | published.keys() | hybrid.keys() | gt4_iso.keys()) - ids:
         raise ValueError("Unmatched or duplicate catalog ID")
     for identifier, record in published.items():
         check_published(identifier, record)
@@ -329,6 +330,7 @@ def main():
             selected = {**car, **game_fields, **external_fields.get("estimated", {}), **external_fields}
             dimensions = {key: selected.get(key) for key in ("length_m", "width_m", "height_m", "wheelbase_m")}
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
+                              "gt4_iso_record": gt4_iso.get(identifier),
                               "dimensions_m": dimensions,
                               "published_record": records, "bulk_record": imported,
                               "mc3_drivetrain": drivetrain, "hybrid_wheel_force_record": hybrid.get(identifier),

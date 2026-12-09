@@ -726,9 +726,9 @@
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.11177712432716902,
-        "mean_absolute_error": 0.7657269466970273,
-        "largest_asset_absolute_error": 0.9263002848431885
+        "mean_signed_error": 0.20094563067041182,
+        "mean_absolute_error": 0.8548954530402701,
+        "largest_asset_absolute_error": 1.2829743102161597
       },
       "0–100 mph (1-ft rollout)": {
         "unit": "s",
@@ -744,9 +744,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -1.4298425122171388,
-        "mean_absolute_error": 1.4298425122171388,
-        "largest_asset_absolute_error": 1.4298425122171388
+        "mean_signed_error": -1.4300486111443114,
+        "mean_absolute_error": 1.4300486111443114,
+        "largest_asset_absolute_error": 1.4300486111443114
       },
       "0–200 km/h": {
         "unit": "s",
@@ -762,17 +762,17 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.7563192883422256,
-        "mean_absolute_error": 0.7563192883422256,
-        "largest_asset_absolute_error": 0.7563192883422256
+        "mean_signed_error": 0.7995182653971371,
+        "mean_absolute_error": 0.7995182653971371,
+        "largest_asset_absolute_error": 0.7995182653971371
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 7,
         "catalog_ids": 6,
         "asset_comparisons": 8,
-        "mean_signed_error": 0.8534424452171758,
-        "mean_absolute_error": 0.8534424452171758,
+        "mean_signed_error": 0.8617002816963991,
+        "mean_absolute_error": 0.8617002816963991,
         "largest_asset_absolute_error": 1.8211153982644488
       },
       "0–60 mph (1-ft rollout)": {
@@ -789,9 +789,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.14994526673860964,
-        "mean_absolute_error": 0.14994526673860964,
-        "largest_asset_absolute_error": 0.14994526673860964
+        "mean_signed_error": -0.14792373384379243,
+        "mean_absolute_error": 0.14792373384379243,
+        "largest_asset_absolute_error": 0.14792373384379243
       },
       "120–0 km/h": {
         "unit": "m",
@@ -807,9 +807,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.10985154507163408,
-        "mean_absolute_error": 0.10985154507163408,
-        "largest_asset_absolute_error": 0.10985154507163408
+        "mean_signed_error": 0.10986769165984522,
+        "mean_absolute_error": 0.10986769165984522,
+        "largest_asset_absolute_error": 0.10986769165984522
       },
       "200–0 km/h": {
         "unit": "s",
@@ -825,8 +825,8 @@
         "published_observations": 6,
         "catalog_ids": 7,
         "asset_comparisons": 7,
-        "mean_signed_error": 0.08633748133123469,
-        "mean_absolute_error": 0.08633748133123469,
+        "mean_signed_error": 0.08633731131528782,
+        "mean_absolute_error": 0.08633731131528782,
         "largest_asset_absolute_error": 0.1448784643460539
       },
       "60–0 mph": {
@@ -888,8 +888,8 @@
         "published_observations": 7,
         "catalog_ids": 6,
         "asset_comparisons": 8,
-        "mean_signed_error": 0.5726953755793094,
-        "mean_absolute_error": 0.5726953755793094,
+        "mean_signed_error": 0.5969278776164685,
+        "mean_absolute_error": 0.5969278776164685,
         "largest_asset_absolute_error": 1.4875609797420957
       },
       "quarter-mile elapsed (1-ft rollout)": {
@@ -906,17 +906,17 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.3381290165248494,
-        "mean_absolute_error": 0.3381290165248494,
-        "largest_asset_absolute_error": 0.3381290165248494
+        "mean_signed_error": -0.33618229779614417,
+        "mean_absolute_error": 0.33618229779614417,
+        "largest_asset_absolute_error": 0.33618229779614417
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 6,
         "catalog_ids": 6,
         "asset_comparisons": 7,
-        "mean_signed_error": 2.1100734372520074,
-        "mean_absolute_error": 3.1951373732473862,
+        "mean_signed_error": 1.7860174796671326,
+        "mean_absolute_error": 3.519193330832261,
         "largest_asset_absolute_error": 7.072130465422362
       },
       "top speed": {
@@ -1017,8 +1017,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.750054733261391,
-          "delta": -0.14994526673860964
+          "simulated_value": 5.752076266156208,
+          "delta": -0.14792373384379243
         }
       ]
     },
@@ -1040,8 +1040,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.77015748778286,
-          "delta": -1.4298425122171388
+          "simulated_value": 13.769951388855688,
+          "delta": -1.4300486111443114
         }
       ]
     },
@@ -1063,8 +1063,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.26187098347515,
-          "delta": -0.3381290165248494
+          "simulated_value": 14.263817702203855,
+          "delta": -0.33618229779614417
         }
       ]
     },
@@ -1709,13 +1709,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.8563192883422257,
-          "delta": 0.7563192883422256
+          "simulated_value": 2.899518265397137,
+          "delta": 0.7995182653971371
         }
       ]
     },
@@ -1731,13 +1731,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.423255715333702,
-          "delta": 0.8232557153337021
+          "simulated_value": 6.452158143010983,
+          "delta": 0.8521581430109837
         }
       ]
     },
@@ -1753,13 +1753,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.423255715333702,
-          "delta": 1.0232557153337014
+          "simulated_value": 6.452158143010983,
+          "delta": 1.052158143010983
         }
       ]
     },
@@ -1775,13 +1775,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.426300284843188,
-          "delta": 0.9263002848431885
+          "simulated_value": 14.78297431021616,
+          "delta": 1.2829743102161597
         }
       ]
     },
@@ -1797,13 +1797,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.740756940689016,
-          "delta": 0.6407569406890161
+          "simulated_value": 14.825570697819073,
+          "delta": 0.725570697819073
         }
       ]
     },
@@ -1819,13 +1819,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.740756940689016,
-          "delta": 0.8407569406890154
+          "simulated_value": 14.825570697819073,
+          "delta": 0.9255706978190723
         }
       ]
     },
@@ -1842,13 +1842,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 100.32240409600693,
-          "delta": -1.6775959039930655
+          "simulated_value": 99.35023622325231,
+          "delta": -2.6497637767476903
         }
       ]
     },
@@ -1865,13 +1865,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 100.32240409600693,
-          "delta": -1.5775959039930711
+          "simulated_value": 99.35023622325231,
+          "delta": -2.549763776747696
         }
       ]
     },
@@ -1887,7 +1887,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -1909,7 +1909,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -1931,13 +1931,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9698515450716341,
-          "delta": 0.10985154507163408
+          "simulated_value": 0.9698676916598452,
+          "delta": 0.10986769165984522
         }
       ]
     },
@@ -1953,13 +1953,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
-          "physical_profile": "GT4 stock game data",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.95052517947929,
-          "delta": 0.10052517947929007
+          "simulated_value": 0.9505241593836089,
+          "delta": 0.10052415938360892
         }
       ]
     },
@@ -2895,7 +2895,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_hond0029",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape + native CVT",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape + native CVT",
           "simulation_protocol": 0,
           "model_match": "June 2002 European CVT launch specification for the same grade with a 2001 game label",
           "match_scope": "model_year_proxy",
@@ -2917,7 +2917,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_hond0029",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape + native CVT",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape + native CVT",
           "simulation_protocol": 0,
           "model_match": "June 2002 European CVT launch specification for the same grade with a 2001 game label",
           "match_scope": "model_year_proxy",
@@ -2988,8 +2988,8 @@
           "model_match": "same standard road variant and R230 body",
           "match_scope": "same_configuration",
           "comparison_role": "shared_model_input",
-          "simulated_value": 155.3447628106811,
-          "delta": 0.001964751347600213,
+          "simulated_value": 155.34461834892957,
+          "delta": 0.0018202895960826027,
           "simulated_governor_mph": 155.3427980593335
         }
       ]
@@ -3028,7 +3028,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_pont0005",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -3050,7 +3050,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_pont0005",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -3072,7 +3072,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_pont0005",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -3095,7 +3095,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_pont0005",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -3117,7 +3117,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_pont0005",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
@@ -3139,7 +3139,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_pont0005",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",

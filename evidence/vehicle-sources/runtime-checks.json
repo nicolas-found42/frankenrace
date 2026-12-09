@@ -1,12 +1,12 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 26174,
+  "field_checks": 26573,
   "checks_by_input_layer": {
     "MC3": 364,
     "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 19948,
-    "donor estimate": 233,
+    "donor": 20488,
+    "donor estimate": 92,
     "external": 3653,
     "external estimate": 110,
     "hybrid chart": 2,
@@ -39,8 +39,8 @@
     "mass_kg": 1254,
     "motorcycle_fluids_and_battery_kg": 2,
     "motorcycle_fuel_l": 4,
-    "power_kw": 1240,
-    "power_rpm": 1169,
+    "power_kw": 1241,
+    "power_rpm": 1208,
     "rear_steering": 2,
     "rear_track_m": 1210,
     "redline_rpm": 1028,
@@ -48,11 +48,11 @@
     "road_load": 19,
     "service_brake_mu": 2,
     "steering_lock_rad": 19,
-    "tire_mu": 1,
+    "tire_mu": 162,
     "tire_radius_m": 752,
-    "torque_curve": 541,
-    "torque_nm": 1108,
-    "torque_rpm": 1058,
+    "torque_curve": 634,
+    "torque_nm": 1137,
+    "torque_rpm": 1134,
     "visible_width_m": 1262,
     "wheelbase_m": 1262,
     "width_m": 1262
@@ -85,8 +85,8 @@
     },
     "front_drive_fraction": {
       "MC3 drivetrain": 44,
-      "donor": 739,
-      "donor estimate": 233,
+      "donor": 880,
+      "donor estimate": 92,
       "external": 172,
       "external estimate": 34,
       "qualified bulk": 6
@@ -161,14 +161,14 @@
     },
     "power_kw": {
       "MC3": 65,
-      "donor": 823,
+      "donor": 824,
       "external": 346,
       "external estimate": 3,
       "qualified bulk": 3
     },
     "power_rpm": {
       "MC3": 71,
-      "donor": 801,
+      "donor": 840,
       "external": 292,
       "external estimate": 3,
       "qualified bulk": 2
@@ -207,6 +207,7 @@
       "qualified bulk": 3
     },
     "tire_mu": {
+      "donor": 161,
       "external estimate": 1
     },
     "tire_radius_m": {
@@ -215,18 +216,18 @@
       "external estimate": 6
     },
     "torque_curve": {
-      "donor": 538,
+      "donor": 631,
       "external": 1,
       "external estimate": 2
     },
     "torque_nm": {
-      "donor": 800,
+      "donor": 829,
       "external": 304,
       "external estimate": 2,
       "qualified bulk": 2
     },
     "torque_rpm": {
-      "donor": 778,
+      "donor": 854,
       "external": 276,
       "external estimate": 2,
       "qualified bulk": 2

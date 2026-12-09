@@ -128,13 +128,13 @@
       "gears": 1099,
       "length_m": 908,
       "mass_kg": 1232,
-      "power_kw": 1155,
-      "power_rpm": 986,
+      "power_kw": 1158,
+      "power_rpm": 1029,
       "rear_track_m": 1193,
       "redline_rpm": 1015,
       "reverse_ratio": 1056,
-      "torque_nm": 997,
-      "torque_rpm": 943,
+      "torque_nm": 1027,
+      "torque_rpm": 1027,
       "wheelbase_m": 1178,
       "width_m": 1067
     },
@@ -148,12 +148,12 @@
       "length_m": 122,
       "mass_kg": 223,
       "power_kw": 200,
-      "power_rpm": 136,
+      "power_rpm": 144,
       "rear_track_m": 229,
       "redline_rpm": 171,
       "reverse_ratio": 147,
-      "torque_nm": 128,
-      "torque_rpm": 128,
+      "torque_nm": 134,
+      "torque_rpm": 143,
       "wheelbase_m": 202,
       "width_m": 144
     }
@@ -1310,7 +1310,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 84.59999999999991,
@@ -1352,7 +1352,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 404.33392064,
@@ -1389,7 +1389,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 404.33392064,
@@ -1630,7 +1630,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 404.33392064,
@@ -1872,7 +1872,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.3570000000000002,
@@ -1909,7 +1909,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.3570000000000002,
@@ -2189,7 +2189,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.3570000000000002,
@@ -2264,7 +2264,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 714.0264307301643,
@@ -2301,7 +2301,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 714.0264307301643,
@@ -2581,7 +2581,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 714.0264307301643,
@@ -2822,7 +2822,7 @@
   "input_sha256": {
     "assets/additional_stock.json": "dd980644b15e8f2fa09ab3d2d953df3eb6fdd7b1b5d530a0e86a1036dd5f222d",
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
-    "assets/gt_stock.json": "8a089cce8b371ed0b7a0848e6f2875acd648a1ad5ffc1e6f0dc4965cbf76d240",
+    "assets/gt_stock.json": "457706b10579763f2dd9bb4fef0f125b8080f454dc75f954a8b20b88e7ec0ceb",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",
     "assets/vehicle_specs.json": "d61efee18486c879beefb95da06399e383cc7c47e9a4861b7b709d2cb8520838"
   },
@@ -2830,7 +2830,7 @@
     {
       "bound": 1000,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r390"
@@ -2858,7 +2858,7 @@
     {
       "bound": 478,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r390"
@@ -2886,7 +2886,7 @@
     {
       "bound": 706,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r390"
@@ -2914,7 +2914,7 @@
     {
       "bound": 1080,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "xanavi"
@@ -2942,7 +2942,7 @@
     {
       "bound": 356,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "xanavi"
@@ -2970,7 +2970,7 @@
     {
       "bound": 735,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "xanavi"
@@ -2998,7 +2998,7 @@
     {
       "bound": 900,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r89c"
@@ -3026,7 +3026,7 @@
     {
       "bound": 588,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r89c"
@@ -3054,7 +3054,7 @@
     {
       "bound": 784,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r89c"
@@ -3082,7 +3082,7 @@
     {
       "bound": 900,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r92cp"
@@ -3110,7 +3110,7 @@
     {
       "bound": 588,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r92cp"
@@ -3138,7 +3138,7 @@
     {
       "bound": 784,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r92cp"
@@ -3166,7 +3166,7 @@
     {
       "bound": 1000,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r390"
@@ -3194,7 +3194,7 @@
     {
       "bound": 257,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r390"
@@ -3222,7 +3222,7 @@
     {
       "bound": 490,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data + calibrated donor torque shape",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
       "family": [
         "nissan",
         "r390"
@@ -3250,7 +3250,7 @@
     {
       "bound": 900,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
       "family": [
         "toyota",
         "one"
@@ -3278,7 +3278,7 @@
     {
       "bound": 441.299,
       "class_group": "CULTURE",
-      "donor_source": "GT4 stock game data",
+      "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
       "family": [
         "toyota",
         "one"
@@ -3896,7 +3896,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0,
@@ -4210,7 +4210,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0,
@@ -4249,7 +4249,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0,
@@ -5336,7 +5336,7 @@
         },
         {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.3400000000000003,
@@ -5379,7 +5379,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.39999999999999947,
@@ -5888,7 +5888,7 @@
       "largest_numeric_error": {
         "exact_donor_id": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": null,
             "exact_donor_id": {
@@ -6165,7 +6165,7 @@
         },
         {
           "class_group": "MUSCLE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": null,
             "exact_donor_id": {
@@ -6718,7 +6718,7 @@
         },
         "exact_donor_id": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.016958169999999995,
@@ -7090,7 +7090,7 @@
       "sample": [
         {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.09000000000000002,
@@ -7755,7 +7755,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
               "absolute": 4,
@@ -7837,7 +7837,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0,
@@ -8187,7 +8187,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 1,
@@ -8224,7 +8224,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 1,
@@ -8919,7 +8919,7 @@
         },
         "exact_donor_id": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + native engine map peak estimates",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map peak estimates",
           "errors": {
             "class_fallback": {
               "absolute": 0.766667,
@@ -9378,7 +9378,7 @@
         },
         {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.8953881461138549,
@@ -9440,7 +9440,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "shape_mismatch": true
@@ -10253,7 +10253,7 @@
         },
         "exact_donor_id": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + native engine map peak estimates",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map peak estimates",
           "errors": {
             "class_fallback": {
               "absolute": 0.18400000000000016,
@@ -10658,7 +10658,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.0,
@@ -10699,7 +10699,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.006000000000000227,
@@ -11470,7 +11470,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "SUV",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 961.8240000000001,
@@ -11544,7 +11544,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "LUXURY",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 315.0999999999999,
@@ -11924,7 +11924,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 512.9000000000001,
@@ -11969,7 +11969,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 394.9000000000001,
@@ -12296,42 +12296,42 @@
           "exact_donor_id": {
             "absolute_hit_rate_all": {
               "1": 0.827751,
-              "15": 0.976077,
+              "15": 0.985646,
               "5": 0.952153
             },
             "absolute_hits": {
               "1": 173,
-              "15": 204,
+              "15": 206,
               "5": 199
             },
             "absolute_precision_predicted": {
-              "1": 0.839806,
-              "15": 0.990291,
-              "5": 0.966019
+              "1": 0.831731,
+              "15": 0.990385,
+              "5": 0.956731
             },
-            "abstain": 3,
+            "abstain": 1,
             "cluster_weighted_absolute_rate_all": {
               "1": 0.811518,
-              "15": 0.973822,
+              "15": 0.984293,
               "5": 0.947644
             },
-            "coverage": 0.985646,
+            "coverage": 0.995215,
             "distinct_reference_and_prediction_pairs": 191,
             "duplicate_reference_prediction_rows": 18,
-            "mae": 0.87466339,
+            "mae": 0.95317566,
             "median_abs": 0.125313,
             "n": 209,
-            "p90_abs": 2.206271,
-            "predicted": 206,
+            "p90_abs": 2.454737,
+            "predicted": 208,
             "reference_clusters": 191,
-            "relative_error_eligible": 206,
+            "relative_error_eligible": 208,
             "relative_hits": {
               "0.01": 172,
-              "0.03": 196,
-              "0.1": 203
+              "0.03": 197,
+              "0.1": 205
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.50834359
+            "signed_bias": 0.59037817
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -12740,7 +12740,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 580.996925526624,
@@ -12814,7 +12814,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 429.97192063999995,
@@ -12902,42 +12902,42 @@
         "exact_donor_id": {
           "absolute_hit_rate_all": {
             "1": 0.748954,
-            "15": 0.887029,
+            "15": 0.895397,
             "5": 0.861925
           },
           "absolute_hits": {
             "1": 179,
-            "15": 212,
+            "15": 214,
             "5": 206
           },
           "absolute_precision_predicted": {
-            "1": 0.806306,
-            "15": 0.954955,
-            "5": 0.927928
+            "1": 0.799107,
+            "15": 0.955357,
+            "5": 0.919643
           },
-          "abstain": 17,
+          "abstain": 15,
           "cluster_weighted_absolute_rate_all": {
             "1": 0.726027,
-            "15": 0.876712,
+            "15": 0.885845,
             "5": 0.849315
           },
-          "coverage": 0.92887,
+          "coverage": 0.937238,
           "distinct_reference_and_prediction_pairs": 219,
           "duplicate_reference_prediction_rows": 20,
-          "mae": 10.44652048,
+          "mae": 10.43396173,
           "median_abs": 0.125313,
           "n": 239,
-          "p90_abs": 3.677713,
-          "predicted": 222,
+          "p90_abs": 3.89556,
+          "predicted": 224,
           "reference_clusters": 219,
-          "relative_error_eligible": 222,
+          "relative_error_eligible": 224,
           "relative_hits": {
             "0.01": 178,
-            "0.03": 203,
-            "0.1": 211
+            "0.03": 204,
+            "0.1": 213
           },
           "shape_mismatch": 0,
-          "signed_bias": 9.66939016
+          "signed_bias": 9.66377007
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -12985,8 +12985,8 @@
           "class_fallback": {
             "absolute_hit_rate_all": {
               "1": 0.0,
-              "15": 0.018018,
-              "5": 0.004505
+              "15": 0.017857,
+              "5": 0.004464
             },
             "absolute_hits": {
               "1": 0,
@@ -12995,72 +12995,72 @@
             },
             "absolute_precision_predicted": {
               "1": 0.0,
-              "15": 0.018018,
-              "5": 0.004505
+              "15": 0.017857,
+              "5": 0.004464
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "1": 0.0,
-              "15": 0.019802,
-              "5": 0.00495
+              "15": 0.019608,
+              "5": 0.004902
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 202,
+            "distinct_reference_and_prediction_pairs": 204,
             "duplicate_reference_prediction_rows": 20,
-            "mae": 299.77273064,
+            "mae": 300.40570111,
             "median_abs": 300.33392064,
-            "n": 222,
+            "n": 224,
             "p90_abs": 415.33392064,
-            "predicted": 222,
-            "reference_clusters": 202,
-            "relative_error_eligible": 222,
+            "predicted": 224,
+            "reference_clusters": 204,
+            "relative_error_eligible": 224,
             "relative_hits": {
               "0.01": 1,
               "0.03": 2,
               "0.1": 7
             },
             "shape_mismatch": 0,
-            "signed_bias": 299.16312632
+            "signed_bias": 299.80153968
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "1": 0.806306,
-              "15": 0.954955,
-              "5": 0.927928
+              "1": 0.799107,
+              "15": 0.955357,
+              "5": 0.919643
             },
             "absolute_hits": {
               "1": 179,
-              "15": 212,
+              "15": 214,
               "5": 206
             },
             "absolute_precision_predicted": {
-              "1": 0.806306,
-              "15": 0.954955,
-              "5": 0.927928
+              "1": 0.799107,
+              "15": 0.955357,
+              "5": 0.919643
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "1": 0.787129,
-              "15": 0.950495,
-              "5": 0.920792
+              "1": 0.779412,
+              "15": 0.95098,
+              "5": 0.911765
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 202,
+            "distinct_reference_and_prediction_pairs": 204,
             "duplicate_reference_prediction_rows": 20,
-            "mae": 10.44652048,
+            "mae": 10.43396173,
             "median_abs": 0.125313,
-            "n": 222,
-            "p90_abs": 3.677713,
-            "predicted": 222,
-            "reference_clusters": 202,
-            "relative_error_eligible": 222,
+            "n": 224,
+            "p90_abs": 3.89556,
+            "predicted": 224,
+            "reference_clusters": 204,
+            "relative_error_eligible": 224,
             "relative_hits": {
               "0.01": 178,
-              "0.03": 203,
-              "0.1": 211
+              "0.03": 204,
+              "0.1": 213
             },
             "shape_mismatch": 0,
-            "signed_bias": 9.66939016
+            "signed_bias": 9.66377007
           }
         },
         "held_out_name_neighbor": {
@@ -13190,7 +13190,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 112.33392063999997,
@@ -13235,7 +13235,7 @@
         },
         {
           "class_group": "LUXURY",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
               "absolute": 283.99000618537593,
@@ -13557,43 +13557,43 @@
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "250": 0.946746,
-              "50": 0.928994,
-              "500": 0.970414
+              "250": 0.95858,
+              "50": 0.934911,
+              "500": 0.982249
             },
             "absolute_hits": {
-              "250": 160,
-              "50": 157,
-              "500": 164
+              "250": 162,
+              "50": 158,
+              "500": 166
             },
             "absolute_precision_predicted": {
-              "250": 0.969697,
-              "50": 0.951515,
-              "500": 0.993939
+              "250": 0.95858,
+              "50": 0.934911,
+              "500": 0.982249
             },
-            "abstain": 4,
+            "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.94,
-              "50": 0.92,
-              "500": 0.966667
+              "250": 0.953333,
+              "50": 0.926667,
+              "500": 0.98
             },
-            "coverage": 0.976331,
+            "coverage": 1.0,
             "distinct_reference_and_prediction_pairs": 150,
             "duplicate_reference_prediction_rows": 19,
-            "mae": 17.87878788,
+            "mae": 33.13609467,
             "median_abs": 0,
             "n": 169,
             "p90_abs": 0,
-            "predicted": 165,
+            "predicted": 169,
             "reference_clusters": 150,
-            "relative_error_eligible": 165,
+            "relative_error_eligible": 169,
             "relative_hits": {
-              "0.01": 157,
-              "0.03": 159,
-              "0.1": 165
+              "0.01": 158,
+              "0.03": 160,
+              "0.1": 167
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.90909091
+            "signed_bias": 4.73372781
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -13841,31 +13841,31 @@
             "absolute_precision_predicted": {
               "250": 0.0,
               "50": 0.0,
-              "500": 0.25
+              "500": 0.2
             },
-            "abstain": 6,
+            "abstain": 5,
             "cluster_weighted_absolute_rate_all": {
               "250": 0.0,
               "50": 0.0,
               "500": 0.1
             },
-            "coverage": 0.4,
+            "coverage": 0.5,
             "distinct_reference_and_prediction_pairs": 10,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 1762.5,
-            "median_abs": 1775.0,
+            "mae": 1610,
+            "median_abs": 1300,
             "n": 10,
             "p90_abs": 3000,
-            "predicted": 4,
+            "predicted": 5,
             "reference_clusters": 10,
-            "relative_error_eligible": 4,
+            "relative_error_eligible": 5,
             "relative_hits": {
               "0.01": 0,
               "0.03": 0,
               "0.1": 1
             },
             "shape_mismatch": 0,
-            "signed_bias": -262.5
+            "signed_bias": -10
           }
         }
       },
@@ -13994,7 +13994,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 5770,
@@ -14031,39 +14031,39 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
-              "absolute": 1970,
-              "relative": 0.24625,
-              "signed": -1970
+              "absolute": 4430,
+              "relative": 2.76875,
+              "signed": 4430
             },
             "exact_donor_id": {
-              "absolute": 600,
-              "relative": 0.075,
-              "signed": -600
+              "absolute": 1400,
+              "relative": 0.875,
+              "signed": 1400
             },
             "held_out_name_neighbor": null
           },
           "family": [
-            "honda",
-            "civic"
+            "ford",
+            "t"
           ],
           "game": "gran-turismo-4",
-          "id": "gran-turismo-4/gt4_hond0064",
-          "name": "Honda CIVIC TYPE R (EP) '01",
+          "id": "gran-turismo-4/gt4_ford0013",
+          "name": "Ford Model T Tourer '15",
           "nearest_ids": [],
           "nearest_names": [],
           "nearest_score_or_status": "no_cross_game_cross_family_name_candidate",
           "predictions": {
             "class_fallback": 6030,
-            "exact_donor_id": 7400,
+            "exact_donor_id": 3000,
             "held_out_name_neighbor": null
           },
-          "provenance": "manufacturer_document",
-          "reference": 8000,
+          "provenance": "primary",
+          "reference": 1600,
           "urls": [
-            "https://www.honda.co.jp/factbook/auto/civic-r/200110/08.html"
+            "https://www.thehenryford.org/collections/explore/artifact/230567"
           ]
         },
         "held_out_name_neighbor": {
@@ -14153,43 +14153,43 @@
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "250": 0.853403,
-            "50": 0.837696,
-            "500": 0.874346
+            "250": 0.863874,
+            "50": 0.842932,
+            "500": 0.884817
           },
           "absolute_hits": {
-            "250": 163,
-            "50": 160,
-            "500": 167
+            "250": 165,
+            "50": 161,
+            "500": 169
           },
           "absolute_precision_predicted": {
-            "250": 0.970238,
-            "50": 0.952381,
-            "500": 0.994048
+            "250": 0.959302,
+            "50": 0.936047,
+            "500": 0.982558
           },
-          "abstain": 23,
+          "abstain": 19,
           "cluster_weighted_absolute_rate_all": {
-            "250": 0.835294,
-            "50": 0.817647,
-            "500": 0.858824
+            "250": 0.847059,
+            "50": 0.823529,
+            "500": 0.870588
           },
-          "coverage": 0.879581,
+          "coverage": 0.900524,
           "distinct_reference_and_prediction_pairs": 170,
           "duplicate_reference_prediction_rows": 21,
-          "mae": 17.55952381,
+          "mae": 32.55813953,
           "median_abs": 0.0,
           "n": 191,
           "p90_abs": 0,
-          "predicted": 168,
+          "predicted": 172,
           "reference_clusters": 170,
-          "relative_error_eligible": 168,
+          "relative_error_eligible": 172,
           "relative_hits": {
-            "0.01": 160,
-            "0.03": 162,
-            "0.1": 168
+            "0.01": 161,
+            "0.03": 163,
+            "0.1": 170
           },
           "shape_mismatch": 0,
-          "signed_bias": 0.89285714
+          "signed_bias": 4.65116279
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -14203,164 +14203,124 @@
             "500": 4
           },
           "absolute_precision_predicted": {
-            "250": 0.153846,
-            "50": 0.076923,
-            "500": 0.307692
+            "250": 0.142857,
+            "50": 0.071429,
+            "500": 0.285714
           },
-          "abstain": 178,
+          "abstain": 177,
           "cluster_weighted_absolute_rate_all": {
             "250": 0.011765,
             "50": 0.005882,
             "500": 0.020588
           },
-          "coverage": 0.068063,
+          "coverage": 0.073298,
           "distinct_reference_and_prediction_pairs": 171,
           "duplicate_reference_prediction_rows": 20,
-          "mae": 1103.84615385,
-          "median_abs": 800,
+          "mae": 1096.42857143,
+          "median_abs": 900.0,
           "n": 191,
           "p90_abs": 2250,
-          "predicted": 13,
+          "predicted": 14,
           "reference_clusters": 170,
-          "relative_error_eligible": 13,
+          "relative_error_eligible": 14,
           "relative_hits": {
             "0.01": 1,
             "0.03": 1,
             "0.1": 6
           },
           "shape_mismatch": 0,
-          "signed_bias": -473.07692308
+          "signed_bias": -367.85714286
         }
       },
       "same_support_vs_class": {
         "exact_donor_id": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "250": 0.190476,
-              "50": 0.083333,
-              "500": 0.553571
+              "250": 0.186047,
+              "50": 0.081395,
+              "500": 0.546512
             },
             "absolute_hits": {
               "250": 32,
               "50": 14,
-              "500": 93
+              "500": 94
             },
             "absolute_precision_predicted": {
-              "250": 0.190476,
-              "50": 0.083333,
-              "500": 0.553571
+              "250": 0.186047,
+              "50": 0.081395,
+              "500": 0.546512
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.204082,
-              "50": 0.081633,
-              "500": 0.52381
+              "250": 0.198675,
+              "50": 0.07947,
+              "500": 0.516556
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 147,
+            "distinct_reference_and_prediction_pairs": 151,
             "duplicate_reference_prediction_rows": 21,
-            "mae": 813.875,
+            "mae": 830.10465116,
             "median_abs": 470.0,
-            "n": 168,
+            "n": 172,
             "p90_abs": 1970,
-            "predicted": 168,
-            "reference_clusters": 147,
-            "relative_error_eligible": 168,
+            "predicted": 172,
+            "reference_clusters": 151,
+            "relative_error_eligible": 172,
             "relative_hits": {
               "0.01": 14,
               "0.03": 26,
-              "0.1": 100
+              "0.1": 103
             },
             "shape_mismatch": 0,
-            "signed_bias": -563.2797619
+            "signed_bias": -527.6627907
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "250": 0.970238,
-              "50": 0.952381,
-              "500": 0.994048
+              "250": 0.959302,
+              "50": 0.936047,
+              "500": 0.982558
             },
             "absolute_hits": {
-              "250": 163,
-              "50": 160,
-              "500": 167
+              "250": 165,
+              "50": 161,
+              "500": 169
             },
             "absolute_precision_predicted": {
-              "250": 0.970238,
-              "50": 0.952381,
-              "500": 0.994048
+              "250": 0.959302,
+              "50": 0.936047,
+              "500": 0.982558
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.965986,
-              "50": 0.945578,
-              "500": 0.993197
+              "250": 0.953642,
+              "50": 0.927152,
+              "500": 0.980132
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 147,
+            "distinct_reference_and_prediction_pairs": 151,
             "duplicate_reference_prediction_rows": 21,
-            "mae": 17.55952381,
+            "mae": 32.55813953,
             "median_abs": 0.0,
-            "n": 168,
+            "n": 172,
             "p90_abs": 0,
-            "predicted": 168,
-            "reference_clusters": 147,
-            "relative_error_eligible": 168,
+            "predicted": 172,
+            "reference_clusters": 151,
+            "relative_error_eligible": 172,
             "relative_hits": {
-              "0.01": 160,
-              "0.03": 162,
-              "0.1": 168
+              "0.01": 161,
+              "0.03": 163,
+              "0.1": 170
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.89285714
+            "signed_bias": 4.65116279
           }
         },
         "held_out_name_neighbor": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "250": 0.153846,
-              "50": 0.076923,
-              "500": 0.230769
-            },
-            "absolute_hits": {
-              "250": 2,
-              "50": 1,
-              "500": 3
-            },
-            "absolute_precision_predicted": {
-              "250": 0.153846,
-              "50": 0.076923,
-              "500": 0.230769
-            },
-            "abstain": 0,
-            "cluster_weighted_absolute_rate_all": {
-              "250": 0.153846,
-              "50": 0.076923,
-              "500": 0.230769
-            },
-            "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 13,
-            "duplicate_reference_prediction_rows": 0,
-            "mae": 1082,
-            "median_abs": 970,
-            "n": 13,
-            "p90_abs": 1970,
-            "predicted": 13,
-            "reference_clusters": 13,
-            "relative_error_eligible": 13,
-            "relative_hits": {
-              "0.01": 1,
-              "0.03": 2,
-              "0.1": 4
-            },
-            "shape_mismatch": 0,
-            "signed_bias": -1010.76923077
-          },
-          "held_out_name_neighbor": {
-            "absolute_hit_rate_all": {
-              "250": 0.153846,
-              "50": 0.076923,
-              "500": 0.307692
+              "250": 0.142857,
+              "50": 0.071429,
+              "500": 0.285714
             },
             "absolute_hits": {
               "250": 2,
@@ -14368,33 +14328,73 @@
               "500": 4
             },
             "absolute_precision_predicted": {
-              "250": 0.153846,
-              "50": 0.076923,
-              "500": 0.307692
+              "250": 0.142857,
+              "50": 0.071429,
+              "500": 0.285714
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.153846,
-              "50": 0.076923,
-              "500": 0.307692
+              "250": 0.142857,
+              "50": 0.071429,
+              "500": 0.285714
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 13,
+            "distinct_reference_and_prediction_pairs": 14,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 1103.84615385,
-            "median_abs": 800,
-            "n": 13,
+            "mae": 1038.28571429,
+            "median_abs": 870.0,
+            "n": 14,
+            "p90_abs": 1970,
+            "predicted": 14,
+            "reference_clusters": 14,
+            "relative_error_eligible": 14,
+            "relative_hits": {
+              "0.01": 1,
+              "0.03": 2,
+              "0.1": 5
+            },
+            "shape_mismatch": 0,
+            "signed_bias": -972.14285714
+          },
+          "held_out_name_neighbor": {
+            "absolute_hit_rate_all": {
+              "250": 0.142857,
+              "50": 0.071429,
+              "500": 0.285714
+            },
+            "absolute_hits": {
+              "250": 2,
+              "50": 1,
+              "500": 4
+            },
+            "absolute_precision_predicted": {
+              "250": 0.142857,
+              "50": 0.071429,
+              "500": 0.285714
+            },
+            "abstain": 0,
+            "cluster_weighted_absolute_rate_all": {
+              "250": 0.142857,
+              "50": 0.071429,
+              "500": 0.285714
+            },
+            "coverage": 1.0,
+            "distinct_reference_and_prediction_pairs": 14,
+            "duplicate_reference_prediction_rows": 0,
+            "mae": 1096.42857143,
+            "median_abs": 900.0,
+            "n": 14,
             "p90_abs": 2250,
-            "predicted": 13,
-            "reference_clusters": 13,
-            "relative_error_eligible": 13,
+            "predicted": 14,
+            "reference_clusters": 14,
+            "relative_error_eligible": 14,
             "relative_hits": {
               "0.01": 1,
               "0.03": 1,
               "0.1": 6
             },
             "shape_mismatch": 0,
-            "signed_bias": -473.07692308
+            "signed_bias": -367.85714286
           }
         }
       },
@@ -14438,7 +14438,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 370,
@@ -14475,7 +14475,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 470,
@@ -15120,7 +15120,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "SUV",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.3159399999999999,
@@ -15157,7 +15157,7 @@
         },
         "exact_donor_id": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.013580000000000148,
@@ -15202,7 +15202,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "PERFORMANCE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.013580000000000148,
@@ -15623,7 +15623,7 @@
         },
         {
           "class_group": "MUSCLE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.11417999999999973,
@@ -16154,7 +16154,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 2487.5999999999995,
@@ -16191,7 +16191,7 @@
         },
         "exact_donor_id": {
           "class_group": "MUSCLE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 1505.2399999999998,
@@ -16641,7 +16641,7 @@
         },
         {
           "class_group": "MUSCLE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 1805.2399999999998,
@@ -17161,7 +17161,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
               "absolute": 3.5,
@@ -17198,7 +17198,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
               "absolute": 3.5,
@@ -17603,7 +17603,7 @@
         },
         {
           "class_group": "MUSCLE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.2200000000000002,
@@ -17644,7 +17644,7 @@
         },
         {
           "class_group": "SUV",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 1.3239999999999998,
@@ -17966,43 +17966,43 @@
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "10": 0.966292,
-              "2": 0.926966,
-              "30": 0.988764
-            },
-            "absolute_hits": {
-              "10": 172,
-              "2": 165,
-              "30": 176
-            },
-            "absolute_precision_predicted": {
-              "10": 0.977273,
-              "2": 0.9375,
+              "10": 0.977528,
+              "2": 0.938202,
               "30": 1.0
             },
-            "abstain": 2,
-            "cluster_weighted_absolute_rate_all": {
-              "10": 0.962264,
-              "2": 0.918239,
-              "30": 0.987421
+            "absolute_hits": {
+              "10": 174,
+              "2": 167,
+              "30": 178
             },
-            "coverage": 0.988764,
+            "absolute_precision_predicted": {
+              "10": 0.977528,
+              "2": 0.938202,
+              "30": 1.0
+            },
+            "abstain": 0,
+            "cluster_weighted_absolute_rate_all": {
+              "10": 0.974843,
+              "2": 0.930818,
+              "30": 1.0
+            },
+            "coverage": 1.0,
             "distinct_reference_and_prediction_pairs": 159,
             "duplicate_reference_prediction_rows": 19,
-            "mae": 0.64795215,
+            "mae": 0.6433844,
             "median_abs": 0.16552,
             "n": 178,
             "p90_abs": 0.733115,
-            "predicted": 176,
+            "predicted": 178,
             "reference_clusters": 159,
-            "relative_error_eligible": 176,
+            "relative_error_eligible": 178,
             "relative_hits": {
-              "0.01": 164,
-              "0.03": 172,
-              "0.1": 176
+              "0.01": 166,
+              "0.03": 174,
+              "0.1": 178
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.23197206
+            "signed_bias": 0.22665302
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -18436,7 +18436,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 553.0264307301643,
@@ -18556,43 +18556,43 @@
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "10": 0.870647,
-            "2": 0.835821,
-            "30": 0.890547
+            "10": 0.880597,
+            "2": 0.845771,
+            "30": 0.900498
           },
           "absolute_hits": {
-            "10": 175,
-            "2": 168,
-            "30": 179
+            "10": 177,
+            "2": 170,
+            "30": 181
           },
           "absolute_precision_predicted": {
-            "10": 0.977654,
-            "2": 0.938547,
+            "10": 0.977901,
+            "2": 0.939227,
             "30": 1.0
           },
-          "abstain": 22,
+          "abstain": 20,
           "cluster_weighted_absolute_rate_all": {
-            "10": 0.855556,
-            "2": 0.816667,
-            "30": 0.877778
+            "10": 0.866667,
+            "2": 0.827778,
+            "30": 0.888889
           },
-          "coverage": 0.890547,
+          "coverage": 0.900498,
           "distinct_reference_and_prediction_pairs": 180,
           "duplicate_reference_prediction_rows": 21,
-          "mae": 0.64169803,
+          "mae": 0.6372751,
           "median_abs": 0.16552,
           "n": 201,
-          "p90_abs": 0.733115,
-          "predicted": 179,
+          "p90_abs": 0.69137,
+          "predicted": 181,
           "reference_clusters": 180,
-          "relative_error_eligible": 179,
+          "relative_error_eligible": 181,
           "relative_hits": {
-            "0.01": 167,
-            "0.03": 175,
-            "0.1": 179
+            "0.01": 169,
+            "0.03": 177,
+            "0.1": 181
           },
           "shape_mismatch": 0,
-          "signed_bias": 0.2312118
+          "signed_bias": 0.22598932
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -18641,7 +18641,7 @@
             "absolute_hit_rate_all": {
               "10": 0.0,
               "2": 0.0,
-              "30": 0.005587
+              "30": 0.005525
             },
             "absolute_hits": {
               "10": 0,
@@ -18651,71 +18651,71 @@
             "absolute_precision_predicted": {
               "10": 0.0,
               "2": 0.0,
-              "30": 0.005587
+              "30": 0.005525
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "10": 0.0,
               "2": 0.0,
-              "30": 0.006329
+              "30": 0.00625
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 158,
+            "distinct_reference_and_prediction_pairs": 160,
             "duplicate_reference_prediction_rows": 21,
-            "mae": 563.46448814,
+            "mae": 562.46620574,
             "median_abs": 553.02643073,
-            "n": 179,
-            "p90_abs": 734.70643073,
-            "predicted": 179,
-            "reference_clusters": 158,
-            "relative_error_eligible": 179,
+            "n": 181,
+            "p90_abs": 725.88243073,
+            "predicted": 181,
+            "reference_clusters": 160,
+            "relative_error_eligible": 181,
             "relative_hits": {
               "0.01": 0,
               "0.03": 1,
               "0.1": 3
             },
             "shape_mismatch": 0,
-            "signed_bias": 561.45361028
+            "signed_bias": 560.47754752
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "10": 0.977654,
-              "2": 0.938547,
+              "10": 0.977901,
+              "2": 0.939227,
               "30": 1.0
             },
             "absolute_hits": {
-              "10": 175,
-              "2": 168,
-              "30": 179
+              "10": 177,
+              "2": 170,
+              "30": 181
             },
             "absolute_precision_predicted": {
-              "10": 0.977654,
-              "2": 0.938547,
+              "10": 0.977901,
+              "2": 0.939227,
               "30": 1.0
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "10": 0.974684,
-              "2": 0.93038,
+              "10": 0.975,
+              "2": 0.93125,
               "30": 1.0
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 158,
+            "distinct_reference_and_prediction_pairs": 160,
             "duplicate_reference_prediction_rows": 21,
-            "mae": 0.64169803,
+            "mae": 0.6372751,
             "median_abs": 0.16552,
-            "n": 179,
-            "p90_abs": 0.733115,
-            "predicted": 179,
-            "reference_clusters": 158,
-            "relative_error_eligible": 179,
+            "n": 181,
+            "p90_abs": 0.69137,
+            "predicted": 181,
+            "reference_clusters": 160,
+            "relative_error_eligible": 181,
             "relative_hits": {
-              "0.01": 167,
-              "0.03": 175,
-              "0.1": 179
+              "0.01": 169,
+              "0.03": 177,
+              "0.1": 181
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.2312118
+            "signed_bias": 0.22598932
           }
         },
         "held_out_name_neighbor": {
@@ -18841,7 +18841,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 120.0264307301643,
@@ -18882,7 +18882,7 @@
         },
         {
           "class_group": "LUXURY",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
               "absolute": 653.4845302112442,
@@ -19204,43 +19204,43 @@
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "250": 0.960265,
-              "50": 0.940397,
-              "500": 0.97351
+              "250": 0.97351,
+              "50": 0.94702,
+              "500": 0.986755
             },
             "absolute_hits": {
-              "250": 145,
-              "50": 142,
-              "500": 147
+              "250": 147,
+              "50": 143,
+              "500": 149
             },
             "absolute_precision_predicted": {
-              "250": 0.973154,
-              "50": 0.95302,
-              "500": 0.986577
+              "250": 0.97351,
+              "50": 0.94702,
+              "500": 0.986755
             },
-            "abstain": 2,
+            "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.958015,
-              "50": 0.938931,
-              "500": 0.973282
+              "250": 0.973282,
+              "50": 0.946565,
+              "500": 0.98855
             },
-            "coverage": 0.986755,
+            "coverage": 1.0,
             "distinct_reference_and_prediction_pairs": 133,
             "duplicate_reference_prediction_rows": 18,
-            "mae": 25.83892617,
+            "mae": 27.15231788,
             "median_abs": 0,
             "n": 151,
             "p90_abs": 0,
-            "predicted": 149,
+            "predicted": 151,
             "reference_clusters": 131,
-            "relative_error_eligible": 149,
+            "relative_error_eligible": 151,
             "relative_hits": {
-              "0.01": 141,
-              "0.03": 142,
-              "0.1": 146
+              "0.01": 142,
+              "0.03": 143,
+              "0.1": 148
             },
             "shape_mismatch": 0,
-            "signed_bias": -1.67785235
+            "signed_bias": 0
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -19488,31 +19488,31 @@
             "absolute_precision_predicted": {
               "250": 0.0,
               "50": 0.0,
-              "500": 0.5
+              "500": 0.25
             },
-            "abstain": 7,
+            "abstain": 5,
             "cluster_weighted_absolute_rate_all": {
               "250": 0.0,
               "50": 0.0,
               "500": 0.111111
             },
-            "coverage": 0.222222,
+            "coverage": 0.444444,
             "distinct_reference_and_prediction_pairs": 9,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 1000,
-            "median_abs": 1000.0,
+            "mae": 1275,
+            "median_abs": 1500.0,
             "n": 9,
-            "p90_abs": 1500,
-            "predicted": 2,
+            "p90_abs": 1600,
+            "predicted": 4,
             "reference_clusters": 9,
-            "relative_error_eligible": 2,
+            "relative_error_eligible": 4,
             "relative_hits": {
               "0.01": 0,
               "0.03": 0,
               "0.1": 0
             },
             "shape_mismatch": 0,
-            "signed_bias": 500
+            "signed_bias": 225
           }
         }
       },
@@ -19641,7 +19641,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 3158.4000000000005,
@@ -19678,7 +19678,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 1341.5999999999995,
@@ -19719,7 +19719,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 958.4000000000005,
@@ -19808,43 +19808,43 @@
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "250": 0.860465,
-            "50": 0.843023,
-            "500": 0.872093
+            "250": 0.872093,
+            "50": 0.848837,
+            "500": 0.883721
           },
           "absolute_hits": {
-            "250": 148,
-            "50": 145,
-            "500": 150
+            "250": 150,
+            "50": 146,
+            "500": 152
           },
           "absolute_precision_predicted": {
-            "250": 0.973684,
-            "50": 0.953947,
-            "500": 0.986842
+            "250": 0.974026,
+            "50": 0.948052,
+            "500": 0.987013
           },
-          "abstain": 20,
+          "abstain": 18,
           "cluster_weighted_absolute_rate_all": {
-            "250": 0.843333,
-            "50": 0.826667,
-            "500": 0.856667
+            "250": 0.856667,
+            "50": 0.833333,
+            "500": 0.87
           },
-          "coverage": 0.883721,
+          "coverage": 0.895349,
           "distinct_reference_and_prediction_pairs": 152,
           "duplicate_reference_prediction_rows": 20,
-          "mae": 25.32894737,
+          "mae": 26.62337662,
           "median_abs": 0.0,
           "n": 172,
           "p90_abs": 0,
-          "predicted": 152,
+          "predicted": 154,
           "reference_clusters": 150,
-          "relative_error_eligible": 152,
+          "relative_error_eligible": 154,
           "relative_hits": {
-            "0.01": 144,
-            "0.03": 145,
-            "0.1": 149
+            "0.01": 145,
+            "0.03": 146,
+            "0.1": 151
           },
           "shape_mismatch": 0,
-          "signed_bias": -1.64473684
+          "signed_bias": 0
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -19858,124 +19858,124 @@
             "500": 6
           },
           "absolute_precision_predicted": {
-            "250": 0.272727,
-            "50": 0.181818,
-            "500": 0.545455
+            "250": 0.230769,
+            "50": 0.153846,
+            "500": 0.461538
           },
-          "abstain": 161,
+          "abstain": 159,
           "cluster_weighted_absolute_rate_all": {
             "250": 0.02,
             "50": 0.013333,
             "500": 0.04
           },
-          "coverage": 0.063953,
+          "coverage": 0.075581,
           "distinct_reference_and_prediction_pairs": 151,
           "duplicate_reference_prediction_rows": 21,
-          "mae": 909.09090909,
-          "median_abs": 500,
+          "mae": 1007.69230769,
+          "median_abs": 1200,
           "n": 172,
           "p90_abs": 2000,
-          "predicted": 11,
+          "predicted": 13,
           "reference_clusters": 150,
-          "relative_error_eligible": 11,
+          "relative_error_eligible": 13,
           "relative_hits": {
             "0.01": 2,
             "0.03": 3,
             "0.1": 5
           },
           "shape_mismatch": 0,
-          "signed_bias": 0
+          "signed_bias": -7.69230769
         }
       },
       "same_support_vs_class": {
         "exact_donor_id": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "250": 0.138158,
+              "250": 0.142857,
               "50": 0.0,
-              "500": 0.276316
+              "500": 0.279221
             },
             "absolute_hits": {
-              "250": 21,
+              "250": 22,
               "50": 0,
-              "500": 42
+              "500": 43
             },
             "absolute_precision_predicted": {
-              "250": 0.138158,
+              "250": 0.142857,
               "50": 0.0,
-              "500": 0.276316
+              "500": 0.279221
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.146154,
+              "250": 0.151515,
               "50": 0.0,
-              "500": 0.3
-            },
-            "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 130,
-            "duplicate_reference_prediction_rows": 22,
-            "mae": 996.01052632,
-            "median_abs": 741.6,
-            "n": 152,
-            "p90_abs": 2341.6,
-            "predicted": 152,
-            "reference_clusters": 130,
-            "relative_error_eligible": 152,
-            "relative_hits": {
-              "0.01": 0,
-              "0.03": 13,
-              "0.1": 42
-            },
-            "shape_mismatch": 0,
-            "signed_bias": -278.80315789
-          },
-          "exact_donor_id": {
-            "absolute_hit_rate_all": {
-              "250": 0.973684,
-              "50": 0.953947,
-              "500": 0.986842
-            },
-            "absolute_hits": {
-              "250": 148,
-              "50": 145,
-              "500": 150
-            },
-            "absolute_precision_predicted": {
-              "250": 0.973684,
-              "50": 0.953947,
-              "500": 0.986842
-            },
-            "abstain": 0,
-            "cluster_weighted_absolute_rate_all": {
-              "250": 0.973077,
-              "50": 0.953846,
-              "500": 0.988462
+              "500": 0.30303
             },
             "coverage": 1.0,
             "distinct_reference_and_prediction_pairs": 132,
-            "duplicate_reference_prediction_rows": 20,
-            "mae": 25.32894737,
-            "median_abs": 0.0,
-            "n": 152,
-            "p90_abs": 0,
-            "predicted": 152,
-            "reference_clusters": 130,
-            "relative_error_eligible": 152,
+            "duplicate_reference_prediction_rows": 22,
+            "mae": 992.81558442,
+            "median_abs": 741.6,
+            "n": 154,
+            "p90_abs": 2341.6,
+            "predicted": 154,
+            "reference_clusters": 132,
+            "relative_error_eligible": 154,
             "relative_hits": {
-              "0.01": 144,
-              "0.03": 145,
-              "0.1": 149
+              "0.01": 0,
+              "0.03": 13,
+              "0.1": 43
             },
             "shape_mismatch": 0,
-            "signed_bias": -1.64473684
+            "signed_bias": -267.49922078
+          },
+          "exact_donor_id": {
+            "absolute_hit_rate_all": {
+              "250": 0.974026,
+              "50": 0.948052,
+              "500": 0.987013
+            },
+            "absolute_hits": {
+              "250": 150,
+              "50": 146,
+              "500": 152
+            },
+            "absolute_precision_predicted": {
+              "250": 0.974026,
+              "50": 0.948052,
+              "500": 0.987013
+            },
+            "abstain": 0,
+            "cluster_weighted_absolute_rate_all": {
+              "250": 0.973485,
+              "50": 0.94697,
+              "500": 0.988636
+            },
+            "coverage": 1.0,
+            "distinct_reference_and_prediction_pairs": 134,
+            "duplicate_reference_prediction_rows": 20,
+            "mae": 26.62337662,
+            "median_abs": 0.0,
+            "n": 154,
+            "p90_abs": 0,
+            "predicted": 154,
+            "reference_clusters": 132,
+            "relative_error_eligible": 154,
+            "relative_hits": {
+              "0.01": 145,
+              "0.03": 146,
+              "0.1": 151
+            },
+            "shape_mismatch": 0,
+            "signed_bias": 0
           }
         },
         "held_out_name_neighbor": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "250": 0.272727,
+              "250": 0.230769,
               "50": 0.0,
-              "500": 0.272727
+              "500": 0.230769
             },
             "absolute_hits": {
               "250": 3,
@@ -19983,39 +19983,39 @@
               "500": 3
             },
             "absolute_precision_predicted": {
-              "250": 0.272727,
+              "250": 0.230769,
               "50": 0.0,
-              "500": 0.272727
+              "500": 0.230769
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.272727,
+              "250": 0.230769,
               "50": 0.0,
-              "500": 0.272727
+              "500": 0.230769
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 11,
+            "distinct_reference_and_prediction_pairs": 13,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 892.77818182,
-            "median_abs": 1058.4,
-            "n": 11,
+            "mae": 890.04307692,
+            "median_abs": 958.4,
+            "n": 13,
             "p90_abs": 1658.4,
-            "predicted": 11,
-            "reference_clusters": 11,
-            "relative_error_eligible": 11,
+            "predicted": 13,
+            "reference_clusters": 13,
+            "relative_error_eligible": 13,
             "relative_hits": {
               "0.01": 0,
               "0.03": 3,
               "0.1": 3
             },
             "shape_mismatch": 0,
-            "signed_bias": -541.28727273
+            "signed_bias": -463.15076923
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
-              "250": 0.272727,
-              "50": 0.181818,
-              "500": 0.545455
+              "250": 0.230769,
+              "50": 0.153846,
+              "500": 0.461538
             },
             "absolute_hits": {
               "250": 3,
@@ -20023,33 +20023,33 @@
               "500": 6
             },
             "absolute_precision_predicted": {
-              "250": 0.272727,
-              "50": 0.181818,
-              "500": 0.545455
+              "250": 0.230769,
+              "50": 0.153846,
+              "500": 0.461538
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "250": 0.272727,
-              "50": 0.181818,
-              "500": 0.545455
+              "250": 0.230769,
+              "50": 0.153846,
+              "500": 0.461538
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 11,
+            "distinct_reference_and_prediction_pairs": 13,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 909.09090909,
-            "median_abs": 500,
-            "n": 11,
+            "mae": 1007.69230769,
+            "median_abs": 1200,
+            "n": 13,
             "p90_abs": 2000,
-            "predicted": 11,
-            "reference_clusters": 11,
-            "relative_error_eligible": 11,
+            "predicted": 13,
+            "reference_clusters": 13,
+            "relative_error_eligible": 13,
             "relative_hits": {
               "0.01": 2,
               "0.03": 3,
               "0.1": 5
             },
             "shape_mismatch": 0,
-            "signed_bias": 0
+            "signed_bias": -7.69230769
           }
         }
       },
@@ -20093,7 +20093,7 @@
         },
         {
           "class_group": "LUXURY",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + native engine map torque curve",
           "errors": {
             "class_fallback": {
               "absolute": 1911.7599999999998,
@@ -20130,7 +20130,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 91.59999999999945,
@@ -21357,7 +21357,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.16100000000000003,
@@ -21402,7 +21402,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.0703999999999998,
@@ -22198,7 +22198,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.135,
@@ -22235,7 +22235,7 @@
         },
         "held_out_name_neighbor": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.0040000000000000036,
@@ -22607,7 +22607,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.24299999999999988,
@@ -22648,7 +22648,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
               "absolute": 0.0050000000000001155,
@@ -23167,7 +23167,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
+          "donor_source": "GT4 stock game data (SCUS_973.28 ISO) + calibrated donor torque shape",
           "errors": {
             "class_fallback": null,
             "exact_donor_id": null,
