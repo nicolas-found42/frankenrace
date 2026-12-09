@@ -82,6 +82,8 @@ def read_gt1(carmodels):
             "length_m": values["length_mm"] / 1000,
             "width_m": values["width_mm"] / 1000,
             "wheelbase_m": values["wheelbase_mm"] / 1000,
+            "rear_track_m": values["rear_tread_mm"] / 1000,
+            "rear_track_source": "GT1 native SPEC rear tread",
             "mass_kg": values["mass_kg"],
             "power_kw": round(values["power_raw"] * KW_PER_PS, 6),
             "power_rpm": values["power_rpm"],

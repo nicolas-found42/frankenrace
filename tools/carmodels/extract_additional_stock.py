@@ -15,6 +15,7 @@ FR2 = "ford-racing-2"
 MCLA = "midnight-club-los-angeles"
 MC3 = "midnight-club-3-remix"
 MC3_INDEX_SHA256 = "4d35bc1b59b3661786d5390f1e48ba5ba9746806e052b67d85b1378e5f8d6fa7"
+MC3_PREVIEW_INDEX_SHA256 = "648784ffca2cc15b8b235eaccec0e91e80d32068f05b3c7f14c00b8b23b8ac95"
 MCLA_NATIVE_INDEX_SHA256 = "a851c26638ba8f700d062886394e6c8d8d9ffb1cd579da810b7e353c8fdafbb8"
 MCLA_INDEX_SHA256 = "a8fe37bef1e4a13e5adccfa9eaf2a512dc25780f980a0a680268ae63fbf1d319"
 CONFIG = Path("games") / FR2 / "_shared" / "config"
@@ -124,17 +125,42 @@ def fr2_profiles(carmodels, cars):
     return profiles
 
 
-def mcla_render_wheelbase(folder, entry, native_hashes):
+def read_pinned_preview(folder, entry, profile):
     expected_file = f"previews/{entry['code']}.glb"
-    if entry["file"] != expected_file or entry["source_profile"] != "mcla-xbox360-static-stock-v3":
-        raise ValueError("unexpected MCLA profile or path")
+    if entry["file"] != expected_file or entry["source_profile"] != profile:
+        raise ValueError("unexpected wheel preview profile or path")
     data = (folder / expected_file).read_bytes()
     if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
-        raise ValueError("MCLA GLB differs from its pinned preview")
+        raise ValueError("GLB differs from its pinned wheel preview")
     magic, version, total, size, kind = struct.unpack_from("<4sIII4s", data)
     if (magic, version, total, kind) != (b"glTF", 2, len(data), b"JSON") or 20 + size > len(data):
-        raise ValueError("invalid MCLA GLB header")
-    glb = json.loads(data[20:20 + size])
+        raise ValueError("invalid GLB header")
+    return json.loads(data[20:20 + size])
+
+
+def tire_span_x(glb, node):
+    primitives = glb["meshes"][node["mesh"]]["primitives"]
+    positions = [glb["accessors"][primitive["attributes"]["POSITION"]] for primitive in primitives]
+    left = min(pos["min"][0] for pos in positions)
+    right = max(pos["max"][0] for pos in positions)
+    if not math.isfinite(left) or not math.isfinite(right) or not left < 0 < right:
+        raise ValueError("Wheel mesh does not straddle its lateral origin")
+    return left, right
+
+
+def centered_rear_track(left, right):
+    # A 1 mm tolerance also covers the native MC3 float precision and joint
+    # stagger. An off-centre rear axle cannot be projected as this solver's
+    # single symmetric tread width without a verified track centreline.
+    if not left[0] < 0 < right[0] or min(left[1], right[1], left[2], right[2]) <= 0:
+        return None
+    if max(abs((left[0] + right[0]) / 2), abs(left[1] - right[1]), abs(left[2] - right[2])) > 0.001:
+        return None
+    return round(right[0] - left[0], 6)
+
+
+def mcla_render_axles(folder, entry, native_hashes):
+    glb = read_pinned_preview(folder, entry, "mcla-xbox360-static-stock-v3")
     extras = glb["extras"]
     if extras["vehicle"] != entry["code"] or extras["profile"] != entry["source_profile"]:
         raise ValueError("MCLA GLB identity differs")
@@ -161,13 +187,19 @@ def mcla_render_wheelbase(folder, entry, native_hashes):
         raise ValueError("Unexpected MCLA named wheel set")
 
     tire_model = "tir_bike" if bike else "tir_car"
+    root_nodes = set(glb["scenes"][glb.get("scene", 0)]["nodes"])
+    tire_nodes = {}
     for name, center in centers.items():
         tire_name = f"shared/resources/tires/models/{tire_model}@{name}/model0"
-        nodes = [node for node in glb["nodes"] if node.get("name") == tire_name]
-        if len(nodes) != 1 or tuple(nodes[0]["matrix"][12:15]) != center:
+        nodes = [
+            (i, node) for i, node in enumerate(glb["nodes"])
+            if node.get("name") == tire_name
+        ]
+        if len(nodes) != 1 or tuple(nodes[0][1]["matrix"][12:15]) != center:
             raise ValueError("MCLA tire node differs from the recorded axle")
+        tire_nodes[name] = nodes[0]
     if bike:
-        return motorcycle_wheelbase(*(centers[name] for name in bike_names))
+        return motorcycle_wheelbase(*(centers[name] for name in bike_names)), None
 
     left_front, right_front, left_rear, right_rear = (centers[name] for name in car_names)
     fronts = (left_front, right_front)
@@ -179,7 +211,20 @@ def mcla_render_wheelbase(folder, entry, native_hashes):
             raise ValueError("MCLA axle anchors disagree longitudinally")
     if not max(p[2] for p in fronts) < 0 < min(p[2] for p in rears):
         raise ValueError("MCLA axle order differs")
-    return round((left_rear[2] + right_rear[2] - left_front[2] - right_front[2]) / 2, 6)
+    wheelbase = round((left_rear[2] + right_rear[2] - left_front[2] - right_front[2]) / 2, 6)
+    # The unrotated tyre midplanes in the shared native tyre model lie exactly
+    # on these axle origins. Width/radius preview scaling cannot shift a centred
+    # midplane. The two accepted rotations keep the model X axis lateral.
+    for name in car_names[2:]:
+        index, tire = tire_nodes[name]
+        matrix = tire["matrix"]
+        lo, hi = tire_span_x(glb, tire)
+        if (
+            index not in root_nodes or lo != -hi or not matrix[0]
+            or any(matrix[i] != 0 for i in (1, 2, 4, 6, 8, 9))
+        ):
+            return wheelbase, None
+    return wheelbase, centered_rear_track(left_rear, right_rear)
 
 
 def mcla_profiles(carmodels, cars, published):
@@ -194,18 +239,17 @@ def mcla_profiles(carmodels, cars, published):
     native_hashes = {entry["file"]: entry["sha256"] for entry in json.loads(native_index)["files"]}
     profiles = {}
     for car in cars:
-        if published.get(car["id"], {}).get("wheelbase_m"):
+        reference = published.get(car["id"], {})
+        if reference.get("wheelbase_m") and reference.get("rear_track_m"):
             continue
         code = car["code"].removeprefix("MCLA_").lower()
         try:
-            wheelbase_m = mcla_render_wheelbase(folder, entries[code], native_hashes)
+            wheelbase_m, rear_track_m = mcla_render_axles(folder, entries[code], native_hashes)
         except (KeyError, OSError, TypeError, ValueError, struct.error) as error:
             print(f"Skipping {car['id']}: {error}", file=sys.stderr)
             continue
-        profiles[car["id"]] = {
-            "source": "MCLA render wheelbase + class estimates",
-            "wheelbase_m": wheelbase_m,
-        }
+        retain_model_axles(profiles, car["id"], reference, wheelbase_m, rear_track_m, "MCLA", "class estimates",
+                           "MCLA native XRSC axle bones and centred stock tire midplanes")
     return profiles
 
 
@@ -218,7 +262,7 @@ def motorcycle_wheelbase(front, rear):
     return round(rear[2] - front[2], 6)
 
 
-def mc3_render_wheelbase(folder, entry):
+def mc3_native_wheel_slots(folder, entry):
     from mc3_model import wheel_slots
     from mc3_pck import Pck, read_bones
 
@@ -233,7 +277,11 @@ def mc3_render_wheelbase(folder, entry):
     native_kind = model.data[wrapper + 0xE4]
     if native_kind not in (0, 1) or bool(native_kind) != (len(slots) == 2):
         raise ValueError("MC3 native vehicle kind differs from its wheel joints")
-    if native_kind:
+    return slots
+
+
+def mc3_render_wheelbase(slots):
+    if len(slots) == 2:
         front, rear = sorted(slots, key=lambda slot: slot["axle"])
         return motorcycle_wheelbase(front["translation"], rear["translation"])
 
@@ -246,6 +294,55 @@ def mc3_render_wheelbase(folder, entry):
             raise ValueError("MC3 left and right wheel anchors differ by more than 1 mm longitudinally")
     front, rear = (sum(center[2] for center in axle) / 2 for axle in axles)
     return round(rear - front, 6)
+
+
+def mc3_render_rear_track(folder, preview, native, slots):
+    glb = read_pinned_preview(folder, preview, "mc3-ps2-static-preview-v1")
+    extras = glb["extras"]
+    if extras["car"] != preview["code"] or extras["source_profile"] != preview["source_profile"]:
+        raise ValueError("MC3 GLB identity differs")
+    native_pck = [entry for entry in extras["nativeResources"] if entry["file"] == native["file"]]
+    if len(native_pck) != 1 or (native_pck[0]["sha256"], native_pck[0]["bytes"]) != (native["sha256"], native["bytes"]):
+        raise ValueError("MC3 wheel preview main PCK provenance differs")
+    root_nodes = set(glb["scenes"][glb.get("scene", 0)]["nodes"])
+    centers = []
+    rear = sorted((slot for slot in slots if slot["axle"] == 1), key=lambda slot: slot["translation"][0])
+    for slot in rear:
+        x, y, z = slot["translation"]
+        is_left = x < 0
+        expected_rotation = [0.0, 0.0, 0.0, 1.0] if is_left else [0.0, 1.0, 0.0, 0.0]
+        ends = []
+        for index, node in enumerate(glb["nodes"]):
+            metadata = node.get("extras", {})
+            if metadata.get("nativeBone") != slot["bone"] or metadata.get("nativeWheelComponent") != "tire":
+                continue
+            if (
+                index not in root_nodes or "matrix" in node
+                or tuple(node["translation"]) != (x, y, z)
+                or node["rotation"] != expected_rotation
+            ):
+                raise ValueError("MC3 stock tire placement differs from its native wheel joint")
+            lo, hi = tire_span_x(glb, node)
+            lateral_scale = node["scale"][0]
+            if not math.isfinite(lateral_scale) or lateral_scale <= 0:
+                raise ValueError("MC3 stock tire scale differs")
+            direction = 1 if is_left else -1
+            ends.extend((lo * lateral_scale * direction, hi * lateral_scale * direction))
+        if not ends:
+            raise ValueError("No stock tire mesh for a native MC3 wheel joint")
+        centers.append((x + (min(ends) + max(ends)) / 2, y, z))
+    return centered_rear_track(*centers)
+
+
+def retain_model_axles(profiles, car_id, published, wheelbase, rear_track, game, inherited_source, track_source):
+    fields = {}
+    if wheelbase is not None and not published.get("wheelbase_m"):
+        fields["wheelbase_m"] = wheelbase
+    if rear_track is not None and not published.get("rear_track_m"):
+        fields.update(rear_track_m=rear_track, rear_track_source=track_source)
+    if fields:
+        label = "wheelbase" if "wheelbase_m" in fields else "rear track"
+        profiles[car_id] = {"source": f"{game} render {label} + {inherited_source}", **fields}
 
 
 def mc3_profiles(carmodels, cars, published):
@@ -263,23 +360,37 @@ def mc3_profiles(carmodels, cars, published):
             entries[code] = entry
 
     sys.path.insert(0, str(carmodels.resolve() / "tools"))
+    previews = carmodels / "dealership/public" / MC3
+    data = (previews / "index.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != MC3_PREVIEW_INDEX_SHA256:
+        raise ValueError("Unexpected MC3 preview index")
+    preview_entries = {entry["code"]: entry for entry in json.loads(data)["cars"]}
     profiles = {}
     for car in cars:
-        if published.get(car["id"], {}).get("wheelbase_m"):
+        reference = published.get(car["id"], {})
+        if reference.get("wheelbase_m") and reference.get("rear_track_m"):
             continue
         code = car["code"].removeprefix("MC3_").lower()
         if car["id"] != f"{MC3}/mc3_{code}" or car["code"] != f"MC3_{code.upper()}":
             raise ValueError(f"Unexpected MC3 catalog identity for {car['id']}")
         try:
-            wheelbase_m = mc3_render_wheelbase(folder, entries[code])
+            slots = mc3_native_wheel_slots(folder, entries[code])
         except (KeyError, OSError, TypeError, ValueError, struct.error) as error:
             print(f"Skipping {car['id']}: {error}", file=sys.stderr)
             continue
-        if wheelbase_m is not None:
-            profiles[car["id"]] = {
-                "source": "MC3 render wheelbase + game handling",
-                "wheelbase_m": wheelbase_m,
-            }
+        wheelbase_m = rear_track_m = None
+        if not reference.get("wheelbase_m"):
+            try:
+                wheelbase_m = mc3_render_wheelbase(slots)
+            except ValueError as error:
+                print(f"Skipping {car['id']} wheelbase: {error}", file=sys.stderr)
+        if len(slots) == 4 and not reference.get("rear_track_m"):
+            try:
+                rear_track_m = mc3_render_rear_track(previews, preview_entries[code], entries[code], slots)
+            except (KeyError, OSError, TypeError, ValueError, struct.error) as error:
+                print(f"Skipping {car['id']} rear track: {error}", file=sys.stderr)
+        retain_model_axles(profiles, car["id"], reference, wheelbase_m, rear_track_m, "MC3", "game handling",
+                           "MC3 native PCK wheel joints and transformed stock tire midplanes")
     return profiles
 
 
