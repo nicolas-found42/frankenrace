@@ -4,9 +4,9 @@ The [benchmark](../crates/frankenrace-sim/examples/vehicle_test.rs) reports the 
 
 | Asset benchmark | Original reference | Model match | Simulated / published 0–60 mph | Simulated / published braking |
 |---|---|---|---:|---:|
-| 2007 Chevrolet Corvette Z06 | [Car and Driver, March 2007](https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/) | Same model year, LS7 Z06 trim and six-speed manual. The tested car weighed 3,180 lb. | 4.926 / 3.60 s (+1.326 s) | 70–0 mph, 158.89 / 153 ft (+5.89 ft) |
-| 2003 Dodge Viper SRT-10 | [Car and Driver, November 2002](https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/) | Same model year, V10 roadster trim and six-speed manual. | 4.844 / 3.90 s (+0.944 s) | 70–0 mph, 159.26 / 153 ft (+6.26 ft) |
-| 2006 Dodge Charger SRT8 | [MotorTrend, December 2005](https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review) · [Original issue scan](https://over-drive-magazine.com/wp-content/uploads/2023/03/2005-12-MT-2005-GTO-vs-2006-Charger-Test-1-7.pdf#page=4) | Same model year, 6.1 L SRT8 trim and five-speed automatic. The tested car had Goodyear Eagle F1 Supercar tires. | 5.758 / 5.00 s (+0.758 s) | 60–0 mph, 117.56 / 124 ft (−6.44 ft) |
+| 2007 Chevrolet Corvette Z06 | [Car and Driver, March 2007](https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/) | Same model year, LS7 Z06 trim and six-speed manual. The tested car weighed 3,180 lb. | 4.652 / 3.60 s (+1.052 s) | 70–0 mph, 158.89 / 153 ft (+5.89 ft) |
+| 2003 Dodge Viper SRT-10 | [Car and Driver, November 2002](https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/) | Same model year, V10 roadster trim and six-speed manual. | 4.842 / 3.90 s (+0.942 s) | 70–0 mph, 159.26 / 153 ft (+6.26 ft) |
+| 2006 Dodge Charger SRT8 | [MotorTrend, December 2005](https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review) · [Original issue scan](https://over-drive-magazine.com/wp-content/uploads/2023/03/2005-12-MT-2005-GTO-vs-2006-Charger-Test-1-7.pdf#page=4) | Same model year, 6.1 L SRT8 trim and five-speed automatic. The tested car had Goodyear Eagle F1 Supercar tires. | 5.735 / 5.00 s (+0.735 s) | 60–0 mph, 117.56 / 124 ft (−6.44 ft) |
 | Ford Racing 2 Ford GT | [Car and Driver, August 2005](https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/) | The catalog says 2004. The physical profile represents the 550 hp 2005 production six-speed. The tested car weighed 3,520 lb. The same test also attaches to the two designated 2005 Ford GT donor-game profiles in GT4. | 4.439 / 3.60 s (+0.839 s) | 70–0 mph, 159.10 / 173 ft (−13.90 ft) |
 | 2004 Aston Martin Vanquish | [Autoweek, July 22, 2002](https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/) | Earlier model-year proxy. The 2002 test used the 454 hp standard Vanquish with a six-speed paddle-actuated manual and documented engine-management intervention during the launch. | 5.853 / 5.06 s (+0.793 s) | 60–0 mph, 117.53 / 115 ft (+2.53 ft) |
 
@@ -14,13 +14,13 @@ The [benchmark](../crates/frankenrace-sim/examples/vehicle_test.rs) reports the 
 
 | Asset benchmark | Instantaneous exit (mph) | Final 66-ft average (mph) | Published quarter-mile speed (mph) | Matching skidpad, simulated / published |
 |---|---:|---:|---:|---|
-| 2004 Nissan 350Z Track representative | 106.29 | 105.43 | 100.94 | 200 ft, 0.869 / 0.87 g |
-| 2007 Aston Martin V8 Vantage Roadster | 110.57 | 109.64 | — | — |
+| 2004 Nissan 350Z Track representative | 106.31 | 105.45 | 100.94 | 200 ft, 0.869 / 0.87 g |
+| 2007 Aston Martin V8 Vantage Roadster | 110.74 | 109.81 | — | — |
 | 2007 Chevrolet Corvette Z06 | 128.12 | 126.95 | 122 | 300 ft, 0.960 / 0.99 g |
-| 2003 Dodge Viper SRT-10 | 124.84 | 123.81 | 121 | 300 ft, 0.960 / 1.00 g |
-| 2006 Dodge Charger SRT8 | 112.25 | 111.24 | 106.30 | — |
-| Ford Racing 2 Ford GT production representative | 130.27 | 130.44 | 123 | 300 ft, 0.954 / 0.94 g |
-| GT4 Ford GT ’05, both assets | 132.70 | 131.56 | 123 | 300 ft, 0.951 / 0.94 g |
+| 2003 Dodge Viper SRT-10 | 124.80 | 123.77 | 121 | 300 ft, 0.960 / 1.00 g |
+| 2006 Dodge Charger SRT8 | 112.57 | 111.57 | 106.30 | — |
+| Ford Racing 2 Ford GT production representative | 132.49 | 131.45 | 123 | 300 ft, 0.954 / 0.94 g |
+| GT4 Ford GT ’05, both assets | 132.67 | 131.53 | 123 | 300 ft, 0.951 / 0.94 g |
 | 2004 Aston Martin Vanquish, 2002 proxy | 117.19 | 116.15 | 108.60 | 200 ft, 0.966 / 0.84 g |
 
 **Quarter mile.** The benchmark interpolates the time and instantaneous vehicle speed at the 1,320-ft finish line. It separately calculates the average speed over the final 66 ft by dividing that distance by the elapsed time between interpolated crossings at 1,254 and 1,320 ft. NHRA uses these two timing points and the raceway describes the resulting value as average speed. Period articles in this table publish quarter-mile speed without identifying the speed window. The benchmark attaches their published speed and a conditional delta to the 66-ft output. The instantaneous result is for comparison between simulator protocols. [NHRA timing and scoring](https://media.nhra.com/wp-content/uploads/CWDRS21-MediaGuide.pdf#page=374) · [Sonoma Raceway timing explanation](https://www.sonomaraceway.com/documents/admj_track-materials-nhra-brochure-16.pdf#page=2)

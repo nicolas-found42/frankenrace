@@ -340,8 +340,13 @@ fn drive_force(
         let upshift = gear + 1 < gear_count && {
             let next_ratio = spec.gears[gear + 1] * spec.final_drive;
             let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
-            locked_rpm > spec.redline_rpm * 0.97
-                || (locked_rpm > spec.power_rpm && next_pull > 1.03 * current_pull)
+            if throttle >= 0.90 {
+                // At full demand use available wheel force up to the current gear's limit.
+                locked_rpm >= spec.redline_rpm || next_pull > 1.005 * current_pull
+            } else {
+                locked_rpm > spec.redline_rpm * 0.97
+                    || (locked_rpm > spec.power_rpm && next_pull > 1.03 * current_pull)
+            }
         };
         let downshift = gear > 0 && {
             let previous_ratio = spec.gears[gear - 1] * spec.final_drive;
@@ -763,10 +768,27 @@ mod tests {
     }
 
     #[test]
+    fn z06_full_throttle_keeps_first_at_sixty_mph() {
+        let spec = crate::car_catalog()
+            .by_id("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07")
+            .unwrap()
+            .running_gear();
+        let mut state = DynamicsState {
+            gear: 1,
+            ..Default::default()
+        };
+        let force = drive_force(&mut state, &spec, 60.0 * 0.44704, 1.0, MAX_SUBSTEP_S);
+        assert_eq!(state.gear, 1);
+        assert!(force > 0.0 && state.rpm < spec.redline_rpm);
+        drive_force(&mut state, &spec, 62.0 * 0.44704, 1.0, MAX_SUBSTEP_S);
+        assert_eq!(state.gear, 2);
+    }
+
+    #[test]
     fn gearbox_cuts_power_then_resumes_at_the_higher_ratio() {
         let spec = fixture();
         let mut state = DynamicsState::default();
-        let speed = 0.98 * spec.redline_rpm * (TAU * spec.tire_radius_m)
+        let speed = 1.002 * spec.redline_rpm * (TAU * spec.tire_radius_m)
             / (60.0 * spec.gears[0] * spec.final_drive);
         assert_eq!(
             drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S),
