@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Generate assets/gt_stock.json from the local carmodels donor extracts.
+
+GT4 CHASSIS.percentageF, TIRESIZE, and the older RACINGMODIFY chassis fields:
+https://nenkai.github.io/gt-modding-hub/concepts/specdb/#chassis
+https://nenkai.github.io/gt-modding-hub/concepts/specdb/#tiresize
+https://github.com/Nenkai/PDTools/blob/ffe0bb26/PDTools.SpecDB/Core/Mapping/Tables/RacingModify.cs
+
+Manufacturer tire, width, and track controls for BMW M3 '04, Acura NSX '91
+and Mazda 787B '91:
+https://myair-bdr.bmwgroup.com/static/manual/RadReif/RadReif/00/M-GmbH/MJ2004/e46m3_2004.htm
+https://www.press.bmwgroup.com/italy/article/attachment/T0082320IT/125300#page=10
+https://acuranews.com/en-US/releases/1991-acura-nsx-specifications
+https://www.mazda.com/en/experience/mspr/motorsports/lemans/mazda787b/
+"""
+
+import argparse
+from bisect import bisect_right
+import json
+import math
+from pathlib import Path
+import struct
+import sys
+
+REPO = Path(__file__).resolve().parents[2]
+GT1 = "gran-turismo"
+GT4 = "gran-turismo-4"
+GT1_METADATA = Path("games/gran-turismo/cars/_metadata")
+GT4_SPECDB = Path("games/gran-turismo-4/cars/provenance/specdb/GT4_EU2560")
+KW_PER_PS = 0.73549875
+NM_PER_KGFM = 9.80665
+DRIVE_LAYOUTS = ("FR", "FF", "4WD", "MR", "RR")
+FRONT_DRIVE_FRACTIONS = {"FF": 1.0, "4WD": 0.5, "FR": 0.0, "MR": 0.0, "RR": 0.0}
+
+
+def drive_fields(layout):
+    fields = {"front_drive_fraction": FRONT_DRIVE_FRACTIONS[layout]}
+    if layout == "4WD":
+        fields["front_drive_fraction_estimated"] = True
+    return fields
+
+
+def read_gt1(carmodels):
+    from gt_metadata import load_database
+
+    folder = carmodels / GT1_METADATA
+    database = load_database(folder)
+    spec_rows = (folder / "sections/13.bin").read_bytes()
+    profiles = {}
+    for code, spec in database["specs"].items():
+        offset = 24 + 424 * spec["spec_index"]
+        if spec_rows[offset:offset + 6] != code.encode("ascii") + b"\0":
+            raise ValueError(f"GT1 SPEC identity mismatch for {code}")
+        count = spec_rows[offset + 0x2A]
+        *forward, final = struct.unpack_from("<8H", spec_rows, offset + 0x1A)
+        if not (0 < count <= len(forward) and all(forward[:count]) and not any(forward[count:]) and final > 0):
+            raise ValueError(f"Invalid GT1 SPEC ratio tuple for {code}")
+
+        values = spec["specifications"]
+        catalog_code = "GT_SIMULATION__" + code.upper().replace("-", "_")
+        if catalog_code in profiles:
+            raise ValueError(f"GT1 code collision for {code}")
+        profile = {
+            "source": "GT1 stock game data",
+            "length_m": values["length_mm"] / 1000,
+            "width_m": values["width_mm"] / 1000,
+            "wheelbase_m": values["wheelbase_mm"] / 1000,
+            "mass_kg": values["mass_kg"],
+            "power_kw": round(values["power_raw"] * KW_PER_PS, 6),
+            "power_rpm": values["power_rpm"],
+            **drive_fields(values["drive"]),
+            "gear_count": count,
+            "gears": [value / 1000 for value in forward[:count]],
+            "final_drive": final / 1000,
+        }
+        if values["torque_kgm"] > 0:
+            profile["torque_nm"] = round(values["torque_kgm"] * NM_PER_KGFM, 6)
+            if values["torque_rpm"] > 0:
+                profile["torque_rpm"] = values["torque_rpm"]
+        profiles[catalog_code] = profile
+    return profiles
+
+
+def calibrated_gt4_curve(engine, profile):
+    # EU2560 ENGINE pairs signed kgf·m × 100 with RPM ÷ 100. The stored
+    # simulation map can differ from the car's own displayed stock ratings.
+    size = engine[84]
+    if not 1 <= size <= 24 or engine[111] == 0:
+        return None
+    rev_limit = profile.get("redline_rpm", 0)
+    rpms = [rpm * 100 for rpm in engine[85:109][:size]]
+    torques = [
+        raw * (NM_PER_KGFM / 100) * (engine[111] / 100)
+        for raw in struct.unpack_from("<24h", engine, 30)[:size]
+    ]
+    if any(a >= b for a, b in zip(rpms, rpms[1:])) or any(torque < 0 for torque in torques):
+        return None
+
+    power_kw = profile.get("power_kw", 0)
+    torque_nm = profile.get("torque_nm", 0)
+    power_rpm = profile.get("power_rpm", 0)
+    torque_rpm = profile.get("torque_rpm", 0)
+    end_rpm = min(rpms[-1], rev_limit)
+    if not (power_kw > 0 and torque_nm > 0 and rpms[0] <= torque_rpm < power_rpm <= end_rpm):
+        return None
+    power_torque = power_kw * 60_000 / (power_rpm * math.tau)
+    if power_torque > torque_nm or torque_nm * torque_rpm * math.tau / 60_000 > power_kw:
+        return None
+
+    def donor_torque(rpm):
+        upper = bisect_right(rpms, rpm)
+        if upper == len(rpms):
+            return torques[-1]
+        fraction = (rpm - rpms[upper - 1]) / (rpms[upper] - rpms[upper - 1])
+        return torques[upper - 1] + (torques[upper] - torques[upper - 1]) * fraction
+
+    donor_at_torque_peak = donor_torque(torque_rpm)
+    donor_at_power_peak = donor_torque(power_rpm)
+    if min(donor_at_torque_peak, donor_at_power_peak) <= 0:
+        return None
+    torque_scale = torque_nm / donor_at_torque_peak
+    power_scale = power_torque / donor_at_power_peak
+    if not (0.70 <= torque_scale <= 1.30 and 0.70 <= power_scale <= 1.30):
+        return None
+    if abs(torque_scale - power_scale) > 0.05 * max(torque_scale, power_scale):
+        return None
+
+    knots = sorted(set([rpm for rpm in rpms if rpm <= end_rpm] + [torque_rpm, power_rpm, end_rpm]))
+    curve = []
+    for rpm in knots:
+        blend = max(0.0, min(1.0, (rpm - torque_rpm) / (power_rpm - torque_rpm)))
+        scale = torque_scale + (power_scale - torque_scale) * blend
+        torque = scale * donor_torque(rpm)
+        max_torque = min(torque_nm, power_kw * 60_000 / (max(rpm, 1) * math.tau))
+        if torque > 1.06 * max_torque:
+            return None
+        curve.append([rpm, round(min(torque, max_torque), 6)])
+    return curve
+
+
+def read_gt4(carmodels):
+    from gt4_specdb import Table, car_specs, strings
+
+    folder = carmodels / GT4_SPECDB
+    expected_sizes = {
+        "GENERIC_CAR": 24, "DEFAULT_PARTS": 208, "ENGINE": 113,
+        "DRIVETRAIN": 21, "GEAR": 45, "CHASSIS": 37, "RACINGMODIFY": 29,
+    }
+    tables = {name: Table(folder, name) for name in expected_sizes}
+    if any(tables[name].row_size != size for name, size in expected_sizes.items()):
+        raise ValueError("Unexpected GT4 EU2560 row layout")
+
+    cars = tables["GENERIC_CAR"].by_label()
+    parts = tables["DEFAULT_PARTS"].by_id()
+    engines = tables["ENGINE"].by_id()
+    drivetrains = tables["DRIVETRAIN"].by_id()
+    gears = tables["GEAR"].by_id()
+    chassis_parts = tables["CHASSIS"].by_id()
+    racing_parts = tables["RACINGMODIFY"].by_id()
+    text = strings(folder / "UnistrDB.sdb")
+    profiles = {}
+    for code, spec in car_specs(folder).items():
+        default_parts_id = struct.unpack_from("<i", cars[spec["label"]])[0]
+        keys = {table_id: row_id for row_id, table_id in struct.iter_unpack("<ii", parts[default_parts_id])}
+        engine = engines[keys[tables["ENGINE"].table_id]]
+        drivetrain = drivetrains[keys[tables["DRIVETRAIN"].table_id]]
+        gear = gears[keys[tables["GEAR"].table_id]]
+        chassis = chassis_parts[keys[tables["CHASSIS"].table_id]]
+        racing = racing_parts[keys[tables["RACINGMODIFY"].table_id]]
+        layout = DRIVE_LAYOUTS[drivetrain[16]]
+        power, torque = struct.unpack_from("<2h", engine, 26)
+        power_rpm_id, torque_rpm_id = struct.unpack_from("<2i", engine, 16)
+        final_drive = struct.unpack_from("<h", gear, 28)[0]
+        gear_count, gear_flag = gear[36:38]
+        forward = struct.unpack_from("<11h", gear)
+        ratios = forward[:gear_count]
+        profile = {
+            "source": "GT4 stock game data",
+            "length_m": spec["length_mm"] / 1000,
+            "wheelbase_m": spec["wheelbase_mm"] / 1000,
+            "mass_kg": spec["mass_kg"],
+            # The stock CHASSIS stores percentageF as a whole percent.
+            "front_weight": chassis[28] / 100,
+            **drive_fields(layout),
+        }
+        # In this GT4 revision the default RACINGMODIFY carries the chassis
+        # dimensions. CHASSIS tread and VARIATION model bounds are distinct.
+        front_track_mm, rear_track_mm, width_mm = struct.unpack_from("<3h", racing, 2)
+        profile["width_m"] = width_mm / 1000
+        if front_track_mm > 0:
+            profile["front_track_m"] = front_track_mm / 1000
+        if rear_track_mm > 0:
+            profile["rear_track_m"] = rear_track_mm / 1000
+        # The solver has one effective driven-wheel radius. Use the nominal radius
+        # on the front axle for FF and on the rear axle for the other layouts.
+        tire = spec["front_tire"] if layout == "FF" else spec["rear_tire"]
+        if tire["rim_inches"] <= 24:
+            # Standard tires: half the rim diameter plus section-width × aspect.
+            # The two 1886 entries use exceptional whole-inch rim encodings.
+            radius_mm = tire["rim_inches"] * 12.7 + tire["width_mm"] * tire["aspect"] / 100
+            profile["tire_radius_m"] = round(radius_mm / 1000, 6)
+        if power > 0:
+            profile["power_kw"] = round(power * KW_PER_PS, 6)
+            if text[power_rpm_id].isdigit():
+                profile["power_rpm"] = int(text[power_rpm_id])
+        if torque > 0:
+            profile["torque_nm"] = round(torque * NM_PER_KGFM / 100, 6)
+            if text[torque_rpm_id].isdigit():
+                profile["torque_rpm"] = int(text[torque_rpm_id])
+        if engine[81] > 0:
+            profile["redline_rpm"] = engine[81] * 100
+        curve = calibrated_gt4_curve(engine, profile)
+        if curve is not None:
+            profile["source"] = "GT4 stock game data + calibrated donor torque shape"
+            profile["torque_curve"] = curve
+        if final_drive > 0:
+            profile["final_drive"] = final_drive / 1000
+        if not 1 <= gear_count <= 8:
+            raise ValueError(f"Unsupported GT4 stock gear count for {code}")
+        if gear_flag != 0:
+            # Runtime generates the individual ratios from the stock settings.
+            profile["gear_count"] = gear_count
+        elif all(ratio > 0 for ratio in ratios) and not any(forward[gear_count:]):
+            profile["gear_count"] = gear_count
+            profile["gears"] = [ratio / 1000 for ratio in ratios]
+        profiles["GT4_" + code.upper()] = profile
+    return profiles
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--carmodels", type=Path, default=REPO.parent / "carmodels")
+    parser.add_argument("--catalog", type=Path, default=REPO / "assets/cars/catalog.json")
+    parser.add_argument("--output", type=Path, default=REPO / "assets/gt_stock.json")
+    args = parser.parse_args()
+    sys.path.insert(0, str(args.carmodels.resolve() / "tools"))
+
+    source = {GT1: read_gt1(args.carmodels), GT4: read_gt4(args.carmodels)}
+    profiles = {}
+    for car in json.loads(args.catalog.read_text())["cars"]:
+        profile = source.get(car["game"], {}).get(car["code"])
+        if profile is not None:
+            if car["id"] in profiles:
+                raise ValueError(f"Duplicate catalog ID: {car['id']}")
+            profiles[car["id"]] = profile
+    rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]
+    args.output.write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
