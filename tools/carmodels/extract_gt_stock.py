@@ -39,6 +39,12 @@ DRIVE_LAYOUTS = ("FR", "FF", "4WD", "MR", "RR")
 FRONT_DRIVE_FRACTIONS = {"FF": 1.0, "4WD": 0.5, "FR": 0.0, "MR": 0.0, "RR": 0.0}
 
 
+def native_height_fields(height_mm, source):
+    if height_mm <= 0:
+        return {}
+    return {"height_m": height_mm / 1000, "height_source": source}
+
+
 def drive_fields(layout):
     fields = {"front_drive_fraction": FRONT_DRIVE_FRACTIONS[layout]}
     if layout == "4WD":
@@ -88,6 +94,7 @@ def read_gt1(carmodels):
             "source": "GT1 stock game data",
             "length_m": values["length_mm"] / 1000,
             "width_m": values["width_mm"] / 1000,
+            **native_height_fields(values["height_mm"], "GT1 original native SPEC exterior height"),
             "wheelbase_m": values["wheelbase_mm"] / 1000,
             "front_track_m": values["front_tread_mm"] / 1000,
             "rear_track_m": values["rear_tread_mm"] / 1000,
@@ -389,6 +396,7 @@ def read_gt4(carmodels, published_ratings):
         profile = {
             "source": "GT4 stock game data",
             "length_m": spec["length_mm"] / 1000,
+            **native_height_fields(spec["height_mm"], "GT4 original default CHASSIS exterior height"),
             "wheelbase_m": spec["wheelbase_mm"] / 1000,
             "mass_kg": spec["mass_kg"],
             # The stock CHASSIS stores percentageF as a whole percent.
