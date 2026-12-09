@@ -157,8 +157,7 @@ fn step_chassis(
     let weight = mass * GRAVITY;
     let front_arm = spec.wheelbase_m * (1.0 - spec.front_weight);
     let rear_arm = spec.wheelbase_m * spec.front_weight;
-    // Approximate the chassis as a rectangular mass distribution around its CG.
-    let inertia = mass * (spec.length_m.powi(2) + spec.width_m.powi(2)) / 12.0;
+    let inertia = spec.yaw_inertia_kg_m2();
     let (sin, cos) = motion.heading.sin_cos();
     let u = cos * motion.vx + sin * motion.vy;
     let v = -sin * motion.vx + cos * motion.vy;

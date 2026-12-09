@@ -2,6 +2,8 @@
 
 Frankenrace advances every garage vehicle using its selected dimensions, mass and drivetrain. Evidence varies by vehicle and field. The garage identifies the profile, and the catalog audit exposes its inputs and source links. The simulation still has measurable errors against instrumented cars.
 
+The bulk source comparison covers the full garage and includes false matches, withheld configurations, and a check of the exact inputs selected by the race. [Bulk vehicle audit](vehicle-sources/README.md)
+
 ## Look up a vehicle
 
 ```sh
@@ -39,7 +41,7 @@ A vehicle with an applicable EPA coastdown record uses its target A, B and C coe
 
 ## Repeat a measurement
 
-For a native driving session, point `FRANKENRACE_TELEMETRY_JSONL` at a new file when launching the desktop app. Each JSON line records a vehicle, session, time, driver commands, pose, world velocity, tire compound, water level, grip and chassis telemetry. The recorder samples each racing frame after contact resolution. Its axle forces and acceleration come from the last chassis substep. The contact fields compare the world velocities immediately before and after barrier and vehicle resolution, giving their combined net linear impulse in N·s and the change in yaw rate in rad/s. Scripted pit service, completed cars and replay playback are excluded. Existing capture files are preserved.
+For a native driving session, point `FRANKENRACE_TELEMETRY_JSONL` at a new file when launching the desktop app. Each JSON line records a vehicle, session, time, driver commands, pose, world velocity, tire compound, water level, grip and chassis telemetry. The recorder samples each racing frame after contact resolution. Its axle forces and acceleration come from the last chassis substep. The contact fields compare the world velocities immediately before and after barrier and vehicle resolution, giving their combined net linear impulse in N·s and the change in yaw rate in rad/s. The recorder multiplies that yaw-rate change by the contact solver’s rectangular yaw inertia to obtain `net_angular_impulse_z_nms` in N·m·s. Scripted pit service, completed cars and replay playback are excluded. Existing capture files are preserved.
 
 ```sh
 FRANKENRACE_TELEMETRY_JSONL=/tmp/frankenrace-drive.jsonl cargo run --release --bin frankenrace

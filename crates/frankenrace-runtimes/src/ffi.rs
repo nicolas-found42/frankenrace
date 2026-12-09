@@ -558,6 +558,35 @@ mod collision_tests {
     }
 
     #[test]
+    fn world_unit_contact_yields_si_angular_impulse() {
+        let scale = 10.11;
+        // Parallel 5 m by 2 m bodies overlap by 0.2 m in x. The normal
+        // impulse acts at the midpoint of their faces' y overlap.
+        let mut a = body(-2.4 * scale, 0.0, 1000.0);
+        let mut b = body(2.4 * scale, 0.8 * scale, 2100.0);
+        for body in [&mut a, &mut b] {
+            body.half_length = 2.5 * scale;
+            body.half_width = scale;
+        }
+        a.vx = 8.0 * scale;
+        b.vx = -2.0 * scale;
+        let mut pair = [a, b];
+        solve_with_parity(&mut pair);
+
+        let mut total_spin_impulse = 0.0;
+        for (index, (after, before)) in pair.iter().zip([a, b]).enumerate() {
+            let momentum_change_x_ns = before.mass_kg * (after.vx - before.vx) / scale;
+            let contact_arm_y_m = if index == 0 { 0.4 } else { -0.4 };
+            let torque_impulse_nms = -contact_arm_y_m * momentum_change_x_ns;
+            let inertia_kg_m2 = before.mass_kg * (25.0 + 4.0) / 12.0;
+            let spin_impulse_nms = inertia_kg_m2 * (after.ang_vel - before.ang_vel);
+            close(spin_impulse_nms, torque_impulse_nms);
+            total_spin_impulse += spin_impulse_nms;
+        }
+        assert!(total_spin_impulse > 0.0);
+    }
+
+    #[test]
     fn angled_contact_clips_against_the_second_cars_face() {
         let mut a = body(0.0, 0.0, 1000.0);
         let mut b = body(35.0, 30.0, 1600.0);

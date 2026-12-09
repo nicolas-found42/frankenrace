@@ -27,8 +27,11 @@ impl RaceRecorder {
             let d = car.dynamics;
             let sector = sector_of(car.s);
             let model = sim.car_model_for(car.name);
-            let mass = model.running_gear().operating_mass_kg();
+            let gear = model.running_gear();
+            let mass = gear.operating_mass_kg();
+            let yaw_inertia_kg_m2 = gear.yaw_inertia_kg_m2();
             let [free_vx, free_vy, free_yaw] = d.pre_contact_velocity;
+            let delta_yaw_rate = car.ang_vel - free_yaw;
             let vx = car.vx / WORLD_UNITS_PER_METER;
             let vy = car.vy / WORLD_UNITS_PER_METER;
             let sample = json!({
@@ -45,7 +48,8 @@ impl RaceRecorder {
                          "vx_world_mps": vx, "vy_world_mps": vy},
                 "contact": {"net_impulse_world_x_ns": mass * (vx - free_vx),
                             "net_impulse_world_y_ns": mass * (vy - free_vy),
-                            "delta_yaw_rate_rad_s": car.ang_vel - free_yaw},
+                            "delta_yaw_rate_rad_s": delta_yaw_rate,
+                            "net_angular_impulse_z_nms": yaw_inertia_kg_m2 * delta_yaw_rate},
                 "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
                             "ax_mps2": d.ax_mps2, "ay_mps2": d.ay_mps2, "lean_rad": d.lean_rad,
                             "drive_request_n": d.drive_request_n,
@@ -104,10 +108,10 @@ mod tests {
             .map(|line| serde_json::from_str(line).unwrap())
             .collect();
         assert_eq!(samples.len(), sim.cars.len());
-        let mass = sim
-            .car_model_for(sim.cars[0].name)
-            .running_gear()
-            .operating_mass_kg();
+        let gear = sim.car_model_for(sim.cars[0].name).running_gear();
+        let mass = gear.operating_mass_kg();
+        let inertia_kg_m2 =
+            mass * (gear.length_m * gear.length_m + gear.width_m * gear.width_m) / 12.0;
         assert!(
             (samples[0]["contact"]["net_impulse_world_x_ns"]
                 .as_f64()
@@ -123,6 +127,14 @@ mod tests {
                 + 0.125)
                 .abs()
                 < 1e-12
+        );
+        assert!(
+            (samples[0]["contact"]["net_angular_impulse_z_nms"]
+                .as_f64()
+                .unwrap()
+                + inertia_kg_m2 * 0.125)
+                .abs()
+                < 1e-9
         );
         for (row, car) in samples.iter().zip(sim.cars.iter()) {
             assert_eq!(row["vehicle_id"], sim.car_model_for(car.name).id);

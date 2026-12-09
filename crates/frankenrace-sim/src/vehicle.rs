@@ -285,6 +285,11 @@ impl RunningGear {
         }
     }
 
+    /// Planar rectangular chassis inertia, also used by the contact solver.
+    pub fn yaw_inertia_kg_m2(&self) -> f64 {
+        self.operating_mass_kg() * (self.length_m.powi(2) + self.width_m.powi(2)) / 12.0
+    }
+
     fn overlay(&mut self, f: &'static Fields) {
         macro_rules! apply {
             ($($field:ident),+) => { $(if let Some(value) = f.$field { self.$field = value; })+ };
