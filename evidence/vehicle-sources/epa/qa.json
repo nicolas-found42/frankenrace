@@ -1458,9 +1458,9 @@
       "sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0"
     },
     "gt_stock": {
-      "bytes": 929896,
+      "bytes": 1034571,
       "name": "gt_stock.json",
-      "sha256": "182efcf2ac68266b1485483a423a918bebe49762c6ef2194b3e4792edc549531"
+      "sha256": "819dbe31506bca64aa9c9dace7ef7537896a74ecf06b7433493f4760829d2d0c"
     },
     "known_overlays": {
       "bytes": 442,

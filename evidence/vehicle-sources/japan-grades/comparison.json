@@ -5782,7 +5782,7 @@
           "ucar": 1.48
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -6035,7 +6035,7 @@
           "ucar": 1.48
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -6135,7 +6135,7 @@
           "ucar": 1.48
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -6235,7 +6235,7 @@
           "ucar": 1.49
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -6475,7 +6475,7 @@
           "ucar": 1.49
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369

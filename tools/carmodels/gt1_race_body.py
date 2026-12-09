@@ -150,3 +150,44 @@ def read_race_bodies(metadata):
         code: unique_field_values(setups)
         for code, setups in race_body_candidates(*read_tables(metadata)).items()
     }
+
+
+def default_reverse_ratios(directory, specs, default_equipment, gear_kits):
+    """Expose reverse when the shipped equipment keeps the base gearbox."""
+    archive = set(directory)
+    results = {}
+    seen = set()
+    for equipment in default_equipment:
+        spec_id = word(equipment, 0) & 0xFFF
+        verify(
+            0 < spec_id <= len(specs) and spec_id not in seen,
+            "Invalid GT1 default SPEC",
+        )
+        seen.add(spec_id)
+        base = specs[spec_id - 1]
+        code = base[:5].decode("ascii")
+        racing_id = word(equipment, 0x22)
+        if code not in archive or selected_body(code, racing_id, archive) != code:
+            continue
+        gear_kit = word(equipment, 0x14)
+        verify(gear_kit <= len(gear_kits), f"Invalid GT1 gearbox selection for {code}")
+        if gear_kit:
+            # Parts dispatch copies the seven forward slots and final drive
+            # from TuneCar settings; the reverse slot precedes its destination.
+            chosen_count = gear_kits[gear_kit - 1][0]
+            chosen = struct.unpack_from("<8H", equipment, 0x2E)
+            original = struct.unpack_from("<8H", base, 0x1A)
+            if chosen_count != base[0x2A] or chosen != original:
+                continue
+        reverse = word(base, 0x18)
+        if reverse > 0:
+            results[code] = reverse / 1000
+    return results
+
+
+def read_default_reverse_ratios(metadata):
+    directory, specs, _, equipment = read_tables(metadata)
+    database = checked(metadata / "CARINF.decoded.arc", CARINF_SHA256)
+    return default_reverse_ratios(
+        directory, specs, equipment[0], section(database, 23, b"@(#)GEAR", 68)
+    )

@@ -22,7 +22,8 @@ import sys
 from bisect import bisect_right
 from pathlib import Path
 
-from gt1_race_body import read_race_bodies
+from gt1_race_body import read_default_reverse_ratios, read_race_bodies
+from gt1_race_powertrain import read_race_powertrain
 from gt4_generated_gears import stock_gear_fields
 
 REPO = Path(__file__).resolve().parents[2]
@@ -66,6 +67,7 @@ def read_gt1(carmodels):
     folder = carmodels / GT1_METADATA
     database = load_database(folder)
     spec_rows = (folder / "sections/13.bin").read_bytes()
+    reverse_ratios = read_default_reverse_ratios(folder)
     profiles = {}
     for code, spec in database["specs"].items():
         offset = 24 + 424 * spec["spec_index"]
@@ -96,6 +98,8 @@ def read_gt1(carmodels):
             "gears": [value / 1000 for value in forward[:count]],
             "final_drive": final / 1000,
         }
+        if code in reverse_ratios:
+            profile["reverse_ratio"] = reverse_ratios[code]
         if values["torque_kgm"] > 0:
             profile["torque_nm"] = round(values["torque_kgm"] * NM_PER_KGFM, 6)
             if values["torque_rpm"] > 0:
@@ -104,6 +108,7 @@ def read_gt1(carmodels):
     # Body-only records retain their native render wheelbase. Add invariant
     # mechanical fields where original RACING equipment selects that body.
     race_bodies = read_race_bodies(folder)
+    race_powertrains = read_race_powertrain(folder)
     for code in sorted(set(database["native_codes"]) - database["specs"].keys()):
         catalog_code = "GT_SIMULATION__" + code.upper().replace("-", "_")
         if catalog_code in profiles:
@@ -125,6 +130,7 @@ def read_gt1(carmodels):
                     profile[output] = race_fields[original] / 1000
             if "rear_track_m" in profile:
                 profile["rear_track_source"] = "GT1 native RACING rear tread"
+            profile.update(race_powertrains[code])
         profiles[catalog_code] = profile
     return profiles
 

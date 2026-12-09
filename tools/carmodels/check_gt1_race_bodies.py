@@ -24,6 +24,7 @@ from gt1_race_body import (
     verify,
     word,
 )
+from gt1_race_powertrain import read_race_powertrain
 
 ROOT = Path(__file__).resolve().parents[2]
 DISC_SHA256 = "e1ba7def96b7f213637fa82658b53c34a3a5f6c54df7d7e5ab9c3f53a2d41f03"
@@ -73,7 +74,7 @@ def hash_bytes(data, expected, label):
     verify(hashlib.sha256(data).hexdigest() == expected, f"Wrong {label} digest")
 
 
-def original_inputs(args):
+def original_inputs(args, *, include_menu=False):
     sys.path.insert(0, str(args.carmodels / "tools"))
     from gt_archive import Disc, decompress, file_digest
 
@@ -111,7 +112,11 @@ def original_inputs(args):
     hash_bytes(database, CARINF_SHA256, "decoded CARINF")
     hash_bytes(system, SYSTEM_SHA256, "SYSTEM directory")
     hash_bytes(car_dat, CAR_DAT_SHA256, "CAR archive")
-    return image, database, system
+    return (
+        (image, database, system, menu_image)
+        if include_menu
+        else (image, database, system)
+    )
 
 
 class Original:
@@ -133,28 +138,33 @@ class Original:
     def read(self, address, length):
         return bytes(self.cpu.mem_read(address & 0x1FFFFFFF, length))
 
-    def call(self, entry, a0, a1, a2=0):
+    def call(self, entry, a0, a1=0, a2=0, a3=0, *, instruction_budget=35000):
         from unicorn import mips_const as mips
 
         self.cpu.reg_write(mips.UC_MIPS_REG_A0, a0)
         self.cpu.reg_write(mips.UC_MIPS_REG_A1, a1)
         self.cpu.reg_write(mips.UC_MIPS_REG_A2, a2)
+        self.cpu.reg_write(mips.UC_MIPS_REG_A3, a3)
         self.cpu.reg_write(mips.UC_MIPS_REG_RA, STOP)
         self.cpu.reg_write(mips.UC_MIPS_REG_SP, 0x801FFF00)
-        self.cpu.emu_start(entry, STOP, count=35000)
+        self.cpu.emu_start(entry, STOP, count=instruction_budget)
         verify(
             self.cpu.reg_read(mips.UC_MIPS_REG_PC) == STOP,
             f"Routine {entry:#x} timed out",
         )
+        return self.cpu.reg_read(mips.UC_MIPS_REG_V0)
 
-    def configuration(self, equipment):
+    def configured_spec(self, equipment):
         self.write(0x800BB7C0, equipment[:96])
         self.write(SELECTION, equipment[:96])
         self.write(OUTPUT, bytes(386))
         self.call(RESOLVE_MODEL, 0, DATABASE)
         ordinal = word(self.read(0x800B63F4, 2), 0)
         self.call(BUILD_SPEC, OUTPUT, SELECTION, DATABASE)
-        result = self.read(OUTPUT, 386)
+        return ordinal, self.read(OUTPUT, 386)
+
+    def configuration(self, equipment):
+        ordinal, result = self.configured_spec(equipment)
         return ordinal, {
             field: word(result, offset)
             for field, offset in (FIELDS | LONGITUDINAL).items()
@@ -181,10 +191,6 @@ def verify_asset(stock, catalog, candidates, specs):
         verify(
             all(row.get(field) == value for field, value in expected.items()),
             f"GT1 donor asset differs for {code}",
-        )
-        verify(
-            "power_kw" not in row and "gears" not in row,
-            f"Unqualified GT1 powertrain for {code}",
         )
 
 
@@ -291,6 +297,15 @@ def run(args):
         )
     stock = json.loads(args.assets.read_text())
     verify_asset(stock, catalog, observed, specs)
+    # Keep this receipt about chassis. Powertrain provenance has a separate
+    # source replay, with each installed recipe checked against the same archive.
+    for code, fields in read_race_powertrain(metadata).items():
+        profile = stock[catalog[code]]
+        for field in fields.keys() - {"source"}:
+            profile.pop(field, None)
+        profile["source"] = "GT1 native racing-modification chassis + estimates"
+    for code in base_codes:
+        stock[catalog[code]].pop("reverse_ratio", None)
     longitudinal_comparison = {}
     for code, options in longitudinal.items():
         verify(len(options) == 1, f"Conflicting longitudinal values for {code}")

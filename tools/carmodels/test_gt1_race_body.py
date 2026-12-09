@@ -2,6 +2,7 @@ import struct
 import unittest
 
 from gt1_race_body import (
+    default_reverse_ratios,
     equipped_rows,
     race_body_candidates,
     selected_body,
@@ -34,6 +35,39 @@ def equipment(spec_id, racing_id=0, lightweight=0):
 
 
 class Gt1RaceBodyTests(unittest.TestCase):
+    def test_default_reverse_requires_an_exact_body_and_forward_gearset(self):
+        stock = spec("dvpgn", 1470)
+        stock[0x2A] = 2
+        forward = (2660, 1780, 0, 0, 0, 0, 0, 3070)
+        struct.pack_into("<H8H", stock, 0x18, 2900, *forward)
+        archive = {"dvpgn", "dvpgr"}
+        self.assertEqual(
+            default_reverse_ratios(archive, [stock], [equipment(1)], []),
+            {"dvpgn": 2.9},
+        )
+        self.assertEqual(default_reverse_ratios(archive, [stock], [], []), {})
+        self.assertEqual(
+            default_reverse_ratios(archive, [stock], [equipment(1, racing_id=1)], []),
+            {},
+        )
+        selected = equipment(1)
+        struct.pack_into("<H", selected, 0x14, 1)
+        struct.pack_into("<8H", selected, 0x2E, *forward)
+        kit = bytes([2]) + bytes(67)
+        self.assertEqual(
+            default_reverse_ratios(archive, [stock], [selected], [kit]),
+            {"dvpgn": 2.9},
+        )
+        struct.pack_into("<H", selected, 0x3C, 4333)
+        self.assertEqual(
+            default_reverse_ratios(archive, [stock], [selected], [kit]), {}
+        )
+        struct.pack_into("<8H", selected, 0x2E, *forward)
+        struct.pack_into("<H", stock, 0x18, 0)
+        self.assertEqual(
+            default_reverse_ratios(archive, [stock], [selected], [kit]), {}
+        )
+
     def test_native_exact_body_lookup_and_variant_fallback(self):
         archive = {"dvpgn", "dvpgr", "d-pgr", "n590n"}
         self.assertEqual(selected_body("dvpgn", 0, archive), "dvpgn")

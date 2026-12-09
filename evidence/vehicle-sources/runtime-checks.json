@@ -1,12 +1,12 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 22364,
+  "field_checks": 24270,
   "checks_by_input_layer": {
     "MC3": 374,
     "MC3 drivetrain": 47,
     "catalog": 1262,
-    "donor": 16335,
-    "donor estimate": 190,
+    "donor": 18198,
+    "donor estimate": 233,
     "external": 3529,
     "external estimate": 89,
     "hybrid chart": 2,
@@ -21,12 +21,12 @@
     "cvt": 5,
     "drag_area_m2": 12,
     "electric_drive": 1,
-    "final_drive": 987,
-    "front_drive_fraction": 1069,
+    "final_drive": 1146,
+    "front_drive_fraction": 1228,
     "front_track_m": 1202,
     "front_weight": 750,
-    "gear_count": 1075,
-    "gears": 982,
+    "gear_count": 1234,
+    "gears": 1141,
     "gearset_reduction": 25,
     "governed_speed_mps": 15,
     "hybrid": 2,
@@ -37,19 +37,19 @@
     "mass_kg": 1254,
     "motorcycle_fluids_and_battery_kg": 2,
     "motorcycle_fuel_l": 4,
-    "power_kw": 1080,
-    "power_rpm": 1009,
+    "power_kw": 1239,
+    "power_rpm": 1168,
     "rear_track_m": 1209,
-    "redline_rpm": 865,
-    "reverse_ratio": 772,
+    "redline_rpm": 1024,
+    "reverse_ratio": 1088,
     "road_load": 19,
     "service_brake_mu": 2,
     "steering_lock_rad": 4,
     "tire_mu": 1,
     "tire_radius_m": 752,
-    "torque_curve": 382,
-    "torque_nm": 945,
-    "torque_rpm": 895,
+    "torque_curve": 541,
+    "torque_nm": 1104,
+    "torque_rpm": 1054,
     "visible_width_m": 1262,
     "wheelbase_m": 1262,
     "width_m": 1262
@@ -76,14 +76,14 @@
       "external": 1
     },
     "final_drive": {
-      "donor": 893,
+      "donor": 1052,
       "external": 92,
       "external estimate": 2
     },
     "front_drive_fraction": {
       "MC3 drivetrain": 47,
-      "donor": 623,
-      "donor estimate": 190,
+      "donor": 739,
+      "donor estimate": 233,
       "external": 169,
       "external estimate": 34,
       "qualified bulk": 6
@@ -99,12 +99,12 @@
     },
     "gear_count": {
       "MC3": 71,
-      "donor": 805,
+      "donor": 964,
       "external": 196,
       "external estimate": 3
     },
     "gears": {
-      "donor": 885,
+      "donor": 1044,
       "external": 92,
       "external estimate": 5
     },
@@ -149,14 +149,14 @@
     },
     "power_kw": {
       "MC3": 67,
-      "donor": 664,
+      "donor": 823,
       "external": 344,
       "external estimate": 3,
       "qualified bulk": 2
     },
     "power_rpm": {
       "MC3": 74,
-      "donor": 642,
+      "donor": 801,
       "external": 288,
       "external estimate": 3,
       "qualified bulk": 2
@@ -168,13 +168,13 @@
     },
     "redline_rpm": {
       "MC3": 84,
-      "donor": 751,
+      "donor": 910,
       "external": 25,
       "external estimate": 4,
       "qualified bulk": 1
     },
     "reverse_ratio": {
-      "donor": 700,
+      "donor": 1016,
       "external": 48,
       "external estimate": 2,
       "motorcycle constraint": 19,
@@ -200,18 +200,18 @@
       "external estimate": 2
     },
     "torque_curve": {
-      "donor": 379,
+      "donor": 538,
       "external": 1,
       "external estimate": 2
     },
     "torque_nm": {
-      "donor": 641,
+      "donor": 800,
       "external": 300,
       "external estimate": 2,
       "qualified bulk": 2
     },
     "torque_rpm": {
-      "donor": 619,
+      "donor": 778,
       "external": 272,
       "external estimate": 2,
       "qualified bulk": 2
