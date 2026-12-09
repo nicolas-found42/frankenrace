@@ -682,7 +682,8 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
         if (in.color.a < 0.75 && tex_s.a < 0.35) {
             discard;
         }
-        albedo = pow(tex_s.rgb, vec3<f32>(2.2));
+        // Respect glTF 2.0 baseColorFactor * baseColorTexture (e.g. dark GT4 tire & MCLA trim tint)
+        albedo = pow(tex_s.rgb, vec3<f32>(2.2)) * pow(in.color.rgb, vec3<f32>(2.2));
         // Custom GT4 Pat0 paint override on clearcoat body panels (preserves panel seams & decals)
         if (car_u.flags.w > 1.5 && in.clearcoat > 0.72) {
             let luma = dot(albedo, vec3<f32>(0.299, 0.587, 0.114));
@@ -757,16 +758,17 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             clearcoat = 0.8;
         }
         case 8u: { // Headlamps
-            albedo = vec3<f32>(0.95, 0.96, 1.0);
+            albedo = vec3<f32>(0.86, 0.89, 0.94);
+            metallic = 0.25;
             roughness = 0.08;
-            let hl = mix(0.65, 6.5, car_u.flags.x);
+            let hl = mix(0.18, 6.2, car_u.flags.x);
             emissive = vec3<f32>(1.0, 0.95, 0.84) * hl;
         }
         case 9u: { // Taillamps & Brake Lights
-            albedo = vec3<f32>(0.45, 0.01, 0.02);
+            albedo = vec3<f32>(0.42, 0.015, 0.02);
             roughness = 0.12;
-            let tail_base = mix(0.35, 1.8, frame.sun_color.w);
-            let brake_boost = car_u.flags.y * 6.5;
+            let tail_base = mix(0.12, 1.8, frame.sun_color.w);
+            let brake_boost = car_u.flags.y * mix(2.2, 6.5, frame.sun_color.w);
             emissive = vec3<f32>(1.0, 0.04, 0.03) * (tail_base + brake_boost);
         }
         case 10u: { // Reverse Lamp
@@ -775,12 +777,18 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             emissive = vec3<f32>(0.92, 0.96, 1.0) * (car_u.flags.z * 4.5);
         }
         default: { // Textured GT4/MC3/GT1 livery & wheels (`11`)
-            // Respect per-vertex clearcoat so textured rubber tires stay matte while painted panels stay glossy,
-            // and enforce a roughness floor to prevent blown-out white horizontal specular bands on decks.
+            // Respect per-vertex clearcoat so textured rubber tires stay rich dark matte while painted panels stay glossy.
+            let is_rubber_part = in.clearcoat < 0.14;
             let is_matte_part = in.clearcoat < 0.52;
-            metallic = select(0.22, 0.04, is_matte_part);
-            roughness = select(0.28, 0.72, is_matte_part);
-            clearcoat = select(clamp(in.clearcoat, 0.45, 0.80), in.clearcoat * 0.35, is_matte_part);
+            if (is_rubber_part) {
+                metallic = 0.0;
+                roughness = 0.88;
+                clearcoat = 0.0;
+            } else {
+                metallic = select(0.22, 0.04, is_matte_part);
+                roughness = select(0.28, 0.72, is_matte_part);
+                clearcoat = select(clamp(in.clearcoat, 0.45, 0.80), in.clearcoat * 0.35, is_matte_part);
+            }
         }
     }
 
@@ -797,14 +805,14 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     let amb = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, hemi);
     lit += albedo * amb * (1.0 - metallic * 0.65) * 0.52 * mix(0.62, 1.0, shadow);
 
-    // Live 256^2 x 6 city reflection cubemap on clearcoat paint, glass & chrome!
+    // Live 256^2 x 6 city reflection cubemap on clearcoat paint, glass & chrome (Lagarde roughness-attenuated Fresnel prevents frosted white halos on matte rubber tires!)
     let refl = reflect(-v, n);
     let ndv = max(dot(n, v), 0.04);
     let f0 = mix(vec3<f32>(0.04), albedo, metallic);
-    let fres = f0 + (vec3<f32>(1.0) - f0) * pow(1.0 - ndv, 5.0);
+    let fres = f0 + (max(vec3<f32>(1.0 - roughness), f0) - f0) * pow(1.0 - ndv, 5.0);
     let cc_fres = (0.04 + 0.96 * pow(1.0 - ndv, 5.0)) * clearcoat;
     let env_rad = sample_env_ibl(refl, roughness);
-    lit += env_rad * (fres * (1.0 - roughness * 0.80) + vec3<f32>(cc_fres * 0.22)) * env_shadow_scale;
+    lit += env_rad * (fres * (1.0 - roughness * 0.82) + vec3<f32>(cc_fres * 0.22)) * env_shadow_scale;
 
     lit += eval_dynamic_lights(in.world_pos, n, v, albedo, metallic, roughness, clearcoat);
     lit += emissive;

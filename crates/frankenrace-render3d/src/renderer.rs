@@ -1978,27 +1978,43 @@ impl Renderer3d {
 
         let mut gpu_spots = [GpuSpotBeam { pos_range: [0.0; 4], dir_cos: [0.0; 4], color_int: [0.0; 4] }; MAX_DYNAMIC_SPOTS];
         let mut spot_count = 0usize;
-        let headlamp_strength = (0.30 + 5.0 * atmo.night_factor).clamp(0.0, 5.4);
+        // Gate headlamp projection beams strictly to dusk/night (zero bright beams on sunlit midday asphalt)
+        let headlamp_strength = if atmo.night_factor > 0.12 {
+            (((atmo.night_factor - 0.12) / 0.88) * 5.2).clamp(0.0, 5.4)
+        } else {
+            0.0
+        };
+        let brake_bounce_strength = if atmo.night_factor > 0.15 {
+            (((atmo.night_factor - 0.15) / 0.85) * 0.16).clamp(0.0, 0.18)
+        } else {
+            0.0
+        };
 
         let mut car_ao = [GpuCarShadowBox { pos_yaw: [0.0; 4], half_ext: [0.0; 4] }; 4];
         for (ci, car) in snap.cars.iter().enumerate() {
             if ci < 4 {
                 let fwd = car.forward_xz();
                 let center = car.pos_m + fwd * car.body_center_offset_m;
+                let ao_half_w = if car.is_motorcycle {
+                    (car.width_m * 0.28).clamp(0.18, 0.30)
+                } else {
+                    car.width_m * 0.5
+                };
                 car_ao[ci] = GpuCarShadowBox {
                     pos_yaw: [center.x, car.pos_m.y, center.z, car.heading_rad],
-                    half_ext: [car.length_m * 0.5, car.width_m * 0.5, 1.0, 0.0],
+                    half_ext: [car.length_m * 0.5, ao_half_w, 1.0, 0.0],
                 };
             }
             let fwd = car.forward_xz();
             let right = car.right_xz();
             let beam_dir = (fwd - Vec3::Y * 0.34).normalize();
-            if headlamp_strength > 0.25 && spot_count + 2 <= MAX_DYNAMIC_SPOTS {
+            if headlamp_strength > 0.05 && spot_count + 2 <= MAX_DYNAMIC_SPOTS {
                 let front_x = car.body_center_offset_m + car.length_m * 0.44;
+                let lateral = if car.is_motorcycle { 0.08 } else { car.width_m * 0.32 };
                 for side in [-1.0f32, 1.0f32] {
                     let origin = car.pos_m
                         + fwd * front_x
-                        + right * (side * car.width_m * 0.32)
+                        + right * (side * lateral)
                         + Vec3::Y * 0.56;
                     gpu_spots[spot_count] = GpuSpotBeam {
                         pos_range: [origin.x, origin.y, origin.z, 72.0],
@@ -2008,16 +2024,17 @@ impl Renderer3d {
                     spot_count += 1;
                 }
             }
-            if car.braking_visual && light_count + 2 <= MAX_DYNAMIC_LIGHTS {
-                // Subtle twin taillight crimson road-bounce behind left/right lamp clusters (no center hotspot orb)
+            if car.braking_visual && brake_bounce_strength > 0.005 && light_count + 2 <= MAX_DYNAMIC_LIGHTS {
+                // Dusk/night crimson road-bounce behind tail clusters (placed low & back so it lights road, not rear bumper)
+                let lateral = if car.is_motorcycle { 0.08 } else { car.width_m * 0.34 };
                 for side in [-1.0f32, 1.0f32] {
                     let tail = car.pos_m
-                        + fwd * (car.body_center_offset_m - car.length_m * 0.5 - 0.35)
-                        + right * (side * car.width_m * 0.34)
-                        + Vec3::Y * 0.42;
+                        + fwd * (car.body_center_offset_m - car.length_m * 0.5 - 0.55)
+                        + right * (side * lateral)
+                        + Vec3::Y * 0.28;
                     gpu_lights[light_count] = GpuLightPoint {
-                        pos_radius: [tail.x, tail.y, tail.z, 3.2],
-                        color_int: [1.0, 0.06, 0.04, 0.07 + 0.11 * atmo.night_factor],
+                        pos_radius: [tail.x, tail.y, tail.z, 3.0],
+                        color_int: [1.0, 0.06, 0.04, brake_bounce_strength],
                     };
                     light_count += 1;
                 }
@@ -2164,7 +2181,11 @@ impl Renderer3d {
                     model: model_mat.to_cols_array_2d(),
                     accent: [paint_rgb[0], paint_rgb[1], paint_rgb[2], brake_heat],
                     flags: [
-                        if atmo.night_factor > 0.2 { 1.0 } else { 0.25 },
+                        if atmo.night_factor > 0.18 {
+                            ((atmo.night_factor - 0.18) / 0.82).clamp(0.0, 1.0)
+                        } else {
+                            0.0
+                        },
                         if car.braking_visual { 1.0 } else { 0.0 },
                         if car.reverse { 1.0 } else { 0.0 },
                         tex_flag,

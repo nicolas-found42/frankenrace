@@ -29,6 +29,8 @@ struct Args {
     orbit_yaw: f32,
     orbit_pitch: f32,
     orbit_dist: f32,
+    orbit_spin: bool,
+    parked: bool,
     hud: bool,
     brake_test: bool,
     steer_test: f32,
@@ -56,6 +58,8 @@ fn parse_args() -> Args {
         orbit_yaw: 0.62,
         orbit_pitch: 0.22,
         orbit_dist: 5.4,
+        orbit_spin: false,
+        parked: false,
         hud: true,
         brake_test: false,
         steer_test: 0.0,
@@ -100,6 +104,8 @@ fn parse_args() -> Args {
             "--orbit-yaw" => a.orbit_yaw = next(&mut i).parse().unwrap_or(a.orbit_yaw),
             "--orbit-pitch" => a.orbit_pitch = next(&mut i).parse().unwrap_or(a.orbit_pitch),
             "--orbit-dist" => a.orbit_dist = next(&mut i).parse().unwrap_or(a.orbit_dist),
+            "--orbit-spin" => a.orbit_spin = true,
+            "--parked" => a.parked = true,
             "--no-hud" => a.hud = false,
             "--hud" => a.hud = true,
             "--brake" => a.brake_test = true,
@@ -170,7 +176,7 @@ fn main() -> Result<(), String> {
     if let Some(car_id) = &args.car_id {
         sim.set_car_model(0, car_id);
     }
-    sim.auto_drive = true;
+    sim.auto_drive = !args.parked;
     sim.show_hud = args.hud;
     sim.light = if !(6.5..17.5).contains(&args.tod) {
         if (17.5..20.2).contains(&args.tod) || (5.2..6.5).contains(&args.tod) {
@@ -202,7 +208,10 @@ fn main() -> Result<(), String> {
     let vh = f64::from(args.height);
 
     for step in 0..args.steps {
-        if args.brake_test && step + 35 >= args.steps {
+        if args.parked {
+            input.throttle = false;
+            input.brake = true;
+        } else if args.brake_test && step + 35 >= args.steps {
             sim.auto_drive = false;
             input.throttle = false;
             input.brake = true;
@@ -312,7 +321,12 @@ fn main() -> Result<(), String> {
 
         let mut stdin = child.stdin.take().ok_or("ffmpeg stdin")?;
         let sim_dt = 1.0 / f64::from(args.fps);
-        for _ in 0..args.frames {
+        let base_yaw = tracker.orbit_yaw_rad;
+        for f_idx in 0..args.frames {
+            if args.orbit_spin {
+                let frac = f_idx as f32 / args.frames.max(1) as f32;
+                tracker.orbit_yaw_rad = base_yaw + frac * std::f32::consts::TAU;
+            }
             sim.step(sim_dt, input, vw, vh);
             sim.water = [f64::from(args.wet); 6];
             sim.showers = [f64::from(args.rain); 6];
