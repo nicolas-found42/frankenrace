@@ -610,6 +610,26 @@
     ],
     "source": "US federal fuel economy model-year family"
   },
+  "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+    "field_sources": {
+      "road_load": {
+        "epa": "08tstcar.csv, line 2167, vehicle 07CP1064, test 1072888; 08tstcar.csv, line 2168, vehicle 07CP1064, test 1072887"
+      }
+    },
+    "references": [
+      "https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1",
+      "https://landrover.narod.ru/engines.pdf#page=33",
+      "https://landrover.narod.ru/engines.pdf#page=93",
+      "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=25",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+    ],
+    "road_load": [
+      268.45017448097116,
+      5.044846901702473,
+      0.6588481917542081
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
   "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08": {
     "field_sources": {
       "front_drive_fraction": {

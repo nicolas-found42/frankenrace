@@ -1,25 +1,25 @@
 {
   "counts": {
-    "anchored_catalog_rows": 20,
-    "candidate": 9,
+    "anchored_catalog_rows": 21,
+    "candidate": 10,
     "catalog_rows": 1262,
     "conflicting_target_coefficients": 2,
     "epa_rows_with_target_abc": 21007,
     "epa_test_rows": 52865,
     "existing_overlay": 1,
     "full_discovery_catalog_rows_with_abc_hits": 166,
-    "full_discovery_catalog_rows_with_hits": 357,
+    "full_discovery_catalog_rows_with_hits": 359,
     "full_discovery_exact_year_rows_with_abc_hits": 124,
     "full_discovery_exact_year_rows_with_hits": 294,
     "full_discovery_rows_with_native_only_groups": 3,
-    "loose_catalog_matches": 196,
-    "loose_catalog_matches_with_abc": 83,
+    "loose_catalog_matches": 198,
+    "loose_catalog_matches_with_abc": 85,
     "missing_target_coefficients_in_configuration": 2,
     "native_or_test_grade_unresolved": 5,
     "no_exact_epa_configuration": 1,
-    "strict_identity_candidates": 19,
+    "strict_identity_candidates": 20,
     "year_unavailable": 136,
-    "year_unknown": 292
+    "year_unknown": 294
   },
   "decisions": {
     "ford-racing-2/focus_svt": {
@@ -758,7 +758,7 @@
       "status": "candidate",
       "stock_field_assessment": {
         "front_drive_fraction": {
-          "authored_front_drive_fraction": null,
+          "authored_front_drive_fraction": 0.15,
           "binary_front_drive_fraction": null,
           "donor_front_drive_fraction": null,
           "epa_drive_code": "4",
@@ -855,7 +855,7 @@
       "status": "conflicting_target_coefficients",
       "stock_field_assessment": {
         "front_drive_fraction": {
-          "authored_front_drive_fraction": null,
+          "authored_front_drive_fraction": 0.4,
           "binary_front_drive_fraction": null,
           "donor_front_drive_fraction": null,
           "epa_drive_code": "4",
@@ -1112,7 +1112,7 @@
         },
         "power_kw": {
           "anchor_rated_hp": 300,
-          "authored_power_kw": null,
+          "authored_power_kw": 223.709962,
           "donor_power_kw": null,
           "mechanical_hp_kw": "0.74569987158227022",
           "rated_kw": 223.70996147468108,
@@ -1241,7 +1241,7 @@
       "status": "conflicting_target_coefficients",
       "stock_field_assessment": {
         "front_drive_fraction": {
-          "authored_front_drive_fraction": null,
+          "authored_front_drive_fraction": 0.4,
           "binary_front_drive_fraction": null,
           "donor_front_drive_fraction": null,
           "epa_drive_code": "4",
@@ -1330,17 +1330,72 @@
           ]
         }
       ]
+    },
+    "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 6,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 0.5,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "no_binary_driven_axle",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 390,
+          "authored_power_kw": 290.823,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 290.8229499170854,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
+      "strict_rows": [
+        {
+          "drive": "4",
+          "engine_code": "AJ42-07A",
+          "equivalent_test_weight_lb": 6000,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2167, vehicle 07CP1064, test 1072888",
+          "rated_hp": 390,
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "60.350",
+            "0.50700",
+            "0.029600"
+          ]
+        },
+        {
+          "drive": "4",
+          "engine_code": "AJ42-07A",
+          "equivalent_test_weight_lb": 6000,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2168, vehicle 07CP1064, test 1072887",
+          "rated_hp": 390,
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "60.350",
+            "0.50700",
+            "0.029600"
+          ]
+        }
+      ]
     }
   },
   "existing_asset_family_bounds": {
     "eligible_without_complete_family_proof": 0,
     "observed_consensus_ids": [],
     "status_counts": {
-      "missing_existing_oem_profile": 69,
-      "missing_unambiguous_us_market_label": 40,
-      "no_explicit_make_family_lead": 3,
+      "missing_existing_oem_profile": 74,
+      "missing_unambiguous_us_market_label": 39,
+      "no_explicit_make_family_lead": 2,
       "observed_family_target_incomplete": 1,
-      "observed_family_targets_conflict": 11
+      "observed_family_targets_conflict": 8
     }
   },
   "existing_asset_qualification": {
@@ -1360,7 +1415,8 @@
       "midnight-club-los-angeles/mcla_vp_frd_focus_04",
       "midnight-club-los-angeles/mcla_vp_nsn_350z_06",
       "midnight-club-los-angeles/mcla_vp_vw_golf_07",
-      "midnight-club-los-angeles/mcla_vpd_aud_s5_08"
+      "midnight-club-los-angeles/mcla_vpd_aud_s5_08",
+      "midnight-club-los-angeles/mcla_vpd_lr_sport_08"
     ],
     "automatically_accepted": [],
     "manually_accepted": [
@@ -1372,36 +1428,37 @@
       "midnight-club-3-remix/mc3_vp_silverado_ss_04",
       "midnight-club-los-angeles/mcla_vp_aud_r8_08",
       "midnight-club-los-angeles/mcla_vp_cry_300c_06",
-      "midnight-club-los-angeles/mcla_vp_vw_golf_07"
+      "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "midnight-club-los-angeles/mcla_vpd_lr_sport_08"
     ],
     "reviewed_exact_year_target_leads": 124,
     "status_counts": {
-      "missing_exact_quoted_model_year": 5,
+      "missing_exact_quoted_model_year": 4,
       "missing_existing_oem_profile": 62,
-      "missing_quoted_displacement_power_gearbox_or_drive": 10,
-      "missing_unambiguous_us_market_label": 47
+      "missing_quoted_displacement_power_gearbox_or_drive": 7,
+      "missing_unambiguous_us_market_label": 51
     }
   },
   "identity_input_digests": {
     "additional_stock": {
-      "bytes": 39681,
+      "bytes": 43986,
       "name": "additional_stock.json",
-      "sha256": "a07a9f250b089d60649a6e2083085d8750fff3cd3620cb911e698d95d0b9aa2c"
+      "sha256": "8f3085285f8d878e35901a9ec21dda8cd71b6f0a1d2124407a837a37b66e0e94"
     },
     "anchors": {
-      "bytes": 12968,
+      "bytes": 14015,
       "name": "anchors.json",
-      "sha256": "6f66c656b407ba3698eb04d5fe4910e12c45621fd8e21a885ce834e0dc80d17a"
+      "sha256": "860f7c87b4badd909836d423190568202f68645c21db1a052461af6f8ed01128"
     },
     "catalog": {
-      "bytes": 586878,
+      "bytes": 586924,
       "name": "catalog.json",
-      "sha256": "cfdb22e12559bd2d2b07270513be65ef30fc2c3147145d2d16a17d00bb84c605"
+      "sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0"
     },
     "gt_stock": {
-      "bytes": 740218,
+      "bytes": 902750,
       "name": "gt_stock.json",
-      "sha256": "cb330a6330bad7db48af2af5038eeaf768aa92b0480ed06b0db524018836f8ec"
+      "sha256": "025dc4c78f3df8ef92ee75c6f8f8d12a286901634157b06c88f9fa172cf5ca29"
     },
     "known_overlays": {
       "bytes": 442,
@@ -1409,9 +1466,9 @@
       "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
     },
     "vehicle_specs": {
-      "bytes": 667524,
+      "bytes": 689753,
       "name": "vehicle_specs.json",
-      "sha256": "a795c9b697c5c9ce18ec7f21bf32624b60e87d5beeeecc491341ab7c19f4919d"
+      "sha256": "b7e4d3256bfbbb1615b086a973405ac4e1416a3fee57c13eeb17cd081c827abc"
     }
   },
   "inputs_by_schema": {
@@ -1427,7 +1484,7 @@
         "authored_fraction_retained": 5,
         "corroborated_donor_fraction_retained": 3,
         "native_or_test_grade_unresolved": 7,
-        "no_binary_driven_axle": 4,
+        "no_binary_driven_axle": 5,
         "no_exact_epa_configuration": 1
       }
     },
@@ -1437,7 +1494,7 @@
         "midnight-club-3-remix/mc3_vp_silverado_ss_04"
       ],
       "status_counts": {
-        "authored_rating_retained": 7,
+        "authored_rating_retained": 8,
         "candidate": 2,
         "corroborated_donor_rating_retained": 3,
         "native_or_test_grade_unresolved": 7,

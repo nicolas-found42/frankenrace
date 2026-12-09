@@ -82,7 +82,28 @@
         "300-ft skidpad": 0.87,
         "70–0 mph": 183
       },
-      "vehicle": "2005 Ford Mustang GT"
+      "vehicle": "2005 Ford Mustang GT",
+      "acceleration": {
+        "fields": {
+          "0–60 mph": {
+            "value": 5.2,
+            "row": "60 mph: 5.2 sec"
+          },
+          "0–100 mph": {
+            "value": 13.2,
+            "row": "100 mph: 13.2 sec"
+          },
+          "quarter-mile elapsed": {
+            "value": 13.8,
+            "row": "1/4-Mile: 13.8 sec @ 102 mph"
+          },
+          "quarter-mile trap speed": {
+            "value": 102.0,
+            "row": "1/4-Mile: 13.8 sec @ 102 mph"
+          }
+        },
+        "omitted_one_foot_rollout_s": 0.3
+      }
     },
     {
       "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
@@ -96,7 +117,27 @@
         "300-ft skidpad": 0.99,
         "70–0 mph": 169
       },
-      "vehicle": "2000 Ford SVT Mustang Cobra R"
+      "vehicle": "2000 Ford SVT Mustang Cobra R",
+      "acceleration": {
+        "fields": {
+          "0–60 mph": {
+            "value": 4.5,
+            "row": "60 mph: 4.5 sec"
+          },
+          "0–100 mph": {
+            "value": 10.7,
+            "row": "100 mph: 10.7 sec"
+          },
+          "quarter-mile elapsed": {
+            "value": 13.0,
+            "row": "1/4-Mile: 13.0 sec @ 111 mph"
+          },
+          "quarter-mile trap speed": {
+            "value": 111.0,
+            "row": "1/4-Mile: 13.0 sec @ 111 mph"
+          }
+        }
+      }
     },
     {
       "configuration": "2005 US Chevrolet Cobalt SS Supercharged coupe, 2.0 L LSJ, 5MT, optional Performance Package with Quaife LSD",
@@ -109,7 +150,27 @@
         "300-ft skidpad": 0.88,
         "70–0 mph": 160
       },
-      "vehicle": "2005 Chevrolet Cobalt SS Supercharged"
+      "vehicle": "2005 Chevrolet Cobalt SS Supercharged",
+      "acceleration": {
+        "fields": {
+          "0–60 mph": {
+            "value": 5.9,
+            "row": "Zero to 60 mph: 5.9 sec"
+          },
+          "0–100 mph": {
+            "value": 14.4,
+            "row": "Zero to 100 mph: 14.4 sec"
+          },
+          "quarter-mile elapsed": {
+            "value": 14.4,
+            "row": "Standing ¼-mile: 14.4 sec @ 100 mph"
+          },
+          "quarter-mile trap speed": {
+            "value": 100.0,
+            "row": "Standing ¼-mile: 14.4 sec @ 100 mph"
+          }
+        }
+      }
     },
     {
       "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
@@ -122,7 +183,27 @@
         "300-ft skidpad": 0.89,
         "70–0 mph": 175
       },
-      "vehicle": "2008 Volkswagen R32"
+      "vehicle": "2008 Volkswagen R32",
+      "acceleration": {
+        "fields": {
+          "0–60 mph": {
+            "value": 5.4,
+            "row": "60 mph: 5.4 sec"
+          },
+          "0–100 mph": {
+            "value": 14.9,
+            "row": "100 mph: 14.9 sec"
+          },
+          "quarter-mile elapsed": {
+            "value": 14.2,
+            "row": "1/4 mile: 14.2 @ 98 mph"
+          },
+          "quarter-mile trap speed": {
+            "value": 98.0,
+            "row": "1/4 mile: 14.2 @ 98 mph"
+          }
+        }
+      }
     },
     {
       "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
@@ -135,7 +216,27 @@
         "300-ft skidpad": 0.88,
         "70–0 mph": 182
       },
-      "vehicle": "2004 Cadillac XLR"
+      "vehicle": "2004 Cadillac XLR",
+      "acceleration": {
+        "fields": {
+          "0–60 mph": {
+            "value": 5.8,
+            "row": "60 mph: 5.8 sec"
+          },
+          "0–100 mph": {
+            "value": 14.0,
+            "row": "100 mph: 14.0 sec"
+          },
+          "quarter-mile elapsed": {
+            "value": 14.2,
+            "row": "1/4-Mile: 14.2 sec @ 101 mph"
+          },
+          "quarter-mile trap speed": {
+            "value": 101.0,
+            "row": "1/4-Mile: 14.2 sec @ 101 mph"
+          }
+        }
+      }
     }
   ],
   "supplemental_urls": [

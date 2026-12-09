@@ -1,0 +1,51 @@
+{
+  "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07": {
+    "fields": {
+      "power_kw": 376.6,
+      "power_rpm": 6300,
+      "redline_rpm": 7100
+    },
+    "references": [
+      "https://www.corvsport.com/wp-content/uploads/2019/09/2007-Corvette-Order-Guide-1.pdf#page=29",
+      "https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2007/chevrolet/corvette/2007_chevrolet_corvette_owners.pdf#page=188"
+    ]
+  },
+  "midnight-club-los-angeles/mcla_vp_dge_charger_06": {
+    "fields": {
+      "power_kw": 318,
+      "power_rpm": 6200,
+      "redline_rpm": 6400
+    },
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf"
+    ]
+  },
+  "midnight-club-los-angeles/mcla_vp_frd_gt_06": {
+    "fields": {
+      "power_kw": 410.1349296,
+      "power_rpm": 6500
+    },
+    "references": [
+      "https://www.auto-brochures.com/makes/Ford/GT/Ford_US%20GT_2006.pdf#page=2"
+    ]
+  },
+  "midnight-club-los-angeles/mcla_vp_sln_s281_06": {
+    "fields": {
+      "power_kw": 462.33392064,
+      "power_rpm": 6300
+    },
+    "references": [
+      "https://soec.org/datasheets/mustang/2008_s302_e_card.pdf#page=2"
+    ]
+  },
+  "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08": {
+    "fields": {
+      "power_rpm": 6400,
+      "redline_rpm": 6700
+    },
+    "references": [
+      "https://www.cadillacvnet.com/tech-center/xlr-v/2008/2008specs.html",
+      "https://www.xlr-net.com/specs/2008/08Cadillac_XLR-V.pdf#page=2"
+    ]
+  }
+}

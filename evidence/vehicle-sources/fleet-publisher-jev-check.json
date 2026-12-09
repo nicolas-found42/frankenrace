@@ -1,0 +1,181 @@
+{
+  "model": "typesafe/jev-1.14-20261014",
+  "thresholds": {
+    "auto_accept": 0.85,
+    "minimum_margin": 0.5
+  },
+  "usage": {
+    "input_tokens": 2061,
+    "output_tokens": 485
+  },
+  "cases": [
+    {
+      "id": "srt",
+      "facts": "Catalog: 2003 Dodge SRT-4, original 2.4 turbo 5MT. Publisher panel: 2003 Dodge SRT-4 215 hp, 245 lb-ft, 5-speed manual. Test Data: 0–60 mph 5.4 s.",
+      "classification": "eligible",
+      "probabilities": {
+        "eligible": 0.76,
+        "exclude": 0.1,
+        "manual_review": 0.14
+      },
+      "confidence": 0.64,
+      "margin": 0.62,
+      "top_probability": 0.76,
+      "decision": "review"
+    },
+    {
+      "id": "gto",
+      "facts": "Catalog: 2004 Pontiac GTO 5.7 coupe, six forward ratios matching LS1 6MT. Publisher specs: 2004 Pontiac GTO, 350 hp 5665 cm³ V8, six-speed manual. C/D Test Results 60 mph 5.3 sec.",
+      "classification": "eligible",
+      "probabilities": {
+        "eligible": 0.74,
+        "exclude": 0.09,
+        "manual_review": 0.17
+      },
+      "confidence": 0.61,
+      "margin": 0.57,
+      "top_probability": 0.74,
+      "decision": "review"
+    },
+    {
+      "id": "r32_table",
+      "facts": "Catalog identity: 2008 US Volkswagen Golf R32 3.2 AWD six-speed DSG. Panel: 2008 Volkswagen R32 250-hp V6, six-speed automated manual. C/D Test Results, 60 mph 5.4 sec, 300-ft-diameter skidpad 0.89 g.",
+      "classification": "eligible",
+      "probabilities": {
+        "eligible": 0.38,
+        "exclude": 0.26,
+        "manual_review": 0.36
+      },
+      "confidence": 0.07,
+      "margin": 0.020000000000000018,
+      "top_probability": 0.38,
+      "decision": "review"
+    },
+    {
+      "id": "r32_no_diameter",
+      "facts": "Catalog identity: 2008 US VW R32. Requested comparison for 300-ft skidpad. Publisher test narrative: R32 managed 0.87 g on skidpad; earlier Euro car pulled 0.90 g. Skidpad diameter absent.",
+      "classification": "exclude",
+      "probabilities": {
+        "eligible": 0.01,
+        "exclude": 0.57,
+        "manual_review": 0.42
+      },
+      "confidence": 0.35,
+      "margin": 0.14999999999999997,
+      "top_probability": 0.57,
+      "decision": "review"
+    },
+    {
+      "id": "s5",
+      "facts": "Catalog: 2008 Audi S5 Coupe, U.S. 4.2 V8, both transmissions have six forward gears. Actual transmission omitted. C/D uses manual 6-speed and reports 4.8 seconds to 60 mph.",
+      "classification": "manual_review",
+      "probabilities": {
+        "eligible": 0.01,
+        "exclude": 0.03,
+        "manual_review": 0.96
+      },
+      "confidence": 0.94,
+      "margin": 0.9299999999999999,
+      "top_probability": 0.96,
+      "decision": "auto"
+    },
+    {
+      "id": "ford_press",
+      "facts": "Catalog: 2005 production Ford GT 550 hp. Publisher panel: 2005 Ford GT, 500-hp supercharged V8, 6-speed manual, 3429 lb. Test results 3.3 s to 60 mph.",
+      "classification": "exclude",
+      "probabilities": {
+        "eligible": 0.17,
+        "exclude": 0.59,
+        "manual_review": 0.24
+      },
+      "confidence": 0.38,
+      "margin": 0.35,
+      "top_probability": 0.59,
+      "decision": "review"
+    },
+    {
+      "id": "gnx",
+      "facts": "Catalog: 1987 Buick GNX production. Publisher: prototype test car used machined differential housing and bolt-together modular alloy wheels; production uses cast housing and different wheels. C/D Test Results reported.",
+      "classification": "exclude",
+      "probabilities": {
+        "eligible": 0,
+        "exclude": 1,
+        "manual_review": 0
+      },
+      "confidence": 1,
+      "margin": 1,
+      "top_probability": 1,
+      "decision": "auto"
+    },
+    {
+      "id": "element",
+      "facts": "Catalog: 2003 Honda Element, native AWD and 4 ratios. C/D explicitly tested front-wheel drive and five-speed manual.",
+      "classification": "exclude",
+      "probabilities": {
+        "eligible": 0,
+        "exclude": 0.98,
+        "manual_review": 0.02
+      },
+      "confidence": 0.97,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto"
+    },
+    {
+      "id": "zr1_production",
+      "facts": "Catalog: 1990 Chevrolet Corvette ZR-1 C4, 375 hp-equivalent donor, six gears consistent with stock 6MT. C/D: April 1990 production-line 375-hp ZR-1, only transmission six-speed manual, 0–60 mph 4.6 s and 70–0 162 ft.",
+      "classification": "eligible",
+      "probabilities": {
+        "eligible": 0.76,
+        "exclude": 0.14,
+        "manual_review": 0.1
+      },
+      "confidence": 0.64,
+      "margin": 0.62,
+      "top_probability": 0.76,
+      "decision": "review"
+    },
+    {
+      "id": "zr1_early",
+      "facts": "Catalog: 1990 Corvette ZR-1 production. June 1989 press event consisted of auto show introductions, limited circuit time, and then longer drive; subsequent April 1990 report describes its previous reviews as pre-production. Early C/D test gives 4.5 s, 170 ft.",
+      "classification": "exclude",
+      "probabilities": {
+        "eligible": 0.02,
+        "exclude": 0.84,
+        "manual_review": 0.14
+      },
+      "confidence": 0.76,
+      "margin": 0.7,
+      "top_probability": 0.84,
+      "decision": "review"
+    },
+    {
+      "id": "grand_sport",
+      "facts": "Catalog: 1996 Corvette Grand Sport LT4, 6MT, no optional suspension qualification supplied. C/D tested a Grand Sport with optional Z51 package, identifying its stiffer springs/shocks as changing grip and braking. Requested 300-ft skidpad and 70–0 only.",
+      "classification": "exclude",
+      "probabilities": {
+        "eligible": 0.01,
+        "exclude": 0.61,
+        "manual_review": 0.38
+      },
+      "confidence": 0.42,
+      "margin": 0.22999999999999998,
+      "top_probability": 0.61,
+      "decision": "review"
+    },
+    {
+      "id": "z06",
+      "facts": "Catalog: 2007 Corvette Z06 LS7 6MT Goodyear Eagle F1 Supercar EMT. C/D October 2007 tests 2007 Corvette Z06, 505-hp LS7, 6MT and matching Goodyears. Some metrics verified other endpoints with separate method check; target here is measured 70–0, 149 ft.",
+      "classification": "eligible",
+      "probabilities": {
+        "eligible": 0.6,
+        "exclude": 0.26,
+        "manual_review": 0.14
+      },
+      "confidence": 0.4,
+      "margin": 0.33999999999999997,
+      "top_probability": 0.6,
+      "decision": "review"
+    }
+  ]
+}

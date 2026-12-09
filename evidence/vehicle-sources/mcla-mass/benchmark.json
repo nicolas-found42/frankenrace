@@ -1,0 +1,143 @@
+{
+  "count": 16,
+  "metrics": {
+    "class": {
+      "mean_absolute_error_kg": 295.1503,
+      "median_absolute_error_kg": 156.7256
+    },
+    "native": {
+      "mean_absolute_error_kg": 35.1312,
+      "median_absolute_error_kg": 23.5
+    }
+  },
+  "rows": [
+    {
+      "class_absolute_error_kg": 315.79999999999995,
+      "class_estimate_mass_kg": 1394.2,
+      "id": "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+      "native_absolute_error_kg": 1.0,
+      "native_mass_kg": 1709.0,
+      "published_mass_kg": 1710
+    },
+    {
+      "class_absolute_error_kg": 44.0,
+      "class_estimate_mass_kg": 1371.0,
+      "id": "midnight-club-los-angeles/mcla_vp_chv_cobalt_05",
+      "native_absolute_error_kg": 23.0,
+      "native_mass_kg": 1350.0,
+      "published_mass_kg": 1327
+    },
+    {
+      "class_absolute_error_kg": 62.552000000000135,
+      "class_estimate_mass_kg": 1358.1,
+      "id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+      "native_absolute_error_kg": 0.6520000000000437,
+      "native_mass_kg": 1420.0,
+      "published_mass_kg": 1420.652
+    },
+    {
+      "class_absolute_error_kg": 1208.8000000000002,
+      "class_estimate_mass_kg": 3104.8,
+      "id": "midnight-club-los-angeles/mcla_vp_chv_impala_96",
+      "native_absolute_error_kg": 24.0,
+      "native_mass_kg": 1920.0,
+      "published_mass_kg": 1896
+    },
+    {
+      "class_absolute_error_kg": 205.9000000000001,
+      "class_estimate_mass_kg": 2093.9,
+      "id": "midnight-club-los-angeles/mcla_vp_cry_300c_06",
+      "native_absolute_error_kg": 53.0,
+      "native_mass_kg": 1835.0,
+      "published_mass_kg": 1888
+    },
+    {
+      "class_absolute_error_kg": 46.90000000000009,
+      "class_estimate_mass_kg": 1840.1,
+      "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+      "native_absolute_error_kg": 1.0,
+      "native_mass_kg": 1886.0,
+      "published_mass_kg": 1887
+    },
+    {
+      "class_absolute_error_kg": 91.52100000000019,
+      "class_estimate_mass_kg": 1338.9,
+      "id": "midnight-club-los-angeles/mcla_vp_frd_focus_04",
+      "native_absolute_error_kg": 7.378999999999905,
+      "native_mass_kg": 1240.0,
+      "published_mass_kg": 1247.379
+    },
+    {
+      "class_absolute_error_kg": 143.23400000000015,
+      "class_estimate_mass_kg": 1376.3,
+      "id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
+      "native_absolute_error_kg": 60.465999999999894,
+      "native_mass_kg": 1580.0,
+      "published_mass_kg": 1519.534
+    },
+    {
+      "class_absolute_error_kg": 170.217175,
+      "class_estimate_mass_kg": 1809.5,
+      "id": "midnight-club-los-angeles/mcla_vp_frd_mustang_06",
+      "native_absolute_error_kg": 59.282825,
+      "native_mass_kg": 1580.0,
+      "published_mass_kg": 1639.282825
+    },
+    {
+      "class_absolute_error_kg": 132.30000000000018,
+      "class_estimate_mass_kg": 2117.7,
+      "id": "midnight-club-los-angeles/mcla_vp_mbz_s600_07",
+      "native_absolute_error_kg": 159.0,
+      "native_mass_kg": 2091.0,
+      "published_mass_kg": 2250
+    },
+    {
+      "class_absolute_error_kg": 188.0,
+      "class_estimate_mass_kg": 1372.0,
+      "id": "midnight-club-los-angeles/mcla_vp_nsn_skyline_99",
+      "native_absolute_error_kg": 21.0,
+      "native_mass_kg": 1539.0,
+      "published_mass_kg": 1560
+    },
+    {
+      "class_absolute_error_kg": 36.09999999999991,
+      "class_estimate_mass_kg": 1333.1,
+      "id": "midnight-club-los-angeles/mcla_vp_pon_solstice_06",
+      "native_absolute_error_kg": 7.0,
+      "native_mass_kg": 1290.0,
+      "published_mass_kg": 1297
+    },
+    {
+      "class_absolute_error_kg": 40.63800000000015,
+      "class_estimate_mass_kg": 1386.9,
+      "id": "midnight-club-los-angeles/mcla_vp_sln_s7_06",
+      "native_absolute_error_kg": 8.261999999999944,
+      "native_mass_kg": 1338.0,
+      "published_mass_kg": 1346.262
+    },
+    {
+      "class_absolute_error_kg": 419.70000000000005,
+      "class_estimate_mass_kg": 1380.3,
+      "id": "midnight-club-los-angeles/mcla_vpd_am_db9_08",
+      "native_absolute_error_kg": 40.0,
+      "native_mass_kg": 1760.0,
+      "published_mass_kg": 1800
+    },
+    {
+      "class_absolute_error_kg": 1202.042,
+      "class_estimate_mass_kg": 3078.1,
+      "id": "midnight-club-los-angeles/mcla_vpd_buk_riviera_63",
+      "native_absolute_error_kg": 67.05799999999999,
+      "native_mass_kg": 1809.0,
+      "published_mass_kg": 1876.058
+    },
+    {
+      "class_absolute_error_kg": 414.70000000000005,
+      "class_estimate_mass_kg": 1375.3,
+      "id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+      "native_absolute_error_kg": 30.0,
+      "native_mass_kg": 1760.0,
+      "published_mass_kg": 1790
+    }
+  ]
+}

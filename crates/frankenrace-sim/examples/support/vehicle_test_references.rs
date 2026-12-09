@@ -208,12 +208,26 @@ const G500_CLAIM: RoadTest = RoadTest {
 
 const C_D_BRAKE_AND_PAD: &str = "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.";
 
+const C_D_PERIOD_LAUNCH: &str = "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.";
+const C_D_MUSTANG_LAUNCH: &str = "Instrumented standing-start and standing quarter-mile times. The archived panel reports omitting 0.3 s for one-foot rollout. The model is timed from its own one-foot crossing.";
+pub(super) const ONE_FOOT_METRICS: [&str; 3] = [
+    "0–60 mph (1-ft rollout)",
+    "0–100 mph (1-ft rollout)",
+    "quarter-mile elapsed (1-ft rollout)",
+];
+
 const COBRA_R_TEST: RoadTest = RoadTest {
     configuration: "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
     published: "Car and Driver, February 2001 issue",
     source: "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
     protocol: C_D_BRAKE_AND_PAD,
-    endpoints: &[("70–0 mph", 169.0), ("300-ft skidpad", 0.99)],
+    endpoints: &[
+        ("0–60 mph", 4.5),
+        ("0–100 mph", 10.7),
+        ("quarter-mile elapsed", 13.0),
+        ("70–0 mph", 169.0),
+        ("300-ft skidpad", 0.99),
+    ],
 };
 
 const MUSTANG_GT_TEST: RoadTest = RoadTest {
@@ -221,7 +235,13 @@ const MUSTANG_GT_TEST: RoadTest = RoadTest {
     published: "Car and Driver, December 2004 issue",
     source: "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
     protocol: C_D_BRAKE_AND_PAD,
-    endpoints: &[("70–0 mph", 183.0), ("300-ft skidpad", 0.87)],
+    endpoints: &[
+        (ONE_FOOT_METRICS[0], 5.2),
+        (ONE_FOOT_METRICS[1], 13.2),
+        (ONE_FOOT_METRICS[2], 13.8),
+        ("70–0 mph", 183.0),
+        ("300-ft skidpad", 0.87),
+    ],
 };
 
 const COBALT_SS_TEST: RoadTest = RoadTest {
@@ -237,7 +257,13 @@ const CADILLAC_XLR_TEST: RoadTest = RoadTest {
     published: "Car and Driver, October 2003 issue",
     source: "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
     protocol: C_D_BRAKE_AND_PAD,
-    endpoints: &[("70–0 mph", 182.0), ("300-ft skidpad", 0.88)],
+    endpoints: &[
+        ("0–60 mph", 5.8),
+        ("0–100 mph", 14.0),
+        ("quarter-mile elapsed", 14.2),
+        ("70–0 mph", 182.0),
+        ("300-ft skidpad", 0.88),
+    ],
 };
 
 const CADILLAC_XLR_RT_TEST: RoadTest = RoadTest {
@@ -253,7 +279,66 @@ const GOLF_R32_TEST: RoadTest = RoadTest {
     published: "Car and Driver, March 2008 issue",
     source: "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
     protocol: C_D_BRAKE_AND_PAD,
-    endpoints: &[("70–0 mph", 175.0), ("300-ft skidpad", 0.89)],
+    endpoints: &[
+        ("0–60 mph", 5.4),
+        ("0–100 mph", 14.9),
+        ("quarter-mile elapsed", 14.2),
+        ("70–0 mph", 175.0),
+        ("300-ft skidpad", 0.89),
+    ],
+};
+
+const PONTIAC_GTO_TEST: RoadTest = RoadTest {
+    configuration: "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+    published: "Car and Driver, December 2003 issue",
+    source: "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 5.3),
+        ("0–100 mph", 13.4),
+        ("quarter-mile elapsed", 14.0),
+        ("quarter-mile final 66-ft average", 102.0),
+        ("70–0 mph", 185.0),
+        ("300-ft skidpad", 0.88),
+    ],
+};
+
+const DODGE_SRT4_CD_TEST: RoadTest = RoadTest {
+    configuration: "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+    published: "Car and Driver, May 2003 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 5.6),
+        ("quarter-mile elapsed", 14.1),
+        ("quarter-mile final 66-ft average", 102.0),
+        ("70–0 mph", 167.0),
+        ("300-ft skidpad", 0.85),
+    ],
+};
+
+const DODGE_SRT4_MT_TEST: RoadTest = RoadTest {
+    configuration: DODGE_SRT4_CD_TEST.configuration,
+    published: "MotorTrend, June 2003 issue",
+    source: "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+    protocol: MT_PROTOCOL,
+    endpoints: &[
+        ("0–30 mph", 2.1),
+        ("0–60 mph", 5.4),
+        ("0–100 mph", 13.5),
+        ("quarter-mile elapsed", 13.9),
+        ("quarter-mile final 66-ft average", 101.9),
+        ("60–0 mph", 112.0),
+        ("200-ft skidpad", 0.86),
+    ],
+};
+
+const R32_AUTOMOBILE_TEST: RoadTest = RoadTest {
+    configuration: GOLF_R32_TEST.configuration,
+    published: "Automobile, December 2007 comparison",
+    source: "https://www.motortrend.com/reviews/2007-volkswagen-mkv-gti-2008-r32-comparison",
+    protocol: "Standing-start 0–60 mph measured in the comparison with a modified GTI. The R32 arrived on factory all-season tires and its separate braking and cornering tests used the GTI summer tires. Rollout and timing equipment unspecified.",
+    endpoints: &[("0–60 mph", 6.2)],
 };
 
 const CLK_BLACK_SERIES_TEST: RoadTest = RoadTest {
@@ -264,11 +349,65 @@ const CLK_BLACK_SERIES_TEST: RoadTest = RoadTest {
     endpoints: &[("60–0 mph", 106.0), ("100–0 mph", 306.0)],
 };
 
+const BMW_CSL_SUPERTEST: RoadTest = RoadTest {
+    configuration: "2003 European BMW M3 CSL E46, 265 kW, six-speed SMG, Michelin Pilot Sport Cup",
+    published: "sport auto Supertest, August 2003, p. 26",
+    source: "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg",
+    protocol: "Standing-start 0–200 km/h and timed 200–0 km/h stop, reported as separate segments of the 0–200–0 exercise. The publication reports a 1421 kg car. Driver load, timing thresholds, rollout, exact surface and weather are unspecified.",
+    endpoints: &[("0–200 km/h", 16.7), ("200–0 km/h", 4.7)],
+};
+
+const RANGE_ROVER_UK_MATCH: &str = "same model year and supercharged grade, UK claim for North American profile";
+const RANGE_ROVER_UK_PROTOCOL: &str = "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.";
+const RANGE_ROVER_UK: RoadTest = RoadTest {
+    configuration: "2008 UK Range Rover Supercharged L322, 4.2 L V8, 6AT",
+    published: "Land Rover UK, MY2008 Engines and Performance",
+    source: "https://www.allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range%20Rover_2008_UK-Enginesandperformance.pdf#page=2",
+    protocol: RANGE_ROVER_UK_PROTOCOL,
+    endpoints: &[("0–60 mph", 7.1), ("0–100 km/h", 7.5), ("top speed", 130.0)],
+};
+const RANGE_ROVER_SPORT_UK: RoadTest = RoadTest {
+    configuration: "2008 UK Range Rover Sport Supercharged L320, 4.2 L V8, 6AT",
+    published: "Land Rover UK, MY2008 Range Rover Sport Engines and Performance",
+    source: "https://allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range_Rover_Sport_2008_UK-Enginesandperformance.pdf#page=2",
+    protocol: RANGE_ROVER_UK_PROTOCOL,
+    endpoints: &[("0–60 mph", 7.2), ("0–100 km/h", 7.6), ("top speed", 140.0)],
+};
+
 pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
-    if metric == "top speed" {
-        return terminal_reference(id);
+    if metric == "top speed" && let Some(claim) = terminal_reference(id) {
+        return Some(claim);
     }
     let (test, kind, model_match) = match id {
+        "midnight-club-los-angeles/mcla_vpd_lr_hse_08" => (
+            &RANGE_ROVER_UK, "manufacturer claim", RANGE_ROVER_UK_MATCH,
+        ),
+        "midnight-club-los-angeles/mcla_vpd_lr_sport_08" => (
+            &RANGE_ROVER_SPORT_UK, "manufacturer claim", RANGE_ROVER_UK_MATCH,
+        ),
+        "gran-turismo-4/gt4_pont0005" => (
+            &PONTIAC_GTO_TEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
+        "gran-turismo-4/gt4_dodg0003" => (
+            if DODGE_SRT4_CD_TEST
+                .endpoints
+                .iter()
+                .any(|(name, _)| *name == metric)
+            {
+                &DODGE_SRT4_CD_TEST
+            } else {
+                &DODGE_SRT4_MT_TEST
+            },
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
+        "gran-turismo-4/gt4_bmw_0011" => (
+            &BMW_CSL_SUPERTEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
         NISSAN => (
             &NISSAN_TEST,
             "instrumented",
@@ -383,6 +522,34 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
         ),
         _ => return None,
     };
+    test_reference(id, metric, test, kind, model_match)
+}
+
+pub(super) fn additional_reference(id: &str, metric: &str) -> Option<Reference> {
+    let (test, model_match) = match (id, metric) {
+        (
+            "gran-turismo-4/gt4_dodg0003",
+            "0–60 mph" | "quarter-mile elapsed" | "quarter-mile final 66-ft average",
+        ) => (
+            &DODGE_SRT4_MT_TEST,
+            "exact road-car model with donor-game physical inputs",
+        ),
+        ("midnight-club-los-angeles/mcla_vp_vw_golf_07", "0–60 mph") => (
+            &R32_AUTOMOBILE_TEST,
+            "exact model year, trim and transmission",
+        ),
+        _ => return None,
+    };
+    test_reference(id, metric, test, "instrumented", model_match)
+}
+
+fn test_reference(
+    id: &str,
+    metric: &str,
+    test: &RoadTest,
+    kind: &'static str,
+    model_match: &'static str,
+) -> Option<Reference> {
     let (_, value) = test.endpoints.iter().find(|(name, _)| *name == metric)?;
     let note = match (id, metric) {
         (NISSAN, "100–0 mph") => Some(
@@ -399,6 +566,24 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
         ),
         _ => None,
     };
+    let protocol = match (test.source, metric) {
+        (source, metric)
+            if source == MUSTANG_GT_TEST.source && ONE_FOOT_METRICS.contains(&metric) =>
+        {
+            C_D_MUSTANG_LAUNCH
+        }
+        (source, "0–60 mph" | "0–100 mph" | "quarter-mile elapsed")
+            if [
+                COBRA_R_TEST.source,
+                CADILLAC_XLR_TEST.source,
+                GOLF_R32_TEST.source,
+            ]
+            .contains(&source) =>
+        {
+            C_D_PERIOD_LAUNCH
+        }
+        _ => test.protocol,
+    };
     Some(Reference {
         value: *value,
         kind,
@@ -406,7 +591,7 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
         configuration: test.configuration,
         published: test.published,
         source: test.source,
-        protocol: test.protocol,
+        protocol,
         note,
     })
 }

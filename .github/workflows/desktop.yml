@@ -41,6 +41,8 @@ jobs:
           fi
       - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
         run: cargo test --workspace -- --nocapture
+      - name: Check the road-test measurement protocol
+        run: cargo test -p frankenrace-sim --example vehicle_test
       - name: Verify every garage vehicle against its selected inputs
         run: |
           python3 tools/vehicle_specs/compile_profiles.py --check
@@ -52,8 +54,9 @@ jobs:
           python3 -m unittest discover -s tools/carmodels
           python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py
           python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py
-          python3 -m unittest discover -s tools/vehicle_specs/road_tests -p test_screen.py
+          python3 -m unittest discover -s tools/vehicle_specs/road_tests
           python3 tools/vehicle_specs/road_tests/screen.py check-receipt evidence/vehicle-performance-validation.json
+          python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json
           python3 tools/vehicle_specs/japan_mlit/audit.py --check > "$RUNNER_TEMP/mlit-candidates.json"
           python3 tools/vehicle_specs/japan_grades/probe.py
           python3 -m unittest discover -s tools/vehicle_specs/japan_grades -p test_probe.py

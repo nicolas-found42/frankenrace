@@ -6,6 +6,7 @@ import json
 import math
 from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import mean
 
 CATALOG = Path(__file__).resolve().parents[1] / "assets" / "cars" / "catalog.json"
 
@@ -61,6 +62,7 @@ MODEL_SCOPES = {
     "representative production model for asset labeled 2004": "representative_configuration",
     "same launch period, 1.4 L engine and CVT; representative trim": "representative_configuration",
     "same generation and model year, US test of a Japanese-market asset": "market_proxy",
+    "same model year and supercharged grade, UK claim for North American profile": "market_proxy",
     "US AP1 launch model proxy for the 1999 Japanese S2000": "year_and_market_proxy",
     "same generation, US model year 2004 proxy for Japanese-market 2003 Touring": "year_and_market_proxy",
     "earlier model-year proxy for 2004 Vanquish": "model_year_proxy",
@@ -89,6 +91,10 @@ def sweep_rows(catalog, reports):
 
     for car, report in zip(cars, reports):
         car_id = car["id"]
+        if report.get("added_payload_kg", 0.0) != 0.0:
+            raise ValueError(f"{car_id}: canonical fleet export requires the catalog operating mass")
+        if report.get("lateral_mu_override") is not None:
+            raise ValueError(f"{car_id}: canonical fleet export requires the catalog tire grip")
         metrics = report["metrics"]
         by_name = {metric["name"]: metric for metric in metrics}
         if len(by_name) != len(metrics):
@@ -123,9 +129,9 @@ def finite_number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def reference_match(report, metric, simulation_protocol):
-    reference = metric.get("reference")
-    reported_delta = metric.get("delta")
+def reference_match(report, metric, simulation_protocol, result):
+    reference = result.get("reference")
+    reported_delta = result.get("delta")
     car_id, name = report["car_id"], metric["name"]
     location = f"{car_id}: {name}"
     if reference is None:
@@ -163,7 +169,7 @@ def reference_match(report, metric, simulation_protocol):
     }
     if "note" in reference:
         observation["reference_note"] = reference["note"]
-    calibration = CALIBRATION_TARGETS.get((car_id, name))
+    calibration = CALIBRATION_TARGETS.get((car_id, name)) if result is metric else None
     model_match = reference["model_match"]
     comparison = {
         "car_id": car_id,
@@ -200,6 +206,32 @@ def reference_coverage(observations, classifier):
     }
 
 
+def measured_errors(observations):
+    """Weight each measured endpoint once even when several game assets share it."""
+    groups = defaultdict(list)
+    for observation in observations:
+        scopes = defaultdict(list)
+        for case in observation["comparisons"]:
+            if case["comparison_role"] == "independent_measurement" and case["delta"] is not None:
+                scopes[case["match_scope"]].append(case)
+        for scope, cases in scopes.items():
+            groups[scope, observation["metric"], observation["unit"]].append(cases)
+
+    errors = defaultdict(dict)
+    for (scope, metric, unit), endpoints in sorted(groups.items()):
+        cases = [case for endpoint in endpoints for case in endpoint]
+        errors[scope][metric] = {
+            "unit": unit,
+            "published_observations": len(endpoints),
+            "catalog_ids": len({case["car_id"] for case in cases}),
+            "asset_comparisons": len(cases),
+            "mean_signed_error": mean(mean(c["delta"] for c in e) for e in endpoints),
+            "mean_absolute_error": mean(mean(abs(c["delta"]) for c in e) for e in endpoints),
+            "largest_asset_absolute_error": max(abs(c["delta"]) for c in cases),
+        }
+    return dict(errors)
+
+
 def reference_report(reports):
     rows_by_metric = defaultdict(Counter)
     metric_units = {}
@@ -223,17 +255,29 @@ def reference_report(reports):
             counts = rows_by_metric[name]
             counts["run"] += 1
             counts["available"] += value is not None
-            match = reference_match(report, metric, protocol_index)
-            if match is None:
-                continue
-            counts["with_reference"] += 1
-            observation, comparison = match
-            # One published endpoint can be attached to several game assets.
-            key = (observation["source"], observation["configuration"], name, unit)
-            original, comparisons = observations.setdefault(key, (observation, []))
-            if original != observation:
-                raise ValueError(f"{report['car_id']}: inconsistent published observation for {name!r}")
-            comparisons.append(comparison)
+            additional = metric.get("additional_references", [])
+            if not isinstance(additional, list):
+                raise ValueError(f"{report['car_id']}: invalid additional references for {name!r}")
+            metric_sources = set()
+            for result in [metric, *additional]:
+                if not isinstance(result, dict):
+                    raise ValueError(f"{report['car_id']}: invalid reference for {name!r}")
+                match = reference_match(report, metric, protocol_index, result)
+                if match is None:
+                    if result is not metric:
+                        raise ValueError(f"{report['car_id']}: missing additional reference for {name!r}")
+                    continue
+                observation, comparison = match
+                # One published endpoint can be attached to several game assets.
+                key = (observation["source"], observation["configuration"], name, unit)
+                if key in metric_sources:
+                    raise ValueError(f"{report['car_id']}: duplicate published observation for {name!r}")
+                metric_sources.add(key)
+                original, comparisons = observations.setdefault(key, (observation, []))
+                if original != observation:
+                    raise ValueError(f"{report['car_id']}: inconsistent published observation for {name!r}")
+                comparisons.append(comparison)
+            counts["with_reference"] += bool(metric_sources)
 
     reference_rows = [observation | {"comparisons": comparisons}
                       for observation, comparisons in observations.values()]
@@ -254,6 +298,7 @@ def reference_report(reports):
         "reference_kinds": reference_coverage(reference_rows, lambda r, _: r["reference_kind"]),
         "comparison_roles": reference_coverage(reference_rows, lambda _, c: c["comparison_role"]),
         "match_scopes": reference_coverage(reference_rows, lambda _, c: c["match_scope"]),
+        "independent_errors_by_match_scope": measured_errors(reference_rows),
         "simulation_protocols": list(protocols),
         "observations": reference_rows,
     }

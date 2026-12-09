@@ -1,0 +1,103 @@
+{
+  "shards": {
+    "caranddriver-content.2016-12-19T16:57:48.xml.gz": {
+      "url": "https://www.caranddriver.com/en/sitemaps/content.2016-12-19T16:57:48.xml.gz",
+      "sha256": "ac928e52f46a14653b0758b9ecd891bf914f5b9c6304b91901d987938bbfa931",
+      "urls": 27518
+    },
+    "motortrend-content.2025-08-13T17:24:04.xml.gz": {
+      "url": "https://www.motortrend.com/en/sitemaps/content.2025-08-13T17:24:04.xml.gz",
+      "sha256": "ceba59cfa43d34e210e82670a0e7158b0c5227df76ecc00da59f06db1cc19c25",
+      "urls": 2750
+    },
+    "motortrend-content.2025-09-18T08:05:12.xml.gz": {
+      "url": "https://www.motortrend.com/en/sitemaps/content.2025-09-18T08:05:12.xml.gz",
+      "sha256": "a4f4c08daa7ea780f642b385343ce47ac4c58b9b435d44ec2713ac9c91453c6b",
+      "urls": 2007
+    }
+  },
+  "reviewed": [
+    {
+      "selector": "car_and_driver_panel",
+      "car_id": "gran-turismo-4/gt4_pont0005",
+      "scope": "same_road_model_donor_inputs",
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "vehicle": "2004 Pontiac GTO",
+      "sha256": "a94ba5b38fa8cfd618ee595de8c1c7903f80d1bc7cd1cfbe2a3cbd9b723198ff",
+      "node_id": "42",
+      "values": {
+        "70–0 mph": 185,
+        "300-ft skidpad": 0.88,
+        "0–60 mph": 5.3,
+        "0–100 mph": 13.4,
+        "quarter-mile elapsed": 14.0,
+        "quarter-mile final 66-ft average": 102.0
+      }
+    },
+    {
+      "selector": "car_and_driver_panel",
+      "car_id": "gran-turismo-4/gt4_dodg0003",
+      "scope": "same_road_model_donor_inputs",
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "vehicle": "2003 Dodge SRT-4",
+      "sha256": "1d7c8d39193021581ef21c55e71e98c4f9381aca35dae95df1b625c811d3a4d0",
+      "node_id": "101",
+      "values": {
+        "70–0 mph": 167,
+        "300-ft skidpad": 0.85,
+        "0–60 mph": 5.6,
+        "quarter-mile elapsed": 14.1,
+        "quarter-mile final 66-ft average": 102.0
+      }
+    },
+    {
+      "selector": "motortrend_test_data",
+      "car_id": "gran-turismo-4/gt4_dodg0003",
+      "scope": "same_road_model_donor_inputs",
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "vehicle": "2003 Dodge SRT-4",
+      "sha256": "a8294c8843a0318ad7e5ac7f113b3cbe4a65c76d26c161760acc8c5b80bbb50d",
+      "values": {
+        "0–30 mph": 2.1,
+        "0–60 mph": 5.4,
+        "0–100 mph": 13.5,
+        "60–0 mph": 112.0,
+        "200-ft skidpad": 0.86,
+        "quarter-mile elapsed": 13.9,
+        "quarter-mile final 66-ft average": 101.9
+      }
+    },
+    {
+      "selector": "car_and_driver_panel",
+      "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "scope": "same_configuration",
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "vehicle": "2008 Volkswagen R32",
+      "sha256": "805ab02845e6c2abd2c46156c703ebe5f1f924cc369166bbfc5ec35ee43dc19f",
+      "node_id": "43",
+      "values": {
+        "70–0 mph": 175,
+        "300-ft skidpad": 0.89,
+        "0–60 mph": 5.4,
+        "0–100 mph": 14.9,
+        "quarter-mile elapsed": 14.2
+      }
+    },
+    {
+      "selector": "automobile_narrative",
+      "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "scope": "same_configuration",
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "source": "https://www.motortrend.com/reviews/2007-volkswagen-mkv-gti-2008-r32-comparison",
+      "vehicle": "2008 Volkswagen R32",
+      "sha256": "233e30f128bde37a8d50ccbcb0e3daae0f27bef16ab3471ad840132494ae7a10",
+      "values": {
+        "0–60 mph": 6.2
+      }
+    }
+  ]
+}

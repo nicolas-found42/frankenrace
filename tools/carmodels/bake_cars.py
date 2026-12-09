@@ -91,6 +91,13 @@ GAME_SHORT = {
     "midnight-club-los-angeles": "MCLA",
 }
 
+# Publisher-verified South Central vehicles whose recovered archive IDs lack display strings.
+# https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1
+MCLA_DISPLAY_NAMES = {
+    "MCLA_VPD_LR_HSE_08": "Land Rover Range Rover Supercharged '08",
+    "MCLA_VPD_LR_SPORT_08": "Land Rover Range Rover Sport Supercharged '08",
+}
+
 # Explicit iconic overrides so the flagship default cars match Frankenrace's grid palette cleanly.
 PAINT_OVERRIDES = {
     "MC3_VP_350Z_04": [0.64, 0.22, 0.02],        # Sunset Gold-Orange (VOLT)
@@ -145,6 +152,8 @@ def clean_display_name(car: dict) -> str:
     name = (car.get("name") or car.get("code") or "").strip()
     name = re.sub(r"\s+", " ", name)
     game = car.get("game", "")
+    if game == "midnight-club-los-angeles" and car.get("code") in MCLA_DISPLAY_NAMES:
+        return MCLA_DISPLAY_NAMES[car["code"]]
     if game == "midnight-club-3-remix" and name.lower().startswith("vp_"):
         raw = name[3:]
         if raw.lower().startswith("d_"):

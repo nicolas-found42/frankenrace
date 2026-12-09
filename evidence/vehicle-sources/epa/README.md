@@ -4,22 +4,22 @@ The adapter scanned all 1,262 catalog IDs against 52,865 EPA test records from U
 
 | Discovery or qualification step | Catalog IDs |
 | --- | ---: |
-| Display-name substring and explicit year | 196 |
-| Same filter, with a target tuple in some source row | 83 |
-| Model-family keys from catalog display labels, codes and ID suffixes | 357 |
+| Display-name substring and explicit year | 198 |
+| Same filter, with a target tuple in some source row | 85 |
+| Model-family keys from catalog display labels, codes and ID suffixes | 359 |
 | Model-family leads with any A/B/C | 166 |
 | Model-family leads with A/B/C and an explicit catalog model year | 124 |
 | Existing asset data sufficient for automatic qualification | 0 |
-| Independently reviewed configurations | 20 |
-| At least one exact EPA test-configuration join | 19 |
-| Newly accepted after independent review | 9 |
+| Independently reviewed configurations | 21 |
+| At least one exact EPA test-configuration join | 20 |
+| Newly accepted after independent review | 10 |
 | Independently corroborated manufacturer power additions | 2 |
 
 The full-roster pass uses catalog strings and codes. It strips generic labels and ignores opaque donor codes as model names. Exact-year leads come from documented catalog model years. Code suffixes can suggest a year for search. For models with no year, the audit can show cross-year leads. Search alone establishes neither grade nor U.S. identity.
 
-The deterministic existing-asset check attempts to read quoted U.S. market, model year, displacement, rated hp, gearbox and driven axle from the curated vehicle specs. Of 124 exact-year target leads, 62 lack a curated OEM profile, 47 more lack an explicit U.S. market label, five more lack the quoted exact model year, and the final ten lack at least one necessary technical attribute. Sixteen leads overlap the 20 reviewed controls. All nine additions needed independent reviewed anchors. No loose model-name or prose-only technical join can emit a profile.
+The deterministic existing-asset check attempts to read quoted U.S. market, model year, displacement, rated hp, gearbox and driven axle from the curated vehicle specs. Of 124 exact-year target leads, 62 lack a curated OEM profile, 51 more lack an explicit U.S. market label, four more lack the quoted exact model year, and the final seven lack at least one necessary technical attribute. Seventeen leads overlap the 21 reviewed controls. All ten additions needed independent reviewed anchors. No loose model-name or prose-only technical join can emit a profile.
 
-The alternative family check keeps every observed record under a matching same-year, explicit-make carline lead, including all engines, gearboxes, driven axles and records with blank A/B/C. Of the 124 exact-year leads, 69 have no eligible non-estimated cited OEM profile, 40 have no explicit U.S. identity, and three have no explicit make compatible with the family lead. Of the remaining 12, eleven have conflicting targets and one includes incomplete rows. Zero show observed invariance. Separately tested reviewed anchors show apparent agreement on all discovered R8, R32, G500 and V8 Vantage rows. The Vantage is a counterexample to treating observed agreement as proof of match because the available EPA names do not establish coverage of both bodies. The Test Car List has no explicit production-family rollup, so the comparison gives a bound over observed label groups and cannot establish completeness of the production family.
+The alternative family check keeps every observed record under a matching same-year, explicit-make carline lead, including all engines, gearboxes, driven axles and records with blank A/B/C. Of the 124 exact-year leads, 74 have no eligible non-estimated cited OEM profile, 39 have no explicit U.S. identity, and two have no explicit make compatible with the family lead. Of the remaining nine, eight have conflicting targets and one includes incomplete rows. Zero show observed invariance. Separately tested reviewed anchors show apparent agreement on all discovered R8, R32, G500 and V8 Vantage rows. The Vantage is a counterexample to treating observed agreement as proof of match because the available EPA names do not establish coverage of both bodies. The Test Car List has no explicit production-family rollup, so the comparison gives a bound over observed label groups and cannot establish completeness of the production family.
 
 An independent anchor establishes the U.S. year, body or grade, displacement, rated hp, driven axle, and permissible gearbox codes, with exact normalized EPA manufacturer and carline labels. The adapter then retains all eligible EPA records. Where eligible published source rows span multiple configurations, all must have traceable vehicle and test IDs and the same complete original target tuple. It checks gearbox coverage for each eligible variant. The previous nine profiles are frozen as exclusions. The existing MC3 350Z Track representative remains outside the strict acceptance gate because the native catalog does not identify its retail grade.
 
@@ -35,6 +35,7 @@ An independent anchor establishes the U.S. year, body or grade, displacement, ra
 | 2004 Chrysler Crossfire | Chrysler publishes 215 hp. The EPA table's 168 hp rows fail the exact rating check. |
 | 2001 Acura Integra Type R and 2003 Acura CL Type-S | Exact connection to the test records; target A/B/C missing. |
 | 2007 Aston Martin V8 Vantage Roadster | EPA gearbox-specific records do not identify the convertible body. |
+| 2008 Range Rover Sport Supercharged | Rockstar and the native power field identify the 390 hp trim. Its two US EPA six-speed AWD test rows share one target tuple. [Identity and sensitivity study](../mcla-range-rover.md) |
 
 Target road load uses (F(v)=A+Bv+Cv^2). EPA publishes target coefficients in lbf, lbf/mph, and lbf/mph². The adapter multiplies A by 4.4482216152605 N/lbf, divides B by 0.44704 m/s per mph after that force conversion, and divides C by the square of that speed conversion. B can legitimately be negative in a fitted polynomial. These are target road-load coefficients. Dynamometer set coefficients and early dynamometer horsepower settings have separate fields and supply no substitutions. Equivalent test weight in QA is the assigned dynamometer test inertia in pounds and is unsuitable as curb mass. Late-2009 source rows carry liters and separate gearbox type/count fields, so the full audit retains both source values and normalized lookup keys. [2000–2009 field definitions](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-for-model-years-2000-2009_1.pdf) · [1999 and earlier field definitions](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-model-years-1999-and-earlier.pdf) · [EPA road-load procedure](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-U/part-1066/subpart-D/section-1066.305)
 
@@ -47,7 +48,7 @@ The EPA test vehicle rated horsepower field `VC_RTD_HP_MSR` corroborates the U.S
 | 2003 Mercedes-Benz G500 5.0 AWD | 292 hp | 217.744 kW | 1044916, 1044882 |
 | 2004 Chevrolet Silverado SS 6.0 AWD | 345 hp | 257.266 kW | 1050462, 1050461 |
 
-The pre-import runtime had selected 671.130 kW and 745.700 kW, respectively. The program reviewed all 20 existing anchors and retained seven authored ratings and three corroborated donor ratings. Seven controls have unresolved configurations, and one has no exact EPA test row. Both power additions already qualified for road load. [Mercedes-Benz model-year certification letter](https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7) · [Chevrolet model-year specification](https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2)
+The pre-import runtime had selected 671.130 kW and 745.700 kW, respectively. The program reviewed all 21 existing anchors and retained eight authored ratings and three corroborated donor ratings. Seven controls have unresolved configurations, and one has no exact EPA test row. Both power additions already qualified for road load. [Mercedes-Benz model-year certification letter](https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7) · [Chevrolet model-year specification](https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2)
 
 No driven-axle fractions qualified. The EPA four-wheel-drive code supplies no torque split. A new front- or rear-drive fraction requires independent configuration corroboration, no authored or donor axle value, and a materially different estimated fraction in the tracked original donor input. The importer reads only pre-overlay tracked assets for the comparison, so a compiled runtime result cannot change eligibility or QA.
 

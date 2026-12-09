@@ -17,32 +17,44 @@ use std::{
     io::{BufWriter, Write},
 };
 
-use vehicle_test_references::{NISSAN, Reference, reference};
+use vehicle_test_references::{
+    NISSAN, ONE_FOOT_METRICS, Reference, additional_reference, reference,
+};
 
 const MPH: f64 = 0.44704;
+const SKIDPAD_CONTROL_DT_S: f64 = 1.0 / 120.0;
 const FOOT_M: f64 = 0.3048;
 const QUARTER_MILE_M: f64 = 1320.0 * FOOT_M;
 const TRAP_LENGTH_M: f64 = 66.0 * FOOT_M;
 const GRAVITY: f64 = 9.80665;
+const STOP_SPEED_MPS: f64 = 0.1;
 const TERMINAL_BLOCK_S: f64 = 10.0;
 const TERMINAL_MAX_BLOCKS: u32 = 18;
 const TERMINAL_MAX_SPAN_MPH: f64 = 1.0;
 const TERMINAL_MAX_MEAN_CHANGE_MPH: f64 = 0.10;
 const USAGE: &str =
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]
 Defaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.
 Summary JSON goes to stdout. Unreached speed and distance targets are null.
 Controls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.
+Payload adds mass to the modeled vehicle body at its existing center of gravity.
+The default is 0 kg. Positive loads are sensitivity runs with the original road-load coefficients.
 Launch: full throttle from rest using native shifts, timed from the first command
 with zero rollout. The runner interpolates quarter-mile exit speed and speed-trap
 line crossings. It reports time to travel 1 ft and the average speed over the final
-66 ft separately. The referenced articles' period speed windows are unverified.
+66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the
+first foot of motion when the published panel specifies this convention. The articles'
+period trap timing windows are unverified.
 Brake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes
-with zero throttle. Distance ends at the first speed at or below 0.1 m/s.
+with zero throttle. Stops end at the interpolated crossing of 0.1 m/s.
+Vehicles with a published 200 km/h comparison also report time from rest to 200 km/h
+and time to brake from that exact speed, excluding the accelerator-to-brake transition.
 Skidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with
 steering and speed feedback. A published 300-ft result also runs 8–30 m/s in both
 directions at 300 ft and averages the two timing-derived roadholding readings.
-Each trial starts from the last qualifying lap.
+The controller and lap qualification sample at 120 Hz. The requested timestep
+limits physics-step size within each interval. Each trial starts from the last
+qualifying lap.
 A result needs a complete revolution after warmup with radius and speed each within
 2% of target. The highest qualifying speed is controller- and sweep-dependent.
 Top speed (optional): full throttle from rest on an unlimited straight. Two
@@ -58,6 +70,14 @@ struct Metric {
     unit: &'static str,
     value: Option<f64>,
     reference: Option<Reference>,
+    delta: Option<f64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    additional_references: Vec<ReferenceComparison>,
+}
+
+#[derive(Serialize)]
+struct ReferenceComparison {
+    reference: Reference,
     delta: Option<f64>,
 }
 
@@ -206,6 +226,8 @@ struct TerminalRun {
 struct Report<'a> {
     car_id: &'a str,
     dt_s: f64,
+    added_payload_kg: f64,
+    operating_mass_kg: f64,
     physical_profile: &'static str,
     steering_lock_rad: f64,
     rpm_source: &'static str,
@@ -213,6 +235,8 @@ struct Report<'a> {
     cvt_forward_ratio: Option<CvtRange>,
     longitudinal_mu: f64,
     lateral_mu: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lateral_mu_override: Option<f64>,
     time_to_one_foot_s: Option<f64>,
     protocol: &'static str,
     metrics: Vec<Metric>,
@@ -275,13 +299,21 @@ fn trace_row(
             d.rear_axle.lateral_n,
             d.drive_request_n,
         )?;
-        for channel in [d.cvt_ratio, d.selected_overall_ratio, d.wheel_implied_input_rpm] {
+        for channel in [
+            d.cvt_ratio,
+            d.selected_overall_ratio,
+            d.wheel_implied_input_rpm,
+        ] {
             write!(writer, ",")?;
             if let Some(value) = channel {
                 write!(writer, "{value:.6}")?;
             }
         }
-        writeln!(writer)?;
+        writeln!(
+            writer,
+            ",{:.6},{:.6}",
+            d.front_axle.aero_load_n, d.rear_axle.aero_load_n
+        )?;
     }
     Ok(())
 }
@@ -289,12 +321,20 @@ fn trace_row(
 fn metric(id: &str, name: &'static str, unit: &'static str, value: Option<f64>) -> Metric {
     let reference = reference(id, name);
     let delta = value.zip(reference.as_ref()).map(|(v, r)| v - r.value);
+    let additional_references = additional_reference(id, name)
+        .map(|reference| ReferenceComparison {
+            delta: value.map(|v| v - reference.value),
+            reference,
+        })
+        .into_iter()
+        .collect();
     Metric {
         name,
         unit,
         value,
         reference,
         delta,
+        additional_references,
     }
 }
 
@@ -302,6 +342,7 @@ fn run(
     id: &str,
     initial: &CarState,
     dt: f64,
+    added_payload_kg: f64,
     lateral_mu_override: Option<f64>,
     measure_top_speed: bool,
     trace: &mut Option<BufWriter<File>>,
@@ -311,18 +352,38 @@ fn run(
         .ok_or_else(|| format!("unknown car asset ID {id}"))?;
     let id = spec.id.as_str();
     let mut gear = spec.running_gear();
+    gear.mass_kg += added_payload_kg;
     if let Some(mu) = lateral_mu_override {
         gear.lateral_mu = Some(mu);
     }
-    let step = |car: &mut CarState| advance(car, &gear, 1.0, false, 0.0, f64::INFINITY, dt);
+    let integrate =
+        |car: &mut CarState, dt| advance(car, &gear, 1.0, false, 0.0, f64::INFINITY, dt);
+    let step = |car: &mut CarState| integrate(car, dt);
+    let skidpad_steps = (SKIDPAD_CONTROL_DT_S / dt).ceil() as usize;
+    let skidpad_step_s = SKIDPAD_CONTROL_DT_S / skidpad_steps as f64;
+    let skidpad_step = |car: &mut CarState| {
+        for _ in 0..skidpad_steps {
+            integrate(car, skidpad_step_s);
+        }
+    };
 
     let mut car = initial.clone();
     car.throttle = 1.0;
-    let thresholds = [30.0 * MPH, 60.0 * MPH, 70.0 * MPH, 100.0 * MPH, 100.0 / 3.6];
-    let mut times = [None; 5];
+    let compare_high_speed =
+        reference(id, "0–200 km/h").is_some() || reference(id, "200–0 km/h").is_some();
+    let thresholds = [
+        30.0 * MPH,
+        60.0 * MPH,
+        70.0 * MPH,
+        100.0 * MPH,
+        100.0 / 3.6,
+        200.0 / 3.6,
+    ];
+    let threshold_count = thresholds.len() - usize::from(!compare_high_speed);
+    let mut times = [None; 6];
     let mut quarter = None;
     let mut trap_entry_s = None;
-    let mut brake_start = [None, None, None];
+    let mut brake_start = [None, None, None, None];
     let mut time_to_one_foot_s = None;
     trace_row(trace, id, "launch", 0.0, 0.0, &car)?;
     for tick in 1..=((60.0 / dt).ceil() as u32) {
@@ -332,12 +393,17 @@ fn run(
         let time = tick as f64 * dt;
         trace_row(trace, id, "launch", 0.0, time, &car)?;
 
-        for (i, threshold) in thresholds.into_iter().enumerate() {
+        for (i, &threshold) in thresholds[..threshold_count].iter().enumerate() {
             if let (None, Some(fraction)) =
                 (times[i], rising_crossing(last.speed, now.speed, threshold))
             {
                 times[i] = Some(time - (1.0 - fraction) * dt);
-                if (1..=3).contains(&i) {
+                let brake_index = match i {
+                    1..=3 => Some(i - 1),
+                    5 => Some(3),
+                    _ => None,
+                };
+                if let Some(brake_index) = brake_index {
                     let mut start = car.clone();
                     start.x = 0.0;
                     start.vx = threshold * WORLD_UNITS_PER_METER;
@@ -345,7 +411,7 @@ fn run(
                     start.speed = start.vx;
                     start.throttle = 0.0;
                     start.brake = 1.0;
-                    brake_start[i - 1] = Some(start);
+                    brake_start[brake_index] = Some(start);
                 }
             }
         }
@@ -366,15 +432,19 @@ fn run(
                 interpolate(last.speed, now.speed, fraction),
             ));
         }
-        if times.iter().all(Option::is_some) && quarter.is_some() {
+        if times[..threshold_count].iter().all(Option::is_some) && quarter.is_some() {
             break;
         }
     }
 
     let mut stop_distance = [None, None, None];
-    for (i, (start, target_mph)) in brake_start.into_iter().zip([60.0, 70.0, 100.0]).enumerate() {
+    let mut high_speed_stop_time = None;
+    for (i, (start, target_speed)) in brake_start
+        .into_iter()
+        .zip([60.0 * MPH, 70.0 * MPH, 100.0 * MPH, 200.0 / 3.6])
+        .enumerate()
+    {
         let Some(mut braking) = start else { continue };
-        let target_speed = target_mph * MPH;
         trace_row(trace, id, "brake", target_speed, 0.0, &braking)?;
         for tick in 1..=((30.0 / dt).ceil() as u32) {
             let last = State::read(&braking);
@@ -383,9 +453,13 @@ fn run(
             trace_row(trace, id, "brake", target_speed, tick as f64 * dt, &braking)?;
             let now = State::read(&braking);
             let forward_speed = braking.vx / WORLD_UNITS_PER_METER;
-            if forward_speed <= 0.1 {
-                let fraction = (last_speed - 0.1) / (last_speed - forward_speed);
-                stop_distance[i] = Some(interpolate(last.x, now.x, fraction));
+            if forward_speed <= STOP_SPEED_MPS {
+                let fraction = (last_speed - STOP_SPEED_MPS) / (last_speed - forward_speed);
+                if let Some(distance) = stop_distance.get_mut(i) {
+                    *distance = Some(interpolate(last.x, now.x, fraction));
+                } else {
+                    high_speed_stop_time = Some((tick as f64 - 1.0 + fraction) * dt);
+                }
                 break;
             }
         }
@@ -394,8 +468,8 @@ fn run(
     let skidpad_200_ft = skidpad(
         id,
         initial,
-        step,
-        dt,
+        skidpad_step,
+        SKIDPAD_CONTROL_DT_S,
         trace,
         Skidpad {
             radius_m: 100.0 * FOOT_M,
@@ -443,13 +517,29 @@ fn run(
             skidpad_200_ft.as_ref().map(|lap| lap.lateral_g),
         ),
     ];
+    for (name, time) in
+        ONE_FOOT_METRICS
+            .into_iter()
+            .zip([times[1], times[3], quarter.map(|(time, _)| time)])
+    {
+        if reference(id, name).is_some() {
+            let timed = time
+                .zip(time_to_one_foot_s)
+                .map(|(finish, rollout)| finish - rollout);
+            metrics.push(metric(id, name, "s", timed));
+        }
+    }
+    if compare_high_speed {
+        metrics.push(metric(id, "0–200 km/h", "s", times[5]));
+        metrics.push(metric(id, "200–0 km/h", "s", high_speed_stop_time));
+    }
     let skidpad_300_ft = if reference(id, "300-ft skidpad").is_some() {
         let mut lap = |turn_sign, trace_name| {
             skidpad(
                 id,
                 initial,
-                step,
-                dt,
+                skidpad_step,
+                SKIDPAD_CONTROL_DT_S,
                 trace,
                 Skidpad {
                     radius_m: 150.0 * FOOT_M,
@@ -489,6 +579,8 @@ fn run(
     Ok(Report {
         car_id: id,
         dt_s: dt,
+        added_payload_kg,
+        operating_mass_kg: gear.operating_mass_kg(),
         physical_profile: gear.source,
         steering_lock_rad: gear.steering_lock_rad,
         rpm_source: if gear.hybrid.is_some() {
@@ -501,6 +593,7 @@ fn run(
         cvt_forward_ratio: gear.cvt,
         longitudinal_mu: gear.tire_mu,
         lateral_mu: gear.lateral_mu.unwrap_or(gear.tire_mu),
+        lateral_mu_override,
         time_to_one_foot_s,
         protocol: USAGE,
         metrics,
@@ -671,6 +764,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut ids = Vec::new();
     let mut all = false;
     let mut dt = 1.0 / 120.0;
+    let mut added_payload_kg = 0.0;
     let mut lateral_mu_override = None;
     let mut measure_top_speed = false;
     let mut trace = None;
@@ -681,6 +775,15 @@ fn main() -> Result<(), Box<dyn Error>> {
             "--all" => all = true,
             "--dt" => dt = args.next().ok_or("--dt requires seconds")?.parse::<f64>()?,
             "--top-speed" => measure_top_speed = true,
+            "--payload-kg" => {
+                added_payload_kg = args
+                    .next()
+                    .ok_or("--payload-kg requires kg")?
+                    .parse::<f64>()?;
+                if !added_payload_kg.is_finite() || added_payload_kg < 0.0 {
+                    return Err("--payload-kg must be finite and nonnegative".into());
+                }
+            }
             "--lateral-mu" => {
                 let coefficient = args
                     .next()
@@ -696,7 +799,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 let mut writer = BufWriter::new(File::create(path)?);
                 writeln!(
                     writer,
-                    "car_id,scenario,target_speed_mps,time_s,x_m,y_m,speed_mps,v_fwd_mps,v_lat_mps,heading_rad,yaw_rate_rad_s,steer,road_wheel_angle_rad,throttle,brake,rpm,gear,ax_mps2,ay_mps2,front_slip_rad,rear_slip_rad,model_front_axle_load_n,model_front_axle_longitudinal_force_n,model_front_axle_lateral_force_n,model_rear_axle_load_n,model_rear_axle_longitudinal_force_n,model_rear_axle_lateral_force_n,model_drive_request_n,cvt_input_output_ratio,selected_overall_ratio,wheel_implied_input_rpm"
+                    "car_id,scenario,target_speed_mps,time_s,x_m,y_m,speed_mps,v_fwd_mps,v_lat_mps,heading_rad,yaw_rate_rad_s,steer,road_wheel_angle_rad,throttle,brake,rpm,gear,ax_mps2,ay_mps2,front_slip_rad,rear_slip_rad,model_front_axle_load_n,model_front_axle_longitudinal_force_n,model_front_axle_lateral_force_n,model_rear_axle_load_n,model_rear_axle_longitudinal_force_n,model_rear_axle_lateral_force_n,model_drive_request_n,cvt_input_output_ratio,selected_overall_ratio,wheel_implied_input_rpm,model_front_aero_load_n,model_rear_aero_load_n"
                 )?;
                 trace = Some(writer);
             }
@@ -732,6 +835,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 id,
                 &initial,
                 dt,
+                added_payload_kg,
                 lateral_mu_override,
                 measure_top_speed,
                 &mut trace,
@@ -755,6 +859,22 @@ mod tests {
         let mut runtimes = Runtimes::new(None).expect("load default track");
         let track = runtimes.build_track();
         create_car(&track, CAR_DEFS[3], 0)
+    }
+
+    #[test]
+    fn skidpad_controller_keeps_its_cadence_when_reporting_timestep_changes() {
+        let id = "gran-turismo-4/gt4_mazd0013";
+        let initial = initial_car();
+        let run_lap = |dt| {
+            run(id, &initial, dt, 0.0, None, false, &mut None)
+                .expect("run vehicle benchmark")
+                .skidpad
+                .expect("qualifying skidpad lap")
+        };
+        let coarse = run_lap(1.0 / 120.0);
+        let fine = run_lap(1.0 / 240.0);
+        assert_eq!(coarse.target_speed_mps, fine.target_speed_mps);
+        assert!((coarse.lateral_g - fine.lateral_g).abs() < 1e-9);
     }
 
     fn turning_paths(

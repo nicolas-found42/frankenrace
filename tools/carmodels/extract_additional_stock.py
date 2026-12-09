@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate additional profiles from Ford Racing 2 data and Midnight Club model axles."""
+"""Generate additional Ford Racing 2 and Midnight Club profiles."""
 
 import argparse
 import hashlib
@@ -9,6 +9,11 @@ from pathlib import Path
 import re
 import struct
 import sys
+
+if __package__:
+    from .check_mcla_stock import RECEIPT, compile_masses
+else:
+    from check_mcla_stock import RECEIPT, compile_masses
 
 REPO = Path(__file__).resolve().parents[2]
 FR2 = "ford-racing-2"
@@ -253,6 +258,21 @@ def mcla_profiles(carmodels, cars, published):
     return profiles
 
 
+def add_mcla_mass(profiles, receipt, cars, published, bulk):
+    masses = compile_masses(receipt, {car["id"]: car for car in cars}, published, bulk)
+    for identifier, mass in masses.items():
+        row = profiles.setdefault(identifier, {})
+        if "mass_kg" in row:
+            raise ValueError("MCLA mass already present for " + identifier)
+        if "wheelbase_m" in row:
+            row["wheelbase_source"] = row["source"]
+        if row:
+            row["source"] = "MCLA native base mass + render geometry + class estimates"
+        else:
+            row["source"] = "MCLA native base mass + class estimates"
+        row.update(mass)
+
+
 def motorcycle_wheelbase(front, rear):
     # Frame centerline tolerance includes the small offset on the police Kawasaki.
     if not all(abs(x) <= 0.02 and y > 0 for x, y, _ in (front, rear)):
@@ -400,11 +420,21 @@ def main():
     parser.add_argument("--catalog", type=Path, default=REPO / "assets/cars/catalog.json")
     parser.add_argument("--output", type=Path, default=REPO / "assets/additional_stock.json")
     parser.add_argument("--published", type=Path, default=REPO / "assets/vehicle_specs.json")
+    parser.add_argument("--bulk", type=Path, default=REPO / "assets/bulk_vehicle_specs.json")
+    parser.add_argument("--mcla-mass-receipt", type=Path, default=RECEIPT)
     args = parser.parse_args()
     cars = json.loads(args.catalog.read_text())["cars"]
     profiles = fr2_profiles(args.carmodels, [car for car in cars if car["game"] == FR2])
     published = json.loads(args.published.read_text())
-    profiles.update(mcla_profiles(args.carmodels, [car for car in cars if car["game"] == MCLA], published))
+    mcla_cars = [car for car in cars if car["game"] == MCLA]
+    profiles.update(mcla_profiles(args.carmodels, mcla_cars, published))
+    add_mcla_mass(
+        profiles,
+        json.loads(args.mcla_mass_receipt.read_text()),
+        mcla_cars,
+        published,
+        json.loads(args.bulk.read_text()),
+    )
     profiles.update(mc3_profiles(args.carmodels, [car for car in cars if car["game"] == MC3], published))
     rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]
     args.output.write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")

@@ -17,6 +17,8 @@ const IDLE_RPM: f64 = 850.0;
 pub struct AxleForces {
     /// Normal force on both tires of this axle, in newtons.
     pub load_n: f64,
+    /// Aerodynamic contribution before the tire-contact constraint, positive down.
+    pub aero_load_n: f64,
     /// Realized tire forces along the steered wheel axes, in newtons.
     pub longitudinal_n: f64,
     pub lateral_n: f64,
@@ -231,8 +233,16 @@ fn step_chassis(
     let front_drive = engine_force * spec.front_drive_fraction;
     let rear_drive = engine_force - front_drive;
     let speed = u.hypot(v);
-    let tyre_load = (weight * normal_fraction + aero_load(spec.lift_area_m2, speed)).max(0.0);
-    let front_load = (tyre_load * spec.front_weight
+    let static_load = weight * normal_fraction;
+    let total_aero = aero_load(spec.lift_area_m2, speed);
+    let tyre_load = (static_load + total_aero).max(0.0);
+    let (front_aero, front_base_load) = if let Some([front_area, _]) = spec.axle_lift_area_m2 {
+        let front_aero = aero_load(front_area, speed);
+        (front_aero, static_load * spec.front_weight + front_aero)
+    } else {
+        (total_aero * spec.front_weight, tyre_load * spec.front_weight)
+    };
+    let front_load = (front_base_load
         - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
         .clamp(0.0, tyre_load);
     let rear_load = tyre_load - front_load;
@@ -356,11 +366,13 @@ fn step_chassis(
     state.front_slip_rad = front_slip;
     state.rear_slip_rad = rear_slip;
     state.front_axle = AxleForces {
+        aero_load_n: front_aero,
         load_n: front_load,
         longitudinal_n: front_fx,
         lateral_n: front_fy,
     };
     state.rear_axle = AxleForces {
+        aero_load_n: total_aero - front_aero,
         load_n: rear_load,
         longitudinal_n: rear_fx,
         lateral_n: rear_fy,
@@ -755,6 +767,7 @@ mod tests {
             reverse_ratio: 3.3,
             drag_area_m2: 0.67,
             lift_area_m2: 0.0,
+            axle_lift_area_m2: None,
             rolling_coeff: 0.013,
             road_load: None,
             governed_speed_mps: None,
@@ -881,6 +894,60 @@ mod tests {
             assert!((state.wheel_implied_input_rpm.unwrap() - rpm).abs() < 1e-9);
             assert!((state.rpm - rpm).abs() < 1e-9, "{id} gear {gear}");
             assert!((force - expected).abs() < 1e-8, "{id} gear {gear}");
+        }
+    }
+
+    #[test]
+    fn focus_svt_uses_both_output_shafts_and_matches_epa_top_gear_nv() {
+        let speed = 60.0 * 0.44704;
+        let expected_ratios = [12.7872, 7.6896, 5.6525, 4.59, 3.8304, 3.1104];
+        for id in ["ford-racing-2/focus_svt", "midnight-club-los-angeles/mcla_vp_frd_focus_04"] {
+            let spec = crate::car_catalog().by_id(id).unwrap().running_gear();
+            assert_eq!(spec.gear_count, 6);
+            for (index, expected_ratio) in expected_ratios.into_iter().enumerate() {
+                let mut state = DynamicsState {
+                    gear: index + 1,
+                    shift_cooldown_s: 1.0,
+                    ..DynamicsState::default()
+                };
+                drive_force(&mut state, &spec, speed, 0.2, MAX_SUBSTEP_S, speed);
+                assert!((state.selected_overall_ratio.unwrap() - expected_ratio).abs() < 1e-10);
+                let wheel_rpm = state.wheel_implied_input_rpm.unwrap();
+                if index == 5 {
+                    assert!((wheel_rpm - 60.0 * 44.3).abs() < 0.01);
+                    assert!((state.rpm - wheel_rpm).abs() < 1e-9);
+                    let wrong_shaft_rpm = wheel_rpm * 4.25 / 2.88;
+                    assert!((wrong_shaft_rpm - 60.0 * 44.3).abs() > 1000.0);
+                }
+                if index == 4 {
+                    assert!((wheel_rpm - 60.0 * 44.3).abs() > 500.0);
+                }
+            }
+            let mut reverse = DynamicsState { reverse_selected: true, ..DynamicsState::default() };
+            drive_force(&mut reverse, &spec, -2.0, 0.2, MAX_SUBSTEP_S, 2.0);
+            assert!((reverse.selected_overall_ratio.unwrap() - 11.985).abs() < 1e-10);
+        }
+    }
+
+    #[test]
+    fn m3_csl_aero_unloads_each_axle_by_its_wind_tunnel_force() {
+        let spec = crate::car_catalog()
+            .by_id("gran-turismo-4/gt4_bmw_0011").unwrap().running_gear();
+        let pedals = Pedals { throttle: 0.0, brake: 0.0, handbrake: false };
+        for speed_kmh in [0.0_f64, 100.0, 200.0] {
+            let mut state = DynamicsState::default();
+            step_chassis(&mut motion(speed_kmh / 3.6), &mut state, &spec,
+                0.0, pedals, road(1.0), MAX_SUBSTEP_S);
+            let pressure_fraction = (speed_kmh / 200.0).powi(2);
+            for (axle, supported_fraction, lift_kgf) in [
+                (state.front_axle, spec.front_weight, 1.0),
+                (state.rear_axle, 1.0 - spec.front_weight, 10.0),
+            ] {
+                let expected = -9.80665 * lift_kgf * pressure_fraction;
+                let static_load = spec.operating_mass_kg() * GRAVITY * supported_fraction;
+                assert!((axle.aero_load_n - expected).abs() < 1e-5);
+                assert!((axle.load_n - static_load - expected).abs() < 1e-5);
+            }
         }
     }
 

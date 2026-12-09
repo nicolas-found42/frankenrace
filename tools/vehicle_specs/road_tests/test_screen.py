@@ -1,11 +1,14 @@
 """Offline controls for publisher markup and observation provenance."""
 import copy
 import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from screen import check_candidates, check_receipt, extract_candidates, screen_captures
+from screen import (
+    acceleration_panel, check_candidates, check_receipt, extract_candidates, screen_captures,
+)
 
 SOURCE = "https://www.caranddriver.com/reviews/a100/example-comparison/"
 PANEL = """<article data-journey-body>
@@ -46,6 +49,98 @@ class ScreenTests(unittest.TestCase):
             with self.subTest(text=text):
                 raw = f'<div data-embed="specs-panel"><b>2001 Example</b><p>{text}</p></div>'
                 self.assertEqual(extract_candidates(raw.encode(), SOURCE), [])
+
+    def test_standing_rows_do_not_accept_rolling_estimated_duplicate_or_trap_only(self):
+        for rows in (
+            ("Street start, 5–60 mph: 5.4 sec", "Rolling start, 5–60 mph: 5.4 sec"),
+            ("(estimated)", "60 mph: 5.4 sec"),
+            ("Manufacturer Estimates", "60 mph: 5.4 sec"),
+            ("60 mph (estimated): 5.4 sec",),
+            ("60 mph: 5.4 sec", "60 mph: 5.2 sec"),
+            ("1/4 mile: 98 mph",),
+            ("1/4 mile: 14.2 sec @ 98 km/h",),
+            ("60 mph: 5.4 sec", "100 mph: 5.3 sec"),
+        ):
+            with self.subTest(rows=rows):
+                self.assertEqual(acceleration_panel(rows), {})
+        panel = acceleration_panel((
+            "Street start, 5–60 mph: 5.4 sec",
+            "60 mph: 5.2 sec",
+            "1/4 mile: 14.2 @ 98 mph",
+            "Results above omit", "1-ft rollout", "of 0.3 sec.",
+            "FUEL ECONOMY", "100 mph: 10 sec",
+        ))
+        self.assertEqual(panel["omitted_one_foot_rollout_s"], 0.3)
+        self.assertEqual({key: field["value"] for key, field in panel["fields"].items()}, {
+            "0–60 mph": 5.2, "quarter-mile elapsed": 14.2, "quarter-mile trap speed": 98.0,
+        })
+
+    def test_mutated_serialized_car_result_cannot_replay_correct_rendered_panel(self):
+        body = (
+            "<p>2001 Example GT<br>C/D TEST RESULTS<br>60 mph: 5.2 sec</p>"
+            "<p>2001 Example Touring<br>C/D TEST RESULTS<br>60 mph: 6.1 sec</p>"
+        )
+        rendered = f'<div data-embed="specs-panel" data-node-id="7">{body}</div>'
+        props = {"props": {"pageProps": {"data": {"content": [{"alternative_body": body}]}}}}
+        script_template = '<script id="__NEXT_DATA__" type="application/json">{}</script>'
+        expected = extract_candidates(rendered.encode(), SOURCE)
+        self.assertEqual([r["acceleration"]["fields"]["0–60 mph"]["value"] for r in expected], [5.2, 6.1])
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            index = directory / "index.html"
+            page = directory / "example-comparison.html"
+            index.write_text('<main><a href="/reviews/a100/example-comparison/">Test</a></main>')
+            manifest = {
+                "index_sha256": hashlib.sha256(index.read_bytes()).hexdigest(),
+                "supplemental_urls": [],
+                "reviewed": expected,
+            }
+
+            def replay():
+                capture = (rendered + script_template.format(json.dumps(props))).encode()
+                page.write_bytes(capture)
+                manifest["pages"] = {SOURCE: hashlib.sha256(capture).hexdigest()}
+                return screen_captures(index, directory, manifest)
+
+            self.assertEqual(replay(), expected)
+            props["props"]["pageProps"]["data"]["content"][0]["alternative_body"] = body.replace(
+                "60 mph: 5.2 sec", "60 mph: 6.1 sec",
+            )
+            with self.assertRaisesRegex(ValueError, "embedded panel differs"):
+                replay()
+
+    def test_receipt_requires_documented_rollout_and_withholds_representative_timing(self):
+        item = {
+            "source": SOURCE, "vehicle": "2001 Example", "configuration": "2001 Example, 5MT",
+            "values": {}, "scopes": {"game/id": "same_configuration"},
+            "acceleration": {
+                "fields": {"0–60 mph": {"value": 5.2, "row": "60 mph: 5.2 sec"}},
+                "omitted_one_foot_rollout_s": 0.3,
+            },
+        }
+        observation = {
+            "source": SOURCE, "configuration": item["configuration"], "metric": "0–60 mph (1-ft rollout)",
+            "unit": "s", "published_value": 5.2, "reference_kind": "instrumented",
+            "reference_protocol": "The archived panel reports omitting 0.3 s for one-foot rollout.",
+            "comparisons": [
+                {"car_id": "game/id", "match_scope": "same_configuration",
+                 "comparison_role": "independent_measurement"},
+            ],
+        }
+        check_receipt({"observations": [observation]}, [item])
+        for field, mutated in (
+            ("metric", "0–60 mph"),
+            ("metric", "quarter-mile trap speed"),
+            ("metric", "quarter-mile final 66-ft average"),
+            ("unit", "ft"),
+            ("reference_protocol", "One-foot rollout of 0.2 s"),
+        ):
+            with self.subTest(mutated=mutated), self.assertRaises(ValueError):
+                check_receipt({"observations": [observation | {field: mutated}]}, [item])
+        representative = item | {"scopes": {"game/id": "representative_configuration"}}
+        check_receipt({"observations": []}, [representative])
+        with self.assertRaisesRegex(ValueError, "unqualified acceleration"):
+            check_receipt({"observations": [observation]}, [representative])
 
     def test_revision_must_match_pin(self):
         with TemporaryDirectory() as folder:

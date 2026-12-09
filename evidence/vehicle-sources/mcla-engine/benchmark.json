@@ -1,0 +1,868 @@
+{
+  "power_kw": {
+    "available": {
+      "class_only": {
+        "count": 18,
+        "largest_absolute_error": 370.6139,
+        "mae": 167.7046,
+        "median_absolute_error": 190.75
+      },
+      "cross_family_nearest": {
+        "count": 9,
+        "largest_absolute_error": 407.5549,
+        "mae": 174.9057,
+        "median_absolute_error": 152.8685
+      },
+      "native_id": {
+        "count": 18,
+        "largest_absolute_error": 53.6904,
+        "mae": 14.2097,
+        "median_absolute_error": 8.3988
+      },
+      "nearest_name": {
+        "count": 10,
+        "largest_absolute_error": 475.5549,
+        "mae": 224.8471,
+        "median_absolute_error": 239.8798
+      }
+    },
+    "cases": [
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+        "nearest_name_id": "gran-turismo-4/gt4_chev0010",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 384.781133952,
+          "nearest_name": 283.167019
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_kw": 376.6,
+          "sources": [
+            "https://www.corvsport.com/wp-content/uploads/2019/09/2007-Corvette-Order-Guide-1.pdf#page=29",
+            "https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2007/chevrolet/corvette/2007_chevrolet_corvette_owners.pdf#page=188"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_d_charger_06",
+        "predictions": {
+          "class_only": 569.309041477632,
+          "cross_family_nearest": null,
+          "native_id": 326.61654393599997,
+          "nearest_name": 708.4148784
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_kw": 318,
+          "sources": [
+            "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_ruf_0003",
+          "gran-turismo/gt_simulation_mgoon",
+          "midnight-club-3-remix/mc3_vp_gto_68",
+          "midnight-club-3-remix/mc3_vp_gto_70"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 421.32042767999997,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_kw": 410.1349296,
+          "sources": [
+            "https://www.auto-brochures.com/makes/Ford/GT/Ford_US%20GT_2006.pdf#page=2"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mits0011"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_lam_gallardo_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_gallardo_04",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 156.661234,
+          "native_id": 387.76393344,
+          "nearest_name": 857.5548527999999
+        },
+        "reference": {
+          "basis": "primary",
+          "power_kw": 382,
+          "sources": [
+            "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_lam_miura_71",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 286.348750848,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "primary",
+          "power_kw": 283.167,
+          "sources": [
+            "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_lam_murcielago_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_murcielago_04",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 432.50592575999997,
+          "nearest_name": 782.9848656
+        },
+        "reference": {
+          "basis": "primary",
+          "power_kw": 426,
+          "sources": [
+            "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_hond0015",
+          "gran-turismo-4/gt4_hond0066"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mbz_s600_07",
+        "nearest_name_id": "gran-turismo-4/gt4_hond0067",
+        "predictions": {
+          "class_only": 651.9900061853759,
+          "cross_family_nearest": null,
+          "native_id": 411.626329344,
+          "nearest_name": 41.923429
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 380,
+          "sources": [
+            "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_sl55_amg_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mbz_sl65_07",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_sl55_amg_04",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 857.5548527999999,
+          "native_id": 479.485017696,
+          "nearest_name": 857.5548527999999
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 450,
+          "sources": [
+            "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo/gt_simulation_mgaln"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mit_3000gt_99",
+        "nearest_name_id": "gran-turismo-4/gt4_mits0069",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 205.93965,
+          "native_id": 205.06746479999998,
+          "nearest_name": 205.93965
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 238.624,
+          "sources": [
+            "https://importarchive.com/brochure/mitsubishi3000gt1999_01#page12"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mine0002"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mit_evo_06",
+        "nearest_name_id": "gran-turismo-4/gt4_mits0025",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 294.1995,
+          "native_id": 225.201361344,
+          "nearest_name": 205.93965
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 213.27,
+          "sources": [
+            "https://importarchive.com/brochure/mitsubishilancer2006_03#page16"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mazd0029"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mzd_rx7_95",
+        "nearest_name_id": "gran-turismo/gt_simulation_afo7n",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 154.454737,
+          "native_id": 193.136266848,
+          "nearest_name": 194.907169
+        },
+        "reference": {
+          "basis": "primary",
+          "power_kw": 190.153,
+          "sources": [
+            "https://news.mazdausa.com/news-releases?asPDF=1&item=123192#page=2"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_sln_s281_06",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 462.33392064,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_kw": 462.33392064,
+          "sources": [
+            "https://soec.org/datasheets/mustang/2008_s302_e_card.pdf#page=2"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_vw_scirocco_88",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 105.889381824,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 91.72,
+          "sources": [
+            "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_d_xlr_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 596.5598976,
+          "native_id": 328.10794368,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "epa_reported_rated_power",
+          "power_kw": 330.345,
+          "sources": [
+            "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_cl55_amg_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 651.9900061853759,
+          "cross_family_nearest": 708.4148784,
+          "native_id": 503.3474136,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "epa_reported_rated_power",
+          "power_kw": 449.657,
+          "sources": [
+            "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mbnz0008"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 258.89556,
+          "native_id": 380.30693472,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 373,
+          "sources": [
+            "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_elise_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_eclipse_04",
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": 350.47893984,
+          "native_id": 197.61046608,
+          "nearest_name": 339.29344176
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 197.610466,
+          "sources": [
+            "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vpd_mit_evox_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 462.33392064,
+          "cross_family_nearest": null,
+          "native_id": 242.3524584,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_kw": 216.999,
+          "sources": [
+            "https://dgv4.xr793.org/wp-content/uploads/2017/02/2008-Mitsubishi-Lancer-Evolution.pdf#page=12"
+          ]
+        }
+      }
+    ],
+    "same_rows_as_naive_nearest": {
+      "class_only": {
+        "count": 10,
+        "largest_absolute_error": 272.1809,
+        "mae": 174.7713,
+        "median_absolute_error": 236.3869
+      },
+      "cross_family_nearest": {
+        "count": 6,
+        "largest_absolute_error": 407.5549,
+        "mae": 155.8457,
+        "median_absolute_error": 116.899
+      },
+      "native_id": {
+        "count": 10,
+        "largest_absolute_error": 33.5565,
+        "mae": 13.865,
+        "median_absolute_error": 8.3988
+      },
+      "nearest_name": {
+        "count": 10,
+        "largest_absolute_error": 475.5549,
+        "mae": 224.8471,
+        "median_absolute_error": 239.8798
+      }
+    }
+  },
+  "power_rpm": {
+    "available": {
+      "class_only": {
+        "count": 15,
+        "largest_absolute_error": 1970,
+        "mae": 745.0667,
+        "median_absolute_error": 470
+      },
+      "cross_family_nearest": {
+        "count": 4,
+        "largest_absolute_error": 3000,
+        "mae": 1762.5,
+        "median_absolute_error": 1775.0
+      },
+      "native_id": {
+        "count": 15,
+        "largest_absolute_error": 1000.0,
+        "mae": 436.6667,
+        "median_absolute_error": 450.0
+      },
+      "nearest_name": {
+        "count": 4,
+        "largest_absolute_error": 3500,
+        "mae": 950,
+        "median_absolute_error": 150.0
+      }
+    },
+    "cases": [
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+        "nearest_name_id": "gran-turismo-4/gt4_chev0010",
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 7000.0,
+          "nearest_name": 6000
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_rpm": 6300,
+          "sources": [
+            "https://www.corvsport.com/wp-content/uploads/2019/09/2007-Corvette-Order-Guide-1.pdf#page=29",
+            "https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2007/chevrolet/corvette/2007_chevrolet_corvette_owners.pdf#page=188"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_d_charger_06",
+        "predictions": {
+          "class_only": 4347,
+          "cross_family_nearest": null,
+          "native_id": 6250.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_rpm": 6200,
+          "sources": [
+            "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_ruf_0003",
+          "gran-turismo/gt_simulation_mgoon",
+          "midnight-club-3-remix/mc3_vp_gto_68",
+          "midnight-club-3-remix/mc3_vp_gto_70"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 6500.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_rpm": 6500,
+          "sources": [
+            "https://www.auto-brochures.com/makes/Ford/GT/Ford_US%20GT_2006.pdf#page=2"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mits0011"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_lam_gallardo_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_gallardo_04",
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": 5750,
+          "native_id": 8000.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "primary",
+          "power_rpm": 8000,
+          "sources": [
+            "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_lam_miura_71",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 7500.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "primary",
+          "power_rpm": 7850,
+          "sources": [
+            "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_lam_murcielago_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_murcielago_04",
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 7600.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "primary",
+          "power_rpm": 7500,
+          "sources": [
+            "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_hond0015",
+          "gran-turismo-4/gt4_hond0066"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mbz_s600_07",
+        "nearest_name_id": "gran-turismo-4/gt4_hond0067",
+        "predictions": {
+          "class_only": 5433,
+          "cross_family_nearest": 8000,
+          "native_id": 5750.0,
+          "nearest_name": 8500
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 5000,
+          "sources": [
+            "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo/gt_simulation_mgaln"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mit_3000gt_99",
+        "nearest_name_id": "gran-turismo-4/gt4_mits0069",
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": 5500,
+          "native_id": 7000.0,
+          "nearest_name": 6000
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 6000,
+          "sources": [
+            "https://importarchive.com/brochure/mitsubishi3000gt1999_01#page12"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mine0002"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mit_evo_06",
+        "nearest_name_id": "gran-turismo-4/gt4_mits0025",
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 7000.0,
+          "nearest_name": 6500
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 6500,
+          "sources": [
+            "https://importarchive.com/brochure/mitsubishilancer2006_03#page16"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_sln_s281_06",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 6000.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_rpm": 6300,
+          "sources": [
+            "https://soec.org/datasheets/mustang/2008_s302_e_card.pdf#page=2"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_vw_scirocco_88",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 6800.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 5800,
+          "sources": [
+            "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_d_xlr_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 6500.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "power_rpm": 6400,
+          "sources": [
+            "https://www.cadillacvnet.com/tech-center/xlr-v/2008/2008specs.html",
+            "https://www.xlr-net.com/specs/2008/08Cadillac_XLR-V.pdf#page=2"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "gran-turismo-4/gt4_mbnz0008"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": 5500,
+          "native_id": 7250.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 6800,
+          "sources": [
+            "https://ragtop.org/mbbrochures/2009/amg/CLK63AMG_BS_US.pdf"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_elise_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_eclipse_04",
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 6500.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 5750,
+          "sources": [
+            "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vpd_mit_evox_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6030,
+          "cross_family_nearest": null,
+          "native_id": 7000.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "manufacturer_document",
+          "power_rpm": 6500,
+          "sources": [
+            "https://dgv4.xr793.org/wp-content/uploads/2017/02/2008-Mitsubishi-Lancer-Evolution.pdf#page=12"
+          ]
+        }
+      }
+    ],
+    "same_rows_as_naive_nearest": {
+      "class_only": {
+        "count": 4,
+        "largest_absolute_error": 470,
+        "mae": 300.75,
+        "median_absolute_error": 351.5
+      },
+      "cross_family_nearest": {
+        "count": 2,
+        "largest_absolute_error": 3000,
+        "mae": 1750,
+        "median_absolute_error": 1750.0
+      },
+      "native_id": {
+        "count": 4,
+        "largest_absolute_error": 1000.0,
+        "mae": 737.5,
+        "median_absolute_error": 725.0
+      },
+      "nearest_name": {
+        "count": 4,
+        "largest_absolute_error": 3500,
+        "mae": 950,
+        "median_absolute_error": 150.0
+      }
+    }
+  },
+  "redline_rpm": {
+    "available": {
+      "class_only": {
+        "count": 3,
+        "largest_absolute_error": 1705.24,
+        "mae": 826.8133,
+        "median_absolute_error": 587.6
+      },
+      "cross_family_nearest": {
+        "count": 1,
+        "largest_absolute_error": 200.0,
+        "mae": 200.0,
+        "median_absolute_error": 200.0
+      },
+      "native_id": {
+        "count": 3,
+        "largest_absolute_error": 650.0,
+        "mae": 550.0,
+        "median_absolute_error": 600.0
+      },
+      "nearest_name": {
+        "count": 2,
+        "largest_absolute_error": 600,
+        "mae": 300.0,
+        "median_absolute_error": 300.0
+      }
+    },
+    "cases": [
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+        "nearest_name_id": "gran-turismo-4/gt4_chev0010",
+        "predictions": {
+          "class_only": 6512.400000000001,
+          "cross_family_nearest": null,
+          "native_id": 7500.0,
+          "nearest_name": 6500
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "redline_rpm": 7100,
+          "sources": [
+            "https://www.corvsport.com/wp-content/uploads/2019/09/2007-Corvette-Order-Guide-1.pdf#page=29",
+            "https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2007/chevrolet/corvette/2007_chevrolet_corvette_owners.pdf#page=188"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [],
+        "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+        "nearest_name_id": "midnight-club-3-remix/mc3_vp_d_charger_06",
+        "predictions": {
+          "class_only": 4694.76,
+          "cross_family_nearest": null,
+          "native_id": 7000.0,
+          "nearest_name": 6400.0
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "redline_rpm": 6400,
+          "sources": [
+            "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf"
+          ]
+        }
+      },
+      {
+        "cross_family_ids": [
+          "midnight-club-3-remix/mc3_vp_d_xlr_04"
+        ],
+        "id": "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08",
+        "nearest_name_id": null,
+        "predictions": {
+          "class_only": 6512.400000000001,
+          "cross_family_nearest": 6500.0,
+          "native_id": 7350.0,
+          "nearest_name": null
+        },
+        "reference": {
+          "basis": "separate_reference_control",
+          "redline_rpm": 6700,
+          "sources": [
+            "https://www.cadillacvnet.com/tech-center/xlr-v/2008/2008specs.html",
+            "https://www.xlr-net.com/specs/2008/08Cadillac_XLR-V.pdf#page=2"
+          ]
+        }
+      }
+    ],
+    "same_rows_as_naive_nearest": {
+      "class_only": {
+        "count": 2,
+        "largest_absolute_error": 1705.24,
+        "mae": 1146.42,
+        "median_absolute_error": 1146.42
+      },
+      "cross_family_nearest": {
+        "count": 0
+      },
+      "native_id": {
+        "count": 2,
+        "largest_absolute_error": 600.0,
+        "mae": 500.0,
+        "median_absolute_error": 500.0
+      },
+      "nearest_name": {
+        "count": 2,
+        "largest_absolute_error": 600,
+        "mae": 300.0,
+        "median_absolute_error": 300.0
+      }
+    }
+  }
+}

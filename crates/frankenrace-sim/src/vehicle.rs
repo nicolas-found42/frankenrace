@@ -65,6 +65,8 @@ pub struct RunningGear {
     /// Power-split hybrids use their separate motor envelope in reverse.
     pub reverse_ratio: f64,
     pub lift_area_m2: f64,
+    /// Front and rear lift coefficient × area in m², positive toward the road.
+    pub axle_lift_area_m2: Option<[f64; 2]>,
     pub tire_radius_m: f64,
     pub drag_area_m2: f64,
     pub rolling_coeff: f64,
@@ -112,6 +114,7 @@ struct Fields {
     gearset_reduction: Option<GearsetReduction>,
     reverse_ratio: Option<f64>,
     lift_area_m2: Option<f64>,
+    axle_lift_area_m2: Option<[f64; 2]>,
     tire_radius_m: Option<f64>,
     road_load: Option<[f64; 3]>,
     governed_speed_mps: Option<f64>,
@@ -217,6 +220,7 @@ impl RunningGear {
             gearset_reduction: None,
             reverse_ratio: -1.0,
             lift_area_m2: 0.0,
+            axle_lift_area_m2: None,
             tire_radius_m: 0.32,
             drag_area_m2: 0.66 * car.width_m / 1.8,
             rolling_coeff: 0.013,
@@ -401,11 +405,18 @@ impl RunningGear {
             redline_rpm,
             final_drive,
             reverse_ratio,
-            lift_area_m2,
             tire_radius_m,
             drag_area_m2,
             tire_mu
         );
+        if let Some(total) = f.lift_area_m2 {
+            self.lift_area_m2 = total;
+            self.axle_lift_area_m2 = None;
+        }
+        if let Some(areas) = f.axle_lift_area_m2 {
+            self.lift_area_m2 = areas[0] + areas[1];
+            self.axle_lift_area_m2 = Some(areas);
+        }
         if let Some(load) = f.road_load {
             self.road_load = Some(load);
         }
@@ -631,16 +642,34 @@ mod tests {
     }
 
     #[test]
+    fn axle_lift_overlays_preserve_signed_moments_until_total_replacement() {
+        let mut gear = car_catalog().by_id("gran-turismo-4/gt4_bmw_0011").unwrap().running_gear();
+        assert!(gear.axle_lift_area_m2.is_some());
+        gear.overlay(Box::leak(Box::new(Fields {
+            axle_lift_area_m2: Some([0.125, -0.125]),
+            ..Fields::default()
+        })));
+        assert_eq!(gear.axle_lift_area_m2, Some([0.125, -0.125]));
+        assert_eq!(gear.lift_area_m2, 0.0);
+        gear.overlay(Box::leak(Box::new(Fields {
+            lift_area_m2: Some(0.35),
+            ..Fields::default()
+        })));
+        assert_eq!(gear.axle_lift_area_m2, None);
+        assert_eq!(gear.lift_area_m2, 0.35);
+    }
+
+    #[test]
     fn gearset_overlay_keeps_identical_components_and_replaces_conflicts() {
         let catalog = car_catalog();
         let active: Vec<_> = catalog
             .cars
             .iter()
-            .map(|car| car.running_gear())
-            .filter(|gear| gear.gearset_reduction.is_some())
+            .map(|car| (&car.id, car.running_gear()))
+            .filter(|(_, gear)| gear.gearset_reduction.is_some())
             .collect();
-        assert_eq!(active.len(), 22);
-        for gear in active {
+        assert_eq!(active.iter().filter(|(id, _)| id.starts_with("gran-turismo-4/")).count(), 22);
+        for (_, gear) in active {
             assert!((1..gear.gear_count)
                 .all(|i| gear.fixed_drive_ratio(i - 1) > gear.fixed_drive_ratio(i)));
         }

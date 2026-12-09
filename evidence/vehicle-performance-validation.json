@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 22,
-  "catalog_ids_without_references": 1240,
-  "sources": 27,
-  "published_observations": 74,
+  "catalog_ids_with_references": 27,
+  "catalog_ids_without_references": 1235,
+  "sources": 34,
+  "published_observations": 113,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
   "terminal_stop_counts": {
-    "stable_window": 1259,
-    "time_limit": 3
+    "stable_window": 1260,
+    "time_limit": 2
   },
   "metrics": {
     "0–30 mph": {
@@ -18,35 +18,35 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 5
+      "with_reference": 6
     },
     "0–60 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1253,
       "unavailable": 9,
-      "with_reference": 13
+      "with_reference": 21
     },
     "0–100 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1227,
       "unavailable": 35,
-      "with_reference": 5
+      "with_reference": 11
     },
     "0–100 km/h": {
       "unit": "s",
       "run": 1262,
       "available": 1253,
       "unavailable": 9,
-      "with_reference": 4
+      "with_reference": 6
     },
     "quarter-mile elapsed": {
       "unit": "s",
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 9
+      "with_reference": 15
     },
     "quarter-mile exit speed": {
       "unit": "mph",
@@ -60,21 +60,21 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 9
+      "with_reference": 11
     },
     "60–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1253,
       "unavailable": 9,
-      "with_reference": 6
+      "with_reference": 7
     },
     "70–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1248,
       "unavailable": 14,
-      "with_reference": 11
+      "with_reference": 13
     },
     "100–0 mph": {
       "unit": "ft",
@@ -88,21 +88,56 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 3
+      "with_reference": 4
     },
     "top speed": {
       "unit": "mph",
       "run": 1262,
-      "available": 1259,
-      "unavailable": 3,
-      "with_reference": 9
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 11
+    },
+    "0–200 km/h": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
+    },
+    "200–0 km/h": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
     },
     "300-ft skidpad": {
       "unit": "g",
-      "run": 11,
-      "available": 11,
+      "run": 13,
+      "available": 13,
       "unavailable": 0,
-      "with_reference": 11
+      "with_reference": 13
+    },
+    "0–60 mph (1-ft rollout)": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
+    },
+    "0–100 mph (1-ft rollout)": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
+    },
+    "quarter-mile elapsed (1-ft rollout)": {
+      "unit": "s",
+      "run": 1,
+      "available": 1,
+      "unavailable": 0,
+      "with_reference": 1
     }
   },
   "reference_kinds": {
@@ -114,18 +149,18 @@
       "scored_comparisons": 2
     },
     "instrumented": {
-      "catalog_ids": 18,
-      "sources": 19,
-      "published_observations": 63,
-      "comparisons": 75,
-      "scored_comparisons": 75
+      "catalog_ids": 21,
+      "sources": 24,
+      "published_observations": 96,
+      "comparisons": 111,
+      "scored_comparisons": 111
     },
     "manufacturer claim": {
-      "catalog_ids": 3,
-      "sources": 3,
-      "published_observations": 5,
-      "comparisons": 5,
-      "scored_comparisons": 5
+      "catalog_ids": 5,
+      "sources": 5,
+      "published_observations": 11,
+      "comparisons": 11,
+      "scored_comparisons": 11
     },
     "manufacturer test": {
       "catalog_ids": 5,
@@ -151,18 +186,18 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 19,
-      "sources": 22,
-      "published_observations": 63,
-      "comparisons": 77,
-      "scored_comparisons": 77
+      "catalog_ids": 22,
+      "sources": 27,
+      "published_observations": 96,
+      "comparisons": 113,
+      "scored_comparisons": 113
     },
     "published_claim": {
-      "catalog_ids": 3,
-      "sources": 3,
-      "published_observations": 5,
-      "comparisons": 5,
-      "scored_comparisons": 5
+      "catalog_ids": 5,
+      "sources": 5,
+      "published_observations": 11,
+      "comparisons": 11,
+      "scored_comparisons": 11
     },
     "published_estimate": {
       "catalog_ids": 1,
@@ -181,11 +216,11 @@
   },
   "match_scopes": {
     "market_proxy": {
-      "catalog_ids": 1,
-      "sources": 1,
-      "published_observations": 1,
-      "comparisons": 1,
-      "scored_comparisons": 1
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 7,
+      "comparisons": 7,
+      "scored_comparisons": 7
     },
     "model_year_proxy": {
       "catalog_ids": 1,
@@ -210,17 +245,17 @@
     },
     "same_configuration": {
       "catalog_ids": 10,
-      "sources": 14,
-      "published_observations": 35,
-      "comparisons": 37,
-      "scored_comparisons": 37
+      "sources": 15,
+      "published_observations": 45,
+      "comparisons": 50,
+      "scored_comparisons": 50
     },
     "same_road_model_donor_inputs": {
-      "catalog_ids": 3,
-      "sources": 3,
-      "published_observations": 8,
-      "comparisons": 14,
-      "scored_comparisons": 14
+      "catalog_ids": 6,
+      "sources": 7,
+      "published_observations": 31,
+      "comparisons": 37,
+      "scored_comparisons": 37
     },
     "year_and_market_proxy": {
       "catalog_ids": 2,
@@ -230,8 +265,481 @@
       "scored_comparisons": 8
     }
   },
+  "independent_errors_by_match_scope": {
+    "market_proxy": {
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -1.7342956142293868,
+        "mean_absolute_error": 1.7342956142293868,
+        "largest_asset_absolute_error": 1.7342956142293868
+      }
+    },
+    "model_year_proxy": {
+      "0–100 km/h": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.5942465035202584,
+        "mean_absolute_error": 0.5942465035202584,
+        "largest_asset_absolute_error": 0.5942465035202584
+      },
+      "0–30 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.9266550453743778,
+        "mean_absolute_error": 0.9266550453743778,
+        "largest_asset_absolute_error": 0.9266550453743778
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.7931465404776743,
+        "mean_absolute_error": 0.7931465404776743,
+        "largest_asset_absolute_error": 0.7931465404776743
+      },
+      "200-ft skidpad": {
+        "unit": "g",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.12587457015311587,
+        "mean_absolute_error": 0.12587457015311587,
+        "largest_asset_absolute_error": 0.12587457015311587
+      },
+      "60–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 2.53252798389272,
+        "mean_absolute_error": 2.53252798389272,
+        "largest_asset_absolute_error": 2.53252798389272
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.42879264021654784,
+        "mean_absolute_error": 0.42879264021654784,
+        "largest_asset_absolute_error": 0.42879264021654784
+      },
+      "quarter-mile final 66-ft average": {
+        "unit": "mph",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 7.551199336111807,
+        "mean_absolute_error": 7.551199336111807,
+        "largest_asset_absolute_error": 7.551199336111807
+      }
+    },
+    "representative_configuration": {
+      "0–100 km/h": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -4.072941728590438,
+        "mean_absolute_error": 4.072941728590438,
+        "largest_asset_absolute_error": 4.072941728590438
+      },
+      "0–100 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -0.4702289561957951,
+        "mean_absolute_error": 0.4702289561957951,
+        "largest_asset_absolute_error": 0.4702289561957951
+      },
+      "0–30 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.758597477893906,
+        "mean_absolute_error": 0.758597477893906,
+        "largest_asset_absolute_error": 0.758597477893906
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.4976942073879218,
+        "mean_absolute_error": 0.4976942073879218,
+        "largest_asset_absolute_error": 0.839112473782547
+      },
+      "100–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.17783725927239402,
+        "mean_absolute_error": 0.17783725927239402,
+        "largest_asset_absolute_error": 0.17783725927239402
+      },
+      "300-ft skidpad": {
+        "unit": "g",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.03969137480026658,
+        "mean_absolute_error": 0.03969137480026658,
+        "largest_asset_absolute_error": 0.06521143537667595
+      },
+      "60–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 4.015635712455932,
+        "mean_absolute_error": 4.015635712455932,
+        "largest_asset_absolute_error": 4.015635712455932
+      },
+      "70–0 mph": {
+        "unit": "ft",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -7.563960840204629,
+        "mean_absolute_error": 7.563960840204629,
+        "largest_asset_absolute_error": 13.90057111016398
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.1667275527436063,
+        "mean_absolute_error": 0.1667275527436063,
+        "largest_asset_absolute_error": 0.2514140792055404
+      },
+      "quarter-mile final 66-ft average": {
+        "unit": "mph",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 6.477002399300844,
+        "mean_absolute_error": 6.477002399300844,
+        "largest_asset_absolute_error": 8.447090547123594
+      },
+      "top speed": {
+        "unit": "mph",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -3.160193916836249,
+        "mean_absolute_error": 3.160193916836249,
+        "largest_asset_absolute_error": 3.160193916836249
+      }
+    },
+    "same_configuration": {
+      "0–100 mph": {
+        "unit": "s",
+        "published_observations": 6,
+        "catalog_ids": 7,
+        "asset_comparisons": 7,
+        "mean_signed_error": -0.15542296214518356,
+        "mean_absolute_error": 0.47348133914508067,
+        "largest_asset_absolute_error": 1.4889951908788976
+      },
+      "0–30 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.6632111067366977,
+        "mean_absolute_error": 0.6632111067366977,
+        "largest_asset_absolute_error": 0.6632111067366977
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 7,
+        "catalog_ids": 7,
+        "asset_comparisons": 8,
+        "mean_signed_error": 0.5520159881120282,
+        "mean_absolute_error": 0.6865106772369421,
+        "largest_asset_absolute_error": 1.181828624453824
+      },
+      "100–0 mph": {
+        "unit": "ft",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 16.89530363213848,
+        "mean_absolute_error": 16.89530363213848,
+        "largest_asset_absolute_error": 18.270593671538393
+      },
+      "200-ft skidpad": {
+        "unit": "g",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.08544898221164954,
+        "mean_absolute_error": 0.08544898221164954,
+        "largest_asset_absolute_error": 0.08544898221164954
+      },
+      "300-ft skidpad": {
+        "unit": "g",
+        "published_observations": 5,
+        "catalog_ids": 6,
+        "asset_comparisons": 6,
+        "mean_signed_error": 0.010441969992045719,
+        "mean_absolute_error": 0.049984412290683136,
+        "largest_asset_absolute_error": 0.08037258296436789
+      },
+      "60–0 mph": {
+        "unit": "ft",
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": 1.1533589318089916,
+        "mean_absolute_error": 6.4825435791115815,
+        "largest_asset_absolute_error": 11.508157457321957
+      },
+      "70–0 mph": {
+        "unit": "ft",
+        "published_observations": 3,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": -16.347369942506205,
+        "mean_absolute_error": 16.347369942506205,
+        "largest_asset_absolute_error": 22.08095844375245
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 6,
+        "catalog_ids": 7,
+        "asset_comparisons": 7,
+        "mean_signed_error": 0.3998716368765754,
+        "mean_absolute_error": 0.3998716368765754,
+        "largest_asset_absolute_error": 0.7649135481688116
+      },
+      "quarter-mile final 66-ft average": {
+        "unit": "mph",
+        "published_observations": 3,
+        "catalog_ids": 3,
+        "asset_comparisons": 3,
+        "mean_signed_error": 4.330739304525404,
+        "mean_absolute_error": 4.330739304525404,
+        "largest_asset_absolute_error": 5.271683291852042
+      },
+      "top speed": {
+        "unit": "mph",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 9.36336984398514,
+        "mean_absolute_error": 9.36336984398514,
+        "largest_asset_absolute_error": 9.36336984398514
+      }
+    },
+    "same_road_model_donor_inputs": {
+      "0–100 mph": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.15761712223047564,
+        "mean_absolute_error": 0.7686831626127129,
+        "largest_asset_absolute_error": 0.9263002848431885
+      },
+      "0–100 mph (1-ft rollout)": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.06778531376095387,
+        "mean_absolute_error": 0.06778531376095387,
+        "largest_asset_absolute_error": 0.06778531376095387
+      },
+      "0–200 km/h": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -2.128931837272404,
+        "mean_absolute_error": 2.128931837272404,
+        "largest_asset_absolute_error": 2.128931837272404
+      },
+      "0–30 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.7563192883422256,
+        "mean_absolute_error": 0.7563192883422256,
+        "largest_asset_absolute_error": 0.7563192883422256
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 5,
+        "mean_signed_error": 0.9145205103518513,
+        "mean_absolute_error": 0.9145205103518513,
+        "largest_asset_absolute_error": 1.1147171105156897
+      },
+      "0–60 mph (1-ft rollout)": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 1.3797293748434294,
+        "mean_absolute_error": 1.3797293748434294,
+        "largest_asset_absolute_error": 1.3797293748434294
+      },
+      "200-ft skidpad": {
+        "unit": "g",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.10985154507163408,
+        "mean_absolute_error": 0.10985154507163408,
+        "largest_asset_absolute_error": 0.10985154507163408
+      },
+      "200–0 km/h": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.719939232070713,
+        "mean_absolute_error": 0.719939232070713,
+        "largest_asset_absolute_error": 0.719939232070713
+      },
+      "300-ft skidpad": {
+        "unit": "g",
+        "published_observations": 4,
+        "catalog_ids": 5,
+        "asset_comparisons": 5,
+        "mean_signed_error": 0.07057477424266054,
+        "mean_absolute_error": 0.07057477424266054,
+        "largest_asset_absolute_error": 0.10052517947929007
+      },
+      "60–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 5.19403491863774,
+        "mean_absolute_error": 5.19403491863774,
+        "largest_asset_absolute_error": 5.19403491863774
+      },
+      "70–0 mph": {
+        "unit": "ft",
+        "published_observations": 4,
+        "catalog_ids": 5,
+        "asset_comparisons": 5,
+        "mean_signed_error": -17.930365610524092,
+        "mean_absolute_error": 17.930365610524092,
+        "largest_asset_absolute_error": 25.64468756708743
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 5,
+        "mean_signed_error": 0.5163804885473837,
+        "mean_absolute_error": 0.5163804885473837,
+        "largest_asset_absolute_error": 0.8407569406890154
+      },
+      "quarter-mile elapsed (1-ft rollout)": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.8647234100676364,
+        "mean_absolute_error": 0.8647234100676364,
+        "largest_asset_absolute_error": 0.8647234100676364
+      },
+      "quarter-mile final 66-ft average": {
+        "unit": "mph",
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 5,
+        "mean_signed_error": 2.270488270824181,
+        "mean_absolute_error": 3.8980841748172494,
+        "largest_asset_absolute_error": 7.072130465422362
+      },
+      "top speed": {
+        "unit": "mph",
+        "published_observations": 1,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -9.056541196908938,
+        "mean_absolute_error": 9.056541196908938,
+        "largest_asset_absolute_error": 9.056541196908938
+      }
+    },
+    "year_and_market_proxy": {
+      "0–100 km/h": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -0.35741427225025824,
+        "mean_absolute_error": 0.35741427225025824,
+        "largest_asset_absolute_error": 0.35741427225025824
+      },
+      "0–100 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -4.082772101505526,
+        "mean_absolute_error": 4.082772101505526,
+        "largest_asset_absolute_error": 4.082772101505526
+      },
+      "0–30 mph": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.29580503379398126,
+        "mean_absolute_error": 0.29580503379398126,
+        "largest_asset_absolute_error": 0.49801811710191624
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -0.4978062447141993,
+        "mean_absolute_error": 0.4978062447141993,
+        "largest_asset_absolute_error": 0.672890757409526
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -0.37108544450978265,
+        "mean_absolute_error": 0.37108544450978265,
+        "largest_asset_absolute_error": 0.37108544450978265
+      },
+      "quarter-mile final 66-ft average": {
+        "unit": "mph",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 8.148479192357428,
+        "mean_absolute_error": 8.148479192357428,
+        "largest_asset_absolute_error": 8.148479192357428
+      }
+    }
+  },
   "simulation_protocols": [
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. The referenced articles' period speed windows are unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Distance ends at the first speed at or below 0.1 m/s.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nEach trial starts from the last qualifying lap.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds mass to the modeled vehicle body at its existing center of gravity.\nThe default is 0 kg. Positive loads are sensitivity runs with the original road-load coefficients.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. The articles'\nperiod trap timing windows are unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. Each trial starts from the last\nqualifying lap.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
   ],
   "observations": [
     {
@@ -408,6 +916,316 @@
           "comparison_role": "published_claim",
           "simulated_value": 192.07852840882353,
           "delta": 2.07852840882353
+        }
+      ]
+    },
+    {
+      "metric": "0–200 km/h",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 16.7,
+      "configuration": "2003 European BMW M3 CSL E46, 265 kW, six-speed SMG, Michelin Pilot Sport Cup",
+      "published": "sport auto Supertest, August 2003, p. 26",
+      "source": "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg",
+      "reference_protocol": "Standing-start 0–200 km/h and timed 200–0 km/h stop, reported as separate segments of the 0–200–0 exercise. The publication reports a 1421 kg car. Driver load, timing thresholds, rollout, exact surface and weather are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0011",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.571068162727595,
+          "delta": -2.128931837272404
+        }
+      ]
+    },
+    {
+      "metric": "200–0 km/h",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.7,
+      "configuration": "2003 European BMW M3 CSL E46, 265 kW, six-speed SMG, Michelin Pilot Sport Cup",
+      "published": "sport auto Supertest, August 2003, p. 26",
+      "source": "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg",
+      "reference_protocol": "Standing-start 0–200 km/h and timed 200–0 km/h stop, reported as separate segments of the 0–200–0 exercise. The publication reports a 1421 kg car. Driver load, timing thresholds, rollout, exact surface and weather are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0011",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.419939232070713,
+          "delta": 0.719939232070713
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.1,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.8563192883422257,
+          "delta": 0.7563192883422256
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.6,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "Car and Driver, May 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.423255715333702,
+          "delta": 0.8232557153337021
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.4,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.423255715333702,
+          "delta": 1.0232557153337014
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.5,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.426300284843188,
+          "delta": 0.9263002848431885
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.1,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "Car and Driver, May 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.740756940689016,
+          "delta": 0.6407569406890161
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.9,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.740756940689016,
+          "delta": 0.8407569406890154
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 102.0,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "Car and Driver, May 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 100.32240409600693,
+          "delta": -1.6775959039930655
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 101.9,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 100.32240409600693,
+          "delta": -1.5775959039930711
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 112.0,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.19403491863774,
+          "delta": 5.19403491863774
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 167.0,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "Car and Driver, May 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.88558557580845,
+          "delta": -8.114414424191551
+        }
+      ]
+    },
+    {
+      "metric": "200-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.86,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "MotorTrend, June 2003 issue",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9698515450716341,
+          "delta": 0.10985154507163408
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.85,
+      "configuration": "2003 US Dodge Neon SRT-4 sedan, 2.4 L turbo, 5MT",
+      "published": "Car and Driver, May 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_dodg0003",
+          "physical_profile": "GT4 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.95052517947929,
+          "delta": 0.10052517947929007
         }
       ]
     },
@@ -689,6 +1507,75 @@
       ]
     },
     {
+      "metric": "0–60 mph (1-ft rollout)",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.2,
+      "configuration": "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
+      "published": "Car and Driver, December 2004 issue",
+      "source": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel reports omitting 0.3 s for one-foot rollout. The model is timed from its own one-foot crossing.",
+      "reference_note": "Native GT4 gearing identifies the five-speed manual. The road-test vehicle is the 3523 lb specimen, while the physical profile uses Ford's standard 3487 lb curb figure.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0011",
+          "physical_profile": "Ford VTS and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.57972937484343,
+          "delta": 1.3797293748434294
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph (1-ft rollout)",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.2,
+      "configuration": "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
+      "published": "Car and Driver, December 2004 issue",
+      "source": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel reports omitting 0.3 s for one-foot rollout. The model is timed from its own one-foot crossing.",
+      "reference_note": "Native GT4 gearing identifies the five-speed manual. The road-test vehicle is the 3523 lb specimen, while the physical profile uses Ford's standard 3487 lb curb figure.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0011",
+          "physical_profile": "Ford VTS and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.267785313760953,
+          "delta": 0.06778531376095387
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed (1-ft rollout)",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.8,
+      "configuration": "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
+      "published": "Car and Driver, December 2004 issue",
+      "source": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel reports omitting 0.3 s for one-foot rollout. The model is timed from its own one-foot crossing.",
+      "reference_note": "Native GT4 gearing identifies the five-speed manual. The road-test vehicle is the 3523 lb specimen, while the physical profile uses Ford's standard 3487 lb curb figure.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0011",
+          "physical_profile": "Ford VTS and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.664723410067637,
+          "delta": 0.8647234100676364
+        }
+      ]
+    },
+    {
       "metric": "300-ft skidpad",
       "unit": "g",
       "reference_kind": "instrumented",
@@ -708,6 +1595,102 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 0.960341621690028,
           "delta": 0.09034162169002802
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.5,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
+      "published": "Car and Driver, February 2001 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.681828624453824,
+          "delta": 1.181828624453824
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.146610280905998,
+          "delta": 0.6466102809059979
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 10.7,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
+      "published": "Car and Driver, February 2001 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.233834146100094,
+          "delta": 0.5338341461000944
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 10.787226176099201,
+          "delta": 0.08722617609920214
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.0,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
+      "published": "Car and Driver, February 2001 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.764913548168812,
+          "delta": 0.7649135481688116
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.410379971354569,
+          "delta": 0.41037997135456905
         }
       ]
     },
@@ -950,6 +1933,139 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 9.027058271409562,
           "delta": -4.072941728590438
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.3,
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "published": "Car and Driver, December 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_pont0005",
+          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.4147171105156895,
+          "delta": 1.1147171105156897
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.4,
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "published": "Car and Driver, December 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_pont0005",
+          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.788933959617763,
+          "delta": -0.6110660403822372
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.0,
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "published": "Car and Driver, December 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_pont0005",
+          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.558738196776995,
+          "delta": 0.5587381967769947
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 102.0,
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "published": "Car and Driver, December 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_pont0005",
+          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 107.2650144258605,
+          "delta": 5.2650144258605
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 185.0,
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "published": "Car and Driver, December 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_pont0005",
+          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.35531243291257,
+          "delta": -25.64468756708743
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.88,
+      "configuration": "2004 US Pontiac GTO coupe, 5.7 L LS1, 6MT, BFGoodrich g-Force T/A KDWS",
+      "published": "Car and Driver, December 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_pont0005",
+          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9602702589585356,
+          "delta": 0.08027025895853557
         }
       ]
     },
@@ -1467,6 +2583,72 @@
       ]
     },
     {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.8,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Car and Driver, October 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.16244506482347,
+          "delta": 0.3624450648234703
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.0,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Car and Driver, October 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.09448796001433,
+          "delta": 0.09448796001433024
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.2,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Car and Driver, October 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.574822500448716,
+          "delta": 0.3748225004487171
+        }
+      ]
+    },
+    {
       "metric": "60–0 mph",
       "unit": "ft",
       "reference_kind": "instrumented",
@@ -1777,6 +2959,94 @@
       ]
     },
     {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.4,
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "published": "Car and Driver, March 2008 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+          "physical_profile": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.729268588062801,
+          "delta": 0.329268588062801
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.2,
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "published": "Automobile, December 2007 comparison",
+      "source": "https://www.motortrend.com/reviews/2007-volkswagen-mkv-gti-2008-r32-comparison",
+      "reference_protocol": "Standing-start 0–60 mph measured in the comparison with a modified GTI. The R32 arrived on factory all-season tires and its separate braking and cornering tests used the GTI summer tires. Rollout and timing equipment unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+          "physical_profile": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.729268588062801,
+          "delta": -0.4707314119371988
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.9,
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "published": "Car and Driver, March 2008 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+          "physical_profile": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.411004809121103,
+          "delta": -1.4889951908788976
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.2,
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "published": "Car and Driver, March 2008 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "reference_protocol": "Instrumented standing-start and standing quarter-mile times. The archived panel gives no run-specific rollout or measurement thresholds. The model is timed from throttle application.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+          "physical_profile": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.23146407870035,
+          "delta": 0.03146407870035084
+        }
+      ]
+    },
+    {
       "metric": "70–0 mph",
       "unit": "ft",
       "reference_kind": "instrumented",
@@ -1793,8 +3063,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 157.79277781522168,
-          "delta": -17.207222184778317
+          "simulated_value": 157.73457411810753,
+          "delta": -17.26542588189247
         }
       ]
     },
@@ -1815,8 +3085,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9606792860857314,
-          "delta": 0.07067928608573137
+          "simulated_value": 0.9606933727424543,
+          "delta": 0.07069337274245424
         }
       ]
     },
@@ -1950,6 +3220,138 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 117.55949650012678,
           "delta": -6.440503499873216
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 7.1,
+      "configuration": "2008 UK Range Rover Supercharged L322, 4.2 L V8, 6AT",
+      "published": "Land Rover UK, MY2008 Engines and Performance",
+      "source": "https://www.allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range%20Rover_2008_UK-Enginesandperformance.pdf#page=2",
+      "reference_protocol": "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_lr_hse_08",
+          "physical_profile": "Land Rover 2007-on Vehicle Standards Bulletin; Land Rover North America product guide",
+          "simulation_protocol": 0,
+          "model_match": "same model year and supercharged grade, UK claim for North American profile",
+          "match_scope": "market_proxy",
+          "comparison_role": "published_claim",
+          "simulated_value": 5.803644708158586,
+          "delta": -1.2963552918414134
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 7.5,
+      "configuration": "2008 UK Range Rover Supercharged L322, 4.2 L V8, 6AT",
+      "published": "Land Rover UK, MY2008 Engines and Performance",
+      "source": "https://www.allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range%20Rover_2008_UK-Enginesandperformance.pdf#page=2",
+      "reference_protocol": "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_lr_hse_08",
+          "physical_profile": "Land Rover 2007-on Vehicle Standards Bulletin; Land Rover North America product guide",
+          "simulation_protocol": 0,
+          "model_match": "same model year and supercharged grade, UK claim for North American profile",
+          "match_scope": "market_proxy",
+          "comparison_role": "published_claim",
+          "simulated_value": 6.129569817674783,
+          "delta": -1.370430182325217
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "manufacturer claim",
+      "published_value": 130.0,
+      "configuration": "2008 UK Range Rover Supercharged L322, 4.2 L V8, 6AT",
+      "published": "Land Rover UK, MY2008 Engines and Performance",
+      "source": "https://www.allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range%20Rover_2008_UK-Enginesandperformance.pdf#page=2",
+      "reference_protocol": "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_lr_hse_08",
+          "physical_profile": "Land Rover 2007-on Vehicle Standards Bulletin; Land Rover North America product guide",
+          "simulation_protocol": 0,
+          "model_match": "same model year and supercharged grade, UK claim for North American profile",
+          "match_scope": "market_proxy",
+          "comparison_role": "published_claim",
+          "simulated_value": 170.24613514717643,
+          "delta": 40.24613514717643
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 7.2,
+      "configuration": "2008 UK Range Rover Sport Supercharged L320, 4.2 L V8, 6AT",
+      "published": "Land Rover UK, MY2008 Range Rover Sport Engines and Performance",
+      "source": "https://allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range_Rover_Sport_2008_UK-Enginesandperformance.pdf#page=2",
+      "reference_protocol": "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_lr_sport_08",
+          "physical_profile": "Land Rover 2007-on Vehicle Standards Bulletin",
+          "simulation_protocol": 0,
+          "model_match": "same model year and supercharged grade, UK claim for North American profile",
+          "match_scope": "market_proxy",
+          "comparison_role": "published_claim",
+          "simulated_value": 5.892559935672537,
+          "delta": -1.307440064327463
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 7.6,
+      "configuration": "2008 UK Range Rover Sport Supercharged L320, 4.2 L V8, 6AT",
+      "published": "Land Rover UK, MY2008 Range Rover Sport Engines and Performance",
+      "source": "https://allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range_Rover_Sport_2008_UK-Enginesandperformance.pdf#page=2",
+      "reference_protocol": "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_lr_sport_08",
+          "physical_profile": "Land Rover 2007-on Vehicle Standards Bulletin",
+          "simulation_protocol": 0,
+          "model_match": "same model year and supercharged grade, UK claim for North American profile",
+          "match_scope": "market_proxy",
+          "comparison_role": "published_claim",
+          "simulated_value": 6.239316935875986,
+          "delta": -1.3606830641240135
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "manufacturer claim",
+      "published_value": 140.0,
+      "configuration": "2008 UK Range Rover Sport Supercharged L320, 4.2 L V8, 6AT",
+      "published": "Land Rover UK, MY2008 Range Rover Sport Engines and Performance",
+      "source": "https://allcarcentral.com/Land_Rover-pdf/Land%20Rover_Range_Rover_Sport_2008_UK-Enginesandperformance.pdf#page=2",
+      "reference_protocol": "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_lr_sport_08",
+          "physical_profile": "Land Rover 2007-on Vehicle Standards Bulletin",
+          "simulation_protocol": 0,
+          "model_match": "same model year and supercharged grade, UK claim for North American profile",
+          "match_scope": "market_proxy",
+          "comparison_role": "published_claim",
+          "simulated_value": 148.6308710282736,
+          "delta": 8.630871028273589
         }
       ]
     },

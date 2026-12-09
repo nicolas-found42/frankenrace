@@ -44,7 +44,7 @@ The exporter verifies 1,262 distinct IDs in benchmark and catalog order before o
 
 **Launch and braking.** The runner uses a flat, dry surface, exact stop entry speeds, full service brake, a 0.1 m/s stop threshold, and zero rollout. Car and Driver describes an earlier 3 mph timing threshold in its transition to a one-foot rollout in 2019, and MotorTrend describes approximately one foot of rollout. The exact start protocol for each period run is unverified. The benchmark reports its own time to travel one foot separately. [Car and Driver rollout history](https://www.caranddriver.com/features/a30085446/acceleration-testing-procedure-change-rollout/) · [MotorTrend testing history](https://www.motortrend.com/features/75-years-of-vehicle-performance-testing-motortrend)
 
-**CSV telemetry.** Seven `model_*` columns expose model-predicted front and rear normal load, wheel-frame longitudinal and lateral force for each axle, and requested drivetrain force in newtons. These channels come from the final chassis substep at each output tick, with an unstepped initial row at time zero. The road-test articles do not supply corresponding measured force trace channels.
+**CSV telemetry.** The `model_*` columns expose normal load, aerodynamic load, longitudinal force and lateral force at each axle, and requested drivetrain force, all in newtons. These channels come from the final chassis substep at each output tick, with an unstepped initial row at time zero. The road-test articles do not supply corresponding measured force trace channels.
 
 The existing [350Z instrumented table](https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison) now also supplies a 100 mph stopping-distance comparison. The 350Z column gives 318 in that row. Its unit is garbled in the online table, and feet are inferred from the companion braking row. The benchmark labels that uncertainty. The [2007 V8 Vantage Roadster brochure](https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30) remains a manufacturer-claim comparison for acceleration.
 
@@ -117,23 +117,39 @@ The 2003 Dodge Viper SRT-10 and 2007 Chevrolet Corvette Z06 apply effective serv
 
 The Japanese 2002 Prius G took 10.97 s to reach 60 mph using Toyota’s combined wheel-force curve. MotorTrend recorded 12.7 s for a US 2002 Prius. The 2003 Prius G Touring Selection took 9.13 s against 9.8 s for MotorTrend’s US 2004 car from the same generation. Other US tests of the second generation reported 11.3 s and 12.04 s. These comparisons were held out of the curve reconstruction. Charge state, payload and timing protocol affect the results. [Toyota system curves](https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5) · [MotorTrend 2002 test](https://www.motortrend.com/reviews/high-mileage-hybrids) · [MotorTrend 2004 test](https://www.motortrend.com/reviews/04-coy-win) · [Car and Driver](https://www.caranddriver.com/reviews/a15133256/toyota-prius-road-test/) · [US DOE test](https://avt.inl.gov/sites/default/files/pdf/hev/prius2004hevamerica.pdf#page=1)
 
+## 2003 BMW M3 CSL high-speed test
+
+The E46 M3 CSL benchmark adds independent 0–200 and 200–0 km/h time comparisons using the original Sport Auto Supertest. The simulator reaches 200 km/h in **14.571 s** against **16.7 s** measured, and stops in **5.420 s** against **4.7 s** measured. Results agree within 3 µs across 120 and 240 Hz. The separate simulated stop starts at exactly 200 km/h and interpolates the crossing at 0.1 m/s with no accelerator-to-brake transition. Sport Auto reports a 1,421 kg car, compared with the simulation's 1,310 kg road-trim mass. Its driver load and timing thresholds are unspecified. Other assets retain their usual speed targets unless a high-speed reference applies. [Original Sport Auto, p. 26](https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg) · [BMW aero inputs and test details](vehicle-sources/bmw-aerodynamics.md)
+
 ## Fleet reference coverage
 
-The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **22 IDs with a published reference** and **1,240 with simulated results only**. Its 74 distinct published observations from 27 source URLs produce 88 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
+The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **27 IDs with a published reference** and **1,235 with simulated results only**. Its 113 distinct published observations from 34 source URLs produce 130 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
 
 | Original reference kind | Catalog IDs | Unique sources | Published observations | Asset comparisons |
 |---|---:|---:|---:|---:|
-| Instrumented | 18 | 19 | 63 | 75 |
+| Instrumented | 21 | 24 | 96 | 111 |
 | Manufacturer test | 5 | 3 | 3 | 5 |
-| Manufacturer claim | 3 | 3 | 5 | 5 |
+| Manufacturer claim | 5 | 5 | 11 | 11 |
 | Publication estimate | 1 | 1 | 1 | 1 |
 | Electronic governor setting | 2 | 2 | 2 | 2 |
 
-The report includes **63 independent measured observations** from 22 sources across **19 IDs** and 77 comparisons. Of these, 31 comparisons across eight IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md)
+The report includes **96 independent measured observations** from 27 sources across **22 IDs** and 113 comparisons. Of these, 44 comparisons across eight IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md)
 
 The 350Z's 0.87 g skidpad result and the Viper and Z06 70–0 mph stopping distances are calibration targets. The remaining measured endpoints were held out of those fits. The two electronic governor references are shared model inputs, and their signed differences compare stable simulated speed with the stated settings. The independent measurement count also excludes manufacturer claims and the Viper's estimated top speed. Among the exact matched instrumented 0–60 mph cases, the simulator is approximately 1.05 s slower for the Z06, 0.94 s slower for the Viper, and 0.74 s slower for the Charger. Period timing differences qualify those comparisons. These measured cases are too few and too concentrated by configuration and protocol to infer a fleet-wide accuracy rate.
 
-The full report also counts unavailable simulation outputs by metric and unit. The sweep produced **1,253** 0–60 mph times, **1,227** 0–100 mph times, and **1,259** stable terminal speeds. A missing simulation value stays null with its published reference retained where one exists. The exporter checks catalog IDs and order, verifies reported deltas against simulated minus published values, and refuses to write a reference report for inconsistent inputs. All case-level deltas retain their own units.
+The full report also counts unavailable simulation outputs by metric and unit. The sweep produced **1,253** 0–60 mph times, **1,227** 0–100 mph times, and **1,260** stable terminal speeds. A missing simulation value stays null with its published reference retained where one exists. The exporter checks catalog IDs and order, verifies reported deltas against simulated minus published values, and refuses to write a reference report for inconsistent inputs. All case-level deltas retain their own units.
+
+### Errors on matching physical configurations
+
+The `independent_errors_by_match_scope` section measures held-out results for each maneuver in its original units. Repeated game versions of one physical test share its weight equally. Distinct published tests count separately. The table uses only cases with a documented matching configuration. Timing conventions, weather, test load and tires still vary across publications. [All endpoint comparisons and other match scopes](vehicle-performance-validation.json)
+
+| Measurement | Published observations | Game IDs | Mean absolute error | Largest single error |
+|---|---:|---:|---:|---:|
+| 0–60 mph | 7 | 7 | 0.687 s | 1.182 s |
+| Quarter-mile elapsed | 6 | 7 | 0.400 s | 0.765 s |
+| 60–0 mph | 4 | 4 | 6.48 ft | 11.51 ft |
+| 70–0 mph | 3 | 4 | 16.35 ft | 22.08 ft |
+| 300-ft skidpad | 5 | 6 | 0.050 g | 0.080 g |
 
 ```sh
 cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-speed \

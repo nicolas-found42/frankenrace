@@ -3649,7 +3649,8 @@
     "torque_nm": 300,
     "torque_rpm": 3500,
     "references": [
-      "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf"
+      "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+      "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf#page=1"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3664,7 +3665,8 @@
         "power_rpm": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
         "torque_nm": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
         "torque_rpm": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
-        "driven_wheels": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf"
+        "driven_wheels": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "drag_area_m2": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf#page=1"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -3675,12 +3677,15 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "drag_area_m2": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "BMW DIN road-trim mass derived from the 1,365 kg EU figure minus the sheet’s explicitly included 75 kg."
+      "mass_basis": "BMW DIN road-trim mass derived from the 1,365 kg EU figure minus the sheet’s explicitly included 75 kg.",
+      "aerodynamics": "BMW Presse’s June 2003 technical sheet, effective September 2003, lists Cd 0.35 and projected frontal area 1.91 m² in the 170 kW E85 Z4 3.0i column. The six-speed manual and 3.07 final drive match the donor. Their product is 0.6685 m² at the source’s published precision."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "drag_area_m2": 0.6685
   },
   "gran-turismo-4/gt4_bmw_0010": {
     "length_m": 4.492,
@@ -3695,7 +3700,8 @@
       "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf",
       "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf#page=4",
       "https://www.press.bmwgroup.com/usa/article/attachment/T0022127EN_US/41382#page=11",
-      "https://www.roadandtrack.com/news/a42355312/e46-m3-pushes-past-its-top-speed-on-the-autobahn/"
+      "https://www.roadandtrack.com/news/a42355312/e46-m3-pushes-past-its-top-speed-on-the-autobahn/",
+      "https://www.press.bmwgroup.com/belux/article/attachment/T0032927FR/53363#page=6"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3709,7 +3715,8 @@
         "power_rpm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
         "torque_nm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
         "torque_rpm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
-        "driven_wheels": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10"
+        "driven_wheels": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "drag_area_m2": "https://www.press.bmwgroup.com/belux/article/attachment/T0032927FR/53363#page=6"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -3719,13 +3726,16 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "drag_area_m2": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "speed_governor": "The MY2004 UK brochure lists 155 mph for the matched 343 PS configuration. BMW’s E46 US engineering press kit specifies electronic limiting, and Road & Track identifies the 250 km/h factory limiter when discussing the European-market E46."
+      "speed_governor": "The MY2004 UK brochure lists 155 mph for the matched 343 PS configuration. BMW’s E46 US engineering press kit specifies electronic limiting, and Road & Track identifies the 250 km/h factory limiter when discussing the European-market E46.",
+      "aerodynamics": "BMW Belgium’s official AM 04 E46 Coupe table reports Cd 0.33, projected frontal area 2.0 m², and CdA 0.66 m² for the 252 kW S54 M3 with the six-speed manual and 3.62 final drive. The column also matches the stock 225/45ZR18 front and 255/40ZR18 rear tire sizes."
     },
     "front_drive_fraction": 0,
-    "governed_speed_mps": 69.44444444444444
+    "governed_speed_mps": 69.44444444444444,
+    "drag_area_m2": 0.66
   },
   "gran-turismo-4/gt4_bmw_0011": {
     "length_m": 4.492,
@@ -3741,7 +3751,11 @@
       "https://www.australiancar.reviews/_pdfs/BMW_M3-CSL-Coupe_E46_PressKit_200303.pdf#page=14",
       "https://www.press.bmwgroup.com/deutschland/article/detail/T0006229DE/bmw-m3-csl-auf-dem-genfer-automobil-salon-2003?language=de",
       "https://www.cslregistry.com/_files/ugd/b38df4_5b2aa4377ebe4071be9a4dddc3c90c2e.pdf#page=4",
-      "https://www.autobild.de/artikel/bmw-m3-csl-und-porsche-gt3-42487.html"
+      "https://www.autobild.de/artikel/bmw-m3-csl-und-porsche-gt3-42487.html",
+      "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493/AG030228_M3_CSL_Press_Kit_GB_finalversion.pdf#page=18",
+      "https://www.treffseiten.de/bmw/info/daten_M3_CSL.pdf#page=1",
+      "https://www.auto-motor-und-sport.de/test/bmw-m3-im-supertest-die-fantastischen-vier-bmw-m3-generationen/technische-daten/",
+      "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3756,7 +3770,9 @@
         "power_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
         "torque_nm": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
         "torque_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
-        "driven_wheels": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18"
+        "driven_wheels": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
+        "drag_area_m2": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493/AG030228_M3_CSL_Press_Kit_GB_finalversion.pdf#page=18",
+        "axle_lift_area_m2": "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -3767,14 +3783,25 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "drag_area_m2": "manufacturer_document",
+        "axle_lift_area_m2": "measurement_derived_estimate"
       },
       "source_type": "manufacturer_document",
       "mass_basis": "BMW road-trim figure, derived from the press-kit EU figure by removing the explicitly included 75 kg for driver and luggage.",
-      "speed_governor": "BMW lists the 250 km/h electronic limit as standard. Contemporary Auto Bild reports a 280 km/h option for racing-license holders. Use the standard calibration for this profile."
+      "speed_governor": "BMW lists the 250 km/h electronic limit as standard. Contemporary Auto Bild reports a 280 km/h option for racing-license holders. Use the standard calibration for this profile.",
+      "aerodynamics": "BMW’s March 2003 Geneva press kit lists cX × A = 0.683 m² for the European 265 kW E46 M3 CSL coupe. The corresponding German sheet reports Cd 0.33 and frontal area 2.07 m² (0.6831 m² before rounding).",
+      "lift_method": "Sport auto’s 8/2003 production CSL test reports 1 kg-equivalent front lift and 10 kg-equivalent rear lift at 200 km/h. The original wind-tunnel caption gives forces for the front and rear axles. Use negative coefficient areas for upward force. The conversion uses 9.80665 m/s² and assumed dry sea-level air density of 1.225 kg/m³. The published test does not give measured air density."
     },
     "front_drive_fraction": 0,
-    "governed_speed_mps": 69.44444444444444
+    "governed_speed_mps": 69.44444444444444,
+    "drag_area_m2": 0.683,
+    "estimated": {
+      "axle_lift_area_m2": [
+        -0.0051875177,
+        -0.0518751771
+      ]
+    }
   },
   "gran-turismo-4/gt4_bmw_0013": {
     "length_m": 4.52,
@@ -3828,7 +3855,8 @@
     "references": [
       "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
       "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18",
-      "https://bmwgroupclassic-downloads.com/Events/2017/The%20M5%20Story/Media%20ENG/EN_The_BMW_M5_Story_LV.pdf#page=7"
+      "https://bmwgroupclassic-downloads.com/Events/2017/The%20M5%20Story/Media%20ENG/EN_The_BMW_M5_Story_LV.pdf#page=7",
+      "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3843,7 +3871,8 @@
         "torque_nm": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
         "torque_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
         "driven_wheels": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
-        "mass_kg": "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18"
+        "mass_kg": "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18",
+        "drag_area_m2": "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -3854,14 +3883,17 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "drag_area_m2": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "mass_basis": "BMW historical technical table, 2005 E60 sedan DIN unladen mass.",
-      "speed_governor": "BMW Group Classic identifies the 250 km/h electronic limit and the separate 305 km/h M Driver’s Package configuration. Use the standard calibration for this profile."
+      "speed_governor": "BMW Group Classic identifies the 250 km/h electronic limit and the separate 305 km/h M Driver’s Package configuration. Use the standard calibration for this profile.",
+      "aerodynamics": "BMW Presse’s July 2004 technical sheet, effective September 2004, lists cX × A = 0.701 m² for the 373 kW E60 M5 sedan with seven-speed SMG. The September launch press kit gives the same area."
     },
     "front_drive_fraction": 0,
-    "governed_speed_mps": 69.44444444444444
+    "governed_speed_mps": 69.44444444444444,
+    "drag_area_m2": 0.701
   },
   "gran-turismo-4/gt4_bmw_0015": {
     "power_kw": 125.035,
@@ -4586,12 +4618,14 @@
     "references": [
       "https://www.auto-brochures.com/makes/Mercedes_Benz/SL-Class/Mercedes%20Benz_US%20SL-Class_2007.pdf",
       "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
-      "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443"
+      "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2006---2008.xhtml?oid=2461808",
+      "https://www.auto-brochures.com/makes/Mercedes_Benz/SL-Class/Mercedes%20Benz_US%20SL-Class_2007.pdf#page=8"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
       "name": "2007 SL65 AMG",
-      "identity_note": "U.S. MY2007 SL 65 AMG R230 roadster, Mercedes type 230.479 with the 5,980 cc V12. The manual’s model-specific metric figures and full RPM plateaus control. Year- and market-specific primary curb weight is unconfirmed.",
+      "identity_note": "U.S. MY2007 SL 65 AMG R230 roadster, Mercedes type 230.479 with the 5,980 cc V12. The manual’s model-specific metric figures and full RPM plateaus control. Year- and market-specific primary curb weight is unconfirmed. The Mercedes-Benz archive lists the planetary ratios and final drive for type 230.479 produced January 2006 to February 2008. The U.S. MY2007 brochure confirms the AMG SpeedShift five-speed and describes alternate Comfort-mode reverse. The simulator uses the published 3.17 reverse ratio.",
       "torque_rpm_range": [
         2000,
         4000
@@ -4607,7 +4641,11 @@
         "power_rpm_range": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
         "torque_nm": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
         "torque_rpm_range": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
-        "driven_wheels": "https://www.auto-brochures.com/makes/Mercedes_Benz/SL-Class/Mercedes%20Benz_US%20SL-Class_2007.pdf"
+        "driven_wheels": "https://www.auto-brochures.com/makes/Mercedes_Benz/SL-Class/Mercedes%20Benz_US%20SL-Class_2007.pdf",
+        "gears": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2006---2008.xhtml?oid=2461808",
+        "gear_count": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2006---2008.xhtml?oid=2461808",
+        "reverse_ratio": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2006---2008.xhtml?oid=2461808",
+        "final_drive": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2006---2008.xhtml?oid=2461808"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -4620,7 +4658,11 @@
         "power_rpm_range": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm_range": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "gear_count": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document",
+        "final_drive": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "power_rpm_range": [
@@ -4628,7 +4670,17 @@
         5100
       ]
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "gears": [
+      3.6,
+      2.19,
+      1.41,
+      1.0,
+      0.83
+    ],
+    "gear_count": 5,
+    "reverse_ratio": 3.17,
+    "final_drive": 2.65
   },
   "midnight-club-los-angeles/mcla_vp_vw_golf_83": {
     "wheelbase_m": 2.4,
@@ -6301,8 +6353,18 @@
     "length_m": 4.5822,
     "width_m": 1.8339,
     "wheelbase_m": 2.5756,
+    "power_kw": 197.610466,
+    "power_rpm": 5750,
+    "torque_nm": 355.224302,
+    "torque_rpm": 4500,
+    "estimated": {
+      "mass_kg": 1687.817
+    },
+    "notes": "Rockstar identifies the 2009 Eclipse GT and the original model depicts the Spyder soft top. Mitsubishi specifies 265 hp at 5,750 rpm and 262 lb-ft at 4,500 rpm for both GT Spyder transmissions. Estimate uses the midpoint of the US GT Spyder 3,688 lb manual and 3,754 lb automatic curb weights. The original game tune gives 1,400 kg, below both manufacturer values.",
     "references": [
-      "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12"
+      "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+      "https://www.rockstargames.com/videos/1876t5s5",
+      "https://www.xbox.com/en-US/games/store/south-central-vehicle-pack-1/BPZ7C45S92Q3"
     ],
     "source": "Published grade data + estimates",
     "evidence": {
@@ -6311,12 +6373,20 @@
       "field_sources": {
         "length_m": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
         "width_m": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
-        "wheelbase_m": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12"
+        "wheelbase_m": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "power_kw": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "power_rpm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "torque_nm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "torque_rpm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
         "width_m": "manufacturer_document",
-        "wheelbase_m": "manufacturer_document"
+        "wheelbase_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "source_grades": [
@@ -10842,31 +10912,48 @@
   "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
     "name": "Audi R8 (2008)",
     "variant": "2008 Audi R8 V8 Coupe, 4.2 FSI",
-    "notes": "Audi owner’s manual specifies the same engine ratings for two six-speed transmissions. Peak torque spans 4,500–6,000 rpm. The catalog does not identify a transmission.",
+    "notes": "Audi owner’s manual specifies the same engine ratings for two six-speed transmissions. Peak torque spans 4,500–6,000 rpm. The catalog does not identify a transmission. Audi specifies about 15% front torque in normal driving with the original viscous coupling. The simulation uses this nominal operating point.",
     "references": [
       "https://www.manualslib.com/manual/3383062/Audi-R8-2008.html?page=256",
-      "https://www.audi.com/en/media-releases/the-audi-r8-a-captivating-legend-16374"
+      "https://www.audi.com/en/media-releases/the-audi-r8-a-captivating-legend-16374",
+      "https://www.audi-technology-portal.de/en/drivetrain/quattro_en/viscous-coupling",
+      "https://www.audi-mediacenter.com/en/40-years-of-quattro-the-highly-successful-technology-from-audi-13318/download#page=13"
     ],
     "source": "2008 Audi R8 V8 Coupe, 4.2 FSI reference",
     "power_kw": 309,
     "power_rpm": 7800,
     "torque_nm": 430,
     "torque_rpm": 4500,
-    "gear_count": 6
+    "gear_count": 6,
+    "front_drive_fraction": 0.15,
+    "field_sources": {
+      "front_drive_fraction": "https://www.audi-technology-portal.de/en/drivetrain/quattro_en/viscous-coupling"
+    },
+    "field_source_types": {
+      "front_drive_fraction": "manufacturer_document"
+    }
   },
   "midnight-club-los-angeles/mcla_vp_aud_rs4_07": {
     "name": "Audi RS 4 (2008)",
     "variant": "U.S. 2008 Audi RS 4, 4.2 FSI V8, 6-speed manual",
-    "notes": "2008 Audi of America release explicitly identifies the same 420 hp and 317 lb-ft engine in the sedan and Cabriolet. The press value uses Audi’s original 420 metric PS calibration and indicates a 5,500 rpm torque peak. Other U.S. literature lists 6,000 rpm, so torque rpm is omitted.",
+    "notes": "2008 Audi of America release explicitly identifies the same 420 hp and 317 lb-ft engine in the sedan and Cabriolet. The press value uses Audi’s original 420 metric PS calibration and indicates a 5,500 rpm torque peak. Other U.S. literature lists 6,000 rpm, so torque rpm is omitted. Audi identifies the second-generation RS 4 planetary center differential’s normal front/rear torque distribution as 40:60.",
     "references": [
       "https://www.audiworld.com/model/rs4/08/RS4_Cab_PR.pdf#page=1",
-      "https://static.nhtsa.gov/odi/tsbs/2015/MC-10120865-9999.pdf#page=4"
+      "https://static.nhtsa.gov/odi/tsbs/2015/MC-10120865-9999.pdf#page=4",
+      "https://www.audi-mediacenter.com/en/40-years-of-quattro-the-highly-successful-technology-from-audi-13318/download#page=13"
     ],
     "source": "U.S. 2008 Audi RS 4, 4.2 FSI V8, 6-speed manual reference",
     "power_kw": 309,
     "power_rpm": 7800,
     "torque_nm": 429.8,
-    "gear_count": 6
+    "gear_count": 6,
+    "front_drive_fraction": 0.4,
+    "field_sources": {
+      "front_drive_fraction": "https://www.audi-mediacenter.com/en/40-years-of-quattro-the-highly-successful-technology-from-audi-13318/download#page=13"
+    },
+    "field_source_types": {
+      "front_drive_fraction": "manufacturer_document"
+    }
   },
   "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
     "name": "Volkswagen R32 (2008)",
@@ -10883,9 +10970,10 @@
   "midnight-club-los-angeles/mcla_vpd_aud_s5_08": {
     "name": "Audi S5 (2008)",
     "variant": "U.S. 2008 Audi S5 Coupe, 4.2 FSI V8",
-    "notes": "Audi technical sheet gives 354 SAE hp and 325 lb-ft. Converted from US units. Both offered transmissions have six forward gears. The catalog omits transmission and the source only specifies width including mirrors.",
+    "notes": "Audi technical sheet gives 354 SAE hp and 325 lb-ft. Converted from US units. Both offered transmissions have six forward gears. The catalog omits transmission and the source only specifies width including mirrors. The U.S. MY2008 S5 technical specification gives the self-locking center differential’s nominal front/rear torque distribution as 40:60.",
     "references": [
-      "https://www.audiworld.com/model/s5/08/2008%20S5%20Tech%20Specs.pdf"
+      "https://www.audiworld.com/model/s5/08/2008%20S5%20Tech%20Specs.pdf",
+      "https://www.audiworld.com/model/s5/08/2008%20S5%20Tech%20Specs.pdf#page=1"
     ],
     "source": "U.S. 2008 Audi S5 Coupe, 4.2 FSI V8 reference",
     "length_m": 4.6355,
@@ -10894,7 +10982,14 @@
     "power_rpm": 6800,
     "torque_nm": 440.6418,
     "torque_rpm": 3500,
-    "gear_count": 6
+    "gear_count": 6,
+    "front_drive_fraction": 0.4,
+    "field_sources": {
+      "front_drive_fraction": "https://www.audiworld.com/model/s5/08/2008%20S5%20Tech%20Specs.pdf#page=1"
+    },
+    "field_source_types": {
+      "front_drive_fraction": "manufacturer_document"
+    }
   },
   "midnight-club-3-remix/mc3_vp_belair_57": {
     "front_drive_fraction": 0,
@@ -11398,14 +11493,37 @@
   "midnight-club-los-angeles/mcla_vp_frd_boss302_69": {
     "front_drive_fraction": 0,
     "length_m": 4.75996,
-    "notes": "Ford's homologation form verifies the body dimensions and rear drive. It defines weight without fuel, unsuitable as road curb mass. Competition or vintage gross power figures and optional ratios are not fitted.",
+    "notes": "Ford's homologation form verifies the body dimensions and rear drive. It defines weight without fuel, unsuitable as road curb mass. Competition or vintage gross power figures and optional ratios are not fitted. Ford’s standard wide-ratio four-speed and standard 3.50 axle are the representative production configuration.",
     "references": [
-      "https://historicdb.fia.com/sites/default/files/car_attachment/1649336401/homologation_form_number_5273_group_1.pdf#page=5"
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1649336401/homologation_form_number_5273_group_1.pdf#page=5",
+      "https://over-drive-magazine.com/wp-content/uploads/2023/11/1969-FORD-Mustang-Boss-302-1-29.pdf#page=17",
+      "https://over-drive-magazine.com/wp-content/uploads/2023/11/1969-FORD-Mustang-Boss-302-1-29.pdf#page=4"
     ],
-    "source": "FIA Group 1 homologation no. 5273, Ford Mustang Boss 302",
+    "source": "Ford 1969 Boss 302 AMA specification and FIA production homologation",
     "variant": "1969 Ford Mustang Boss 302 SportsRoof",
     "wheelbase_m": 2.7432,
-    "width_m": 1.82118
+    "width_m": 1.82118,
+    "gears": [
+      2.78,
+      1.93,
+      1.36,
+      1.0
+    ],
+    "gear_count": 4,
+    "reverse_ratio": 2.78,
+    "final_drive": 3.5,
+    "field_sources": {
+      "gears": "https://over-drive-magazine.com/wp-content/uploads/2023/11/1969-FORD-Mustang-Boss-302-1-29.pdf#page=17",
+      "gear_count": "https://over-drive-magazine.com/wp-content/uploads/2023/11/1969-FORD-Mustang-Boss-302-1-29.pdf#page=17",
+      "reverse_ratio": "https://over-drive-magazine.com/wp-content/uploads/2023/11/1969-FORD-Mustang-Boss-302-1-29.pdf#page=17",
+      "final_drive": "https://over-drive-magazine.com/wp-content/uploads/2023/11/1969-FORD-Mustang-Boss-302-1-29.pdf#page=4"
+    },
+    "field_source_types": {
+      "gears": "manufacturer_document",
+      "gear_count": "manufacturer_document",
+      "reverse_ratio": "manufacturer_document",
+      "final_drive": "manufacturer_document"
+    }
   },
   "midnight-club-los-angeles/mcla_vp_frd_cobra_04": {
     "final_drive": 3.36,
@@ -11447,19 +11565,55 @@
     "gear_count": 6,
     "length_m": 4.26974,
     "mass_kg": 1247.379,
-    "notes": "Ford lists both three- and five-door bodies with the same basic exterior dimensions and a 2,750 lb base curb figure. Fitted options are unresolved. The factory Getrag uses two distinct final ratios. Individual ratios are omitted from this single-final-drive schema.",
+    "notes": "Ford lists both three- and five-door bodies with the same basic exterior dimensions and a 2,750 lb base curb figure. Fitted options are unresolved. Ford routes first, second, fifth and sixth through the 2.88 output shaft and third, fourth and reverse through the 4.25 shaft. The EPA 2004 manual SVT test IDs 1051852 and 1051853 report 44.3 engine rpm per road mph in top gear. Dividing the normalized 3.1104 sixth-gear reduction by that speed ratio gives a 0.29973 m effective driven-wheel radius for the tested configuration.",
     "power_kw": 126.769,
     "power_rpm": 7000,
     "references": [
       "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=5",
-      "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/04focsv1e.pdf"
+      "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/04focsv1e.pdf",
+      "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+      "https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1001D6I.TXT"
     ],
     "source": "Ford SVT New for 2004 media kit and 2004 SVT Focus owner's supplement",
     "torque_nm": 196.594,
     "torque_rpm": 5500,
     "variant": "2004 US-market Ford Focus SVT 2.0 Zetec Getrag six-speed",
     "wheelbase_m": 2.6162,
-    "width_m": 1.69926
+    "width_m": 1.69926,
+    "gears": [
+      4.44,
+      2.67,
+      1.33,
+      1.08,
+      1.33,
+      1.08
+    ],
+    "final_drive": 2.88,
+    "gearset_reduction": {
+      "layout": "middle_gears",
+      "ratio": 4.25
+    },
+    "reverse_ratio": 2.82,
+    "estimated": {
+      "tire_radius_m": 0.29973005
+    },
+    "evidence": {
+      "field_sources": {
+        "gears": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "final_drive": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "gearset_reduction": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "reverse_ratio": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "tire_radius_m": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+      },
+      "field_source_types": {
+        "gears": "primary",
+        "final_drive": "primary",
+        "gearset_reduction": "primary",
+        "reverse_ratio": "primary",
+        "tire_radius_m": "derived"
+      }
+    }
   },
   "midnight-club-los-angeles/mcla_vp_frd_gt_06": {
     "final_drive": 3.36,
@@ -11641,6 +11795,7 @@
   },
   "midnight-club-los-angeles/mcla_vpd_lr_hse_08": {
     "final_drive": 3.73,
+    "front_drive_fraction": 0.5,
     "gear_count": 6,
     "gears": [
       4.171,
@@ -11651,25 +11806,29 @@
       0.691
     ],
     "length_m": 4.972,
-    "notes": "Body width excludes mirrors. Transmission ratios are for high range. The bulletin gives engine output on both SAE and EEC bases, and these values convert the SAE figures. Curb mass and front torque fraction are unspecified.",
-    "power_kw": 227.438,
+    "notes": "Rockstar identifies the full-size Supercharged, and the native engine object registers 400 MaxHorsePower. The road profile uses the North American SAE rating, ZF high-range ratios and nominal 50:50 transfer-case split. Body width excludes mirrors. Mass uses the game base value separately.",
+    "power_kw": 298.28,
     "power_rpm": 5750,
     "references": [
+      "https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1",
       "https://landrover.narod.ru/engines.pdf#page=32",
       "https://landrover.narod.ru/engines.pdf#page=92",
       "https://landrover.narod.ru/engines.pdf#page=109",
+      "https://lemon-manuals.org.ua/Land%20Rover/2008/Range%20Rover%20%28LM%29%20V8-4.2L%20SC/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/Part%201/",
       "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=24"
     ],
     "reverse_ratio": 3.403,
     "source": "Land Rover 2007-on Vehicle Standards Bulletin; Land Rover North America product guide",
-    "torque_nm": 440.641,
-    "torque_rpm": 4000,
-    "variant": "2008 full-size Range Rover HSE, US 4.4 L V8 and six-speed automatic",
+    "torque_nm": 569.444,
+    "torque_rpm": 3500,
+    "variant": "2008 full-size L322 Range Rover Supercharged, North American 4.2 L V8 and six-speed automatic",
     "wheelbase_m": 2.88,
     "width_m": 1.956,
     "width_with_mirrors_m": 2.216
   },
   "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+    "final_drive": 3.54,
+    "front_drive_fraction": 0.5,
     "gear_count": 6,
     "gears": [
       4.171,
@@ -11680,14 +11839,22 @@
       0.691
     ],
     "length_m": 4.788,
-    "notes": "The game label does not resolve the engine and trim. Body width excludes mirrors and body length excludes the registration plinth. The factory lists identical six-speed high-range transmission ratios across engines. Final drive, output and curb mass depend on the engine or trim.",
+    "notes": "Rockstar identifies the Sport Supercharged, and the native engine object registers 390 MaxHorsePower. The road profile uses the North American SAE rating, ZF high-range ratios and nominal 50:50 transfer-case split. Body width excludes mirrors and body length excludes the registration plinth. Mass uses the game base value separately.",
+    "power_kw": 290.823,
+    "power_rpm": 5750,
     "references": [
+      "https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1",
+      "https://landrover.narod.ru/engines.pdf#page=33",
       "https://landrover.narod.ru/engines.pdf#page=93",
-      "https://landrover.narod.ru/engines.pdf#page=110"
+      "https://landrover.narod.ru/engines.pdf#page=110",
+      "https://diagnostdata.com/land-rover/range-rover-sport/l320-2005-2009/remont/transfer-case/transmission/four-wheel-drive-systems/",
+      "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=25"
     ],
     "reverse_ratio": 3.403,
     "source": "Land Rover 2007-on Vehicle Standards Bulletin",
-    "variant": "2008 Range Rover Sport, shared body and transmission dimensions",
+    "torque_nm": 555.885,
+    "torque_rpm": 3500,
+    "variant": "2008 L320 Range Rover Sport Supercharged, North American 4.2 L V8 and six-speed automatic",
     "wheelbase_m": 2.745,
     "width_m": 1.928,
     "width_with_mirrors_m": 2.17
@@ -12506,11 +12673,24 @@
   },
   "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
     "name": "2006 350Z ROADSTER",
-    "variant": "U.S. MY2006 Nissan 350Z HZ33 Roadster",
-    "notes": "Nissan repair manual lists a common body for the Roadster trim range. The press kit specifies different outputs for the 5AT and 6MT. Unknown catalog transmission and trim leave those fields unfilled.",
+    "variant": "U.S. MY2006 Nissan 350Z HZ33 Roadster, representative 6MT powertrain",
+    "notes": "The stock model shows a manual shifter in a round boot. The factory automatic uses a labeled selector gate. The original game calibrates five forward slots. The representative physical setup follows the modeled manual cockpit and uses the complete factory six-speed manual package. The US five-speed automatic alternative is rated at 287 hp and 274 lb-ft, with a 6,600 rpm redline.",
+    "estimated": {
+      "power_kw": 223.709962,
+      "power_rpm": 6400,
+      "torque_nm": 352.512667,
+      "torque_rpm": 4800,
+      "redline_rpm": 7000,
+      "gears": [3.794, 2.324, 1.624, 1.271, 1.0, 0.794],
+      "reverse_ratio": 3.446,
+      "final_drive": 3.538
+    },
     "references": [
       "https://www.nicoclub.com/service-manual?fsm_download=350Z%2FCoupe%2F2006%2Fgi.pdf#page=49",
-      "https://usa.nissannews.com/en-US/releases/2006-nissan-350z-coupe-and-roadster-press-kit"
+      "https://usa.nissannews.com/en-US/releases/2006-nissan-350z-coupe-and-roadster-press-kit",
+      "https://www.nicoclub.com/service-manual?fsm_download=350Z%2FCoupe%2F2006%2Fmt.pdf#page=58",
+      "https://xr793.com/wp-content/uploads/2022/10/2006-Nissan-350Z-Specs-UK.pdf#page=6",
+      "https://www.kbb.com/nissan/350z/2006/specs/"
     ],
     "source": "U.S. MY2006 Nissan 350Z HZ33 Roadster reference",
     "length_m": 4.314,
@@ -13255,7 +13435,8 @@
       "torque_nm": "primary",
       "torque_rpm": "primary",
       "wheelbase_m": "primary",
-      "width_m": "primary"
+      "width_m": "primary",
+      "front_drive_fraction": "manufacturer_document"
     },
     "field_sources": {
       "gears": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
@@ -13265,25 +13446,29 @@
       "torque_nm": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
       "torque_rpm": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
       "wheelbase_m": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
-      "width_m": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26"
+      "width_m": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
+      "front_drive_fraction": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=12"
     },
     "length_m": 4.3,
     "notes": [
-      "Factory figures specify 1570 kg unladen without fuel, so mass is excluded from the running-mass fields. The factory gives 382 kW directly. Both manual and e-gear have six forward ratios."
+      "Factory figures specify 1570 kg unladen without fuel, so mass is excluded from the running-mass fields. The factory gives 382 kW directly. Both manual and e-gear have six forward ratios.",
+      "Lamborghini’s 2006 Los Angeles press kit specifies a normal 30:70 front/rear drive-power share at constant speed for the Spyder’s viscous system."
     ],
     "power_kw": 382,
     "power_rpm": 8000,
     "references": [
       "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
-      "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26"
+      "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
+      "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=12"
     ],
-    "source": "Lamborghini January 2006 Los Angeles press kit technical data",
+    "source": "Lamborghini 2006 Los Angeles press kit technical data",
     "torque_nm": 510,
     "torque_rpm": 4250,
     "variant": "2006 Gallardo Spyder 4.961 L V10 AWD",
     "wheelbase_m": 2.56,
     "width_m": 1.9,
-    "gear_count": 6
+    "gear_count": 6,
+    "front_drive_fraction": 0.3
   },
   "midnight-club-los-angeles/mcla_vp_lam_miura_71": {
     "field_source_types": {
@@ -13369,6 +13554,14 @@
     "variant": "US-market 1995 Mazda RX-7 twin-turbo FD"
   },
   "midnight-club-los-angeles/mcla_vp_mzd_rx8_06": {
+    "estimated": {
+      "power_kw": 173.00237,
+      "power_rpm": 8500,
+      "redline_rpm": 9000,
+      "gears": [3.76, 2.269, 1.645, 1.187, 1.0, 0.843],
+      "reverse_ratio": 3.564,
+      "final_drive": 4.444
+    },
     "field_source_types": {
       "gears": "primary",
       "length_m": "primary",
@@ -13387,15 +13580,18 @@
     },
     "length_m": 4.42722,
     "notes": [
-      "The brochure gives identical geometry and peak SAE net torque for the manual and automatic. SAE net power differs (232 hp at 8500 rpm for the six-speed manual, 212 hp at 7500 rpm for the six-speed automatic). Both transmissions were offered for Shinka. Published curb weights are RX-8 with popular options, without Shinka-specific weight."
+      "The stock model’s round shift boot and the absence of a visible automatic selector gate support a representative US six-speed manual. Mazda gives 232 hp at 8,500 rpm and a 9,000 rpm redline for the manual. The US 6AT alternative has 212 hp at 7,500 rpm, a 7,500 rpm redline, and different ratios. Both US Shinka options share the published geometry and peak torque. The manual ratios agree between Mazda’s 2006 Canadian and 2007 US tables. The quoted curb weights cover the RX-8 with popular options."
     ],
     "references": [
-      "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10"
+      "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2006/rx8/2006-rx-8-owners-manual.pdf#page=143",
+      "https://xr793.com/wp-content/uploads/2022/07/2006-Mazda-RX8-CN.pdf#page=6",
+      "https://news.mazdausa.com/download/2007-RX-8-Spec.pdf#page=8"
     ],
     "source": "Mazda USA 2006 RX-8 and Shinka brochure",
     "torque_nm": 215.575,
     "torque_rpm": 5500,
-    "variant": "US-market 2006 RX-8 Shinka Special Edition, common 6MT and 6AT data",
+    "variant": "US-market 2006 RX-8 Shinka Special Edition, representative 6MT powertrain",
     "wheelbase_m": 2.70256,
     "width_m": 1.77038,
     "gear_count": 6
@@ -13650,10 +13846,14 @@
     "variant": "US 2002 SVT Focus ZX3 2.0 six-speed",
     "references": [
       "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
-      "https://www.autoweek.com/news/a2109871/2002-ford-svt-focus-bargain-beauty-hot-hatch-one-best-cars-out-there-any-price/"
+      "https://www.autoweek.com/news/a2109871/2002-ford-svt-focus-bargain-beauty-hot-hatch-one-best-cars-out-there-any-price/",
+      "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+      "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
+      "https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1001D6I.TXT"
     ],
     "notes": [
-      "Ford quotes SAE J1349 means and a 2750 lb curb weight. Ford gives gearbox and differential ratios per output shaft. Its rounded overall reductions are 12.7, 7.7, 5.7, 4.6, 3.8, 3.1 and reverse 12.0. A single physical final drive is not assignable."
+      "Ford quotes SAE J1349 means and a 2750 lb curb weight.",
+      "Ford routes first, second, fifth and sixth through the 2.88 output shaft and third, fourth and reverse through the 4.25 shaft. The EPA 2002 manual SVT test IDs 1041118 and 1041119 report 44.3 engine rpm per road mph in top gear. Dividing the normalized 3.1104 sixth-gear reduction by that speed ratio gives a 0.29973 m effective driven-wheel radius for the tested configuration."
     ],
     "evidence": {
       "name": "SVT FOCUS",
@@ -13670,7 +13870,12 @@
         "torque_rpm": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
         "redline_rpm": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
         "front_drive_fraction": "https://www.autoweek.com/news/a2109871/2002-ford-svt-focus-bargain-beauty-hot-hatch-one-best-cars-out-there-any-price/",
-        "gear_count": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8"
+        "gear_count": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "gears": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "final_drive": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "gearset_reduction": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "reverse_ratio": "https://www.terminator-cobra.com/SVT%20Training%202003.pdf#page=94",
+        "tire_radius_m": "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv"
       },
       "field_source_types": {
         "length_m": "primary",
@@ -13685,7 +13890,12 @@
         "torque_rpm": "primary",
         "redline_rpm": "primary",
         "front_drive_fraction": "primary",
-        "gear_count": "primary"
+        "gear_count": "primary",
+        "gears": "primary",
+        "final_drive": "primary",
+        "gearset_reduction": "primary",
+        "reverse_ratio": "primary",
+        "tire_radius_m": "derived"
       }
     },
     "length_m": 4.27,
@@ -13700,7 +13910,24 @@
     "torque_rpm": 5500,
     "redline_rpm": 7200,
     "front_drive_fraction": 1,
-    "gear_count": 6
+    "gear_count": 6,
+    "gears": [
+      4.44,
+      2.67,
+      1.33,
+      1.08,
+      1.33,
+      1.08
+    ],
+    "final_drive": 2.88,
+    "gearset_reduction": {
+      "layout": "middle_gears",
+      "ratio": 4.25
+    },
+    "reverse_ratio": 2.82,
+    "estimated": {
+      "tire_radius_m": 0.29973005
+    }
   },
   "ford-racing-2/lightning_svt": {
     "source": "Ford SVT media technical specifications",

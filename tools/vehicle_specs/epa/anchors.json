@@ -398,5 +398,30 @@
       "L6"
     ],
     "year": 2008
+  },
+  "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+    "cubic_inches": 256,
+    "drive": "4",
+    "engine_codes": [
+      "AJ42-07A"
+    ],
+    "maker": "Land Rover",
+    "market": "United States",
+    "models": [
+      "RANGE ROVER SPORT"
+    ],
+    "note": "Rockstar calls this the MY2008 Range Rover Sport Supercharged. The exact native variant registers 390 hp, matching Land Rover's 4.2 L North American SAE rating and six-speed high-range specification. EPA list compression is 10.5:1 versus the factory's 9.1:1. The direct target road load uses the agreeing Sport 390 hp rows.",
+    "rated_hp": 390,
+    "references": [
+      "https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1",
+      "https://landrover.narod.ru/engines.pdf#page=33",
+      "https://landrover.narod.ru/engines.pdf#page=93",
+      "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=25"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "L6"
+    ],
+    "year": 2008
   }
 }

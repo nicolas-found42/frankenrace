@@ -2,6 +2,7 @@
 """Screen local Car and Driver captures and check reviewed benchmark receipts."""
 import argparse
 import hashlib
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -17,6 +18,22 @@ ESTIMATE = re.compile(r"^\s*[:(\[–-]?\s*(?:C/D\s+)?estimat", re.I)
 VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
 DISTANCES = {60: (55, 350), 70: (75, 450), 100: (145, 900), 150: (280, 1800)}
 PAD_DIAMETERS = (200, 300)
+TIMED_LABELS = {
+    "0–60 mph": r"(?:zero to |0[-–−]\s*)?60 mph",
+    "0–100 mph": r"(?:zero to |0[-–−]\s*)?100 mph",
+}
+QUARTER_LABEL = r"(?:standing )?(?:1/4|¼|quarter)[ -]mile"
+TIME = r"(\d+(?:\.\d+)?)"
+NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.S)
+SECTION_END = re.compile(
+    r"^(?:(?:C/D|EPA|manufacturer)\s+)?(?:fuel economy|testing explained|interior sound|estimates)\b",
+    re.I,
+)
+ROLLOUT = re.compile(r"\bresults above omit 1-ft rollout of (\d+(?:\.\d+)?) sec\.", re.I)
+ROLLOUT_SUFFIX = " (1-ft rollout)"
+EXACT_SCOPES = {"same_configuration", "same_road_model_donor_inputs"}
+TIMED_METRICS = {*TIMED_LABELS, "quarter-mile elapsed"}
+TRAP_METRICS = {"quarter-mile trap speed", "quarter-mile exit speed", "quarter-mile final 66-ft average"}
 
 
 class ArchiveHTML(HTMLParser):
@@ -87,6 +104,92 @@ def measured_values(results):
     return values
 
 
+def fragments_after(parts, offset):
+    """Keep the publisher's result fragments after a marker in their joined text."""
+    for index, part in enumerate(parts):
+        if offset <= len(part):
+            return [part[offset:].strip(), *parts[index + 1:]]
+        offset -= len(part) + 1
+    return []
+
+
+def acceleration_panel(results):
+    rows = []
+    for part in results:
+        line = " ".join(part.replace("\u00ad", "").split())
+        if SECTION_END.match(line):
+            break
+        if line:
+            rows.append(line)
+    if ESTIMATE.match(next(iter(rows), "")):
+        return {}
+    measurements = {}
+    for metric, label in TIMED_LABELS.items():
+        entries = [row for row in rows if re.match(label + r"\b", row, re.I)]
+        if len(entries) != 1:
+            continue
+        match = re.fullmatch(label + rf":\s*{TIME}\s*(?:s|sec\.?)", entries[0], re.I)
+        if match and 0 < float(match[1]) < 180:
+            measurements[metric] = {"value": float(match[1]), "row": entries[0]}
+    quarters = [row for row in rows if re.match(QUARTER_LABEL + r"\b", row, re.I)]
+    if len(quarters) == 1:
+        # A legacy comparison prints "14.2 @ 98 mph". The combined quarter-mile
+        # row still gives a timed distance and its trap speed, not a speed alone.
+        match = re.fullmatch(QUARTER_LABEL + rf":\s*{TIME}\s*(?:sec\.?|s)?\s*@\s*{TIME}\s*mph",
+                             quarters[0], re.I)
+        if match and 0 < float(match[1]) < 180 and 0 < float(match[2]) < 300:
+            measurements["quarter-mile elapsed"] = {"value": float(match[1]), "row": quarters[0]}
+            measurements["quarter-mile trap speed"] = {"value": float(match[2]), "row": quarters[0]}
+    first = measurements.get("0–60 mph", {}).get("value")
+    second = measurements.get("0–100 mph", {}).get("value")
+    elapsed = measurements.get("quarter-mile elapsed", {}).get("value")
+    if first is not None and ((second is not None and second <= first)
+                              or (elapsed is not None and elapsed <= first)):
+        return {}
+    if not measurements:
+        return {}
+    panel = {"fields": measurements}
+    if marker := ROLLOUT.search(" ".join(rows)):
+        panel["omitted_one_foot_rollout_s"] = float(marker[1])
+    return panel
+
+
+def embedded_text(node):
+    if node["type"] == "text":
+        return node["data"]
+    if node.get("name") == "br":
+        return "\n"
+    text = "".join(embedded_text(child) for child in node.get("children", []))
+    return text + "\n" if node.get("name") in {"p", "div", "tr"} else text
+
+
+def embedded_measurements(raw, item):
+    """Read the publisher's serialized page data separately from the rendered DOM."""
+    scripts = NEXT_DATA.findall(raw.decode("utf-8"))
+    if len(scripts) != 1:
+        raise ValueError(f'{item["source"]}: expected one publisher page-data script')
+    props = json.loads(scripts[0])["props"]["pageProps"]
+    alternative = props["data"]["content"][0].get("alternative_body")
+    if alternative:
+        rows = re.sub(r"<(?:br\b[^>]*|/p|/div)>", "\n", alternative, flags=re.I)
+        rows = unescape(re.sub(r"<[^>]+>", "", rows))
+    else:
+        rows = embedded_text(props["bodyDom"]["children"][int(item["node_id"])])
+    lines = [" ".join(line.replace("\u00ad", "").split()) for line in rows.splitlines()]
+    headings = [i for i, line in enumerate(lines) if line == item["vehicle"]]
+    if len(headings) != 1:
+        raise ValueError(f'{item["source"]}: expected one exact publisher vehicle heading')
+    start = headings[0] + 1
+    end = next((i for i in range(start, len(lines)) if VEHICLE.match(lines[i])), len(lines))
+    headings = [i for i in range(start, end) if RESULTS.fullmatch(lines[i].removesuffix(":"))]
+    if len(headings) != 1:
+        raise ValueError(f'{item["source"]}: expected one publisher test-results heading')
+    results = lines[headings[0] + 1:end]
+    if ESTIMATE.match(next((line for line in results if line), "")):
+        return {}
+    return acceleration_panel(results)
+
+
 def extract_candidates(raw, url):
     candidates = []
     for panel in parse_html(raw).panels:
@@ -101,11 +204,13 @@ def extract_candidates(raw, url):
             if ESTIMATE.match(results):
                 continue
             values = measured_values(results)
-            if values:
+            acceleration = acceleration_panel(fragments_after(parts[index:end], markers[0].end()))
+            if values or acceleration:
                 candidates.append({
                     "source": url, "node_id": panel["node_id"],
                     "vehicle": parts[index] if VEHICLE.match(parts[index]) else None,
                     "values": values,
+                    **({"acceleration": acceleration} if acceleration else {}),
                 })
     return candidates
 
@@ -127,10 +232,17 @@ def screen_captures(index, directory, manifest):
     discovered = parse_html(index_raw).links
     if discovered | set(manifest["supplemental_urls"]) != set(pages):
         raise ValueError("pinned capture URLs differ from the archive and supplemental links")
+    reviewed_by_url = {}
+    for item in manifest["reviewed"]:
+        if "acceleration" in item:
+            reviewed_by_url.setdefault(item["source"], []).append(item)
     candidates = []
     for url, digest in sorted(pages.items()):
         raw = verified_capture(directory / capture_name(url), digest)
         candidates.extend(extract_candidates(raw, url))
+        for item in reviewed_by_url.get(url, []):
+            if embedded_measurements(raw, item) != item["acceleration"]:
+                raise ValueError(f"{url}: embedded panel differs from pinned acceleration fields")
     check_candidates(candidates, manifest["reviewed"])
     return candidates
 
@@ -144,24 +256,52 @@ def check_candidates(candidates, reviewed):
         ]
         if len(rows) != 1 or rows[0]["values"] != item["values"]:
             raise ValueError(f'{item["source"]}: pinned panel does not match reviewed measurements')
+        if ("acceleration" in item
+                and rows[0].get("acceleration") != item["acceleration"]):
+            raise ValueError(f'{item["source"]}: rendered panel differs from pinned acceleration fields')
 
 
 def check_receipt(receipt, reviewed):
     """Verify the exact comparisons already qualified by the benchmark review."""
     for item in reviewed:
-        for metric, value in item["values"].items():
-            observations = [
-                row for row in receipt["observations"]
-                if row["source"] == item["source"] and row["metric"] == metric
-                and row["configuration"] == item["configuration"]
-            ]
+        endpoints = {
+            metric: (value, "ft" if "mph" in metric else "g")
+            for metric, value in item["values"].items()
+        }
+        acceleration = item.get("acceleration", {})
+        rollout = acceleration.get("omitted_one_foot_rollout_s")
+        if acceleration and set(item["scopes"].values()) <= EXACT_SCOPES:
+            suffix = ROLLOUT_SUFFIX if rollout is not None else ""
+            endpoints.update({
+                metric + suffix: (field["value"], "s")
+                for metric, field in acceleration["fields"].items()
+                if metric in TIMED_METRICS
+            })
+        panel_observations = [
+            row for row in receipt["observations"]
+            if row["source"] == item["source"] and row["configuration"] == item["configuration"]
+        ]
+        if acceleration:
+            unexpected = {
+                row["metric"] for row in panel_observations
+                if row["metric"].removesuffix(ROLLOUT_SUFFIX) in TIMED_METRICS | TRAP_METRICS
+                and row["metric"] not in endpoints
+            }
+            if unexpected:
+                raise ValueError(f'{item["vehicle"]}: unqualified acceleration: {sorted(unexpected)}')
+        for metric, (value, unit) in endpoints.items():
+            observations = [row for row in panel_observations if row["metric"] == metric]
             if len(observations) != 1:
                 raise ValueError(f'{item["vehicle"]}/{metric}: expected one original observation')
             row = observations[0]
-            unit = "ft" if "mph" in metric else "g"
             if (row["published_value"] != value or row["unit"] != unit
                     or row["reference_kind"] != "instrumented"):
                 raise ValueError(f'{item["vehicle"]}/{metric}: receipt conflicts with published data')
+            if metric.endswith(ROLLOUT_SUFFIX) and (
+                f"{rollout:g} s" not in row.get("reference_protocol", "")
+                or "one-foot rollout" not in row.get("reference_protocol", "")
+            ):
+                raise ValueError(f'{item["vehicle"]}/{metric}: incorrect rollout disclosure')
             scopes = {
                 match["car_id"]: match["match_scope"]
                 for match in row["comparisons"]

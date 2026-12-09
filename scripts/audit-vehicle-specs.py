@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+MCLA_MASS_COMPARISONS = ASSETS.parent / "evidence/vehicle-sources/mcla-mass/physical-comparisons.json"
 
 
 PHYSICAL_FIELDS = (
@@ -16,7 +17,7 @@ PHYSICAL_FIELDS = (
     "reverse_ratio", "gearset_reduction", "torque_curve", "road_load", "governed_speed_mps",
     "electric_drive", "cvt", "steering_lock_rad", "service_brake_mu", "front_brake_torque_nm",
     "rear_brake_torque_nm", "handbrake_torque_nm", "front_tire_radius_m", "rear_tire_radius_m",
-    "tire_radius_m", "drag_area_m2", "lift_area_m2", "lateral_mu", "tire_mu",
+    "tire_radius_m", "drag_area_m2", "lift_area_m2", "axle_lift_area_m2", "lateral_mu", "tire_mu",
 )
 
 
@@ -28,6 +29,12 @@ def check_published(identifier, record):
     if not record.get("source") or not record.get("references"):
         raise ValueError(f"{identifier}: missing source attribution")
     for layer in (record, record.get("estimated", {})):
+        if "axle_lift_area_m2" in layer:
+            areas = layer["axle_lift_area_m2"]
+            if len(areas) != 2 or not all(math.isfinite(area) for area in areas):
+                raise ValueError(f"{identifier}: invalid front/rear aerodynamic areas")
+            if "lift_area_m2" in layer:
+                raise ValueError(f"{identifier}: both total and axle aerodynamic areas supplied")
         if "gear_count" in layer and not (isinstance(layer["gear_count"], int) and 1 <= layer["gear_count"] <= 8):
             raise ValueError(f"{identifier}: invalid gear count")
         if "gears" in layer:
@@ -57,6 +64,8 @@ def field_sources(car, game, published, game_sources):
             source[key] = published["source"]
         elif key in estimates:
             source[key] = "Profile-specific estimate"
+        elif key == "lift_area_m2" and "axle_lift_area_m2" in overrides:
+            source[key] = "Sum of the front and rear aerodynamic areas"
         elif key == "torque_curve" and changed_engine:
             source[key] = "Curve estimated from effective engine ratings"
         elif key == "gears" and "gear_count" in overrides and overrides["gear_count"] != game.get("gear_count"):
@@ -121,9 +130,10 @@ def main():
             handling = mc3.get(car["code"].lower().removeprefix("mc3_"), {})
         donor = {**handling, **model}
         game_sources = {key: "MC3 game data" for key in handling}
-        game_sources.update({key: model["source"] for key in model})
-        if "rear_track_source" in model:
-            game_sources["rear_track_m"] = model["rear_track_source"]
+        game_sources.update({
+            key: model.get(key.removesuffix("_m") + "_source", model["source"])
+            for key in model
+        })
         drivetrain = mc3_drive.get(identifier, {})
         if "front_drive_fraction" in drivetrain:
             donor.setdefault("front_drive_fraction", drivetrain["front_drive_fraction"])
@@ -135,7 +145,7 @@ def main():
         layers = [base]
         if handling and model:
             layers.append(model["source"])
-            supplemental_fields.update(key for key in model if key != "source")
+            supplemental_fields.update(key for key in PHYSICAL_FIELDS if key in model)
         if imported:
             layers.append(imported["source"])
             coverage["with bulk inputs"] += 1
@@ -145,10 +155,7 @@ def main():
             coverage["with authored profiles"] += 1
             if set(PHYSICAL_FIELDS).intersection(records):
                 coverage["with published inputs"] += 1
-            for k in ("length_m", "width_m", "wheelbase_m", "mass_kg", "power_kw",
-                      "torque_nm", "gears", "road_load", "torque_curve", "governed_speed_mps"):
-                if k in records:
-                    published_fields[k] += 1
+            published_fields.update(key for key in PHYSICAL_FIELDS if key in records)
         if not records and not donor and not imported:
             coverage["class estimate only"] += 1
         # MC3 provides base horsepower and mass but only a count of forward gears.
@@ -162,9 +169,11 @@ def main():
         if args.list:
             listings[identifier] = layers
         if identifier == args.car:
+            comparisons = json.loads(MCLA_MASS_COMPARISONS.read_text()).get(identifier, {})
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
                               "published_record": records, "bulk_record": imported,
                               "mc3_drivetrain": drivetrain, "hybrid_wheel_force_record": hybrid.get(identifier),
+                              "physical_source_comparisons": comparisons,
                               "layers": layers,
                               "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))

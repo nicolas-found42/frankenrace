@@ -5,7 +5,7 @@ import copy
 import json
 import math
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -15,6 +15,7 @@ DIRECT = {
     "motorcycle_fluids_and_battery_kg", "cg_height_m", "front_drive_fraction", "electric_drive",
     "power_kw", "power_rpm", "torque_nm", "torque_rpm",
     "redline_rpm", "final_drive", "gearset_reduction", "reverse_ratio", "lift_area_m2",
+    "axle_lift_area_m2",
     "tire_radius_m", "drag_area_m2", "tire_mu", "lateral_mu", "service_brake_mu",
     "cvt", "road_load", "governed_speed_mps", "gears",
     "gear_count", "torque_curve",
@@ -84,8 +85,13 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
                 fields.pop("torque_curve", None)
             if "gear_count" in layer and fields.get("gear_count", (None,))[0] != layer["gear_count"]:
                 fields.pop("gears", None)
+            if "lift_area_m2" in layer:
+                fields.pop("axle_lift_area_m2", None)
             for key in DIRECT.intersection(layer):
-                fields[key] = (layer[key], label)
+                source = origin + " estimate" if layer.get(key + "_estimated") else label
+                fields[key] = (layer[key], source)
+            if "axle_lift_area_m2" in layer:
+                fields["lift_area_m2"] = (sum(layer["axle_lift_area_m2"]), label)
             if not fields["is_motorcycle"][0] and all(key in layer for key in BRAKE_HARDWARE):
                 front, rear, parking, front_radius, rear_radius = (layer[key] for key in BRAKE_HARDWARE)
                 fields["brake_force_caps_n"] = (
@@ -136,7 +142,7 @@ def compare(runtime, assets=ASSETS):
     if len(mc3) != len(mc3_rows) or drives.keys() != {c["id"] for c in cars if c["game"] == "midnight-club-3-remix"}:
         raise ValueError("MC3 handling codes repeat or drivetrain release does not cover MC3")
     checks = Counter()
-    by_field = Counter()
+    by_field = defaultdict(Counter)
     errors = []
     for car in cars:
         ident = car["id"]
@@ -152,14 +158,16 @@ def compare(runtime, assets=ASSETS):
                 errors.append({"vehicle": ident, "field": key, "source": source,
                                "expected": value, "actual": observed})
             checks[source] += 1
-            by_field[key] += 1
-        for key in ("brake_force_caps_n", "service_brake_mu", "gearset_reduction"):
+            by_field[key][source] += 1
+        for key in ("brake_force_caps_n", "service_brake_mu", "gearset_reduction", "axle_lift_area_m2"):
             if key not in expected and actual.get(key) is not None:
                 errors.append({"vehicle": ident, "field": key, "source": "unqualified",
                                "expected": None, "actual": actual[key]})
     return {"catalog_ids": len(cars), "field_checks": sum(checks.values()),
             "checks_by_input_layer": dict(sorted(checks.items())),
-            "checks_by_field": dict(sorted(by_field.items())), "mismatches": errors}
+            "checks_by_field": {key: sum(counts.values()) for key, counts in sorted(by_field.items())},
+            "source_layers_by_field": {key: dict(sorted(counts.items())) for key, counts in sorted(by_field.items())},
+            "mismatches": errors}
 
 
 def challenge(runtime):
@@ -167,7 +175,7 @@ def challenge(runtime):
     mutated = copy.deepcopy(runtime)
     expected = set()
     challenge_fields = ("wheelbase_m", "road_load", "torque_curve", "hybrid",
-                        "brake_force_caps_n", "service_brake_mu", "gearset_reduction")
+                        "brake_force_caps_n", "service_brake_mu", "gearset_reduction", "axle_lift_area_m2")
     for field in challenge_fields:
         for ident, row in mutated.items():
             value = row[field]
@@ -179,7 +187,7 @@ def challenge(runtime):
                 value["ratio"] += 1.0
             elif field == "torque_curve":
                 value[0][1] += 100.0
-            elif field in ("road_load", "brake_force_caps_n"):
+            elif field in ("road_load", "brake_force_caps_n", "axle_lift_area_m2"):
                 value[0] += 100.0
             else:
                 row[field] += 1.0

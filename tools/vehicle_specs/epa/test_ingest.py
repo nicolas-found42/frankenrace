@@ -34,7 +34,7 @@ class EpaAuditTest(unittest.TestCase):
         self.assertEqual(len(self.rows), 52865)
         self.assertEqual(sum(target_tuple(row) is not None for row in self.rows), 21007)
         self.assertTrue(all(target_tuple(row) is None for row in self.rows if row["year"] < 1998))
-        self.assertEqual(len(self.accepted), 9)
+        self.assertEqual(len(self.accepted), 10)
         self.assertEqual(self.audit["existing_asset_qualification"]["automatically_accepted"], [])
         self.assertEqual(self.audit["existing_asset_qualification"]["reviewed_exact_year_target_leads"], 124)
 
@@ -45,6 +45,17 @@ class EpaAuditTest(unittest.TestCase):
                                    ("maker", "Acura"), ("model", "RSX Other"), ("drive", "R")):
             with self.subTest(field=field):
                 self.assertFalse(strict_identity(dict(row, **{field: alternative}), self.anchors[ident]))
+
+    def test_sport_supercharged_target_excludes_full_size_range_rover(self):
+        sport = "midnight-club-los-angeles/mcla_vpd_lr_sport_08"
+        full_size = "midnight-club-los-angeles/mcla_vpd_lr_hse_08"
+        rows = self.decisions[sport]["strict_rows"]
+        self.assertEqual({row["vehicle_id"] for row in rows}, {"07CP1064"})
+        self.assertEqual({row["test_id"] for row in rows}, {"1072887", "1072888"})
+        self.assertEqual({row["rated_hp"] for row in rows}, {390})
+        self.assertEqual(self.accepted[sport]["road_load"], to_si(target_tuple(rows[0])))
+        self.assertNotIn("power_kw", self.accepted[sport])
+        self.assertNotIn(full_size, self.accepted)
 
     def test_consensus_and_negative_controls(self):
         r8 = self.decisions["midnight-club-los-angeles/mcla_vp_aud_r8_08"]
@@ -74,13 +85,15 @@ class EpaAuditTest(unittest.TestCase):
         family = self.audit["existing_asset_family_bounds"]
         self.assertEqual(sum(family["status_counts"].values()), 124)
         self.assertEqual(family["observed_consensus_ids"], [])
-        self.assertEqual(family["status_counts"]["observed_family_targets_conflict"], 11)
+        self.assertEqual(family["status_counts"]["observed_family_targets_conflict"], 8)
         vantage = self.decisions["midnight-club-los-angeles/mcla_vp_am_vantage_07"]
         self.assertEqual(vantage["all_discovered_family_rows_status"], "observed_family_consensus_unproven_coverage")
         self.assertEqual(vantage["status"], "native_or_test_grade_unresolved")
         rows = {"coupe": [{"target_original_abc": ["40", "0.60", "0.015"]}],
                 "convertible": [{"target_original_abc": ["", "", ""]}]}
         self.assertEqual(family_consensus(rows, rows), "observed_family_target_incomplete")
+        rows["convertible"] = [{"target_original_abc": ["41", "0.60", "0.015"]}]
+        self.assertEqual(family_consensus(rows, rows), "observed_family_targets_conflict")
 
     def test_two_stock_power_corrections_have_traceable_raw_ratings(self):
         power = self.audit["stock_field_qualification"]["power_kw"]

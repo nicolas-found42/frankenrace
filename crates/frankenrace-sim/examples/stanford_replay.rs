@@ -94,6 +94,7 @@ impl Chassis {
             gearset_reduction: None,
             reverse_ratio: 3.0,
             lift_area_m2: 0.0,
+            axle_lift_area_m2: None,
             tire_radius_m: rear_circumference / TAU,
             drag_area_m2: 0.70,
             road_load: None,
