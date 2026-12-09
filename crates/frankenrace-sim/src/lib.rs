@@ -23,4 +23,5 @@ pub use track_catalog::{
     CityFilter, CityMapSpec, DIJON_ROUTE_ID, RouteSpec, TrackCatalog, track_catalog,
 };
 pub use types::*;
+pub use vehicle::{AbsMode, DriverAssists, GarageSetup};
 pub use weekend::WeekendSim;

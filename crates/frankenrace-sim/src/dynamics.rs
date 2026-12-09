@@ -89,6 +89,10 @@ pub struct DynamicsState {
     pub active_front_drive_fraction: f64,
     /// Net LSD/AYC torque transferred from left to right wheel `[front_nm, rear_nm]`.
     pub lsd_transfer_nm: [f64; 2],
+    /// True while player Traction Control System is trimming driven-wheel torque.
+    pub tcs_active: bool,
+    /// True while player Active Stability Management is stabilizing oversteer.
+    pub asm_active: bool,
     /// Longitudinal force requested by the driveline before tire limits or brakes.
     pub drive_request_n: f64,
     /// World X/Y velocity (m/s) and yaw rate (rad/s) immediately before contact resolution.
@@ -522,11 +526,16 @@ fn step_chassis(
             longitudinal_n: rear_fx,
             lateral_n: rear_fy,
         };
+        state.tcs_active = false;
+        state.asm_active = false;
         state.drive_request_n = engine_force;
         let ground_ax = (front_body_x + rear_body_x) / mass;
         state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
         return;
     }
+
+    state.tcs_active = false;
+    state.asm_active = false;
 
     // Four-wheel 6-DOF sprung-body suspension, Pacejka load-sensitive staggered tires,
     // implicit wheel rotation, per-axle ABS, LSD/AYC, and dynamic AWD solver.
@@ -623,18 +632,73 @@ fn step_chassis(
     );
     state.active_front_drive_fraction = front_drive_share;
 
+    // Player-selectable Traction Control System (TCS 1..=5) & Active Stability Management (ASM).
+    let mut drive_force = engine_force;
+    let tcs_level = spec.assists.tcs_clamped();
+    if tcs_level > 0 && throttle > 0.05 && drive_force > 0.0 && !state.reverse_selected {
+        let mut driven_slip: f64 = 0.0;
+        if front_drive_share > 0.05 {
+            driven_slip = driven_slip
+                .max(state.wheels[FL].slip_ratio)
+                .max(state.wheels[FR].slip_ratio);
+        }
+        if 1.0 - front_drive_share > 0.05 {
+            driven_slip = driven_slip
+                .max(state.wheels[RL].slip_ratio)
+                .max(state.wheels[RR].slip_ratio);
+        }
+        let slip_thresh = (0.14 - 0.015 * f64::from(tcs_level)).max(0.05);
+        if driven_slip > slip_thresh {
+            let excess = (driven_slip - slip_thresh) / 0.14;
+            let gain = 0.45 + 0.11 * f64::from(tcs_level);
+            let cut = (1.0 - excess * gain).clamp(0.18, 1.0);
+            drive_force *= cut;
+            state.tcs_active = true;
+        }
+    }
+
+    let mut asm_front_brake_nm = [0.0; 2];
+    if spec.assists.asm_enabled && speed > 7.0 && !state.reverse_selected && !pedals.handbrake {
+        let raw_target_yaw = u * steer.tan() / spec.wheelbase_m.max(1.0);
+        let max_grip_yaw =
+            (spec.lateral_mu.unwrap_or(spec.tire_mu) * road.grip.max(0.25) * GRAVITY)
+                / speed.max(4.0);
+        let target_yaw = raw_target_yaw.clamp(-max_grip_yaw, max_grip_yaw);
+        let yaw_excess = motion.yaw_rate - target_yaw;
+        let rear_slip_mean_angle = 0.5 * (wheel_slip_angle[RL] + wheel_slip_angle[RR]);
+        let oversteer_yaw = yaw_excess.abs() > 0.16
+            && (motion.yaw_rate * yaw_excess > 0.0 || yaw_excess.abs() > 0.30);
+        let oversteer_angle = rear_slip_mean_angle.abs() > 0.20 && motion.yaw_rate.abs() > 0.14;
+        if oversteer_yaw || oversteer_angle {
+            let yaw_sev = ((yaw_excess.abs() - 0.14) / 0.45).clamp(0.0, 1.0);
+            let angle_sev = ((rear_slip_mean_angle.abs() - 0.18) / 0.30).clamp(0.0, 1.0);
+            let severity = yaw_sev.max(angle_sev);
+            if severity > 0.02 {
+                // Positive yaw_rate turns toward +y (FL side), so braking the outside front wheel (FR, wy < 0)
+                // generates a negative counter-yaw moment (-wy * Fx < 0); negative yaw_rate brakes FL.
+                let outside_idx = if motion.yaw_rate >= 0.0 { FR } else { FL };
+                let brake_force = (0.75 * corner_loads[outside_idx] * severity).max(0.0);
+                asm_front_brake_nm[outside_idx] = brake_force * wheel_radii[outside_idx];
+                if drive_force > 0.0 {
+                    drive_force *= 1.0 - 0.55 * severity;
+                }
+                state.asm_active = true;
+            }
+        }
+    }
+
     // Account for reflected engine flywheel rotational inertia under positive drive
     // (Gillespie rotational mass factor) once clutch is engaged past launch, without
     // turning wheels into an unbraked flywheel during coasting, governor cuts, or braking.
     let overall_ratio = state.selected_overall_ratio.unwrap_or(0.0);
-    let flywheel_accel_scale = if engine_force > 0.0 && state.shift_remaining_s == 0.0 && speed >= 5.0 {
+    let flywheel_accel_scale = if drive_force > 0.0 && state.shift_remaining_s == 0.0 && speed >= 5.0 {
         let reflected_mass =
             0.35 * dr_inertia.flywheel_kg_m2 * overall_ratio * overall_ratio / spec.tire_radius_m.powi(2);
         mass / (mass + reflected_mass)
     } else {
         1.0
     };
-    let total_drive_torque_nm = engine_force * flywheel_accel_scale * spec.tire_radius_m;
+    let total_drive_torque_nm = drive_force * flywheel_accel_scale * spec.tire_radius_m;
     let front_axle_torque_nm = total_drive_torque_nm * front_drive_share;
     let rear_axle_torque_nm = total_drive_torque_nm - front_axle_torque_nm;
     let steer_frac = if spec.steering_lock_rad > 1e-6 {
@@ -725,16 +789,17 @@ fn step_chassis(
     }
 
     let wheel_brake_torques = [
-        0.5 * front_brake * wheel_radii[FL],
-        0.5 * front_brake * wheel_radii[FR],
+        0.5 * front_brake * wheel_radii[FL] + asm_front_brake_nm[FL],
+        0.5 * front_brake * wheel_radii[FR] + asm_front_brake_nm[FR],
         0.5 * rear_brake * wheel_radii[RL],
         0.5 * rear_brake * wheel_radii[RR],
     ];
+    let abs_axles = spec.assists.abs_mode.resolve(spec.abs_enabled);
     let wheel_abs = [
-        spec.abs_enabled[0] && !wheel_on_grass[FL],
-        spec.abs_enabled[0] && !wheel_on_grass[FR],
-        spec.abs_enabled[1] && !pedals.handbrake && !wheel_on_grass[RL],
-        spec.abs_enabled[1] && !pedals.handbrake && !wheel_on_grass[RR],
+        abs_axles[0] && !wheel_on_grass[FL],
+        abs_axles[0] && !wheel_on_grass[FR],
+        abs_axles[1] && !pedals.handbrake && !wheel_on_grass[RL],
+        abs_axles[1] && !pedals.handbrake && !wheel_on_grass[RR],
     ];
 
     // Check near-rest static hold on grades or stationary braking before free-rolling wheels.
@@ -946,7 +1011,7 @@ fn step_chassis(
         longitudinal_n: rear_fx,
         lateral_n: rear_fy,
     };
-    state.drive_request_n = engine_force;
+    state.drive_request_n = drive_force;
     let ground_ax = (front_body_x + rear_body_x) / mass;
     let ground_ay = (front_body_y + rear_body_y) / mass;
     state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
@@ -1449,6 +1514,7 @@ mod tests {
             turbo: None,
             drivetrain_inertia: None,
             abs_enabled: [true, true],
+            assists: crate::vehicle::DriverAssists::default(),
             active_wing_rear_area_m2: 0.0,
             fan_downforce_n: 0.0,
             yaw_inertia_scale: 1.0,
@@ -2772,5 +2838,115 @@ mod tests {
         assert!(s_curb.wheels[FR].on_curb && !s_curb.wheels[FL].on_curb);
         let total_load: f64 = s_curb.wheels.iter().map(|w| w.load_n).sum();
         assert!((total_load - m3.operating_mass_kg() * GRAVITY).abs() < 1e-6);
+    }
+
+    #[test]
+    fn driver_assists_tcs_asm_and_abs_override_behave_physically() {
+        use crate::vehicle::{AbsMode, DriverAssists};
+        let cat = crate::car_catalog();
+        let stock = cat.by_id("gran-turismo-4/gt4_bmw_0005").unwrap().running_gear();
+
+        // 1. TCS reduces rear wheelspin on a wet-surface launch.
+        let mut with_tcs = stock;
+        with_tcs.assists = DriverAssists {
+            tcs_level: 5,
+            asm_enabled: false,
+            abs_mode: AbsMode::Stock,
+        };
+        let wet_road = Road::new(0.45, false, 0.0, f64::INFINITY, [0.0; 2]);
+        let launch = Pedals { throttle: 1.0, ..Pedals::default() };
+        let (mut m_off, mut s_off) = (motion(4.0), DynamicsState::default());
+        let (mut m_tcs, mut s_tcs) = (motion(4.0), DynamicsState::default());
+        let mut tcs_fired = false;
+        let mut max_slip_off = 0.0_f64;
+        let mut max_slip_tcs = 0.0_f64;
+        for _ in 0..160 {
+            step_chassis(&mut m_off, &mut s_off, &stock, 0.0, launch, wet_road, MAX_SUBSTEP_S);
+            step_chassis(&mut m_tcs, &mut s_tcs, &with_tcs, 0.0, launch, wet_road, MAX_SUBSTEP_S);
+            tcs_fired |= s_tcs.tcs_active;
+            max_slip_off = max_slip_off.max(s_off.wheels[RL].slip_ratio);
+            max_slip_tcs = max_slip_tcs.max(s_tcs.wheels[RL].slip_ratio);
+        }
+        assert!(tcs_fired, "TCS level 5 must intervene during wet launch wheelspin");
+        assert!(
+            max_slip_tcs < max_slip_off * 0.75,
+            "TCS must substantially cut driven-wheel slip: tcs={max_slip_tcs:.3} vs off={max_slip_off:.3}"
+        );
+
+        // 2. ASM damps an oversteer yaw perturbation via outside-front braking.
+        let mut with_asm = stock;
+        with_asm.assists.asm_enabled = true;
+        let dry_road = Road::new(1.0, false, 0.0, f64::INFINITY, [0.0; 2]);
+        let mut m_free = Motion { vx: 28.0, vy: -4.5, heading: 0.0, yaw_rate: 1.1 };
+        let mut s_free = DynamicsState::default();
+        let mut m_asm = Motion { vx: 28.0, vy: -4.5, heading: 0.0, yaw_rate: 1.1 };
+        let mut s_asm = DynamicsState::default();
+        let mut asm_fired = false;
+        for _ in 0..80 {
+            step_chassis(&mut m_free, &mut s_free, &stock, 0.05, launch, dry_road, MAX_SUBSTEP_S);
+            step_chassis(&mut m_asm, &mut s_asm, &with_asm, 0.05, launch, dry_road, MAX_SUBSTEP_S);
+            asm_fired |= s_asm.asm_active;
+        }
+        assert!(asm_fired, "ASM must intervene on oversteer yaw perturbation");
+        assert!(
+            m_asm.yaw_rate.abs() < m_free.yaw_rate.abs(),
+            "ASM must reduce oversteer yaw rate: asm={:.3} vs free={:.3}",
+            m_asm.yaw_rate, m_free.yaw_rate
+        );
+
+        // 3. ABS override Off allows wheel lockup under panic braking; On prevents it.
+        let mut no_abs = stock;
+        no_abs.assists.abs_mode = AbsMode::Off;
+        let panic = Pedals { brake: 1.0, ..Pedals::default() };
+        let (mut m_abs, mut s_abs) = (motion(28.0), DynamicsState::default());
+        let (mut m_no, mut s_no) = (motion(28.0), DynamicsState::default());
+        let mut saw_abs = false;
+        let mut saw_lock = false;
+        for _ in 0..90 {
+            step_chassis(&mut m_abs, &mut s_abs, &stock, 0.0, panic, dry_road, MAX_SUBSTEP_S);
+            step_chassis(&mut m_no, &mut s_no, &no_abs, 0.0, panic, dry_road, MAX_SUBSTEP_S);
+            saw_abs |= s_abs.wheels[FL].abs_active;
+            saw_lock |= s_no.wheels[FL].locked;
+        }
+        assert!(saw_abs, "Stock ABS should modulate front wheels under panic braking");
+        assert!(saw_lock, "ABS Off override must allow front wheel lockup");
+    }
+
+    #[test]
+    fn garage_setup_applies_and_resets_suspension_lsd_and_awd_tuning() {
+        use crate::vehicle::{AbsMode, DriverAssists, GarageSetup};
+        let cat = crate::car_catalog();
+        let gtr = cat.by_id("gran-turismo-4/gt4_niss0029").unwrap().running_gear();
+        assert!(gtr.is_awd(), "GT-R must be detected as AWD");
+
+        let stock_setup = GarageSetup::from_gear(&gtr, DriverAssists::default());
+        let mut unedited = gtr;
+        stock_setup.apply_to(&mut unedited);
+        assert_eq!(unedited.front_drive_fraction, gtr.front_drive_fraction);
+        assert_eq!(unedited.suspension, gtr.suspension);
+
+        let mut tuned = stock_setup;
+        tuned.customized = true;
+        tuned.assists = DriverAssists { tcs_level: 3, asm_enabled: true, abs_mode: AbsMode::On };
+        tuned.front_spring_scale = 1.5;
+        tuned.rear_stabilizer = 6.0;
+        tuned.camber_front_deg = 2.5;
+        tuned.toe_rear_deg = 0.25;
+        tuned.lsd_rear_accel = 45.0;
+        tuned.awd_front_pct = 35.0;
+
+        let mut modified = gtr;
+        tuned.apply_to(&mut modified);
+        let base_susp = gtr.effective_suspension();
+        let mod_susp = modified.effective_suspension();
+        assert!((mod_susp.front_spring_rate_n_m - base_susp.front_spring_rate_n_m * 1.5).abs() < 1e-3);
+        assert_eq!(mod_susp.rear_stabilizer, 6.0);
+        assert_eq!(mod_susp.camber_front_deg, 2.5);
+        assert!((mod_susp.toe_rear_rad - 0.25_f64.to_radians()).abs() < 1e-9);
+        assert_eq!(modified.rear_diff.accel, 45.0);
+        assert!((modified.front_drive_fraction - 0.35).abs() < 1e-9);
+        assert_eq!(modified.assists.tcs_level, 3);
+        assert!(modified.assists.asm_enabled);
+        assert_eq!(modified.assists.abs_mode, AbsMode::On);
     }
 }

@@ -120,6 +120,7 @@ impl Chassis {
             turbo: None,
             drivetrain_inertia: None,
             abs_enabled: [false, false], // 1963 Corvette Grand Sport race car has no ABS
+            assists: frankenrace_sim::DriverAssists::default(),
             active_wing_rear_area_m2: 0.0,
             fan_downforce_n: 0.0,
             yaw_inertia_scale: 1.0,

@@ -2,7 +2,7 @@
 //! over donor-game data. Unmeasured quantities retain the estimates described in
 //! evidence/vehicle-physics.md.
 use crate::chassis_suspension::SuspensionSpec;
-use crate::driveline::{AwdControlSpec, AxleDiffSpec, DrivetrainInertiaSpec, TurboSpec};
+use crate::driveline::{AwdControlSpec, AxleDiffSpec, DiffKind, DrivetrainInertiaSpec, TurboSpec};
 use crate::motorcycle::{GASOLINE_KG_PER_L, RIDER_CG_HEIGHT_M, RIDER_MASS_KG};
 use crate::tire::TireSpec;
 use crate::{CarModelSpec, mc3_handling_catalog};
@@ -76,6 +76,197 @@ enum GearsetLayout {
     Series,
     UpperGears,
     MiddleGears,
+}
+
+/// Player-selectable ABS override mode (defaults to each vehicle's stock spec).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AbsMode {
+    #[default]
+    Stock,
+    On,
+    Off,
+}
+
+impl AbsMode {
+    pub fn next(self) -> Self {
+        match self {
+            Self::Stock => Self::On,
+            Self::On => Self::Off,
+            Self::Off => Self::Stock,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Stock => "STOCK",
+            Self::On => "ON",
+            Self::Off => "OFF",
+        }
+    }
+
+    pub fn resolve(self, stock: [bool; 2]) -> [bool; 2] {
+        match self {
+            Self::Stock => stock,
+            Self::On => [true, true],
+            Self::Off => [false, false],
+        }
+    }
+}
+
+/// Player-selectable electronic driver assists (`TCS`, `ASM`, and `ABS` override).
+/// Default is completely off (`tcs_level = 0`, `asm_enabled = false`, `abs_mode = Stock`)
+/// so every stock profile and benchmark matches published manufacturer behavior.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, serde::Serialize)]
+pub struct DriverAssists {
+    /// Traction Control System level (`0` = OFF, `1..=5` = progressively tighter slip intervention).
+    pub tcs_level: u8,
+    /// Active Stability Management (counter-yaw outside-front brake & throttle trim on oversteer).
+    pub asm_enabled: bool,
+    /// ABS override (`Stock`, `On`, or `Off`).
+    pub abs_mode: AbsMode,
+}
+
+impl DriverAssists {
+    pub fn tcs_clamped(self) -> u8 {
+        self.tcs_level.min(5)
+    }
+}
+
+/// Per-car player tuning garage overrides wired directly into `RunningGear`.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, serde::Serialize)]
+pub struct GarageSetup {
+    pub assists: DriverAssists,
+    /// Multiplier on stock front spring rate (`0.50..=2.00`).
+    pub front_spring_scale: f64,
+    /// Multiplier on stock rear spring rate (`0.50..=2.00`).
+    pub rear_spring_scale: f64,
+    /// Front/rear anti-roll bar stiffness (`0.0..=7.0`, GT4 stabilizer scale).
+    pub front_stabilizer: f64,
+    pub rear_stabilizer: f64,
+    /// Front/rear static negative camber magnitude in degrees (`0.0..=4.5`).
+    pub camber_front_deg: f64,
+    pub camber_rear_deg: f64,
+    /// Front/rear static toe-in per wheel in degrees (`-0.5..=0.5`).
+    pub toe_front_deg: f64,
+    pub toe_rear_deg: f64,
+    /// Front & rear LSD parameters (`0.0..=60.0`, GT4 LSD scale).
+    pub lsd_front_initial: f64,
+    pub lsd_front_accel: f64,
+    pub lsd_front_decel: f64,
+    pub lsd_rear_initial: f64,
+    pub lsd_rear_accel: f64,
+    pub lsd_rear_decel: f64,
+    /// AWD center differential default front torque percentage (`10.0..=50.0`).
+    pub awd_front_pct: f64,
+    /// True once any mechanical tuning slider has been modified from stock.
+    pub customized: bool,
+}
+
+impl GarageSetup {
+    pub fn from_gear(gear: &RunningGear, assists: DriverAssists) -> Self {
+        let susp = gear.effective_suspension();
+        let awd_pct = gear
+            .awd_control
+            .map_or(gear.front_drive_fraction, |awd| awd.front_default)
+            * 100.0;
+        Self {
+            assists,
+            front_spring_scale: 1.0,
+            rear_spring_scale: 1.0,
+            front_stabilizer: susp.front_stabilizer.clamp(0.0, 7.0),
+            rear_stabilizer: susp.rear_stabilizer.clamp(0.0, 7.0),
+            camber_front_deg: susp.camber_front_deg.clamp(0.0, 4.5),
+            camber_rear_deg: susp.camber_rear_deg.clamp(0.0, 4.5),
+            toe_front_deg: susp.toe_front_rad.to_degrees().clamp(-0.5, 0.5),
+            toe_rear_deg: susp.toe_rear_rad.to_degrees().clamp(-0.5, 0.5),
+            lsd_front_initial: gear.front_diff.initial.clamp(0.0, 60.0),
+            lsd_front_accel: gear.front_diff.accel.clamp(0.0, 60.0),
+            lsd_front_decel: gear.front_diff.decel.clamp(0.0, 60.0),
+            lsd_rear_initial: gear.rear_diff.initial.clamp(0.0, 60.0),
+            lsd_rear_accel: gear.rear_diff.accel.clamp(0.0, 60.0),
+            lsd_rear_decel: gear.rear_diff.decel.clamp(0.0, 60.0),
+            awd_front_pct: awd_pct.clamp(10.0, 50.0),
+            customized: false,
+        }
+    }
+
+    pub fn apply_to(&self, gear: &mut RunningGear) {
+        gear.assists = DriverAssists {
+            tcs_level: self.assists.tcs_clamped(),
+            asm_enabled: self.assists.asm_enabled,
+            abs_mode: self.assists.abs_mode,
+        };
+        if !self.customized || gear.is_motorcycle {
+            return;
+        }
+        let mut susp = gear.effective_suspension();
+        susp.front_spring_rate_n_m *= self.front_spring_scale.clamp(0.5, 2.0);
+        susp.rear_spring_rate_n_m *= self.rear_spring_scale.clamp(0.5, 2.0);
+        susp.front_stabilizer = self.front_stabilizer.clamp(0.0, 7.0);
+        susp.rear_stabilizer = self.rear_stabilizer.clamp(0.0, 7.0);
+        susp.camber_front_deg = self.camber_front_deg.clamp(0.0, 4.5);
+        susp.camber_rear_deg = self.camber_rear_deg.clamp(0.0, 4.5);
+        susp.toe_front_rad = self.toe_front_deg.clamp(-0.5, 0.5).to_radians();
+        susp.toe_rear_rad = self.toe_rear_deg.clamp(-0.5, 0.5).to_radians();
+        gear.suspension = Some(susp);
+
+        let tune_diff = |diff: &mut AxleDiffSpec, init: f64, acc: f64, dec: f64| {
+            let init = init.clamp(0.0, 60.0);
+            let acc = acc.clamp(0.0, 60.0);
+            let dec = dec.clamp(0.0, 60.0);
+            diff.initial = init;
+            diff.accel = acc;
+            diff.decel = dec;
+            if init == 0.0 && acc == 0.0 && dec == 0.0 {
+                if diff.kind != DiffKind::ActiveYaw {
+                    diff.kind = DiffKind::Open;
+                }
+            } else if diff.kind == DiffKind::Open {
+                diff.kind = DiffKind::Mechanical;
+            }
+        };
+        if gear.front_drive_fraction > 0.01
+            || self.lsd_front_initial > 0.0
+            || self.lsd_front_accel > 0.0
+            || self.lsd_front_decel > 0.0
+        {
+            tune_diff(
+                &mut gear.front_diff,
+                self.lsd_front_initial,
+                self.lsd_front_accel,
+                self.lsd_front_decel,
+            );
+        }
+        if gear.front_drive_fraction < 0.99
+            || self.lsd_rear_initial > 0.0
+            || self.lsd_rear_accel > 0.0
+            || self.lsd_rear_decel > 0.0
+        {
+            tune_diff(
+                &mut gear.rear_diff,
+                self.lsd_rear_initial,
+                self.lsd_rear_accel,
+                self.lsd_rear_decel,
+            );
+        }
+        if gear.is_awd() {
+            let frac = (self.awd_front_pct.clamp(10.0, 50.0)) / 100.0;
+            gear.front_drive_fraction = frac;
+            if let Some(awd) = gear.awd_control.as_mut() {
+                awd.front_default = frac;
+                awd.front_min = awd.front_min.min(frac);
+                awd.front_max = awd.front_max.max(frac);
+            } else {
+                gear.awd_control = Some(AwdControlSpec {
+                    awd_type: 2,
+                    front_min: frac.min(0.10),
+                    front_max: frac.max(0.50),
+                    front_default: frac,
+                });
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, serde::Serialize)]
@@ -158,6 +349,8 @@ pub struct RunningGear {
     pub drivetrain_inertia: Option<DrivetrainInertiaSpec>,
     /// Per-axle ABS availability `[front, rear]`.
     pub abs_enabled: [bool; 2],
+    /// Player-selectable electronic driver assists (`TCS`, `ASM`, `ABS` override).
+    pub assists: DriverAssists,
     /// Speed-deployed rear active-wing downforce area in m² (above 100 km/h).
     pub active_wing_rear_area_m2: f64,
     /// Ground-effect fan suction downforce in N (e.g., Chaparral 2J).
@@ -344,6 +537,7 @@ impl RunningGear {
             turbo: None,
             drivetrain_inertia: None,
             abs_enabled: [true, true],
+            assists: DriverAssists::default(),
             active_wing_rear_area_m2: 0.0,
             fan_downforce_n: 0.0,
             yaw_inertia_scale: 1.0,
@@ -486,6 +680,12 @@ impl RunningGear {
         self.height_m
             .filter(|h| h.is_finite() && *h > 0.3)
             .unwrap_or(1.35)
+    }
+
+    pub fn is_awd(&self) -> bool {
+        !self.is_motorcycle
+            && (self.awd_control.is_some()
+                || (self.front_drive_fraction > 0.05 && self.front_drive_fraction < 0.95))
     }
 
     /// Signed forward distance from the center of mass to the rectangular body midpoint.

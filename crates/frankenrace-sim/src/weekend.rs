@@ -3,7 +3,7 @@ use crate::mc3_handling::{Mc3VehicleHandling, mc3_handling_catalog};
 use crate::physics::*;
 use crate::track_catalog::{CityFilter, CityMapSpec, DIJON_ROUTE_ID, RouteSpec, track_catalog};
 use crate::types::*;
-use crate::vehicle::RunningGear;
+use crate::vehicle::{DriverAssists, GarageSetup, RunningGear};
 use frankenrace_audio::AudioEngine;
 use frankenrace_runtimes::ffi::{self, CarCollisionBody, CarRankEntry, TrackData};
 use frankenrace_runtimes::sql::{GainRow, LeaderRow, TowerRow};
@@ -73,6 +73,8 @@ pub struct WeekendSim {
     pub cars: Vec<CarState>,
     pub grid: Vec<String>,
     pub car_models: [String; 4],
+    pub slot_assists: [DriverAssists; 4],
+    pub slot_setups: [Option<GarageSetup>; 4],
     pub qualifying_grid: Option<Vec<String>>,
     pub completed: Vec<CompletedSession>,
 
@@ -256,6 +258,8 @@ impl WeekendSim {
             cars: Vec::new(),
             grid: Vec::new(),
             car_models: car_catalog().default_grid.clone(),
+            slot_assists: [DriverAssists::default(); 4],
+            slot_setups: [None; 4],
             qualifying_grid: None,
             completed: Vec::new(),
             water: [0.0; 6],
@@ -545,6 +549,68 @@ impl WeekendSim {
         cat.by_id(&self.car_models[slot]).unwrap_or(&cat.cars[0])
     }
 
+    /// Stock `RunningGear` for `driver` with any player garage setup and driver assists applied.
+    pub fn effective_running_gear(&self, driver: &str) -> RunningGear {
+        let slot = roster_slot(driver);
+        self.effective_running_gear_for_slot(slot)
+    }
+
+    pub fn effective_running_gear_for_slot(&self, slot: usize) -> RunningGear {
+        let cat = car_catalog();
+        let idx = slot.min(self.car_models.len() - 1);
+        let mut gear = cat
+            .by_id(&self.car_models[idx])
+            .unwrap_or(&cat.cars[0])
+            .running_gear();
+        if let Some(setup) = self.slot_setups[idx] {
+            setup.apply_to(&mut gear);
+        } else {
+            gear.assists = self.slot_assists[idx];
+        }
+        gear
+    }
+
+    /// Current tuning setup for a garage slot (falling back to stock specs + slot assists).
+    pub fn slot_setup(&self, slot: usize) -> GarageSetup {
+        let idx = slot.min(self.car_models.len() - 1);
+        if let Some(mut setup) = self.slot_setups[idx] {
+            setup.assists = self.slot_assists[idx];
+            setup
+        } else {
+            let cat = car_catalog();
+            let stock = cat
+                .by_id(&self.car_models[idx])
+                .unwrap_or(&cat.cars[0])
+                .running_gear();
+            GarageSetup::from_gear(&stock, self.slot_assists[idx])
+        }
+    }
+
+    pub fn set_slot_setup(&mut self, slot: usize, setup: GarageSetup) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        self.slot_assists[slot] = setup.assists;
+        self.slot_setups[slot] = if setup.customized { Some(setup) } else { None };
+    }
+
+    pub fn set_slot_assists(&mut self, slot: usize, assists: DriverAssists) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        self.slot_assists[slot] = assists;
+        if let Some(setup) = self.slot_setups[slot].as_mut() {
+            setup.assists = assists;
+        }
+    }
+
+    pub fn reset_slot_setup(&mut self, slot: usize) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        self.slot_setups[slot] = None;
+    }
+
     /// Inspect the original MC3 handling layer or its class fallback.
     /// The simulated configuration is available from the car model's running gear.
     pub fn car_handling_for(&self, driver: &str) -> Mc3VehicleHandling {
@@ -557,12 +623,16 @@ impl WeekendSim {
         }
         let cat = car_catalog();
         if cat.by_id(model_id).is_some() {
+            if self.car_models[slot] != model_id {
+                self.slot_setups[slot] = None;
+            }
             self.car_models[slot] = model_id.to_string();
         }
     }
 
     pub fn shuffle_grid_models(&mut self, filter: GameFilter) {
         self.car_models = car_catalog().pick_four_distinct(filter, &mut self.rng);
+        self.slot_setups = [None; 4];
     }
 
     pub fn cycle_slot_model(&mut self, slot: usize, filter: GameFilter, delta: isize) {
@@ -581,6 +651,7 @@ impl WeekendSim {
         let next_pos =
             (cur_pos as isize + delta).rem_euclid(indices.len() as isize) as usize;
         self.car_models[slot] = cat.cars[indices[next_pos]].id.clone();
+        self.slot_setups[slot] = None;
     }
 
     pub fn reset_race(&mut self) {
@@ -766,7 +837,7 @@ impl WeekendSim {
             }
             let gamepad = input.active_gamepad();
             for i in 0..self.cars.len() {
-                let lock = self.car_model_for(self.cars[i].name).running_gear().steering_lock_rad;
+                let lock = self.effective_running_gear(self.cars[i].name).steering_lock_rad;
                 let car = &mut self.cars[i];
                 if car.is_player && !self.auto_drive {
                     car.steer = gamepad.map_or_else(
@@ -789,7 +860,7 @@ impl WeekendSim {
                 .unwrap_or(0);
             let parked_gas = (pedal & 1) != 0
                 || (!self.auto_drive && gamepad.is_some_and(|pad| pad.throttle > 0.0));
-            let powertrain = self.car_model_for(self.player().name).running_gear();
+            let powertrain = self.effective_running_gear(self.player().name);
             if powertrain.electric_drive || powertrain.hybrid.is_some() {
                 self.audio.silence_engine();
             } else {
@@ -814,7 +885,7 @@ impl WeekendSim {
             self.update_roof_signals();
 
             let p = self.player();
-            let powertrain = self.car_model_for(p.name).running_gear();
+            let powertrain = self.effective_running_gear(p.name);
             let slip_sound = if !p.on_grass && p.drift_level > 0.28 {
                 ((p.drift_level - 0.28) / 0.72) as f32
             } else {
@@ -1023,7 +1094,7 @@ impl WeekendSim {
             return None;
         }
 
-        let handling = self.car_model_for(self.cars[i].name).running_gear();
+        let handling = self.effective_running_gear(self.cars[i].name);
         // 5. Kotlin manual controls
         if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
             let gamepad = input.active_gamepad();
@@ -1366,7 +1437,7 @@ impl WeekendSim {
         let car = &self.cars[i];
         let c_s = car.s;
         let c_speed = car.speed;
-        let gear = self.car_model_for(car.name).running_gear();
+        let gear = self.effective_running_gear(car.name);
         let surface_accel = car.grip * 9.81 * SCALE;
         let longitudinal_tire_accel = (gear.tire_mu * surface_accel).max(0.1);
         let lateral_tire_accel = (gear.lateral_mu.unwrap_or(gear.tire_mu) * surface_accel).max(0.1);

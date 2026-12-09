@@ -31,7 +31,7 @@ impl RaceRecorder {
             let d = car.dynamics;
             let sector = sector_of(car.s);
             let model = sim.car_model_for(car.name);
-            let gear = model.running_gear();
+            let gear = sim.effective_running_gear(car.name);
             let mass = gear.operating_mass_kg();
             let yaw_inertia_kg_m2 = gear.yaw_inertia_kg_m2();
             let [free_vx, free_vy, free_yaw] = d.pre_contact_velocity;
@@ -43,6 +43,26 @@ impl RaceRecorder {
             let cg_m = [car.x / WORLD_UNITS_PER_METER, car.y / WORLD_UNITS_PER_METER];
             let offset = gear.body_center_offset_m();
             let body_m = gear.body_center_m(cg_m, car.angle);
+            let chassis = json!({
+                "gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
+                "rear_steer_rad": d.rear_wheel_angle_rad,
+                "ideal_front_steer_angles_rad": gear.ideal_front_steer_angles_rad(car.wheel_angle),
+                "selected_overall_ratio": d.selected_overall_ratio,
+                "wheel_implied_input_rpm": d.wheel_implied_input_rpm,
+                "cvt_input_output_ratio": d.cvt_ratio,
+                "ax_mps2": d.ax_mps2, "ay_mps2": d.ay_mps2, "lean_rad": d.lean_rad,
+                "attitude": d.attitude,
+                "turbo_boost": d.turbo_boost,
+                "active_front_drive_fraction": d.active_front_drive_fraction,
+                "lsd_transfer_nm": d.lsd_transfer_nm,
+                "tcs_active": d.tcs_active,
+                "asm_active": d.asm_active,
+                "drive_request_n": d.drive_request_n,
+                "front_slip_angle_rad": d.front_slip_rad,
+                "rear_slip_angle_rad": d.rear_slip_rad,
+                "front_axle": d.front_axle, "rear_axle": d.rear_axle,
+                "wheels": d.wheels
+            });
             let mut sample = json!({
                 "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
                 "route": sim.active_route_id, "driver": car.name,
@@ -64,22 +84,7 @@ impl RaceRecorder {
                             "net_impulse_world_y_ns": mass * delta_vy,
                             "delta_yaw_rate_rad_s": delta_yaw_rate,
                             "net_angular_impulse_z_nms": yaw_inertia_kg_m2 * delta_yaw_rate},
-                "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
-                            "rear_steer_rad": d.rear_wheel_angle_rad,
-                            "ideal_front_steer_angles_rad": gear.ideal_front_steer_angles_rad(car.wheel_angle),
-                            "selected_overall_ratio": d.selected_overall_ratio,
-                            "wheel_implied_input_rpm": d.wheel_implied_input_rpm,
-                            "cvt_input_output_ratio": d.cvt_ratio,
-                            "ax_mps2": d.ax_mps2, "ay_mps2": d.ay_mps2, "lean_rad": d.lean_rad,
-                            "attitude": d.attitude,
-                            "turbo_boost": d.turbo_boost,
-                            "active_front_drive_fraction": d.active_front_drive_fraction,
-                            "lsd_transfer_nm": d.lsd_transfer_nm,
-                            "drive_request_n": d.drive_request_n,
-                            "front_slip_angle_rad": d.front_slip_rad,
-                            "rear_slip_angle_rad": d.rear_slip_rad,
-                            "front_axle": d.front_axle, "rear_axle": d.rear_axle,
-                            "wheels": d.wheels}
+                "chassis": chassis
             });
             if !self.recorded_models.contains(model.id.as_str()) {
                 sample["model_inputs"] = json!({
