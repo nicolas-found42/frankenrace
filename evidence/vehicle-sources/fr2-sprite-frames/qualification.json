@@ -1,0 +1,1477 @@
+[
+  {
+    "id": "ford-racing-2/thunderbird",
+    "rect": [
+      0.03906719454,
+      0.138893830987,
+      0.960097486102,
+      0.861172290506
+    ],
+    "projected_edge_error_px": 0.13983,
+    "alpha128_rect_px": [
+      40,
+      71,
+      983,
+      441
+    ],
+    "default_length_width_m": [
+      4.485036,
+      1.758599
+    ],
+    "intended_length_visible_width_m": [
+      4.45262,
+      1.78562
+    ],
+    "uniform_scale": 1.00534016,
+    "visible_before_m": [
+      4.428335,
+      1.786151
+    ],
+    "visible_after_m": [
+      4.451983,
+      1.79569
+    ],
+    "center_x_before_after_m": [
+      -0.002348,
+      -0.000341
+    ],
+    "reference_configuration": "US 1955 Ford Thunderbird chassis",
+    "withheld_reasons": [
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/f100_1956",
+    "rect": [
+      0.037037037037,
+      0.116573445037,
+      0.962962962963,
+      0.887876499348
+    ],
+    "projected_edge_error_px": 0.40723,
+    "alpha128_rect_px": [
+      38,
+      60,
+      986,
+      455
+    ],
+    "default_length_width_m": [
+      4.718748,
+      1.965376
+    ],
+    "intended_length_visible_width_m": [
+      4.719,
+      2.055
+    ],
+    "uniform_scale": 1.00006279,
+    "visible_before_m": [
+      4.717966,
+      1.965819
+    ],
+    "visible_after_m": [
+      4.718263,
+      1.965943
+    ],
+    "center_x_before_after_m": [
+      0.0,
+      0.0
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/f100_1965",
+    "rect": [
+      0.058045960951,
+      0.128895611626,
+      0.962927950343,
+      0.871104388374
+    ],
+    "projected_edge_error_px": 0.43906,
+    "alpha128_rect_px": [
+      59,
+      66,
+      986,
+      446
+    ],
+    "default_length_width_m": [
+      4.947923,
+      2.029211
+    ],
+    "intended_length_visible_width_m": [
+      5.063,
+      2.029
+    ],
+    "uniform_scale": 1.02326349,
+    "visible_before_m": [
+      4.950035,
+      2.029141
+    ],
+    "visible_after_m": [
+      5.06519,
+      2.076346
+    ],
+    "center_x_before_after_m": [
+      0.056068,
+      -0.001304
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/mustang_68",
+    "rect": [
+      0.046327049348,
+      0.152372418802,
+      0.962962962963,
+      0.847640428281
+    ],
+    "projected_edge_error_px": 0.4389,
+    "alpha128_rect_px": [
+      47,
+      78,
+      986,
+      434
+    ],
+    "default_length_width_m": [
+      4.729086,
+      1.793505
+    ],
+    "intended_length_visible_width_m": [
+      4.66344,
+      1.80086
+    ],
+    "uniform_scale": 1.01012707,
+    "visible_before_m": [
+      4.618481,
+      1.800487
+    ],
+    "visible_after_m": [
+      4.665253,
+      1.81872
+    ],
+    "center_x_before_after_m": [
+      0.022133,
+      -0.001274
+    ],
+    "reference_configuration": "US 1968 Mustang production body",
+    "withheld_reasons": [
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/mustang_68b",
+    "rect": [
+      0.046327049348,
+      0.152372418802,
+      0.962962962963,
+      0.847640428281
+    ],
+    "projected_edge_error_px": 0.4389,
+    "alpha128_rect_px": [
+      47,
+      78,
+      986,
+      434
+    ],
+    "default_length_width_m": [
+      4.729086,
+      1.793505
+    ],
+    "intended_length_visible_width_m": [
+      4.66344,
+      1.80086
+    ],
+    "uniform_scale": 1.01012707,
+    "visible_before_m": [
+      4.618481,
+      1.800487
+    ],
+    "visible_after_m": [
+      4.665253,
+      1.81872
+    ],
+    "center_x_before_after_m": [
+      0.022133,
+      -0.001274
+    ],
+    "reference_configuration": "US 1968 Mustang production body",
+    "withheld_reasons": [
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/mach1_agent",
+    "rect": [
+      0.04706154948,
+      0.141803197036,
+      0.95872494127,
+      0.858196802964
+    ],
+    "projected_edge_error_px": 0.39676,
+    "alpha128_rect_px": [
+      48,
+      73,
+      982,
+      439
+    ],
+    "default_length_width_m": [
+      4.839231,
+      1.901356
+    ],
+    "intended_length_visible_width_m": [
+      4.8133,
+      1.88214
+    ],
+    "uniform_scale": 1.01566365,
+    "visible_before_m": [
+      4.741387,
+      1.873481
+    ],
+    "visible_after_m": [
+      4.815655,
+      1.902826
+    ],
+    "center_x_before_after_m": [
+      0.015229,
+      0.000192
+    ],
+    "reference_configuration": "US 1971 Mustang Mach I SportsRoof body",
+    "withheld_reasons": [
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/mach1_sixty",
+    "rect": [
+      0.049305000649,
+      0.146674859197,
+      0.948569297828,
+      0.853325140803
+    ],
+    "projected_edge_error_px": 0.48832,
+    "alpha128_rect_px": [
+      50,
+      75,
+      971,
+      437
+    ],
+    "default_length_width_m": [
+      4.839231,
+      1.901356
+    ],
+    "intended_length_visible_width_m": [
+      4.92252,
+      1.88214
+    ],
+    "uniform_scale": 1.02971332,
+    "visible_before_m": [
+      4.781272,
+      1.878559
+    ],
+    "visible_after_m": [
+      4.92334,
+      1.934377
+    ],
+    "center_x_before_after_m": [
+      -0.007787,
+      -0.0022
+    ],
+    "reference_configuration": "US 1973 Mustang Mach I SportsRoof body",
+    "withheld_reasons": [
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/gran_torino",
+    "rect": [
+      0.037037037037,
+      0.161193907907,
+      0.956751404898,
+      0.838806092093
+    ],
+    "projected_edge_error_px": 0.46872,
+    "alpha128_rect_px": [
+      38,
+      83,
+      980,
+      429
+    ],
+    "default_length_width_m": [
+      5.44426,
+      2.005567
+    ],
+    "intended_length_visible_width_m": [
+      5.44576,
+      2.01422
+    ],
+    "uniform_scale": 1.00675039,
+    "visible_before_m": [
+      5.410466,
+      2.00834
+    ],
+    "visible_after_m": [
+      5.446989,
+      2.021897
+    ],
+    "center_x_before_after_m": [
+      -0.017231,
+      0.001043
+    ],
+    "reference_configuration": "US 1976 Gran Torino two-door hardtop",
+    "withheld_reasons": [
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/focus_wrc",
+    "rect": [
+      0.103372157247,
+      0.118139981445,
+      0.957589503336,
+      0.881720173074
+    ],
+    "projected_edge_error_px": 0.51233,
+    "alpha128_rect_px": [
+      106,
+      61,
+      981,
+      451
+    ],
+    "default_length_width_m": [
+      4.177485,
+      1.867115
+    ],
+    "intended_length_visible_width_m": [
+      4.528,
+      1.927
+    ],
+    "uniform_scale": 1.08391106,
+    "visible_before_m": [
+      4.178809,
+      1.862555
+    ],
+    "visible_after_m": [
+      4.529457,
+      2.018844
+    ],
+    "center_x_before_after_m": [
+      0.150437,
+      0.001489
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/thunderbird_movie",
+    "rect": [
+      0.045812781698,
+      0.098526905534,
+      0.962962962963,
+      0.901473094466
+    ],
+    "projected_edge_error_px": 0.55422,
+    "alpha128_rect_px": [
+      47,
+      51,
+      986,
+      461
+    ],
+    "default_length_width_m": [
+      4.662453,
+      2.040941
+    ],
+    "intended_length_visible_width_m": [
+      4.732,
+      1.829
+    ],
+    "uniform_scale": 1.00956055,
+    "visible_before_m": [
+      4.68638,
+      1.824005
+    ],
+    "visible_after_m": [
+      4.731185,
+      1.841443
+    ],
+    "center_x_before_after_m": [
+      0.022459,
+      3.4e-05
+    ],
+    "reference_configuration": "Thunderbird 2003 Limited Edition / 2002 film-car shared exterior",
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/crown_victoria",
+    "rect": [
+      0.037042877869,
+      0.112464277782,
+      0.961762734128,
+      0.887535722218
+    ],
+    "projected_edge_error_px": 0.41829,
+    "alpha128_rect_px": [
+      38,
+      58,
+      985,
+      454
+    ],
+    "default_length_width_m": [
+      5.322243,
+      2.230469
+    ],
+    "intended_length_visible_width_m": [
+      5.3848,
+      1.98628
+    ],
+    "uniform_scale": 1.00127294,
+    "visible_before_m": [
+      5.378448,
+      1.982503
+    ],
+    "visible_after_m": [
+      5.385294,
+      1.985027
+    ],
+    "center_x_before_after_m": [
+      -0.00284,
+      0.000634
+    ],
+    "reference_configuration": "US MY2002 regular-wheelbase retail Crown Victoria sedan",
+    "withheld_reasons": [
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/ex",
+    "rect": [
+      0.136404388435,
+      0.07594436436,
+      0.891037785609,
+      0.92405563564
+    ],
+    "projected_edge_error_px": 0.42269,
+    "alpha128_rect_px": [
+      140,
+      39,
+      912,
+      473
+    ],
+    "default_length_width_m": [
+      3.545322,
+      1.992244
+    ],
+    "intended_length_visible_width_m": [
+      3.692,
+      2.175
+    ],
+    "uniform_scale": 1.04136605,
+    "visible_before_m": [
+      3.541927,
+      1.991187
+    ],
+    "visible_after_m": [
+      3.688442,
+      2.073554
+    ],
+    "center_x_before_after_m": [
+      0.064232,
+      -0.000241
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/explorer",
+    "rect": [
+      0.037042987366,
+      0.137314821118,
+      0.962962962963,
+      0.862685178882
+    ],
+    "projected_edge_error_px": 0.30519,
+    "alpha128_rect_px": [
+      38,
+      70,
+      986,
+      442
+    ],
+    "default_length_width_m": [
+      5.750482,
+      2.252478
+    ],
+    "intended_length_visible_width_m": [
+      5.22986,
+      1.82372
+    ],
+    "uniform_scale": 1.00008371,
+    "visible_before_m": [
+      5.228639,
+      1.827117
+    ],
+    "visible_after_m": [
+      5.229076,
+      1.82727
+    ],
+    "center_x_before_after_m": [
+      0.0,
+      -1.7e-05
+    ],
+    "reference_configuration": "US MY2002 Explorer Sport Trac XLT 4.0 SOHC V6",
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/f150",
+    "rect": [
+      0.038736377093,
+      0.155928482616,
+      0.962962924847,
+      0.847571281985
+    ],
+    "projected_edge_error_px": 0.33395,
+    "alpha128_rect_px": [
+      40,
+      80,
+      986,
+      434
+    ],
+    "default_length_width_m": [
+      5.781061,
+      2.163122
+    ],
+    "intended_length_visible_width_m": [
+      5.792,
+      2.279
+    ],
+    "uniform_scale": 1.00189636,
+    "visible_before_m": [
+      5.778545,
+      2.198059
+    ],
+    "visible_after_m": [
+      5.789503,
+      2.202227
+    ],
+    "center_x_before_after_m": [
+      0.006108,
+      0.000795
+    ],
+    "reference_configuration": "US MY2001 F-150 Flareside 4x4, shared cab measurements",
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/f150_2004",
+    "rect": [
+      0.057200220331,
+      0.109467699293,
+      0.962962962963,
+      0.890532300707
+    ],
+    "projected_edge_error_px": 0.42697,
+    "alpha128_rect_px": [
+      59,
+      56,
+      986,
+      456
+    ],
+    "default_length_width_m": [
+      5.584228,
+      2.407718
+    ],
+    "intended_length_visible_width_m": [
+      5.709,
+      2.408
+    ],
+    "uniform_scale": 1.02234722,
+    "visible_before_m": [
+      5.581192,
+      2.408281
+    ],
+    "visible_after_m": [
+      5.705916,
+      2.4621
+    ],
+    "center_x_before_after_m": [
+      0.063217,
+      0.001086
+    ],
+    "reference_configuration": "US MY2004 F-150 FX4 5.4 3V",
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/f350",
+    "rect": [
+      0.03706337537,
+      0.133347691095,
+      0.962962962963,
+      0.866627861706
+    ],
+    "projected_edge_error_px": 0.28653,
+    "alpha128_rect_px": [
+      38,
+      68,
+      986,
+      444
+    ],
+    "default_length_width_m": [
+      6.42014,
+      2.542263
+    ],
+    "intended_length_visible_width_m": [
+      6.42,
+      2.779
+    ],
+    "uniform_scale": 0.99998518,
+    "visible_before_m": [
+      6.419275,
+      2.546041
+    ],
+    "visible_after_m": [
+      6.419179,
+      2.546004
+    ],
+    "center_x_before_after_m": [
+      0.0,
+      -9.1e-05
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/focus_fr200",
+    "rect": [
+      0.105556736352,
+      0.103286653422,
+      0.962849199828,
+      0.896713346578
+    ],
+    "projected_edge_error_px": 0.11723,
+    "alpha128_rect_px": [
+      108,
+      53,
+      986,
+      459
+    ],
+    "default_length_width_m": [
+      4.261694,
+      1.972105
+    ],
+    "intended_length_visible_width_m": [
+      4.603,
+      2.034
+    ],
+    "uniform_scale": 1.08008882,
+    "visible_before_m": [
+      4.26233,
+      1.970963
+    ],
+    "visible_after_m": [
+      4.603695,
+      2.128816
+    ],
+    "center_x_before_after_m": [
+      0.169911,
+      -0.000125
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/49_coupe",
+    "rect": [
+      0.053169858835,
+      0.159913117255,
+      0.959805427822,
+      0.840086882745
+    ],
+    "projected_edge_error_px": 0.44594,
+    "alpha128_rect_px": [
+      54,
+      82,
+      983,
+      430
+    ],
+    "default_length_width_m": [
+      4.937607,
+      1.852139
+    ],
+    "intended_length_visible_width_m": [
+      4.99872,
+      1.82118
+    ],
+    "uniform_scale": 1.02134062,
+    "visible_before_m": [
+      4.897464,
+      1.795782
+    ],
+    "visible_after_m": [
+      5.001978,
+      1.834105
+    ],
+    "center_x_before_after_m": [
+      0.034266,
+      -0.000772
+    ],
+    "reference_configuration": "US 1949 Ford production coupe body",
+    "withheld_reasons": []
+  },
+  {
+    "id": "ford-racing-2/49_coupe_movie",
+    "rect": [
+      0.064651873521,
+      0.15462101969,
+      0.962394779437,
+      0.84537898031
+    ],
+    "projected_edge_error_px": 0.49225,
+    "alpha128_rect_px": [
+      66,
+      79,
+      985,
+      433
+    ],
+    "default_length_width_m": [
+      5.096466,
+      1.960709
+    ],
+    "intended_length_visible_width_m": [
+      5.256,
+      2.013
+    ],
+    "uniform_scale": 1.03129872,
+    "visible_before_m": [
+      5.094886,
+      1.962557
+    ],
+    "visible_after_m": [
+      5.254349,
+      2.023982
+    ],
+    "center_x_before_after_m": [
+      0.074843,
+      -0.001989
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified"
+    ]
+  },
+  {
+    "id": "ford-racing-2/ford_gt",
+    "rect": [
+      0.11569632455,
+      0.125493750999,
+      0.931264908743,
+      0.874506249001
+    ],
+    "projected_edge_error_px": 0.7472,
+    "alpha128_rect_px": [
+      118,
+      65,
+      954,
+      447
+    ],
+    "default_length_width_m": [
+      4.615988,
+      2.119646
+    ],
+    "intended_length_visible_width_m": [
+      4.644,
+      1.9525
+    ],
+    "uniform_scale": 1.13540966,
+    "visible_before_m": [
+      4.094355,
+      1.94089
+    ],
+    "visible_after_m": [
+      4.64877,
+      2.203706
+    ],
+    "center_x_before_after_m": [
+      0.117541,
+      -0.000246
+    ],
+    "reference_configuration": "Representative production version of the 2004 calendar-year Ford GT, US MY2005",
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/fortynine",
+    "rect": [
+      0.042634517958,
+      0.130805463557,
+      0.962962962963,
+      0.869194536443
+    ],
+    "projected_edge_error_px": 0.34225,
+    "alpha128_rect_px": [
+      44,
+      67,
+      986,
+      445
+    ],
+    "default_length_width_m": [
+      4.891071,
+      1.962079
+    ],
+    "intended_length_visible_width_m": [
+      4.921,
+      1.968
+    ],
+    "uniform_scale": 1.00611612,
+    "visible_before_m": [
+      4.888925,
+      1.961798
+    ],
+    "visible_after_m": [
+      4.918826,
+      1.973796
+    ],
+    "center_x_before_after_m": [
+      0.01557,
+      0.0007
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/gt90",
+    "rect": [
+      0.136986313161,
+      0.149981925481,
+      0.909393363186,
+      0.850018074519
+    ],
+    "projected_edge_error_px": 0.27398,
+    "alpha128_rect_px": [
+      140,
+      77,
+      931,
+      435
+    ],
+    "default_length_width_m": [
+      4.321749,
+      1.958411
+    ],
+    "intended_length_visible_width_m": [
+      5.181,
+      2.008
+    ],
+    "uniform_scale": 1.19881384,
+    "visible_before_m": [
+      4.322073,
+      1.956134
+    ],
+    "visible_after_m": [
+      5.181361,
+      2.345041
+    ],
+    "center_x_before_after_m": [
+      0.128405,
+      -0.001614
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/indigo",
+    "rect": [
+      0.104386088528,
+      0.101089260704,
+      0.962962962963,
+      0.898910739296
+    ],
+    "projected_edge_error_px": 2.10865,
+    "alpha128_rect_px": [
+      109,
+      52,
+      986,
+      460
+    ],
+    "default_length_width_m": [
+      4.450462,
+      2.067767
+    ],
+    "intended_length_visible_width_m": [
+      4.8,
+      2.229
+    ],
+    "uniform_scale": 1.07854668,
+    "visible_before_m": [
+      4.439384,
+      2.065301
+    ],
+    "visible_after_m": [
+      4.788083,
+      2.227523
+    ],
+    "center_x_before_after_m": [
+      0.179701,
+      0.005554
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "source projection disagrees with the baked opaque edges",
+      "same-configuration published dimensions are unqualified"
+    ]
+  },
+  {
+    "id": "ford-racing-2/fr500",
+    "rect": [
+      0.037339765575,
+      0.094351295155,
+      0.962285436749,
+      0.905648704845
+    ],
+    "projected_edge_error_px": 0.38029,
+    "alpha128_rect_px": [
+      38,
+      48,
+      985,
+      464
+    ],
+    "default_length_width_m": [
+      4.623506,
+      2.027708
+    ],
+    "intended_length_visible_width_m": [
+      4.628,
+      2.028
+    ],
+    "uniform_scale": 1.00096768,
+    "visible_before_m": [
+      4.622821,
+      2.030722
+    ],
+    "visible_after_m": [
+      4.627295,
+      2.032687
+    ],
+    "center_x_before_after_m": [
+      -0.002441,
+      -0.001505
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/mustang_concept",
+    "rect": [
+      0.045918478149,
+      0.106556915842,
+      0.962845492661,
+      0.893443084158
+    ],
+    "projected_edge_error_px": 0.44286,
+    "alpha128_rect_px": [
+      47,
+      55,
+      986,
+      457
+    ],
+    "default_length_width_m": [
+      4.650643,
+      1.995539
+    ],
+    "intended_length_visible_width_m": [
+      4.696,
+      2.064
+    ],
+    "uniform_scale": 1.0097505,
+    "visible_before_m": [
+      4.650984,
+      1.991156
+    ],
+    "visible_after_m": [
+      4.696334,
+      2.010571
+    ],
+    "center_x_before_after_m": [
+      0.022289,
+      6.4e-05
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/mach3",
+    "rect": [
+      0.057031851877,
+      0.141911538053,
+      0.948073523189,
+      0.857804328143
+    ],
+    "projected_edge_error_px": 0.40062,
+    "alpha128_rect_px": [
+      58,
+      73,
+      971,
+      439
+    ],
+    "default_length_width_m": [
+      4.821034,
+      1.93669
+    ],
+    "intended_length_visible_width_m": [
+      5.01,
+      1.956
+    ],
+    "uniform_scale": 1.03918838,
+    "visible_before_m": [
+      4.824099,
+      1.933867
+    ],
+    "visible_after_m": [
+      5.013148,
+      2.009652
+    ],
+    "center_x_before_after_m": [
+      0.013209,
+      -0.000626
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/powerstroke",
+    "rect": [
+      0.037037037037,
+      0.068341712415,
+      0.962217513428,
+      0.931658287585
+    ],
+    "projected_edge_error_px": 0.31073,
+    "alpha128_rect_px": [
+      38,
+      35,
+      985,
+      477
+    ],
+    "default_length_width_m": [
+      5.770094,
+      2.692133
+    ],
+    "intended_length_visible_width_m": [
+      5.775,
+      2.715
+    ],
+    "uniform_scale": 1.00085388,
+    "visible_before_m": [
+      5.767729,
+      2.692013
+    ],
+    "visible_after_m": [
+      5.772654,
+      2.694312
+    ],
+    "center_x_before_after_m": [
+      -0.003045,
+      -0.000721
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/cobra",
+    "rect": [
+      0.076394885464,
+      0.129353018184,
+      0.928661121475,
+      0.870646981816
+    ],
+    "projected_edge_error_px": 0.22875,
+    "alpha128_rect_px": [
+      78,
+      66,
+      951,
+      446
+    ],
+    "default_length_width_m": [
+      4.662372,
+      2.027646
+    ],
+    "intended_length_visible_width_m": [
+      4.6609,
+      1.85674
+    ],
+    "uniform_scale": 1.08634859,
+    "visible_before_m": [
+      4.291801,
+      1.858668
+    ],
+    "visible_after_m": [
+      4.662392,
+      2.019161
+    ],
+    "center_x_before_after_m": [
+      0.01229,
+      -0.000474
+    ],
+    "reference_configuration": "US 2000 SVT Mustang Cobra R 5.4 6MT",
+    "withheld_reasons": [
+      "corrected length or width exceeds tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/focus_svt",
+    "rect": [
+      0.038795359765,
+      0.095690314911,
+      0.962701982994,
+      0.904309685089
+    ],
+    "projected_edge_error_px": 0.27355,
+    "alpha128_rect_px": [
+      40,
+      49,
+      986,
+      463
+    ],
+    "default_length_width_m": [
+      4.248878,
+      1.859346
+    ],
+    "intended_length_visible_width_m": [
+      4.27,
+      1.699
+    ],
+    "uniform_scale": 1.00215075,
+    "visible_before_m": [
+      4.260474,
+      1.699256
+    ],
+    "visible_after_m": [
+      4.269637,
+      1.702911
+    ],
+    "center_x_before_after_m": [
+      0.004504,
+      0.001053
+    ],
+    "reference_configuration": "US 2002 SVT Focus ZX3 2.0 six-speed",
+    "withheld_reasons": [
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  },
+  {
+    "id": "ford-racing-2/lightning_svt",
+    "rect": [
+      0.040148457916,
+      0.109994278161,
+      0.961541763184,
+      0.890309467721
+    ],
+    "projected_edge_error_px": 0.68293,
+    "alpha128_rect_px": [
+      41,
+      57,
+      985,
+      456
+    ],
+    "default_length_width_m": [
+      5.257138,
+      2.226099
+    ],
+    "intended_length_visible_width_m": [
+      5.2832,
+      2.00914
+    ],
+    "uniform_scale": 1.00492636,
+    "visible_before_m": [
+      5.260049,
+      2.005692
+    ],
+    "visible_after_m": [
+      5.285962,
+      2.015573
+    ],
+    "center_x_before_after_m": [
+      0.005572,
+      0.000754
+    ],
+    "reference_configuration": "US MY2002 Ford SVT F-150 Lightning, regular-cab Flareside",
+    "withheld_reasons": [
+      "existing length is within tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_a",
+    "rect": [
+      0.045158398816,
+      0.168762521857,
+      0.916079618242,
+      0.828066375259
+    ],
+    "projected_edge_error_px": 0.40641,
+    "alpha128_rect_px": [
+      46,
+      86,
+      938,
+      424
+    ],
+    "default_length_width_m": [
+      5.030632,
+      1.904142
+    ],
+    "intended_length_visible_width_m": [
+      5.348,
+      2.288
+    ],
+    "uniform_scale": 1.06309066,
+    "visible_before_m": [
+      5.031612,
+      1.906597
+    ],
+    "visible_after_m": [
+      5.349059,
+      2.026886
+    ],
+    "center_x_before_after_m": [
+      -0.112816,
+      -0.000923
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_b",
+    "rect": [
+      0.045158398816,
+      0.168762521857,
+      0.916079618242,
+      0.828066375259
+    ],
+    "projected_edge_error_px": 0.40641,
+    "alpha128_rect_px": [
+      46,
+      86,
+      938,
+      424
+    ],
+    "default_length_width_m": [
+      5.030632,
+      1.904142
+    ],
+    "intended_length_visible_width_m": [
+      5.348,
+      2.288
+    ],
+    "uniform_scale": 1.06309066,
+    "visible_before_m": [
+      5.031612,
+      1.906597
+    ],
+    "visible_after_m": [
+      5.349059,
+      2.026886
+    ],
+    "center_x_before_after_m": [
+      -0.112816,
+      -0.000923
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_c",
+    "rect": [
+      0.045158398816,
+      0.168762521857,
+      0.916079618242,
+      0.828066375259
+    ],
+    "projected_edge_error_px": 0.40641,
+    "alpha128_rect_px": [
+      46,
+      86,
+      938,
+      424
+    ],
+    "default_length_width_m": [
+      5.030632,
+      1.904142
+    ],
+    "intended_length_visible_width_m": [
+      5.348,
+      2.288
+    ],
+    "uniform_scale": 1.06309066,
+    "visible_before_m": [
+      5.031612,
+      1.906597
+    ],
+    "visible_after_m": [
+      5.349059,
+      2.026886
+    ],
+    "center_x_before_after_m": [
+      -0.112816,
+      -0.000923
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_d",
+    "rect": [
+      0.045158398816,
+      0.168762521857,
+      0.916079618242,
+      0.828066375259
+    ],
+    "projected_edge_error_px": 0.40641,
+    "alpha128_rect_px": [
+      46,
+      86,
+      938,
+      424
+    ],
+    "default_length_width_m": [
+      5.030632,
+      1.904142
+    ],
+    "intended_length_visible_width_m": [
+      5.348,
+      2.288
+    ],
+    "uniform_scale": 1.06309066,
+    "visible_before_m": [
+      5.031612,
+      1.906597
+    ],
+    "visible_after_m": [
+      5.349059,
+      2.026886
+    ],
+    "center_x_before_after_m": [
+      -0.112816,
+      -0.000923
+    ],
+    "reference_configuration": null,
+    "withheld_reasons": [
+      "same-configuration published dimensions are unqualified",
+      "corrected length or width exceeds tolerance"
+    ]
+  },
+  {
+    "id": "ford-racing-2/thunderbird_2002",
+    "rect": [
+      0.045794959526,
+      0.099344329278,
+      0.961077566471,
+      0.900655670722
+    ],
+    "projected_edge_error_px": 0.14343,
+    "alpha128_rect_px": [
+      47,
+      51,
+      984,
+      461
+    ],
+    "default_length_width_m": [
+      4.662452,
+      2.040941
+    ],
+    "intended_length_visible_width_m": [
+      4.732,
+      1.829
+    ],
+    "uniform_scale": 1.01169994,
+    "visible_before_m": [
+      4.676032,
+      1.827736
+    ],
+    "visible_after_m": [
+      4.730741,
+      1.849121
+    ],
+    "center_x_before_after_m": [
+      0.017466,
+      -9.5e-05
+    ],
+    "reference_configuration": "US MY2002 Ford Thunderbird 3.9 V8 convertible",
+    "withheld_reasons": [
+      "existing length is within tolerance",
+      "corrected width or longitudinal centering regresses"
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -6,6 +6,7 @@ use serde::Deserialize;
 use crate::types::Rng;
 
 pub const CAR_CATALOG_JSON: &str = include_str!("../../../assets/cars/catalog.json");
+const SPRITE_FRAMES_JSON: &str = include_str!("../../../assets/sprite_frames.json");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameFilter {
@@ -85,6 +86,8 @@ impl GameFilter {
 pub struct CarModelSpec {
     #[serde(skip)]
     running_gear: OnceLock<crate::vehicle::RunningGear>,
+    #[serde(skip)]
+    sprite_frame_rect: Option<[f64; 4]>,
     pub id: String,
     pub code: String,
     pub name: String,
@@ -115,6 +118,11 @@ impl CarModelSpec {
         *self
             .running_gear
             .get_or_init(|| crate::vehicle::RunningGear::for_model(self))
+    }
+
+    /// Qualified body frame in the baked image, normalized from its upper-left corner.
+    pub fn sprite_frame_rect(&self) -> Option<[f64; 4]> {
+        self.sprite_frame_rect
     }
 
     /// Target sprite canvas `(width, height)` in Frankenrace world units at exact real-world
@@ -170,6 +178,34 @@ struct RawCarCatalog {
     cars: Vec<CarModelSpec>,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SpriteFrame {
+    id: String,
+    rect: [f64; 4],
+}
+
+fn sprite_frames(json: &str, catalog_ids: &HashMap<String, usize>) -> Result<Vec<SpriteFrame>, String> {
+    let frames: Vec<SpriteFrame> = serde_json::from_str(json).map_err(|error| error.to_string())?;
+    let mut seen = HashSet::new();
+    for frame in &frames {
+        if !catalog_ids.contains_key(&frame.id) {
+            return Err(format!("unknown sprite frame ID {}", frame.id));
+        }
+        if !seen.insert(&frame.id) {
+            return Err(format!("duplicate sprite frame ID {}", frame.id));
+        }
+        let [left, top, right, bottom] = frame.rect;
+        if !frame.rect.iter().all(|bound| (0.0..=1.0).contains(bound))
+            || right <= left
+            || bottom <= top
+        {
+            return Err(format!("invalid sprite frame rectangle for {}", frame.id));
+        }
+    }
+    Ok(frames)
+}
+
 pub struct CarCatalog {
     pub cars: Vec<CarModelSpec>,
     pub default_grid: [String; 4],
@@ -182,7 +218,7 @@ pub struct CarCatalog {
 
 impl CarCatalog {
     fn load() -> Self {
-        let raw: RawCarCatalog =
+        let mut raw: RawCarCatalog =
             serde_json::from_str(CAR_CATALOG_JSON).expect("valid assets/cars/catalog.json");
         assert!(!raw.cars.is_empty(), "car catalog must not be empty");
         let mut index_by_id = HashMap::with_capacity(raw.cars.len());
@@ -198,6 +234,12 @@ impl CarCatalog {
                 c.year.to_lowercase(),
                 c.vehicle_class.to_lowercase(),
             ));
+        }
+
+        for frame in sprite_frames(SPRITE_FRAMES_JSON, &index_by_id)
+            .expect("valid asset sprite frame metadata")
+        {
+            raw.cars[index_by_id[&frame.id]].sprite_frame_rect = Some(frame.rect);
         }
 
         let fallback = raw.cars[0].id.clone();
@@ -292,6 +334,41 @@ pub fn roster_slot(driver: &str) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sprite_frame_metadata_rejects_unknown_duplicates_and_degenerate_rectangles() {
+        let ids = HashMap::from([("known".to_owned(), 0)]);
+        let valid = r#"{"id":"known","rect":[0.1,0.2,0.9,0.8]}"#;
+        assert_eq!(sprite_frames(&format!("[{valid}]"), &ids).unwrap().len(), 1);
+        assert!(
+            sprite_frames(&format!("[{valid},{valid}]"), &ids)
+                .unwrap_err()
+                .contains("duplicate")
+        );
+        let unknown = valid.replace("known", "alias");
+        assert!(
+            sprite_frames(&format!("[{unknown}]"), &ids)
+                .unwrap_err()
+                .contains("unknown")
+        );
+        let degenerate = valid.replace("0.9", "0.1");
+        assert!(
+            sprite_frames(&format!("[{degenerate}]"), &ids)
+                .unwrap_err()
+                .contains("invalid")
+        );
+        assert!(sprite_frames("[]", &ids).unwrap().is_empty());
+    }
+
+    #[test]
+    fn sprite_frames_are_exact_catalog_id_only() {
+        let catalog = car_catalog();
+        let coupe = catalog.by_id("ford-racing-2/49_coupe").unwrap();
+        let movie_coupe = catalog.by_id("ford-racing-2/49_coupe_movie").unwrap();
+        assert!(coupe.sprite_frame_rect().is_some());
+        assert!(movie_coupe.sprite_frame_rect().is_none());
+    }
+
 
     #[test]
     fn catalog_contains_all_1262_non_traffic_vehicles_with_valid_geometry() {

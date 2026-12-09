@@ -463,6 +463,57 @@ pub fn draw_car_vector<S: PaintSink + ?Sized>(
     }
 }
 
+fn sprite_frame_transform(spec: &CarModelSpec, canvas_w: f64, canvas_h: f64) -> Affine {
+    let Some([left, top, right, bottom]) = spec.sprite_frame_rect() else {
+        return Affine::IDENTITY;
+    };
+    let frame_length_m = spec.canvas_m * (right - left);
+    let scale = spec.length_m / frame_length_m;
+    Affine::scale(scale)
+        * Affine::translate((
+            (0.5 - (left + right) * 0.5) * canvas_w,
+            (0.5 - (top + bottom) * 0.5) * canvas_h,
+        ))
+}
+
+#[cfg(test)]
+mod sprite_frame_tests {
+    use super::sprite_frame_transform;
+    use frankenrace_sim::{WORLD_UNITS_PER_METER, car_catalog};
+    use masonry::kurbo::{Affine, Point};
+
+    #[test]
+    fn qualifies_stock_coupe_length_and_keeps_aspect_and_center() {
+        let spec = car_catalog().by_id("ford-racing-2/49_coupe").unwrap();
+        let (w, h) = spec.draw_dimensions();
+        let correction = sprite_frame_transform(spec, w, h);
+        let [a, b, c, d, _, _] = correction.as_coeffs();
+        assert_eq!(a, d);
+        assert_eq!((b, c), (0.0, 0.0));
+        let [left, _, right, _] = spec.sprite_frame_rect().unwrap();
+        let right = correction * Point::new((right - 0.5) * w, 0.0);
+        let left = correction * Point::new((left - 0.5) * w, 0.0);
+        let length = right.distance(left) / WORLD_UNITS_PER_METER;
+        assert!((length - spec.running_gear().length_m).abs() < 1e-9);
+        assert!((left.x + right.x).abs() < 1e-9);
+    }
+
+    #[test]
+    fn alternate_variant_and_nonqualifying_sprites_keep_existing_transforms() {
+        for id in [
+            "ford-racing-2/49_coupe_movie",
+            "ford-racing-2/gt90",
+            "gran-turismo/gt_simulation_cc67n",
+            "gran-turismo/gt_simulation_hcvrn",
+            "midnight-club-3-remix/mc3_vp_d_duc_smart_05",
+        ] {
+            let spec = car_catalog().by_id(id).unwrap();
+            let (w, h) = spec.draw_dimensions();
+            assert_eq!(sprite_frame_transform(spec, w, h), Affine::IDENTITY);
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn draw_car_model<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
@@ -511,6 +562,8 @@ pub fn draw_car_model<S: PaintSink + ?Sized>(
     };
 
     let (draw_w, draw_h) = spec.draw_dimensions();
+    let frame_xf = sprite_frame_transform(spec, draw_w, draw_h);
+    let car_xf = car_xf * frame_xf;
     let tail_x = spec.tail_local_x();
     let half_w = spec.half_width_local();
 
@@ -601,6 +654,7 @@ pub fn draw_car_model<S: PaintSink + ?Sized>(
             * Affine::translate((car_x + sun_dx, car_y + sun_dy))
             * Affine::rotate(car_angle)
             * body_shift
+            * frame_xf
             * Affine::scale_non_uniform(sh_sx * 1.03, sh_sy * 1.03)
             * Affine::translate((
                 -(sprite_set.shadow.width as f64) * 0.5,
@@ -620,6 +674,7 @@ pub fn draw_car_model<S: PaintSink + ?Sized>(
         LightMode::Night => 0.80f32,
     };
     let ao_xf = base_xf * body_shift
+        * frame_xf
         * Affine::scale_non_uniform(sh_sx * 1.04, sh_sy * 1.04)
         * Affine::translate((
             -(sprite_set.shadow.width as f64) * 0.5,
