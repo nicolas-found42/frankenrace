@@ -1292,11 +1292,32 @@ impl WeekendSim {
             / gear.wheelbase_m;
         let lateral_fraction = lateral_demand / (lateral_tire_accel / SCALE);
         let remaining_grip = (1.0 - lateral_fraction.powi(2)).max(0.0).sqrt();
-        let throttle_limit =
-            (driven_grip * (0.30 + 0.60 * remaining_grip) / peak_drive_accel.max(0.1)).min(1.0);
+        let traction_accel = driven_grip * (0.30 + 0.60 * remaining_grip);
+        let throttle_limit = (traction_accel / peak_drive_accel.max(0.1)).min(1.0);
+        // Peak torque can greatly overstate drive force while the launch clutch slips.
+        let slipping_launch = car.dynamics.gear <= 1
+            && !car.dynamics.reverse_selected
+            && !gear.electric_drive
+            && gear.hybrid.is_none()
+            && gear.cvt.is_none()
+            && car
+                .dynamics
+                .wheel_implied_input_rpm
+                .is_none_or(|rpm| rpm < car.dynamics.rpm);
+        let throttle = if pedal > throttle_limit && slipping_launch {
+            crate::dynamics::ai_launch_throttle(
+                car,
+                &gear,
+                throttle_limit,
+                pedal,
+                traction_accel * gear.operating_mass_kg(),
+            )
+        } else {
+            pedal.clamp(0.0, throttle_limit)
+        };
         let c = &mut self.cars[i];
         c.steer = steer;
-        c.throttle = pedal.clamp(0.0, throttle_limit);
+        c.throttle = throttle;
         c.brake = (-pedal).max(0.0);
         c.handbrake = (command & (1 << 21)) != 0;
         apply_ai_wall_recovery(c, gear.has_powered_reverse(), heading, recovery_heading, self.race_time);
@@ -2360,6 +2381,53 @@ pub(crate) mod tests {
         }
         assert!(sim.player().finished, "AI did not complete the timed lap");
         assert!(grass_frames < 60, "AI spent {grass_frames} frames on grass");
+    }
+
+    #[test]
+    fn ai_launch_escapes_low_rpm_celica_creep_without_contact() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        for (slot, model) in [
+            "gran-turismo/gt_simulation_dvpgr",
+            "gran-turismo/gt_simulation_tceer",
+            "gran-turismo/gt_simulation_ccrvn",
+            "gran-turismo/gt_simulation_nr33n",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            sim.set_car_model(slot, model);
+        }
+        sim.start_gp_only();
+        sim.set_weather_mode(WeatherMode::Dry);
+        for frame in 1..=750 {
+            sim.auto_drive = frame > 410;
+            sim.step(
+                1.0 / 120.0,
+                InputState {
+                    throttle: frame <= 410,
+                    ..InputState::default()
+                },
+                1280.0,
+                800.0,
+            );
+            if sim.active {
+                let celica = sim.cars.iter().find(|car| car.name == "NOVA").unwrap();
+                let [vx, vy, _] = celica.dynamics.pre_contact_velocity;
+                let velocity_change = (celica.vx / crate::WORLD_UNITS_PER_METER - vx)
+                    .hypot(celica.vy / crate::WORLD_UNITS_PER_METER - vy);
+                assert!(velocity_change < 1e-8, "Celica got a push on frame {frame}");
+                assert!(!celica.on_grass);
+            }
+        }
+        let celica = sim.cars.iter().find(|car| car.name == "NOVA").unwrap();
+        assert!(sim.race_time >= 3.0 - 1e-9);
+        assert!(
+            celica.speed * KMH_PER_UNIT > 25.0,
+            "Celica only reached {:.2} km/h after {:.2} s",
+            celica.speed * KMH_PER_UNIT,
+            sim.race_time,
+        );
     }
 
     #[test]

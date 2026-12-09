@@ -627,6 +627,52 @@ fn drive_force(
     (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m
 }
 
+/// Preview launch effort without advancing the car or changing its gear/clutch state.
+/// The real tire solver still applies load transfer, surface grip and combined slip.
+pub(crate) fn ai_launch_throttle(
+    car: &CarState,
+    spec: &RunningGear,
+    peak_cap: f64,
+    requested: f64,
+    force_budget_n: f64,
+) -> f64 {
+    let (sin, cos) = car.angle.sin_cos();
+    let forward = (car.vx * cos + car.vy * sin) / WORLD_UNITS_PER_METER;
+    let lateral = (-car.vx * sin + car.vy * cos) / WORLD_UNITS_PER_METER;
+    let front_lateral = lateral + spec.wheelbase_m * (1.0 - spec.front_weight) * car.ang_vel;
+    let (steer_sin, steer_cos) = car.wheel_angle.sin_cos();
+    let front_rolling = forward * steer_cos + front_lateral * steer_sin;
+    let driven_speed = forward + spec.front_drive_fraction * (front_rolling - forward);
+    let fits = |throttle| {
+        let mut state = car.dynamics;
+        drive_force(
+            &mut state,
+            spec,
+            driven_speed,
+            throttle,
+            MAX_SUBSTEP_S,
+            forward,
+        ) <= force_budget_n
+    };
+
+    if fits(requested) {
+        return requested;
+    }
+    // In first gear peak torque bounds the previous cap. Only raise the lower
+    // bound after a preview fits the budget, including on uneven torque curves.
+    let mut lower = peak_cap;
+    let mut upper = requested;
+    for _ in 0..8 {
+        let mid = (lower + upper) * 0.5;
+        if fits(mid) {
+            lower = mid;
+        } else {
+            upper = mid;
+        }
+    }
+    lower
+}
+
 fn cvt_drive_ratio(
     cvt: CvtRange,
     previous: Option<f64>,
