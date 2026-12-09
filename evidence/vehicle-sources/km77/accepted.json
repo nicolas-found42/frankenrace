@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "panels": [
+    {
+      "car_id": "gran-turismo-4/gt4_bmw_0002",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle",
+      "source_region": "ES",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "transmission": "6-speed manual",
+      "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+      "match_scope": "same_road_model_donor_inputs",
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "published": "km77 editorial road test, 2004-09-06",
+      "protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "timing": "unspecified",
+      "independent": true,
+      "endpoints": [
+        {
+          "metric": "80–120 km/h",
+          "unit": "s",
+          "value": 7.3
+        },
+        {
+          "metric": "80–120 km/h from gear 4",
+          "unit": "s",
+          "value": 10.7
+        },
+        {
+          "metric": "80–120 km/h from gear 5",
+          "unit": "s",
+          "value": 14.0
+        },
+        {
+          "metric": "80–120 km/h from gear 6",
+          "unit": "s",
+          "value": 18.5
+        },
+        {
+          "metric": "120–0 km/h",
+          "unit": "m",
+          "value": 53.0
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_bmw_0006",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120d",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle",
+      "source_region": "ES",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "transmission": "6-speed manual",
+      "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
+      "match_scope": "same_road_model_donor_inputs",
+      "configuration": "BMW European E87 five-door 120d, 163 CV M47 2.0 liter turbodiesel, rear-wheel drive and six-speed manual.",
+      "published": "km77 editorial road test, 2004-10-27",
+      "protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "timing": "unspecified",
+      "independent": true,
+      "endpoints": [
+        {
+          "metric": "80–120 km/h",
+          "unit": "s",
+          "value": 6.0
+        },
+        {
+          "metric": "80–120 km/h from gear 4",
+          "unit": "s",
+          "value": 6.9
+        },
+        {
+          "metric": "80–120 km/h from gear 5",
+          "unit": "s",
+          "value": 9.0
+        },
+        {
+          "metric": "80–120 km/h from gear 6",
+          "unit": "s",
+          "value": 13.2
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 //! Flat, dry vehicle-model benchmarks. Run with --help for the protocol.
+#[path = "support/recovery.rs"]
+mod recovery;
 #[path = "support/vehicle_test_references.rs"]
 mod vehicle_test_references;
 #[path = "support/vehicle_test_supplemental.rs"]
 mod vehicle_test_supplemental;
-use vehicle_test_supplemental::{NO_SUPPLEMENTAL, Supplemental, SupplementalReference};
+use vehicle_test_supplemental::{
+    NO_SUPPLEMENTAL, RECOVERY_METRICS, Supplemental, SupplementalReference,
+};
 
 use frankenrace_runtimes::Runtimes;
 use frankenrace_sim::{
@@ -31,6 +35,9 @@ const QUARTER_MILE_M: f64 = 1320.0 * FOOT_M;
 const TRAP_LENGTH_M: f64 = 66.0 * FOOT_M;
 const GRAVITY: f64 = 9.80665;
 const STOP_SPEED_MPS: f64 = 0.1;
+const ROLLING_START_MPS: f64 = 80.0 / 3.6;
+const ROLLING_END_MPS: f64 = 120.0 / 3.6;
+const PREBRAKE_SPEED_MPS: f64 = 135.0 / 3.6;
 const TERMINAL_BLOCK_S: f64 = 10.0;
 const TERMINAL_MAX_BLOCKS: u32 = 18;
 const TERMINAL_MAX_SPAN_MPH: f64 = 1.0;
@@ -55,6 +62,12 @@ the simulated quarter-mile finish at 1320 ft from rest. Period trap timing windo
 are unverified.
 Brake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes
 with zero throttle. Stops end at the interpolated crossing of 0.1 m/s.
+Rolling 80–120 km/h uses the two interpolated speed crossings on the full-throttle
+run with the game's shifts. For 120–0 km/h, braking begins at 135 km/h and distance
+starts at the descending 120 km/h crossing. An unreached setup speed gives null.
+A measured recovery starts at full throttle below 80 km/h in the stated gear.
+During that run only, an upshift is permitted at the engine limit. Both speed
+gates use interpolation, with time recorded in seconds.
 Vehicles with a published 200 km/h comparison also report time from rest to 200 km/h
 and time to brake from that exact speed, excluding the accelerator-to-brake transition.
 Skidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with
@@ -306,6 +319,17 @@ fn rising_crossing(previous: f64, current: f64, threshold: f64) -> Option<f64> {
         .then(|| (threshold - previous) / (current - previous))
 }
 
+fn brake_from(car: &CarState, speed_mps: f64) -> CarState {
+    let mut start = car.clone();
+    start.x = 0.0;
+    start.vx = speed_mps * WORLD_UNITS_PER_METER;
+    start.v_fwd = start.vx;
+    start.speed = start.vx;
+    start.throttle = 0.0;
+    start.brake = 1.0;
+    start
+}
+
 struct VehicleTrace<'a> {
     writer: &'a mut BufWriter<File>,
     operating_mass_kg: f64,
@@ -549,6 +573,8 @@ fn run(
     let mut quarter = None;
     let mut trap_entry_s = None;
     let mut brake_start = [None, None, None, None];
+    let mut prebrake_start = None;
+    let mut rolling_times = [None; 2];
     let mut time_to_one_foot_s = None;
     let mut time_to_three_mph_s = None;
     trace_row(trace, id, "launch", 0.0, 0.0, &car)?;
@@ -570,18 +596,26 @@ fn run(
                     _ => None,
                 };
                 if let Some(brake_index) = brake_index {
-                    let mut start = car.clone();
-                    start.x = 0.0;
-                    start.vx = threshold * WORLD_UNITS_PER_METER;
-                    start.v_fwd = start.vx;
-                    start.speed = start.vx;
-                    start.throttle = 0.0;
-                    start.brake = 1.0;
-                    brake_start[brake_index] = Some(start);
+                    brake_start[brake_index] = Some(brake_from(&car, threshold));
                 }
             }
         }
 
+        for (gate, speed) in rolling_times
+            .iter_mut()
+            .zip([ROLLING_START_MPS, ROLLING_END_MPS])
+        {
+            if gate.is_none()
+                && let Some(fraction) = rising_crossing(last.speed, now.speed, speed)
+            {
+                *gate = Some(time - (1.0 - fraction) * dt);
+            }
+        }
+        if prebrake_start.is_none()
+            && rising_crossing(last.speed, now.speed, PREBRAKE_SPEED_MPS).is_some()
+        {
+            prebrake_start = Some(brake_from(&car, PREBRAKE_SPEED_MPS));
+        }
         if let (None, Some(fraction)) = (time_to_one_foot_s, rising_crossing(last.x, now.x, FOOT_M))
         {
             time_to_one_foot_s = Some(time - (1.0 - fraction) * dt);
@@ -610,12 +644,21 @@ fn run(
 
     let mut stop_distance = [None, None, None];
     let mut high_speed_stop_time = None;
+    let mut stop_from_120_kmh_m = None;
     for (i, (start, target_speed)) in brake_start
         .into_iter()
-        .zip([60.0 * MPH, 70.0 * MPH, 100.0 * MPH, 200.0 / 3.6])
+        .chain([prebrake_start])
+        .zip([
+            60.0 * MPH,
+            70.0 * MPH,
+            100.0 * MPH,
+            200.0 / 3.6,
+            PREBRAKE_SPEED_MPS,
+        ])
         .enumerate()
     {
         let Some(mut braking) = start else { continue };
+        let mut gate_position = None;
         trace_row(trace, id, "brake", target_speed, 0.0, &braking)?;
         for tick in 1..=((30.0 / dt).ceil() as u32) {
             let last = State::read(&braking);
@@ -624,10 +667,20 @@ fn run(
             trace_row(trace, id, "brake", target_speed, tick as f64 * dt, &braking)?;
             let now = State::read(&braking);
             let forward_speed = braking.vx / WORLD_UNITS_PER_METER;
+            if target_speed == PREBRAKE_SPEED_MPS
+                && gate_position.is_none()
+                && let Some(fraction) =
+                    rising_crossing(-last_speed, -forward_speed, -ROLLING_END_MPS)
+            {
+                gate_position = Some(interpolate(last.x, now.x, fraction));
+            }
             if forward_speed <= STOP_SPEED_MPS {
                 let fraction = (last_speed - STOP_SPEED_MPS) / (last_speed - forward_speed);
+                let stop_position = interpolate(last.x, now.x, fraction);
                 if let Some(distance) = stop_distance.get_mut(i) {
-                    *distance = Some(interpolate(last.x, now.x, fraction));
+                    *distance = Some(stop_position);
+                } else if target_speed == PREBRAKE_SPEED_MPS {
+                    stop_from_120_kmh_m = gate_position.map(|start| stop_position - start);
                 } else {
                     high_speed_stop_time = Some((tick as f64 - 1.0 + fraction) * dt);
                 }
@@ -657,6 +710,13 @@ fn run(
         metric("0–60 mph", "s", times[1]),
         metric("0–100 mph", "s", times[3]),
         metric("0–100 km/h", "s", times[4]),
+        metric(
+            "80–120 km/h",
+            "s",
+            rolling_times[0]
+                .zip(rolling_times[1])
+                .map(|(start, end)| end - start),
+        ),
         metric("quarter-mile elapsed", "s", quarter.map(|(time, _)| time)),
         metric(
             "quarter-mile exit speed",
@@ -675,6 +735,7 @@ fn run(
         metric("60–0 mph", "ft", stop_distance[0].map(|m| m / FOOT_M)),
         metric("70–0 mph", "ft", stop_distance[1].map(|m| m / FOOT_M)),
         metric("100–0 mph", "ft", stop_distance[2].map(|m| m / FOOT_M)),
+        metric("120–0 km/h", "m", stop_from_120_kmh_m),
         metric(
             "200-ft skidpad",
             "g",
@@ -682,6 +743,14 @@ fn run(
         ),
     ];
     let finish_times = [times[1], times[3], quarter.map(|(time, _)| time)];
+    for (index, name) in RECOVERY_METRICS.into_iter().enumerate() {
+        if has_reference(name) {
+            let elapsed = recovery::measure(initial, &gear, index + 3, dt, |time, car| {
+                trace_row(trace, id, name, ROLLING_END_MPS, time, car)
+            })?;
+            metrics.push(metric(name, "s", elapsed));
+        }
+    }
     for (names, time_origin) in [
         (ONE_FOOT_METRICS, time_to_one_foot_s),
         (THREE_MPH_METRICS, time_to_three_mph_s),

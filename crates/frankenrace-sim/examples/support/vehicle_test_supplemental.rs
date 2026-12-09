@@ -8,7 +8,16 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const AUDITED_PANELS: &str =
     include_str!("../../../../evidence/vehicle-sources/motorweek/accepted.json");
+const KM77_PANELS: &str = include_str!("../../../../evidence/vehicle-sources/km77/accepted.json");
 const LAUNCH_METRICS: [&str; 3] = ["0–60 mph", "0–100 mph", "quarter-mile elapsed"];
+pub(super) const RECOVERY_METRICS: [&str; 6] = [
+    "80–120 km/h from gear 3",
+    "80–120 km/h from gear 4",
+    "80–120 km/h from gear 5",
+    "80–120 km/h from gear 6",
+    "80–120 km/h from gear 7",
+    "80–120 km/h from gear 8",
+];
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -112,11 +121,16 @@ fn canonical_source(source: &str) -> &str {
 }
 
 fn metric_unit(name: &str) -> Option<(&'static str, &'static str)> {
+    if let Some(&metric) = RECOVERY_METRICS.iter().find(|&&metric| metric == name) {
+        return Some((metric, "s"));
+    }
     Some(match name {
         "0–30 mph" => ("0–30 mph", "s"),
         "0–60 mph" => ("0–60 mph", "s"),
         "0–100 mph" => ("0–100 mph", "s"),
         "0–100 km/h" => ("0–100 km/h", "s"),
+        "80–120 km/h" => ("80–120 km/h", "s"),
+        "120–0 km/h" => ("120–0 km/h", "m"),
         "0–200 km/h" => ("0–200 km/h", "s"),
         "200–0 km/h" => ("200–0 km/h", "s"),
         "quarter-mile elapsed" => ("quarter-mile elapsed", "s"),
@@ -192,20 +206,29 @@ fn curated_source_exists(id: &str, base: &str, source: &str) -> bool {
 
 impl Supplemental {
     pub(super) fn embedded() -> Result<Self, String> {
-        Self::parse(AUDITED_PANELS)
+        Self::parse_sources(&[AUDITED_PANELS, KM77_PANELS])
     }
 
+    #[cfg(test)]
     pub(super) fn parse(raw: &str) -> Result<Self, String> {
-        let input: Input =
-            serde_json::from_str(raw).map_err(|e| format!("supplemental panels: {e}"))?;
-        if input.schema != 1 {
-            return Err(format!("unsupported supplemental schema {}", input.schema));
+        Self::parse_sources(&[raw])
+    }
+
+    fn parse_sources(sources: &[&str]) -> Result<Self, String> {
+        let mut panels = Vec::new();
+        for raw in sources {
+            let input: Input =
+                serde_json::from_str(raw).map_err(|e| format!("supplemental panels: {e}"))?;
+            if input.schema != 1 {
+                return Err(format!("unsupported supplemental schema {}", input.schema));
+            }
+            panels.extend(input.panels);
         }
         let mut index = BTreeMap::<String, Endpoints>::new();
         let mut attached = BTreeSet::new();
         let mut published = BTreeMap::new();
         let mut links = BTreeMap::new();
-        for panel in input.panels {
+        for panel in panels {
             let id = panel.car_id.as_str();
             let label = format!("{id} {}", panel.source_test_id);
             let car = car_catalog()
@@ -256,6 +279,15 @@ impl Supplemental {
                 ));
             }
             for endpoint in &panel.endpoints {
+                if let Some(index) = RECOVERY_METRICS
+                    .iter()
+                    .position(|&name| name == endpoint.metric)
+                    && !super::recovery::supports(&car.running_gear(), index + 3)
+                {
+                    return Err(format!(
+                        "{label}: selected vehicle cannot start this geared recovery"
+                    ));
+                }
                 let (base, unit) = metric_unit(&endpoint.metric)
                     .ok_or_else(|| format!("{label}: unsupported endpoint {}", endpoint.metric))?;
                 let note = speed_note(base, endpoint.speed_basis)

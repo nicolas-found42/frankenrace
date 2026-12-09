@@ -75,11 +75,40 @@ pub fn advance(
     advance_on_road(car, spec, Road::new(grip, on_grass, draft, speed_limit_mps, [0.0; 2]), dt);
 }
 
+/// Advances a flat-road recovery test without automatic kickdown or early upshifts.
+/// Start in the selected fixed gear. An upshift is permitted at the engine limit.
+pub fn advance_recovery(car: &mut CarState, spec: &RunningGear, dt: f64) {
+    advance_on_road_with_policy(
+        car,
+        spec,
+        Road::new(1.0, false, 0.0, f64::INFINITY, [0.0; 2]),
+        dt,
+        ShiftPolicy::LimitOnly,
+    );
+}
+
 pub(crate) fn advance_on_road(
     car: &mut CarState,
     spec: &RunningGear,
     road: Road,
     dt: f64,
+) {
+    advance_on_road_with_policy(car, spec, road, dt, ShiftPolicy::Automatic);
+}
+
+#[derive(Clone, Copy, Default)]
+enum ShiftPolicy {
+    #[default]
+    Automatic,
+    LimitOnly,
+}
+
+fn advance_on_road_with_policy(
+    car: &mut CarState,
+    spec: &RunningGear,
+    road: Road,
+    dt: f64,
+    shift_policy: ShiftPolicy,
 ) {
     if dt <= 0.0 || !dt.is_finite() {
         return;
@@ -109,6 +138,7 @@ pub(crate) fn advance_on_road(
         },
         brake: car.brake.clamp(0.0, 1.0),
         handbrake: car.handbrake,
+        shift_policy,
     };
     let steer_target = car.steer.clamp(-1.0, 1.0) * spec.steering_lock_rad;
     for _ in 0..steps {
@@ -150,11 +180,12 @@ struct Motion {
     yaw_rate: f64,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 struct Pedals {
     throttle: f64,
     brake: f64,
     handbrake: bool,
+    shift_policy: ShiftPolicy,
 }
 
 #[derive(Clone, Copy)]
@@ -233,7 +264,9 @@ fn step_chassis(
     };
     let throttle = pedals.throttle * limiter;
     let driven_speed = u + spec.front_drive_fraction * (front_long - u);
-    let engine_force = drive_force(state, spec, driven_speed, throttle, dt, u);
+    let engine_force = drive_force_with_policy(
+        state, spec, driven_speed, throttle, dt, u, pedals.shift_policy,
+    );
     let limiter_brake = ((forward_speed - road.speed_limit_mps) * 0.16).clamp(0.0, 1.0);
     let (front_brake, rear_brake) =
         brake_force_limits(pedals, limiter_brake, weight, spec.brake_force_caps_n);
@@ -487,6 +520,20 @@ fn drive_force(
     dt: f64,
     forward_road_speed_mps: f64,
 ) -> f64 {
+    drive_force_with_policy(
+        state, spec, speed, throttle, dt, forward_road_speed_mps, ShiftPolicy::Automatic,
+    )
+}
+
+fn drive_force_with_policy(
+    state: &mut DynamicsState,
+    spec: &RunningGear,
+    speed: f64,
+    throttle: f64,
+    dt: f64,
+    forward_road_speed_mps: f64,
+    policy: ShiftPolicy,
+) -> f64 {
     if let Some(hybrid) = spec.hybrid {
         state.gear = 1;
         state.shift_remaining_s = 0.0;
@@ -540,27 +587,33 @@ fn drive_force(
         let gear = state.gear - 1;
         let ratio = spec.fixed_drive_ratio(gear);
         let locked_rpm = wheel_rpm * ratio;
-        let current_pull = full_torque(spec, locked_rpm) * ratio;
-        let upshift = gear + 1 < gear_count && {
-            let next_ratio = spec.fixed_drive_ratio(gear + 1);
-            let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
-            if throttle >= 0.90 {
-                // At full demand use available wheel force up to the current gear's limit.
-                locked_rpm >= spec.redline_rpm || next_pull > 1.005 * current_pull
-            } else {
-                locked_rpm > spec.redline_rpm * 0.97
-                    || (locked_rpm > spec.power_rpm && next_pull > 1.03 * current_pull)
+        let (upshift, downshift) = match policy {
+            ShiftPolicy::LimitOnly => (gear + 1 < gear_count && locked_rpm >= spec.redline_rpm, false),
+            ShiftPolicy::Automatic => {
+                let current_pull = full_torque(spec, locked_rpm) * ratio;
+                let upshift = gear + 1 < gear_count && {
+                    let next_ratio = spec.fixed_drive_ratio(gear + 1);
+                    let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
+                    if throttle >= 0.90 {
+                        // At full demand use available wheel force up to the current gear's limit.
+                        locked_rpm >= spec.redline_rpm || next_pull > 1.005 * current_pull
+                    } else {
+                        locked_rpm > spec.redline_rpm * 0.97
+                            || (locked_rpm > spec.power_rpm && next_pull > 1.03 * current_pull)
+                    }
+                };
+                let downshift = gear > 0 && {
+                    let previous_ratio = spec.fixed_drive_ratio(gear - 1);
+                    let previous_rpm = wheel_rpm * previous_ratio;
+                    let previous_pull = full_torque(spec, previous_rpm) * previous_ratio;
+                    locked_rpm < 0.5 * spec.torque_rpm
+                        || (throttle > 0.65
+                            && locked_rpm < spec.torque_rpm * 0.85
+                            && previous_rpm < spec.redline_rpm * 0.89
+                            && previous_pull > 1.12 * current_pull)
+                };
+                (upshift, downshift)
             }
-        };
-        let downshift = gear > 0 && {
-            let previous_ratio = spec.fixed_drive_ratio(gear - 1);
-            let previous_rpm = wheel_rpm * previous_ratio;
-            let previous_pull = full_torque(spec, previous_rpm) * previous_ratio;
-            locked_rpm < 0.5 * spec.torque_rpm
-                || (throttle > 0.65
-                    && locked_rpm < spec.torque_rpm * 0.85
-                    && previous_rpm < spec.redline_rpm * 0.89
-                    && previous_pull > 1.12 * current_pull)
         };
         if upshift || downshift {
             state.gear = if upshift {
@@ -879,7 +932,7 @@ mod tests {
                 &mut state,
                 &spec,
                 0.0,
-                Pedals { throttle: 0.0, brake: 0.0, handbrake: false },
+                Pedals { throttle: 0.0, brake: 0.0, handbrake: false, ..Pedals::default() },
                 Road { gradient: [grade, 0.0], ..road(1.0) },
                 dt,
             );
@@ -906,7 +959,7 @@ mod tests {
             for _ in 0..1200 {
                 step_chassis(
                     &mut motion, &mut state, &spec, 0.0,
-                    Pedals { throttle: 0.0, brake, handbrake: false },
+                    Pedals { throttle: 0.0, brake, handbrake: false, ..Pedals::default() },
                     Road { gradient: [0.15, 0.0], ..road(grip) }, 1.0 / 240.0,
                 );
             }
@@ -989,7 +1042,7 @@ mod tests {
     fn m3_csl_aero_unloads_each_axle_by_its_wind_tunnel_force() {
         let spec = crate::car_catalog()
             .by_id("gran-turismo-4/gt4_bmw_0011").unwrap().running_gear();
-        let pedals = Pedals { throttle: 0.0, brake: 0.0, handbrake: false };
+        let pedals = Pedals { throttle: 0.0, brake: 0.0, handbrake: false, ..Pedals::default() };
         for speed_kmh in [0.0_f64, 100.0, 200.0] {
             let mut state = DynamicsState::default();
             step_chassis(&mut motion(speed_kmh / 3.6), &mut state, &spec,
@@ -1018,6 +1071,7 @@ mod tests {
             throttle: 1.0,
             brake: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         step_chassis(
             &mut motion,
@@ -1281,11 +1335,13 @@ mod tests {
             throttle: 1.0,
             brake: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         let brakes = Pedals {
             throttle: 0.0,
             brake: 1.0,
             handbrake: false,
+            ..Pedals::default()
         };
         for _ in 0..240 {
             step_chassis(
@@ -1371,6 +1427,7 @@ mod tests {
             throttle: 1.0,
             brake: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         let step = |spec: &RunningGear, speed, pedals| {
             let mut car = motion(speed);
@@ -1438,6 +1495,7 @@ mod tests {
             throttle: 1.0,
             brake: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         for _ in 0..720 {
             step_chassis(
@@ -1490,12 +1548,63 @@ mod tests {
     }
 
     #[test]
+    fn recovery_keeps_the_requested_gear_when_automatic_would_kick_down() {
+        let spec = crate::car_catalog()
+            .by_id("gran-turismo-4/gt4_bmw_0006")
+            .unwrap()
+            .running_gear();
+        let speed = 70.0 / 3.6;
+        let mut automatic = DynamicsState {
+            gear: 6,
+            ..Default::default()
+        };
+        let mut recovery = automatic;
+        drive_force(&mut automatic, &spec, speed, 1.0, MAX_SUBSTEP_S, speed);
+        let force = drive_force_with_policy(
+            &mut recovery, &spec, speed, 1.0, MAX_SUBSTEP_S, speed, ShiftPolicy::LimitOnly,
+        );
+        assert_eq!(automatic.gear, 5);
+        assert_eq!(recovery.gear, 6);
+        assert_eq!(recovery.selected_overall_ratio, Some(spec.fixed_drive_ratio(5)));
+        assert!(force > 0.0);
+    }
+
+    #[test]
+    fn recovery_upshifts_at_the_limit_with_native_torque_cut() {
+        let spec = fixture();
+        let mut state = DynamicsState {
+            gear: 1,
+            ..Default::default()
+        };
+        let limit = spec.redline_rpm * (TAU * spec.tire_radius_m)
+            / (60.0 * spec.fixed_drive_ratio(0));
+        let force = |state: &mut DynamicsState, speed: f64| {
+            drive_force_with_policy(
+                state, &spec, speed, 1.0, MAX_SUBSTEP_S, speed, ShiftPolicy::LimitOnly,
+            )
+        };
+        assert!(force(&mut state, limit * 0.9999) > 0.0);
+        assert_eq!(state.gear, 1);
+        let above_limit = limit * 1.0001;
+        assert_eq!(force(&mut state, above_limit), 0.0);
+        assert_eq!(state.gear, 2);
+        assert_eq!(state.shift_remaining_s, spec.shift_time_s);
+        assert_eq!(force(&mut state, above_limit), 0.0);
+        for _ in 0..(spec.shift_time_s / MAX_SUBSTEP_S).ceil() as u32 {
+            force(&mut state, above_limit);
+        }
+        assert!(force(&mut state, above_limit) > 0.0);
+        assert_eq!(state.gear, 2);
+    }
+
+    #[test]
     fn braking_holds_rest_and_stops_faster_on_dry_ground() {
         let spec = fixture();
         let pedals = Pedals {
             throttle: 0.0,
             brake: 1.0,
             handbrake: false,
+            ..Pedals::default()
         };
         let mut dry = motion(25.0);
         let mut damp = motion(25.0);
@@ -1547,6 +1656,7 @@ mod tests {
             brake: 0.5,
             throttle: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         let (front, rear) = brake_force_limits(pedals, 0.0, weight, stock);
         assert!((front + rear - 8250.0).abs() < 1e-9);
@@ -1581,6 +1691,7 @@ mod tests {
             brake: 1.0,
             throttle: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         let coast = Pedals { brake: 0.0, ..service };
         let throttle = Pedals { throttle: 1.0, ..coast };
@@ -1658,6 +1769,7 @@ mod tests {
             throttle: 0.0,
             brake: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         for _ in 0..240 {
             step_chassis(
@@ -1683,6 +1795,7 @@ mod tests {
             throttle: 0.2,
             brake: 0.0,
             handbrake: false,
+            ..Pedals::default()
         };
         let mut left = motion(22.0);
         let mut right = motion(22.0);

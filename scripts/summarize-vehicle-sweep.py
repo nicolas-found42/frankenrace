@@ -14,6 +14,7 @@ CATALOG = Path(__file__).resolve().parents[1] / "assets" / "cars" / "catalog.jso
 METRICS = (
     ("0–60 mph", "s", "zero_to_60_mph_s"),
     ("0–100 km/h", "s", "zero_to_100_kmh_s"),
+    ("80–120 km/h", "s", "rolling_80_to_120_kmh_s"),
     ("0–100 mph", "s", "zero_to_100_mph_s"),
     ("quarter-mile elapsed", "s", "quarter_mile_s"),
     ("quarter-mile exit speed", "mph", "quarter_mile_exit_mph"),
@@ -21,6 +22,7 @@ METRICS = (
     ("60–0 mph", "ft", "brake_60_to_0_mph_ft"),
     ("70–0 mph", "ft", "brake_70_to_0_mph_ft"),
     ("100–0 mph", "ft", "brake_100_to_0_mph_ft"),
+    ("120–0 km/h", "m", "brake_120_to_0_kmh_m"),
     ("200-ft skidpad", "g", "skidpad_200_ft_g"),
     ("top speed", "mph", "terminal_speed_mph"),
 )

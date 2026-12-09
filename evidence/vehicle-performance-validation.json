@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 38,
-  "catalog_ids_without_references": 1224,
-  "sources": 53,
-  "published_observations": 204,
+  "catalog_ids_with_references": 40,
+  "catalog_ids_without_references": 1222,
+  "sources": 55,
+  "published_observations": 213,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -40,6 +40,13 @@
       "available": 1256,
       "unavailable": 6,
       "with_reference": 7
+    },
+    "80–120 km/h": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1249,
+      "unavailable": 13,
+      "with_reference": 2
     },
     "quarter-mile elapsed": {
       "unit": "s",
@@ -83,6 +90,13 @@
       "unavailable": 32,
       "with_reference": 3
     },
+    "120–0 km/h": {
+      "unit": "m",
+      "run": 1262,
+      "available": 1246,
+      "unavailable": 16,
+      "with_reference": 1
+    },
     "200-ft skidpad": {
       "unit": "g",
       "run": 1262,
@@ -117,6 +131,27 @@
       "available": 1,
       "unavailable": 0,
       "with_reference": 1
+    },
+    "80–120 km/h from gear 4": {
+      "unit": "s",
+      "run": 2,
+      "available": 2,
+      "unavailable": 0,
+      "with_reference": 2
+    },
+    "80–120 km/h from gear 5": {
+      "unit": "s",
+      "run": 2,
+      "available": 2,
+      "unavailable": 0,
+      "with_reference": 2
+    },
+    "80–120 km/h from gear 6": {
+      "unit": "s",
+      "run": 2,
+      "available": 2,
+      "unavailable": 0,
+      "with_reference": 2
     },
     "0–200 km/h": {
       "unit": "s",
@@ -170,11 +205,11 @@
       "scored_comparisons": 3
     },
     "instrumented": {
-      "catalog_ids": 31,
-      "sources": 42,
-      "published_observations": 184,
-      "comparisons": 199,
-      "scored_comparisons": 199
+      "catalog_ids": 33,
+      "sources": 44,
+      "published_observations": 193,
+      "comparisons": 208,
+      "scored_comparisons": 208
     },
     "manufacturer claim": {
       "catalog_ids": 6,
@@ -207,11 +242,11 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 32,
-      "sources": 45,
-      "published_observations": 175,
-      "comparisons": 192,
-      "scored_comparisons": 192
+      "catalog_ids": 34,
+      "sources": 47,
+      "published_observations": 184,
+      "comparisons": 201,
+      "scored_comparisons": 201
     },
     "model_selection_control": {
       "catalog_ids": 3,
@@ -279,11 +314,11 @@
       "scored_comparisons": 70
     },
     "same_road_model_donor_inputs": {
-      "catalog_ids": 9,
-      "sources": 11,
-      "published_observations": 50,
-      "comparisons": 56,
-      "scored_comparisons": 56
+      "catalog_ids": 11,
+      "sources": 13,
+      "published_observations": 59,
+      "comparisons": 65,
+      "scored_comparisons": 65
     },
     "year_and_market_proxy": {
       "catalog_ids": 4,
@@ -737,6 +772,15 @@
         "mean_absolute_error": 0.0800749872504607,
         "largest_asset_absolute_error": 0.0800749872504607
       },
+      "120–0 km/h": {
+        "unit": "m",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 1.7675174554980515,
+        "mean_absolute_error": 1.7675174554980515,
+        "largest_asset_absolute_error": 1.7675174554980515
+      },
       "200-ft skidpad": {
         "unit": "g",
         "published_observations": 1,
@@ -781,6 +825,42 @@
         "mean_signed_error": -15.739463984402354,
         "mean_absolute_error": 15.739463984402354,
         "largest_asset_absolute_error": 25.64468756708743
+      },
+      "80–120 km/h": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -1.5047206187801176,
+        "mean_absolute_error": 1.5047206187801176,
+        "largest_asset_absolute_error": 1.8350875425963604
+      },
+      "80–120 km/h from gear 4": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -1.6462966663012808,
+        "mean_absolute_error": 1.6462966663012808,
+        "largest_asset_absolute_error": 2.7778899786047386
+      },
+      "80–120 km/h from gear 5": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -1.3304942583727142,
+        "mean_absolute_error": 1.3304942583727142,
+        "largest_asset_absolute_error": 2.09853779562248
+      },
+      "80–120 km/h from gear 6": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -1.347101556113194,
+        "mean_absolute_error": 1.347101556113194,
+        "largest_asset_absolute_error": 1.4607346479961265
       },
       "quarter-mile elapsed": {
         "unit": "s",
@@ -895,7 +975,7 @@
     }
   },
   "simulation_protocols": [
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds distributed body mass with the existing static front weight fraction.\nThe default is 0 kg. Yaw inertia scales with total mass and the original body dimensions.\nTest mass sets total operating mass, including modeled occupants and fluids. An optional\nstatic front weight fraction sets the longitudinal CG for that condition. The existing\nCG height, inertia model, axle hardware, tires and road-load coefficients still apply.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds distributed body mass with the existing static front weight fraction.\nThe default is 0 kg. Yaw inertia scales with total mass and the original body dimensions.\nTest mass sets total operating mass, including modeled occupants and fluids. An optional\nstatic front weight fraction sets the longitudinal CG for that condition. The existing\nCG height, inertia model, axle hardware, tires and road-load coefficients still apply.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nRolling 80–120 km/h uses the two interpolated speed crossings on the full-throttle\nrun with the game's shifts. For 120–0 km/h, braking begins at 135 km/h and distance\nstarts at the descending 120 km/h crossing. An unreached setup speed gives null.\nA measured recovery starts at full throttle below 80 km/h in the stated gear.\nDuring that run only, an upshift is permitted at the engine limit. Both speed\ngates use interpolation, with time recorded in seconds.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
   ],
   "observations": [
     {
@@ -1141,6 +1221,258 @@
           "comparison_role": "published_claim",
           "simulated_value": 192.07852840882353,
           "delta": 2.07852840882353
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.0,
+      "configuration": "BMW European E87 five-door 120d, 163 CV M47 2.0 liter turbodiesel, rear-wheel drive and six-speed manual.",
+      "published": "km77 editorial road test, 2004-10-27",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120d",
+      "source_metric": "80–120 km/h",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0006",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.825646305036125,
+          "delta": -1.1743536949638749
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h from gear 4",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.9,
+      "configuration": "BMW European E87 five-door 120d, 163 CV M47 2.0 liter turbodiesel, rear-wheel drive and six-speed manual.",
+      "published": "km77 editorial road test, 2004-10-27",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120d",
+      "source_metric": "80–120 km/h from gear 4",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0006",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.385296646002177,
+          "delta": -0.514703353997823
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h from gear 5",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 9.0,
+      "configuration": "BMW European E87 five-door 120d, 163 CV M47 2.0 liter turbodiesel, rear-wheel drive and six-speed manual.",
+      "published": "km77 editorial road test, 2004-10-27",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120d",
+      "source_metric": "80–120 km/h from gear 5",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0006",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 8.437549278877052,
+          "delta": -0.5624507211229481
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h from gear 6",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.2,
+      "configuration": "BMW European E87 five-door 120d, 163 CV M47 2.0 liter turbodiesel, rear-wheel drive and six-speed manual.",
+      "published": "km77 editorial road test, 2004-10-27",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120d",
+      "source_metric": "80–120 km/h from gear 6",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0006",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.966531535769738,
+          "delta": -1.2334684642302616
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 7.3,
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "published": "km77 editorial road test, 2004-09-06",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "source_metric": "80–120 km/h",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0002",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.464912457403639,
+          "delta": -1.8350875425963604
+        }
+      ]
+    },
+    {
+      "metric": "120–0 km/h",
+      "unit": "m",
+      "reference_kind": "instrumented",
+      "published_value": 53.0,
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "published": "km77 editorial road test, 2004-09-06",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "source_metric": "120–0 km/h",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0002",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 54.76751745549805,
+          "delta": 1.7675174554980515
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h from gear 4",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 10.7,
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "published": "km77 editorial road test, 2004-09-06",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "source_metric": "80–120 km/h from gear 4",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0002",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 7.922110021395261,
+          "delta": -2.7778899786047386
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h from gear 5",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.0,
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "published": "km77 editorial road test, 2004-09-06",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "source_metric": "80–120 km/h from gear 5",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0002",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.90146220437752,
+          "delta": -2.09853779562248
+        }
+      ]
+    },
+    {
+      "metric": "80–120 km/h from gear 6",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 18.5,
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "published": "km77 editorial road test, 2004-09-06",
+      "source": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle",
+      "reference_protocol": "Measured 80–120 km/h from pre-applied full throttle. Optimal gears for acceleration or the named start gear for recovery, allowing an upshift at the limiter. Brakes applied at 130–140 km/h for the interval measured from 120 km/h. Test load and surface conditions unspecified.",
+      "source_test_id": "km77:ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "source_metric": "80–120 km/h from gear 6",
+      "source_region": "ES",
+      "transmission": "6-speed manual",
+      "test_model_year": 2004,
+      "test_gear_count": 6,
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_bmw_0002",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 17.039265352003873,
+          "delta": -1.4607346479961265
         }
       ]
     },
