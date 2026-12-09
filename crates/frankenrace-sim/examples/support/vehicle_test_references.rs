@@ -1,0 +1,202 @@
+//! Published comparisons indexed by the simulated asset, separate from physics inputs.
+use serde::Serialize;
+
+pub(super) const NISSAN: &str = "midnight-club-3-remix/mc3_vp_350z_04";
+
+#[derive(Serialize)]
+pub(super) struct Reference {
+    pub(super) value: f64,
+    kind: &'static str,
+    model_match: &'static str,
+    configuration: &'static str,
+    published: &'static str,
+    source: &'static str,
+    protocol: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    note: Option<&'static str>,
+}
+
+struct RoadTest {
+    configuration: &'static str,
+    published: &'static str,
+    source: &'static str,
+    protocol: &'static str,
+    endpoints: &'static [(&'static str, f64)],
+}
+
+const C_D_PROTOCOL: &str = concat!(
+    "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. ",
+    "Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. ",
+    "The period article does not specify the logger setup or speed-trap window.",
+);
+const MT_PROTOCOL: &str = concat!(
+    "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. ",
+    "The period article does not specify the exact rollout or speed-trap window. ",
+    "Braking distances use the published approach speed.",
+);
+
+const NISSAN_TEST: RoadTest = RoadTest {
+    configuration: "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+    published: "MotorTrend, March 2004 issue",
+    source: "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+    protocol: MT_PROTOCOL,
+    endpoints: &[
+        ("0–30 mph", 1.8),
+        ("0–60 mph", 5.3),
+        ("0–100 mph", 13.0),
+        ("quarter-mile elapsed", 13.77),
+        ("quarter-mile final 66-ft average", 100.94),
+        ("60–0 mph", 113.0),
+        ("100–0 mph", 318.0),
+        ("200-ft skidpad", 0.87),
+    ],
+};
+
+const VANTAGE_CLAIM: RoadTest = RoadTest {
+    configuration: "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
+    published: "Aston Martin, 2007 model brochure",
+    source: "https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30",
+    protocol: "Advertised standing-start figures. Rollout, tires and test transmission unspecified.",
+    endpoints: &[("0–60 mph", 4.9), ("0–100 km/h", 5.0)],
+};
+
+const C6_TEST: RoadTest = RoadTest {
+    configuration: "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+    published: "Car and Driver, March 2007 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 3.6),
+        ("0–100 mph", 8.3),
+        ("quarter-mile elapsed", 11.8),
+        ("quarter-mile final 66-ft average", 122.0),
+        ("70–0 mph", 153.0),
+        ("300-ft skidpad", 0.99),
+    ],
+};
+
+const VIPER_TEST: RoadTest = RoadTest {
+    configuration: "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+    published: "Car and Driver, November 2002 issue",
+    source: "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 3.9),
+        ("0–100 mph", 8.5),
+        ("quarter-mile elapsed", 12.1),
+        ("quarter-mile final 66-ft average", 121.0),
+        ("70–0 mph", 153.0),
+        ("300-ft skidpad", 1.00),
+    ],
+};
+
+const CHARGER_TEST: RoadTest = RoadTest {
+    configuration: "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+    published: "MotorTrend, December 2005 issue",
+    source: "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+    protocol: MT_PROTOCOL,
+    endpoints: &[
+        ("0–30 mph", 2.1),
+        ("0–60 mph", 5.0),
+        ("0–100 mph", 11.9),
+        ("quarter-mile elapsed", 13.5),
+        ("quarter-mile final 66-ft average", 106.3),
+        ("60–0 mph", 124.0),
+    ],
+};
+
+const FORD_GT_TEST: RoadTest = RoadTest {
+    configuration: "2005 production Ford GT, 550 hp, 6MT, 3520 lb car",
+    published: "Car and Driver, August 2005 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 3.6),
+        ("quarter-mile elapsed", 12.0),
+        ("quarter-mile final 66-ft average", 123.0),
+        ("70–0 mph", 173.0),
+        ("300-ft skidpad", 0.94),
+    ],
+};
+
+const VANQUISH_TEST: RoadTest = RoadTest {
+    configuration: "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+    published: "Autoweek, July 22, 2002",
+    source: "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+    protocol: "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+    endpoints: &[
+        ("0–30 mph", 2.15),
+        ("0–60 mph", 5.06),
+        ("0–100 km/h", 5.46),
+        ("quarter-mile elapsed", 13.42),
+        ("quarter-mile final 66-ft average", 108.6),
+        ("60–0 mph", 115.0),
+        ("200-ft skidpad", 0.84),
+    ],
+};
+
+pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
+    let (test, kind, model_match) = match id {
+        NISSAN => (
+            &NISSAN_TEST,
+            "instrumented",
+            "representative trim for asset",
+        ),
+        "midnight-club-los-angeles/mcla_vp_am_vantage_07" => (
+            &VANTAGE_CLAIM,
+            "manufacturer claim",
+            "same model year and body",
+        ),
+        "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07" => (
+            &C6_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
+        "midnight-club-3-remix/mc3_vp_viper_03" => (
+            &VIPER_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
+        "midnight-club-los-angeles/mcla_vp_dge_charger_06" => (
+            &CHARGER_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
+        "ford-racing-2/ford_gt" => (
+            &FORD_GT_TEST,
+            "instrumented",
+            "representative production model for asset labeled 2004",
+        ),
+        "gran-turismo-4/gt4_ford0006" | "gran-turismo-4/gt4_ford0015" => (
+            &FORD_GT_TEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
+        "gran-turismo-4/gt4_asmt0004" => (
+            &VANQUISH_TEST,
+            "instrumented",
+            "earlier model-year proxy for 2004 Vanquish",
+        ),
+        _ => return None,
+    };
+    let (_, value) = test.endpoints.iter().find(|(name, _)| *name == metric)?;
+    let note = match (id, metric) {
+        (NISSAN, "100–0 mph") => Some(
+            "The source’s online unit label is garbled. Feet are inferred from the companion stopping-distance row.",
+        ),
+        (_, "quarter-mile final 66-ft average") => Some(
+            "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+        ),
+        _ => None,
+    };
+    Some(Reference {
+        value: *value,
+        kind,
+        model_match,
+        configuration: test.configuration,
+        published: test.published,
+        source: test.source,
+        protocol: test.protocol,
+        note,
+    })
+}

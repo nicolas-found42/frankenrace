@@ -39,8 +39,9 @@ Ready to drive? Clear **AI drives my car** in the Pit Wall. The other cars keep 
 | At the wheel | Controls |
 | --- | --- |
 | Accelerate and brake | W / S or ↑ / ↓ |
+| Reverse | Hold B |
 | Steer | A / D or ← / → |
-| Drift | Space |
+| Handbrake | Space |
 | Call for your selected tyres | P while driving manually |
 | Mute Zig DSP synthesizer | M |
 | Restart session | R |
@@ -54,6 +55,8 @@ Pick **Pit grandstand** to watch the cars leave the fast lane and turn into thei
 [Call a pit stop](https://nicolas-found42.github.io/frankenrace/manual/guides.html#pit-stop) · [Find an incident in the replay](https://nicolas-found42.github.io/frankenrace/manual/guides.html#replay) · [Compare two laps](https://nicolas-found42.github.io/frankenrace/manual/guides.html#compare)
 
 ## Open the engine cover
+
+Each car uses a physical profile for acceleration, braking, cornering and contact. The garage shows the source used for that car. The catalog audit lists the available manufacturer, road-test and donor-game inputs by vehicle ID. [Vehicle physics and reproducible driving tests](evidence/vehicle-physics.md)
 
 The starter lights run on a Yosys-synthesized Verilog netlist. A Piet painting warns each car about nearby traffic. A Prolog steward rules on checkpoint crossings before SQLite records the split. Zig synthesizes real-time DSP audio into `cpal`. Go archives the replay film, and Rockstar plays the winner out.
 
