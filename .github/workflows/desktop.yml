@@ -75,6 +75,11 @@ jobs:
         run: |
           cargo build --release -p frankenrace-sim --example vehicle_test
           python3 -O tools/vehicle_specs/road_tests/check_test_loads.py target/release/examples/vehicle_test --include-estimated > "$RUNNER_TEMP/road-test-loads.json"
+      - name: Verify the complete release vehicle sweep at 120 Hz
+        run: |
+          time target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$RUNNER_TEMP/vehicle-sweep.json"
+          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
+            --reference-report evidence/vehicle-performance-validation.json --check
       - uses: actions/upload-artifact@v4
         with:
           name: road-test-loads

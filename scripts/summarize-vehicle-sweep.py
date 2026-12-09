@@ -29,6 +29,10 @@ COLUMNS = (
     *(column for _, _, column in METRICS),
     "terminal_stop_reason",
 )
+ROUND_OFF_ABS_TOL = 1e-8
+SIMULATED_CSV_FIELDS = {column for _, _, column in METRICS}
+SIMULATED_COMPARISON_FIELDS = {"simulated_value", "delta", "simulated_governor_mph"}
+SIMULATED_AGGREGATE_FIELDS = {"mean_signed_error", "mean_absolute_error", "largest_asset_absolute_error"}
 
 # Source kind and independence are separate. In particular, one instrumented
 # result informed the current lateral tire model, while the other endpoints
@@ -168,6 +172,10 @@ def finite_number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
+def same_sign(actual, expected):
+    return (actual == 0) == (expected == 0) and math.copysign(1, actual) == math.copysign(1, expected)
+
+
 def reference_match(report, metric, simulation_protocol, result):
     reference = result.get("reference")
     reported_delta = result.get("delta")
@@ -191,8 +199,10 @@ def reference_match(report, metric, simulation_protocol, result):
     if delta is None:
         if reported_delta is not None:
             raise ValueError(f"{location}: reported delta for an unavailable simulation")
-    elif not finite_number(reported_delta) or not math.isclose(
-        reported_delta, delta, rel_tol=1e-12, abs_tol=1e-12,
+    elif (
+        not finite_number(reported_delta)
+        or not same_sign(reported_delta, delta)
+        or not math.isclose(reported_delta, delta, rel_tol=1e-12, abs_tol=1e-12)
     ):
         raise ValueError(f"{location}: reported delta disagrees with simulated minus published")
 
@@ -210,14 +220,17 @@ def reference_match(report, metric, simulation_protocol, result):
         observation["reference_note"] = reference["note"]
     calibration = CALIBRATION_TARGETS.get((car_id, name, reference["source"]))
     model_match = reference["model_match"]
+    if model_match not in MODEL_SCOPES:
+        raise ValueError(f"{location}: unknown published configuration scope {model_match!r}")
+    if reference["kind"] not in REFERENCE_ROLES:
+        raise ValueError(f"{location}: unknown published evidence kind {reference['kind']!r}")
     comparison = {
         "car_id": car_id,
         "physical_profile": report["physical_profile"],
         "simulation_protocol": simulation_protocol,
         "model_match": model_match,
-        "match_scope": MODEL_SCOPES.get(model_match, "unclassified"),
-        "comparison_role": "calibration_target" if calibration else
-            REFERENCE_ROLES.get(reference["kind"], "unclassified_reference"),
+        "match_scope": MODEL_SCOPES[model_match],
+        "comparison_role": "calibration_target" if calibration else REFERENCE_ROLES[reference["kind"]],
         "simulated_value": value,
         "delta": delta,
     }
@@ -299,11 +312,11 @@ def reference_report(reports):
             counts["available"] += value is not None
             additional = metric.get("additional_references", [])
             if not isinstance(additional, list):
-                raise ValueError(f"{report['car_id']}: invalid additional references for {name!r}")
+                raise TypeError(f"{report['car_id']}: invalid additional references for {name!r}")
             metric_sources = set()
             for result in [metric, *additional]:
                 if not isinstance(result, dict):
-                    raise ValueError(f"{report['car_id']}: invalid reference for {name!r}")
+                    raise TypeError(f"{report['car_id']}: invalid reference for {name!r}")
                 match = reference_match(report, metric, protocol_index, result)
                 if match is None:
                     if result is not metric:
@@ -331,7 +344,7 @@ def reference_report(reports):
         "catalog_ids_without_references": len(reports) - len(all_ids),
         "sources": len({r["source"] for r in reference_rows}),
         "published_observations": len(reference_rows),
-        "dt_s_counts": dict(sorted(Counter(r["dt_s"] for r in reports).items())),
+        "dt_s_counts": {str(dt): count for dt, count in sorted(Counter(r["dt_s"] for r in reports).items())},
         "terminal_stop_counts": dict(sorted(Counter(r["top_speed"]["stop"] for r in reports).items())),
         "metrics": {name: {"unit": metric_units[name], "run": counts["run"],
                            "available": counts["available"], "unavailable": counts["run"] - counts["available"],
@@ -346,12 +359,87 @@ def reference_report(reports):
     }
 
 
+def simulated_value_matches(actual, expected):
+    if actual is None or expected is None:
+        return actual is expected
+    return (
+        finite_number(actual)
+        and finite_number(expected)
+        and same_sign(actual, expected)
+        and math.isclose(actual, expected, rel_tol=0.0, abs_tol=ROUND_OFF_ABS_TOL)
+    )
+
+
+def check_csv(path, rows):
+    with path.open(encoding="utf-8", newline="") as source:
+        reader = csv.reader(source)
+        if tuple(next(reader, [])) != COLUMNS:
+            raise ValueError(f"{path}: unexpected CSV columns")
+        for line, row in enumerate(rows, start=2):
+            expected_fields = next(reader, [])
+            if len(expected_fields) != len(COLUMNS):
+                raise ValueError(f"{path}:{line}: missing row or invalid field count for {row['car_id']}")
+            for field, expected in zip(COLUMNS, expected_fields, strict=True):
+                actual = row[field]
+                if field in SIMULATED_CSV_FIELDS:
+                    try:
+                        expected = None if expected == "" else float(expected)
+                    except ValueError as exc:
+                        raise ValueError(f"{path}:{line}: invalid numeric field {field}: {expected!r}") from exc
+                    matches = simulated_value_matches(actual, expected)
+                else:
+                    matches = str(actual) == expected
+                if not matches:
+                    raise ValueError(
+                        f"{path}:{line}: {row['car_id']} {field}: tracked {expected!r}, replay {actual!r}"
+                    )
+        if next(reader, None) is not None:
+            raise ValueError(f"{path}: surplus CSV rows after the catalog")
+
+
+def simulated_report_field(path):
+    return (
+        len(path) == 5
+        and path[0] == "observations"
+        and path[2] == "comparisons"
+        and path[-1] in SIMULATED_COMPARISON_FIELDS
+    ) or (
+        len(path) == 4
+        and path[0] == "independent_errors_by_match_scope"
+        and path[-1] in SIMULATED_AGGREGATE_FIELDS
+    )
+
+
+def check_report(actual, expected, path=()):
+    location = ".".join(map(str, path)) or "report"
+    if type(actual) is type(expected):
+        if isinstance(actual, dict):
+            if actual.keys() != expected.keys():
+                raise ValueError(f"{location}: tracked and replay report keys differ")
+            for key in actual:
+                check_report(actual[key], expected[key], (*path, key))
+            return
+        if isinstance(actual, list):
+            if len(actual) != len(expected):
+                raise ValueError(f"{location}: tracked {len(expected)} items, replay {len(actual)} items")
+            for index, (left, right) in enumerate(zip(actual, expected, strict=True)):
+                check_report(left, right, (*path, index))
+            return
+    if simulated_report_field(path):
+        matches = simulated_value_matches(actual, expected)
+    else:
+        matches = type(actual) is type(expected) and actual == expected
+    if not matches:
+        raise ValueError(f"{location}: tracked {expected!r}, replay {actual!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("benchmark_json", type=Path, help="JSON from vehicle_test --all --top-speed")
-    parser.add_argument("output_csv", type=Path, help="destination CSV")
+    parser.add_argument("output_csv", type=Path, help="destination CSV, or tracked CSV with --check")
     parser.add_argument("--catalog", type=Path, default=CATALOG, help="catalog JSON to match")
-    parser.add_argument("--reference-report", type=Path, help="also write published reference coverage and deltas as JSON")
+    parser.add_argument("--reference-report", type=Path, help="published coverage and deltas JSON, required for --check")
+    parser.add_argument("--check", action="store_true", help="verify both tracked exports without writing")
     args = parser.parse_args()
 
     try:
@@ -363,16 +451,21 @@ def main():
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         reports = json.loads(args.benchmark_json.read_text(encoding="utf-8"))
         rows = list(sweep_rows(catalog, reports))
-        coverage = (
-            json.dumps(reference_report(reports), ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-            if args.reference_report else None
-        )
+        coverage = reference_report(reports) if args.reference_report else None
+        if args.check:
+            if not args.reference_report:
+                raise ValueError("--check requires --reference-report")
+            check_csv(args.output_csv, rows)
+            check_report(coverage, json.loads(args.reference_report.read_text(encoding="utf-8")))
+            print(f"Verified {len(rows):,} fleet rows and {coverage['published_observations']} reference observations")
+            return
         with args.output_csv.open("w", encoding="utf-8", newline="") as output:
             writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
         if args.reference_report:
-            args.reference_report.write_text(coverage, encoding="utf-8")
+            data = json.dumps(coverage, ensure_ascii=False, indent=2, allow_nan=False)
+            args.reference_report.write_text(data + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as exc:
         parser.error(str(exc))
 

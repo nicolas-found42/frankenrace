@@ -1,11 +1,28 @@
+import csv
 import runpy
 import unittest
+from copy import deepcopy
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 EXPORT = runpy.run_path(str(Path(__file__).resolve().parents[3] / "scripts/summarize-vehicle-sweep.py"))
 
 
 class MeasuredErrorsTest(unittest.TestCase):
+    def test_unmapped_configuration_and_evidence_labels_are_reported(self):
+        report = {"car_id": "test-car", "physical_profile": "test profile"}
+        metric = {"name": "0–60 mph", "unit": "s", "value": 5.0}
+        observation = {
+            "kind": "instrumented", "model_match": "exact model year, trim and transmission",
+            "configuration": "test car", "published": "2004", "protocol": "standing start",
+            "source": "test publication", "value": 5.0,
+        }
+        for field, error in [("model_match", "configuration scope"), ("kind", "evidence kind")]:
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, error):
+                EXPORT["reference_match"](report, metric, 0, {
+                    "reference": observation | {field: "unrecognized"}, "delta": 0.0,
+                })
+
     def test_engine_method_selection_only_excludes_the_observation_actually_used(self):
         report = {"car_id": "gran-turismo/gt_simulation_dvpgn", "physical_profile": "GT1 stock"}
         mt = "https://www.motortrend.com/reviews/1997-dodge-viper-gts"
@@ -56,3 +73,94 @@ class MeasuredErrorsTest(unittest.TestCase):
         ]:
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "canonical fleet"):
                 list(EXPORT["sweep_rows"](catalog, [{"car_id": "a", **changes}]))
+
+
+class FleetReplayTest(unittest.TestCase):
+    def setUp(self):
+        self.report = {
+            "schema": 1,
+            "catalog_ids": 2,
+            "metrics": {"0–60 mph": {"unit": "s", "with_reference": 1}},
+            "observations": [{
+                "metric": "0–60 mph",
+                "unit": "s",
+                "source": "published test",
+                "published_value": 5.0,
+                "comparisons": [
+                    {"car_id": "a", "match_scope": "same_configuration",
+                     "comparison_role": "independent_measurement", "simulated_value": 5.5, "delta": 0.5},
+                    {"car_id": "b", "match_scope": "market_proxy",
+                     "comparison_role": "independent_measurement", "simulated_value": None, "delta": None},
+                ],
+            }],
+            "independent_errors_by_match_scope": {
+                "same_configuration": {"0–60 mph": {"unit": "s", "mean_signed_error": 0.5}},
+            },
+        }
+
+    def test_roundoff_only_on_simulated_report_fields(self):
+        replay = deepcopy(self.report)
+        replay["observations"][0]["comparisons"][0]["simulated_value"] += 5e-9
+        replay["observations"][0]["comparisons"][0]["delta"] += 5e-9
+        replay["independent_errors_by_match_scope"]["same_configuration"]["0–60 mph"]["mean_signed_error"] += 5e-9
+        EXPORT["check_report"](replay, self.report)
+        replay["observations"][0]["published_value"] += 5e-9
+        with self.assertRaisesRegex(ValueError, "published_value"):
+            EXPORT["check_report"](replay, self.report)
+
+    def test_rejects_wider_report_drift_and_changes_to_published_metadata(self):
+        for field, value in (("source", "different article"), ("unit", "ms")):
+            replay = deepcopy(self.report)
+            replay["observations"][0][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                EXPORT["check_report"](replay, self.report)
+
+        for field, value in (
+            ("match_scope", "market_proxy"),
+            ("comparison_role", "calibration_target"),
+            ("car_id", "stale id"),
+            ("simulated_value", 5.5 + 2e-8),
+            ("delta", -0.5),
+        ):
+            replay = deepcopy(self.report)
+            replay["observations"][0]["comparisons"][0][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                EXPORT["check_report"](replay, self.report)
+
+        replay = deepcopy(self.report)
+        replay["observations"][0]["comparisons"][1]["simulated_value"] = 5.0
+        with self.assertRaisesRegex(ValueError, "simulated_value"):
+            EXPORT["check_report"](replay, self.report)
+        replay["observations"].clear()
+        with self.assertRaisesRegex(ValueError, "observations"):
+            EXPORT["check_report"](replay, self.report)
+
+    def test_sign_and_zero_transitions_fail_even_within_tolerance(self):
+        self.assertFalse(EXPORT["simulated_value_matches"](-1e-10, 1e-10))
+        self.assertFalse(EXPORT["simulated_value_matches"](0.0, 1e-10))
+        self.assertFalse(EXPORT["simulated_value_matches"](-0.0, 0.0))
+        self.assertFalse(EXPORT["simulated_value_matches"](float("nan"), float("nan")))
+
+    def test_csv_preserves_catalog_order_and_missing_values(self):
+        columns = EXPORT["COLUMNS"]
+        row = dict.fromkeys(columns)
+        row.update(car_id="a", car_name="Car A", asset_source="game", physical_profile="stock",
+                   dt_s=1 / 120, terminal_stop_reason="time_limit", zero_to_60_mph_s=6.0)
+        other = row | {"car_id": "b", "car_name": "Car B"}
+        expected = row | {"zero_to_60_mph_s": 6.0 + 5e-9}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "performance.csv"
+            with path.open("w", encoding="utf-8", newline="") as file:
+                writer = csv.DictWriter(file, fieldnames=columns)
+                writer.writeheader()
+                writer.writerows([expected, other])
+            EXPORT["check_csv"](path, [row, other])
+            for altered, error in (
+                ([other, row], "car_id"),
+                ([row], "surplus"),
+                ([row | {"terminal_speed_mph": 100.0}, other], "terminal_speed_mph"),
+                ([row | {"terminal_stop_reason": "stable_window"}, other], "terminal_stop_reason"),
+                ([row | {"zero_to_60_mph_s": 6.0 + 2e-8}, other], "zero_to_60_mph_s"),
+            ):
+                with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                    EXPORT["check_csv"](path, altered)

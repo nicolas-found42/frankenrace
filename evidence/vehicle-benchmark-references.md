@@ -166,10 +166,11 @@ The `independent_errors_by_match_scope` section measures held-out results for ea
 | 300-ft skidpad | 6 | 6 | 0.047 g | 0.080 g |
 
 ```sh
-cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-speed \
+cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-speed --dt 0.008333333333333333 \
   > /tmp/frankenrace-vehicle-sweep.json
-python3 scripts/summarize-vehicle-sweep.py /tmp/frankenrace-vehicle-sweep.json \
-  /tmp/frankenrace-vehicle-performance.csv \
-  --reference-report /tmp/frankenrace-vehicle-performance-validation.json
-cmp /tmp/frankenrace-vehicle-performance-validation.json evidence/vehicle-performance-validation.json
+python3 -O scripts/summarize-vehicle-sweep.py /tmp/frankenrace-vehicle-sweep.json \
+  evidence/vehicle-performance.csv \
+  --reference-report evidence/vehicle-performance-validation.json --check
 ```
+
+The macOS workflow runs this check once with the release benchmark executable it builds for the other road-test checks. It compares both tracked artifacts without rewriting them. Catalog IDs and order, reference units, sources, roles and scopes, missing values, statuses and numerical signs must agree. The absolute tolerance is `1e-8` in each field's units for simulated measurements and their derived residuals and aggregates. Published values and counts are exact. The tolerance allows insignificant floating-point differences and is well below the measurements' published precision. On an Apple M5 Pro the release sweep reproduced both artifacts byte for byte in 61.41 seconds. The comparison took 0.08 seconds. This check verifies reproducibility of the simulated outputs. The independent road-test comparison above evaluates physical accuracy. [Desktop CI workflow](../.github/workflows/desktop.yml)
