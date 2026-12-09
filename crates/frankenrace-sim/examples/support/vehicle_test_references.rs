@@ -2,6 +2,7 @@
 use serde::Serialize;
 
 pub(super) const NISSAN: &str = "midnight-club-3-remix/mc3_vp_350z_04";
+const KMH_PER_MPH: f64 = 1.609344;
 
 #[derive(Serialize)]
 pub(super) struct Reference {
@@ -136,6 +137,9 @@ const VANQUISH_TEST: RoadTest = RoadTest {
 };
 
 pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
+    if metric == "top speed" {
+        return terminal_reference(id);
+    }
     let (test, kind, model_match) = match id {
         NISSAN => (
             &NISSAN_TEST,
@@ -198,5 +202,89 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
         source: test.source,
         protocol: test.protocol,
         note,
+    })
+}
+
+fn terminal_reference(id: &str) -> Option<Reference> {
+    Some(match id {
+        "midnight-club-los-angeles/mcla_vp_am_vantage_07" => Reference {
+            value: 175.0,
+            kind: "manufacturer claim",
+            model_match: "same model year, 4.3 L engine and roadster body",
+            configuration: "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
+            published: VANTAGE_CLAIM.published,
+            source: VANTAGE_CLAIM.source,
+            protocol: "Advertised maximum. Six-speed manual is standard and Sportshift is optional. The brochure gives no run-specific transmission, roof position, measurement method or weather.",
+            note: None,
+        },
+        "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07" => Reference {
+            value: 198.0,
+            kind: "manufacturer test",
+            model_match: "same model year, LS7 Z06 trim and six-speed manual",
+            configuration: "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT",
+            published: "Chevrolet, 2007 Corvette brochure",
+            source: "https://www.corvsport.com/wp-content/uploads/2023/01/2007-Corvette-Sales-Brochures.pdf#page=15",
+            protocol: "Test-track result reported by Chevrolet. Timing, direction and weather are unspecified.",
+            note: None,
+        },
+        "midnight-club-3-remix/mc3_vp_viper_03" => Reference {
+            value: 190.0,
+            kind: "publication estimate",
+            model_match: "exact model year, trim and transmission",
+            configuration: VIPER_TEST.configuration,
+            published: VIPER_TEST.published,
+            source: VIPER_TEST.source,
+            protocol: "Car and Driver labels the speed estimated in its instrumented road-test article.",
+            note: None,
+        },
+        "ford-racing-2/ford_gt" | "gran-turismo-4/gt4_ford0006" | "gran-turismo-4/gt4_ford0015" => {
+            Reference {
+                value: 205.0,
+                kind: "manufacturer test",
+                model_match: if id == "ford-racing-2/ford_gt" {
+                    "representative production model for asset labeled 2004"
+                } else {
+                    "exact road-car model with donor-game physical inputs"
+                },
+                configuration: "2005 production Ford GT, 550 hp, 6MT",
+                published: "Ford engineering release, June 2004",
+                source: "https://www.theautochannel.com/news/2004/06/08/198949.html",
+                protocol: "Ford-certified result from its 13 km Nardo durability and high-speed stability trials. The log and speed-averaging interval are unpublished.",
+                note: Some(
+                    "Nardo is a banked circular course. The simulation uses an unbanked straight.",
+                ),
+            }
+        }
+        "gran-turismo-4/gt4_asmt0004" => Reference {
+            value: 190.0,
+            kind: "manufacturer claim",
+            model_match: "standard 460 bhp Vanquish matched to asset; calendar-year 2004 also saw the separately badged S",
+            configuration: "Aston Martin V12 Vanquish, 460 bhp, six-speed paddle-actuated manual",
+            published: "Aston Martin, 2021 V12 Vanquish retrospective",
+            source: "https://media.astonmartin.com/celebrating-20-years-of-v12-vanquish-a-modern-classic/?lang=eng",
+            protocol: "Advertised maximum for the original Vanquish. The source gives no run conditions.",
+            note: None,
+        },
+        "gran-turismo-4/gt4_mbnz0014" => Reference {
+            value: 250.0 / KMH_PER_MPH,
+            kind: "electronic governor setting",
+            model_match: "same standard road variant and R230 body",
+            configuration: "2004 Mercedes-Benz SL 65 AMG, R230, standard 5-speed automatic",
+            published: "Mercedes-Benz Public Archive, 2004–2006 SL 65 AMG",
+            source: "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2004---2006.xhtml?oid=2461807",
+            protocol: "A nominal 250 km/h electronic limit. This specification is a modeled input and does not supply an instrumented terminal speed.",
+            note: None,
+        },
+        "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08" => Reference {
+            value: 300.0 / KMH_PER_MPH,
+            kind: "electronic governor setting",
+            model_match: "same CLK 63 AMG Black Series, sold as MY2008 in the US",
+            configuration: "Mercedes-Benz CLK 63 AMG Black Series, C209, 373 kW",
+            published: "Mercedes-Benz Media, May 2020 AMG coupé retrospective",
+            source: "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8",
+            protocol: "A nominal 300 km/h electronic limit. This specification is a modeled input and does not supply an instrumented terminal speed.",
+            note: None,
+        },
+        _ => return None,
     })
 }

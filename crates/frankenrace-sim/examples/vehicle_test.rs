@@ -23,10 +23,15 @@ const FOOT_M: f64 = 0.3048;
 const QUARTER_MILE_M: f64 = 1320.0 * FOOT_M;
 const TRAP_LENGTH_M: f64 = 66.0 * FOOT_M;
 const GRAVITY: f64 = 9.80665;
+const TERMINAL_BLOCK_S: f64 = 10.0;
+const TERMINAL_MAX_BLOCKS: u32 = 18;
+const TERMINAL_MAX_SPAN_MPH: f64 = 1.0;
+const TERMINAL_MAX_MEAN_CHANGE_MPH: f64 = 0.10;
 const USAGE: &str =
-    "Usage: vehicle_test [--car ID]... [--dt SECONDS] [--lateral-mu COEFFICIENT] [--trace-csv PATH]
-Defaults: 2004 Nissan 350Z asset; 120 Hz. Summary JSON goes to stdout.
-Controls run on a flat, dry, homogeneous plane at grip 1 with no draft or speed cap.
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]
+Defaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.
+Summary JSON goes to stdout. Unreached speed and distance targets are null.
+Controls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.
 Launch: full throttle from rest using native shifts, timed from the first command
 with zero rollout. The runner interpolates quarter-mile exit speed and speed-trap
 line crossings. It reports time to travel 1 ft and the average speed over the final
@@ -39,6 +44,10 @@ directions at 300 ft and averages the two timing-derived roadholding readings.
 Each trial starts from the last qualifying lap.
 A result needs a complete revolution after warmup with radius and speed each within
 2% of target. The highest qualifying speed is controller- and sweep-dependent.
+Top speed (optional): full throttle from rest on an unlimited straight. Two
+consecutive 10 s blocks must span at most 1 mph together and differ by at most
+0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at
+approximately 10 Hz, with a sample at each block end.
 Reference deltas are simulated minus published. Reference metadata identifies claims,
 representative or adjacent specifications, and the published timing protocol.";
 
@@ -115,6 +124,83 @@ struct LapAccum {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum TerminalStop {
+    StableWindow,
+    TimeLimit,
+}
+
+struct SpeedBlock {
+    sum_mph: f64,
+    minimum_mph: f64,
+    maximum_mph: f64,
+    lowest_gear: usize,
+    highest_gear: usize,
+}
+
+impl SpeedBlock {
+    fn new() -> Self {
+        Self {
+            sum_mph: 0.0,
+            minimum_mph: f64::INFINITY,
+            maximum_mph: f64::NEG_INFINITY,
+            lowest_gear: usize::MAX,
+            highest_gear: 0,
+        }
+    }
+
+    fn sample(&mut self, speed_mph: f64, gear: usize) {
+        self.sum_mph += speed_mph;
+        self.minimum_mph = self.minimum_mph.min(speed_mph);
+        self.maximum_mph = self.maximum_mph.max(speed_mph);
+        self.lowest_gear = self.lowest_gear.min(gear);
+        self.highest_gear = self.highest_gear.max(gear);
+    }
+}
+
+#[derive(Serialize)]
+struct TerminalWindow {
+    duration_s: f64,
+    mean_mph: f64,
+    minimum_mph: f64,
+    maximum_mph: f64,
+    mean_change_mph: f64,
+    lowest_gear: usize,
+    highest_gear: usize,
+}
+
+impl TerminalWindow {
+    fn read(previous: &SpeedBlock, current: &SpeedBlock, ticks: u32, dt: f64) -> Self {
+        let n = f64::from(ticks);
+        Self {
+            duration_s: 2.0 * n * dt,
+            mean_mph: (previous.sum_mph + current.sum_mph) / (2.0 * n),
+            minimum_mph: previous.minimum_mph.min(current.minimum_mph),
+            maximum_mph: previous.maximum_mph.max(current.maximum_mph),
+            mean_change_mph: (current.sum_mph - previous.sum_mph) / n,
+            lowest_gear: previous.lowest_gear.min(current.lowest_gear),
+            highest_gear: previous.highest_gear.max(current.highest_gear),
+        }
+    }
+
+    fn settled(&self) -> bool {
+        self.maximum_mph - self.minimum_mph <= TERMINAL_MAX_SPAN_MPH
+            && self.mean_change_mph.abs() <= TERMINAL_MAX_MEAN_CHANGE_MPH
+    }
+}
+
+#[derive(Serialize)]
+struct TerminalRun {
+    stop: TerminalStop,
+    horizon_s: f64,
+    elapsed_s: f64,
+    distance_m: f64,
+    peak_observed_mph: f64,
+    vehicle_governor_mph: Option<f64>,
+    window: TerminalWindow,
+}
+
+#[derive(Serialize)]
 struct Report<'a> {
     car_id: &'a str,
     dt_s: f64,
@@ -127,6 +213,8 @@ struct Report<'a> {
     skidpad: Option<CircleLap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     skidpad_300_ft: Option<BidirectionalSkidpad>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    top_speed: Option<TerminalRun>,
 }
 
 fn interpolate(previous: f64, current: f64, fraction: f64) -> f64 {
@@ -202,6 +290,7 @@ fn run(
     initial: &CarState,
     dt: f64,
     lateral_mu_override: Option<f64>,
+    measure_top_speed: bool,
     trace: &mut Option<BufWriter<File>>,
 ) -> Result<Report<'static>, Box<dyn Error>> {
     let spec = car_catalog()
@@ -366,6 +455,22 @@ fn run(
     } else {
         None
     };
+    let top_speed = if measure_top_speed {
+        let run = terminal_run(
+            id,
+            initial,
+            step,
+            dt,
+            gear.governed_speed_mps.map(|speed| speed / MPH),
+            trace,
+        )?;
+        let settled_mph =
+            matches!(run.stop, TerminalStop::StableWindow).then_some(run.window.mean_mph);
+        metrics.push(metric(id, "top speed", "mph", settled_mph));
+        Some(run)
+    } else {
+        None
+    };
     Ok(Report {
         car_id: id,
         dt_s: dt,
@@ -377,7 +482,68 @@ fn run(
         metrics,
         skidpad: skidpad_200_ft,
         skidpad_300_ft,
+        top_speed,
     })
+}
+
+fn terminal_run(
+    id: &str,
+    initial: &CarState,
+    step: impl Fn(&mut CarState),
+    dt: f64,
+    vehicle_governor_mph: Option<f64>,
+    trace: &mut Option<BufWriter<File>>,
+) -> std::io::Result<TerminalRun> {
+    let mut car = initial.clone();
+    car.throttle = 1.0;
+    let ticks_per_block = (TERMINAL_BLOCK_S / dt).floor() as u32;
+    let trace_stride = (0.1 / dt).round().max(1.0) as u32;
+    let horizon_s = f64::from(TERMINAL_MAX_BLOCKS * ticks_per_block) * dt;
+    let mut previous = None;
+    let mut peak = 0.0_f64;
+    trace_row(trace, id, "top-speed", 0.0, 0.0, &car)?;
+    for block in 0..TERMINAL_MAX_BLOCKS {
+        let mut current = SpeedBlock::new();
+        for tick in 1..=ticks_per_block {
+            step(&mut car);
+            let speed_mph = car.speed / WORLD_UNITS_PER_METER / MPH;
+            current.sample(speed_mph, car.dynamics.gear);
+            peak = peak.max(speed_mph);
+            let total_ticks = block * ticks_per_block + tick;
+            if total_ticks.is_multiple_of(trace_stride) || tick == ticks_per_block {
+                trace_row(
+                    trace,
+                    id,
+                    "top-speed",
+                    0.0,
+                    f64::from(total_ticks) * dt,
+                    &car,
+                )?;
+            }
+        }
+
+        if let Some(previous) = previous {
+            let window = TerminalWindow::read(&previous, &current, ticks_per_block, dt);
+            let stable = window.settled();
+            if stable || block + 1 == TERMINAL_MAX_BLOCKS {
+                return Ok(TerminalRun {
+                    stop: if stable {
+                        TerminalStop::StableWindow
+                    } else {
+                        TerminalStop::TimeLimit
+                    },
+                    horizon_s,
+                    elapsed_s: f64::from((block + 1) * ticks_per_block) * dt,
+                    distance_m: (car.x - initial.x) / WORLD_UNITS_PER_METER,
+                    peak_observed_mph: peak,
+                    vehicle_governor_mph,
+                    window,
+                });
+            }
+        }
+        previous = Some(current);
+    }
+    unreachable!("terminal run compares at least two complete blocks")
 }
 
 fn skidpad(
@@ -479,14 +645,18 @@ fn skidpad(
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut ids = Vec::new();
+    let mut all = false;
     let mut dt = 1.0 / 120.0;
     let mut lateral_mu_override = None;
+    let mut measure_top_speed = false;
     let mut trace = None;
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--car" => ids.push(args.next().ok_or("--car requires an ID")?),
+            "--all" => all = true,
             "--dt" => dt = args.next().ok_or("--dt requires seconds")?.parse::<f64>()?,
+            "--top-speed" => measure_top_speed = true,
             "--lateral-mu" => {
                 let coefficient = args
                     .next()
@@ -516,7 +686,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     if !(0.001..=0.02).contains(&dt) {
         return Err("--dt must be between 0.001 and 0.02 seconds".into());
     }
-    if ids.is_empty() {
+    if all && !ids.is_empty() {
+        return Err("--all and --car are mutually exclusive".into());
+    }
+    if all {
+        ids.extend(car_catalog().cars.iter().map(|car| car.id.clone()));
+    } else if ids.is_empty() {
         ids.push(NISSAN.to_owned());
     }
 
@@ -528,11 +703,63 @@ fn main() -> Result<(), Box<dyn Error>> {
     initial.angle = 0.0;
     let reports = ids
         .iter()
-        .map(|id| run(id, &initial, dt, lateral_mu_override, &mut trace))
+        .map(|id| {
+            run(
+                id,
+                &initial,
+                dt,
+                lateral_mu_override,
+                measure_top_speed,
+                &mut trace,
+            )
+        })
         .collect::<Result<Vec<_>, _>>()?;
     if let Some(writer) = &mut trace {
         writer.flush()?;
     }
     println!("{}", serde_json::to_string_pretty(&reports)?);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn initial_car() -> CarState {
+        let mut runtimes = Runtimes::new(None).expect("load default track");
+        let track = runtimes.build_track();
+        create_car(&track, CAR_DEFS[3], 0)
+    }
+
+    #[test]
+    fn terminal_window_preserves_oscillation_and_gears() {
+        let initial = initial_car();
+        let step = |car: &mut CarState| {
+            let high = car.dynamics.gear == 4;
+            let speed = if high { 151.0 } else { 150.2 };
+            car.dynamics.gear = if high { 5 } else { 4 };
+            car.speed = speed * MPH * WORLD_UNITS_PER_METER;
+        };
+        let run = terminal_run("fixture", &initial, step, 0.02, None, &mut None).unwrap();
+        assert!(matches!(run.stop, TerminalStop::StableWindow));
+        assert_eq!(run.elapsed_s, 20.0);
+        assert_eq!((run.window.lowest_gear, run.window.highest_gear), (4, 5));
+        assert!((run.window.minimum_mph - 150.2).abs() < 1e-9);
+        assert!((run.window.maximum_mph - 151.0).abs() < 1e-9);
+        assert!((run.window.mean_mph - 150.6).abs() < 1e-9);
+    }
+
+    #[test]
+    fn terminal_run_times_out_when_the_mean_keeps_rising() {
+        let initial = initial_car();
+        let step = |car: &mut CarState| {
+            car.speed += 0.01 * MPH * WORLD_UNITS_PER_METER;
+        };
+        let run = terminal_run("fixture", &initial, step, 0.02, None, &mut None).unwrap();
+        assert!(matches!(run.stop, TerminalStop::TimeLimit));
+        assert_eq!(run.horizon_s, 180.0);
+        assert_eq!(run.elapsed_s, run.horizon_s);
+        assert!(run.window.mean_change_mph > TERMINAL_MAX_MEAN_CHANGE_MPH);
+        assert!(run.peak_observed_mph > run.window.mean_mph);
+    }
 }
