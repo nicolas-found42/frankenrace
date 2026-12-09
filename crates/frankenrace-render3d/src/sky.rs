@@ -45,6 +45,8 @@ pub fn evaluate_atmosphere(
     let rain = rain_intensity.clamp(0.0, 1.0);
 
     // Sun arc: rises at 6:00, peaks at 12:30, sets at 19:00.
+    // Cap peak elevation around ~46 deg (mid-latitude racing sun) so vehicles cast crisp,
+    // unmistakable directional shadows across the track during daytime instead of straight down.
     let day_angle = ((h - 6.0) / 13.0) * std::f32::consts::PI;
     let sun_elev = day_angle.sin();
     let sun_azim = (h / 24.0) * std::f32::consts::TAU - 1.1;
@@ -54,12 +56,9 @@ pub fn evaluate_atmosphere(
 
     // When sun is below horizon, directional light becomes cool moonlight overhead (matching MC3 midnight).
     let raw_sun_dir = if sun_elev > -0.05 {
-        Vec3::new(
-            sun_azim.cos() * sun_elev.max(0.08).acos().sin(),
-            sun_elev.max(0.10),
-            sun_azim.sin() * sun_elev.max(0.08).acos().sin(),
-        )
-        .normalize()
+        let clamped_elev = (sun_elev * 0.72).clamp(0.14, 0.74);
+        let horiz = (1.0 - clamped_elev * clamped_elev).max(0.0).sqrt();
+        Vec3::new(sun_azim.cos() * horiz, clamped_elev, sun_azim.sin() * horiz).normalize()
     } else {
         Vec3::new(-0.24, 0.88, -0.41).normalize()
     };

@@ -102,6 +102,7 @@ struct FxVertex {
     uv: [f32; 2],
     color: [f32; 4],
     kind: u32,
+    seed: f32,
 }
 
 struct GpuWorld {
@@ -125,7 +126,10 @@ struct RenderTargets {
     width: u32,
     height: u32,
     hdr_view: wgpu::TextureView,
+    depth_tex: wgpu::Texture,
     depth_view: wgpu::TextureView,
+    depth_copy_tex: wgpu::Texture,
+    bg_fx_depth: wgpu::BindGroup,
     // 4-level Dual-Kawase bloom pyramid: mip0 (1/2), mip1 (1/4), mip2 (1/8), mip3 (1/16) + upsample outputs
     bloom_down: [wgpu::TextureView; 4],
     bloom_up: [wgpu::TextureView; 3], // up2 (1/8), up1 (1/4), up0 (1/2)
@@ -143,6 +147,7 @@ pub struct Renderer3d {
     camera_rig: CameraRig3d,
 
     albedo_bgl: wgpu::BindGroupLayout,
+    fx_depth_bgl: wgpu::BindGroupLayout,
     post_bgl: wgpu::BindGroupLayout,
     albedo_sampler: wgpu::Sampler,
     linear_sampler: wgpu::Sampler,
@@ -233,6 +238,7 @@ fn fx_vertex_layout() -> wgpu::VertexBufferLayout<'static> {
         wgpu::VertexAttribute { offset: 12, shader_location: 1, format: wgpu::VertexFormat::Float32x2 },
         wgpu::VertexAttribute { offset: 20, shader_location: 2, format: wgpu::VertexFormat::Float32x4 },
         wgpu::VertexAttribute { offset: 36, shader_location: 3, format: wgpu::VertexFormat::Uint32 },
+        wgpu::VertexAttribute { offset: 40, shader_location: 4, format: wgpu::VertexFormat::Float32 },
     ];
     wgpu::VertexBufferLayout {
         array_stride: std::mem::size_of::<FxVertex>() as u64,
@@ -275,7 +281,8 @@ fn sphere_in_frustum(planes: &[Vec4; 6], sphere: [f32; 4]) -> bool {
 /// Builds a texel-snapped orthographic directional shadow cascade centered around `focus`.
 fn build_csm_cascade(focus: Vec3, sun_dir: Vec3, radius_m: f32) -> Mat4 {
     let up = if sun_dir.y.abs() > 0.98 { Vec3::Z } else { Vec3::Y };
-    let light_view = Mat4::look_at_rh(focus + sun_dir * (radius_m * 2.4 + 60.0), focus, up);
+    let dist_back = radius_m * 1.9 + 45.0;
+    let light_view = Mat4::look_at_rh(focus + sun_dir * dist_back, focus, up);
     // Texel-snap light-space origin to eliminate shadow edge shimmer while driving!
     let texel_world = (radius_m * 2.0) / SHADOW_SIZE as f32;
     let origin_ls = light_view.transform_point3(Vec3::ZERO);
@@ -287,8 +294,8 @@ fn build_csm_cascade(focus: Vec3, sun_dir: Vec3, radius_m: f32) -> Mat4 {
         radius_m,
         -radius_m,
         radius_m,
-        4.0,
-        radius_m * 5.0 + 180.0,
+        1.0,
+        radius_m * 3.8 + 110.0,
     );
     proj * snapped_view
 }
@@ -657,10 +664,30 @@ impl Renderer3d {
         ];
         let post_tonemap_buf = mk_post_buf("3d-post-tonemap");
 
+        // FX Scene-Depth BGL (Group 1 for soft-particle depth fade)
+        let fx_depth_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("3d-fx-depth-bgl"),
+            entries: &[wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Depth,
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                    multisampled: false,
+                },
+                count: None,
+            }],
+        });
+
         // Pipeline layouts
         let frame_only_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("3d-frame-only-layout"),
             bind_group_layouts: &[Some(&frame_bgl)],
+            immediate_size: 0,
+        });
+        let fx_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("3d-fx-layout"),
+            bind_group_layouts: &[Some(&frame_bgl), Some(&fx_depth_bgl)],
             immediate_size: 0,
         });
         let world_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -813,8 +840,8 @@ impl Renderer3d {
             depth_compare: Some(wgpu::CompareFunction::Less),
             stencil: Default::default(),
             bias: wgpu::DepthBiasState {
-                constant: 2,
-                slope_scale: 2.0,
+                constant: 1,
+                slope_scale: 1.4,
                 clamp: 0.0,
             },
         };
@@ -928,10 +955,10 @@ impl Renderer3d {
             cache: None,
         });
 
-        // FX pipeline
+        // FX pipeline (with depth-buffer soft-particle fade)
         let fx_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("3d-fx"),
-            layout: Some(&frame_only_layout),
+            layout: Some(&fx_layout),
             vertex: wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_fx"),
@@ -1018,6 +1045,7 @@ impl Renderer3d {
             queue,
             camera_rig: CameraRig3d::new(),
             albedo_bgl,
+            fx_depth_bgl,
             post_bgl,
             albedo_sampler,
             linear_sampler,
@@ -1140,13 +1168,28 @@ impl Renderer3d {
         let hdr_usage =
             wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
         let (_, hdr_view) = mk_tex("3d-hdr", w, h, wgpu::TextureFormat::Rgba16Float, hdr_usage);
-        let (_, depth_view) = mk_tex(
+        let (depth_tex, depth_view) = mk_tex(
             "3d-depth",
             w,
             h,
             wgpu::TextureFormat::Depth32Float,
-            wgpu::TextureUsages::RENDER_ATTACHMENT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         );
+        let (depth_copy_tex, depth_copy_view) = mk_tex(
+            "3d-depth-copy",
+            w,
+            h,
+            wgpu::TextureFormat::Depth32Float,
+            wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
+        );
+        let bg_fx_depth = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("3d-bg-fx-depth"),
+            layout: &self.fx_depth_bgl,
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&depth_copy_view),
+            }],
+        });
 
         let bloom_dims = [
             ((w / 2).max(8), (h / 2).max(8)),
@@ -1205,7 +1248,10 @@ impl Renderer3d {
             width: w,
             height: h,
             hdr_view,
+            depth_tex,
             depth_view,
+            depth_copy_tex,
+            bg_fx_depth,
             bloom_down,
             bloom_up,
             ldr_tex,
@@ -1389,34 +1435,111 @@ impl Renderer3d {
                 (q0, [0.0, 0.0]), (q1, [1.0, 0.0]), (q2, [1.0, 1.0]),
                 (q0, [0.0, 0.0]), (q2, [1.0, 1.0]), (q3, [0.0, 1.0]),
             ] {
-                verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 0 });
+                verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 0, seed: 0.0 });
             }
         }
 
-        // 2. Camera-facing tire smoke, turf, boost & sparks
+        // 2. Camera-facing depth-soft tire smoke, spray, turf, boost & sparks (velocity-stretched, smooth fade-in/out)
         for pt in &snap.particles {
             let to_cam = (cam_eye - pt.pos).normalize_or_zero();
             let right = Vec3::Y.cross(to_cam).normalize_or_zero();
             let up = to_cam.cross(right).normalize_or_zero();
-            let r = (pt.size_m * 0.22).clamp(0.10, 0.65) * (0.8 + (1.0 - pt.alpha) * 0.8);
-            let col = match pt.color_id {
-                0 => [3.5, 1.4, 0.2, pt.alpha * 0.85],
-                1 => [0.2, 2.2, 4.2, pt.alpha * 0.85],
-                2 => [0.58, 0.62, 0.68, pt.alpha * 0.20],
-                3 => [0.22, 0.42, 0.14, pt.alpha * 0.75],
-                4 => [0.36, 0.25, 0.14, pt.alpha * 0.75],
-                5 => [4.5, 3.2, 0.8, pt.alpha * 0.95],
-                _ => [4.2, 1.2, 0.15, pt.alpha * 0.95],
+            let life = pt.alpha.clamp(0.0, 1.0);
+            let age = 1.0 - life;
+            // Smooth birth fade-in (0..0.18) and smooth dissipation (0.18..1.0) so puffs never pop in/out
+            let fade_in = (age / 0.18).clamp(0.0, 1.0);
+            let fade_out = (life / 0.65).clamp(0.0, 1.0);
+            let env_alpha = (fade_in * fade_in * (3.0 - 2.0 * fade_in)) * (fade_out * fade_out);
+            if env_alpha < 0.01 {
+                continue;
+            }
+            let size_var = 0.78 + pt.seed * 0.44;
+            let r = (pt.size_m * 0.42 * size_var).clamp(0.08, 0.34) * (0.72 + age * 0.65);
+            // Stretch smoke/spray softly along horizontal travel direction so puffs form trails, not bokeh discs
+            let vel_screen_x = pt.vel.dot(right);
+            let stretch_x = if pt.color_id == 2 {
+                (1.15 + vel_screen_x.abs() * 0.04).clamp(1.10, 1.55)
+            } else {
+                1.0
             };
-            let p0 = pt.pos - right * r - up * r;
-            let p1 = pt.pos + right * r - up * r;
-            let p2 = pt.pos + right * r + up * r;
-            let p3 = pt.pos - right * r + up * r;
+            let stretch_y = if pt.color_id == 2 { 0.82 } else { 1.0 };
+            let col = match pt.color_id {
+                0 => [3.2, 1.3, 0.2, env_alpha * 0.80],
+                1 => [0.2, 2.0, 3.8, env_alpha * 0.80],
+                2 => [0.52, 0.56, 0.62, env_alpha * 0.26],
+                3 => [0.20, 0.36, 0.14, env_alpha * 0.55],
+                4 => [0.34, 0.24, 0.14, env_alpha * 0.60],
+                5 => [3.8, 2.8, 0.7, env_alpha * 0.90],
+                _ => [3.6, 1.1, 0.15, env_alpha * 0.90],
+            };
+            let rx = right * (r * stretch_x);
+            let ry = up * (r * stretch_y);
+            let p0 = pt.pos - rx - ry;
+            let p1 = pt.pos + rx - ry;
+            let p2 = pt.pos + rx + ry;
+            let p3 = pt.pos - rx + ry;
             for &(p, uv) in &[
                 (p0, [0.0, 0.0]), (p1, [1.0, 0.0]), (p2, [1.0, 1.0]),
                 (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
             ] {
-                verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 1 });
+                verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 1, seed: pt.seed });
+            }
+        }
+
+        // 2b. Subtle continuous wet-weather tire spray mist behind rolling wheels on wet roads
+        if snap.max_water > 0.18 {
+            let wet = snap.max_water.clamp(0.0, 1.0);
+            let t = snap.race_time_s as f32;
+            for (ci, car) in snap.cars.iter().enumerate() {
+                if car.speed_mps < 4.5 {
+                    continue;
+                }
+                let speed_f = ((car.speed_mps - 4.5) / 38.0).clamp(0.0, 1.0);
+                let fwd = car.forward_xz();
+                let right_c = car.right_xz();
+                let rear_x = car.body_center_offset_m - car.length_m * 0.44;
+                for side in [-1.0f32, 1.0f32] {
+                    let wheel_base = car.pos_m
+                        + fwd * rear_x
+                        + right_c * (side * car.rear_track_m * 0.48);
+                    for k in 0..4usize {
+                        let phase = (t * (2.6 + speed_f * 2.2)
+                            + k as f32 * 0.25
+                            + ci as f32 * 0.17
+                            + (side + 1.0) * 0.31)
+                            .fract();
+                        let fade_in = (phase / 0.20).clamp(0.0, 1.0);
+                        let fade_out = 1.0 - phase;
+                        let a = fade_in * fade_out * fade_out * wet * speed_f * 0.22;
+                        if a < 0.008 {
+                            continue;
+                        }
+                        let trail_dist = 0.25 + phase * (1.2 + speed_f * 2.8);
+                        let seed = ((ci as f32 * 3.17 + k as f32 * 1.91 + side * 0.73).sin() * 437.5).fract().abs();
+                        let jitter = (seed - 0.5) * 0.24;
+                        let wp = wheel_base
+                            - fwd * trail_dist
+                            + right_c * (jitter * (0.4 + phase))
+                            + Vec3::Y * (0.14 + phase * (0.28 + speed_f * 0.35));
+                        let to_cam = (cam_eye - wp).normalize_or_zero();
+                        let r_v = Vec3::Y.cross(to_cam).normalize_or_zero();
+                        let u_v = to_cam.cross(r_v).normalize_or_zero();
+                        let rad = (0.16 + phase * 0.24).min(0.36);
+                        let col = [0.58, 0.63, 0.70, a];
+                        let rx = r_v * (rad * 1.35);
+                        let ry = u_v * (rad * 0.85);
+                        let p0 = wp - rx - ry;
+                        let p1 = wp + rx - ry;
+                        let p2 = wp + rx + ry;
+                        let p3 = wp - rx + ry;
+                        for &(p, uv) in &[
+                            (p0, [0.0, 0.0]), (p1, [1.0, 0.0]), (p2, [1.0, 1.0]),
+                            (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
+                        ] {
+                            verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 1, seed });
+                        }
+                    }
+                }
             }
         }
 
@@ -1430,8 +1553,8 @@ impl Renderer3d {
                     let to_cam = (cam_eye - wp).normalize_or_zero();
                     let right = Vec3::Y.cross(to_cam).normalize_or_zero();
                     let up = to_cam.cross(right).normalize_or_zero();
-                    let r = 0.22 * car.backfire_intensity;
-                    let col = [6.0, 2.2, 0.45, car.backfire_intensity * 0.9];
+                    let r = 0.20 * car.backfire_intensity;
+                    let col = [4.5, 1.8, 0.35, car.backfire_intensity * 0.85];
                     let p0 = wp - right * r - up * r;
                     let p1 = wp + right * r - up * r;
                     let p2 = wp + right * r + up * r;
@@ -1440,27 +1563,33 @@ impl Renderer3d {
                         (p0, [0.0, 0.0]), (p1, [1.0, 0.0]), (p2, [1.0, 1.0]),
                         (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
                     ] {
-                        verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 1 });
+                        verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 1, seed: 0.42 });
                     }
                 }
             }
         }
 
-        // 4. 3D Falling rain streaks
+        // 4. 3D Falling rain streaks (minimum camera-distance shell + finer, denser streaks)
         if rain_intensity > 0.05 {
-            let count = (rain_intensity * 260.0) as usize;
+            let count = (rain_intensity * 420.0) as usize;
             let t = snap.race_time_s as f32;
             let focus = snap.cars.get(snap.player_index).map_or(cam_eye, |c| c.pos_m);
             for i in 0..count {
                 let fi = i as f32;
                 let rx = ((fi * 17.31).sin() * 43_758.547).fract() * 2.0 - 1.0;
                 let rz = ((fi * 31.17).sin() * 29_311.123).fract() * 2.0 - 1.0;
-                let ry = (((fi * 7.91).sin() * 19_381.41).fract() - t * 2.4).rem_euclid(1.0);
-                let base = focus + Vec3::new(rx * 26.0, ry * 16.0, rz * 26.0);
-                let to_cam = (cam_eye - base).normalize_or_zero();
-                let side = Vec3::Y.cross(to_cam).normalize_or_zero() * 0.016;
-                let drop = Vec3::new(-0.14, -0.78, -0.08);
-                let col = [0.72, 0.80, 0.92, rain_intensity * 0.32];
+                let ry = (((fi * 7.91).sin() * 19_381.41).fract() - t * 2.8).rem_euclid(1.0);
+                let base = focus + Vec3::new(rx * 28.0, ry * 16.0, rz * 28.0);
+                let cam_dist = (base - cam_eye).length();
+                // Enforce minimum camera-distance shell so no thick blurry lone streak cuts the foreground
+                if cam_dist < 5.5 {
+                    continue;
+                }
+                let to_cam = (cam_eye - base) / cam_dist;
+                let side = Vec3::Y.cross(to_cam).normalize_or_zero() * 0.0085;
+                let drop = Vec3::new(-0.08, -0.52, -0.05);
+                let dist_fade = ((cam_dist - 5.5) / 5.0).clamp(0.0, 1.0);
+                let col = [0.72, 0.80, 0.92, rain_intensity * 0.22 * dist_fade];
                 let p0 = base - side;
                 let p1 = base + side;
                 let p2 = base + drop + side;
@@ -1469,7 +1598,7 @@ impl Renderer3d {
                     (p0, [0.0, 0.0]), (p1, [1.0, 0.0]), (p2, [1.0, 1.0]),
                     (p0, [0.0, 0.0]), (p2, [1.0, 1.0]), (p3, [0.0, 1.0]),
                 ] {
-                    verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 2 });
+                    verts.push(FxVertex { pos: p.to_array(), uv, color: col, kind: 2, seed: 0.0 });
                 }
             }
         }
@@ -1962,7 +2091,7 @@ impl Renderer3d {
                     }
                 }
             }
-            if ci <= 1 {
+            if ci <= 2 {
                 spass.set_pipeline(&self.shadow_car_pipeline);
                 spass.set_bind_group(0, &self.pass_dyn_bg, &[dyn_off]);
                 spass.set_bind_group(1, &self.default_white_bg, &[]);
@@ -2075,14 +2204,58 @@ impl Renderer3d {
                     }
                 }
             }
+        }
 
-            // 2e. 3D FX (Skids, Smoke, Sparks, Backfire, Rain)
-            if !fx_verts.is_empty() {
-                pass.set_pipeline(&self.fx_pipeline);
-                pass.set_bind_group(0, &self.frame_bg, &[]);
-                pass.set_vertex_buffer(0, self.fx_vbuf.slice(..));
-                pass.draw(0..fx_verts.len() as u32, 0..1);
-            }
+        // ---- PASS 2e: Copy scene depth for soft-particle fade, then draw 3D FX ----
+        if !fx_verts.is_empty() {
+            encoder.copy_texture_to_texture(
+                wgpu::TexelCopyTextureInfo {
+                    texture: &targets.depth_tex,
+                    mip_level: 0,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::DepthOnly,
+                },
+                wgpu::TexelCopyTextureInfo {
+                    texture: &targets.depth_copy_tex,
+                    mip_level: 0,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::DepthOnly,
+                },
+                wgpu::Extent3d {
+                    width: targets.width,
+                    height: targets.height,
+                    depth_or_array_layers: 1,
+                },
+            );
+            let mut fx_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("3d-hdr-fx-pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &targets.hdr_view,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                    depth_slice: None,
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &targets.depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            fx_pass.set_viewport(sx0, 0.0, sw, sh, 0.0, 1.0);
+            fx_pass.set_pipeline(&self.fx_pipeline);
+            fx_pass.set_bind_group(0, &self.frame_bg, &[]);
+            fx_pass.set_bind_group(1, &targets.bg_fx_depth, &[]);
+            fx_pass.set_vertex_buffer(0, self.fx_vbuf.slice(..));
+            fx_pass.draw(0..fx_verts.len() as u32, 0..1);
         }
 
         // ---- PASS 3: 4-Level Dual-Kawase HDR Bloom Pyramid + AgX Punchy Filmic Tone Map ----
