@@ -33,6 +33,8 @@ struct GpuWetPipeline {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
+    bgl: wgpu::BindGroupLayout,
+    sampler: wgpu::Sampler,
     uniform_buf: wgpu::Buffer,
     bind_group: wgpu::BindGroup,
     render_tex: wgpu::Texture,
@@ -244,6 +246,8 @@ impl GpuWetPipeline {
             device,
             queue,
             pipeline,
+            bgl,
+            sampler,
             uniform_buf,
             bind_group,
             render_tex,
@@ -251,6 +255,67 @@ impl GpuWetPipeline {
             staging_buf,
             padded_bytes_per_row,
         })
+    }
+
+    fn set_surface_png(&mut self, png_bytes: &[u8]) -> bool {
+        let Ok(img) = image::load_from_memory(png_bytes) else {
+            return false;
+        };
+        let mask = img.to_rgba8();
+        let (mw, mh) = mask.dimensions();
+        let mask_tex = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("frankenrace-surface-map"),
+            size: wgpu::Extent3d {
+                width: mw,
+                height: mh,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &mask_tex,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            mask.as_raw(),
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(mw * 4),
+                rows_per_image: Some(mh),
+            },
+            wgpu::Extent3d {
+                width: mw,
+                height: mh,
+                depth_or_array_layers: 1,
+            },
+        );
+        let mask_view = mask_tex.create_view(&wgpu::TextureViewDescriptor::default());
+        self.bind_group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("frankenrace-wet-bg"),
+            layout: &self.bgl,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: self.uniform_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&mask_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::Sampler(&self.sampler),
+                },
+            ],
+        });
+        true
     }
 
     fn render(&self, levels: &[u8; SECTOR_COUNT], light: LightMode) -> ImageData {
@@ -380,6 +445,18 @@ impl CpuWetFallback {
         }
     }
 
+    fn set_surface_png(&mut self, png_bytes: &[u8]) -> bool {
+        let Ok(img) = image::load_from_memory(png_bytes) else {
+            return false;
+        };
+        let rgba = img.to_rgba8();
+        let (mask_w, mask_h) = rgba.dimensions();
+        self.mask_rgba = rgba.into_raw();
+        self.mask_w = mask_w;
+        self.mask_h = mask_h;
+        true
+    }
+
     fn render(&self, levels: &[u8; SECTOR_COUNT], light: LightMode) -> ImageData {
         let w = 700u32;
         let h = 567u32;
@@ -481,6 +558,7 @@ pub struct WetSurface {
     #[cfg(not(target_arch = "wasm32"))]
     gpu: Option<GpuWetPipeline>,
     cpu_fallback: Option<CpuWetFallback>,
+    active_surface_id: String,
     cache_key: Option<(LightMode, [u8; SECTOR_COUNT])>,
     cached_image: Option<ImageData>,
     pub max_level: u8,
@@ -509,10 +587,37 @@ impl WetSurface {
             #[cfg(not(target_arch = "wasm32"))]
             gpu,
             cpu_fallback,
+            active_surface_id: "dijon-prenois".to_string(),
             cache_key: None,
             cached_image: None,
             max_level: 0,
         }
+    }
+
+    pub fn ensure_dijon_surface(&mut self) {
+        if self.active_surface_id != "dijon-prenois" {
+            self.set_surface_map("dijon-prenois", SURFACE_MAP_PNG);
+        }
+    }
+
+    pub fn set_surface_map(&mut self, surface_id: &str, png_bytes: &[u8]) -> bool {
+        if self.active_surface_id == surface_id {
+            return true;
+        }
+        let mut ok = false;
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(gpu) = &mut self.gpu {
+            ok = gpu.set_surface_png(png_bytes);
+        }
+        if let Some(cpu) = &mut self.cpu_fallback {
+            ok = cpu.set_surface_png(png_bytes) || ok;
+        }
+        if ok {
+            self.active_surface_id = surface_id.to_string();
+            self.cache_key = None;
+            self.cached_image = None;
+        }
+        ok
     }
 
     pub fn is_gpu_accelerated(&self) -> bool {

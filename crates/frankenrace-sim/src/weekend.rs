@@ -1,4 +1,7 @@
+use crate::car_catalog::{CarModelSpec, GameFilter, car_catalog, roster_slot};
+use crate::mc3_handling::{Mc3VehicleHandling, mc3_handling_catalog};
 use crate::physics::*;
+use crate::track_catalog::{CityFilter, CityMapSpec, DIJON_ROUTE_ID, RouteSpec, track_catalog};
 use crate::types::*;
 use frankenrace_audio::AudioEngine;
 use frankenrace_runtimes::ffi::{self, CarCollisionBody, CarRankEntry, TrackData};
@@ -21,6 +24,7 @@ pub struct WeekendSim {
     pub audio: AudioEngine,
     pub track: TrackData,
     pub barriers: Barriers,
+    pub active_route_id: String,
     pub logo_path: Vec<([f64; 2], [f64; 2])>,
     pub manifest: Vec<LanguageEntry>,
     pub fx: Effects,
@@ -58,6 +62,7 @@ pub struct WeekendSim {
     // Cars & grid
     pub cars: Vec<CarState>,
     pub grid: Vec<String>,
+    pub car_models: [String; 4],
     pub qualifying_grid: Option<Vec<String>>,
     pub completed: Vec<CompletedSession>,
 
@@ -207,6 +212,7 @@ impl WeekendSim {
             audio,
             track,
             barriers,
+            active_route_id: DIJON_ROUTE_ID.to_string(),
             logo_path,
             manifest,
             fx: Effects::default(),
@@ -238,6 +244,7 @@ impl WeekendSim {
             green: false,
             cars: Vec::new(),
             grid: Vec::new(),
+            car_models: car_catalog().default_grid.clone(),
             qualifying_grid: None,
             completed: Vec::new(),
             water: [0.0; 6],
@@ -340,8 +347,89 @@ impl WeekendSim {
             sim.save_state = "Saved season could not be read. Import a valid copy.".into();
         }
         sim.update_coach();
-        sim.reset_race();
+        if !headless {
+            let default_mc3 = track_catalog().default_route_id.clone();
+            sim.set_track(&default_mc3);
+        } else {
+            sim.reset_race();
+        }
         Ok(sim)
+    }
+
+    pub fn is_dijon(&self) -> bool {
+        self.active_route_id == DIJON_ROUTE_ID
+    }
+
+    pub fn active_route(&self) -> &'static RouteSpec {
+        let cat = track_catalog();
+        cat.route_by_id(&self.active_route_id)
+            .or_else(|| cat.route_by_id(DIJON_ROUTE_ID))
+            .unwrap_or(&cat.routes[0])
+    }
+
+    pub fn active_city(&self) -> Option<&'static CityMapSpec> {
+        let route = self.active_route();
+        if route.is_dijon() {
+            None
+        } else {
+            track_catalog().city_by_id(&route.city_id)
+        }
+    }
+
+    pub fn set_track(&mut self, route_id: &str) -> bool {
+        let cat = track_catalog();
+        let Some(route) = cat.route_by_id(route_id) else {
+            return false;
+        };
+        let (track, barriers) = route.build_track_and_barriers(&mut self.rt);
+        let logo_pts: Vec<[f64; 2]> = (0..TRACK_N)
+            .step_by(2)
+            .map(|i| [track.pts_x[i], -track.pts_y[i]])
+            .collect();
+        if let Ok(logo_path) = self.rt.trace_logo_minimap(&logo_pts) {
+            self.logo_path = logo_path;
+        }
+        self.kerbs.clear();
+        for kerb in track.kerbs.iter().take(track.kerb_count.max(0) as usize) {
+            self.kerbs.insert((kerb.idx, kerb.side));
+        }
+        self.track = track;
+        self.barriers = barriers;
+        self.active_route_id = route.id.clone();
+        if let Some(city) = cat.city_by_id(&route.city_id) {
+            self.light = city.default_light;
+        } else {
+            self.light = LightMode::Day;
+        }
+        self.started = false;
+        self.reset_race();
+        true
+    }
+
+    pub fn cycle_track(&mut self, filter: CityFilter, delta: isize) {
+        let cat = track_catalog();
+        let indices = cat.filter_routes(filter);
+        if indices.is_empty() {
+            return;
+        }
+        let cur_pos = indices
+            .iter()
+            .position(|&i| cat.routes[i].id == self.active_route_id)
+            .unwrap_or(0);
+        let next_pos = (cur_pos as isize + delta).rem_euclid(indices.len() as isize) as usize;
+        let next_id = cat.routes[indices[next_pos]].id.clone();
+        self.set_track(&next_id);
+    }
+
+    /// Swift pit-lane lateral offset, scaled onto the street curb shoulder on urban MC3 circuits.
+    pub fn pit_service_offset(&mut self, station: f64, stall: i32) -> f64 {
+        let raw = self.rt.swift_service_offset(station, stall);
+        if self.is_dijon() {
+            raw
+        } else {
+            let max_lat = (self.barriers.limit(station, 1.0) - 18.0).max(32.0);
+            (raw * 0.28).min(max_lat)
+        }
     }
 
     pub fn player(&self) -> &CarState {
@@ -430,6 +518,48 @@ impl WeekendSim {
     pub fn set_weather_mode(&mut self, mode: WeatherMode) {
         self.weather_mode = mode;
         self.sample_weather(self.race_time);
+    }
+
+    pub fn car_model_for(&self, driver: &str) -> &'static CarModelSpec {
+        let cat = car_catalog();
+        let slot = roster_slot(driver);
+        cat.by_id(&self.car_models[slot]).unwrap_or(&cat.cars[0])
+    }
+
+    pub fn car_handling_for(&self, driver: &str) -> Mc3VehicleHandling {
+        mc3_handling_catalog().handling_for_car(self.car_model_for(driver))
+    }
+
+    pub fn set_car_model(&mut self, slot: usize, model_id: &str) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        let cat = car_catalog();
+        if cat.by_id(model_id).is_some() {
+            self.car_models[slot] = model_id.to_string();
+        }
+    }
+
+    pub fn shuffle_grid_models(&mut self, filter: GameFilter) {
+        self.car_models = car_catalog().pick_four_distinct(filter, &mut self.rng);
+    }
+
+    pub fn cycle_slot_model(&mut self, slot: usize, filter: GameFilter, delta: isize) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        let cat = car_catalog();
+        let indices = cat.filter_indices(filter, "");
+        if indices.is_empty() {
+            return;
+        }
+        let cur_pos = indices
+            .iter()
+            .position(|&i| cat.cars[i].id == self.car_models[slot])
+            .unwrap_or(0);
+        let next_pos =
+            (cur_pos as isize + delta).rem_euclid(indices.len() as isize) as usize;
+        self.car_models[slot] = cat.cars[indices[next_pos]].id.clone();
     }
 
     pub fn reset_race(&mut self) {
@@ -782,8 +912,13 @@ impl WeekendSim {
         } else {
             0
         };
-        let on_kerb =
-            self.kerbs.contains(&(s_val.floor() as i32, sign_lat)) && (lat_val.abs() - 83.0).abs() < 17.0;
+        let kerb_lat = if self.is_dijon() {
+            83.0
+        } else {
+            (self.barriers.limit(s_val, lat_val) - 8.0).max(56.0)
+        };
+        let on_kerb = self.kerbs.contains(&(s_val.floor() as i32, sign_lat))
+            && (lat_val.abs() - kerb_lat).abs() < 17.0;
         let contact = on_kerb && pit_phase < 2 && speed > 30.0;
         let (new_impact_at, new_impact_gain) =
             if contact && (!on_kerb_last || self.race_time - impact_at > 0.18) {
@@ -873,15 +1008,20 @@ impl WeekendSim {
             }
         }
 
-        // 6. Rust car dynamics, tire effects, barrier collision, checkpoints
+        // 6. Rust + MC3 vehCarSim car dynamics, slipstream drafting, tire effects, barrier collision, checkpoints
         let sector_cap = if self.flags[sec] != 0 {
             YELLOW_SPEED_CAP
         } else {
             CLEAR_SPEED_CAP
         };
+        let handling = mc3_handling_catalog().physics_for_car(self.car_model_for(self.cars[i].name));
+        let slipstream = self.slipstream_factor(i);
         let basis = step_car_dynamics(
             &mut self.cars[i],
             &self.track,
+            &self.barriers,
+            &handling,
+            slipstream,
             sector_cap,
             dt,
             &mut self.fx,
@@ -958,7 +1098,12 @@ impl WeekendSim {
     fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
         let c_s = self.cars[i].s;
         let c_speed = self.cars[i].speed;
-        let look = self.rt.java_look_ahead(c_speed).unwrap_or(5.0);
+        let s_scale = if self.is_dijon() {
+            1.0
+        } else {
+            (STATION_METERS / self.track.seg_len.max(STATION_METERS)).clamp(0.18, 1.0)
+        };
+        let look = self.rt.java_look_ahead(c_speed).unwrap_or(5.0) * s_scale;
         let sample = (c_s + look).rem_euclid(TRACK_N as f64);
         let (tx, ty, nx, ny, _) = self.lane_frame(sample);
 
@@ -979,7 +1124,7 @@ impl WeekendSim {
             && self.session.allow_pit()
             && self.cars[i].pit_phase == 0
             && self.race_time - self.cars[i].plan_at > 0.65;
-        let corner_idx = ((c_s + 3.0).floor() as usize) % TRACK_N;
+        let corner_idx = ((c_s + 3.0 * s_scale).floor() as usize) % TRACK_N;
         let forecast_mean = self.forecast.iter().sum::<f64>() / 6.0;
         let remaining = (f64::from(self.session.laps() + 1 - self.cars[i].lap) - c_s / TRACK_N as f64)
             .clamp(0.0, f64::from(self.session.laps()));
@@ -1035,9 +1180,14 @@ impl WeekendSim {
         }
     }
 
-    fn pit_travel_times(anchor: f64, box_station: f64) -> (f64, f64) {
-        let t_in = ((box_station - anchor) * STATION_METERS) / PIT_SPEED + PIT_APPROACH_PAD;
-        let t_out = ((PIT_EXIT_STATION - box_station) * STATION_METERS) / PIT_SPEED + PIT_APPROACH_PAD;
+    fn pit_travel_times(&self, anchor: f64, box_station: f64) -> (f64, f64) {
+        let unit_len = if self.is_dijon() {
+            STATION_METERS
+        } else {
+            self.track.seg_len.max(STATION_METERS)
+        };
+        let t_in = ((box_station - anchor) * unit_len) / PIT_SPEED + PIT_APPROACH_PAD;
+        let t_out = ((PIT_EXIT_STATION - box_station) * unit_len) / PIT_SPEED + PIT_APPROACH_PAD;
         (t_in, t_out)
     }
 
@@ -1047,10 +1197,10 @@ impl WeekendSim {
         let stall = self.cars[i].stall_index;
         let denom = (PIT_MERGE_END - anchor).max(0.1);
         let q1 = ((station - anchor) / denom).clamp(0.0, 1.0);
-        let lat1 = self.rt.swift_service_offset(station, stall)
+        let lat1 = self.pit_service_offset(station, stall)
             + start_lat * (1.0 - q1 * q1 * (3.0 - 2.0 * q1));
         let q2 = ((station + 0.04 - anchor) / denom).clamp(0.0, 1.0);
-        let lat2 = self.rt.swift_service_offset(station + 0.04, stall)
+        let lat2 = self.pit_service_offset(station + 0.04, stall)
             + start_lat * (1.0 - q2 * q2 * (3.0 - 2.0 * q2));
         let (px, py, _) = self.lane_at(station, lat1);
         let (qx, qy, _) = self.lane_at(station + 0.04, lat2);
@@ -1077,7 +1227,7 @@ impl WeekendSim {
         let mut crew_clock = ms;
         if prev_phase >= 2 {
             box_station = self.rt.swift_stall_station(self.cars[i].stall_index);
-            (travel_in, travel_out) = Self::pit_travel_times(self.cars[i].pit_anchor, box_station);
+            (travel_in, travel_out) = self.pit_travel_times(self.cars[i].pit_anchor, box_station);
             if prev_phase == 2 {
                 crew_clock = ((f64::from(ms) * 0.5) / travel_in).round() as i32;
             } else if prev_phase == 4 {
@@ -1105,12 +1255,12 @@ impl WeekendSim {
                 self.dirty_laps.insert(format!("{name}/{}", lap + 1));
                 let s_now = self.cars[i].s;
                 let stall = self.cars[i].stall_index;
-                let svc = self.rt.swift_service_offset(s_now, stall);
+                let svc = self.pit_service_offset(s_now, stall);
                 self.cars[i].pit_anchor = s_now;
                 self.cars[i].pit_start_lat = self.cars[i].lat - svc;
                 self.cars[i].ang_vel = 0.0;
                 box_station = self.rt.swift_stall_station(stall);
-                (travel_in, travel_out) = Self::pit_travel_times(s_now, box_station);
+                (travel_in, travel_out) = self.pit_travel_times(s_now, box_station);
             } else if next_phase == 4 {
                 let c = &mut self.cars[i];
                 c.compound = c.wanted.max(0);
@@ -1291,7 +1441,39 @@ impl WeekendSim {
         false
     }
 
+    fn slipstream_factor(&self, i: usize) -> f64 {
+        let c = &self.cars[i];
+        if c.speed < 220.0 || c.pit_phase >= 2 || c.finished {
+            return 0.0;
+        }
+        let mut best = 0.0f64;
+        let seg_len = self.track.seg_len.max(1.0);
+        for (j, other) in self.cars.iter().enumerate() {
+            if j == i || other.pit_phase >= 2 || other.finished {
+                continue;
+            }
+            let ahead_s = (other.s - c.s).rem_euclid(TRACK_N as f64);
+            let dist_u = ahead_s * seg_len;
+            if (38.0..=260.0).contains(&dist_u) {
+                let dlat = (other.lat - c.lat).abs();
+                if dlat < 36.0 {
+                    let lon_t = 1.0 - ((dist_u - 38.0) / 222.0);
+                    let lat_t = 1.0 - (dlat / 36.0);
+                    best = best.max((lon_t * lat_t).clamp(0.0, 1.0));
+                }
+            }
+        }
+        best
+    }
+
     fn resolve_collisions(&mut self) {
+        let prev_v: Vec<(f64, f64)> = self.cars.iter().map(|c| (c.vx, c.vy)).collect();
+        let masses: Vec<f64> = self
+            .cars
+            .iter()
+            .map(|c| mc3_handling_catalog().physics_for_car(self.car_model_for(c.name)).mass_kg)
+            .collect();
+        let avg_mass = (masses.iter().sum::<f64>() / masses.len().max(1) as f64).max(400.0);
         let mut bodies: Vec<CarCollisionBody> = self
             .cars
             .iter()
@@ -1308,12 +1490,16 @@ impl WeekendSim {
             .collect();
         self.rt.count("C");
         let sparks = ffi::resolve_car_collisions(&mut bodies);
-        for (c, b) in self.cars.iter_mut().zip(bodies.iter()) {
+        for (idx, (c, b)) in self.cars.iter_mut().zip(bodies.iter()).enumerate() {
             c.x = b.x;
             c.y = b.y;
-            c.vx = b.vx;
-            c.vy = b.vy;
-            c.speed = b.speed;
+            // Weight collision impulse by MC3 vehicle mass ratio (heavier SUVs resist deflection)
+            let inv_mass_scale = (avg_mass / masses[idx].max(350.0)).clamp(0.45, 1.55);
+            let dvx = (b.vx - prev_v[idx].0) * inv_mass_scale;
+            let dvy = (b.vy - prev_v[idx].1) * inv_mass_scale;
+            c.vx = prev_v[idx].0 + dvx;
+            c.vy = prev_v[idx].1 + dvy;
+            c.speed = c.vx.hypot(c.vy);
         }
         for ev in sparks {
             for _ in 0..6 {
@@ -1926,11 +2112,15 @@ impl WeekendSim {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// Serializes tests that exercise the process-global Go replay FFI buffer.
+    pub(crate) static REPLAY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
     #[test]
     fn full_offline_weekend_executes_all_29_sim_languages_with_parity() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut sim = WeekendSim::new(true).expect("init weekend sim");
         sim.start_weekend();
 
@@ -2023,6 +2213,36 @@ mod tests {
                 "Language {lang} did not record execution! Metrics: {:?}",
                 sim.rt.metrics
             );
+        }
+    }
+
+    #[test]
+    fn car_model_selection_cycling_shuffling_and_invalid_id_safety() {
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        assert_eq!(sim.car_model_for("YOU").id, "gran-turismo-4/gt4_mazd0013");
+
+        sim.set_car_model(0, "ford-racing-2/cobra");
+        assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+
+        // Unknown model ID and out-of-range slot must be ignored safely
+        sim.set_car_model(0, "nonexistent/car");
+        sim.set_car_model(99, "gran-turismo-4/gt4_niss0021");
+        assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+
+        // Cycling forward and backward wraps within the selected game filter
+        sim.cycle_slot_model(0, GameFilter::FordRacing2, 1);
+        assert_ne!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+        assert_eq!(sim.car_model_for("YOU").game, "ford-racing-2");
+        sim.cycle_slot_model(0, GameFilter::FordRacing2, -1);
+        assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");
+
+        // Shuffling selects 4 distinct models inside the active game filter
+        sim.shuffle_grid_models(GameFilter::MidnightClubLA);
+        let unique: std::collections::HashSet<&str> =
+            sim.car_models.iter().map(String::as_str).collect();
+        assert_eq!(unique.len(), 4);
+        for drv in ROSTER {
+            assert_eq!(sim.car_model_for(drv).game, "midnight-club-los-angeles");
         }
     }
 }

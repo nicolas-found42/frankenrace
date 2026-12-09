@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use frankenrace_render::RenderResources;
 use frankenrace_runtimes::load_source_text;
-use frankenrace_sim::{InputState, WeekendSim};
+use frankenrace_sim::{CityFilter, GameFilter, InputState, WeekendSim};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
@@ -23,6 +23,7 @@ pub struct SharedControl {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PitTab {
     Timing,
+    Garage,
     Programme,
 }
 
@@ -33,6 +34,11 @@ pub struct AppState {
     pub input: InputState,
     pub viewport: (f64, f64),
     pub active_tab: PitTab,
+    pub track_city_filter: CityFilter,
+    pub garage_slot: usize,
+    pub garage_filter: GameFilter,
+    pub garage_query: String,
+    pub garage_page: usize,
     pub open_drills: bool,
     pub open_laps: bool,
     pub open_consistency: bool,
@@ -57,6 +63,11 @@ impl AppState {
             input: InputState::default(),
             viewport: (1000.0, 680.0),
             active_tab: PitTab::Timing,
+            track_city_filter: CityFilter::All,
+            garage_slot: 0,
+            garage_filter: GameFilter::All,
+            garage_query: String::new(),
+            garage_page: 0,
             open_drills: false,
             open_laps: false,
             open_consistency: false,
@@ -118,7 +129,10 @@ impl AppState {
     /// True when keyboard input should be routed to UI text controls or modals
     /// rather than steering the race car.
     pub fn keyboard_captured_by_ui(&self) -> bool {
-        self.sim.replay_open || !self.sim.started || self.sim.ended
+        self.sim.replay_open
+            || !self.sim.started
+            || self.sim.ended
+            || self.active_tab == PitTab::Garage
     }
 
     pub fn toggle_language_source(&mut self, id: &str) {
@@ -192,5 +206,32 @@ impl AppState {
         {
             self.sim.save_state = "Use native desktop build for file import.".into();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn garage_tab_captures_keyboard_during_live_race() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        assert!(state.keyboard_captured_by_ui(), "pre-start grid captures keys");
+
+        state.sim.start_from_grid();
+        assert!(
+            !state.keyboard_captured_by_ui(),
+            "Timing tab releases keys for driving"
+        );
+
+        state.active_tab = PitTab::Garage;
+        assert!(
+            state.keyboard_captured_by_ui(),
+            "Garage tab captures keys so search typing never steers or restarts"
+        );
+
+        state.active_tab = PitTab::Timing;
+        assert!(!state.keyboard_captured_by_ui());
     }
 }

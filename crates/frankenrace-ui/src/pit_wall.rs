@@ -1,5 +1,5 @@
-use frankenrace_render::render_lap_plot;
-use frankenrace_sim::{ROSTER, SECTOR_COUNT};
+use frankenrace_render::{render_garage_preview, render_garage_thumb_strip, render_lap_plot};
+use frankenrace_sim::{CityFilter, GameFilter, ROSTER, SECTOR_COUNT, car_catalog, track_catalog};
 use masonry::imaging::record::Scene;
 use masonry::kurbo::Size;
 use masonry::layout::AsUnit;
@@ -9,7 +9,7 @@ use masonry::properties::types::{CrossAxisAlignment, MainAxisAlignment};
 use xilem::style::Style as _;
 use xilem::view::{
     FlexExt as _, canvas, checkbox, flex_col, flex_row, label, portal, prose, sized_box, slider,
-    text_button,
+    text_button, text_input,
 };
 use xilem::{AnyWidgetView, WidgetView};
 
@@ -71,6 +71,78 @@ fn timing_tower_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(6.px()),
+    )
+}
+
+fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    let cat = track_catalog();
+    let active = state.sim.active_route();
+    let filter = state.track_city_filter;
+    let city_name = state
+        .sim
+        .active_city()
+        .map_or("Classic Circuit", |c| c.name.as_str());
+    let route_line = format!("{} · {}", city_name, active.name);
+    let route_meta = format!(
+        "{:.2} km · {} · {}% sky",
+        active.length_m / 1000.0,
+        active.source_badge(),
+        (active.sky_clear * 100.0).round() as i32
+    );
+
+    let city_btn = |cf: CityFilter| {
+        let count = cat.count_by_city(cf);
+        let lbl = format!("{} ({count})", cf.short_label());
+        text_button(lbl, move |state: &mut AppState| {
+            state.track_city_filter = cf;
+            if let Some(slug) = cf.slug()
+                && state.sim.active_route().city_id != slug
+            {
+                let cat_now = track_catalog();
+                let matches = cat_now.filter_routes(cf);
+                if let Some(&first_idx) = matches.first() {
+                    let id = cat_now.routes[first_idx].id.clone();
+                    state.sim.set_track(&id);
+                }
+            }
+        })
+        .disabled(filter == cf)
+        .flex(1.0)
+    };
+
+    card_box(
+        flex_col((
+            section_heading(format!("CITY & ROUTE · {} TRACKS", cat.routes.len())),
+            body_text(route_line),
+            mono_text(route_meta, ACCENT_CYAN),
+            flex_row((
+                city_btn(CityFilter::All),
+                city_btn(CityFilter::SanDiego),
+                city_btn(CityFilter::Atlanta),
+            ))
+            .gap(4.px()),
+            flex_row((
+                city_btn(CityFilter::Detroit),
+                city_btn(CityFilter::Tokyo),
+                city_btn(CityFilter::Dijon),
+            ))
+            .gap(4.px()),
+            flex_row((
+                text_button("Prev Route", |state: &mut AppState| {
+                    let f = state.track_city_filter;
+                    state.sim.cycle_track(f, -1);
+                })
+                .flex(1.0),
+                text_button("Next Route", |state: &mut AppState| {
+                    let f = state.track_city_filter;
+                    state.sim.cycle_track(f, 1);
+                })
+                .flex(1.0),
+            ))
+            .gap(5.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .gap(5.px()),
     )
 }
 
@@ -507,6 +579,291 @@ fn programme_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
     .gap(8.px())
 }
 
+fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    const PAGE_SIZE: usize = 8;
+    let cat = car_catalog();
+    let slot = state.garage_slot.min(ROSTER.len() - 1);
+    let slot_name = ROSTER[slot];
+    let filter = state.garage_filter;
+    let query = state.garage_query.clone();
+    let active_model_id = state.sim.car_models[slot].clone();
+    let active_spec = cat.by_id(&active_model_id).unwrap_or(&cat.cars[0]);
+
+    let matches = cat.filter_indices(filter, &query);
+    let total_matches = matches.len();
+    let total_pages = total_matches.div_ceil(PAGE_SIZE).max(1);
+    let page = state.garage_page.min(total_pages - 1);
+    let page_start = page * PAGE_SIZE;
+    let page_end = (page_start + PAGE_SIZE).min(total_matches);
+    let page_indices: Vec<usize> = matches[page_start..page_end].to_vec();
+
+    let slot_buttons: Vec<_> = ROSTER
+        .iter()
+        .enumerate()
+        .map(|(i, drv)| {
+            let lbl = if i == slot {
+                format!("[{drv}]")
+            } else {
+                (*drv).to_string()
+            };
+            text_button(lbl, move |state: &mut AppState| {
+                state.garage_slot = i;
+            })
+            .disabled(i == slot)
+            .flex(1.0)
+        })
+        .collect();
+
+    let lineup_rows: Vec<_> = ROSTER
+        .iter()
+        .enumerate()
+        .map(|(i, drv)| {
+            let spec = state.sim.car_model_for(drv);
+            let mut short_name = spec.name.clone();
+            if short_name.chars().count() > 26 {
+                short_name = short_name.chars().take(25).collect();
+                short_name.push('…');
+            }
+            mono_text(
+                format!("{:<4} [{}] {short_name}", drv, spec.game_short),
+                if i == slot {
+                    ACCENT_GOLD
+                } else if i == 0 {
+                    ACCENT_CYAN
+                } else {
+                    TEXT_PRIMARY
+                },
+            )
+        })
+        .collect();
+
+    let filter_btn = |gf: GameFilter| {
+        let count = cat.count_by_game(gf);
+        let lbl = format!("{} ({count})", gf.short_label());
+        text_button(lbl, move |state: &mut AppState| {
+            state.garage_filter = gf;
+            state.garage_page = 0;
+        })
+        .disabled(filter == gf)
+        .flex(1.0)
+    };
+
+    let row1_indices: Vec<usize> = page_indices.iter().take(4).copied().collect();
+    let row2_indices: Vec<usize> = page_indices.iter().skip(4).take(4).copied().collect();
+    let sel_id_r1 = active_model_id.clone();
+    let sel_id_r2 = active_model_id.clone();
+
+    let car_rows: Vec<_> = page_indices
+        .iter()
+        .map(|&idx| {
+            let car = &cat.cars[idx];
+            let id = car.id.clone();
+            let is_equipped = car.id == active_model_id;
+            let mut title = car.short_display();
+            if title.chars().count() > 38 {
+                title = title.chars().take(37).collect();
+                title.push('…');
+            }
+            let lbl = if is_equipped {
+                format!("* {title}")
+            } else {
+                title
+            };
+            text_button(lbl, move |state: &mut AppState| {
+                let target_slot = state.garage_slot.min(ROSTER.len() - 1);
+                state.sim.set_car_model(target_slot, &id);
+            })
+            .disabled(is_equipped)
+        })
+        .collect();
+
+    let active_handling = state.sim.car_handling_for(slot_name);
+    let preview_title = format!(
+        "{} · {} · {:.2}m × {:.2}m",
+        active_spec.game_short,
+        active_spec.vehicle_class.to_uppercase(),
+        active_spec.length_m,
+        active_spec.width_m
+    );
+    let handling_line = format!(
+        "MC3 {} · {:.0} kg · {:.0} HP · {:.0} mph · {}-spd",
+        active_handling.mc3_class,
+        active_handling.mass_kg,
+        active_handling.tuned_hp(),
+        active_handling.tuned_top_mph(),
+        active_handling.num_gears
+    );
+    let range_text = if total_matches == 0 {
+        "0 matching vehicles".to_string()
+    } else {
+        format!(
+            "{}–{} of {} · Page {}/{}",
+            page_start + 1,
+            page_end,
+            total_matches,
+            page + 1,
+            total_pages
+        )
+    };
+    let preview_slot_lbl = slot_name.to_string();
+    let has_query = !query.is_empty();
+
+    flex_col((
+        card_box(
+            flex_col((
+                section_heading(format!("GARAGE · {} TOP-DOWN MODELS", cat.cars.len())),
+                flex_row(slot_buttons).gap(4.px()),
+                sized_box(
+                    canvas(move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
+                        let (font_cx, layout_cx) = ctx.text_contexts();
+                        state.resources.ensure_fonts(font_cx);
+                        let s = state.garage_slot.min(ROSTER.len() - 1);
+                        let spec = state.sim.car_model_for(ROSTER[s]);
+                        let mut painter = masonry::imaging::Painter::new(scene);
+                        render_garage_preview(
+                            &mut painter,
+                            font_cx,
+                            layout_cx,
+                            &mut state.resources.car_sprites,
+                            spec,
+                            &preview_slot_lbl,
+                            size,
+                        );
+                    })
+                    .alt_text("Selected car top-down studio preview"),
+                )
+                .height(132.px()),
+                muted_text(preview_title),
+                mono_text(handling_line, ACCENT_CYAN),
+                flex_row((
+                    text_button("Shuffle 4", |state: &mut AppState| {
+                        let f = state.garage_filter;
+                        state.sim.shuffle_grid_models(f);
+                    })
+                    .flex(1.0),
+                    text_button("Prev Car", |state: &mut AppState| {
+                        let s = state.garage_slot.min(ROSTER.len() - 1);
+                        let f = state.garage_filter;
+                        state.sim.cycle_slot_model(s, f, -1);
+                    })
+                    .flex(1.0),
+                    text_button("Next Car", |state: &mut AppState| {
+                        let s = state.garage_slot.min(ROSTER.len() - 1);
+                        let f = state.garage_filter;
+                        state.sim.cycle_slot_model(s, f, 1);
+                    })
+                    .flex(1.0),
+                ))
+                .gap(4.px()),
+                flex_col(lineup_rows)
+                    .cross_axis_alignment(CrossAxisAlignment::Start)
+                    .gap(2.px()),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Stretch)
+            .gap(6.px()),
+        ),
+        card_box(
+            flex_col((
+                section_heading("CATALOG FILTER & SEARCH"),
+                flex_row((
+                    filter_btn(GameFilter::All),
+                    filter_btn(GameFilter::GranTurismo4),
+                    filter_btn(GameFilter::GranTurismo),
+                ))
+                .gap(4.px()),
+                flex_row((
+                    filter_btn(GameFilter::MidnightClub3),
+                    filter_btn(GameFilter::MidnightClubLA),
+                    filter_btn(GameFilter::FordRacing2),
+                ))
+                .gap(4.px()),
+                flex_row((
+                    text_input(query, |state: &mut AppState, val| {
+                        state.garage_query = val;
+                        state.garage_page = 0;
+                    })
+                    .placeholder("Search name, year, code (e.g. 787b, r34, cobra)")
+                    .flex(1.0),
+                    has_query.then(|| {
+                        text_button("Clear", |state: &mut AppState| {
+                            state.garage_query.clear();
+                            state.garage_page = 0;
+                        })
+                    }),
+                ))
+                .gap(4.px()),
+                flex_row((
+                    muted_text(range_text),
+                    flex_row((
+                        text_button("<", move |state: &mut AppState| {
+                            state.garage_page = state.garage_page.saturating_sub(1);
+                        })
+                        .disabled(page == 0),
+                        text_button(">", move |state: &mut AppState| {
+                            if state.garage_page + 1 < total_pages {
+                                state.garage_page += 1;
+                            }
+                        })
+                        .disabled(page + 1 >= total_pages),
+                    ))
+                    .gap(4.px()),
+                ))
+                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+                .cross_axis_alignment(CrossAxisAlignment::Center),
+                (!row1_indices.is_empty()).then(|| {
+                    sized_box(
+                        canvas(move |state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
+                            let c = car_catalog();
+                            let specs: Vec<_> =
+                                row1_indices.iter().map(|&i| &c.cars[i]).collect();
+                            let mut painter = masonry::imaging::Painter::new(scene);
+                            render_garage_thumb_strip(
+                                &mut painter,
+                                &mut state.resources.car_sprites,
+                                &specs,
+                                &sel_id_r1,
+                                c.thumb_grid,
+                                c.thumb_size,
+                                size,
+                            );
+                        })
+                        .alt_text("Car catalog top-down thumbnails row 1"),
+                    )
+                    .height(44.px())
+                }),
+                (!row2_indices.is_empty()).then(|| {
+                    sized_box(
+                        canvas(move |state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
+                            let c = car_catalog();
+                            let specs: Vec<_> =
+                                row2_indices.iter().map(|&i| &c.cars[i]).collect();
+                            let mut painter = masonry::imaging::Painter::new(scene);
+                            render_garage_thumb_strip(
+                                &mut painter,
+                                &mut state.resources.car_sprites,
+                                &specs,
+                                &sel_id_r2,
+                                c.thumb_grid,
+                                c.thumb_size,
+                                size,
+                            );
+                        })
+                        .alt_text("Car catalog top-down thumbnails row 2"),
+                    )
+                    .height(44.px())
+                }),
+                flex_col(car_rows)
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .gap(3.px()),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Stretch)
+            .gap(6.px()),
+        ),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+    .gap(8.px())
+}
+
 pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let tab = state.active_tab;
     let session_name = state.sim.session.name().to_string();
@@ -515,6 +872,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let tab_body: Box<AnyWidgetView<AppState>> = match tab {
         PitTab::Timing => Box::new(
             flex_col((
+                circuit_selector_card(state),
                 timing_tower_card(state),
                 track_controls_card(state),
                 conditions_and_pit_card(state),
@@ -524,6 +882,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .cross_axis_alignment(CrossAxisAlignment::Stretch)
             .gap(8.px()),
         ),
+        PitTab::Garage => Box::new(garage_tab(state)),
         PitTab::Programme => Box::new(programme_tab(state)),
     };
 
@@ -549,13 +908,18 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
                 })
                 .disabled(tab == PitTab::Timing)
                 .flex(1.0),
-                text_button("Programme (30)", |state: &mut AppState| {
+                text_button("Garage", |state: &mut AppState| {
+                    state.active_tab = PitTab::Garage;
+                })
+                .disabled(tab == PitTab::Garage)
+                .flex(1.0),
+                text_button("30 Langs", |state: &mut AppState| {
                     state.active_tab = PitTab::Programme;
                 })
                 .disabled(tab == PitTab::Programme)
                 .flex(1.0),
             ))
-            .gap(6.px()),
+            .gap(5.px()),
             // Scrollable pit wall content
             portal(
                 sized_box(tab_body).padding(Padding {

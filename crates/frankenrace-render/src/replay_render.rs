@@ -6,7 +6,7 @@ use masonry::parley::{FontContext, FontWeight, LayoutContext};
 use masonry::peniko::Color;
 
 use crate::assets::RenderResources;
-use crate::sprites::draw_car_vector;
+use crate::sprites::draw_car_model;
 use crate::text::{FontKind, TextAlign, draw_text};
 use crate::world::draw_ground_and_wet;
 
@@ -52,6 +52,8 @@ pub fn render_replay_film<S: PaintSink + ?Sized>(
     draw_ground_and_wet(
         painter,
         fit_xf,
+        vw,
+        vh,
         resources,
         sim,
         Some([water_lvl; SECTOR_COUNT]),
@@ -59,16 +61,28 @@ pub fn render_replay_film<S: PaintSink + ?Sized>(
 
     let beam = resources.headlamp_beam.clone();
     let light = sim.light;
+    let car_specs: Vec<_> = sim
+        .cars
+        .iter()
+        .take(4)
+        .map(|c| sim.car_model_for(c.name))
+        .collect();
     for (i, c) in sim.cars.iter().take(4).enumerate() {
         let k = 3 + i * 4;
-        let car_xf = fit_xf * Affine::translate((frame[k], frame[k + 1])) * Affine::rotate(frame[k + 2]);
         let state_bits = frame[k + 3] as i32;
         let pit_phase = if (state_bits & 2) != 0 { 3 } else { 0 };
-        draw_car_vector(
+        draw_car_model(
             painter,
             font_cx,
             layout_cx,
-            car_xf,
+            fit_xf,
+            frame[k],
+            frame[k + 1],
+            frame[k + 2],
+            Affine::IDENTITY,
+            0.0,
+            car_specs[i],
+            &mut resources.car_sprites,
             c.name,
             240.0,
             pit_phase,
