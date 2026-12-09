@@ -9,6 +9,17 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 
+PHYSICAL_FIELDS = (
+    "length_m", "width_m", "width_with_mirrors_m", "wheelbase_m", "rear_track_m",
+    "mass_kg", "front_weight", "cg_height_m", "front_drive_fraction", "power_kw", "power_rpm",
+    "torque_nm", "torque_rpm", "redline_rpm", "gears", "gear_count", "final_drive",
+    "reverse_ratio", "gearset_reduction", "torque_curve", "road_load", "governed_speed_mps",
+    "electric_drive", "cvt", "steering_lock_rad", "service_brake_mu", "front_brake_torque_nm",
+    "rear_brake_torque_nm", "handbrake_torque_nm", "front_tire_radius_m", "rear_tire_radius_m",
+    "tire_radius_m", "drag_area_m2", "lift_area_m2", "lateral_mu", "tire_mu",
+)
+
+
 def load(path):
     return json.loads((ASSETS / path).read_text())
 
@@ -26,19 +37,22 @@ def check_published(identifier, record):
                 raise ValueError(f"{identifier}: gears must contain positive ratios")
             if layer.get("gear_count", len(ratios)) != len(ratios):
                 raise ValueError(f"{identifier}: gear count differs from ratio count")
+        if "reverse_ratio" in layer:
+            ratio = layer["reverse_ratio"]
+            if not isinstance(ratio, (int, float)) or not math.isfinite(ratio) or ratio < 0:
+                raise ValueError(f"{identifier}: invalid reverse ratio")
 
 
 def field_sources(car, game, published, game_sources):
-    fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight", "front_drive_fraction",
-              "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load",
-              "governed_speed_mps", "redline_rpm", "rear_track_m", "electric_drive", "cvt", "steering_lock_rad",
-              "service_brake_mu", "front_brake_torque_nm", "rear_brake_torque_nm", "handbrake_torque_nm",
-              "front_tire_radius_m", "rear_tire_radius_m")
     source = {}
     estimates = published.get("estimated", {})
     overrides = {**estimates, **published}
     changed_engine = any(k in overrides for k in ("power_kw", "power_rpm", "torque_nm", "torque_rpm"))
-    for key in fields:
+    changed_gearset = "cvt" in overrides or any(
+        key in overrides and overrides[key] != game.get(key)
+        for key in ("gears", "gear_count", "final_drive")
+    )
+    for key in PHYSICAL_FIELDS:
         if key in published:
             source[key] = published["source"]
         elif key in estimates:
@@ -47,6 +61,12 @@ def field_sources(car, game, published, game_sources):
             source[key] = "Curve estimated from effective engine ratings"
         elif key == "gears" and "gear_count" in overrides and overrides["gear_count"] != game.get("gear_count"):
             source[key] = "Ratios estimated for published gear count"
+        elif key == "reverse_ratio" and car["class"] in ("bike", "copbike", "chopper"):
+            source[key] = "Motorcycle constraint"
+        elif key == "reverse_ratio" and changed_gearset:
+            source[key] = "First-gear fallback for replacement gearbox"
+        elif key == "gearset_reduction" and (changed_gearset or key not in game):
+            source[key] = "No secondary reduction specified for selected gearbox"
         elif key in game:
             source[key] = game_sources[key]
             if game.get(key + "_estimated"):
@@ -122,7 +142,9 @@ def main():
             bulk_fields.update(imported["field_sources"].keys())
         if records:
             layers.append(records["source"])
-            coverage["with published inputs"] += 1
+            coverage["with authored profiles"] += 1
+            if set(PHYSICAL_FIELDS).intersection(records):
+                coverage["with published inputs"] += 1
             for k in ("length_m", "width_m", "wheelbase_m", "mass_kg", "power_kw",
                       "torque_nm", "gears", "road_load", "torque_curve", "governed_speed_mps"):
                 if k in records:
@@ -147,7 +169,10 @@ def main():
                               "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))
             return
-    result = {"catalog_entries": len(cars), "with_any_published_or_bulk_input": len(published.keys() | bulk.keys()),
+    measured_fields = set(PHYSICAL_FIELDS)
+    sourced = set(bulk) | {ident for ident, record in published.items() if measured_fields.intersection(record)}
+    result = {"catalog_entries": len(cars), "with_any_published_or_bulk_input": len(sourced),
+              "with_authored_or_bulk_profile": len(published.keys() | bulk.keys()),
               "by_game": dict(collections.Counter(c["game"] for c in cars)),
               "coverage": dict(coverage), "published_fields": dict(published_fields), "bulk_fields": dict(bulk_fields),
               "additional_fields_over_mc3_handling": dict(supplemental_fields),

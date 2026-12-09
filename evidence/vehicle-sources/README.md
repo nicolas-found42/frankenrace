@@ -13,7 +13,7 @@ A 46-pair stress test used 15 actual catalog entries, 37 public vehicle rows and
 | TypeSafe Jev with confidence and margin thresholds | 6 | 0 |
 | Strict checks with Jev on abstentions | 8 | 0 |
 
-Original game records provide a second way to obtain inputs at scale. A comparison with 1,870 published reference values across 301 catalog IDs tested the original vehicle ID, the class fallback and transfer from another game's nearest name. Against the same 191 wheelbase references, the exact donor ID reduced mean absolute error from 124.74 to 5.99 mm. For mass the corresponding figures were 226.17 and 15.50 kg across 127 cases. For power they were 299.35 and 8.51 kW across 220 cases. Power agreement depended heavily on the game. GT4 had 0.87 kW mean error across 206 examples, while the five MC3 examples averaged 328.55 kW. These rates apply to the reference set and measurement definitions in the report. [Per-source and held-out comparisons](../vehicle-source-comparison.json)
+Original game records provide a second way to obtain inputs at scale. A comparison with 1,874 published reference values across 304 catalog IDs tested the original vehicle ID, the class fallback and transfer from another game's nearest name. Against the same 191 wheelbase references, the exact donor ID reduced mean absolute error from 124.74 to 5.99 mm. For mass the corresponding figures were 226.17 and 15.50 kg across 127 cases. For power they were 299.35 and 8.51 kW across 220 cases. Power agreement depended heavily on the game. GT4 had 0.87 kW mean error across 206 examples, while the five MC3 examples averaged 328.55 kW. These rates apply to the reference set and measurement definitions in the report. [Per-source and held-out comparisons](../vehicle-source-comparison.json)
 
 ## Results by source
 
@@ -29,6 +29,8 @@ Original game records provide a second way to obtain inputs at scale. A comparis
 | [Nissan Heritage, 382 exhibits](nissan/README.md) | Nine groups of dimensions corroborated, including nine independent rear-track controls. All qualifying dimensions were already supplied. |
 | [Transport Canada CVS, 21,773 relevant vehicle-year rows](canada/README.md) | Nine dimension values corroborate native data across seven vehicles. The market evidence did not qualify any new inputs. |
 | [Original MC3 drivetrains](mc3-drivetrain.md) | All 94 stock and upgraded pairs had matching native categories. Sixty-six rear-drive and seven front-drive assignments qualified. The other 21 retain their native codes for inspection. |
+| [GT4 native gearing](gt4-generated-gears.md) | All 730 original stock configurations have forward and reverse gearing. For 127 generated sets, original executable instructions reproduced all 854 active gear slots. [Three conflicting fixed rows](gt4-fixed-gear-conflicts.md) and [positive and negative reverse controls](gt4-stock-reverse/README.md) document the limits of physical transfer. |
+| [GT4 reverse and nonconventional powertrains](gt4-reverse.md) | Two explicit no-powered-reverse overrides from the documented 1886 drivetrains. Fixed MG2 reductions corroborated for both Prius generations. |
 | [Original tracks from three games](track-geometry.md) | 178 GT1 nominal rear treads and 129 neutral-pose rear tracks from the two Midnight Club games. Published dimensions retain precedence. |
 | [NHTSA mass properties and rollover testing](nhtsa-inertia/README.md) | The historical tables contain 423 measured yaw inertias. Direct vehicle-specific transfer to this roster qualified zero after identity and loading checks. |
 
@@ -40,7 +42,9 @@ Measured road cars also provide a way to test the rectangular-chassis inertia ap
 
 ## Reproduce the runtime audit
 
-The catalog audit finds 431 IDs with at least one input from a published configuration or one of the new external bulk sources. The bulk compiler validates each accepted field against its permitted source and units, preserves row identifiers, rejects conflicting values and prevents an import from overwriting an authored field. The independent Rust export exercises the same lookup as the race. Its checker compares every supported selected source field in the export, including full ratio vectors and torque, hybrid and road-load curves. One vector counts as one comparison. Unmeasured solver defaults have no source reference to compare. [Field totals and mismatches](runtime-checks.json)
+The [GT4 secondary final-drive reconstruction](gt4-secondary-final-drives.md) documents the original gear-to-shaft mapping for 22 fixed gearsets, independent manufacturer controls and held-out performance comparisons.
+
+The catalog audit finds 434 IDs with a published or qualified bulk physical field. A further Tamora profile uses a documented estimate for its standard gearset. The bulk compiler validates each accepted field against its permitted source and units, preserves row identifiers, rejects conflicting values and prevents an import from overwriting an authored field. The independent Rust export exercises the same lookup as the race. Its checker compares every supported selected source field in the export, including full ratio vectors and torque, hybrid and road-load curves. One vector counts as one comparison. Unmeasured solver defaults have no source reference to compare. [Field totals and mismatches](runtime-checks.json)
 
 ```sh
 python3 tools/vehicle_specs/compile_profiles.py --check
@@ -52,4 +56,4 @@ diff -u evidence/vehicle-sources/runtime-checks.json /tmp/frankenrace-checks.jso
 python3 scripts/audit-vehicle-specs.py --car midnight-club-los-angeles/mcla_vpd_mit_eclipse_09
 ```
 
-The challenge mutates wheelbase, road load, engine torque, hybrid tractive effort, stock brake-force capacity and the service-braking coefficient. It also substitutes first gear for each distinct sourced bulk reverse ratio and drops a catalog ID. Each mutation must be detected. Original-source replays in the individual reports independently check identity, dimensions and units. The [instrumented comparisons](../vehicle-benchmark-references.md) and [two recorded steering replays](../stanford-replay.md) evaluate vehicle motion.
+The challenge mutates wheelbase, road load, engine torque, hybrid tractive effort, stock brake-force capacity and the service-braking coefficient. It also changes a secondary reduction, substitutes first gear for every differing reverse ratio among donor and externally sourced reverse profiles, and drops a catalog ID. Each mutation must be detected. Original-source replays in the individual reports independently check identity, dimensions and units. The [instrumented comparisons](../vehicle-benchmark-references.md) and [two recorded steering replays](../stanford-replay.md) evaluate vehicle motion.

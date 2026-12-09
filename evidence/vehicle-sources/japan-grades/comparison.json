@@ -119,7 +119,7 @@
           "ucar": 1.465
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.0,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.0
@@ -242,7 +242,7 @@
           "ucar": 1.53
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.186,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.186
@@ -774,7 +774,7 @@
           "ucar": 1.53
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.186,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.186
@@ -1096,7 +1096,7 @@
           "ucar": 1.47
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.583,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.583
@@ -1197,7 +1197,7 @@
           "ucar": 1.47
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.0,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.0
@@ -1486,7 +1486,7 @@
           "ucar": 1.53
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.186,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.186
@@ -1661,7 +1661,7 @@
           "ucar": 1.48
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.0,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.0
@@ -1917,7 +1917,7 @@
           "ucar": 1.46
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.288,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.288
@@ -3815,7 +3815,7 @@
           "ucar": 1.49
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -3916,7 +3916,7 @@
           "ucar": 1.49
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -4171,7 +4171,7 @@
           "ucar": 1.48
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -4271,7 +4271,7 @@
           "ucar": 1.48
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 3.369,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 3.369
@@ -4534,7 +4534,7 @@
           "ucar": 1.505
         },
         "reverse_ratio": {
-          "native_donor_value": null,
+          "native_donor_value": 1.957,
           "oem": null,
           "status": "no_independent_exact_field",
           "ucar": 1.957
@@ -4610,7 +4610,7 @@
       "chassis": [],
       "cvt": false,
       "drive": "rwd",
-      "gear_count": null,
+      "gear_count": 4,
       "make": "NISSAN",
       "name": "Nissan BLUEBIRD Hardtop 1800SSS (910) '79",
       "name_only": "/ucar/catalog/brand-NISSAN/car-BLUEBIRD/198910/1501543/",

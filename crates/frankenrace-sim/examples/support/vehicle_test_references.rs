@@ -53,6 +53,28 @@ const NISSAN_TEST: RoadTest = RoadTest {
     ],
 };
 
+const S2000_AUTOWEEK: RoadTest = RoadTest {
+    configuration: "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+    published: "Autoweek, period S2000 road test",
+    source: "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+    protocol: "Instrumented standing-start times. Test payload and rollout protocol are unspecified.",
+    endpoints: &[
+        ("0–30 mph", 2.02),
+        ("0–60 mph", 5.75),
+        ("0–100 km/h", 6.00),
+        ("quarter-mile elapsed", 14.27),
+        ("quarter-mile final 66-ft average", 97.8),
+    ],
+};
+
+const S2000_CAR_AND_DRIVER: RoadTest = RoadTest {
+    configuration: S2000_AUTOWEEK.configuration,
+    published: "Car and Driver, August 1999 issue",
+    source: "https://www.caranddriver.com/reviews/a15142081/2000-honda-s2000-archived-test-review/",
+    protocol: "Instrumented US launch-model test. The car had 345 miles and the driver reported a bog despite launching near 8000 rpm. Curb weight 2780 lb.",
+    endpoints: &[("0–100 mph", 16.4)],
+};
+
 const PRIUS_THS_TEST: RoadTest = RoadTest {
     configuration: "2002 US Toyota Prius sedan, first-generation THS",
     published: "MotorTrend, High-Mileage Hybrids",
@@ -251,6 +273,15 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             &NISSAN_TEST,
             "instrumented",
             "representative trim for asset",
+        ),
+        "gran-turismo-4/gt4_hond0049" => (
+            if metric == "0–100 mph" {
+                &S2000_CAR_AND_DRIVER
+            } else {
+                &S2000_AUTOWEEK
+            },
+            "instrumented",
+            "US AP1 launch model proxy for the 1999 Japanese S2000",
         ),
         "midnight-club-3-remix/mc3_vp_g500_03" => (
             &G500_CLAIM,

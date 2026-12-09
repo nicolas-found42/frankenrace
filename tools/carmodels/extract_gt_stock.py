@@ -22,6 +22,8 @@ from pathlib import Path
 import struct
 import sys
 
+from gt4_generated_gears import stock_gear_fields
+
 REPO = Path(__file__).resolve().parents[2]
 GT1 = "gran-turismo"
 GT4 = "gran-turismo-4"
@@ -269,6 +271,35 @@ def gt4_tire_radius(tire):
     )
 
 
+def gt4_gearset_reduction(gear):
+    # The expanded drivetrain builder copies GEAR +30 and +41 into
+    # +0x152/+0x154. The ratio resolver uses only modes 1, 2 and 3.
+    layout = {1: "series", 2: "upper_gears", 3: "middle_gears"}.get(gear[41])
+    secondary = struct.unpack_from("<h", gear, 30)[0]
+    if layout is not None and secondary >= 500:
+        return {"layout": layout, "ratio": secondary / 1000}
+    return None
+
+
+def gt4_fixed_gear_fields(gear, count):
+    # The native constructor at 0x34b0dc bounds the loop by GEAR[36].
+    # At 0x34b190 a forward slot under 100 ends the set after first gear.
+    first, *remaining = struct.unpack_from(f"<{count}h", gear)
+    reverse = struct.unpack_from("<h", gear, 22)[0]
+    if min(first, reverse) < 100:
+        raise ValueError("Unsupported GT4 fixed first or reverse ratio")
+    ratios = [first]
+    for ratio in remaining:
+        if ratio < 100:
+            break
+        ratios.append(ratio)
+    return {
+        "gear_count": len(ratios),
+        "gears": [ratio / 1000 for ratio in ratios],
+        "reverse_ratio": reverse / 1000,
+    }
+
+
 def read_gt4(carmodels, published_ratings):
     from gt4_specdb import Table, car_specs, strings
 
@@ -308,8 +339,6 @@ def read_gt4(carmodels, published_ratings):
         power_rpm_id, torque_rpm_id = struct.unpack_from("<2i", engine, 16)
         final_drive = struct.unpack_from("<h", gear, 28)[0]
         gear_count, gear_flag = gear[36:38]
-        forward = struct.unpack_from("<11h", gear)
-        ratios = forward[:gear_count]
         profile = {
             "source": "GT4 stock game data",
             "length_m": spec["length_mm"] / 1000,
@@ -394,11 +423,14 @@ def read_gt4(carmodels, published_ratings):
         if not 1 <= gear_count <= 8:
             raise ValueError(f"Unsupported GT4 stock gear count for {code}")
         if gear_flag != 0:
-            # Runtime generates the individual ratios from the stock settings.
+            if not standard_wheels or cars[spec["label"]][19] == 6:
+                raise ValueError(f"Unsupported GT4 stock gear radius for {code}")
             profile["gear_count"] = gear_count
-        elif all(ratio > 0 for ratio in ratios) and not any(forward[gear_count:]):
-            profile["gear_count"] = gear_count
-            profile["gears"] = [ratio / 1000 for ratio in ratios]
+            profile.update(stock_gear_fields(gear, engine, drivetrain, spec))
+        else:
+            profile.update(gt4_fixed_gear_fields(gear, gear_count))
+            if reduction := gt4_gearset_reduction(gear):
+                profile["gearset_reduction"] = reduction
         profiles["GT4_" + code.upper()] = profile
     return profiles
 

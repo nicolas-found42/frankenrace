@@ -1,4 +1,52 @@
 {
+  "gran-turismo-4/gt4_fiat0004": {
+    "source": "Fiat Turbo Plus factory count + corroborated gearing estimate",
+    "gear_count": 6,
+    "estimated": {
+      "gears": [3.8, 2.235, 1.52, 1.156, 0.914, 0.816]
+    },
+    "references": [
+      "https://www.media.stellantis.com/it-it/fiat/press/motor-show-di-bologna-1999-coup-eacute-fiat",
+      "https://www.goo-net.com/catalog/FIAT/COUPE_FIAT/9001307/"
+    ],
+    "evidence": {
+      "variant": "Fiat Coupé 2.0 20V Turbo Plus",
+      "field_sources": {
+        "gear_count": "https://www.media.stellantis.com/it-it/fiat/press/motor-show-di-bologna-1999-coup-eacute-fiat"
+      },
+      "field_source_types": {
+        "gear_count": "primary"
+      },
+      "estimated_field_sources": {
+        "gears": {
+          "source": "https://www.goo-net.com/catalog/FIAT/COUPE_FIAT/9001307/",
+          "basis": "The exact Japanese Turbo Plus catalog agrees with all six GT4 stored forward slots. Fiat's period release confirms the count. GT4 activates only the first five slots."
+        }
+      }
+    }
+  },
+  "gran-turismo-4/gt4_tvr_0007": {
+    "source": "TVR Tamora standard five-speed gearing estimate",
+    "estimated": {
+      "gears": [2.95, 1.95, 1.34, 1.0, 0.8]
+    },
+    "references": [
+      "https://www.evo.co.uk/buying-advice/14098/tvr-tamora-buying-checkpoints",
+      "https://www.goo-net.com/catalog/TVR/TAMORA/9003991/",
+      "https://www.supercars.net/blog/2002-tvr-tamora/",
+      "https://www.tvr-car-club.co.uk/uploads/9/5/1/5/95156928/t350-handbook.pdf#page=69",
+      "https://www.tvr-car-club.co.uk/uploads/9/5/1/5/95156928/2003_-_tamora_-_tuscan_-_tuscan_s_-_cerbera_-_t400r_-_t440r.pdf#page=2"
+    ],
+    "evidence": {
+      "variant": "2002 TVR Tamora 3.6 standard-ratio five-speed manual",
+      "estimated_field_sources": {
+        "gears": {
+          "source": "https://www.tvr-car-club.co.uk/uploads/9/5/1/5/95156928/t350-handbook.pdf#page=69",
+          "basis": "The T350 handbook labels the five standard ratios and distinguishes the optional close set. The five match the Tamora road listing and GT4's last five stored words. The Tamora launch-market catalog and evo confirm the five-speed configuration. The T350 is a compatible ratio reference. GT4 activates a different first-five sequence."
+        }
+      }
+    }
+  },
   "gran-turismo-4/gt4_acra0002": {
     "length_m": 4.38,
     "width_m": 1.695,
@@ -861,7 +909,9 @@
     "torque_rpm": 7500,
     "references": [
       "https://www.honda.co.jp/factbook/auto/s2000/199904/050.html",
-      "https://global.honda/jp/news/1999/4990415.html"
+      "https://global.honda/jp/news/1999/4990415.html",
+      "https://global.honda/jp/technical-review/PDF/011-1/Vol.11-1.pdf#page=173",
+      "https://www.jstage.jst.go.jp/article/hondatechnicalreview/11/1/11_1999_11_1_5/_pdf/-char/en#page=7"
     ],
     "source": "Published grade data + estimates",
     "evidence": {
@@ -903,7 +953,9 @@
         "driven_wheels": [
           "https://www.honda.co.jp/factbook/auto/s2000/199904/050.html",
           "https://global.honda/jp/news/1999/4990415.html"
-        ]
+        ],
+        "redline_rpm": "https://global.honda/jp/technical-review/PDF/011-1/Vol.11-1.pdf#page=173",
+        "torque_curve": "https://www.jstage.jst.go.jp/article/hondatechnicalreview/11/1/11_1999_11_1_5/_pdf/-char/en#page=7"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -914,7 +966,9 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "redline_rpm": "manufacturer_document",
+        "torque_curve": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "source_grades": [
@@ -926,7 +980,105 @@
         }
       ]
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "redline_rpm": 9000,
+    "estimated": {
+      "torque_curve": [
+        [
+          1000,
+          141.9
+        ],
+        [
+          1500,
+          154.8
+        ],
+        [
+          2000,
+          166.5
+        ],
+        [
+          2500,
+          178.1
+        ],
+        [
+          3000,
+          184.2
+        ],
+        [
+          3500,
+          187.1
+        ],
+        [
+          4000,
+          187.1
+        ],
+        [
+          4500,
+          187.1
+        ],
+        [
+          4900,
+          186.5
+        ],
+        [
+          5000,
+          189.7
+        ],
+        [
+          5250,
+          191.3
+        ],
+        [
+          5500,
+          195.5
+        ],
+        [
+          5750,
+          200.3
+        ],
+        [
+          5850,
+          201.9
+        ],
+        [
+          6000,
+          204.2
+        ],
+        [
+          6500,
+          208.7
+        ],
+        [
+          7000,
+          213.9
+        ],
+        [
+          7500,
+          217.708
+        ],
+        [
+          8000,
+          215.5
+        ],
+        [
+          8300,
+          211.551
+        ],
+        [
+          8500,
+          202.9
+        ],
+        [
+          8700,
+          193.2
+        ],
+        [
+          8800,
+          191.0
+        ]
+      ]
+    },
+    "notes": "Honda engineering Table 4 gives an 8800 rpm red zone and 9000 rpm fuel cutoff. The solver uses the cutoff. The estimated JDM F20C torque curve is digitized from Honda engineering Figure 15 at about 1–2 N·m graph resolution. The 7500 and 8300 rpm anchors use Honda’s published peak torque and power. The plotted curve ends around 8800 rpm."
   },
   "gran-turismo-4/gt4_hond0052": {
     "length_m": 4.135,
@@ -2705,6 +2857,27 @@
       ]
     },
     "front_drive_fraction": 1
+  },
+  "gran-turismo-4/gt4_toyt0017": {
+    "name": "Toyota Sprinter Trueno BZ-R (1998)",
+    "variant": "Japanese 1998 Toyota Sprinter Trueno BZ-R AE111 with six-speed manual",
+    "notes": "The GT4 donor has six forward ratios and a 4.529 final drive, consistent with the manual. The Toyota grade page reports 3.250 reverse for that configuration. The four-speed automatic uses 3.272 reverse and a 2.962 final drive.",
+    "references": [
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199804/1002322/",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199804/1002359/"
+    ],
+    "source": "Toyota Japan 1998 Sprinter Trueno BZ-R six-speed manual grade",
+    "reverse_ratio": 3.25,
+    "field_source_types": {"reverse_ratio": "manufacturer_hosted_grade_catalog"},
+    "field_sources": {
+      "reverse_ratio": {
+        "value": 3.25,
+        "unit": "input/output ratio",
+        "source_url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199804/1002322/",
+        "identity_basis": "donor_gearset",
+        "locator": "駆動系, 6速マニュアル, 後退"
+      }
+    }
   },
   "gran-turismo-4/gt4_toyt0018": {
     "length_m": 4.84,
@@ -6358,17 +6531,9 @@
       "cg_height_m": 0.32,
       "tire_mu": 1.35,
       "drag_area_m2": 0.857,
-      "lift_area_m2": 4.31,
-      "final_drive": 3.55,
-      "gears": [
-        2.8,
-        1.91,
-        1.45,
-        1.15,
-        0.94
-      ]
+      "lift_area_m2": 4.31
     },
-    "notes": "845 kg is Mazda Australia’s reported regulatory configuration. Exact operating mass with fuel and driver remains unknown. Torque knots are approximate readings of Figure 6 in SAE 920309 and the peak-power endpoint is calculated. Mazda Global gives a lower bound of 839 kg. Maximum power rpm is used as the shift limit. Rear size gives nominal unloaded radius. Ratios, weight distribution, tire forces are estimates. Aero areas derived at assumed density 1.225 kg/m³ from the designer’s quarter-scale MIRA wind tunnel setup.",
+    "notes": "845 kg is Mazda Australia’s reported regulatory configuration. Exact operating mass with fuel and driver remains unknown. Torque knots are approximate readings of Figure 6 in SAE 920309 and the peak-power endpoint is calculated. Mazda Global gives a lower bound of 839 kg. Maximum power rpm is used as the shift limit. Rear size gives nominal unloaded radius. The gear ratios and final drive use the GT4 stock setup. Weight distribution and tire forces are estimates. Aero areas derived at assumed density 1.225 kg/m³ from the designer’s quarter-scale MIRA wind tunnel setup.",
     "references": [
       "https://www.mazda.com/en/experience/mspr/motorsports/lemans/mazda787b/",
       "https://www.mazda.com.au/mazda-news/mazda-787b-35-years-le-mans-win/",
@@ -10269,10 +10434,12 @@
   "gran-turismo-4/gt4_audi0004": {
     "name": "Audi A3 3.2 quattro (2003)",
     "variant": "German Audi A3 3.2 quattro 3-door, September 2003",
-    "notes": "Audi rated both manual and DSG at the listed engine output and identical dimensions. Peak torque spans 2,500–3,000 rpm. Six forward gears and split final-drive gearing for both. The donor’s published shift and weight evidence points to different transmission columns, so trim-dependent mass and ratios are omitted.",
+    "notes": "Audi rated both manual and DSG at the listed engine output and identical dimensions. Peak torque spans 2,500–3,000 rpm. The donor's six forward ratios match the DSG column within 0.001, so the factory DSG reverse of 3.857 applies to its gearbox. Reverse uses the existing second-output 3.600 final reduction. Donor weight falls under the manual column and the curb mass is unresolved.",
     "references": [
       "https://www.flother-online.de/audi-a3/download/Techn_Daten/8P_2003/A3_3.2quattro_184kw_09_2003.pdf#page=1",
-      "https://www.volkswagen-group.com/en/publications/corporate/annual-report-2003-2321/download?disposition=attachment#page=100"
+      "https://www.volkswagen-group.com/en/publications/corporate/annual-report-2003-2321/download?disposition=attachment#page=100",
+      "https://www.a3-quattro.de/a3quattroneu/images/Audi%20_A3_32.PDF#page=1",
+      "https://www.volkspage.net/technik/ssp/ssp/SSP_308.pdf#page=25"
     ],
     "source": "German Audi A3 3.2 quattro 3-door, September 2003 reference",
     "length_m": 4.203,
@@ -10282,7 +10449,18 @@
     "power_rpm": 6300,
     "torque_nm": 320,
     "torque_rpm": 2500,
-    "gear_count": 6
+    "gear_count": 6,
+    "reverse_ratio": 3.857,
+    "field_source_types": {"reverse_ratio": "manufacturer_document"},
+    "field_sources": {
+      "reverse_ratio": {
+        "value": 3.857,
+        "unit": "input/output ratio",
+        "source_url": "https://www.a3-quattro.de/a3quattroneu/images/Audi%20_A3_32.PDF#page=1",
+        "identity_basis": "donor_gearset",
+        "locator": "Antrieb / Kraftübertragung, Audi A3 3.2 quattro (DSG), Getriebeübersetzung im Rückwärtsgang"
+      }
+    }
   },
   "gran-turismo-4/gt4_audi0005": {
     "name": "Audi RS 6 saloon (2002)",
@@ -14381,11 +14559,35 @@
     "source": "Mercedes-Benz museum + donor estimates",
     "power_kw": 0.55,
     "power_rpm": 400,
-    "notes": "Historical 1886 Benz Patent Motor Car model 1. Output is factory quoted; GT supplies chassis and driveline data.",
+    "reverse_ratio": 0.0,
+    "field_sources": {
+      "reverse_ratio": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/Benz-patent-motor-car-Model-1.xhtml?oid=4376"
+    },
+    "field_source_types": {
+      "reverse_ratio": "manufacturer_document"
+    },
+    "notes": "Historical 1886 Benz Patent Motor Car Model 1. Factory archive specifies one forward speed and no powered reverse. GT supplies chassis and forward driveline data.",
     "references": [
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/Benz-patent-motor-car-Model-1.xhtml?oid=4376",
       "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html",
       "https://automobiel.mercedes-benz-clubs.com/wp-content/uploads/sites/5/2016/02/PI_130_Jahre_Automobil.pdf"
     ]
+  },
+  "gran-turismo-4/gt4_dmlr0001": {
+    "source": "Mercedes-Benz historical documentation + GT4 donor estimates",
+    "reverse_ratio": 0.0,
+    "field_sources": {
+      "reverse_ratio": "https://www.mercedes-benz-muenchen.de/passengercars/news/adventskalender/tuerchen-2.html"
+    },
+    "field_source_types": {
+      "reverse_ratio": "manufacturer_document"
+    },
+    "references": [
+      "https://www.mercedes-benz-muenchen.de/passengercars/news/adventskalender/tuerchen-2.html",
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/Daimler-motor-carriage-1886.xhtml?oid=5903",
+      "https://dingler.bbaw.de/articles/ar314035.html"
+    ],
+    "notes": "1886 four-wheel Daimler motor carriage. Mercedes-Benz documents two forward speeds and no powered reverse. Figures 49 and 50 in the 1899 exhibition report describe the two forward belt paths and a disengaged stationary position. GT4 supplies the forward driveline."
   },
   "gran-turismo-4/gt4_acra0003": {
     "source": "Acura US 1991 NSX 5MT + estimates",

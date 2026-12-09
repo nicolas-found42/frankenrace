@@ -61,6 +61,7 @@ MODEL_SCOPES = {
     "representative production model for asset labeled 2004": "representative_configuration",
     "same launch period, 1.4 L engine and CVT; representative trim": "representative_configuration",
     "same generation and model year, US test of a Japanese-market asset": "market_proxy",
+    "US AP1 launch model proxy for the 1999 Japanese S2000": "year_and_market_proxy",
     "same generation, US model year 2004 proxy for Japanese-market 2003 Touring": "year_and_market_proxy",
     "earlier model-year proxy for 2004 Vanquish": "model_year_proxy",
     "same standard road variant and R230 body": "same_configuration",

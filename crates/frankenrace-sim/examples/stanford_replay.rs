@@ -91,6 +91,7 @@ impl Chassis {
             ],
             gear_count: 4,
             final_drive: self.diff_ratio,
+            gearset_reduction: None,
             reverse_ratio: 3.0,
             lift_area_m2: 0.0,
             tire_radius_m: rear_circumference / TAU,

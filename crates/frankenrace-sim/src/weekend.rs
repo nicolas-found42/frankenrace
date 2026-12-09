@@ -1007,6 +1007,7 @@ impl WeekendSim {
             return;
         }
 
+        let handling = self.car_model_for(self.cars[i].name).running_gear();
         // 5. Kotlin manual controls
         if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
             let gamepad = input.active_gamepad();
@@ -1023,7 +1024,6 @@ impl WeekendSim {
                 | (i32::from(input.brake) << 1)
                 | (i32::from(input.handbrake) << 2);
             let pedals = self.rt.kotlin_pedals(0, key_mask).unwrap_or(key_mask);
-            let has_powered_reverse = !self.car_model_for(self.cars[i].name).is_bike();
             let c = &mut self.cars[i];
             c.ai_reverse_started_s = None;
             c.steer = new_steer;
@@ -1031,7 +1031,7 @@ impl WeekendSim {
             c.brake = gamepad.map_or_else(|| f64::from((pedals >> 1) & 1), |pad| pad.brake);
             c.handbrake = (pedals & 4) != 0;
             // Direction changes require a stop. The brake key always holds the car.
-            let request_reverse = has_powered_reverse && input.reverse && !input.throttle;
+            let request_reverse = handling.has_powered_reverse() && input.reverse && !input.throttle;
             if c.speed < crate::WORLD_UNITS_PER_METER * 0.1 {
                 c.dynamics.reverse_selected = request_reverse;
             }
@@ -1057,7 +1057,6 @@ impl WeekendSim {
         } else {
             f64::INFINITY
         };
-        let handling = self.car_model_for(self.cars[i].name).running_gear();
         let slipstream = self.slipstream_factor(i);
         let route = self.active_route();
         let basis = step_car_on_surface(
@@ -1275,14 +1274,14 @@ impl WeekendSim {
         let order = ((command >> 22) & 3) as i32;
         // Engine torque at low gearing can use the driven axle's entire grip
         // budget. Leave room for the lateral force requested by the steering.
-        let gear_ratio = car
-            .dynamics
-            .cvt_ratio
-            .unwrap_or(gear.gears[car.dynamics.gear.saturating_sub(1)]);
+        let gear_ratio = gear.forward_drive_ratio(
+            car.dynamics.gear.saturating_sub(1),
+            car.dynamics.cvt_ratio,
+        );
         let peak_drive_force = if let Some(hybrid) = gear.hybrid {
             hybrid.drive(car.speed / SCALE, 1.0).0
         } else {
-            gear.torque_nm * gear_ratio * gear.final_drive * gear.drive_efficiency / gear.tire_radius_m
+            gear.torque_nm * gear_ratio * gear.drive_efficiency / gear.tire_radius_m
         };
         let peak_drive_accel = peak_drive_force / gear.operating_mass_kg();
         let front_share = gear.front_weight / gear.front_drive_fraction.max(1e-6);
@@ -1300,7 +1299,7 @@ impl WeekendSim {
         c.throttle = pedal.clamp(0.0, throttle_limit);
         c.brake = (-pedal).max(0.0);
         c.handbrake = (command & (1 << 21)) != 0;
-        apply_ai_wall_recovery(c, gear.is_motorcycle, heading, recovery_heading, self.race_time);
+        apply_ai_wall_recovery(c, gear.has_powered_reverse(), heading, recovery_heading, self.race_time);
         if may_pit {
             c.wanted = order - 1;
             c.plan_at = self.race_time;
@@ -2244,7 +2243,7 @@ impl WeekendSim {
 
 fn apply_ai_wall_recovery(
     car: &mut CarState,
-    is_motorcycle: bool,
+    has_powered_reverse: bool,
     heading: f64,
     track_heading: f64,
     now: f64,
@@ -2257,7 +2256,7 @@ fn apply_ai_wall_recovery(
         forward[0] * nx + forward[1] * ny < -0.5
     });
     if car.ai_reverse_started_s.is_none() && speed_mps < 0.20 && car.throttle > 0.0
-        && nose_against_wall && !is_motorcycle
+        && nose_against_wall && has_powered_reverse
     {
         car.ai_reverse_started_s = Some(now);
     }
@@ -2318,6 +2317,30 @@ pub(crate) mod tests {
         sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
         assert_eq!(sim.player().throttle, 0.0);
         assert_eq!(sim.player().brake, 0.0);
+    }
+
+    #[test]
+    fn manual_reverse_respects_each_historical_transmission() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        for (code, powered) in [
+            ("gran-turismo-4/gt4_benz0001", false),
+            ("gran-turismo-4/gt4_dmlr0001", false),
+            ("gran-turismo-4/gt4_hond0012", true),
+        ] {
+            sim.set_car_model(0, code);
+            sim.start_from_grid();
+            sim.auto_drive = false;
+            sim.phase = RacePhase::Racing;
+            sim.step(
+                1.0 / 60.0,
+                InputState { reverse: true, ..InputState::default() },
+                1000.0,
+                640.0,
+            );
+            assert_eq!(sim.player().dynamics.reverse_selected, powered, "{code}");
+            assert_eq!(sim.player().throttle > 0.0, powered, "{code}");
+        }
     }
 
     #[test]
@@ -2390,16 +2413,16 @@ pub(crate) mod tests {
             angular_impulse_z_nms: 0.0,
         });
         let position = [car.x, car.y];
-        apply_ai_wall_recovery(car, true, 0.0, 1.0, 10.0);
-        assert!(!car.dynamics.reverse_selected);
         apply_ai_wall_recovery(car, false, 0.0, 1.0, 10.0);
+        assert!(!car.dynamics.reverse_selected);
+        apply_ai_wall_recovery(car, true, 0.0, 1.0, 10.0);
         assert!(car.dynamics.reverse_selected && car.throttle > 0.0 && car.steer < 0.0);
         car.dynamics.wall_strike = None;
         car.speed = crate::WORLD_UNITS_PER_METER;
-        apply_ai_wall_recovery(car, false, 0.2, 1.0, 12.0);
+        apply_ai_wall_recovery(car, true, 0.2, 1.0, 12.0);
         assert!(car.dynamics.reverse_selected && car.throttle == 0.0 && car.brake > 0.0);
         car.speed = 0.0;
-        apply_ai_wall_recovery(car, false, 0.2, 1.0, 13.0);
+        apply_ai_wall_recovery(car, true, 0.2, 1.0, 13.0);
         assert!(!car.dynamics.reverse_selected);
         assert_eq!([car.x, car.y], position);
     }

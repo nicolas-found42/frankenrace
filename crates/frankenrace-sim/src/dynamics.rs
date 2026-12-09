@@ -28,6 +28,10 @@ pub struct DynamicsState {
     pub gear: usize,
     /// Active Drive variator input/output ratio, before final drive. Dimensionless.
     pub cvt_ratio: Option<f64>,
+    /// Selected shaft-to-wheel reduction, including the final drive.
+    pub selected_overall_ratio: Option<f64>,
+    /// Shaft speed the wheels imply with the clutch locked, before RPM limiting.
+    pub wheel_implied_input_rpm: Option<f64>,
     pub reverse_selected: bool,
     pub ax_mps2: f64,
     pub ay_mps2: f64,
@@ -82,7 +86,7 @@ pub(crate) fn advance_on_road(
         yaw_rate: car.ang_vel,
     };
     let mut state = car.dynamics;
-    let reverse_blocked = spec.is_motorcycle && state.reverse_selected;
+    let reverse_blocked = !spec.has_powered_reverse() && state.reverse_selected;
     if reverse_blocked {
         state.reverse_selected = false;
     }
@@ -469,6 +473,8 @@ fn drive_force(
         state.shift_remaining_s = 0.0;
         state.shift_cooldown_s = 0.0;
         state.cvt_ratio = None;
+        state.selected_overall_ratio = None;
+        state.wheel_implied_input_rpm = None;
         if state.reverse_selected {
             state.rpm = 0.0;
             return hybrid.reverse_force(
@@ -513,11 +519,11 @@ fn drive_force(
     }
     if spec.cvt.is_none() && !state.reverse_selected && state.shift_cooldown_s == 0.0 {
         let gear = state.gear - 1;
-        let ratio = spec.gears[gear] * spec.final_drive;
+        let ratio = spec.fixed_drive_ratio(gear);
         let locked_rpm = wheel_rpm * ratio;
         let current_pull = full_torque(spec, locked_rpm) * ratio;
         let upshift = gear + 1 < gear_count && {
-            let next_ratio = spec.gears[gear + 1] * spec.final_drive;
+            let next_ratio = spec.fixed_drive_ratio(gear + 1);
             let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
             if throttle >= 0.90 {
                 // At full demand use available wheel force up to the current gear's limit.
@@ -528,7 +534,7 @@ fn drive_force(
             }
         };
         let downshift = gear > 0 && {
-            let previous_ratio = spec.gears[gear - 1] * spec.final_drive;
+            let previous_ratio = spec.fixed_drive_ratio(gear - 1);
             let previous_rpm = wheel_rpm * previous_ratio;
             let previous_pull = full_torque(spec, previous_rpm) * previous_ratio;
             locked_rpm < 0.5 * spec.torque_rpm
@@ -549,14 +555,16 @@ fn drive_force(
     }
 
     let (ratio, direction) = if state.reverse_selected {
-        (spec.reverse_ratio * spec.final_drive, -1.0)
+        (spec.reverse_drive_ratio(), -1.0)
     } else {
         (
-            state.cvt_ratio.unwrap_or(spec.gears[state.gear - 1]) * spec.final_drive,
+            spec.forward_drive_ratio(state.gear - 1, state.cvt_ratio),
             1.0,
         )
     };
     let locked_rpm = wheel_rpm * ratio;
+    state.selected_overall_ratio = Some(ratio);
+    state.wheel_implied_input_rpm = Some(locked_rpm);
     // A single-speed curve explicitly defined at zero shaft RPM is modeled as
     // directly coupled. Other profiles use a simple slipping launch clutch.
     let direct_drive = spec.cvt.is_none()
@@ -741,6 +749,7 @@ mod tests {
             redline_rpm: 7300.0,
             tire_radius_m: 0.32,
             final_drive: 3.8,
+            gearset_reduction: None,
             gears: [3.2, 2.1, 1.5, 1.17, 0.95, 0.8, 0.0, 0.0],
             gear_count: 6,
             reverse_ratio: 3.3,
@@ -846,6 +855,33 @@ mod tests {
         assert!((full_torque(&spec, spec.torque_rpm) - spec.torque_nm).abs() < 1e-8);
         let power_kw = full_torque(&spec, spec.power_rpm) * TAU * spec.power_rpm / 60_000.0;
         assert!((power_kw - spec.power_kw).abs() < 1e-8);
+    }
+
+    #[test]
+    fn stock_auxiliary_gearsets_control_locked_rpm_and_force() {
+        for (code, gear, ratio) in [
+            ("gt4_hond0057", 4, 1.161 * 4.100 * 1.160),
+            ("gt4_vw_0007", 5, 1.108 * 3.272),
+            ("gt4_fdeu0007", 3, 1.333 * 4.238),
+            ("gt4_fdeu0007", 5, 1.333 * 2.871),
+            ("gt4_mits0071", 5, 1.085 * 3.777),
+        ] {
+            let id = format!("gran-turismo-4/{code}");
+            let spec = crate::car_catalog().by_id(&id).unwrap().running_gear();
+            let rpm = 3600.0;
+            let speed = TAU * spec.tire_radius_m * rpm / (60.0 * ratio);
+            let mut state = DynamicsState {
+                gear,
+                shift_cooldown_s: 1.0,
+                ..DynamicsState::default()
+            };
+            let force = drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S, speed);
+            let expected = full_torque(&spec, rpm) * ratio * spec.drive_efficiency / spec.tire_radius_m;
+            assert!((state.selected_overall_ratio.unwrap() - ratio).abs() < 1e-12);
+            assert!((state.wheel_implied_input_rpm.unwrap() - rpm).abs() < 1e-9);
+            assert!((state.rpm - rpm).abs() < 1e-9, "{id} gear {gear}");
+            assert!((force - expected).abs() < 1e-8, "{id} gear {gear}");
+        }
     }
 
     #[test]

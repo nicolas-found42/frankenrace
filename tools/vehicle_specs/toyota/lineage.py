@@ -804,6 +804,9 @@ def assess(
         field: value
         for field, value in {**fields, **extra}.items()
         if result["field_decisions"][field] == "accepted"
+        # Keep the independently identified reverse gear as the selected input.
+        # A different trim can share forward ratios while using a different reverse.
+        or (field == "reverse_ratio" and result["field_decisions"][field] == "corroborates_donor_value")
     }
     if not accepted:
         return result, {}

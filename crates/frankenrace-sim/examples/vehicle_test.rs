@@ -275,9 +275,11 @@ fn trace_row(
             d.rear_axle.lateral_n,
             d.drive_request_n,
         )?;
-        write!(writer, ",")?;
-        if let Some(ratio) = d.cvt_ratio {
-            write!(writer, "{ratio:.6}")?;
+        for channel in [d.cvt_ratio, d.selected_overall_ratio, d.wheel_implied_input_rpm] {
+            write!(writer, ",")?;
+            if let Some(value) = channel {
+                write!(writer, "{value:.6}")?;
+            }
         }
         writeln!(writer)?;
     }
@@ -694,7 +696,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 let mut writer = BufWriter::new(File::create(path)?);
                 writeln!(
                     writer,
-                    "car_id,scenario,target_speed_mps,time_s,x_m,y_m,speed_mps,v_fwd_mps,v_lat_mps,heading_rad,yaw_rate_rad_s,steer,road_wheel_angle_rad,throttle,brake,rpm,gear,ax_mps2,ay_mps2,front_slip_rad,rear_slip_rad,model_front_axle_load_n,model_front_axle_longitudinal_force_n,model_front_axle_lateral_force_n,model_rear_axle_load_n,model_rear_axle_longitudinal_force_n,model_rear_axle_lateral_force_n,model_drive_request_n,cvt_input_output_ratio"
+                    "car_id,scenario,target_speed_mps,time_s,x_m,y_m,speed_mps,v_fwd_mps,v_lat_mps,heading_rad,yaw_rate_rad_s,steer,road_wheel_angle_rad,throttle,brake,rpm,gear,ax_mps2,ay_mps2,front_slip_rad,rear_slip_rad,model_front_axle_load_n,model_front_axle_longitudinal_force_n,model_front_axle_lateral_force_n,model_rear_axle_load_n,model_rear_axle_longitudinal_force_n,model_rear_axle_lateral_force_n,model_drive_request_n,cvt_input_output_ratio,selected_overall_ratio,wheel_implied_input_rpm"
                 )?;
                 trace = Some(writer);
             }

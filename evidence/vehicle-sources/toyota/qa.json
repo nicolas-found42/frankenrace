@@ -181,7 +181,7 @@
         "power_kw": 80.169364,
         "power_rpm": 6000,
         "rear_track_m": 1.435,
-        "reverse_ratio": null,
+        "reverse_ratio": 2.343,
         "steering_lock_rad": null,
         "wheelbase_m": 2.37,
         "width_m": 1.695
@@ -196,7 +196,7 @@
         "power_kw": "corroborates_donor_curve_rating",
         "power_rpm": "corroborates_donor_curve_rating",
         "rear_track_m": "corroborates_donor_value",
-        "reverse_ratio": "accepted",
+        "reverse_ratio": "corroborates_donor_value",
         "steering_lock_rad": "accepted",
         "wheelbase_m": "accepted",
         "width_m": "accepted"
@@ -372,7 +372,7 @@
         "power_kw": 97.085835,
         "power_rpm": 6000,
         "rear_track_m": 1.495,
-        "reverse_ratio": null,
+        "reverse_ratio": 3.272,
         "steering_lock_rad": null,
         "wheelbase_m": 2.6,
         "width_m": 1.775
@@ -387,7 +387,7 @@
         "power_kw": "corroborates_donor_curve_rating",
         "power_rpm": "corroborates_donor_curve_rating",
         "rear_track_m": "corroborates_donor_value",
-        "reverse_ratio": "accepted",
+        "reverse_ratio": "corroborates_donor_value",
         "steering_lock_rad": "accepted",
         "wheelbase_m": "accepted",
         "width_m": "accepted"
@@ -472,7 +472,7 @@
         "power_kw": 191.229675,
         "power_rpm": 6200,
         "rear_track_m": 1.505,
-        "reverse_ratio": null,
+        "reverse_ratio": 3.141,
         "wheelbase_m": 2.7,
         "width_m": 1.74
       },
@@ -486,7 +486,7 @@
         "power_kw": "authored_field_retained",
         "power_rpm": "authored_field_retained",
         "rear_track_m": "corroborates_donor_value",
-        "reverse_ratio": "accepted",
+        "reverse_ratio": "corroborates_donor_value",
         "wheelbase_m": "authored_field_retained",
         "width_m": "authored_field_retained"
       },

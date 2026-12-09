@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 21,
-  "catalog_ids_without_references": 1241,
-  "sources": 25,
-  "published_observations": 68,
+  "catalog_ids_with_references": 22,
+  "catalog_ids_without_references": 1240,
+  "sources": 27,
+  "published_observations": 74,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -18,35 +18,35 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 4
+      "with_reference": 5
     },
     "0–60 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1253,
       "unavailable": 9,
-      "with_reference": 12
+      "with_reference": 13
     },
     "0–100 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1227,
       "unavailable": 35,
-      "with_reference": 4
+      "with_reference": 5
     },
     "0–100 km/h": {
       "unit": "s",
       "run": 1262,
       "available": 1253,
       "unavailable": 9,
-      "with_reference": 3
+      "with_reference": 4
     },
     "quarter-mile elapsed": {
       "unit": "s",
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 8
+      "with_reference": 9
     },
     "quarter-mile exit speed": {
       "unit": "mph",
@@ -60,7 +60,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 8
+      "with_reference": 9
     },
     "60–0 mph": {
       "unit": "ft",
@@ -114,11 +114,11 @@
       "scored_comparisons": 2
     },
     "instrumented": {
-      "catalog_ids": 17,
-      "sources": 17,
-      "published_observations": 57,
-      "comparisons": 69,
-      "scored_comparisons": 69
+      "catalog_ids": 18,
+      "sources": 19,
+      "published_observations": 63,
+      "comparisons": 75,
+      "scored_comparisons": 75
     },
     "manufacturer claim": {
       "catalog_ids": 3,
@@ -151,11 +151,11 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 18,
-      "sources": 20,
-      "published_observations": 57,
-      "comparisons": 71,
-      "scored_comparisons": 71
+      "catalog_ids": 19,
+      "sources": 22,
+      "published_observations": 63,
+      "comparisons": 77,
+      "scored_comparisons": 77
     },
     "published_claim": {
       "catalog_ids": 3,
@@ -223,11 +223,11 @@
       "scored_comparisons": 14
     },
     "year_and_market_proxy": {
-      "catalog_ids": 1,
-      "sources": 1,
-      "published_observations": 2,
-      "comparisons": 2,
-      "scored_comparisons": 2
+      "catalog_ids": 2,
+      "sources": 3,
+      "published_observations": 8,
+      "comparisons": 8,
+      "scored_comparisons": 8
     }
   },
   "simulation_protocols": [
@@ -772,6 +772,139 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 0.9605114556863372,
           "delta": -0.029488544313662768
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.02,
+      "configuration": "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+      "published": "Autoweek, period S2000 road test",
+      "source": "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+      "reference_protocol": "Instrumented standing-start times. Test payload and rollout protocol are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0049",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.5180181171019163,
+          "delta": 0.49801811710191624
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.75,
+      "configuration": "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+      "published": "Autoweek, period S2000 road test",
+      "source": "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+      "reference_protocol": "Instrumented standing-start times. Test payload and rollout protocol are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0049",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.427278267981127,
+          "delta": -0.32272173201887266
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 16.4,
+      "configuration": "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+      "published": "Car and Driver, August 1999 issue",
+      "source": "https://www.caranddriver.com/reviews/a15142081/2000-honda-s2000-archived-test-review/",
+      "reference_protocol": "Instrumented US launch-model test. The car had 345 miles and the driver reported a bog despite launching near 8000 rpm. Curb weight 2780 lb.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0049",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.317227898494473,
+          "delta": -4.082772101505526
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.0,
+      "configuration": "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+      "published": "Autoweek, period S2000 road test",
+      "source": "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+      "reference_protocol": "Instrumented standing-start times. Test payload and rollout protocol are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0049",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.642585727749742,
+          "delta": -0.35741427225025824
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.27,
+      "configuration": "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+      "published": "Autoweek, period S2000 road test",
+      "source": "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+      "reference_protocol": "Instrumented standing-start times. Test payload and rollout protocol are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0049",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.898914555490217,
+          "delta": -0.37108544450978265
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 97.8,
+      "configuration": "2000 US Honda S2000 AP1 roadster, 2.0 L F20C1, 6MT",
+      "published": "Autoweek, period S2000 road test",
+      "source": "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+      "reference_protocol": "Instrumented standing-start times. Test payload and rollout protocol are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0049",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 105.94847919235742,
+          "delta": 8.148479192357428
         }
       ]
     },

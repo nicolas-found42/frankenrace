@@ -252,6 +252,8 @@ def valid(field, value):
         return False
     if field == "driven_axles":
         return value in (0, 1, 2)
+    if field == "reverse_ratio":
+        return value >= 0  # Zero is the documented absence of powered reverse.
     return value > 0
 
 
@@ -313,8 +315,9 @@ def references_for(row):
         elif field == "gear_count" and "gears" in kinds and "gear_count" not in kinds:
             source_key = "gears"
         grade = kinds.get(source_key)
+        field_receipt = urls.get(source_key)
         if grade in TYPE_PRIMARY:
-            source = urls.get(source_key)
+            source = field_receipt.get("source_url") if isinstance(field_receipt, dict) else field_receipt
             proven = [source] if isinstance(source, str) else list(refs)
         elif legacy_heritage and field in LEGACY_HERITAGE_FIELDS:
             proven, grade = list(refs), "legacy_exact_nissan_heritage"
@@ -363,7 +366,8 @@ def references_for(row):
             ):
                 yield field, value, proven, grade, "published_operating_interval"
                 continue
-        if DONOR_SELECTION.search(note):
+        used_donor_gearset = isinstance(field_receipt, dict) and field_receipt.get("identity_basis") == "donor_gearset"
+        if used_donor_gearset or DONOR_SELECTION.search(note):
             yield field, value, proven, grade, "donor_informed_identity"
             continue
         yield field, value, proven, grade, "primary_point"

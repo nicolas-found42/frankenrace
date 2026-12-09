@@ -14,7 +14,7 @@ DIRECT = {
     "steering_lock_rad", "mass_kg", "front_weight", "motorcycle_fuel_l",
     "motorcycle_fluids_and_battery_kg", "cg_height_m", "front_drive_fraction", "electric_drive",
     "power_kw", "power_rpm", "torque_nm", "torque_rpm",
-    "redline_rpm", "final_drive", "reverse_ratio", "lift_area_m2",
+    "redline_rpm", "final_drive", "gearset_reduction", "reverse_ratio", "lift_area_m2",
     "tire_radius_m", "drag_area_m2", "tire_mu", "lateral_mu", "service_brake_mu",
     "cvt", "road_load", "governed_speed_mps", "gears",
     "gear_count", "torque_curve",
@@ -73,6 +73,13 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
         fields["front_drive_fraction"] = (mc3_drivetrain["front_drive_fraction"], "MC3 drivetrain")
     for record, origin in [(stock, "donor"), (bulk, "qualified bulk"), (published, "external")]:
         for layer, label in [(record.get("estimated", {}), origin + " estimate"), (record, origin)]:
+            changes_gearset = "cvt" in layer or any(
+                key in layer and layer[key] != fields.get(key, (None,))[0]
+                for key in ("final_drive", "gear_count", "gears")
+            )
+            if changes_gearset:
+                fields.pop("gearset_reduction", None)
+                fields.pop("reverse_ratio", None)
             if RATINGS.intersection(layer) and "torque_curve" not in layer:
                 fields.pop("torque_curve", None)
             if "gear_count" in layer and fields.get("gear_count", (None,))[0] != layer["gear_count"]:
@@ -146,7 +153,7 @@ def compare(runtime, assets=ASSETS):
                                "expected": value, "actual": observed})
             checks[source] += 1
             by_field[key] += 1
-        for key in ("brake_force_caps_n", "service_brake_mu"):
+        for key in ("brake_force_caps_n", "service_brake_mu", "gearset_reduction"):
             if key not in expected and actual.get(key) is not None:
                 errors.append({"vehicle": ident, "field": key, "source": "unqualified",
                                "expected": None, "actual": actual[key]})
@@ -160,7 +167,7 @@ def challenge(runtime):
     mutated = copy.deepcopy(runtime)
     expected = set()
     challenge_fields = ("wheelbase_m", "road_load", "torque_curve", "hybrid",
-                        "brake_force_caps_n", "service_brake_mu")
+                        "brake_force_caps_n", "service_brake_mu", "gearset_reduction")
     for field in challenge_fields:
         for ident, row in mutated.items():
             value = row[field]
@@ -168,6 +175,8 @@ def challenge(runtime):
                 continue
             if field == "hybrid":
                 value["samples"][0][1] += 100.0
+            elif field == "gearset_reduction":
+                value["ratio"] += 1.0
             elif field == "torque_curve":
                 value[0][1] += 100.0
             elif field in ("road_load", "brake_force_caps_n"):
@@ -178,12 +187,15 @@ def challenge(runtime):
             break
     if len(expected) != len(challenge_fields):
         raise ValueError("one or more mutation controls have no runtime examples")
-    for ident, profile in read(ASSETS / "bulk_vehicle_specs.json").items():
-        if "reverse_ratio" in profile:
-            row = mutated[ident]
-            if row["reverse_ratio"] != row["gears"][0]:
-                row["reverse_ratio"] = row["gears"][0]
-                expected.add((ident, "reverse_ratio"))
+    reverse_ids = {
+        ident for path in ("gt_stock.json", "bulk_vehicle_specs.json", "vehicle_specs.json")
+        for ident, profile in read(ASSETS / path).items() if "reverse_ratio" in profile
+    }
+    for ident in reverse_ids:
+        row = mutated[ident]
+        if row["reverse_ratio"] != row["gears"][0]:
+            row["reverse_ratio"] = row["gears"][0]
+            expected.add((ident, "reverse_ratio"))
     found = {(error["vehicle"], error["field"]) for error in compare(mutated)["mismatches"]}
     if found != expected:
         raise ValueError(f"runtime mutation checks failed: expected {expected}, observed {found}")

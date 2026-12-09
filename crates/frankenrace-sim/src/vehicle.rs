@@ -13,6 +13,20 @@ pub struct CvtRange {
     pub max_ratio: f64,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, serde::Serialize)]
+pub struct GearsetReduction {
+    layout: GearsetLayout,
+    ratio: f64,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+enum GearsetLayout {
+    Series,
+    UpperGears,
+    MiddleGears,
+}
+
 #[derive(Debug, Clone, Copy, serde::Serialize)]
 pub struct RunningGear {
     pub source: &'static str,
@@ -45,6 +59,10 @@ pub struct RunningGear {
     pub gears: [f64; 8],
     pub gear_count: usize,
     pub final_drive: f64,
+    /// Additional in-series reduction or an alternate output-shaft final drive.
+    pub gearset_reduction: Option<GearsetReduction>,
+    /// Mechanical ratio before the final drive. Zero represents no powered reverse.
+    /// Power-split hybrids use their separate motor envelope in reverse.
     pub reverse_ratio: f64,
     pub lift_area_m2: f64,
     pub tire_radius_m: f64,
@@ -91,6 +109,7 @@ struct Fields {
     gears: Option<Vec<f64>>,
     gear_count: Option<usize>,
     final_drive: Option<f64>,
+    gearset_reduction: Option<GearsetReduction>,
     reverse_ratio: Option<f64>,
     lift_area_m2: Option<f64>,
     tire_radius_m: Option<f64>,
@@ -195,7 +214,8 @@ impl RunningGear {
             gears: [0.; 8],
             gear_count: donor_handling.num_gears.clamp(1, 8) as usize,
             final_drive: 3.70,
-            reverse_ratio: 0.0,
+            gearset_reduction: None,
+            reverse_ratio: -1.0,
             lift_area_m2: 0.0,
             tire_radius_m: 0.32,
             drag_area_m2: 0.66 * car.width_m / 1.8,
@@ -269,7 +289,7 @@ impl RunningGear {
         }
         if v.is_motorcycle {
             v.reverse_ratio = 0.0;
-        } else if v.reverse_ratio <= 0.0 {
+        } else if v.reverse_ratio < 0.0 {
             v.reverse_ratio = v.gears[0];
         }
         v
@@ -302,7 +322,63 @@ impl RunningGear {
         self.operating_mass_kg() * (self.length_m.powi(2) + self.width_m.powi(2)) / 12.0
     }
 
+    pub(crate) fn fixed_drive_ratio(&self, gear_index: usize) -> f64 {
+        let final_drive = match self.gearset_reduction {
+            Some(GearsetReduction {
+                layout: GearsetLayout::Series,
+                ratio,
+            }) => self.final_drive * ratio,
+            Some(GearsetReduction {
+                layout: GearsetLayout::UpperGears,
+                ratio,
+            }) if gear_index >= 4 => ratio,
+            Some(GearsetReduction {
+                layout: GearsetLayout::MiddleGears,
+                ratio,
+            }) if (2..=3).contains(&gear_index) => ratio,
+            _ => self.final_drive,
+        };
+        self.gears[gear_index] * final_drive
+    }
+
+    pub(crate) fn forward_drive_ratio(&self, gear_index: usize, cvt_ratio: Option<f64>) -> f64 {
+        cvt_ratio.map_or_else(
+            || self.fixed_drive_ratio(gear_index),
+            |ratio| ratio * self.final_drive,
+        )
+    }
+
+    pub(crate) fn reverse_drive_ratio(&self) -> f64 {
+        let final_drive = match self.gearset_reduction {
+            Some(GearsetReduction {
+                layout: GearsetLayout::Series,
+                ratio,
+            }) => self.final_drive * ratio,
+            Some(GearsetReduction { ratio, .. }) => ratio,
+            None => self.final_drive,
+        };
+        self.reverse_ratio * final_drive
+    }
+
+    pub(crate) fn has_powered_reverse(&self) -> bool {
+        self.reverse_ratio > 0.0 || self.hybrid.is_some()
+    }
+
     fn overlay(&mut self, f: &'static Fields) {
+        let changes_gearset = f.final_drive.is_some_and(|ratio| ratio != self.final_drive)
+            || f.gear_count.is_some_and(|count| count != self.gear_count)
+            || f.gears.as_ref().is_some_and(|ratios| {
+                self.gears.get(..self.gear_count) != Some(ratios.as_slice())
+            })
+            || f.cvt.is_some();
+        if changes_gearset {
+            self.gearset_reduction = None;
+            // A reverse gear carried over from a different transmission is unknown.
+            self.reverse_ratio = -1.0;
+        }
+        if let Some(reduction) = f.gearset_reduction.filter(|model| model.ratio >= 0.5) {
+            self.gearset_reduction = Some(reduction);
+        }
         macro_rules! apply {
             ($($field:ident),+) => { $(if let Some(value) = f.$field { self.$field = value; })+ };
         }
@@ -473,6 +549,7 @@ mod tests {
                 car.id
             );
             assert!((1..=v.gears.len()).contains(&v.gear_count), "{}", car.id);
+            assert!(v.reverse_ratio.is_finite() && v.reverse_ratio >= 0.0, "{}", car.id);
             assert!(
                 v.gears[..v.gear_count]
                     .iter()
@@ -489,6 +566,44 @@ mod tests {
                 v.torque_curve
                     .iter()
                     .all(|p| p[0].is_finite() && p[1].is_finite() && p[1] >= 0.)
+            );
+        }
+    }
+
+    #[test]
+    fn gt4_fixed_gear_conflicts_resolve_in_selected_inputs() {
+        let catalog = car_catalog();
+        for (id, native, selected, final_drive) in [
+            (
+                "gran-turismo-4/gt4_fiat0004",
+                &[3.8, 2.235, 1.52, 1.156, 0.914][..],
+                &[3.8, 2.235, 1.52, 1.156, 0.914, 0.816][..],
+                3.176,
+            ),
+            (
+                "gran-turismo-4/gt4_tvr_0007",
+                &[3.73, 2.95, 1.95, 1.34, 1.0][..],
+                &[2.95, 1.95, 1.34, 1.0, 0.8][..],
+                3.73,
+            ),
+            (
+                "gran-turismo-4/gt4_niss0092",
+                &[3.382, 2.013, 1.312, 1.0][..],
+                &[3.382, 2.013, 1.312, 1.0][..],
+                4.111,
+            ),
+        ] {
+            let row = &donor()[id].values;
+            assert_eq!(row.gear_count, Some(native.len()), "{id}");
+            assert_eq!(row.gears.as_deref(), Some(native), "{id}");
+            let active = catalog.by_id(id).unwrap().running_gear();
+            assert_eq!(active.gear_count, selected.len(), "{id}");
+            assert_eq!(&active.gears[..active.gear_count], selected, "{id}");
+            let top = selected.len() - 1;
+            assert_eq!(
+                active.fixed_drive_ratio(top),
+                selected[top] * final_drive,
+                "{id}"
             );
         }
     }
@@ -513,6 +628,43 @@ mod tests {
             .unwrap()
             .running_gear();
         assert!(!nike.electric_drive);
+    }
+
+    #[test]
+    fn gearset_overlay_keeps_identical_components_and_replaces_conflicts() {
+        let catalog = car_catalog();
+        let active: Vec<_> = catalog
+            .cars
+            .iter()
+            .map(|car| car.running_gear())
+            .filter(|gear| gear.gearset_reduction.is_some())
+            .collect();
+        assert_eq!(active.len(), 22);
+        for gear in active {
+            assert!((1..gear.gear_count)
+                .all(|i| gear.fixed_drive_ratio(i - 1) > gear.fixed_drive_ratio(i)));
+        }
+        let honda = catalog
+            .by_id("gran-turismo-4/gt4_hond0057")
+            .unwrap()
+            .running_gear();
+        let mut matching = honda;
+        matching.overlay(Box::leak(Box::new(Fields {
+            final_drive: Some(honda.final_drive),
+            gears: Some(honda.gears[..honda.gear_count].to_vec()),
+            gear_count: Some(honda.gear_count),
+            ..Fields::default()
+        })));
+        assert_eq!(matching.fixed_drive_ratio(5), honda.fixed_drive_ratio(5));
+        let mut replacement = honda;
+        replacement.overlay(Box::leak(Box::new(Fields {
+            final_drive: Some(3.9),
+            reverse_ratio: Some(2.7),
+            ..Fields::default()
+        })));
+        assert!(replacement.gearset_reduction.is_none());
+        assert_eq!(replacement.fixed_drive_ratio(5), honda.gears[5] * 3.9);
+        assert_eq!(replacement.reverse_drive_ratio(), 2.7 * 3.9);
     }
 
     #[test]
