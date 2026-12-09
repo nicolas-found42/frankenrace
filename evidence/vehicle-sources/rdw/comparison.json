@@ -1,0 +1,690 @@
+{
+  "accepted_runtime_fields": {},
+  "additional_swiss_controls": {
+    "gran-turismo-4/gt4_bmw_0002": {
+      "keys": [
+        [
+          "E1*2001/116*0287*00",
+          "UF51",
+          "31"
+        ],
+        [
+          "E1*2001/116*0287*00",
+          "UF51",
+          "32"
+        ],
+        [
+          "E1*2001/116*0287*01",
+          "UF51",
+          "31"
+        ],
+        [
+          "E1*2001/116*0287*01",
+          "UF51",
+          "32"
+        ],
+        [
+          "E1*2001/116*0287*02",
+          "UF51",
+          "31"
+        ],
+        [
+          "E1*2001/116*0287*02",
+          "UF51",
+          "32"
+        ]
+      ],
+      "point_fields_absent_from_profiles": [],
+      "ref_m": {
+        "length_m": 4.227,
+        "wheelbase_m": 2.66,
+        "width_m": 1.751
+      },
+      "status": "exact comparable version",
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 0.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.227,
+        "wheelbase_m": 2.66,
+        "width_m": 1.751
+      },
+      "tgk_running_order_kg": [
+        [
+          1335,
+          1335
+        ],
+        [
+          1350,
+          1350
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_bmw_0006": {
+      "keys": [
+        [
+          "E1*2001/116*0287*00",
+          "UG51",
+          "31"
+        ],
+        [
+          "E1*2001/116*0287*00",
+          "UG51",
+          "32"
+        ],
+        [
+          "E1*2001/116*0287*01",
+          "UG51",
+          "31"
+        ],
+        [
+          "E1*2001/116*0287*01",
+          "UG51",
+          "32"
+        ],
+        [
+          "E1*2001/116*0287*02",
+          "UG51",
+          "31"
+        ],
+        [
+          "E1*2001/116*0287*02",
+          "UG51",
+          "32"
+        ]
+      ],
+      "point_fields_absent_from_profiles": [],
+      "ref_m": {
+        "length_m": 4.227,
+        "wheelbase_m": 2.66,
+        "width_m": 1.751
+      },
+      "status": "exact comparable version",
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 0.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.227,
+        "wheelbase_m": 2.66,
+        "width_m": 1.751
+      },
+      "tgk_running_order_kg": [
+        [
+          1415,
+          1415
+        ],
+        [
+          1425,
+          1425
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_bmw_0014": {
+      "keys": [
+        [
+          "E1*2001/116*0297*00",
+          "NB91",
+          "01"
+        ],
+        [
+          "E1*2001/116*0297*00",
+          "NB91",
+          "02"
+        ],
+        [
+          "E1*2001/116*0297*01",
+          "NB91",
+          "01"
+        ],
+        [
+          "E1*2001/116*0297*01",
+          "NB91",
+          "02"
+        ],
+        [
+          "E1*2001/116*0297*02",
+          "NB91",
+          "01"
+        ],
+        [
+          "E1*2001/116*0297*02",
+          "NB91",
+          "02"
+        ]
+      ],
+      "point_fields_absent_from_profiles": [],
+      "ref_m": {
+        "length_m": 4.855,
+        "wheelbase_m": 2.889,
+        "width_m": 1.846
+      },
+      "status": "exact comparable version",
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 1.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.855,
+        "wheelbase_m": 2.888,
+        "width_m": 1.846
+      },
+      "tgk_running_order_kg": [
+        [
+          1830,
+          1830
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_mbnz0007": {
+      "status": "missing exact comparable variant/version constraints"
+    },
+    "gran-turismo-4/gt4_mbnz0008": {
+      "status": "missing exact comparable variant/version constraints"
+    }
+  },
+  "cases": {
+    "gran-turismo-4/gt4_bmw_0010": {
+      "family_absolute_errors_mm": {
+        "length_m": 2.0,
+        "wheelbase_m": 1.0,
+        "width_m": 0.0
+      },
+      "family_registration_m": {
+        "length_m": 4.49,
+        "wheelbase_m": 2.73,
+        "width_m": 1.78
+      },
+      "keys": [
+        [
+          "E1*2001/116*0150*05",
+          "BL91",
+          "01"
+        ],
+        [
+          "E1*2001/116*0150*06",
+          "BL91",
+          "01"
+        ],
+        [
+          "E1*98/14*0150*00",
+          "BL91",
+          "00"
+        ],
+        [
+          "E1*98/14*0150*01",
+          "BL91",
+          "00"
+        ],
+        [
+          "E1*98/14*0150*02",
+          "BL91",
+          "00"
+        ],
+        [
+          "E1*98/14*0150*03",
+          "BL91",
+          "00"
+        ],
+        [
+          "E1*98/14*0150*04",
+          "BL91",
+          "01"
+        ]
+      ],
+      "linked_absolute_errors_mm": {
+        "length_m": 2.0,
+        "wheelbase_m": 1.0,
+        "width_m": 0.0
+      },
+      "linked_registered_kg_pairs": [
+        [
+          1470,
+          1570
+        ]
+      ],
+      "linked_registration_count": 330,
+      "linked_registration_m": {
+        "length_m": 4.49,
+        "wheelbase_m": 2.73,
+        "width_m": 1.78
+      },
+      "ref_m": {
+        "length_m": 4.492,
+        "wheelbase_m": 2.731,
+        "width_m": 1.78
+      },
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 0.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.492,
+        "wheelbase_m": 2.731,
+        "width_m": 1.78
+      },
+      "tgk_non_point_mm": {
+        "length_m": [],
+        "wheelbase_m": [],
+        "width_m": []
+      },
+      "tgk_running_order_kg": [
+        [
+          1570,
+          1570
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_bmw_0011": {
+      "family_absolute_errors_mm": {
+        "length_m": 2.0,
+        "wheelbase_m": 1.0,
+        "width_m": 0.0
+      },
+      "family_registration_m": {
+        "length_m": 4.49,
+        "wheelbase_m": 2.73,
+        "width_m": 1.78
+      },
+      "keys": [
+        [
+          "E1*2001/116*0150*05",
+          "BL95",
+          "01"
+        ],
+        [
+          "E1*2001/116*0150*05",
+          "BL95",
+          "02"
+        ]
+      ],
+      "linked_absolute_errors_mm": {
+        "length_m": 2.0,
+        "wheelbase_m": 1.0,
+        "width_m": 0.0
+      },
+      "linked_registered_kg_pairs": [
+        [
+          1360,
+          1460
+        ]
+      ],
+      "linked_registration_count": 20,
+      "linked_registration_m": {
+        "length_m": 4.49,
+        "wheelbase_m": 2.73,
+        "width_m": 1.78
+      },
+      "ref_m": {
+        "length_m": 4.492,
+        "wheelbase_m": 2.729,
+        "width_m": 1.78
+      },
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 2.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.492,
+        "wheelbase_m": 2.731,
+        "width_m": 1.78
+      },
+      "tgk_non_point_mm": {
+        "length_m": [],
+        "wheelbase_m": [],
+        "width_m": []
+      },
+      "tgk_running_order_kg": [
+        [
+          1460,
+          1460
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_fdeu0005": {
+      "family_absolute_errors_mm": {
+        "length_m": 2.0,
+        "wheelbase_m": 25.0,
+        "width_m": 78.0
+      },
+      "family_registration_m": {
+        "length_m": 4.18,
+        "wheelbase_m": 2.64,
+        "width_m": 1.84
+      },
+      "keys": [
+        [
+          "E11*2001/116*0194*00",
+          "HMDA1",
+          "5TDHMX"
+        ]
+      ],
+      "linked_absolute_errors_mm": {
+        "length_m": 2.0,
+        "wheelbase_m": 5.0
+      },
+      "linked_registered_kg_pairs": [
+        [
+          1255,
+          1355
+        ]
+      ],
+      "linked_registration_count": 43,
+      "linked_registration_m": {
+        "length_m": 4.18,
+        "wheelbase_m": 2.62
+      },
+      "ref_m": {
+        "length_m": 4.182,
+        "wheelbase_m": 2.615,
+        "width_m": 1.762
+      },
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.182,
+        "wheelbase_m": 2.615
+      },
+      "tgk_non_point_mm": {
+        "length_m": [],
+        "wheelbase_m": [],
+        "width_m": [
+          [
+            1762,
+            1998
+          ]
+        ]
+      },
+      "tgk_running_order_kg": [
+        [
+          1355,
+          1355
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_fdeu0007": {
+      "family_absolute_errors_mm": {
+        "length_m": 6.0,
+        "wheelbase_m": 25.0,
+        "width_m": 138.0
+      },
+      "family_registration_m": {
+        "length_m": 4.18,
+        "wheelbase_m": 2.64,
+        "width_m": 1.84
+      },
+      "keys": [
+        [
+          "E13*98/14*0081*00",
+          "ALDA1",
+          "5SHGMM"
+        ],
+        [
+          "E13*98/14*0081*01",
+          "ALDA1",
+          "5SHGMM"
+        ],
+        [
+          "E13*98/14*0081*02",
+          "ALDA1",
+          "5SHGMM"
+        ],
+        [
+          "E13*98/14*0081*03",
+          "ALDA1",
+          "5SHGMM"
+        ],
+        [
+          "E13*98/14*0082*00",
+          "ALDA1",
+          "5SHGMJ"
+        ],
+        [
+          "E13*98/14*0082*01",
+          "ALDA1",
+          "5SHGMJ"
+        ],
+        [
+          "E13*98/14*0082*02",
+          "ALDA1",
+          "5SHGMJ"
+        ]
+      ],
+      "linked_absolute_errors_mm": {
+        "length_m": 4.0,
+        "wheelbase_m": 5.0,
+        "width_m": 2.0
+      },
+      "linked_registered_kg_pairs": [
+        [
+          1183,
+          1283
+        ],
+        [
+          1191,
+          1291
+        ],
+        [
+          1214,
+          1314
+        ]
+      ],
+      "linked_registration_count": 67,
+      "linked_registration_m": {
+        "length_m": 4.17,
+        "wheelbase_m": 2.62,
+        "width_m": 1.7
+      },
+      "ref_m": {
+        "length_m": 4.174,
+        "wheelbase_m": 2.615,
+        "width_m": 1.702
+      },
+      "tgk_absolute_errors_mm": {
+        "wheelbase_m": 0.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "wheelbase_m": 2.615,
+        "width_m": 1.702
+      },
+      "tgk_non_point_mm": {
+        "length_m": [
+          [
+            4174,
+            4292
+          ]
+        ],
+        "wheelbase_m": [],
+        "width_m": []
+      },
+      "tgk_running_order_kg": [
+        [
+          1283,
+          1295
+        ],
+        [
+          1291,
+          1291
+        ],
+        [
+          1314,
+          1327
+        ]
+      ]
+    },
+    "gran-turismo-4/gt4_niss0004": {
+      "family_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 0.0,
+        "width_m": 5.0
+      },
+      "family_registration_m": {
+        "length_m": 4.31,
+        "wheelbase_m": 2.65,
+        "width_m": 1.82
+      },
+      "keys": [
+        [
+          "E1*2001/116*0235*00",
+          "A",
+          "A01"
+        ]
+      ],
+      "linked_absolute_errors_mm": {},
+      "linked_registered_kg_pairs": [],
+      "linked_registration_count": 0,
+      "linked_registration_m": {},
+      "ref_m": {
+        "length_m": 4.31,
+        "wheelbase_m": 2.65,
+        "width_m": 1.815
+      },
+      "tgk_absolute_errors_mm": {
+        "length_m": 0.0,
+        "wheelbase_m": 0.0,
+        "width_m": 0.0
+      },
+      "tgk_exact_m": {
+        "length_m": 4.31,
+        "wheelbase_m": 2.65,
+        "width_m": 1.815
+      },
+      "tgk_non_point_mm": {
+        "length_m": [],
+        "wheelbase_m": [],
+        "width_m": []
+      },
+      "tgk_running_order_kg": [
+        [
+          1600,
+          1622
+        ]
+      ]
+    }
+  },
+  "catalog_size": 1262,
+  "family_candidates": {
+    "350z": [
+      "gran-turismo-4/gt4_niss0004",
+      "gran-turismo-4/gt4_niss0122",
+      "gran-turismo-4/gt4_niss0032",
+      "gran-turismo-4/gt4_opra0002",
+      "midnight-club-3-remix/mc3_vp_350z_04",
+      "midnight-club-los-angeles/mcla_vp_nsn_350z_06"
+    ],
+    "focus": [
+      "gran-turismo-4/gt4_fdeu0001",
+      "gran-turismo-4/gt4_fdeu0005",
+      "gran-turismo-4/gt4_fdeu0007",
+      "midnight-club-los-angeles/mcla_vp_frd_focus_04",
+      "ford-racing-2/focus_wrc",
+      "ford-racing-2/focus_fr200",
+      "ford-racing-2/focus_svt"
+    ],
+    "m3": [
+      "gran-turismo-4/gt4_bmw_0010",
+      "gran-turismo-4/gt4_bmw_0011",
+      "gran-turismo-4/gt4_bmw_0012",
+      "gran-turismo-4/gt4_bmw_0003"
+    ],
+    "rx8": [
+      "gran-turismo-4/gt4_mazd0029",
+      "gran-turismo-4/gt4_mazd0038",
+      "gran-turismo-4/gt4_mazd0001",
+      "gran-turismo-4/gt4_mazd0003",
+      "gran-turismo-4/gt4_mazd0028",
+      "gran-turismo-4/gt4_mazd0008",
+      "midnight-club-los-angeles/mcla_vp_mzd_rx8_06"
+    ],
+    "s2000": [
+      "gran-turismo-4/gt4_amus0002",
+      "gran-turismo-4/gt4_amus0004",
+      "gran-turismo-4/gt4_amus0001",
+      "gran-turismo-4/gt4_hond0057",
+      "gran-turismo-4/gt4_hond0030",
+      "gran-turismo-4/gt4_hond0049",
+      "gran-turismo-4/gt4_hond0052",
+      "gran-turismo-4/gt4_hond0055",
+      "gran-turismo-4/gt4_hond0086",
+      "gran-turismo-4/gt4_hond0046",
+      "gran-turismo-4/gt4_mugn0001",
+      "gran-turismo-4/gt4_opra0001",
+      "gran-turismo-4/gt4_spon0004",
+      "gran-turismo-4/gt4_spon0003"
+    ],
+    "z4": [
+      "gran-turismo-4/gt4_bmw_0009"
+    ]
+  },
+  "family_counts": {
+    "350z": {
+      "full_approval_key_join": 1,
+      "groups": 70,
+      "registrations": 76
+    },
+    "focus": {
+      "full_approval_key_join": 31272,
+      "groups": 1989,
+      "registrations": 31698
+    },
+    "m3": {
+      "full_approval_key_join": 742,
+      "groups": 343,
+      "registrations": 1006
+    },
+    "rx8": {
+      "full_approval_key_join": 0,
+      "groups": 22,
+      "registrations": 22
+    },
+    "s2000": {
+      "full_approval_key_join": 0,
+      "groups": 57,
+      "registrations": 63
+    },
+    "z4": {
+      "full_approval_key_join": 260,
+      "groups": 345,
+      "registrations": 865
+    }
+  },
+  "scores": {
+    "all_available": {
+      "family": {
+        "mae_mm": 19.0,
+        "n": 15
+      },
+      "linked": {
+        "mae_mm": 2.181818,
+        "n": 11
+      },
+      "tgk": {
+        "mae_mm": 0.153846,
+        "n": 13
+      }
+    },
+    "shared": {
+      "family": {
+        "mae_mm": 19.6,
+        "n": 10
+      },
+      "linked": {
+        "mae_mm": 2.0,
+        "n": 10
+      },
+      "tgk": {
+        "mae_mm": 0.2,
+        "n": 10
+      }
+    }
+  }
+}
