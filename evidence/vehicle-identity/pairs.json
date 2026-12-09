@@ -1,0 +1,1079 @@
+{
+  "schema": 1,
+  "catalog_profiles": {
+    "z06_07": {
+      "id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+      "catalog_name": "2007 Z06",
+      "annotation_reference": "https://www.corvetteactioncenter.com/specs/c6/2007/2007specs.html",
+      "make": "Chevrolet",
+      "year": 2007,
+      "model": "Corvette",
+      "trim": "Z06",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 7.0
+    },
+    "z06_03": {
+      "id": "midnight-club-3-remix/mc3_vp_corvettez06_03",
+      "catalog_name": "Corvettez06 '03",
+      "annotation_reference": "https://corvettebrotherhood.com/corvettetech/2003-corvette-specs.pdf#page=13",
+      "make": "Chevrolet",
+      "year": 2003,
+      "model": "Corvette",
+      "trim": "Z06",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.7
+    },
+    "350z_track": {
+      "id": "midnight-club-3-remix/mc3_vp_350z_04",
+      "catalog_name": "350Z '04",
+      "annotation_reference": "https://usa.nissannews.com/en-US/releases/2004-nissan-350z-coupe",
+      "make": "Nissan",
+      "year": 2004,
+      "model": "350Z",
+      "trim": "Track",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.5
+    },
+    "ford_gt": {
+      "id": "gran-turismo-4/gt4_ford0006",
+      "catalog_name": "Ford GT '05",
+      "annotation_reference": "https://www.auto-brochures.com/makes/Ford/GT/Ford_US%20GT_2006.pdf#page=2",
+      "make": "Ford",
+      "year": 2005,
+      "model": "GT",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.4
+    },
+    "cobra_r": {
+      "id": "gran-turismo-4/gt4_ford0008",
+      "catalog_name": "Ford MUSTANG SVT Cobra R '00",
+      "annotation_reference": "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
+      "make": "Ford",
+      "year": 2000,
+      "model": "Mustang",
+      "trim": "SVT Cobra R",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.4
+    },
+    "mustang_gt": {
+      "id": "gran-turismo-4/gt4_ford0011",
+      "catalog_name": "Ford Mustang GT '05",
+      "annotation_reference": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+      "make": "Ford",
+      "year": 2005,
+      "model": "Mustang",
+      "trim": "GT",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 4.6
+    },
+    "mustang_conv": {
+      "id": "midnight-club-los-angeles/mcla_vp_frd_mustang_06",
+      "catalog_name": "2005 MUSTANG GT CONVERTIBLE",
+      "annotation_reference": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+      "make": "Ford",
+      "year": 2005,
+      "model": "Mustang",
+      "trim": "GT",
+      "market": "US",
+      "body": "convertible",
+      "status": "production",
+      "engine_l": 4.6
+    },
+    "type_e": {
+      "id": "gran-turismo-4/gt4_mazd0028",
+      "catalog_name": "Mazda RX-8 Type E (J) '03",
+      "annotation_reference": "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+      "make": "Mazda",
+      "year": 2003,
+      "model": "RX-8",
+      "trim": "Type E",
+      "market": "JP",
+      "body": "four-door sports coupe",
+      "transmission": "AT4",
+      "status": "production",
+      "engine_l": 1.3
+    },
+    "type_s": {
+      "id": "gran-turismo-4/gt4_mazd0008",
+      "catalog_name": "Mazda RX-8 Type S (J) '03",
+      "annotation_reference": "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+      "make": "Mazda",
+      "year": 2003,
+      "model": "RX-8",
+      "trim": "Type S",
+      "market": "JP",
+      "body": "four-door sports coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 1.3
+    },
+    "rx8_concept": {
+      "id": "gran-turismo-4/gt4_mazd0038",
+      "catalog_name": "Mazda RX-8 Concept (Type-I) '01",
+      "annotation_reference": null,
+      "make": "Mazda",
+      "year": 2001,
+      "model": "RX-8",
+      "trim": "Type I",
+      "status": "concept"
+    },
+    "shinka": {
+      "id": "midnight-club-los-angeles/mcla_vp_mzd_rx8_06",
+      "catalog_name": "2006 RX8 \"SHINKA\"",
+      "annotation_reference": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "make": "Mazda",
+      "year": 2006,
+      "model": "RX-8",
+      "trim": "Shinka",
+      "market": "US",
+      "body": "four-door sports coupe",
+      "status": "production",
+      "engine_l": 1.3
+    },
+    "acura_nsx": {
+      "id": "gran-turismo-4/gt4_acra0014",
+      "catalog_name": "Acura NSX '04",
+      "annotation_reference": "https://hondanews.com/en-US/releases/release-5ab0b6e2fc73d22d481d6b004c34c4fb-2004-acura-nsx-introduction",
+      "make": "Acura",
+      "year": 2004,
+      "model": "NSX",
+      "market": "US",
+      "status": "production"
+    },
+    "honda_civic": {
+      "id": "gran-turismo-4/gt4_hond0084",
+      "catalog_name": "Honda CIVIC TYPE R (EP) '04",
+      "annotation_reference": "https://www.honda.co.jp/auto-archive/civic/type-r/2005/grade-data/",
+      "make": "Honda",
+      "year": 2004,
+      "model": "Civic",
+      "trim": "Type R",
+      "market": "JP",
+      "body": "hatchback",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 2.0
+    },
+    "evo_rally": {
+      "id": "gran-turismo-4/gt4_mits0056",
+      "catalog_name": "Mitsubishi Lancer Evolution Super Rally Car '03",
+      "annotation_reference": null,
+      "make": "Mitsubishi",
+      "year": 2003,
+      "model": "Lancer Evolution",
+      "trim": "Super Rally Car",
+      "status": "race"
+    },
+    "prius_jp": {
+      "id": "gran-turismo-4/gt4_toyt0008",
+      "catalog_name": "Toyota PRIUS G Touring Selection (J) '03",
+      "annotation_reference": "https://global.toyota/en/detail/217527/",
+      "make": "Toyota",
+      "year": 2003,
+      "model": "Prius",
+      "trim": "G Touring Selection",
+      "market": "JP",
+      "transmission": "CVT",
+      "status": "production",
+      "engine_l": 1.5
+    }
+  },
+  "public_rows": {
+    "z06_07_gold": {
+      "reference": "https://www.corvetteactioncenter.com/specs/c6/2007/2007specs.html",
+      "make": "Chevrolet",
+      "year": 2007,
+      "model": "Corvette",
+      "trim": "Z06",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 7.0,
+      "name": "Corvette Z06"
+    },
+    "z06_03_gold": {
+      "reference": "https://corvettebrotherhood.com/corvettetech/2003-corvette-specs.pdf#page=13",
+      "make": "Chevrolet",
+      "year": 2003,
+      "model": "Corvette",
+      "trim": "Z06",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.7,
+      "name": "Corvette Z06"
+    },
+    "z_track_gold": {
+      "reference": "https://usa.nissannews.com/en-US/releases/2004-nissan-350z-coupe",
+      "make": "Nissan",
+      "year": 2004,
+      "model": "350Z",
+      "trim": "Track",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.5,
+      "name": "350Z Track Model"
+    },
+    "z_touring_doc": {
+      "reference": "https://usa.nissannews.com/en-US/releases/2004-nissan-350z-coupe",
+      "make": "Nissan",
+      "year": 2004,
+      "model": "350Z",
+      "trim": "Touring",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.5,
+      "name": "350Z Touring Model"
+    },
+    "ford_gt_gold": {
+      "reference": "https://www.auto-brochures.com/makes/Ford/GT/Ford_US%20GT_2006.pdf#page=2",
+      "make": "Ford",
+      "year": 2005,
+      "model": "GT",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.4,
+      "name": "GT"
+    },
+    "cobra_gold": {
+      "reference": "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
+      "make": "Ford",
+      "year": 2000,
+      "model": "Mustang",
+      "trim": "SVT Cobra R",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.4,
+      "name": "SVT Mustang Cobra R"
+    },
+    "mustang_fastback_doc": {
+      "reference": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+      "make": "Ford",
+      "year": 2005,
+      "model": "Mustang",
+      "trim": "GT",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 4.6,
+      "name": "Mustang GT Fastback"
+    },
+    "rx_type_e_doc": {
+      "reference": "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+      "make": "Mazda",
+      "year": 2003,
+      "model": "RX8",
+      "trim": "Type E",
+      "market": "JP",
+      "body": "four-door sports coupe",
+      "transmission": "AT4",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8 Type E"
+    },
+    "rx_type_s_doc": {
+      "reference": "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+      "make": "Mazda",
+      "year": 2003,
+      "model": "RX8",
+      "trim": "Type S",
+      "market": "JP",
+      "body": "four-door sports coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8 Type S"
+    },
+    "shinka_manual_doc": {
+      "reference": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "make": "Mazda",
+      "year": 2006,
+      "model": "RX8",
+      "trim": "Shinka",
+      "market": "US",
+      "body": "four-door sports coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8 Shinka Special Edition"
+    },
+    "shinka_auto_doc": {
+      "reference": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "make": "Mazda",
+      "year": 2006,
+      "model": "RX8",
+      "trim": "Shinka",
+      "market": "US",
+      "body": "four-door sports coupe",
+      "transmission": "AT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8 Shinka Special Edition"
+    },
+    "epa07z": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=23062",
+      "epa_row": {
+        "id": "23062",
+        "make": "Chevrolet",
+        "model": "Corvette",
+        "year": "2007",
+        "trany": "Manual 6-spd",
+        "displ": "7.0",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Chevrolet",
+      "year": 2007,
+      "model": "Corvette",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 7.0,
+      "name": "Corvette"
+    },
+    "epa06z": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=21621",
+      "epa_row": {
+        "id": "21621",
+        "make": "Chevrolet",
+        "model": "Corvette",
+        "year": "2006",
+        "trany": "Manual 6-spd",
+        "displ": "7.0",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Chevrolet",
+      "year": 2006,
+      "model": "Corvette",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 7.0,
+      "name": "Corvette"
+    },
+    "epa07c": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=23469",
+      "epa_row": {
+        "id": "23469",
+        "make": "Chevrolet",
+        "model": "Corvette",
+        "year": "2007",
+        "trany": "Manual 6-spd",
+        "displ": "6.0",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Chevrolet",
+      "year": 2007,
+      "model": "Corvette",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 6.0,
+      "name": "Corvette"
+    },
+    "epa07ca": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=23470",
+      "epa_row": {
+        "id": "23470",
+        "make": "Chevrolet",
+        "model": "Corvette",
+        "year": "2007",
+        "trany": "Automatic (S6)",
+        "displ": "6.0",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Chevrolet",
+      "year": 2007,
+      "model": "Corvette",
+      "market": "US",
+      "transmission": "AT6",
+      "status": "production",
+      "engine_l": 6.0,
+      "name": "Corvette"
+    },
+    "epa03c": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=18303",
+      "epa_row": {
+        "id": "18303",
+        "make": "Chevrolet",
+        "model": "Corvette",
+        "year": "2003",
+        "trany": "Manual 6-spd",
+        "displ": "5.7",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Chevrolet",
+      "year": 2003,
+      "model": "Corvette",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.7,
+      "name": "Corvette"
+    },
+    "epa04z": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19378",
+      "epa_row": {
+        "id": "19378",
+        "make": "Nissan",
+        "model": "350z",
+        "year": "2004",
+        "trany": "Manual 6-spd",
+        "displ": "3.5",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Nissan",
+      "year": 2004,
+      "model": "350z",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.5,
+      "name": "350z"
+    },
+    "epa04za": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19379",
+      "epa_row": {
+        "id": "19379",
+        "make": "Nissan",
+        "model": "350z",
+        "year": "2004",
+        "trany": "Automatic (S5)",
+        "displ": "3.5",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Nissan",
+      "year": 2004,
+      "model": "350z",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "AT5",
+      "status": "production",
+      "engine_l": 3.5,
+      "name": "350z"
+    },
+    "epa04zr": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19380",
+      "epa_row": {
+        "id": "19380",
+        "make": "Nissan",
+        "model": "350z Roadster",
+        "year": "2004",
+        "trany": "Manual 6-spd",
+        "displ": "3.5",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Nissan",
+      "year": 2004,
+      "model": "350z",
+      "market": "US",
+      "body": "convertible",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.5,
+      "name": "350z Roadster"
+    },
+    "epa05z": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=20500",
+      "epa_row": {
+        "id": "20500",
+        "make": "Nissan",
+        "model": "350z",
+        "year": "2005",
+        "trany": "Manual 6-spd",
+        "displ": "3.5",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Nissan",
+      "year": 2005,
+      "model": "350z",
+      "market": "US",
+      "body": "coupe",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.5,
+      "name": "350z"
+    },
+    "epa00stangR": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=15671",
+      "epa_row": {
+        "id": "15671",
+        "make": "Ford",
+        "model": "Mustang",
+        "year": "2000",
+        "trany": "Manual 6-spd",
+        "displ": "5.4",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Ford",
+      "year": 2000,
+      "model": "Mustang",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 5.4,
+      "name": "Mustang"
+    },
+    "epa00stang": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=15669",
+      "epa_row": {
+        "id": "15669",
+        "make": "Ford",
+        "model": "Mustang",
+        "year": "2000",
+        "trany": "Manual 5-spd",
+        "displ": "4.6",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Ford",
+      "year": 2000,
+      "model": "Mustang",
+      "market": "US",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 4.6,
+      "name": "Mustang"
+    },
+    "epa05stang": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=20611",
+      "epa_row": {
+        "id": "20611",
+        "make": "Ford",
+        "model": "Mustang",
+        "year": "2005",
+        "trany": "Manual 5-spd",
+        "displ": "4.6",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Ford",
+      "year": 2005,
+      "model": "Mustang",
+      "market": "US",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 4.6,
+      "name": "Mustang"
+    },
+    "epa05stanga": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=20610",
+      "epa_row": {
+        "id": "20610",
+        "make": "Ford",
+        "model": "Mustang",
+        "year": "2005",
+        "trany": "Automatic 5-spd",
+        "displ": "4.6",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Ford",
+      "year": 2005,
+      "model": "Mustang",
+      "market": "US",
+      "transmission": "AT5",
+      "status": "production",
+      "engine_l": 4.6,
+      "name": "Mustang"
+    },
+    "epa04rx": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19485",
+      "epa_row": {
+        "id": "19485",
+        "make": "Mazda",
+        "model": "RX-8",
+        "year": "2004",
+        "trany": "Manual 6-spd",
+        "displ": "1.3",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Mazda",
+      "year": 2004,
+      "model": "RX-8",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8"
+    },
+    "epa04rxa": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19486",
+      "epa_row": {
+        "id": "19486",
+        "make": "Mazda",
+        "model": "RX-8",
+        "year": "2004",
+        "trany": "Automatic (S4)",
+        "displ": "1.3",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Mazda",
+      "year": 2004,
+      "model": "RX-8",
+      "market": "US",
+      "transmission": "AT4",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8"
+    },
+    "epa05rx": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=20621",
+      "epa_row": {
+        "id": "20621",
+        "make": "Mazda",
+        "model": "RX-8",
+        "year": "2005",
+        "trany": "Manual 6-spd",
+        "displ": "1.3",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Mazda",
+      "year": 2005,
+      "model": "RX-8",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8"
+    },
+    "epa06rx": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=21751",
+      "epa_row": {
+        "id": "21751",
+        "make": "Mazda",
+        "model": "RX-8",
+        "year": "2006",
+        "trany": "Manual 6-spd",
+        "displ": "1.3",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Mazda",
+      "year": 2006,
+      "model": "RX-8",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8"
+    },
+    "epa06rxa": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=21752",
+      "epa_row": {
+        "id": "21752",
+        "make": "Mazda",
+        "model": "RX-8",
+        "year": "2006",
+        "trany": "Automatic (S6)",
+        "displ": "1.3",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Subcompact Cars"
+      },
+      "make": "Mazda",
+      "year": 2006,
+      "model": "RX-8",
+      "market": "US",
+      "transmission": "AT6",
+      "status": "production",
+      "engine_l": 1.3,
+      "name": "RX-8"
+    },
+    "epa04nsx": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19333",
+      "epa_row": {
+        "id": "19333",
+        "make": "Acura",
+        "model": "NSX",
+        "year": "2004",
+        "trany": "Manual 6-spd",
+        "displ": "3.2",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Acura",
+      "year": 2004,
+      "model": "NSX",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.2,
+      "name": "NSX"
+    },
+    "epa04nsxa": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19332",
+      "epa_row": {
+        "id": "19332",
+        "make": "Acura",
+        "model": "NSX",
+        "year": "2004",
+        "trany": "Automatic (S4)",
+        "displ": "3.0",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Acura",
+      "year": 2004,
+      "model": "NSX",
+      "market": "US",
+      "transmission": "AT4",
+      "status": "production",
+      "engine_l": 3.0,
+      "name": "NSX"
+    },
+    "epa03nsx": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=18293",
+      "epa_row": {
+        "id": "18293",
+        "make": "Acura",
+        "model": "NSX",
+        "year": "2003",
+        "trany": "Manual 6-spd",
+        "displ": "3.2",
+        "drive": "Rear-Wheel Drive",
+        "VClass": "Two Seaters"
+      },
+      "make": "Acura",
+      "year": 2003,
+      "model": "NSX",
+      "market": "US",
+      "transmission": "MT6",
+      "status": "production",
+      "engine_l": 3.2,
+      "name": "NSX"
+    },
+    "epa04civic": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19587",
+      "epa_row": {
+        "id": "19587",
+        "make": "Honda",
+        "model": "Civic",
+        "year": "2004",
+        "trany": "Manual 5-spd",
+        "displ": "2.0",
+        "drive": "Front-Wheel Drive",
+        "VClass": "Compact Cars"
+      },
+      "make": "Honda",
+      "year": 2004,
+      "model": "Civic",
+      "market": "US",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 2.0,
+      "name": "Civic"
+    },
+    "epa03evo": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=18575",
+      "epa_row": {
+        "id": "18575",
+        "make": "Mitsubishi",
+        "model": "Lancer Evolution",
+        "year": "2003",
+        "trany": "Manual 5-spd",
+        "displ": "2.0",
+        "drive": "4-Wheel or All-Wheel Drive",
+        "VClass": "Compact Cars"
+      },
+      "make": "Mitsubishi",
+      "year": 2003,
+      "model": "Lancer Evolution",
+      "market": "US",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 2.0,
+      "name": "Lancer Evolution"
+    },
+    "epa04evo": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19637",
+      "epa_row": {
+        "id": "19637",
+        "make": "Mitsubishi",
+        "model": "Lancer Evolution",
+        "year": "2004",
+        "trany": "Manual 5-spd",
+        "displ": "2.0",
+        "drive": "4-Wheel or All-Wheel Drive",
+        "VClass": "Compact Cars"
+      },
+      "make": "Mitsubishi",
+      "year": 2004,
+      "model": "Lancer Evolution",
+      "market": "US",
+      "transmission": "MT5",
+      "status": "production",
+      "engine_l": 2.0,
+      "name": "Lancer Evolution"
+    },
+    "epa03prius": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=18608",
+      "epa_row": {
+        "id": "18608",
+        "make": "Toyota",
+        "model": "Prius",
+        "year": "2003",
+        "trany": "Automatic (variable gear ratios)",
+        "displ": "1.5",
+        "drive": "Front-Wheel Drive",
+        "VClass": "Compact Cars"
+      },
+      "make": "Toyota",
+      "year": 2003,
+      "model": "Prius",
+      "market": "US",
+      "transmission": "CVT",
+      "status": "production",
+      "engine_l": 1.5,
+      "name": "Prius"
+    },
+    "epa04prius": {
+      "reference": "https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=19813",
+      "epa_row": {
+        "id": "19813",
+        "make": "Toyota",
+        "model": "Prius",
+        "year": "2004",
+        "trany": "Automatic (variable gear ratios)",
+        "displ": "1.5",
+        "drive": "Front-Wheel Drive",
+        "VClass": "Midsize Cars"
+      },
+      "make": "Toyota",
+      "year": 2004,
+      "model": "Prius",
+      "market": "US",
+      "transmission": "CVT",
+      "status": "production",
+      "engine_l": 1.5,
+      "name": "Prius"
+    }
+  },
+  "pairs": {
+    "pair_01": {
+      "game": "type_e",
+      "source": "epa04rxa"
+    },
+    "pair_02": {
+      "game": "mustang_conv",
+      "source": "epa05stang"
+    },
+    "pair_03": {
+      "game": "z06_07",
+      "source": "epa06z"
+    },
+    "pair_04": {
+      "game": "350z_track",
+      "source": "z_touring_doc"
+    },
+    "pair_05": {
+      "game": "mustang_gt",
+      "source": "epa05stang"
+    },
+    "pair_06": {
+      "game": "350z_track",
+      "source": "epa05z"
+    },
+    "pair_07": {
+      "game": "acura_nsx",
+      "source": "epa04nsxa"
+    },
+    "pair_08": {
+      "game": "mustang_gt",
+      "source": "epa05stanga"
+    },
+    "pair_09": {
+      "game": "honda_civic",
+      "source": "epa04civic"
+    },
+    "pair_10": {
+      "game": "mustang_gt",
+      "source": "ford_gt_gold"
+    },
+    "pair_11": {
+      "game": "ford_gt",
+      "source": "mustang_fastback_doc"
+    },
+    "pair_12": {
+      "game": "shinka",
+      "source": "shinka_auto_doc"
+    },
+    "pair_13": {
+      "game": "acura_nsx",
+      "source": "epa03nsx"
+    },
+    "pair_14": {
+      "game": "cobra_r",
+      "source": "epa00stang"
+    },
+    "pair_15": {
+      "game": "cobra_r",
+      "source": "cobra_gold"
+    },
+    "pair_16": {
+      "game": "shinka",
+      "source": "shinka_manual_doc"
+    },
+    "pair_17": {
+      "game": "prius_jp",
+      "source": "epa04prius"
+    },
+    "pair_18": {
+      "game": "mustang_gt",
+      "source": "mustang_fastback_doc"
+    },
+    "pair_19": {
+      "game": "z06_07",
+      "source": "z06_07_gold"
+    },
+    "pair_20": {
+      "game": "z06_03",
+      "source": "z06_03_gold"
+    },
+    "pair_21": {
+      "game": "shinka",
+      "source": "epa06rx"
+    },
+    "pair_22": {
+      "game": "350z_track",
+      "source": "epa04za"
+    },
+    "pair_23": {
+      "game": "rx8_concept",
+      "source": "epa04rx"
+    },
+    "pair_24": {
+      "game": "type_s",
+      "source": "rx_type_e_doc"
+    },
+    "pair_25": {
+      "game": "shinka",
+      "source": "epa05rx"
+    },
+    "pair_26": {
+      "game": "z06_07",
+      "source": "epa07z"
+    },
+    "pair_27": {
+      "game": "z06_03",
+      "source": "epa03c"
+    },
+    "pair_28": {
+      "game": "z06_07",
+      "source": "epa07ca"
+    },
+    "pair_29": {
+      "game": "z06_07",
+      "source": "epa07c"
+    },
+    "pair_30": {
+      "game": "350z_track",
+      "source": "epa04zr"
+    },
+    "pair_31": {
+      "game": "prius_jp",
+      "source": "epa03prius"
+    },
+    "pair_32": {
+      "game": "ford_gt",
+      "source": "ford_gt_gold"
+    },
+    "pair_33": {
+      "game": "type_s",
+      "source": "epa04rx"
+    },
+    "pair_34": {
+      "game": "evo_rally",
+      "source": "epa03evo"
+    },
+    "pair_35": {
+      "game": "type_s",
+      "source": "rx_type_s_doc"
+    },
+    "pair_36": {
+      "game": "rx8_concept",
+      "source": "rx_type_s_doc"
+    },
+    "pair_37": {
+      "game": "type_e",
+      "source": "rx_type_s_doc"
+    },
+    "pair_38": {
+      "game": "shinka",
+      "source": "epa06rxa"
+    },
+    "pair_39": {
+      "game": "mustang_conv",
+      "source": "mustang_fastback_doc"
+    },
+    "pair_40": {
+      "game": "350z_track",
+      "source": "epa04z"
+    },
+    "pair_41": {
+      "game": "350z_track",
+      "source": "z_track_gold"
+    },
+    "pair_42": {
+      "game": "cobra_r",
+      "source": "epa00stangR"
+    },
+    "pair_43": {
+      "game": "acura_nsx",
+      "source": "epa04nsx"
+    },
+    "pair_44": {
+      "game": "z06_03",
+      "source": "z06_07_gold"
+    },
+    "pair_45": {
+      "game": "type_e",
+      "source": "rx_type_e_doc"
+    },
+    "pair_46": {
+      "game": "evo_rally",
+      "source": "epa04evo"
+    }
+  }
+}

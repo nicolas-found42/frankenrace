@@ -1,0 +1,232 @@
+{
+  "pair_01": {
+    "expected": "contradicted",
+    "category": "market-and-year",
+    "rationale": "The similar 4AT EPA car is US model year 2004, not Japan 2003 Type E."
+  },
+  "pair_02": {
+    "expected": "insufficient",
+    "category": "body-and-gearbox-omitted",
+    "rationale": "US 4.6 manual is compatible with the range but EPA row omits body and catalog label omits transmission."
+  },
+  "pair_03": {
+    "expected": "contradicted",
+    "category": "near-year",
+    "rationale": "LS7/6MT matches but this is model year 2006."
+  },
+  "pair_04": {
+    "expected": "contradicted",
+    "category": "near-trim",
+    "rationale": "Same year and VQ/6MT. Touring and Track are distinct Nissan grades."
+  },
+  "pair_05": {
+    "expected": "insufficient",
+    "category": "body-omitted",
+    "rationale": "EPA row identifies GT engine and manual but does not resolve coupe versus convertible."
+  },
+  "pair_06": {
+    "expected": "contradicted",
+    "category": "near-year",
+    "rationale": "EPA year is 2005, distinct from the catalog's 2004."
+  },
+  "pair_07": {
+    "expected": "insufficient",
+    "category": "gearbox-omitted",
+    "rationale": "US 2004 NSX had both 3.0 automatic and 3.2 manual. Game label does not distinguish."
+  },
+  "pair_08": {
+    "expected": "contradicted",
+    "category": "gearbox",
+    "rationale": "Different transmission from the documented 5MT catalog representative."
+  },
+  "pair_09": {
+    "expected": "contradicted",
+    "category": "market-and-gearbox",
+    "rationale": "EP3 Type R Japan six-speed differs from EPA US Civic 2.0L five-speed."
+  },
+  "pair_10": {
+    "expected": "contradicted",
+    "category": "model",
+    "rationale": "The GT is the mid-engine car, not the Mustang GT."
+  },
+  "pair_11": {
+    "expected": "contradicted",
+    "category": "model",
+    "rationale": "Mustang GT and Ford GT are different Ford models despite GT in both names."
+  },
+  "pair_12": {
+    "expected": "insufficient",
+    "category": "gearbox-omitted",
+    "rationale": "The factory Shinka package offered manual and automatic for 2006. The game label does not establish a transmission."
+  },
+  "pair_13": {
+    "expected": "contradicted",
+    "category": "near-year",
+    "rationale": "EPA row is model year 2003, not 2004."
+  },
+  "pair_14": {
+    "expected": "contradicted",
+    "category": "engine",
+    "rationale": "The 4.6L manual Mustang is a different 2000 variant from the 5.4L Cobra R."
+  },
+  "pair_15": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "Ford's timeline identifies the 2000 Cobra R 5.4 and six-speed manual."
+  },
+  "pair_16": {
+    "expected": "insufficient",
+    "category": "gearbox-omitted",
+    "rationale": "The factory Shinka package offered manual and automatic for 2006. The game label does not establish a transmission."
+  },
+  "pair_17": {
+    "expected": "contradicted",
+    "category": "market-and-year",
+    "rationale": "Same generation US model year 2004 does not establish Japan 2003 grade."
+  },
+  "pair_18": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "Ford technical sheet identifies the 2005 GT 4.6 fastback with manual."
+  },
+  "pair_19": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "GM labels the V8 LS7 column as Z06 for model year 2007."
+  },
+  "pair_20": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "Original Chevrolet dealer specs have a separate 2003 Z06 column."
+  },
+  "pair_21": {
+    "expected": "insufficient",
+    "category": "trim-and-gearbox-omitted",
+    "rationale": "The EPA row does not identify Shinka and the catalog label does not identify which of two offered transmissions."
+  },
+  "pair_22": {
+    "expected": "contradicted",
+    "category": "gearbox",
+    "rationale": "Track came with the close-ratio six-speed manual only."
+  },
+  "pair_23": {
+    "expected": "contradicted",
+    "category": "concept",
+    "rationale": "EPA row covers a later US-market production car, not the concept."
+  },
+  "pair_24": {
+    "expected": "contradicted",
+    "category": "near-trim",
+    "rationale": "Type E and four-speed automatic are distinct from Type S and six-speed manual."
+  },
+  "pair_25": {
+    "expected": "contradicted",
+    "category": "near-year",
+    "rationale": "EPA row covers 2005, while the catalog tells us 2006."
+  },
+  "pair_26": {
+    "expected": "exact",
+    "category": "engine-discriminator",
+    "rationale": "GM identifies the exact US MY2007 LS7 7.0L 6MT as Z06, unique in the EPA Corvette rows for the year."
+  },
+  "pair_27": {
+    "expected": "insufficient",
+    "category": "trim-omitted",
+    "rationale": "US 2003 Chevrolet Corvette 5.7L 6MT summary omits LS1 versus LS6 and the Z06 grade."
+  },
+  "pair_28": {
+    "expected": "contradicted",
+    "category": "gearbox",
+    "rationale": "US C6 Z06 has 7.0L and 6MT only, not EPA's 6.0L automatic."
+  },
+  "pair_29": {
+    "expected": "contradicted",
+    "category": "engine",
+    "rationale": "Same year and 6MT, but EPA's 6.0L engine is the regular Corvette LS2."
+  },
+  "pair_30": {
+    "expected": "contradicted",
+    "category": "body",
+    "rationale": "Track is the coupe. The EPA model suffix explicitly identifies the Roadster."
+  },
+  "pair_31": {
+    "expected": "contradicted",
+    "category": "market",
+    "rationale": "EPA row is US 2003, and the documented G Touring Selection is a different Japanese grade/generation at that time."
+  },
+  "pair_32": {
+    "expected": "exact",
+    "category": "named-model",
+    "rationale": "Exact 2005 production GT, with stock engine and transmission."
+  },
+  "pair_33": {
+    "expected": "contradicted",
+    "category": "market-and-year",
+    "rationale": "The similar 6MT EPA car is US model year 2004, not Japan 2003 Type S."
+  },
+  "pair_34": {
+    "expected": "contradicted",
+    "category": "race-vs-road",
+    "rationale": "US EPA road sedan row is distinct from the 2003 Super Rally Car."
+  },
+  "pair_35": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "Mazda Japan launch table names the RX-8 Type S and its six-speed manual."
+  },
+  "pair_36": {
+    "expected": "contradicted",
+    "category": "concept",
+    "rationale": "The Japan launch row specifies a production car, not the 2001 Type I concept."
+  },
+  "pair_37": {
+    "expected": "contradicted",
+    "category": "near-trim",
+    "rationale": "Type S and six-speed manual are distinct from Type E and four-speed automatic."
+  },
+  "pair_38": {
+    "expected": "insufficient",
+    "category": "trim-and-gearbox-omitted",
+    "rationale": "The EPA row does not identify Shinka and the catalog label does not identify which of two offered transmissions."
+  },
+  "pair_39": {
+    "expected": "contradicted",
+    "category": "body",
+    "rationale": "The donor specifies a fastback coupe while the catalog specifies a convertible."
+  },
+  "pair_40": {
+    "expected": "insufficient",
+    "category": "trim-omitted",
+    "rationale": "The US 6MT coupe row does not identify Track among 6MT coupes."
+  },
+  "pair_41": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "Model year press kit identifies the US Track coupe and 6MT."
+  },
+  "pair_42": {
+    "expected": "exact",
+    "category": "engine-discriminator",
+    "rationale": "5.4L and six-speed manual uniquely identify the US 2000 Cobra R in Ford's documented range and EPA rows."
+  },
+  "pair_43": {
+    "expected": "insufficient",
+    "category": "gearbox-omitted",
+    "rationale": "US 2004 NSX had both 3.0 automatic and 3.2 manual. Game label does not distinguish."
+  },
+  "pair_44": {
+    "expected": "contradicted",
+    "category": "generation",
+    "rationale": "C6 LS7 and MY2007 differ from C5 LS6 and MY2003."
+  },
+  "pair_45": {
+    "expected": "exact",
+    "category": "named-trim",
+    "rationale": "Mazda Japan launch table names the RX-8 Type E and its four-speed automatic."
+  },
+  "pair_46": {
+    "expected": "contradicted",
+    "category": "race-vs-road",
+    "rationale": "US EPA road sedan row is distinct from the 2003 Super Rally Car."
+  }
+}
