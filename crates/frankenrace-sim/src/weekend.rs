@@ -1241,26 +1241,31 @@ impl WeekendSim {
                         car.road_roll_rad = right_n.asin().clamp(-0.45, 0.45);
                         car.surface_id = hit.surface.id;
                         car.surface_name = hit.surface.name;
-                        car.on_grass = hit.surface.is_offroad;
-                        // Apply 29-surface rolling drag & off-road damping
-                        if hit.surface.rolling_drag > 0.005 && car.speed > 1.0 {
-                            let drag = (1.0 - hit.surface.rolling_drag * h * 4.5).clamp(0.75, 1.0);
-                            car.vx *= drag;
-                            car.vy *= drag;
+                        // Apply 29-surface off-road drag & surface flag in Free Roam (or once off the circuit roadbed)
+                        if self.free_roam {
+                            car.on_grass = hit.surface.is_offroad;
+                            if hit.surface.rolling_drag > 0.005 && car.speed > 1.0 {
+                                let drag =
+                                    (1.0 - hit.surface.rolling_drag * h * 4.5).clamp(0.75, 1.0);
+                                car.vx *= drag;
+                                car.vy *= drag;
+                            }
                         }
                     }
-                    let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;
-                    if let Some(wall) = col.resolve_wall_circle(x_m, car.elev_m as f32, z_m, car_rad) {
-                        car.x += f64::from(wall.push_xz[0]) * scale;
-                        car.y += f64::from(wall.push_xz[1]) * scale;
-                        let nx = f64::from(wall.normal_xz[0]);
-                        let nz = f64::from(wall.normal_xz[1]);
-                        let vn = car.vx * nx + car.vy * nz;
-                        if vn < 0.0 {
-                            car.vx -= 1.25 * vn * nx;
-                            car.vy -= 1.25 * vn * nz;
-                            car.vx *= 0.88;
-                            car.vy *= 0.88;
+                    if self.free_roam {
+                        let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;
+                        if let Some(wall) = col.resolve_wall_circle(x_m, car.elev_m as f32, z_m, car_rad) {
+                            car.x += f64::from(wall.push_xz[0]) * scale;
+                            car.y += f64::from(wall.push_xz[1]) * scale;
+                            let nx = f64::from(wall.normal_xz[0]);
+                            let nz = f64::from(wall.normal_xz[1]);
+                            let vn = car.vx * nx + car.vy * nz;
+                            if vn < 0.0 {
+                                car.vx -= 1.25 * vn * nx;
+                                car.vy -= 1.25 * vn * nz;
+                                car.vx *= 0.88;
+                                car.vy *= 0.88;
+                            }
                         }
                     }
                 }

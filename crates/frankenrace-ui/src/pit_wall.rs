@@ -1,4 +1,4 @@
-use frankenrace_render::{render_garage_preview, render_garage_thumb_strip, render_lap_plot};
+use frankenrace_render::render_lap_plot;
 use frankenrace_sim::{
     CityFilter, GameFilter, GarageSetup, ROSTER, SECTOR_COUNT, car_catalog, track_catalog,
 };
@@ -938,11 +938,6 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
         .flex(1.0)
     };
 
-    let row1_indices: Vec<usize> = page_indices.iter().take(4).copied().collect();
-    let row2_indices: Vec<usize> = page_indices.iter().skip(4).take(4).copied().collect();
-    let sel_id_r1 = active_model_id.clone();
-    let sel_id_r2 = active_model_id.clone();
-
     let car_rows: Vec<_> = page_indices
         .iter()
         .map(|&idx| {
@@ -968,18 +963,22 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
         .collect();
 
     let running_gear = state.sim.effective_running_gear_for_slot(slot);
-    let preview_title = format!("{} · {}", active_spec.game_short, active_spec.vehicle_class);
+    let preview_title = format!(
+        "{} · {} · {}",
+        active_spec.name, active_spec.game_short, active_spec.vehicle_class
+    );
     let dimensions = match running_gear.height_m {
         Some(height) => format!(
-            "{:.3} metres long, {:.3} metres wide and {height:.3} metres high",
-            running_gear.length_m, running_gear.width_m
+            "{:.2} m L × {:.2} m W × {:.2} m H",
+            running_gear.length_m, running_gear.width_m, height
         ),
         None => format!(
-            "{:.2} metres long and {:.2} metres wide",
+            "{:.2} m L × {:.2} m W",
             running_gear.length_m, running_gear.width_m
         ),
     };
-    let preview_alt = format!("{} top-down studio preview. {dimensions}.", active_spec.name);
+    let orbit_yaw_deg = state.visual3d.orbit_yaw_rad.to_degrees().rem_euclid(360.0);
+    let orbit_dist = state.visual3d.orbit_distance_m;
     let mass_label = if running_gear.is_motorcycle {
         format!("{:.0} kg base", running_gear.mass_kg)
     } else {
@@ -1016,39 +1015,47 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
             total_pages
         )
     };
-    let preview_slot_lbl = slot_name.to_string();
     let has_query = !query.is_empty();
+    let active_showroom = state.visual3d.showroom_scene_id.clone();
+    let showroom_btn = |lbl: &'static str, sid: Option<&'static str>| {
+        let is_active = active_showroom.as_deref() == sid;
+        text_button(lbl, move |state: &mut AppState| {
+            state.visual3d.showroom_scene_id = sid.map(str::to_string);
+        })
+        .disabled(is_active)
+        .flex(1.0)
+    };
 
     flex_col((
         card_box(
             flex_col((
-                section_heading(format!("GARAGE · {} TOP-DOWN MODELS", cat.cars.len())),
+                section_heading(format!("3D SHOWROOM · {} VEHICLES", cat.cars.len())),
                 flex_row(slot_buttons).gap(4.px()),
-                sized_box(
-                    canvas(
-                        move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
-                            let (font_cx, layout_cx) = ctx.text_contexts();
-                            state.resources.ensure_fonts(font_cx);
-                            let s = state.garage_slot.min(ROSTER.len() - 1);
-                            let spec = state.sim.car_model_for(ROSTER[s]);
-                            let mut painter = masonry::imaging::Painter::new(scene);
-                            render_garage_preview(
-                                &mut painter,
-                                font_cx,
-                                layout_cx,
-                                &mut state.resources.car_sprites,
-                                spec,
-                                &preview_slot_lbl,
-                                size,
-                            );
-                        },
-                    )
-                    .alt_text(preview_alt),
-                )
-                .height(132.px()),
-                muted_text(preview_title),
+                body_text(preview_title),
+                mono_text(dimensions, TEXT_MUTED),
                 mono_text(handling_line, ACCENT_CYAN),
                 prose(source_line).text_size(11.0).text_color(TEXT_MUTED),
+                mono_text(
+                    format!("3D Orbit: {:.0}° · {:.1} m", orbit_yaw_deg, orbit_dist),
+                    ACCENT_GOLD,
+                ),
+                slider(0.0, 360.0, f64::from(orbit_yaw_deg), |state: &mut AppState, v| {
+                    state.visual3d.orbit_yaw_rad = (v as f32).to_radians();
+                }),
+                slider(3.6, 9.0, f64::from(orbit_dist), |state: &mut AppState, v| {
+                    state.visual3d.orbit_distance_m = v as f32;
+                }),
+                flex_row((
+                    showroom_btn("Track", None),
+                    showroom_btn("Shibuya", Some("ss_shibuya")),
+                    showroom_btn("Times Sq", Some("ss_times")),
+                ))
+                .gap(4.px()),
+                flex_row((
+                    showroom_btn("San Marco", Some("ss_sanmarco")),
+                    showroom_btn("Gion", Some("ss_gion")),
+                ))
+                .gap(4.px()),
                 flex_row((
                     text_button("Shuffle 4", |state: &mut AppState| {
                         let f = state.garage_filter;
@@ -1125,48 +1132,6 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
                 ))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
                 .cross_axis_alignment(CrossAxisAlignment::Center),
-                (!row1_indices.is_empty()).then(|| {
-                    sized_box(
-                        canvas(move |state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
-                            let c = car_catalog();
-                            let specs: Vec<_> =
-                                row1_indices.iter().map(|&i| &c.cars[i]).collect();
-                            let mut painter = masonry::imaging::Painter::new(scene);
-                            render_garage_thumb_strip(
-                                &mut painter,
-                                &mut state.resources.car_sprites,
-                                &specs,
-                                &sel_id_r1,
-                                c.thumb_grid,
-                                c.thumb_size,
-                                size,
-                            );
-                        })
-                        .alt_text("Car catalog top-down thumbnails row 1"),
-                    )
-                    .height(44.px())
-                }),
-                (!row2_indices.is_empty()).then(|| {
-                    sized_box(
-                        canvas(move |state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
-                            let c = car_catalog();
-                            let specs: Vec<_> =
-                                row2_indices.iter().map(|&i| &c.cars[i]).collect();
-                            let mut painter = masonry::imaging::Painter::new(scene);
-                            render_garage_thumb_strip(
-                                &mut painter,
-                                &mut state.resources.car_sprites,
-                                &specs,
-                                &sel_id_r2,
-                                c.thumb_grid,
-                                c.thumb_size,
-                                size,
-                            );
-                        })
-                        .alt_text("Car catalog top-down thumbnails row 2"),
-                    )
-                    .height(44.px())
-                }),
                 flex_col(car_rows)
                     .cross_axis_alignment(CrossAxisAlignment::Stretch)
                     .gap(3.px()),

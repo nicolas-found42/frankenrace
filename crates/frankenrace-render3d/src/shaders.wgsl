@@ -608,6 +608,9 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
 
     if (car_u.flags.w > 0.5 && in.mat_kind == 11u) {
         let tex_s = textureSample(albedo_tex, albedo_samp, in.uv);
+        if (in.color.a < 0.75 && tex_s.a < 0.35) {
+            discard;
+        }
         albedo = pow(tex_s.rgb, vec3<f32>(2.2));
     }
 

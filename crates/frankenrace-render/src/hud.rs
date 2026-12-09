@@ -955,3 +955,56 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         }
     }
 }
+
+/// Renders ONLY the transparent Vello HUD overlay (no opaque 2D background)
+/// for zero-readback compositing over the native Metal 3D viewport.
+pub fn render_hud_overlay(
+    sim: &mut WeekendSim,
+    resources: &mut crate::RenderResources,
+    font_cx: &mut FontContext,
+    layout_cx: &mut LayoutContext<BrushIndex>,
+    scene: &mut masonry::imaging::record::Scene,
+    size: masonry::kurbo::Size,
+) {
+    resources.ensure_fonts(font_cx);
+    let vw = size.width.max(1.0);
+    let vh = size.height.max(1.0);
+    if !sim.show_hud {
+        return;
+    }
+    let clip = Rect::new(0.0, 0.0, vw, vh);
+    let mut painter = Painter::new(scene);
+    painter.with_fill_clip(clip, |painter| {
+        draw_hud(painter, font_cx, layout_cx, sim, vw, vh);
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use frankenrace_sim::{InputState, LightMode};
+
+    #[test]
+    fn vello_hud_overlay_renders_live_race_frame_and_validates() {
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        sim.start_from_grid();
+        sim.light = LightMode::Night;
+        for _ in 0..40 {
+            sim.step(0.05, InputState::default(), 1280.0, 720.0);
+        }
+        let mut resources = crate::RenderResources::new();
+        let mut font_cx = FontContext::new();
+        let mut layout_cx = LayoutContext::new();
+        let mut scene = masonry::imaging::record::Scene::new();
+        render_hud_overlay(
+            &mut sim,
+            &mut resources,
+            &mut font_cx,
+            &mut layout_cx,
+            &mut scene,
+            masonry::kurbo::Size::new(1280.0, 720.0),
+        );
+        scene.validate().expect("Vello HUD scene must be valid");
+        assert!(scene.commands().len() > 30);
+    }
+}
