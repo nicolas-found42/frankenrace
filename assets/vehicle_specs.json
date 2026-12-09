@@ -1,39 +1,127 @@
 {
+  "gran-turismo-4/gt4_chev0013": {
+    "source": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+    "length_m": 4.50596,
+    "width_m": 1.85928,
+    "wheelbase_m": 2.44348,
+    "front_track_m": 1.51384,
+    "rear_track_m": 1.57226,
+    "mass_kg": 1578.0,
+    "front_weight": 0.50304183,
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199",
+      "https://www.corvsport.com/wp-content/uploads/2018/02/1990-Chevrolet-Corvette-ZR1-brochure.pdf#page=17"
+    ],
+    "evidence": {
+      "variant": "US model-year 1990 Chevrolet Corvette ZR-1 coupe (1YZ07), LT5 5.7 L, ML9 six-speed manual",
+      "field_sources": {
+        "length_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+        "width_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+        "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+        "front_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+        "rear_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+        "mass_kg": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199",
+        "front_weight": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "front_weight": "manufacturer_document"
+      },
+      "geometry_basis": "Grade-specific Chevrolet body diagram and exterior dimensions. Vehicle body width is 73.2 in in the diagram; the separately published 74.0 in exterior width lacks a mirror convention.",
+      "mass_basis": "MVMA September 1989 revision: 1578 kg calculated standard-equipment curb mass with fuel and fluids to capacity, no occupants or cargo. Front 793.8 kg / total 1578 kg."
+    }
+  },
+  "gran-turismo-4/gt4_chev0006": {
+    "source": "Chevrolet Corvette manufacturer geometry",
+    "wheelbase_m": 2.444,
+    "length_m": 4.5339,
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=4"
+    ],
+    "evidence": {
+      "variant": "US model-year 1996 Chevrolet Corvette Z16 Grand Sport coupe, LT4 5.7 L, six-speed manual",
+      "field_sources": {
+        "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "length_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+      },
+      "field_source_types": {
+        "wheelbase_m": "manufacturer_document",
+        "length_m": "manufacturer_document"
+      },
+      "geometry_basis": "Common Chevrolet C4 coupe length and wheelbase, independently corroborated for a Z16 coupe. Z16-specific fender flares, tread and mass are outside the base-body transfer."
+    }
+  },
   "gran-turismo/gt_simulation_ccrcn": {
-    "source": "1996 Chevrolet Corvette LT4 manufacturer redline",
+    "source": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
     "redline_rpm": 6300,
     "references": [
       "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
-      "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117"
+      "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
     ],
     "evidence": {
       "variant": "US model-year 1996 Chevrolet Corvette coupe, LT4 5.7 L, six-speed manual",
       "field_sources": {
-        "redline_rpm": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46"
+        "redline_rpm": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
+        "length_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "width_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "width_with_mirrors_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "front_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "rear_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
       },
       "field_source_types": {
-        "redline_rpm": "manufacturer_document"
+        "redline_rpm": "manufacturer_document",
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "width_with_mirrors_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document"
       },
-      "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
-    }
+      "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade.",
+      "geometry_basis": "Base coupe body-only width W103 and outside-mirror width W410. Track is J1100 W101/W102 wheel-center tread. The matched manual LT4 is outside the LT1 automatic curb mass row."
+    },
+    "length_m": 4.535,
+    "width_m": 1.796,
+    "width_with_mirrors_m": 1.865,
+    "wheelbase_m": 2.444,
+    "front_track_m": 1.466,
+    "rear_track_m": 1.5
   },
   "gran-turismo/gt_simulation_ccrvn": {
-    "source": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+    "source": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
     "redline_rpm": 6300,
     "references": [
       "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
-      "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117"
+      "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=4"
     ],
     "evidence": {
-      "variant": "US model-year 1996 Chevrolet Corvette Grand Sport coupe, LT4 5.7 L, six-speed manual",
+      "variant": "US model-year 1996 Chevrolet Corvette Z16 Grand Sport coupe, LT4 5.7 L, six-speed manual",
       "field_sources": {
-        "redline_rpm": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46"
+        "redline_rpm": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
+        "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "length_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
       },
       "field_source_types": {
-        "redline_rpm": "manufacturer_document"
+        "redline_rpm": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "length_m": "manufacturer_document"
       },
-      "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
-    }
+      "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade.",
+      "geometry_basis": "Common Chevrolet C4 coupe length and wheelbase, independently corroborated for a Z16 coupe. Z16-specific fender flares, tread and mass are outside the base-body transfer."
+    },
+    "wheelbase_m": 2.444,
+    "length_m": 4.5339
   },
   "gran-turismo/gt_simulation_hinrn": {
     "source": "US Acura Integra Type R manufacturer redline",
@@ -3814,7 +3902,7 @@
     "length_m": 4.492,
     "width_m": 1.78,
     "wheelbase_m": 2.729,
-    "mass_kg": 1310,
+    "mass_kg": 1385,
     "power_kw": 265,
     "power_rpm": 7900,
     "torque_nm": 370,
@@ -3828,17 +3916,20 @@
       "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493/AG030228_M3_CSL_Press_Kit_GB_finalversion.pdf#page=18",
       "https://www.treffseiten.de/bmw/info/daten_M3_CSL.pdf#page=1",
       "https://www.auto-motor-und-sport.de/test/bmw-m3-im-supertest-die-fantastischen-vier-bmw-m3-generationen/technische-daten/",
-      "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg"
+      "https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg",
+      "https://www.bmw-m.com/en/topics/magazine-article-pool/the-bmw-m3-csl.html",
+      "https://www.youtube.com/watch?v=rJvN8zva4jg",
+      "https://bimmertips.com/wp-content/uploads/BMWOwnersManuals/BMW-E46-m3-CSL-owners-manual.pdf#page=24"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
       "name": "BMW M3 CSL '03",
-      "identity_note": "2003 E46 M3 CSL production special. BMW’s press-kit EU weight is 1,385 kg including 75 kg for driver and luggage.",
+      "identity_note": "2003 European E46 M3 CSL production coupe, 265 kW S54 and six-speed SMG II.",
       "field_sources": {
         "length_m": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
         "width_m": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
         "wheelbase_m": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
-        "mass_kg": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
+        "mass_kg": "https://www.bmw-m.com/en/topics/magazine-article-pool/the-bmw-m3-csl.html",
         "power_kw": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
         "power_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
         "torque_nm": "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
@@ -3861,7 +3952,7 @@
         "axle_lift_area_m2": "measurement_derived_estimate"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "BMW road-trim figure, derived from the press-kit EU figure by removing the explicitly included 75 kg for driver and luggage.",
+      "mass_basis": "BMW gives 1,385 kg DIN curb and 1,460 kg EU. Its production owner supplement reports 1,460 kg at 90% fuel with 75 kg load and no optional equipment. The early press-kit row labels 1,385 kg as EU, but its 1,800 kg permissible gross and 415 kg DIN payload imply 1,385 kg DIN. Original GT4 stock also records 1,385 kg. The separate Sport Auto test reports 1,421 kg with loading details unspecified.",
       "speed_governor": "BMW lists the 250 km/h electronic limit as standard. Contemporary Auto Bild reports a 280 km/h option for racing-license holders. Use the standard calibration for this profile.",
       "aerodynamics": "BMW’s March 2003 Geneva press kit lists cX × A = 0.683 m² for the European 265 kW E46 M3 CSL coupe. The corresponding German sheet reports Cd 0.33 and frontal area 2.07 m² (0.6831 m² before rounding).",
       "lift_method": "Sport auto’s 8/2003 production CSL test reports 1 kg-equivalent front lift and 10 kg-equivalent rear lift at 200 km/h. The original wind-tunnel caption gives forces for the front and rear axles. Use negative coefficient areas for upward force. The conversion uses 9.80665 m/s² and assumed dry sea-level air density of 1.225 kg/m³. The published test does not give measured air density."
@@ -3880,17 +3971,20 @@
     "length_m": 4.52,
     "width_m": 1.817,
     "wheelbase_m": 2.76,
+    "mass_kg": 1450,
     "power_kw": 190,
     "power_rpm": 6600,
     "torque_nm": 300,
     "references": [
       "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
-      "https://www.press.bmwgroup.com/latin-america-caribbean/article/detail/T0051581EN/the-new-bmw-3-series"
+      "https://www.press.bmwgroup.com/latin-america-caribbean/article/detail/T0051581EN/the-new-bmw-3-series",
+      "https://www.kfz-handbuch.de/bmw/3er-reihe/e90-e91-e92-e93/6516dad5d67b3753997318?p=204"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
       "name": "BMW 330i '05",
-      "identity_note": "2005 E90 330i sedan, initial 190 kW N52 road configuration verified in the UK manufacturer brochure and European launch specification. BMW’s launch release supplies the full torque plateau.",
+      "identity_note": "2005 European E90 330i sedan, initial 190 kW N52 and six-speed manual. The native gearbox ratios distinguish the manual from the Steptronic automatic. BMW’s launch release supplies the full torque plateau.",
+      "mass_basis": "BMW's March 2005 owner handbook gives 1,525 kg with 75 kg load, 90% fuel and no optional equipment for the manual. Removing the explicitly included load gives 1,450 kg, independently reproduced from the UK manual column's 1,970 kg gross minus 520 kg payload. The automatic column gives 1,540 kg with 75 kg load and 1,465 kg without it. Original GT4 stock records the occupied manual value of 1,525 kg.",
       "torque_rpm_range": [
         2500,
         4000
@@ -3899,6 +3993,10 @@
         "length_m": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
         "width_m": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
         "wheelbase_m": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+        "mass_kg": {
+          "source_url": "https://www.kfz-handbuch.de/bmw/3er-reihe/e90-e91-e92-e93/6516dad5d67b3753997318?p=204",
+          "identity_basis": "donor_gearset"
+        },
         "power_kw": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
         "power_rpm": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
         "torque_nm": "https://www.press.bmwgroup.com/latin-america-caribbean/article/detail/T0051581EN/the-new-bmw-3-series",
@@ -3908,6 +4006,7 @@
         "length_m": "manufacturer_document",
         "width_m": "manufacturer_document",
         "wheelbase_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
         "power_kw": "manufacturer_document",
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
@@ -14936,11 +15035,146 @@
       "https://acuranews.com/en-US/releases/1991-acura-nsx-specifications"
     ]
   },
-  "midnight-club-3-remix/mc3_vp_d_xlr_04": {
-    "source": "EPA stock reference + game estimates",
+  "midnight-club-3-remix/mc3_vp_ctsv_04": {
+    "source": "2004 Cadillac CTS-V order guide and GM Media specifications",
     "references": [
-      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+      "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+      "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=13",
+      "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+      "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive"
     ],
+    "length_m": 4.864,
+    "width_m": 1.793,
+    "wheelbase_m": 2.88,
+    "front_track_m": 1.552,
+    "rear_track_m": 1.559,
+    "mass_kg": 1746,
+    "front_weight": 0.54,
+    "front_drive_fraction": 0,
+    "power_kw": 298.3,
+    "power_rpm": 6000,
+    "torque_nm": 533.3,
+    "torque_rpm": 4800,
+    "gear_count": 6,
+    "gears": [2.97, 2.07, 1.43, 1.0, 0.84, 0.56],
+    "reverse_ratio": 3.28,
+    "final_drive": 3.73,
+    "evidence": {
+      "variant": "US model-year 2004 Cadillac CTS-V four-door sedan, 5.7 L LS6 V8 and Tremec T56 six-speed manual",
+      "field_sources": {
+        "length_m": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "width_m": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "wheelbase_m": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "front_track_m": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "rear_track_m": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "mass_kg": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=13",
+        "front_weight": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "front_drive_fraction": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+        "power_kw": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+        "power_rpm": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+        "torque_nm": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+        "torque_rpm": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+        "gear_count": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10",
+        "gears": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "reverse_ratio": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html",
+        "final_drive": "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cts-v_rpo.pdf#page=10"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "front_weight": "manufacturer_document",
+        "front_drive_fraction": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "gear_count": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document",
+        "final_drive": "manufacturer_document"
+      },
+      "mass_basis": "Cadillac base curb mass 3850 lb / 1746 kg. The period MotorTrend comparison lists the same curb mass, without a separate occupied test weight.",
+      "weight_distribution_basis": "GM Media lists 54/46 front/rear in the factory specification table, also reported by MotorTrend. The 3.73 is the rear axle ratio.",
+      "dimensional_basis": "Uses GM Media production dimensions, including 61.1 in factory front track. MotorTrend lists 61.6 in front without measurement conditions.",
+      "torque_basis": "Uses the 2004 order guide's published SI figure, 533.3 N-m, with the corrected 4800 rpm from its change log. The parallel 395 lb-ft rating converts to about 535.5 N-m."
+    }
+  },
+  "midnight-club-3-remix/mc3_vp_d_xlr_04": {
+    "source": "2004 Cadillac XLR factory specifications + EPA road load",
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+      "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+      "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+      "https://xr793.com/wp-content/uploads/2023/07/2004-Cadillac-XLR-Spec-Sheet.pdf#page=2",
+      "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "https://www.caranddriver.com/reviews/a15136464/2004-cadillac-xlr-first-drive-review/",
+      "https://www.autoweek.com/news/a2113736/paper-view-previewed-2004-cadillac-xlr-promises-much/"
+    ],
+    "length_m": 4.513,
+    "width_m": 1.836,
+    "wheelbase_m": 2.685,
+    "front_track_m": 1.58,
+    "rear_track_m": 1.58,
+    "mass_kg": 1654,
+    "front_drive_fraction": 0,
+    "power_kw": 239,
+    "power_rpm": 6400,
+    "torque_nm": 420,
+    "torque_rpm": 4400,
+    "gear_count": 5,
+    "gears": [3.45, 2.21, 1.6, 1.0, 0.76],
+    "reverse_ratio": 3.02,
+    "final_drive": 2.93,
+    "governed_speed_mps": 69.2912,
+    "evidence": {
+      "variant": "US model-year 2004 Cadillac XLR retractable hardtop, 4.6 L Northstar V8 VVT and rear Hydra-Matic 5L50-E five-speed automatic",
+      "field_sources": {
+        "length_m": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+        "width_m": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+        "wheelbase_m": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+        "front_track_m": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+        "rear_track_m": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+        "mass_kg": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=7",
+        "front_drive_fraction": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "power_kw": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "power_rpm": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "torque_nm": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "torque_rpm": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "gear_count": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "gears": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "reverse_ratio": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "final_drive": "https://www.xlr-net.com/specs/2004/04_Cadillac_XLR.pdf#page=6",
+        "governed_speed_mps": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+        "road_load": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "front_drive_fraction": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "gear_count": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document",
+        "final_drive": "manufacturer_document",
+        "governed_speed_mps": "manufacturer_claim",
+        "road_load": "federal_test_record"
+      },
+      "mass_basis": "Cadillac base curb mass, published as 3647 lb / 1654 kg. Road & Track measured 3660 lb curb and 3840 lb at test loading. EPA's 4000 lb setting is dynamometer test inertia.",
+      "weight_distribution_basis": "Cadillac describes approximately equal axle loads. Road & Track gives 48/52 with its driver. Exact factory curb axle percentages are unavailable.",
+      "power_basis": "Cadillac's production rating is 320 hp / 239 kW at 6400 rpm. The 315 hp EPA test record is retained as part of the original road-load receipt.",
+      "governed_speed_basis": "Road & Track's exact-model test panel explicitly lists 155 mph as electronically limited. Car and Driver's 2004 first drive and Autoweek's period report of Cadillac's briefing agree. The published setting is used as an input."
+    },
     "road_load": [
       170.055512351,
       7.15034908,
@@ -14990,9 +15224,7 @@
           "fuel_code": "61"
         }
       ]
-    },
-    "power_kw": 234.8955,
-    "gear_count": 5
+    }
   },
   "midnight-club-3-remix/mc3_vp_golfr32_04": {
     "source": "EPA stock reference + game estimates",

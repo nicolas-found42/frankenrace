@@ -34,18 +34,20 @@ At 120 Hz, the measured-input profiles change simulated terminal speed only on t
 | M3 CSL | 9.619 → 9.605 s | 13.011 → 13.006 s | 319.064 → 320.240 ft |
 | M5 | 9.229 → 9.211 s | 12.845 → 12.835 s | 321.449 → 321.823 ft |
 
-For the CSL, the independent 0–200 and 200–0 km/h times come from a combined launch-and-brake test. Sport Auto gives 1,421 kg for its car, while the simulation uses BMW's 1,310 kg road-trim mass without a modeled driver or instrumentation. Its benchmark starts clocks at first command, interpolates the launch crossing at 200 km/h, and measures the separate full-pedal stop from 200 km/h through 0.1 m/s without a pedal transition. The publication’s launch trigger, driver load, shift program, stopping threshold, surface and weather are unspecified. The peak 1.4 g lateral result describes a track passage and has no matching skidpad reference. [Sport Auto’s original M3 CSL Supertest](https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg)
+For the CSL, the independent 0–200 and 200–0 km/h times come from a combined launch-and-brake test. Sport Auto gives 1,421 kg for its car. The historical simulation below used a 1,310 kg setting derived from the mislabeled weight in BMW’s early press kit. The current stock setting uses BMW’s corrected 1,385 kg DIN figure. BMW’s production owner supplement gives 1,460 kg with 75 kg load and 90% fuel. The early kit’s 1,800 kg gross and 415 kg DIN load also imply 1,385 kg DIN, which agrees with the original GT4 stock data. [BMW curb figure](https://www.bmw-m.com/en/topics/magazine-article-pool/the-bmw-m3-csl.html) · [BMW DIN/EU correction](https://www.youtube.com/watch?v=rJvN8zva4jg) · [Production owner supplement](https://bimmertips.com/wp-content/uploads/BMWOwnersManuals/BMW-E46-m3-CSL-owners-manual.pdf#page=24)
 
-| CSL test | Sport Auto | Simulation, 120 Hz | Simulation, 240 Hz | 120 Hz delta |
+The benchmark starts clocks at first command, interpolates the launch crossing at 200 km/h, and measures the separate full-pedal stop from 200 km/h through 0.1 m/s. The publication leaves the launch trigger, driver load, shift program, stopping threshold, surface and weather unspecified. Its 1.4 g lateral result describes a track passage. [Sport Auto’s original M3 CSL Supertest](https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg)
+
+| CSL test | Sport Auto | Earlier 1,310 kg model, 120 Hz | Earlier model, 240 Hz | 120 Hz delta |
 | --- | ---: | ---: | ---: | ---: |
 | 0–200 km/h | 16.7 s | 14.57107 s | 14.57107 s | −2.12893 s |
 | 200–0 km/h | 4.7 s | 5.41994 s | 5.41994 s | +0.71994 s |
 
 The high-speed errors persist at both timesteps and bound what this result validates. The load, grip, drivetrain and test-protocol differences remain part of each comparison. Neither benchmark endpoint was used to set the drag or lift areas.
 
-The benchmark can also match the reported vehicle weight as a sensitivity test. An added 111 kg brings the modeled CSL from 1,310 kg to 1,421 kg. At 120 Hz this changes the 0–200 km/h result to 15.360 s, still 1.340 s quicker than the measured run, and the 200–0 km/h stop to 5.432 s, 0.732 s longer. At 240 Hz both times reproduce within 0.000002 s. The added mass follows the existing body mass distribution and road-load coefficients. The driver's and equipment's actual contributions to the published test weight are unknown. The published fleet sweep uses the catalog mass with zero extra payload. [Original test sheet](https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg)
+The historical sensitivity added 111 kg to reach the reported 1,421 kg. At 120 Hz it yielded a 15.360 s 0–200 km/h run and a 5.432 s stop from 200 km/h. Both times reproduced within 0.000002 s at 240 Hz. At the corrected 1,385 kg curb setting the same simulated maneuvers take 15.097 s and 5.428 s. Setting the test mass directly to 1,421 kg adds 36 kg and reproduces the earlier load sensitivity. The test leaves the contributions of driver, fuel and equipment unspecified. Runtime uses the authored mass directly for passenger cars, and the fleet sweep uses zero extra payload. [Original test sheet](https://www.m3csl.de/images/misc/sa_supertest/SA_CSL_5.jpg)
 
 ```sh
 cargo run --release -q -p frankenrace-sim --example vehicle_test -- \
-  --car gran-turismo-4/gt4_bmw_0011 --payload-kg 111
+  --car gran-turismo-4/gt4_bmw_0011 --test-mass-kg 1421
 ```

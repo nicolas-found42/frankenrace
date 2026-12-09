@@ -13,7 +13,7 @@ A 46-pair stress test used 15 actual catalog entries, 37 public vehicle rows and
 | TypeSafe Jev with confidence and margin thresholds | 6 | 0 |
 | Strict checks with Jev on abstentions | 8 | 0 |
 
-Original game records provide a second way to obtain inputs at scale. A comparison with 1,895 published reference values across 309 catalog IDs tested the original vehicle ID, the class fallback and transfer from another game's nearest name. Against the same 191 wheelbase references, the exact donor ID reduced mean absolute error from 124.74 to 5.99 mm. For mass the corresponding figures were 226.17 and 15.50 kg across 127 cases. For power they were 299.35 and 8.51 kW across 220 cases. Power agreement depended heavily on the game. GT4 had 0.87 kW mean error across 206 examples, while the five MC3 examples averaged 328.55 kW. These rates apply to the reference set and measurement definitions in the report. [Per-source and held-out comparisons](../vehicle-source-comparison.json)
+Original game records provide a second way to obtain inputs at scale. A comparison with 1,942 published reference values across 312 catalog IDs tested the original vehicle ID, the class fallback and transfer from another game's nearest name. On 197 shared wheelbase references, the exact donor ID reduced mean absolute error from 125.88 to 8.78 mm. For mass the corresponding figures were 227.45 and 20.12 kg across 130 cases. For power they were 299.58 and 9.73 kW across 221 cases. GT4 averaged 0.87 kW error across 206 examples, while the six MC3 examples averaged 320.34 kW. When original-game evidence resolves a source variant, the result is evaluated separately. This includes the BMW 330i curb mass, whose exact value depends on the native six-speed manual gearset. [Per-source and held-out comparisons](../vehicle-source-comparison.json) · [BMW curb-mass sources](bmw-curb-mass.md)
 
 ## Results by source
 
@@ -55,13 +55,14 @@ Measured road cars also provide a way to test the rectangular-chassis inertia ap
 
 The [GT4 secondary final-drive reconstruction](gt4-secondary-final-drives.md) documents the original gear-to-shaft mapping for 22 fixed gearsets, independent manufacturer controls and held-out performance comparisons.
 
-The catalog audit finds 438 IDs with a published or qualified bulk physical field. A further Tamora profile uses a documented estimate for its standard gearset. The bulk compiler validates each accepted field against its permitted source and units, preserves row identifiers, rejects conflicting values and prevents an import from overwriting an authored field. The independent Rust export exercises the same lookup as the race. Its checker compares every supported selected source field in the export, including full ratio vectors and torque, hybrid and road-load curves. One vector counts as one comparison. Unmeasured solver defaults have no source reference to compare. [Field totals and mismatches](runtime-checks.json)
+The catalog audit finds 441 IDs with a published or qualified bulk physical field. A further Tamora profile uses a documented estimate for its standard gearset. The bulk compiler validates each accepted field against its permitted source and units, preserves row identifiers, rejects conflicting values and prevents an import from overwriting an authored field. The independent Rust export exercises the same lookup as the race. Its checker compares every supported selected source field in the export, including full ratio vectors and torque, hybrid and road-load curves. One vector counts as one comparison. Unmeasured solver defaults have no source reference to compare. [Field totals and mismatches](runtime-checks.json)
 
 ```sh
 python3 tools/vehicle_specs/compile_profiles.py --check
 python3 tools/vehicle_specs/check_federal_receipts.py
 python3 tools/vehicle_specs/registry/check_receipts.py
 cargo run --locked --quiet -p frankenrace-sim --example vehicle_inputs > /tmp/frankenrace-inputs.json
+python3 tools/vehicle_specs/check_c4_corvette.py --effective /tmp/frankenrace-inputs.json
 python3 scripts/verify-vehicle-inputs.py --challenge --field-report /tmp/frankenrace-fleet-inputs.csv /tmp/frankenrace-inputs.json > /tmp/frankenrace-checks.json
 diff -u evidence/vehicle-sources/runtime-checks.json /tmp/frankenrace-checks.json
 python3 scripts/audit-vehicle-specs.py --car midnight-club-los-angeles/mcla_vpd_mit_eclipse_09

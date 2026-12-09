@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "source_sha256": {
+    "1990-Chevrolet-Corvette.pdf": "b6e460650ffefad5320522f4c01d3db444db370ea0d1a93bbfefbc8661d46c86",
+    "1996-Chevrolet-Corvette.pdf": "f122ff7e207a7cbcbc2b707d03bd4e67806870f5962d32d32b853ebd4d6934c4",
+    "90-brochure.pdf": "dcf39f579996dbd05afd85f7476c480143785476939f8f47c4226a5bb2f42820"
+  },
+  "accepted": {
+    "gran-turismo/gt_simulation_ccrcn": {
+      "name": "Corvette '96 COUPE",
+      "year": 1996,
+      "variant": "US model-year 1996 Chevrolet Corvette coupe, LT4 5.7 L, six-speed manual",
+      "fields": {
+        "length_m": {
+          "raw": 4535,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "width_m": {
+          "raw": 1796,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "width_with_mirrors_m": {
+          "raw": 1865,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "wheelbase_m": {
+          "raw": 2444,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "front_track_m": {
+          "raw": 1466,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "rear_track_m": {
+          "raw": 1500,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        }
+      },
+      "before": {
+        "source": "1996 Chevrolet Corvette LT4 manufacturer redline",
+        "length_m": 4.564,
+        "width_m": 1.869,
+        "wheelbase_m": 2.657,
+        "front_track_m": 1.48,
+        "rear_track_m": 1.52,
+        "mass_kg": 1460.0,
+        "front_weight": 0.52,
+        "tire_radius_m": 0.32
+      },
+      "expected": {
+        "length_m": 4.535,
+        "width_m": 1.796,
+        "width_with_mirrors_m": 1.865,
+        "wheelbase_m": 2.444,
+        "front_track_m": 1.466,
+        "rear_track_m": 1.5
+      }
+    },
+    "gran-turismo/gt_simulation_ccrvn": {
+      "name": "Corvette '96 GRAND SPORT",
+      "year": 1996,
+      "variant": "US model-year 1996 Chevrolet Corvette Z16 Grand Sport coupe, LT4 5.7 L, six-speed manual",
+      "fields": {
+        "wheelbase_m": {
+          "raw": 2444,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "length_m": {
+          "raw": 178.5,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        }
+      },
+      "before": {
+        "source": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+        "length_m": 4.564,
+        "width_m": 1.869,
+        "wheelbase_m": 2.657,
+        "front_track_m": 1.48,
+        "rear_track_m": 1.52,
+        "mass_kg": 1460.0,
+        "front_weight": 0.52,
+        "tire_radius_m": 0.32
+      },
+      "expected": {
+        "wheelbase_m": 2.444,
+        "length_m": 4.5339
+      }
+    },
+    "gran-turismo-4/gt4_chev0006": {
+      "name": "Chevrolet Corvette GRAND SPORT (C4) '96",
+      "year": 1996,
+      "variant": "US model-year 1996 Chevrolet Corvette Z16 Grand Sport coupe, LT4 5.7 L, six-speed manual",
+      "fields": {
+        "wheelbase_m": {
+          "raw": 2444,
+          "unit": "mm",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        },
+        "length_m": {
+          "raw": 178.5,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        }
+      },
+      "before": {
+        "source": "GT4 stock game data + calibrated donor torque shape",
+        "length_m": 4.534,
+        "width_m": 1.796,
+        "wheelbase_m": 2.443,
+        "front_track_m": 1.466,
+        "rear_track_m": 1.501,
+        "mass_kg": 1496.0,
+        "front_weight": 0.55,
+        "tire_radius_m": 0.32615
+      },
+      "expected": {
+        "wheelbase_m": 2.444,
+        "length_m": 4.5339
+      }
+    },
+    "gran-turismo-4/gt4_chev0013": {
+      "name": "Chevrolet Corvette ZR-1 (C4) '90",
+      "year": 1990,
+      "variant": "US model-year 1990 Chevrolet Corvette ZR-1 coupe (1YZ07), LT5 5.7 L, ML9 six-speed manual",
+      "fields": {
+        "length_m": {
+          "raw": 177.4,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
+        },
+        "width_m": {
+          "raw": 73.2,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
+        },
+        "wheelbase_m": {
+          "raw": 96.2,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
+        },
+        "front_track_m": {
+          "raw": 59.6,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
+        },
+        "rear_track_m": {
+          "raw": 61.9,
+          "unit": "in",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
+        },
+        "mass_kg": {
+          "raw": 1578.0,
+          "unit": "kg",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199"
+        },
+        "front_weight": {
+          "raw": [
+            793.8,
+            1578.0
+          ],
+          "unit": "front_kg_over_total_kg",
+          "url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199"
+        }
+      },
+      "before": {
+        "source": "GT4 stock game data + calibrated donor torque shape",
+        "length_m": 4.534,
+        "width_m": 1.859,
+        "wheelbase_m": 2.443,
+        "front_track_m": 1.466,
+        "rear_track_m": 1.501,
+        "mass_kg": 1600.0,
+        "front_weight": 0.55,
+        "tire_radius_m": 0.32615
+      },
+      "expected": {
+        "length_m": 4.50596,
+        "width_m": 1.85928,
+        "wheelbase_m": 2.44348,
+        "front_track_m": 1.51384,
+        "rear_track_m": 1.57226,
+        "mass_kg": 1578.0,
+        "front_weight": 0.50304183
+      }
+    }
+  },
+  "excluded_controls": {
+    "gran-turismo/gt_simulation_ccrcr": "GT1 regular coupe Racing Modification",
+    "gran-turismo/gt_simulation_ccrvr": "GT1 Grand Sport Racing Modification",
+    "gran-turismo-4/gt4_chev0012": "1963 C2 race car, different generation and grade",
+    "gran-turismo-4/gt4_chev0008": "2000 C5-R, different generation and grade",
+    "gran-turismo-4/gt4_chev0007": "1954 C1 convertible, different generation and body",
+    "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07": "2007 C6 alias with no Corvette token, different generation"
+  }
+}
