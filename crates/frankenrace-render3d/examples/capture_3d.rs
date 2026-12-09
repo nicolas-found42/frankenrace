@@ -40,6 +40,9 @@ struct Args {
     frames: usize,
     fps: u32,
     showroom: Option<String>,
+    paint: usize,
+    rim: Option<String>,
+    wing: Option<String>,
 }
 
 fn parse_args() -> Args {
@@ -64,6 +67,9 @@ fn parse_args() -> Args {
         frames: 0,
         fps: 30,
         showroom: None,
+        paint: 0,
+        rim: None,
+        wing: None,
     };
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
@@ -109,6 +115,9 @@ fn parse_args() -> Args {
                 a.showroom = Some(next(&mut i));
                 a.camera = Camera3dMode::GarageShowroom;
             }
+            "--paint" => a.paint = next(&mut i).parse().unwrap_or(0),
+            "--rim" => a.rim = Some(next(&mut i)),
+            "--wing" => a.wing = Some(next(&mut i)),
             _ => {}
         }
         i += 1;
@@ -185,6 +194,9 @@ fn main() -> Result<(), String> {
     tracker.orbit_pitch_rad = args.orbit_pitch;
     tracker.orbit_distance_m = args.orbit_dist;
     tracker.showroom_scene_id = args.showroom.clone();
+    tracker.slot_paint_index[0] = args.paint;
+    tracker.slot_custom_rim[0] = args.rim.clone();
+    tracker.slot_custom_wing[0] = args.wing.clone();
 
     let mut input = InputState::default();
     let vw = f64::from(args.width);

@@ -10,6 +10,7 @@ use crate::physics::{Barriers, norm_angle};
 use crate::types::{LightMode, TRACK_N};
 
 pub const MAP_CATALOG_JSON: &str = include_str!("../../../assets/maps/catalog.json");
+pub const GT4_ROUTES_JSON: &str = include_str!("../../../assets/maps/gt4_routes.json");
 pub const DIJON_ROUTE_ID: &str = "dijon-prenois";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,16 +20,18 @@ pub enum CityFilter {
     Atlanta,
     Detroit,
     Tokyo,
+    Gt4,
     Dijon,
 }
 
 impl CityFilter {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::All,
         Self::SanDiego,
         Self::Atlanta,
         Self::Detroit,
         Self::Tokyo,
+        Self::Gt4,
         Self::Dijon,
     ];
 
@@ -39,6 +42,7 @@ impl CityFilter {
             Self::Atlanta => Some("atlanta"),
             Self::Detroit => Some("detroit"),
             Self::Tokyo => Some("tokyo"),
+            Self::Gt4 => Some("gt4"),
             Self::Dijon => Some(DIJON_ROUTE_ID),
         }
     }
@@ -50,17 +54,19 @@ impl CityFilter {
             Self::Atlanta => "ATL",
             Self::Detroit => "DET",
             Self::Tokyo => "TKY",
+            Self::Gt4 => "GT4",
             Self::Dijon => "DIJ",
         }
     }
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "All cities",
+            Self::All => "All circuits",
             Self::SanDiego => "San Diego (MC3)",
             Self::Atlanta => "Atlanta (MC3)",
             Self::Detroit => "Detroit (MC3)",
             Self::Tokyo => "Tokyo (MC3)",
+            Self::Gt4 => "Gran Turismo 4 Circuits",
             Self::Dijon => "Dijon-Prenois",
         }
     }
@@ -75,6 +81,7 @@ impl CityFilter {
             "atlanta" | "atl" => Self::Atlanta,
             "detroit" | "det" => Self::Detroit,
             "tokyo" | "tky" => Self::Tokyo,
+            "gt4" => Self::Gt4,
             "dijon-prenois" | "dijon" | "dij" => Self::Dijon,
             _ => Self::All,
         }
@@ -429,7 +436,46 @@ impl TrackCatalog {
         }
 
         let mut routes = raw.routes;
-        // Include classic Dijon-Prenois circuit so players can switch seamlessly between MC3 cities & Dijon
+        // Include flagship Gran Turismo 4 3D circuits decoded from `crs/*` RNW4 splines
+        #[derive(Deserialize)]
+        struct Gt4RoutesFile {
+            routes: Vec<RawGt4Route>,
+        }
+        #[derive(Deserialize)]
+        struct RawGt4Route {
+            id: String,
+            city_id: String,
+            name: String,
+            source: String,
+            length_m: f64,
+            sky_clear: f64,
+            pts_x_m: Vec<f64>,
+            pts_y_m: Vec<f64>,
+            pts_z_m: Vec<f64>,
+            half_w_m: Vec<f64>,
+        }
+        if let Ok(gt4_file) = serde_json::from_str::<Gt4RoutesFile>(GT4_ROUTES_JSON) {
+            for r in gt4_file.routes {
+                if r.pts_x_m.len() == TRACK_N && r.pts_z_m.len() == TRACK_N {
+                    routes.push(RouteSpec {
+                        id: r.id,
+                        city_id: r.city_id,
+                        name: r.name,
+                        source: r.source,
+                        difficulty: "gt4".to_string(),
+                        laps: 3,
+                        length_m: r.length_m,
+                        sky_clear: r.sky_clear,
+                        min_cos: 0.72,
+                        pts_x_m: r.pts_x_m,
+                        pts_z_m: r.pts_z_m,
+                        elevation_m: r.pts_y_m,
+                        half_w_m: r.half_w_m,
+                    });
+                }
+            }
+        }
+        // Include classic Dijon-Prenois circuit so players can switch seamlessly between MC3 cities, GT4 circuits & Dijon
         routes.push(RouteSpec {
             id: DIJON_ROUTE_ID.to_string(),
             city_id: DIJON_ROUTE_ID.to_string(),

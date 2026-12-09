@@ -92,6 +92,7 @@ struct CarUniforms {
     model: [[f32; 4]; 4],
     accent: [f32; 4],
     flags: [f32; 4],
+    custom: [f32; 4],
 }
 
 #[repr(C)]
@@ -1009,6 +1010,9 @@ impl Renderer3d {
             mapped_at_creation: false,
         });
 
+        let mut cars = HashMap::new();
+        cars.insert("__gt_wing".to_string(), build_gt_wing_gpu(&device));
+
         Self {
             device,
             queue,
@@ -1054,7 +1058,7 @@ impl Renderer3d {
             wet_gpu,
             targets: None,
             world: None,
-            cars: HashMap::new(),
+            cars,
         }
     }
 
@@ -1237,7 +1241,8 @@ impl Renderer3d {
                     return Some(w);
                 }
             }
-            let gt4_p = root.join("gt4_courses").join(format!("{}.fr3d", snap.route_id));
+            let gt4_slug = snap.route_id.strip_prefix("gt4/").unwrap_or(&snap.route_id);
+            let gt4_p = root.join("gt4_courses").join(format!("{gt4_slug}.fr3d"));
             if let Ok(w) = BakedWorld3d::load_file(&gt4_p) {
                 return Some(w);
             }
@@ -1501,21 +1506,45 @@ impl Renderer3d {
         let sh = height.max(32) as f32;
         let aspect = sw / sh;
 
-        let cam = self.camera_rig.update(snap, |_a, _b| None);
+        let is_showroom_stage =
+            snap.camera_mode == Camera3dMode::GarageShowroom && snap.showroom_scene_id.is_some();
+        // When inspecting a car inside a GT4 Photo Travel 3D Showroom, place ONLY the showcase car
+        // centered cleanly at (0, 0, 0) on the Shibuya / Times Square / San Marco / Gion pad!
+        let mut effective_snap = snap.clone();
+        if is_showroom_stage
+            && let Some(show_car) = effective_snap.cars.get(effective_snap.showroom_car_index).cloned()
+        {
+            let mut parked = show_car;
+            parked.pos_m = Vec3::ZERO;
+            parked.heading_rad = 0.0;
+            parked.road_pitch_rad = 0.0;
+            parked.road_roll_rad = 0.0;
+            parked.roll_rad = 0.0;
+            parked.pitch_rad = 0.0;
+            parked.heave_m = 0.0;
+            effective_snap.cars = vec![parked];
+            effective_snap.showroom_car_index = 0;
+            effective_snap.player_index = 0;
+        }
+        let cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
         let view = cam.view_matrix();
         let proj = cam.proj_matrix(aspect);
         let view_proj = proj * view;
         let inv_view_proj = view_proj.inverse();
         let cam_frustum = extract_frustum_planes(view_proj);
 
-        let focus = snap
-            .cars
-            .get(if snap.camera_mode == Camera3dMode::GarageShowroom {
-                snap.showroom_car_index
-            } else {
-                snap.player_index
-            })
-            .map_or(Vec3::ZERO, |c| c.pos_m);
+        let focus = if is_showroom_stage {
+            Vec3::ZERO
+        } else {
+            effective_snap
+                .cars
+                .get(if snap.camera_mode == Camera3dMode::GarageShowroom {
+                    effective_snap.showroom_car_index
+                } else {
+                    effective_snap.player_index
+                })
+                .map_or(Vec3::ZERO, |c| c.pos_m)
+        };
 
         // ---- Build 4-Cascade CSM Matrices + Dynamic Pass Buffer ----
         let csm_radii = [18.0f32, 55.0, 150.0, 420.0];
@@ -1752,13 +1781,33 @@ impl Renderer3d {
         let mut car_draws = Vec::with_capacity(64);
         let mut slot_idx = 0usize;
 
-        for car in &snap.cars {
+        for car in &effective_snap.cars {
             let Some(gpu_car) = self.cars.get(&car.model_id) else {
                 continue;
             };
             let body_m = car.body_matrix();
             let ground_m = car.ground_matrix();
             let has_tex = gpu_car.tex_bind_group.is_some();
+            // Apply GT4 Pat0 factory paint override if selected in Garage Showroom
+            let paint_rgb = match car.paint_index {
+                1 => [0.92, 0.92, 0.90], // Championship White
+                2 => [0.16, 0.05, 0.28], // Midnight Purple III
+                3 => [0.02, 0.14, 0.62], // Bayside Blue
+                4 => [0.76, 0.03, 0.04], // Monza Red
+                5 => [0.92, 0.68, 0.02], // Sunburst Yellow
+                6 => [0.02, 0.22, 0.08], // British Racing Green
+                7 => [0.52, 0.56, 0.62], // Titanium Silver
+                8 => [0.03, 0.03, 0.04], // Obsidian Black
+                _ => car.accent_rgb,
+            };
+
+            let rim_rgb = match car.custom_rim_id.as_deref() {
+                Some("Gold Mesh" | "gold") => Some([0.88, 0.66, 0.14]),
+                Some("Bronze TE37" | "bronze") => Some([0.52, 0.30, 0.12]),
+                Some("Gunmetal" | "gunmetal") => Some([0.18, 0.21, 0.26]),
+                Some("Chrome Lip" | "chrome") => Some([0.94, 0.96, 1.00]),
+                _ => None,
+            };
 
             for node in &gpu_car.nodes {
                 if node.index_count == 0 || slot_idx >= MAX_CAR_DRAW_SLOTS {
@@ -1795,15 +1844,35 @@ impl Renderer3d {
                     _ => (body_m, 0.0),
                 };
 
+                let is_wheel_node = matches!(node.node_id, 1..=4);
+                let tex_flag = if !has_tex {
+                    0.0
+                } else if car.paint_index > 0 && node.node_id == 0 {
+                    2.0
+                } else {
+                    1.0
+                };
+                let custom = if let Some(rgb) = rim_rgb {
+                    [
+                        rgb[0],
+                        rgb[1],
+                        rgb[2],
+                        if is_wheel_node && has_tex { 2.0 } else { 1.0 },
+                    ]
+                } else {
+                    [0.0; 4]
+                };
+
                 let cu = CarUniforms {
                     model: model_mat.to_cols_array_2d(),
-                    accent: [car.accent_rgb[0], car.accent_rgb[1], car.accent_rgb[2], brake_heat],
+                    accent: [paint_rgb[0], paint_rgb[1], paint_rgb[2], brake_heat],
                     flags: [
                         if atmo.night_factor > 0.2 { 1.0 } else { 0.25 },
                         if car.braking_visual { 1.0 } else { 0.0 },
                         if car.reverse { 1.0 } else { 0.0 },
-                        if has_tex { 1.0 } else { 0.0 },
+                        tex_flag,
                     ],
+                    custom,
                 };
                 let offset = (slot_idx as u64) * UNIFORM_STRIDE;
                 self.queue.write_buffer(&self.car_dyn_buf, offset, bytemuck::bytes_of(&cu));
@@ -1811,6 +1880,37 @@ impl Renderer3d {
                     model_id: car.model_id.clone(),
                     first_index: node.first_index,
                     index_count: node.index_count,
+                    dyn_offset: offset as u32,
+                });
+                slot_idx += 1;
+            }
+
+            // Optional GT4 Garage 3D Carbon GT Wing Kit mounted on rear deck
+            if let Some(wing_kind) = car.custom_wing_id.as_deref()
+                && !car.is_motorcycle
+                && slot_idx < MAX_CAR_DRAW_SLOTS
+                && let Some(wing_gpu) = self.cars.get("__gt_wing")
+                && let Some(wnode) = wing_gpu.nodes.first()
+            {
+                let tall = if wing_kind == "swan_neck" { 1.25 } else { 1.0 };
+                let deck_x = car.body_center_offset_m - car.length_m * 0.42;
+                let deck_y = car.height_m * 0.72;
+                let span_scale = (car.width_m * 0.90).clamp(1.35, 1.95);
+                let wing_local = Mat4::from_translation(Vec3::new(deck_x, deck_y, 0.0))
+                    * Mat4::from_rotation_z(-0.08 - car.active_wing_deploy * 0.16)
+                    * Mat4::from_scale(Vec3::new(1.0, tall, span_scale));
+                let cu = CarUniforms {
+                    model: (body_m * wing_local).to_cols_array_2d(),
+                    accent: [paint_rgb[0], paint_rgb[1], paint_rgb[2], 0.0],
+                    flags: [0.0, 0.0, 0.0, 0.0],
+                    custom: [0.0; 4],
+                };
+                let offset = (slot_idx as u64) * UNIFORM_STRIDE;
+                self.queue.write_buffer(&self.car_dyn_buf, offset, bytemuck::bytes_of(&cu));
+                car_draws.push(CarDrawCmd {
+                    model_id: "__gt_wing".to_string(),
+                    first_index: wnode.first_index,
+                    index_count: wnode.index_count,
                     dyn_offset: offset as u32,
                 });
                 slot_idx += 1;
@@ -2161,5 +2261,79 @@ impl Renderer3d {
         drop(mapped);
         readback.unmap();
         Ok(pixels)
+    }
+}
+
+/// Sculpted 3D Carbon GT Wing mesh (`__gt_wing`) mounted dynamically on the rear deck when equipped.
+/// Local space: centered at `(0, 0, 0)` deck attachment; Z in `[-0.5, +0.5]` (scaled by vehicle width).
+fn build_gt_wing_gpu(device: &wgpu::Device) -> GpuCar {
+    use wgpu::util::DeviceExt;
+    let mut verts: Vec<CarVertex> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+
+    let push_box = |verts: &mut Vec<CarVertex>,
+                    indices: &mut Vec<u32>,
+                    min: [f32; 3],
+                    max: [f32; 3],
+                    mat: u32,
+                    cc: f32| {
+        let faces: [([f32; 3], [[f32; 3]; 4]); 6] = [
+            ([0.0, 1.0, 0.0], [[min[0], max[1], min[2]], [max[0], max[1], min[2]], [max[0], max[1], max[2]], [min[0], max[1], max[2]]]),
+            ([0.0, -1.0, 0.0], [[min[0], min[1], max[2]], [max[0], min[1], max[2]], [max[0], min[1], min[2]], [min[0], min[1], min[2]]]),
+            ([1.0, 0.0, 0.0], [[max[0], min[1], min[2]], [max[0], max[1], min[2]], [max[0], max[1], max[2]], [max[0], min[1], max[2]]]),
+            ([-1.0, 0.0, 0.0], [[min[0], min[1], max[2]], [min[0], max[1], max[2]], [min[0], max[1], min[2]], [min[0], min[1], min[2]]]),
+            ([0.0, 0.0, 1.0], [[min[0], min[1], max[2]], [min[0], max[1], max[2]], [max[0], max[1], max[2]], [max[0], min[1], max[2]]]),
+            ([0.0, 0.0, -1.0], [[max[0], min[1], min[2]], [max[0], max[1], min[2]], [min[0], max[1], min[2]], [min[0], min[1], min[2]]]),
+        ];
+        for (n, corners) in faces {
+            let base = verts.len() as u32;
+            for c in corners {
+                verts.push(CarVertex {
+                    pos: c,
+                    normal: n,
+                    uv: [0.0, 0.0],
+                    color: [255, 255, 255, 255],
+                    tex_idx: u32::MAX,
+                    material_kind: mat,
+                    clearcoat: cc,
+                });
+            }
+            indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+        }
+    };
+
+    // Main cambered carbon fiber airfoil blade (Y = 0.24..0.28, X = -0.18..0.12, Z = -0.50..0.50)
+    push_box(&mut verts, &mut indices, [-0.18, 0.24, -0.50], [0.12, 0.275, 0.50], 3, 0.85);
+    // Secondary Gurney flap lip on trailing edge
+    push_box(&mut verts, &mut indices, [-0.20, 0.265, -0.49], [-0.16, 0.295, 0.49], 3, 0.90);
+    // Left & right aero endplates
+    push_box(&mut verts, &mut indices, [-0.22, 0.15, -0.515], [0.15, 0.34, -0.495], 3, 0.80);
+    push_box(&mut verts, &mut indices, [-0.22, 0.15, 0.495], [0.15, 0.34, 0.515], 3, 0.80);
+    // Twin CNC billet aluminum uprights + deck mount plates
+    for s in [-0.24f32, 0.24f32] {
+        push_box(&mut verts, &mut indices, [-0.08, 0.0, s - 0.012], [0.06, 0.25, s + 0.012], 4, 0.60);
+        push_box(&mut verts, &mut indices, [-0.11, -0.02, s - 0.035], [0.09, 0.015, s + 0.035], 3, 0.50);
+    }
+
+    let vbuf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("3d-gt-wing-vbuf"),
+        contents: bytemuck::cast_slice(&verts),
+        usage: wgpu::BufferUsages::VERTEX,
+    });
+    let ibuf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("3d-gt-wing-ibuf"),
+        contents: bytemuck::cast_slice(&indices),
+        usage: wgpu::BufferUsages::INDEX,
+    });
+    GpuCar {
+        vbuf,
+        ibuf,
+        nodes: vec![CarNodeRange {
+            node_id: 0,
+            first_index: 0,
+            index_count: indices.len() as u32,
+            pivot: [0.0; 3],
+        }],
+        tex_bind_group: None,
     }
 }

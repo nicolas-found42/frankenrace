@@ -49,7 +49,8 @@ struct FrameUniforms {
 struct CarUniforms {
     model: mat4x4<f32>,
     accent: vec4<f32>,      // rgb = linear paint override, w = brake_heat (0..1)
-    flags: vec4<f32>,       // x = headlamp_on, y = braking, z = reverse, w = use_texture
+    flags: vec4<f32>,       // x = headlamp_on, y = braking, z = reverse, w = use_texture (0=proc, 1=tex, 2=tex+paint_override)
+    custom: vec4<f32>,      // rgb = rim metallic tint, w = rim_override_mode (0=stock, 1=alloy_mat, 2=wheel_node_tex)
 }
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
@@ -612,6 +613,24 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             discard;
         }
         albedo = pow(tex_s.rgb, vec3<f32>(2.2));
+        // Custom GT4 Pat0 paint override on clearcoat body panels (preserves panel seams & decals)
+        if (car_u.flags.w > 1.5 && in.clearcoat > 0.72) {
+            let luma = dot(albedo, vec3<f32>(0.299, 0.587, 0.114));
+            let painted = car_u.accent.rgb * (0.45 + 0.95 * clamp(luma, 0.08, 1.0));
+            albedo = mix(albedo, painted, 0.88);
+            metallic = 0.38;
+            roughness = 0.18;
+        }
+        // Custom Garage Rim metallic tint on textured wheel nodes (preserve black rubber tires!)
+        if (car_u.custom.w > 1.5) {
+            let luma = dot(albedo, vec3<f32>(0.299, 0.587, 0.114));
+            if (luma > 0.08) {
+                albedo = car_u.custom.rgb * (0.55 + 0.65 * clamp(luma, 0.1, 1.0));
+                metallic = 0.90;
+                roughness = 0.16;
+                clearcoat = 0.65;
+            }
+        }
     }
 
     switch (in.mat_kind) {
@@ -645,11 +664,11 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             roughness = 0.07;
             clearcoat = 0.5;
         }
-        case 5u: { // Brushed Alloy Rim
-            albedo = vec3<f32>(0.74, 0.77, 0.82);
-            metallic = 0.88;
-            roughness = 0.19;
-            clearcoat = 0.5;
+        case 5u: { // Brushed Alloy Rim (with optional custom Garage rim finish)
+            albedo = select(vec3<f32>(0.74, 0.77, 0.82), car_u.custom.rgb, car_u.custom.w > 0.5);
+            metallic = 0.90;
+            roughness = 0.17;
+            clearcoat = 0.55;
         }
         case 6u: { // Vented Brake Disc Rotor (glows hot orange-red under braking!)
             albedo = vec3<f32>(0.34, 0.36, 0.40);

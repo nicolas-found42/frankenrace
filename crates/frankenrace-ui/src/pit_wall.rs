@@ -126,6 +126,7 @@ fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> 
             flex_row((
                 city_btn(CityFilter::Detroit),
                 city_btn(CityFilter::Tokyo),
+                city_btn(CityFilter::Gt4),
                 city_btn(CityFilter::Dijon),
             ))
             .gap(4.px()),
@@ -1056,6 +1057,61 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     showroom_btn("Gion", Some("ss_gion")),
                 ))
                 .gap(4.px()),
+                {
+                    let paint_idx = state.visual3d.slot_paint_index[slot];
+                    let paint_names = [
+                        "Stock",
+                        "Champ White",
+                        "Midnight Purple",
+                        "Bayside Blue",
+                        "Monza Red",
+                        "Sunburst Yellow",
+                        "Racing Green",
+                        "Titanium",
+                        "Obsidian",
+                    ];
+                    let p_lbl = format!("Pat0 Paint: {}", paint_names[paint_idx % paint_names.len()]);
+                    let rim_lbl = format!(
+                        "Rim: {}",
+                        state.visual3d.slot_custom_rim[slot]
+                            .as_deref()
+                            .unwrap_or("Stock")
+                    );
+                    let wing_lbl = format!(
+                        "Wing: {}",
+                        state.visual3d.slot_custom_wing[slot]
+                            .as_deref()
+                            .unwrap_or("Stock")
+                    );
+                    flex_row((
+                        text_button(p_lbl, move |state: &mut AppState| {
+                            let s = state.garage_slot.min(3);
+                            state.visual3d.slot_paint_index[s] =
+                                (state.visual3d.slot_paint_index[s] + 1) % 9;
+                        })
+                        .flex(1.0),
+                        text_button(rim_lbl, move |state: &mut AppState| {
+                            let s = state.garage_slot.min(3);
+                            state.visual3d.slot_custom_rim[s] = match state.visual3d.slot_custom_rim[s].as_deref() {
+                                None => Some("Gold Mesh".into()),
+                                Some("Gold Mesh") => Some("Bronze TE37".into()),
+                                Some("Bronze TE37") => Some("Gunmetal".into()),
+                                _ => None,
+                            };
+                        })
+                        .flex(1.0),
+                        text_button(wing_lbl, move |state: &mut AppState| {
+                            let s = state.garage_slot.min(3);
+                            state.visual3d.slot_custom_wing[s] = if state.visual3d.slot_custom_wing[s].is_some() {
+                                None
+                            } else {
+                                Some("Carbon GT".into())
+                            };
+                        })
+                        .flex(1.0),
+                    ))
+                    .gap(4.px())
+                },
                 flex_row((
                     text_button("Shuffle 4", |state: &mut AppState| {
                         let f = state.garage_filter;

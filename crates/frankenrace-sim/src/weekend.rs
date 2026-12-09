@@ -420,11 +420,18 @@ impl WeekendSim {
             self.light = city.default_light;
             self.world_collider = crate::WorldCollider::load_for_city(&city.id);
         } else {
-            self.light = LightMode::Day;
+            self.light = if route.id.contains("route5") {
+                LightMode::Night
+            } else if route.id.contains("nurburgring") {
+                LightMode::Dusk
+            } else {
+                LightMode::Day
+            };
             self.world_collider = if route.is_dijon() {
                 None
             } else {
-                crate::WorldCollider::load_for_gt4_course(&route.id)
+                let slug = route.id.strip_prefix("gt4/").unwrap_or(&route.id);
+                crate::WorldCollider::load_for_gt4_course(slug)
             };
             self.free_roam = false;
         }

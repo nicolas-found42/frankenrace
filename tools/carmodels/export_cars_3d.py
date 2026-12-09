@@ -221,7 +221,11 @@ def classify_material(
     lo = mat_name.lower()
     if "drop_shadow" in lo or "dropshadow" in lo or "ground_shadow" in lo or "shadowplane" in lo:
         return None
-    if max(emissive) > 0.25 or "brake" in lo or "taillight" in lo or "tail_light" in lo:
+    if "brakes/" in lo or "brk_" in lo or "rotor" in lo or "disc" in lo:
+        return (MAT_ROTOR, 0.35)
+    if "caliper" in lo:
+        return (MAT_CALIPER, 0.7)
+    if max(emissive) > 0.25 or "brakelight" in lo or "brake_light" in lo or "taillight" in lo or "tail_light" in lo:
         if "head" in lo or "front" in lo:
             return (MAT_HEADLAMP, 1.0)
         if "reverse" in lo:
@@ -231,10 +235,6 @@ def classify_material(
         return (MAT_HEADLAMP, 1.0)
     if "glass" in lo or "window" in lo or "windshield" in lo or (alpha_mode == "BLEND" and not has_tex and roughness < 0.25):
         return (MAT_GLASS, 1.0)
-    if "caliper" in lo:
-        return (MAT_CALIPER, 0.7)
-    if "rotor" in lo or "disc" in lo:
-        return (MAT_ROTOR, 0.35)
     if "chrome" in lo or (metallic > 0.85 and roughness < 0.22 and not has_tex):
         return (MAT_CHROME, 0.6)
     if "rubber" in lo or "tire" in lo or "tyre" in lo:
