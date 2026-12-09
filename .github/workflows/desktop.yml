@@ -46,6 +46,10 @@ jobs:
       - name: Verify every garage vehicle against its selected inputs
         run: |
           python3 tools/vehicle_specs/compile_profiles.py --check
+          python3 scripts/benchmark-vehicle-identity.py --replay evidence/vehicle-identity/jev-replay.json --output "$RUNNER_TEMP/identity-metrics.json"
+          diff -u evidence/vehicle-identity/metrics.json "$RUNNER_TEMP/identity-metrics.json"
+          python3 scripts/benchmark-vehicle-sources.py --output "$RUNNER_TEMP/source-comparison.json"
+          diff -u evidence/vehicle-source-comparison.json "$RUNNER_TEMP/source-comparison.json"
           python3 -B tools/vehicle_specs/height_sources.py --check
           python3 -B tools/vehicle_specs/nsx.py --check
           python3 tools/vehicle_specs/check_federal_receipts.py
@@ -56,6 +60,8 @@ jobs:
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
           python3 -m unittest discover -s tools/carmodels
+          python3 tools/carmodels/check_mcla_stock.py --benchmark > "$RUNNER_TEMP/mcla-mass-benchmark.json"
+          diff -u evidence/vehicle-sources/mcla-mass/benchmark.json "$RUNNER_TEMP/mcla-mass-benchmark.json"
           python3 -B tools/carmodels/check_gt_height.py --receipt-only
           python3 -m unittest discover -s tools/vehicle_specs -p test_gt4_oem_overhangs.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_height_sources.py
