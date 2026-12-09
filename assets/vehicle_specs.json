@@ -3260,6 +3260,51 @@
       ]
     }
   },
+  "gran-turismo-4/gt4_bmw_0002": {
+    "length_m": 4.227,
+    "width_m": 1.751,
+    "wheelbase_m": 2.66,
+    "mass_kg": 1260,
+    "power_kw": 110,
+    "power_rpm": 6200,
+    "torque_nm": 200,
+    "torque_rpm": 3600,
+    "references": [
+      "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+      "https://www.press.bmwgroup.com/italy/article/detail/T0017296IT/dal-18-settembre-2004-il-piacere-di-guidare-entra-anche-nel-segmento-delle-compatte-definiti-equipaggiamenti-e-prezzi-della-nuova-bmw-serie-1?language=it",
+      "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW 120i '04",
+      "identity_note": "2004 European E87 launch five-door hatchback, six-speed manual. The Italian launch release confirms the start-of-production engine configuration.",
+      "field_sources": {
+        "length_m": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "width_m": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "wheelbase_m": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "mass_kg": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "power_kw": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "power_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "torque_nm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "torque_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
+        "driven_wheels": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "BMW DIN road-trim weight, derived from the explicitly defined EU value of 1,335 kg minus 75 kg."
+    },
+    "front_drive_fraction": 0
+  },
   "gran-turismo-4/gt4_bmw_0003": {
     "power_kw": 330,
     "references": [
@@ -3277,6 +3322,95 @@
       },
       "source_type": "manufacturer_document"
     }
+  },
+  "gran-turismo-4/gt4_bmw_0004": {
+    "mass_kg": 915,
+    "power_kw": 426,
+    "references": [
+      "https://www.press.bmwgroup.com/usa/article/detail/T0021928EN_US/the-bmw-x5-le-mans-experimental-vehicle-a-truly-unique-car?language=en_US",
+      "https://special.bmw-m.com/50-jahre-bmw-m"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW V12 LMR Race Car '99",
+      "identity_note": "1999 BMW V12 LMR in the Le Mans endurance configuration. The BMW press release gives approximately 426 kW with the race intake restrictors, and BMW M cites 915 kg unladen.",
+      "field_sources": {
+        "mass_kg": "https://special.bmw-m.com/50-jahre-bmw-m",
+        "power_kw": "https://www.press.bmwgroup.com/usa/article/detail/T0021928EN_US/the-bmw-x5-le-mans-experimental-vehicle-a-truly-unique-car?language=en_US"
+      },
+      "field_source_types": {
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "BMW M published unladen race-car weight."
+    }
+  },
+  "gran-turismo-4/gt4_bmw_0005": {
+    "power_kw": 193.88,
+    "references": [
+      "https://www.press.bmwgroup.com/usa/article/attachment/T0022229EN_US/41657#page=21"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW 320i Touring Car '03",
+      "identity_note": "2003 European Touring Car Championship 320i as described by BMW Motorsport after that season. The review states 260 bhp. Its 9,000 rpm restriction and regulatory minimum weight do not establish peak power speed or actual vehicle mass.",
+      "field_sources": {
+        "power_kw": "https://www.press.bmwgroup.com/usa/article/attachment/T0022229EN_US/41657#page=21",
+        "driven_wheels": "https://www.press.bmwgroup.com/usa/article/attachment/T0022229EN_US/41657#page=21"
+      },
+      "field_source_types": {
+        "power_kw": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    },
+    "front_drive_fraction": 0
+  },
+  "gran-turismo-4/gt4_bmw_0006": {
+    "length_m": 4.227,
+    "width_m": 1.751,
+    "wheelbase_m": 2.66,
+    "mass_kg": 1340,
+    "power_kw": 120,
+    "power_rpm": 4000,
+    "torque_nm": 340,
+    "torque_rpm": 2000,
+    "references": [
+      "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+      "https://www.press.bmwgroup.com/italy/article/detail/T0017296IT/dal-18-settembre-2004-il-piacere-di-guidare-entra-anche-nel-segmento-delle-compatte-definiti-equipaggiamenti-e-prezzi-della-nuova-bmw-serie-1?language=it",
+      "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW 120d '04",
+      "identity_note": "2004 European E87 launch five-door hatchback, six-speed manual. The Italian launch release confirms the start-of-production engine configuration.",
+      "field_sources": {
+        "length_m": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "width_m": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "wheelbase_m": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "mass_kg": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "power_kw": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "power_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "torque_nm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "torque_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
+        "driven_wheels": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "BMW DIN road-trim weight, derived from the explicitly defined EU value of 1,415 kg minus 75 kg."
+    },
+    "front_drive_fraction": 0
   },
   "gran-turismo-4/gt4_bmw_0008": {
     "power_kw": 236,
@@ -3298,6 +3432,89 @@
       },
       "source_type": "manufacturer_document"
     }
+  },
+  "gran-turismo-4/gt4_bmw_0009": {
+    "length_m": 4.091,
+    "width_m": 1.781,
+    "wheelbase_m": 2.495,
+    "mass_kg": 1290,
+    "power_kw": 170,
+    "power_rpm": 5900,
+    "torque_nm": 300,
+    "torque_rpm": 3500,
+    "references": [
+      "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW Z4 '03",
+      "identity_note": "BMW Presse June 2003 sheet effective September 2003, European E85 Z4 3.0i six-speed manual. The 170 kW model is the game donor variant.",
+      "field_sources": {
+        "length_m": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "width_m": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "wheelbase_m": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "mass_kg": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "power_kw": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "power_rpm": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "torque_nm": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "torque_rpm": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf",
+        "driven_wheels": "https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "BMW DIN road-trim mass derived from the 1,365 kg EU figure minus the sheet’s explicitly included 75 kg."
+    },
+    "front_drive_fraction": 0
+  },
+  "gran-turismo-4/gt4_bmw_0010": {
+    "length_m": 4.492,
+    "width_m": 1.78,
+    "wheelbase_m": 2.731,
+    "power_kw": 252,
+    "power_rpm": 7900,
+    "torque_nm": 365,
+    "torque_rpm": 4900,
+    "references": [
+      "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+      "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW M3 '04",
+      "identity_note": "2004 European E46 M3 coupe with the 252 kW S54. The broader factory E46 specification and UK brochure use different wheelbase figures. The file uses BMW AG Presse’s 2,731 mm, the same value as the donor. I left mass open because the source documents label its basis differently.",
+      "field_sources": {
+        "length_m": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "width_m": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "wheelbase_m": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "power_kw": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "power_rpm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "torque_nm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "torque_rpm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
+        "driven_wheels": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    },
+    "front_drive_fraction": 0
   },
   "gran-turismo-4/gt4_bmw_0011": {
     "length_m": 4.492,
@@ -3337,7 +3554,92 @@
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
+      "source_type": "manufacturer_document",
+      "mass_basis": "BMW road-trim figure, derived from the press-kit EU figure by removing the explicitly included 75 kg for driver and luggage."
+    },
+    "front_drive_fraction": 0
+  },
+  "gran-turismo-4/gt4_bmw_0013": {
+    "length_m": 4.52,
+    "width_m": 1.817,
+    "wheelbase_m": 2.76,
+    "power_kw": 190,
+    "power_rpm": 6600,
+    "torque_nm": 300,
+    "references": [
+      "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+      "https://www.press.bmwgroup.com/latin-america-caribbean/article/detail/T0051581EN/the-new-bmw-3-series"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW 330i '05",
+      "identity_note": "2005 E90 330i sedan, initial 190 kW N52 road configuration verified in the UK manufacturer brochure and European launch specification. BMW’s launch release supplies the full torque plateau.",
+      "torque_rpm_range": [
+        2500,
+        4000
+      ],
+      "field_sources": {
+        "length_m": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+        "width_m": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+        "wheelbase_m": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+        "power_kw": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+        "power_rpm": "https://xr793.com/wp-content/uploads/2022/12/2005-BMW-330i-UK.pdf",
+        "torque_nm": "https://www.press.bmwgroup.com/latin-america-caribbean/article/detail/T0051581EN/the-new-bmw-3-series",
+        "torque_rpm_range": "https://www.press.bmwgroup.com/latin-america-caribbean/article/detail/T0051581EN/the-new-bmw-3-series"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm_range": "manufacturer_document"
+      },
       "source_type": "manufacturer_document"
+    }
+  },
+  "gran-turismo-4/gt4_bmw_0014": {
+    "length_m": 4.855,
+    "width_m": 1.846,
+    "wheelbase_m": 2.889,
+    "mass_kg": 1780,
+    "power_kw": 373,
+    "power_rpm": 7750,
+    "torque_nm": 520,
+    "torque_rpm": 6100,
+    "references": [
+      "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+      "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "BMW M5 '05",
+      "identity_note": "2005 European E60 M5 sedan, 373 kW S85 and SMG III. BMW’s year-specific 2014 technical table reports 1,780 kg DIN for the 2005 production sedan. The earlier launch kit lists a different provisional mass.",
+      "field_sources": {
+        "length_m": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "width_m": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "wheelbase_m": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "power_kw": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "power_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "torque_nm": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "torque_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "driven_wheels": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
+        "mass_kg": "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "BMW historical technical table, 2005 E60 sedan DIN unladen mass."
     },
     "front_drive_fraction": 0
   },
@@ -3400,9 +3702,28 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
+  },
+  "gran-turismo-4/gt4_mbnz0003": {
+    "power_kw": 274,
+    "references": [
+      "https://media.mercedes-benz.com/en/article/25dd00e4-5ef9-4c2f-b12c-55169f795d4d"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "AMG Mercedes 190 E 2.5 - 16 Evolution II Touring Car '92",
+      "identity_note": "1992 Mercedes-Benz 190 E Evolution II DTM car. Manufacturer identifies up to 274 kW for the championship-winning 1992 specification.",
+      "field_sources": {
+        "power_kw": "https://media.mercedes-benz.com/en/article/25dd00e4-5ef9-4c2f-b12c-55169f795d4d"
+      },
+      "field_source_types": {
+        "power_kw": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    }
   },
   "gran-turismo-4/gt4_mbnz0004": {
     "length_m": 4.52,
@@ -3442,7 +3763,8 @@
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Manufacturer kerb weight as published."
     },
     "front_drive_fraction": 0
   },
@@ -3463,6 +3785,27 @@
       },
       "source_type": "manufacturer_document"
     }
+  },
+  "gran-turismo-4/gt4_mbnz0006": {
+    "power_kw": 330,
+    "references": [
+      "https://media.mercedes-benz.com/en/article/aed94cae-cd9b-48bc-ae84-425e5e967a91"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "Mercedes-Benz CLK Touring Car '00",
+      "identity_note": "2000 German Touring Car Masters CLK-DTM race coupe. Mercedes’ retrospective identifies HWA’s 4-litre V8, approximately 330 kW, rear drive, and the 2000 entry. The article identifies 8,000 rpm as the regulatory limit. Peak power speed remains open.",
+      "field_sources": {
+        "power_kw": "https://media.mercedes-benz.com/en/article/aed94cae-cd9b-48bc-ae84-425e5e967a91",
+        "driven_wheels": "https://media.mercedes-benz.com/en/article/aed94cae-cd9b-48bc-ae84-425e5e967a91"
+      },
+      "field_source_types": {
+        "power_kw": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    },
+    "front_drive_fraction": 0
   },
   "gran-turismo-4/gt4_mbnz0007": {
     "length_m": 4.993,
@@ -3502,7 +3845,8 @@
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3547,7 +3891,8 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3592,9 +3937,50 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
+  },
+  "gran-turismo-4/gt4_mbnz0010": {
+    "length_m": 3.575,
+    "width_m": 1.719,
+    "wheelbase_m": 2.423,
+    "power_kw": 75,
+    "power_rpm": 5250,
+    "torque_nm": 150,
+    "torque_rpm": 4000,
+    "references": [
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/168-series-A-Class-Saloons-1997---2001.xhtml?oid=5581"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "Mercedes-Benz A 160 Avantgarde '98",
+      "identity_note": "1998 European A 160 short wheelbase W168 with 75 kW M166 engine. The series archive describes Avantgarde as an equipment line. The companion technical page supplies engine and body specs shared by the grade. Exact equipment-line mass remains open.",
+      "field_sources": {
+        "length_m": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "width_m": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "wheelbase_m": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "power_kw": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "power_rpm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "torque_nm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "torque_rpm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942",
+        "driven_wheels": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/A-160-1997---2001.xhtml?oid=194914942"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    },
+    "front_drive_fraction": 1
   },
   "gran-turismo-4/gt4_mbnz0011": {
     "length_m": 3.995,
@@ -3637,7 +4023,8 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3682,7 +4069,8 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3727,7 +4115,8 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3771,7 +4160,12 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "power_rpm_range": [
+        4800,
+        5100
+      ]
     },
     "front_drive_fraction": 0
   },
@@ -3816,7 +4210,8 @@
         "torque_rpm_range": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3858,7 +4253,8 @@
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
     },
     "front_drive_fraction": 0
   },
@@ -3888,6 +4284,46 @@
       },
       "source_type": "manufacturer_document"
     }
+  },
+  "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08": {
+    "wheelbase_m": 2.715,
+    "mass_kg": 1790,
+    "power_kw": 373,
+    "power_rpm": 6800,
+    "torque_nm": 630,
+    "torque_rpm": 5250,
+    "references": [
+      "https://www.startekinfo.com/service/download-document/outside/9205/#page=2",
+      "https://www.w124performance.com/docs/mb/other/Mercedes_2008_USA_model_specs.pdf#page=1",
+      "https://ragtop.org/mbbrochures/2009/amg/CLK63AMG_BS_US.pdf",
+      "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "Mercedes-Benz CLK63AMG '08",
+      "identity_note": "2008 US-market fixed-roof CLK 63 AMG Black Series, type 209.377. The game sprite shows the wide-body hardtop with rear lip. The Mercedes model-year VIN list identifies the Black Series as the US 2008 CLK63 coupe. The consumer brochure gives the advertised power and peak engine speeds. The registration table gives 5,200 rpm for peak torque, compared with 5,250 rpm in the consumer brochure.",
+      "field_sources": {
+        "wheelbase_m": "https://www.w124performance.com/docs/mb/other/Mercedes_2008_USA_model_specs.pdf#page=1",
+        "mass_kg": "https://www.w124performance.com/docs/mb/other/Mercedes_2008_USA_model_specs.pdf#page=1",
+        "power_kw": "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8",
+        "power_rpm": "https://ragtop.org/mbbrochures/2009/amg/CLK63AMG_BS_US.pdf",
+        "torque_nm": "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8",
+        "torque_rpm": "https://ragtop.org/mbbrochures/2009/amg/CLK63AMG_BS_US.pdf",
+        "driven_wheels": "https://ragtop.org/mbbrochures/2009/amg/CLK63AMG_BS_US.pdf"
+      },
+      "field_source_types": {
+        "wheelbase_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "Mercedes-Benz USA MY2008 registration data, standard curb weight. The same table separately reports 1,747 kg shipping weight."
+    },
+    "front_drive_fraction": 0
   },
   "gran-turismo-4/gt4_daih0004": {
     "power_kw": 47,
@@ -9172,23 +9608,6 @@
     "wheelbase_m": 2.74,
     "width_m": 1.76
   },
-  "gran-turismo-4/gt4_citr0004": {
-    "field_source_types": {
-      "power_kw": "primary"
-    },
-    "field_sources": {
-      "power_kw": "https://doczz.net/doc/5970764/2003-01_preisliste_citroen_xsara"
-    },
-    "notes": [
-      "The catalog name leaves market unstated. The 1.6 16V VTR coupé is confirmed in the manufacturer’s German leaflet and exact Japanese catalog. Other VTR engines existed in Germany. The primary 80 kW rating applies to the 1.6 grade."
-    ],
-    "references": [
-      "https://doczz.net/doc/5970764/2003-01_preisliste_citroen_xsara",
-      "https://www.goo-net.com/catalog/CITROEN/XSARA/10003837/"
-    ],
-    "source": "Citroën Germany January 2003 price and technical leaflet",
-    "variant": "2003 Citroën Xsara VTR 1.6 16V coupé"
-  },
   "gran-turismo-4/gt4_citr0005": {
     "field_source_types": {
       "length_m": "primary",
@@ -9581,35 +10000,132 @@
     "torque_rpm": 2200,
     "gear_count": 6
   },
+  "gran-turismo-4/gt4_audi0003": {
+    "name": "Abt Audi TT-R Touring Car (2002)",
+    "variant": "2002 Abt Audi TT-R DTM championship configuration",
+    "notes": "Audi’s RS 6 retrospective specifically compares the 2002 DTM title winner at 450 metric PS. Audi DTM history identifies the Abt-Audi TT-R behind that result.",
+    "references": [
+      "https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768",
+      "https://www.audi.com/en/dtm-17213"
+    ],
+    "source": "2002 Abt Audi TT-R DTM championship configuration | https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768",
+    "power_kw": 331
+  },
+  "gran-turismo-4/gt4_audi0004": {
+    "name": "Audi A3 3.2 quattro (2003)",
+    "variant": "German Audi A3 3.2 quattro 3-door, September 2003",
+    "notes": "Audi rated both manual and DSG at the listed engine output and identical dimensions. Peak torque spans 2,500–3,000 rpm. Six forward gears and split final-drive gearing for both. The donor’s published shift and weight evidence points to different transmission columns, so trim-dependent mass and ratios are omitted.",
+    "references": [
+      "https://www.flother-online.de/audi-a3/download/Techn_Daten/8P_2003/A3_3.2quattro_184kw_09_2003.pdf#page=1",
+      "https://www.volkswagen-group.com/en/publications/corporate/annual-report-2003-2321/download?disposition=attachment#page=100"
+    ],
+    "source": "German Audi A3 3.2 quattro 3-door, September 2003 | https://www.flother-online.de/audi-a3/download/Techn_Daten/8P_2003/A3_3.2quattro_184kw_09_2003.pdf#page=1",
+    "length_m": 4.203,
+    "width_m": 1.765,
+    "wheelbase_m": 2.578,
+    "power_kw": 184,
+    "power_rpm": 6300,
+    "torque_nm": 320,
+    "torque_rpm": 2500,
+    "gear_count": 6
+  },
   "gran-turismo-4/gt4_audi0005": {
     "name": "Audi RS 6 saloon (2002)",
     "variant": "C5 Audi RS 6 saloon 4.2 V8 biturbo",
-    "notes": "Audi Sport retrospective identifies the shared 331 kW 4.2-litre V8 in both 2002 body variants.",
+    "notes": "Audi Sport retrospective identifies the shared 331 kW 4.2-litre V8 in both 2002 body variants. Audi’s C5 retrospective adds the shared engine torque rating.",
     "references": [
-      "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657"
+      "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
+      "https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768"
     ],
     "source": "C5 Audi RS 6 saloon 4.2 V8 biturbo | https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
-    "power_kw": 331
+    "power_kw": 331,
+    "torque_nm": 560
+  },
+  "gran-turismo-4/gt4_audi0006": {
+    "name": "Audi S3 (2002)",
+    "variant": "2002 Audi S3 8L facelift, 1.8T 165 kW",
+    "notes": "Audi’s model-year annual report identifies the first-generation S3’s 165 kW engine.",
+    "references": [
+      "https://www.more-ir.de/download/companies/audiag/Annual%20Reports/audi_gb_2002_de.pdf#page=10"
+    ],
+    "source": "2002 Audi S3 8L facelift, 1.8T 165 kW | https://www.more-ir.de/download/companies/audiag/Annual%20Reports/audi_gb_2002_de.pdf#page=10",
+    "power_kw": 165
   },
   "gran-turismo-4/gt4_audi0007": {
     "name": "Audi RS 4 Avant (2001)",
     "variant": "B5 Audi RS 4 Avant 2.7 V6 biturbo",
-    "notes": "Audi Sport identifies the B5 first-generation RS 4 Avant and its power rating.",
+    "notes": "Audi Sport identifies the B5 first-generation RS 4 Avant and its power rating. German factory technical sheet for the B5 Avant production specification introduced in 2000 and sold in 2001. Peak power spans 6,100–7,000 rpm and peak torque spans 2,500–6,000 rpm. The common final drive is 4.111.",
     "references": [
-      "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657"
+      "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
+      "https://www.audi.de/dam/nemo/customer-area/more-information/predecessor-models/a4/pdf/s4av/2000_05_s4rs_b5_280.pdf#page=1"
     ],
     "source": "B5 Audi RS 4 Avant 2.7 V6 biturbo | https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
-    "power_kw": 280
+    "power_kw": 280,
+    "length_m": 4.525,
+    "width_m": 1.799,
+    "wheelbase_m": 2.607,
+    "mass_kg": 1620,
+    "power_rpm": 6100,
+    "torque_nm": 440,
+    "torque_rpm": 2500,
+    "gear_count": 6,
+    "gears": [
+      3.5,
+      1.889,
+      1.32,
+      1.034,
+      0.806,
+      0.684
+    ]
   },
   "gran-turismo-4/gt4_audi0008": {
     "name": "Audi RS 6 Avant (2002)",
     "variant": "C5 Audi RS 6 Avant 4.2 V8 biturbo",
-    "notes": "Audi Sport retrospective identifies the shared 331 kW 4.2-litre V8 in both 2002 body variants.",
+    "notes": "Audi Sport retrospective identifies the shared 331 kW 4.2-litre V8 in both 2002 body variants. Audi’s C5 retrospective adds the shared engine torque rating.",
     "references": [
-      "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657"
+      "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
+      "https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768"
     ],
     "source": "C5 Audi RS 6 Avant 4.2 V8 biturbo | https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
-    "power_kw": 331
+    "power_kw": 331,
+    "torque_nm": 560
+  },
+  "gran-turismo-4/gt4_audi0009": {
+    "name": "Audi S4 (2003)",
+    "variant": "2003 Audi S4 B6 sedan, 4.2 V8",
+    "notes": "Audi retrospective identifies the naturally aspirated B6 sedan and its launch year.",
+    "references": [
+      "https://www.audiworld.com/articles/ten-million-units-the-audi-midsize-models/",
+      "https://www.ausmotive.com/downloads/Audi/S4-detailed-release-May09.pdf#page=19"
+    ],
+    "source": "2003 Audi S4 B6 sedan, 4.2 V8 | https://www.audiworld.com/articles/ten-million-units-the-audi-midsize-models/",
+    "power_kw": 253,
+    "torque_nm": 410,
+    "torque_rpm": 3500
+  },
+  "gran-turismo-4/gt4_audi0010": {
+    "name": "Audi S4 (1998)",
+    "variant": "Audi S4 B5 sedan, 2.7-litre V6 biturbo",
+    "notes": "Audi’s S4 press kit historical section identifies the B5 generation engine shared by the European sedan and Avant.",
+    "references": [
+      "https://www.ausmotive.com/downloads/Audi/S4-detailed-release-May09.pdf#page=19"
+    ],
+    "source": "Audi S4 B5 sedan, 2.7-litre V6 biturbo | https://www.ausmotive.com/downloads/Audi/S4-detailed-release-May09.pdf#page=19",
+    "power_kw": 195,
+    "torque_nm": 400,
+    "torque_rpm": 1850
+  },
+  "gran-turismo-4/gt4_audi0012": {
+    "name": "Audi A4 Touring Car (2004)",
+    "variant": "2004 Audi A4 DTM R11",
+    "notes": "Audi Motorsport’s October 2004 report records approximately 460 metric PS and 1080 kg in race trim including driver.",
+    "references": [
+      "https://www.audi-mediacenter.com/de/pressemitteilungen/audi-a4-dtm-ein-meisterstueck-8582/download#page=1",
+      "https://www.audi.com/en/media-releases/audi-presents-the-new-a4-dtm-8655"
+    ],
+    "source": "2004 Audi A4 DTM R11 | https://www.audi-mediacenter.com/de/pressemitteilungen/audi-a4-dtm-ein-meisterstueck-8582/download#page=1",
+    "mass_kg": 1080,
+    "power_kw": 338.33
   },
   "gran-turismo-4/gt4_audi0013": {
     "name": "Audi Le Mans quattro (2003)",
@@ -9659,6 +10175,29 @@
     "torque_nm": 750,
     "gear_count": 6
   },
+  "gran-turismo-4/gt4_audi0017": {
+    "name": "Audi Pikes Peak quattro (2003)",
+    "variant": "2003 Audi Pikes Peak quattro Detroit concept",
+    "notes": "Audi launch dossier gives 500 metric PS in its European horsepower convention (approximately 368 kW) and peak torque beginning at 2,000 rpm.",
+    "references": [
+      "https://uploads.audi-mediacenter.com/system/production/uploaded_files/111/file/15c7ad2bf048424c9c5417aeb012972a5a8adf52/030106_Audi_Pikes_Peak_quattro_basic_information.pdf?1484226814=&disposition=attachment#page=7"
+    ],
+    "source": "2003 Audi Pikes Peak quattro Detroit concept | https://uploads.audi-mediacenter.com/system/production/uploaded_files/111/file/15c7ad2bf048424c9c5417aeb012972a5a8adf52/030106_Audi_Pikes_Peak_quattro_basic_information.pdf?1484226814=&disposition=attachment#page=7",
+    "power_kw": 368,
+    "torque_nm": 630,
+    "torque_rpm": 2000
+  },
+  "gran-turismo-4/gt4_seat0001": {
+    "name": "SEAT Ibiza Cupra (2004)",
+    "variant": "Mk3 2004 SEAT Ibiza Cupra R 1.8 Turbo petrol",
+    "notes": "The internal catalog label is Cupra R and its power class identifies the 180 PS petrol version among the petrol and diesel variants. Manufacturer retrospective confirms launch and the 180 PS petrol rating. Later facelift manual values are omitted.",
+    "references": [
+      "https://www.seat-cupra-mediacenter.com/SEAT-sa/about-seat-sa/timeline",
+      "https://www.seat-cupra-mediacenter.es/SEAT-Brand/presskits/nuevo-seat-ibiza-2025/evolucion-audaz-ibiza-2025"
+    ],
+    "source": "Mk3 2004 SEAT Ibiza Cupra R 1.8 Turbo petrol | https://www.seat-cupra-mediacenter.com/SEAT-sa/about-seat-sa/timeline",
+    "power_kw": 132.39
+  },
   "gran-turismo-4/gt4_vw_0001": {
     "name": "Volkswagen Golf GTI (2001)",
     "variant": "Golf IV GTI 1.8 Turbo 110 kW, 5-speed manual",
@@ -9671,6 +10210,59 @@
     "power_rpm": 5700,
     "torque_nm": 210,
     "torque_rpm": 1750
+  },
+  "gran-turismo-4/gt4_vw_0002": {
+    "name": "Volkswagen Karmann Ghia 1500 (1968)",
+    "variant": "1968 Type 14 Coupé, 1500 boxer",
+    "notes": "Volkswagen Classic Type 14 coupe body and 1500 engine tables.",
+    "references": [
+      "https://www.volkswagen-newsroom.com/en/vehicle-data-karmann-ghia-type-14-coupe-profile-19631",
+      "https://www.volkswagen-newsroom.com/en/engine-versions-karmann-ghia-type-14-coupe-profile-19632"
+    ],
+    "source": "1968 Type 14 Coupé, 1500 boxer | https://www.volkswagen-newsroom.com/en/vehicle-data-karmann-ghia-type-14-coupe-profile-19631",
+    "length_m": 4.14,
+    "width_m": 1.634,
+    "wheelbase_m": 2.4,
+    "power_kw": 32,
+    "power_rpm": 4000,
+    "torque_nm": 100,
+    "torque_rpm": 2000
+  },
+  "gran-turismo-4/gt4_vw_0003": {
+    "name": "Volkswagen Lupo GTI Cup Car (J) (2003)",
+    "variant": "2003 Japan Lupo GTI Cup Japan Volkswagen Technical Academy specification",
+    "notes": "Volkswagen Group Japan launch release, Lupo GTI Vehicle Data table. Its 1,010 kg specification and 3,525 × 1,640 × 1,475 mm dimensions are for the Japanese Cup program entry, with six-speed manual.",
+    "references": [
+      "https://www.volkswagen-press.jp/app/medialib/press/20030310_000253.pdf#page=2",
+      "https://www.volkswagen-press.jp/app/medialib/press/20030519_000256.pdf#page=1"
+    ],
+    "source": "2003 Japan Lupo GTI Cup Japan Volkswagen Technical Academy specification | https://www.volkswagen-press.jp/app/medialib/press/20030310_000253.pdf#page=2",
+    "length_m": 3.525,
+    "width_m": 1.64,
+    "mass_kg": 1010,
+    "power_kw": 92,
+    "power_rpm": 6500,
+    "torque_nm": 152,
+    "torque_rpm": 3000,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_vw_0004": {
+    "name": "Volkswagen 1100 Standard Type 11 (1949)",
+    "variant": "1949 Volkswagen Type 11 1100 Standard saloon",
+    "notes": "Volkswagen Classic identifies the Type 11 Standard and separately distinguishes the 11A Export.",
+    "references": [
+      "https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569",
+      "https://www.volkswagen-newsroom.com/en/engine-versions-beetle-kaefer-1100-profile-19570",
+      "https://www.volkswagen-newsroom.com/en/beetle-kaefer-1100-19451953-19568"
+    ],
+    "source": "1949 Volkswagen Type 11 1100 Standard saloon | https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569",
+    "length_m": 4.07,
+    "width_m": 1.54,
+    "wheelbase_m": 2.4,
+    "power_kw": 18,
+    "power_rpm": 3300,
+    "torque_nm": 68,
+    "torque_rpm": 2000
   },
   "gran-turismo-4/gt4_vw_0005": {
     "name": "Volkswagen New Beetle Cup Car (2000)",
@@ -9734,6 +10326,20 @@
     "power_kw": 92,
     "torque_nm": 152,
     "torque_rpm": 3000
+  },
+  "gran-turismo-4/gt4_vw_0011": {
+    "name": "Volkswagen New Beetle 2.0 (2000)",
+    "variant": "2000 New Beetle 9C 2.0 petrol saloon",
+    "notes": "The factory archive lists two engine calibrations for 1998–2001. Their rated output and body dimensions are shared. Torque and power rpm await a market or engine-code match.",
+    "references": [
+      "https://www.volkswagen-newsroom.com/en/engine-versions-new-beetle-profile-19555",
+      "https://www.volkswagen-newsroom.com/en/vehicle-data-new-beetle-profile-19554"
+    ],
+    "source": "2000 New Beetle 9C 2.0 petrol saloon | https://www.volkswagen-newsroom.com/en/engine-versions-new-beetle-profile-19555",
+    "length_m": 4.08,
+    "width_m": 1.725,
+    "wheelbase_m": 2.51,
+    "power_kw": 85
   },
   "gran-turismo-4/gt4_vw_0013": {
     "name": "Volkswagen Lupo 1.4 (2002)",
@@ -9815,6 +10421,32 @@
     "torque_rpm": 4500,
     "gear_count": 6
   },
+  "midnight-club-los-angeles/mcla_vp_aud_rs4_07": {
+    "name": "Audi RS 4 (2008)",
+    "variant": "U.S. 2008 Audi RS 4, 4.2 FSI V8, 6-speed manual",
+    "notes": "2008 Audi of America release explicitly identifies the same 420 hp and 317 lb-ft engine in the sedan and Cabriolet. The press value uses Audi’s original 420 metric PS calibration and indicates a 5,500 rpm torque peak. Other U.S. literature lists 6,000 rpm, so torque rpm is omitted.",
+    "references": [
+      "https://www.audiworld.com/model/rs4/08/RS4_Cab_PR.pdf#page=1",
+      "https://static.nhtsa.gov/odi/tsbs/2015/MC-10120865-9999.pdf#page=4"
+    ],
+    "source": "U.S. 2008 Audi RS 4, 4.2 FSI V8, 6-speed manual | https://www.audiworld.com/model/rs4/08/RS4_Cab_PR.pdf#page=1",
+    "power_kw": 309,
+    "power_rpm": 7800,
+    "torque_nm": 429.8,
+    "gear_count": 6
+  },
+  "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
+    "name": "Volkswagen R32 (2008)",
+    "variant": "U.S. model-year 2008 Golf V R32, 6-speed DSG",
+    "notes": "The asset suffix refers to 2007 but the displayed model year is 2008. Volkswagen’s U.S. VIN submission rates the 3.2L engine at 250 American-market hp, converted to 186.42 kW. Volkswagen’s U.S. order guide identifies the single DSG transmission.",
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
+      "https://volkswagenorderguides.com/wp-content/uploads/2023/10/2008_Volkswagen_R32_Order_Guide.pdf#page=1"
+    ],
+    "source": "U.S. model-year 2008 Golf V R32, 6-speed DSG | https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
+    "power_kw": 186.42,
+    "gear_count": 6
+  },
   "midnight-club-los-angeles/mcla_vpd_aud_s5_08": {
     "name": "Audi S5 (2008)",
     "variant": "U.S. 2008 Audi S5 Coupe, 4.2 FSI V8",
@@ -9830,6 +10462,18 @@
     "torque_nm": 440.6418,
     "torque_rpm": 3500,
     "gear_count": 6
+  },
+  "midnight-club-3-remix/mc3_vp_belair_57": {
+    "front_drive_fraction": 0,
+    "length_m": 5.08,
+    "notes": "Uses the factory 200-inch overall length with bumpers. The game year and car line do not establish a specific six-cylinder/V8, gearbox or curb mass.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1957-Chevrolet.pdf#page=16"
+    ],
+    "source": "Chevrolet 1957 passenger-car restoration kit",
+    "variant": "1957 Chevrolet Bel Air, passenger-car exterior dimensions",
+    "wheelbase_m": 2.921,
+    "width_m": 1.87604
   },
   "midnight-club-3-remix/mc3_vp_charger_69": {
     "front_drive_fraction": 0,
@@ -9895,6 +10539,30 @@
     "source": "GM Heritage Collection Cadillac Cien concept",
     "variant": "2002 Cadillac Cien experimental mid-engined Northstar XV12"
   },
+  "midnight-club-3-remix/mc3_vp_corvette_68": {
+    "front_drive_fraction": 0,
+    "length_m": 4.62534,
+    "notes": "Common body dimensions. Engines, gearing and weight vary by powertrain and body. Period gross ratings are kept out of the model.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1968-Chevrolet-Corvette.pdf#page=20"
+    ],
+    "source": "Chevrolet 1968 Corvette restoration kit",
+    "variant": "1968 Corvette C3, shared coupe and convertible exterior dimensions",
+    "wheelbase_m": 2.4892,
+    "width_m": 1.75768
+  },
+  "midnight-club-3-remix/mc3_vp_d_chevelle_70": {
+    "front_drive_fraction": 0,
+    "length_m": 5.00888,
+    "notes": "Two-door body dimensions use the Sport Coupe column. The game name does not resolve the engine, SS/454 package, gearbox or curb mass. No gross engine ratings are substituted into the model.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=42"
+    ],
+    "source": "Chevrolet 1970 Chevelle restoration kit",
+    "variant": "1970 Chevrolet Chevelle two-door Sport Coupe",
+    "wheelbase_m": 2.8448,
+    "width_m": 1.91516
+  },
   "midnight-club-3-remix/mc3_vp_d_cobalt_05": {
     "final_drive": 4.05,
     "front_drive_fraction": 1,
@@ -9904,8 +10572,10 @@
     "notes": "The 2005 SS was the LSJ supercharged coupe. The restoration kit gives 2,806 lb. Later Cobalt model years have separate weight figures. Torque converted from the primary 200 lb-ft figure because the restated metric column is inconsistent.",
     "power_kw": 152.868,
     "power_rpm": 5600,
+    "redline_rpm": 6500,
     "references": [
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2005-Chevrolet-Cobalt.pdf#page=26",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2005-Chevrolet-Cobalt.pdf#page=28",
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2005-Chevrolet-Cobalt.pdf#page=29",
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2005-Chevrolet-Cobalt.pdf#page=30"
     ],
@@ -9915,6 +10585,18 @@
     "variant": "2005 Cobalt SS Supercharged 2.0 LSJ, F35 five-speed manual",
     "wheelbase_m": 2.624,
     "width_m": 1.725
+  },
+  "midnight-club-3-remix/mc3_vp_d_corvette_63": {
+    "front_drive_fraction": 0,
+    "length_m": 4.45262,
+    "notes": "The factory offered four 327 outputs and several gearboxes. Exact installed engine and option-adjusted curb mass remain unresolved. Period gross engine ratings are kept out of the model.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=14"
+    ],
+    "source": "Chevrolet 1963 Corvette factory AMA specifications",
+    "variant": "1963 Corvette C2 Sting Ray, shared coupe/convertible exterior dimensions",
+    "wheelbase_m": 2.4892,
+    "width_m": 1.76784
   },
   "midnight-club-3-remix/mc3_vp_d_magnum_05": {
     "drag_area_m2": 0.8378,
@@ -9967,6 +10649,56 @@
     "wheelbase_m": 2.946,
     "width_m": 1.996
   },
+  "midnight-club-3-remix/mc3_vp_ext_03": {
+    "gear_count": 4,
+    "length_m": 5.62356,
+    "notes": "This is the long-wheelbase pickup with Midgate, not the shorter Escalade SUV. Factory sheet supplies GVWR but does not establish curb mass or nominal torque distribution. Both fields are omitted.",
+    "power_kw": 257.266,
+    "power_rpm": 5200,
+    "references": [
+      "https://xr793.com/wp-content/uploads/2020/05/2003-Cadillac-Escalade-EXT-Spec-Sheet.pdf#page=2"
+    ],
+    "source": "Cadillac 2003 Escalade EXT manufacturer spec sheet 03CADEXTSPE01",
+    "torque_nm": 515.211,
+    "torque_rpm": 4000,
+    "variant": "2003 Cadillac Escalade EXT AWD, Vortec 6000 and four-speed automatic",
+    "width_m": 2.0193
+  },
+  "midnight-club-3-remix/mc3_vp_gto_70": {
+    "front_drive_fraction": 0,
+    "length_m": 5.15366,
+    "notes": "Factory Pontiac release lists its own GTO bumper-to-bumper length. Two-door wheelbase and width are from the same release. Exact V8 package, gearing and option-adjusted mass are unresolved. Vintage gross ratings are kept out of the installed-power model.",
+    "references": [
+      "https://assets.ctfassets.net/x8mrk904j4k6/6UQgoc9jv6Ohc97ipmK2v5/c6f2c16ebe5608974710da1ae41a6752/Pontiac_Historical_Documentation.pdf"
+    ],
+    "source": "Pontiac 1970 GTO factory press and AMA documentation",
+    "variant": "1970 Pontiac GTO two-door factory exterior geometry",
+    "wheelbase_m": 2.8448,
+    "width_m": 1.94818
+  },
+  "midnight-club-3-remix/mc3_vp_h2_03": {
+    "final_drive": 4.1,
+    "gear_count": 4,
+    "gears": [
+      3.06,
+      1.62,
+      1.0,
+      0.69
+    ],
+    "length_m": 4.8197,
+    "notes": "Uses published exterior dimensions and high-range gearing. The production announcement confirms 316 hp and 360 lb-ft, superseding prototype estimates of 325 hp and 385 lb-ft. No production rated RPM, equipment-specific curb mass or fixed torque split is assumed.",
+    "power_kw": 235.641,
+    "references": [
+      "https://ptacts.uspto.gov/ptacts/public-informations/petitions/1528863/download-documents?artifactId=AlkQ4bwca5dPFNPAOsP45eWez64ahNy22lxiIQaqIXwTfnM7tUUzAz4#page=2",
+      "https://rockcrawler.com/features/newsshorts/02may/h2_pricing.asp"
+    ],
+    "reverse_ratio": 2.29,
+    "source": "GM preliminary H2 specification and production pricing release",
+    "torque_nm": 488.094,
+    "variant": "2003 HUMMER H2 SUV Vortec 6.0, four-speed 4L65-E and four-wheel drive",
+    "wheelbase_m": 3.118,
+    "width_m": 2.0626
+  },
   "midnight-club-3-remix/mc3_vp_hummer_02": {
     "final_drive": 4.92,
     "gear_count": 4,
@@ -9993,6 +10725,51 @@
     "width_m": 2.197,
     "width_with_mirrors_m": 2.565
   },
+  "midnight-club-3-remix/mc3_vp_impala_64": {
+    "front_drive_fraction": 0,
+    "length_m": 5.33146,
+    "notes": "General L103 dimensions for sport coupe and other non-wagon bodies. W103 overall width is 78.1 inches. Game engine, options and mass are unresolved.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1964-Chevrolet.pdf#page=17"
+    ],
+    "source": "Chevrolet 1964 passenger-car restoration kit",
+    "variant": "1964 Chevrolet Impala full-size non-wagon body dimensions",
+    "wheelbase_m": 3.0226,
+    "width_m": 1.98374
+  },
+  "midnight-club-3-remix/mc3_vp_impalass_96": {
+    "final_drive": 3.08,
+    "front_drive_fraction": 0,
+    "front_weight": 0.55485,
+    "gear_count": 4,
+    "gears": [
+      3.059,
+      1.625,
+      1.0,
+      0.696
+    ],
+    "length_m": 5.439,
+    "mass_kg": 1896,
+    "notes": "Civilian production SS. The exact MVMA curb mass of 1,896 kg excludes shipping mass and differs from the estimated weight in preliminary sales material. Front fitted curb mass is 1,052 kg. The police variants have unknown equipment and are excluded.",
+    "power_kw": 193.882,
+    "power_rpm": 4800,
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=6",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=13",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=18",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=26",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=39",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=43"
+    ],
+    "reverse_ratio": 2.294,
+    "source": "Chevrolet 1996 Impala SS restoration kit and MVMA specification",
+    "torque_nm": 447.42,
+    "torque_rpm": 2400,
+    "variant": "1996 Chevrolet Impala SS WX3, LT1 5.7 V8, rear drive and M30 4L60E",
+    "wheelbase_m": 2.945,
+    "width_m": 1.968,
+    "width_with_mirrors_m": 2.114
+  },
   "midnight-club-3-remix/mc3_vp_montecarlo_78": {
     "front_drive_fraction": 0,
     "length_m": 5.09016,
@@ -10005,6 +10782,36 @@
     "wheelbase_m": 2.74574,
     "width_m": 1.8161
   },
+  "midnight-club-3-remix/mc3_vp_ram_04": {
+    "front_drive_fraction": 0,
+    "gear_count": 6,
+    "length_m": 5.15874,
+    "notes": "The asset names only RAM. SRT-10 is a documented representative variant. Engine ratings use the original 500 hp and 525 lb-ft series. Converted imperial torque because the preliminary metric column is inconsistent. Preliminary estimated curb mass is omitted.",
+    "power_kw": 372.85,
+    "power_rpm": 5600,
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2004DodgeRamSRT10PreliminarySpecifications.pdf",
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/attachments/04_SRT10_OVERVIEW.pdf"
+    ],
+    "source": "Dodge 2004 Ram SRT-10 preliminary specifications and production launch press kit",
+    "torque_nm": 711.804,
+    "torque_rpm": 4200,
+    "variant": "2004 Dodge Ram SRT-10 Viper V10, regular cab and six-speed manual reference",
+    "wheelbase_m": 3.0607,
+    "width_m": 2.02946
+  },
+  "midnight-club-los-angeles/mcla_vp_chv_camaross_69": {
+    "front_drive_fraction": 0,
+    "length_m": 4.7244,
+    "notes": "Rally Sport equipment is appearance-related. SS came with multiple engines and transmissions. Factory exterior dimensions are verified, while fitted engine, curb mass and gearing remain unresolved.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=55"
+    ],
+    "source": "Chevrolet 1969 Camaro restoration kit",
+    "variant": "1969 Chevrolet Camaro RS/SS, factory coupe exterior geometry",
+    "wheelbase_m": 2.7432,
+    "width_m": 1.8796
+  },
   "midnight-club-los-angeles/mcla_vp_chv_cobalt_05": {
     "final_drive": 4.05,
     "front_drive_fraction": 1,
@@ -10014,6 +10821,7 @@
     "notes": "The internal asset suffix says 05 but the game's model identity is 2006 SS Supercharged. Chevrolet also offered a distinct naturally aspirated SS for 2006. The OEM kit lists 2,925 lb for the supercharged coupe. Torque converted from the primary 200 lb-ft figure because the restated metric column is inconsistent.",
     "power_kw": 152.868,
     "power_rpm": 5600,
+    "redline_rpm": 6450,
     "references": [
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2006-Chevrolet-Cobalt.pdf#page=15",
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2006-Chevrolet-Cobalt.pdf#page=16",
@@ -10025,6 +10833,39 @@
     "variant": "2006 Cobalt SS Supercharged 2.0 LSJ, F35 five-speed manual",
     "wheelbase_m": 2.624,
     "width_m": 1.725
+  },
+  "midnight-club-los-angeles/mcla_vp_chv_impala_96": {
+    "final_drive": 3.08,
+    "front_drive_fraction": 0,
+    "front_weight": 0.55485,
+    "gear_count": 4,
+    "gears": [
+      3.059,
+      1.625,
+      1.0,
+      0.696
+    ],
+    "length_m": 5.439,
+    "mass_kg": 1896,
+    "notes": "Civilian production SS. The exact MVMA curb mass of 1,896 kg excludes shipping mass and differs from the estimated weight in preliminary sales material. Front fitted curb mass is 1,052 kg. The police variants have unknown equipment and are excluded.",
+    "power_kw": 193.882,
+    "power_rpm": 4800,
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=6",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=13",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=18",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=26",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=39",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=43"
+    ],
+    "reverse_ratio": 2.294,
+    "source": "Chevrolet 1996 Impala SS restoration kit and MVMA specification",
+    "torque_nm": 447.42,
+    "torque_rpm": 2400,
+    "variant": "1996 Chevrolet Impala SS WX3, LT1 5.7 V8, rear drive and M30 4L60E",
+    "wheelbase_m": 2.945,
+    "width_m": 1.968,
+    "width_with_mirrors_m": 2.114
   },
   "midnight-club-los-angeles/mcla_vp_dge_challenger_06": {
     "front_drive_fraction": 0,
@@ -10055,6 +10896,80 @@
     "wheelbase_m": 2.794,
     "width_m": 1.93294
   },
+  "midnight-club-los-angeles/mcla_vp_frd_boss302_69": {
+    "front_drive_fraction": 0,
+    "length_m": 4.75996,
+    "notes": "Ford's homologation form verifies the body dimensions and rear drive. It defines weight without fuel, unsuitable as road curb mass. Competition or vintage gross power figures and optional ratios are not fitted.",
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1649336401/homologation_form_number_5273_group_1.pdf#page=5"
+    ],
+    "source": "FIA Group 1 homologation no. 5273, Ford Mustang Boss 302",
+    "variant": "1969 Ford Mustang Boss 302 SportsRoof",
+    "wheelbase_m": 2.7432,
+    "width_m": 1.82118
+  },
+  "midnight-club-los-angeles/mcla_vp_frd_focus_04": {
+    "front_drive_fraction": 1,
+    "gear_count": 6,
+    "length_m": 4.26974,
+    "mass_kg": 1247.379,
+    "notes": "Ford lists both three- and five-door bodies with the same basic exterior dimensions and a 2,750 lb base curb figure. Fitted options are unresolved. The factory Getrag uses two distinct final ratios. Individual ratios are omitted from this single-final-drive schema.",
+    "power_kw": 126.769,
+    "power_rpm": 7000,
+    "references": [
+      "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=5",
+      "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/04focsv1e.pdf"
+    ],
+    "source": "Ford SVT New for 2004 media kit and 2004 SVT Focus owner's supplement",
+    "torque_nm": 196.594,
+    "torque_rpm": 5500,
+    "variant": "2004 US-market Ford Focus SVT 2.0 Zetec Getrag six-speed",
+    "wheelbase_m": 2.6162,
+    "width_m": 1.69926
+  },
+  "midnight-club-los-angeles/mcla_vp_frd_gt_06": {
+    "final_drive": 3.36,
+    "front_drive_fraction": 0,
+    "front_weight": 0.43,
+    "gear_count": 6,
+    "gears": [
+      2.61,
+      1.71,
+      1.23,
+      0.94,
+      0.77,
+      0.63
+    ],
+    "length_m": 4.64312,
+    "mass_kg": 1519.534,
+    "notes": "Ford's July 2005 model-year-2006 source book lists 3,350 lb base curb, certified power and the gearset. Its weight convention can differ from a particular optioned example. Front/rear mass fraction is in the 2006 brochure. Reverse appears in the Ford model-year-2005 transmission specification for the same Ricardo unit.",
+    "power_kw": 410.135,
+    "power_rpm": 6500,
+    "references": [
+      "https://www.scribd.com/document/352299529/2006gt",
+      "https://device.report/m/453fc6e5103fce78af0bcb7c109d7558e460e9dc38f558a78f3e3187fca00b37",
+      "https://www.auto-brochures.com/makes/Ford/GT/Ford_US%20GT_2006.pdf#page=2"
+    ],
+    "reverse_ratio": 3.135,
+    "source": "Ford 2006 GT car source book and product catalog",
+    "torque_nm": 677.909,
+    "torque_rpm": 3750,
+    "variant": "2006 Ford GT, supercharged 5.4 V8 and Ricardo six-speed manual",
+    "wheelbase_m": 2.71018,
+    "width_m": 1.95326
+  },
+  "midnight-club-los-angeles/mcla_vp_pon_transam_79": {
+    "front_drive_fraction": 0,
+    "length_m": 5.00634,
+    "notes": "The game model code identifies Trans Am. The owner's specifications list distinct engine VIN options and shared dimensions. No W72, Oldsmobile 403, or equipment-adjusted curb mass is assumed.",
+    "references": [
+      "https://www.manualslib.com/manual/814865/Pontiac-1979-Firebird.html?page=92"
+    ],
+    "source": "Pontiac 1979 Firebird factory owner's manual",
+    "variant": "1979 Pontiac Firebird Trans Am, second-generation exterior dimensions",
+    "wheelbase_m": 2.74828,
+    "width_m": 1.8542
+  },
   "midnight-club-los-angeles/mcla_vpd_buk_riviera_63": {
     "final_drive": 3.23,
     "front_drive_fraction": 0,
@@ -10071,12 +10986,61 @@
     "wheelbase_m": 2.9718,
     "width_m": 1.94564
   },
+  "midnight-club-los-angeles/mcla_vpd_chv_belair_55": {
+    "front_drive_fraction": 0,
+    "length_m": 4.96824,
+    "notes": "Factory dimensions cited for sedans and coupes. Stock engine, gearbox, installed mass and custom equipment are unresolved.",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2018/10/1955-Chevrolet-Full-Line-A.pdf#page=10",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1955-Chevrolet.pdf#page=17"
+    ],
+    "source": "Chevrolet 1955 full-line factory sales brochure and restoration kit",
+    "variant": "1955 Chevrolet Bel Air sedan/Sport Coupe exterior dimensions",
+    "wheelbase_m": 2.921,
+    "width_m": 1.8796
+  },
+  "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70": {
+    "front_drive_fraction": 0,
+    "length_m": 5.00888,
+    "notes": "Two-door body dimensions use the Sport Coupe column. The game name does not resolve the engine, SS/454 package, gearbox or curb mass. No gross engine ratings are substituted into the model.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=42"
+    ],
+    "source": "Chevrolet 1970 Chevelle restoration kit",
+    "variant": "1970 Chevrolet Chevelle two-door Sport Coupe",
+    "wheelbase_m": 2.8448,
+    "width_m": 1.91516
+  },
+  "midnight-club-los-angeles/mcla_vpd_chv_impala_64": {
+    "front_drive_fraction": 0,
+    "length_m": 5.33146,
+    "notes": "General L103 dimensions for sport coupe and other non-wagon bodies. W103 overall width is 78.1 inches. Game engine, options and mass are unresolved.",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1964-Chevrolet.pdf#page=17"
+    ],
+    "source": "Chevrolet 1964 passenger-car restoration kit",
+    "variant": "1964 Chevrolet Impala full-size non-wagon body dimensions",
+    "wheelbase_m": 3.0226,
+    "width_m": 1.98374
+  },
+  "midnight-club-los-angeles/mcla_vpd_chv_malibu_65": {
+    "front_drive_fraction": 0,
+    "length_m": 4.99364,
+    "notes": "The factory mid-size AMA chart separates non-wagons from wagons. This row uses the non-wagon geometry. Game label does not resolve Malibu versus Malibu SS powertrain, installed options or curb mass.",
+    "references": [
+      "https://over-drive-magazine.com/wp-content/uploads/2023/09/1965-Chevrolet-Chevelle-AMA-I-6-and-283-V-8-Engines-1-26.pdf#page=2"
+    ],
+    "source": "Chevrolet 1965 mid-size I-6/283 factory AMA specifications",
+    "variant": "1965 Chevelle Malibu non-wagon",
+    "wheelbase_m": 2.921,
+    "width_m": 1.89484
+  },
   "midnight-club-los-angeles/mcla_vpd_pon_gto_66": {
     "front_drive_fraction": 0,
     "length_m": 5.24256,
     "notes": "Standard 389 four-barrel had factory gross ratings of 335 bhp at 5,000 rpm and 431 lb-ft at 3,200 rpm. Optional Tri-Power and multiple transmissions make a specific installed configuration unverified. Period gross figures are kept out of the installed-power model.",
     "references": [
-      "https://downloads.ctfassets.net/x8mrk904j4k6/654GoBjuoVmguMtkB9lX0M/be78d4183addaebdfbd2143dc4c5d2e6/PHS_242676B132703.pdf#page=17"
+      "https://downloads.ctfassets.net/x8mrk904j4k6/654GoBjuoVmguMtkB9lX0M/be78d4183addaebdfbd2143dc4c5d2e6/PHS_242676B132703.pdf#page=18"
     ],
     "source": "Pontiac 1966 GTO factory AMA specification and press kit",
     "variant": "1966 Pontiac GTO, series 242 two-door reference",
