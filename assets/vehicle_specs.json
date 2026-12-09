@@ -3486,7 +3486,10 @@
     "torque_rpm": 4900,
     "references": [
       "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
-      "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf"
+      "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf",
+      "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf#page=4",
+      "https://www.press.bmwgroup.com/usa/article/attachment/T0022127EN_US/41382#page=11",
+      "https://www.roadandtrack.com/news/a42355312/e46-m3-pushes-past-its-top-speed-on-the-autobahn/"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3512,9 +3515,11 @@
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document"
       },
-      "source_type": "manufacturer_document"
+      "source_type": "manufacturer_document",
+      "speed_governor": "The MY2004 UK brochure lists 155 mph for the matched 343 PS configuration. BMW’s E46 US engineering press kit specifies electronic limiting, and Road & Track identifies the 250 km/h factory limiter when discussing the European-market E46."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_bmw_0011": {
     "length_m": 4.492,
@@ -3526,7 +3531,11 @@
     "torque_nm": 370,
     "torque_rpm": 4900,
     "references": [
-      "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18"
+      "https://www.press.bmwgroup.com/usa/article/attachment/T0022168EN_US/41493#page=18",
+      "https://www.australiancar.reviews/_pdfs/BMW_M3-CSL-Coupe_E46_PressKit_200303.pdf#page=14",
+      "https://www.press.bmwgroup.com/deutschland/article/detail/T0006229DE/bmw-m3-csl-auf-dem-genfer-automobil-salon-2003?language=de",
+      "https://www.cslregistry.com/_files/ugd/b38df4_5b2aa4377ebe4071be9a4dddc3c90c2e.pdf#page=4",
+      "https://www.autobild.de/artikel/bmw-m3-csl-und-porsche-gt3-42487.html"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3555,9 +3564,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "BMW road-trim figure, derived from the press-kit EU figure by removing the explicitly included 75 kg for driver and luggage."
+      "mass_basis": "BMW road-trim figure, derived from the press-kit EU figure by removing the explicitly included 75 kg for driver and luggage.",
+      "speed_governor": "BMW lists the 250 km/h electronic limit as standard. Contemporary Auto Bild reports a 280 km/h option for racing-license holders. Use the standard calibration for this profile."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_bmw_0013": {
     "length_m": 4.52,
@@ -3610,7 +3621,8 @@
     "torque_rpm": 6100,
     "references": [
       "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
-      "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18"
+      "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18",
+      "https://bmwgroupclassic-downloads.com/Events/2017/The%20M5%20Story/Media%20ENG/EN_The_BMW_M5_Story_LV.pdf#page=7"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3639,9 +3651,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "BMW historical technical table, 2005 E60 sedan DIN unladen mass."
+      "mass_basis": "BMW historical technical table, 2005 E60 sedan DIN unladen mass.",
+      "speed_governor": "BMW Group Classic identifies the 250 km/h electronic limit and the separate 305 km/h M Driver’s Package configuration. Use the standard calibration for this profile."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_bmw_0015": {
     "power_kw": 125.035,
@@ -3703,9 +3717,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0003": {
     "power_kw": 274,
@@ -3846,9 +3862,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0008": {
     "length_m": 4.567,
@@ -3892,9 +3910,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0009": {
     "length_m": 4.535,
@@ -3938,9 +3958,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0010": {
     "length_m": 3.575,
@@ -4070,9 +4092,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0013": {
     "length_m": 4.535,
@@ -4116,9 +4140,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0014": {
     "length_m": 4.535,
@@ -4165,9 +4191,11 @@
       "power_rpm_range": [
         4800,
         5100
-      ]
+      ],
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0016": {
     "length_m": 4.499,
@@ -4211,9 +4239,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0017": {
     "length_m": 4.499,
@@ -4254,9 +4284,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%."
+      "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 69.44444444444444
   },
   "gran-turismo-4/gt4_mbnz0018": {
     "power_kw": 460,
@@ -4285,6 +4317,178 @@
       "source_type": "manufacturer_document"
     }
   },
+  "midnight-club-los-angeles/mcla_vp_mbz_s600_07": {
+    "length_m": 5.207,
+    "width_m": 1.872,
+    "wheelbase_m": 3.165,
+    "mass_kg": 2250,
+    "power_kw": 380,
+    "power_rpm": 5000,
+    "torque_nm": 830,
+    "references": [
+      "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
+      "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
+      "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "2006 S600",
+      "identity_note": "The game caption gives 2006 and the asset ends in _07. Its non-DUB W221 body identifies Mercedes-Benz’s U.S. model-year 2007 S 600 (221.176), sold from calendar 2006. The final sales brochure gives curb mass and body width. The USA Edition A operator’s manual gives engine ratings, track and mirror width.",
+      "torque_rpm_range": [
+        1800,
+        3500
+      ],
+      "field_sources": {
+        "length_m": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
+        "width_m": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
+        "width_with_mirrors_m": "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661",
+        "wheelbase_m": "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661",
+        "front_track_m": "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661",
+        "rear_track_m": "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661",
+        "mass_kg": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
+        "power_kw": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
+        "power_rpm": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
+        "torque_nm": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
+        "torque_rpm_range": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
+        "driven_wheels": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "width_with_mirrors_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm_range": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "mass_basis": "Manufacturer U.S. curb mass 4,960 lb, converted with 0.45359237 kg/lb and rounded to 2,250 kg."
+    },
+    "front_drive_fraction": 0
+  },
+  "midnight-club-los-angeles/mcla_vp_mbz_sl65_07": {
+    "length_m": 4.535,
+    "width_m": 1.827,
+    "wheelbase_m": 2.56,
+    "power_kw": 450,
+    "torque_nm": 1000,
+    "references": [
+      "https://www.auto-brochures.com/makes/Mercedes_Benz/SL-Class/Mercedes%20Benz_US%20SL-Class_2007.pdf",
+      "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
+      "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "2007 SL65 AMG",
+      "identity_note": "U.S. MY2007 SL 65 AMG R230 roadster, Mercedes type 230.479 with the 5,980 cc V12. The manual’s model-specific metric figures and full RPM plateaus control. Year- and market-specific primary curb weight is unconfirmed.",
+      "torque_rpm_range": [
+        2000,
+        4000
+      ],
+      "field_sources": {
+        "length_m": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+        "width_m": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+        "width_with_mirrors_m": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+        "wheelbase_m": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+        "front_track_m": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+        "rear_track_m": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=443",
+        "power_kw": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
+        "power_rpm_range": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
+        "torque_nm": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
+        "torque_rpm_range": "https://www.manualsonline.com/manuals/mfg/mercedesbenz/2007_sl_65_amg.html?p=435",
+        "driven_wheels": "https://www.auto-brochures.com/makes/Mercedes_Benz/SL-Class/Mercedes%20Benz_US%20SL-Class_2007.pdf"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "width_with_mirrors_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm_range": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm_range": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document",
+      "power_rpm_range": [
+        4800,
+        5100
+      ]
+    },
+    "front_drive_fraction": 0
+  },
+  "midnight-club-los-angeles/mcla_vp_vw_golf_83": {
+    "wheelbase_m": 2.4,
+    "references": [
+      "https://www.volkswagen-newsroom.com/en/vehicle-data-golf-1-gti-profile-19499",
+      "https://xr793.com/wp-content/uploads/2019/10/1983-VW-Rabbit-.pdf#page=12"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "1983 GOLF/GTI",
+      "identity_note": "1983 Mk1 Golf GTI hatchback. Game imagery shows round quad lights and a Golf rear badge alongside a RABBIT license plate. U.S. Rabbit GTI and European Golf GTI factory references share front drive and a 2.400 m wheelbase. Market-dependent engine ratings, weight and bumper-dependent geometry remain open.",
+      "field_sources": {
+        "wheelbase_m": "https://www.volkswagen-newsroom.com/en/vehicle-data-golf-1-gti-profile-19499",
+        "driven_wheels": "https://xr793.com/wp-content/uploads/2019/10/1983-VW-Rabbit-.pdf#page=12"
+      },
+      "field_source_types": {
+        "wheelbase_m": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    },
+    "front_drive_fraction": 1
+  },
+  "midnight-club-los-angeles/mcla_vp_vw_scirocco_88": {
+    "length_m": 4.209,
+    "width_m": 1.646,
+    "wheelbase_m": 2.4,
+    "power_kw": 91.72,
+    "power_rpm": 5800,
+    "torque_nm": 162.7,
+    "torque_rpm": 4250,
+    "references": [
+      "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg"
+    ],
+    "source": "German manufacturer reference + estimates",
+    "evidence": {
+      "name": "1988 SCIROCCO",
+      "identity_note": "1988 Mk2 Scirocco 16V. The recovered game sprite shows the 16V wraparound bodywork and roof-mounted antenna. Volkswagen United States’s 1988 Scirocco 16V brochure W64 538 6001 matches the model and U.S. 1.8-litre 16-valve configuration. Curb mass is absent from the brochure.",
+      "field_sources": {
+        "length_m": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "width_m": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "wheelbase_m": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "front_track_m": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "rear_track_m": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "power_kw": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "power_rpm": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "torque_nm": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "torque_rpm": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg",
+        "driven_wheels": "https://www.xjamiex.com/mk2resource/brochures/1988/scirocco/source/4.jpg"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "driven_wheels": "manufacturer_document"
+      },
+      "source_type": "manufacturer_document"
+    },
+    "front_drive_fraction": 1
+  },
   "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08": {
     "wheelbase_m": 2.715,
     "mass_kg": 1790,
@@ -4296,7 +4500,8 @@
       "https://www.startekinfo.com/service/download-document/outside/9205/#page=2",
       "https://www.w124performance.com/docs/mb/other/Mercedes_2008_USA_model_specs.pdf#page=1",
       "https://ragtop.org/mbbrochures/2009/amg/CLK63AMG_BS_US.pdf",
-      "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8"
+      "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8",
+      "https://www.caranddriver.com/reviews/a15144820/2008-mercedes-benz-clk63-amg-black-series-first-drive-review/"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -4321,9 +4526,11 @@
         "driven_wheels": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "Mercedes-Benz USA MY2008 registration data, standard curb weight. The same table separately reports 1,747 kg shipping weight."
+      "mass_basis": "Mercedes-Benz USA MY2008 registration data, standard curb weight. The same table separately reports 1,747 kg shipping weight.",
+      "speed_governor": "The published profile selects the 373 kW Black Series. Mercedes-Benz states the Black Series was electronically regulated at 300 km/h. The period US drive reports the rounded equivalent of 186 mph. The standard CLK 63 AMG has a separate 250 km/h setting."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "governed_speed_mps": 83.33333333333333
   },
   "gran-turismo-4/gt4_daih0004": {
     "power_kw": 47,
@@ -9966,7 +10173,7 @@
     "references": [
       "https://www.audi.de/dam/nemo/customer-area/more-information/predecessor-models/a2/pdf/a2_a0_14und14tdi_55kw.pdf#page=1"
     ],
-    "source": "German-market Audi A2 1.4 55 kW, 5-speed manual | https://www.audi.de/dam/nemo/customer-area/more-information/predecessor-models/a2/pdf/a2_a0_14und14tdi_55kw.pdf#page=1",
+    "source": "German-market Audi A2 1.4 55 kW, 5-speed manual reference",
     "length_m": 3.826,
     "width_m": 1.673,
     "wheelbase_m": 2.405,
@@ -9991,7 +10198,7 @@
     "references": [
       "https://www.audi.de/dam/nemo/customer-area/more-information/predecessor-models/tt/pdf/tt_coupe/0200_ttc_18tquattro.pdf#page=1"
     ],
-    "source": "February 2000 Audi TT Coupe 1.8T quattro 165 kW, 6-speed manual | https://www.audi.de/dam/nemo/customer-area/more-information/predecessor-models/tt/pdf/tt_coupe/0200_ttc_18tquattro.pdf#page=1",
+    "source": "February 2000 Audi TT Coupe 1.8T quattro 165 kW, 6-speed manual reference",
     "mass_kg": 1395,
     "wheelbase_m": 2.429,
     "power_kw": 165,
@@ -10008,7 +10215,7 @@
       "https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768",
       "https://www.audi.com/en/dtm-17213"
     ],
-    "source": "2002 Abt Audi TT-R DTM championship configuration | https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768",
+    "source": "2002 Abt Audi TT-R DTM championship configuration reference",
     "power_kw": 331
   },
   "gran-turismo-4/gt4_audi0004": {
@@ -10019,7 +10226,7 @@
       "https://www.flother-online.de/audi-a3/download/Techn_Daten/8P_2003/A3_3.2quattro_184kw_09_2003.pdf#page=1",
       "https://www.volkswagen-group.com/en/publications/corporate/annual-report-2003-2321/download?disposition=attachment#page=100"
     ],
-    "source": "German Audi A3 3.2 quattro 3-door, September 2003 | https://www.flother-online.de/audi-a3/download/Techn_Daten/8P_2003/A3_3.2quattro_184kw_09_2003.pdf#page=1",
+    "source": "German Audi A3 3.2 quattro 3-door, September 2003 reference",
     "length_m": 4.203,
     "width_m": 1.765,
     "wheelbase_m": 2.578,
@@ -10037,7 +10244,7 @@
       "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
       "https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768"
     ],
-    "source": "C5 Audi RS 6 saloon 4.2 V8 biturbo | https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
+    "source": "C5 Audi RS 6 saloon 4.2 V8 biturbo reference",
     "power_kw": 331,
     "torque_nm": 560
   },
@@ -10048,7 +10255,7 @@
     "references": [
       "https://www.more-ir.de/download/companies/audiag/Annual%20Reports/audi_gb_2002_de.pdf#page=10"
     ],
-    "source": "2002 Audi S3 8L facelift, 1.8T 165 kW | https://www.more-ir.de/download/companies/audiag/Annual%20Reports/audi_gb_2002_de.pdf#page=10",
+    "source": "2002 Audi S3 8L facelift, 1.8T 165 kW reference",
     "power_kw": 165
   },
   "gran-turismo-4/gt4_audi0007": {
@@ -10059,7 +10266,7 @@
       "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
       "https://www.audi.de/dam/nemo/customer-area/more-information/predecessor-models/a4/pdf/s4av/2000_05_s4rs_b5_280.pdf#page=1"
     ],
-    "source": "B5 Audi RS 4 Avant 2.7 V6 biturbo | https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
+    "source": "B5 Audi RS 4 Avant 2.7 V6 biturbo reference",
     "power_kw": 280,
     "length_m": 4.525,
     "width_m": 1.799,
@@ -10086,7 +10293,7 @@
       "https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
       "https://www.audi.com/en/media-releases/20-years-four-generations-audi-rs-6-superior-performance-with-an-everyday-look-14768"
     ],
-    "source": "C5 Audi RS 6 Avant 4.2 V8 biturbo | https://www.audi-mediacenter.com/de/highlights-aus-40-jahren-audi-sport-gmbh-15337/40-fakten-zu-40-jahren-audi-sport-gmbh-15657",
+    "source": "C5 Audi RS 6 Avant 4.2 V8 biturbo reference",
     "power_kw": 331,
     "torque_nm": 560
   },
@@ -10098,7 +10305,7 @@
       "https://www.audiworld.com/articles/ten-million-units-the-audi-midsize-models/",
       "https://www.ausmotive.com/downloads/Audi/S4-detailed-release-May09.pdf#page=19"
     ],
-    "source": "2003 Audi S4 B6 sedan, 4.2 V8 | https://www.audiworld.com/articles/ten-million-units-the-audi-midsize-models/",
+    "source": "2003 Audi S4 B6 sedan, 4.2 V8 reference",
     "power_kw": 253,
     "torque_nm": 410,
     "torque_rpm": 3500
@@ -10110,7 +10317,7 @@
     "references": [
       "https://www.ausmotive.com/downloads/Audi/S4-detailed-release-May09.pdf#page=19"
     ],
-    "source": "Audi S4 B5 sedan, 2.7-litre V6 biturbo | https://www.ausmotive.com/downloads/Audi/S4-detailed-release-May09.pdf#page=19",
+    "source": "Audi S4 B5 sedan, 2.7-litre V6 biturbo reference",
     "power_kw": 195,
     "torque_nm": 400,
     "torque_rpm": 1850
@@ -10123,7 +10330,7 @@
       "https://www.audi-mediacenter.com/de/pressemitteilungen/audi-a4-dtm-ein-meisterstueck-8582/download#page=1",
       "https://www.audi.com/en/media-releases/audi-presents-the-new-a4-dtm-8655"
     ],
-    "source": "2004 Audi A4 DTM R11 | https://www.audi-mediacenter.com/de/pressemitteilungen/audi-a4-dtm-ein-meisterstueck-8582/download#page=1",
+    "source": "2004 Audi A4 DTM R11 reference",
     "mass_kg": 1080,
     "power_kw": 338.33
   },
@@ -10135,7 +10342,7 @@
       "https://www.audi.com/en/media-releases/the-audi-r8-a-captivating-legend-16374",
       "https://www.volkswagen-group.com/en/publications/corporate/annual-report-2003-2321/download?disposition=attachment#page=102"
     ],
-    "source": "2003 Audi Le Mans quattro V10 biturbo concept | https://www.audi.com/en/media-releases/the-audi-r8-a-captivating-legend-16374",
+    "source": "2003 Audi Le Mans quattro V10 biturbo concept reference",
     "power_kw": 448.65,
     "torque_nm": 750
   },
@@ -10147,7 +10354,7 @@
       "https://www.audiworld.com/articles/audi-tt-3-2-quattro-with-v6-engine-and-sporty-direct-shift-gearbox-dsg/",
       "https://www.audi.com/de/der-neue-audi-tt-und-der-neue-tts-11105/download#page=20"
     ],
-    "source": "2003 Audi TT Coupe 3.2 quattro, 6-speed DSG | https://www.audiworld.com/articles/audi-tt-3-2-quattro-with-v6-engine-and-sporty-direct-shift-gearbox-dsg/",
+    "source": "2003 Audi TT Coupe 3.2 quattro, 6-speed DSG reference",
     "power_kw": 184,
     "torque_nm": 320,
     "torque_rpm": 2800,
@@ -10160,7 +10367,7 @@
     "references": [
       "https://www.audi.com/de/medieninformationen/vorsprung-durch-fsi-technik-8876"
     ],
-    "source": "2001 Audi R8 LMP, 3.6-liter FSI V8 | https://www.audi.com/de/medieninformationen/vorsprung-durch-fsi-technik-8876",
+    "source": "2001 Audi R8 LMP, 3.6-liter FSI V8 reference",
     "power_kw": 448.65
   },
   "gran-turismo-4/gt4_audi0016": {
@@ -10170,7 +10377,7 @@
     "references": [
       "https://www.audi.com/de/medieninformationen/audi-nuvolari-quattro-auf-dem-legendaeren-le-mans-kurs-8784"
     ],
-    "source": "2003 Audi Nuvolari quattro V10 biturbo concept | https://www.audi.com/de/medieninformationen/audi-nuvolari-quattro-auf-dem-legendaeren-le-mans-kurs-8784",
+    "source": "2003 Audi Nuvolari quattro V10 biturbo concept reference",
     "power_kw": 441,
     "torque_nm": 750,
     "gear_count": 6
@@ -10182,7 +10389,7 @@
     "references": [
       "https://uploads.audi-mediacenter.com/system/production/uploaded_files/111/file/15c7ad2bf048424c9c5417aeb012972a5a8adf52/030106_Audi_Pikes_Peak_quattro_basic_information.pdf?1484226814=&disposition=attachment#page=7"
     ],
-    "source": "2003 Audi Pikes Peak quattro Detroit concept | https://uploads.audi-mediacenter.com/system/production/uploaded_files/111/file/15c7ad2bf048424c9c5417aeb012972a5a8adf52/030106_Audi_Pikes_Peak_quattro_basic_information.pdf?1484226814=&disposition=attachment#page=7",
+    "source": "2003 Audi Pikes Peak quattro Detroit concept reference",
     "power_kw": 368,
     "torque_nm": 630,
     "torque_rpm": 2000
@@ -10195,7 +10402,7 @@
       "https://www.seat-cupra-mediacenter.com/SEAT-sa/about-seat-sa/timeline",
       "https://www.seat-cupra-mediacenter.es/SEAT-Brand/presskits/nuevo-seat-ibiza-2025/evolucion-audaz-ibiza-2025"
     ],
-    "source": "Mk3 2004 SEAT Ibiza Cupra R 1.8 Turbo petrol | https://www.seat-cupra-mediacenter.com/SEAT-sa/about-seat-sa/timeline",
+    "source": "Mk3 2004 SEAT Ibiza Cupra R 1.8 Turbo petrol reference",
     "power_kw": 132.39
   },
   "gran-turismo-4/gt4_vw_0001": {
@@ -10205,7 +10412,7 @@
     "references": [
       "https://www.volkswagen-newsroom.com/en/engine-versions-golf-4-gti-profile-19510"
     ],
-    "source": "Golf IV GTI 1.8 Turbo 110 kW, 5-speed manual | https://www.volkswagen-newsroom.com/en/engine-versions-golf-4-gti-profile-19510",
+    "source": "Golf IV GTI 1.8 Turbo 110 kW, 5-speed manual reference",
     "power_kw": 110,
     "power_rpm": 5700,
     "torque_nm": 210,
@@ -10219,7 +10426,7 @@
       "https://www.volkswagen-newsroom.com/en/vehicle-data-karmann-ghia-type-14-coupe-profile-19631",
       "https://www.volkswagen-newsroom.com/en/engine-versions-karmann-ghia-type-14-coupe-profile-19632"
     ],
-    "source": "1968 Type 14 Coupé, 1500 boxer | https://www.volkswagen-newsroom.com/en/vehicle-data-karmann-ghia-type-14-coupe-profile-19631",
+    "source": "1968 Type 14 Coupé, 1500 boxer reference",
     "length_m": 4.14,
     "width_m": 1.634,
     "wheelbase_m": 2.4,
@@ -10236,7 +10443,7 @@
       "https://www.volkswagen-press.jp/app/medialib/press/20030310_000253.pdf#page=2",
       "https://www.volkswagen-press.jp/app/medialib/press/20030519_000256.pdf#page=1"
     ],
-    "source": "2003 Japan Lupo GTI Cup Japan Volkswagen Technical Academy specification | https://www.volkswagen-press.jp/app/medialib/press/20030310_000253.pdf#page=2",
+    "source": "2003 Japan Lupo GTI Cup Japan Volkswagen Technical Academy specification reference",
     "length_m": 3.525,
     "width_m": 1.64,
     "mass_kg": 1010,
@@ -10255,7 +10462,7 @@
       "https://www.volkswagen-newsroom.com/en/engine-versions-beetle-kaefer-1100-profile-19570",
       "https://www.volkswagen-newsroom.com/en/beetle-kaefer-1100-19451953-19568"
     ],
-    "source": "1949 Volkswagen Type 11 1100 Standard saloon | https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569",
+    "source": "1949 Volkswagen Type 11 1100 Standard saloon reference",
     "length_m": 4.07,
     "width_m": 1.54,
     "wheelbase_m": 2.4,
@@ -10271,7 +10478,7 @@
     "references": [
       "https://www.volkswagen-newsroom.com/en/new-beetle-19972010-19553"
     ],
-    "source": "New Beetle Cup racing derivative | https://www.volkswagen-newsroom.com/en/new-beetle-19972010-19553",
+    "source": "New Beetle Cup racing derivative reference",
     "power_kw": 150,
     "torque_nm": 270
   },
@@ -10283,7 +10490,7 @@
       "https://www.volkswagen-newsroom.com/en/the-volkswagen-r-models-15258/download#page=15",
       "https://www.volkswagen-newsroom.com/en/golf-4th-generation-1997-2003-17909"
     ],
-    "source": "German-market Golf IV R32 3-door, 6-speed manual | https://www.volkswagen-newsroom.com/en/the-volkswagen-r-models-15258/download#page=15",
+    "source": "German-market Golf IV R32 3-door, 6-speed manual reference",
     "power_kw": 177,
     "torque_nm": 320
   },
@@ -10294,7 +10501,7 @@
     "references": [
       "https://www.volkswagen-newsroom.com/en/publications/more/mission-maximum-180/download#page=11"
     ],
-    "source": "2001 Volkswagen W12 Nardò record car | https://www.volkswagen-newsroom.com/en/publications/more/mission-maximum-180/download#page=11",
+    "source": "2001 Volkswagen W12 Nardò record car reference",
     "power_kw": 440
   },
   "gran-turismo-4/gt4_vw_0009": {
@@ -10305,7 +10512,7 @@
       "https://www.volkswagen-newsroom.com/en/vehicle-data-bora-profile-19676",
       "https://www.volkswagen-newsroom.com/de/motorversionen-bora-steckbrief-19677"
     ],
-    "source": "Volkswagen Bora V6 4MOTION sedan, 150 kW | https://www.volkswagen-newsroom.com/en/vehicle-data-bora-profile-19676",
+    "source": "Volkswagen Bora V6 4MOTION sedan, 150 kW reference",
     "length_m": 4.376,
     "width_m": 1.735,
     "wheelbase_m": 2.513,
@@ -10322,7 +10529,7 @@
       "https://www.volkswagen-newsroom.com/en/motor-versions-polo-3-profile-19148",
       "https://www.volkswagen.es/comunicacion/dossier/31o-salon-internacional-del-automovil-de-barcelona-2001/"
     ],
-    "source": "Polo III facelift GTI 1.6 16V 125 PS | https://www.volkswagen-newsroom.com/en/motor-versions-polo-3-profile-19148",
+    "source": "Polo III facelift GTI 1.6 16V 125 PS reference",
     "power_kw": 92,
     "torque_nm": 152,
     "torque_rpm": 3000
@@ -10335,7 +10542,7 @@
       "https://www.volkswagen-newsroom.com/en/engine-versions-new-beetle-profile-19555",
       "https://www.volkswagen-newsroom.com/en/vehicle-data-new-beetle-profile-19554"
     ],
-    "source": "2000 New Beetle 9C 2.0 petrol saloon | https://www.volkswagen-newsroom.com/en/engine-versions-new-beetle-profile-19555",
+    "source": "2000 New Beetle 9C 2.0 petrol saloon reference",
     "length_m": 4.08,
     "width_m": 1.725,
     "wheelbase_m": 2.51,
@@ -10349,7 +10556,7 @@
       "https://www.volkswagen-newsroom.com/en/engine-versions-lupo-profile-19706",
       "https://www.volkswagen-newsroom.com/en/vehicle-data-lupo-profile-19705"
     ],
-    "source": "Volkswagen Lupo 1.4 16V 74 kW | https://www.volkswagen-newsroom.com/en/engine-versions-lupo-profile-19706",
+    "source": "Volkswagen Lupo 1.4 16V 74 kW reference",
     "length_m": 3.527,
     "width_m": 1.639,
     "wheelbase_m": 2.323,
@@ -10366,7 +10573,7 @@
       "https://www.volkswagen-newsroom.com/en/lupo-19982005-19704",
       "https://www.volkswagen-newsroom.com/en/engine-versions-lupo-profile-19706"
     ],
-    "source": "Lupo 1.6 GTI, 6-speed manual | https://www.volkswagen-newsroom.com/en/lupo-19982005-19704",
+    "source": "Lupo 1.6 GTI, 6-speed manual reference",
     "power_kw": 92,
     "power_rpm": 6500,
     "torque_nm": 152,
@@ -10381,7 +10588,7 @@
       "https://xr793.com/wp-content/uploads/2022/12/2005-VW-Golf-UK.pdf#page=22",
       "https://www.volkswagen-newsroom.com/en/golf-5-gti-20042008-19511"
     ],
-    "source": "UK-market Golf V GTI 2.0 T-FSI, 6-speed manual | https://xr793.com/wp-content/uploads/2022/12/2005-VW-Golf-UK.pdf#page=22",
+    "source": "UK-market Golf V GTI 2.0 T-FSI, 6-speed manual reference",
     "mass_kg": 1336,
     "power_kw": 147,
     "power_rpm": 5100,
@@ -10396,7 +10603,7 @@
     "references": [
       "https://www.volkswagen-newsroom.com/en/golf-gti-international-driving-presentation-2487/download#page=17"
     ],
-    "source": "Volkswagen Golf I GTI, 1.6-litre 4-speed launch version | https://www.volkswagen-newsroom.com/en/golf-gti-international-driving-presentation-2487/download#page=17",
+    "source": "Volkswagen Golf I GTI, 1.6-litre 4-speed launch version reference",
     "length_m": 3.705,
     "width_m": 1.63,
     "mass_kg": 810,
@@ -10414,7 +10621,7 @@
       "https://www.manualslib.com/manual/3383062/Audi-R8-2008.html?page=256",
       "https://www.audi.com/en/media-releases/the-audi-r8-a-captivating-legend-16374"
     ],
-    "source": "2008 Audi R8 V8 Coupe, 4.2 FSI | https://www.manualslib.com/manual/3383062/Audi-R8-2008.html?page=256",
+    "source": "2008 Audi R8 V8 Coupe, 4.2 FSI reference",
     "power_kw": 309,
     "power_rpm": 7800,
     "torque_nm": 430,
@@ -10429,7 +10636,7 @@
       "https://www.audiworld.com/model/rs4/08/RS4_Cab_PR.pdf#page=1",
       "https://static.nhtsa.gov/odi/tsbs/2015/MC-10120865-9999.pdf#page=4"
     ],
-    "source": "U.S. 2008 Audi RS 4, 4.2 FSI V8, 6-speed manual | https://www.audiworld.com/model/rs4/08/RS4_Cab_PR.pdf#page=1",
+    "source": "U.S. 2008 Audi RS 4, 4.2 FSI V8, 6-speed manual reference",
     "power_kw": 309,
     "power_rpm": 7800,
     "torque_nm": 429.8,
@@ -10443,7 +10650,7 @@
       "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
       "https://volkswagenorderguides.com/wp-content/uploads/2023/10/2008_Volkswagen_R32_Order_Guide.pdf#page=1"
     ],
-    "source": "U.S. model-year 2008 Golf V R32, 6-speed DSG | https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
+    "source": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
     "power_kw": 186.42,
     "gear_count": 6
   },
@@ -10454,7 +10661,7 @@
     "references": [
       "https://www.audiworld.com/model/s5/08/2008%20S5%20Tech%20Specs.pdf"
     ],
-    "source": "U.S. 2008 Audi S5 Coupe, 4.2 FSI V8 | https://www.audiworld.com/model/s5/08/2008%20S5%20Tech%20Specs.pdf",
+    "source": "U.S. 2008 Audi S5 Coupe, 4.2 FSI V8 reference",
     "length_m": 4.6355,
     "wheelbase_m": 2.75082,
     "power_kw": 263.9777,
@@ -10800,6 +11007,39 @@
     "wheelbase_m": 3.0607,
     "width_m": 2.02946
   },
+  "midnight-club-los-angeles/mcla_vp_buk_grandnational_87": {
+    "front_drive_fraction": 0,
+    "gear_count": 4,
+    "length_m": 5.09524,
+    "notes": "Chassis data come from the instrumented preproduction car, which had prototype wheels and differential cover. Output uses production Buick ratings quoted by Autoweek. Production curb mass and torque-peak RPM are omitted pending a factory sheet.",
+    "power_kw": 205.813,
+    "power_rpm": 4400,
+    "references": [
+      "https://www.caranddriver.com/reviews/a33502193/tested-1987-buick-gnx/",
+      "https://www.autoweek.com/news/a2097746/1987-buick-gnx-bad-bone-indeed/"
+    ],
+    "source": "Car and Driver 1987 instrumented GNX road test; Buick factory output reported by Autoweek",
+    "torque_nm": 488.094,
+    "variant": "1987 Buick GNX turbo 3.8 V6, rear-drive four-speed automatic",
+    "wheelbase_m": 2.74574,
+    "width_m": 1.9177
+  },
+  "midnight-club-los-angeles/mcla_vp_chv_camaro_06": {
+    "front_drive_fraction": 0,
+    "front_track_m": 1.62,
+    "gear_count": 6,
+    "length_m": 4.73,
+    "notes": "Base Detroit show concept. GM supplied body and drivetrain specifications but no curb mass, torque or individual ratios in this release.",
+    "power_kw": 298,
+    "rear_track_m": 1.607,
+    "references": [
+      "https://www.presseportal.ch/de/pm/100009363/100502770"
+    ],
+    "source": "General Motors Europe January 2006 Detroit Camaro Concept technical data",
+    "variant": "2006 Chevrolet Camaro Concept coupe, LS2 V8 T56",
+    "wheelbase_m": 2.806,
+    "width_m": 2.022
+  },
   "midnight-club-los-angeles/mcla_vp_chv_camaross_69": {
     "front_drive_fraction": 0,
     "length_m": 4.7244,
@@ -10867,6 +11107,39 @@
     "width_m": 1.968,
     "width_with_mirrors_m": 2.114
   },
+  "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
+    "drag_area_m2": 0.852,
+    "final_drive": 3.06,
+    "front_drive_fraction": 0,
+    "front_track_m": 1.6,
+    "front_weight": 0.55,
+    "gear_count": 5,
+    "gears": [
+      3.59,
+      2.19,
+      1.41,
+      1,
+      0.83
+    ],
+    "length_m": 4.999,
+    "mass_kg": 1888,
+    "notes": "The game identifies the 2007 SRT8 despite the asset suffix. Published SAE engine output and curb mass are Chrysler estimates. Drag area is the product of the listed coefficient and frontal area.",
+    "power_kw": 317,
+    "power_rpm": 6000,
+    "rear_track_m": 1.603,
+    "redline_rpm": 6400,
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2007Chrysler300CSRT8FASpecifications.pdf#page=3",
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2007Chrysler300CSRT8FASpecifications.pdf#page=4"
+    ],
+    "reverse_ratio": 3.17,
+    "source": "Chrysler factory 2007 300C SRT8 technical specifications",
+    "torque_nm": 569,
+    "torque_rpm": 4800,
+    "variant": "2007 Chrysler 300C SRT8 6.1 HEMI, RWD W5A580",
+    "wheelbase_m": 3.048,
+    "width_m": 1.881
+  },
   "midnight-club-los-angeles/mcla_vp_dge_challenger_06": {
     "front_drive_fraction": 0,
     "gear_count": 6,
@@ -10907,6 +11180,41 @@
     "variant": "1969 Ford Mustang Boss 302 SportsRoof",
     "wheelbase_m": 2.7432,
     "width_m": 1.82118
+  },
+  "midnight-club-los-angeles/mcla_vp_frd_cobra_04": {
+    "final_drive": 3.36,
+    "front_drive_fraction": 0,
+    "front_track_m": 1.53924,
+    "gear_count": 6,
+    "gears": [
+      2.6,
+      1.7,
+      1.23,
+      0.95,
+      0.76,
+      0.63
+    ],
+    "length_m": 3.947,
+    "notes": "Ford launch specifications for the Detroit running prototype. The published 3075 lb curb figure is a target with production-level bodywork.",
+    "power_kw": 451.148,
+    "power_rpm": 6750,
+    "rear_track_m": 1.53416,
+    "redline_rpm": 7500,
+    "references": [
+      "https://www.theautochannel.com/news/2004/01/19/177334.html",
+      "https://www.theautochannel.com/news/2004/01/08/176271.html",
+      "https://saemobilus.sae.org/articles/ford-shelby-cobra-autojun04_08",
+      "https://www.mustangspecs.com/2005-shelby-cobra-concept/",
+      "https://classiccars.com/listings/view/1019073/2004-ford-shelby-cobra-concept-car-for-sale-in-greensboro-north-carolina-27407",
+      "https://autos.yahoo.com/new-vehicles-and-reviews/articles/2004-ford-shelby-cobra-concept-162000897.html"
+    ],
+    "reverse_ratio": 3.14,
+    "source": "Ford January 2004 Shelby Cobra Concept launch materials and specification sheet; prototype auction",
+    "torque_nm": 679.265,
+    "torque_rpm": 5500,
+    "variant": "2004 Ford Shelby Cobra Concept, 6.4 L V10 running prototype",
+    "wheelbase_m": 2.54,
+    "width_m": 1.905
   },
   "midnight-club-los-angeles/mcla_vp_frd_focus_04": {
     "front_drive_fraction": 1,
@@ -10958,6 +11266,26 @@
     "wheelbase_m": 2.71018,
     "width_m": 1.95326
   },
+  "midnight-club-los-angeles/mcla_vp_pon_solstice_06": {
+    "final_drive": 3.91,
+    "front_drive_fraction": 0,
+    "gear_count": 5,
+    "length_m": 3.992,
+    "mass_kg": 1297,
+    "notes": "The five-speed manual was standard and a five-speed automatic was available. Only shared powertrain and body specifications are included. The manufacturer lists 1297 kg as base curb mass.",
+    "power_kw": 131.989,
+    "power_rpm": 6600,
+    "references": [
+      "https://xr793.com/wp-content/uploads/2017/02/2006-Pontiac-Solstice-Dealer.pdf#page=21",
+      "https://www.theautochannel.com/news/2005/09/16/143196.html"
+    ],
+    "source": "GM Pontiac U.S. 2006 Solstice dealer guide and 2006 specification release",
+    "torque_nm": 225.066,
+    "torque_rpm": 4800,
+    "variant": "2006 Pontiac Solstice 2.4 L Ecotec roadster",
+    "wheelbase_m": 2.415,
+    "width_m": 1.81
+  },
   "midnight-club-los-angeles/mcla_vp_pon_transam_79": {
     "front_drive_fraction": 0,
     "length_m": 5.00634,
@@ -10969,6 +11297,56 @@
     "variant": "1979 Pontiac Firebird Trans Am, second-generation exterior dimensions",
     "wheelbase_m": 2.74828,
     "width_m": 1.8542
+  },
+  "midnight-club-los-angeles/mcla_vp_sln_s281_06": {
+    "final_drive": 3.73,
+    "front_drive_fraction": 0,
+    "gear_count": 6,
+    "length_m": 4.80314,
+    "notes": "The game identifies the S302 Extreme. Saleen lists these dimensions and drivetrain for both body styles. Body-specific mass and individual gear ratios are unspecified.",
+    "power_kw": 462.334,
+    "power_rpm": 6300,
+    "references": [
+      "https://soec.org/datasheets/mustang/2008_s302_e_card.pdf#page=2"
+    ],
+    "source": "Saleen official 2008 S302 Extreme coupe and convertible specification card",
+    "torque_nm": 813.491,
+    "torque_rpm": 4400,
+    "variant": "2008 Saleen S302 Extreme supercharged 5.0 L V8",
+    "wheelbase_m": 2.72034,
+    "width_m": 1.8796
+  },
+  "midnight-club-los-angeles/mcla_vp_sln_s7_06": {
+    "final_drive": 3.2,
+    "front_drive_fraction": 0,
+    "front_track_m": 1.74752,
+    "front_weight": 0.45,
+    "gear_count": 6,
+    "gears": [
+      2.86,
+      1.61,
+      1.14,
+      0.96,
+      0.81,
+      0.64
+    ],
+    "length_m": 4.7752,
+    "mass_kg": 1346.262,
+    "notes": "Mass and axle distribution are the observed road-test configuration. The optional Competition package is not assumed.",
+    "power_kw": 559.275,
+    "power_rpm": 6300,
+    "rear_track_m": 1.70942,
+    "redline_rpm": 6500,
+    "references": [
+      "https://s3.amazonaws.com/amv-prod-cad-assets/files/saleen-s7-twin-turbosaleen-s7-twin-turbo-specs.pdf",
+      "https://www.caranddriver.com/reviews/a18201460/saleen-s7-twin-turbo-road-test/"
+    ],
+    "source": "Car and Driver April 2006 instrumented Saleen S7 Twin Turbo test and original specification table",
+    "torque_nm": 949.073,
+    "torque_rpm": 4800,
+    "variant": "2006 Saleen S7 Twin Turbo, 750-hp road specification",
+    "wheelbase_m": 2.70002,
+    "width_m": 1.99136
   },
   "midnight-club-los-angeles/mcla_vpd_buk_riviera_63": {
     "final_drive": 3.23,
@@ -11035,6 +11413,59 @@
     "wheelbase_m": 2.921,
     "width_m": 1.89484
   },
+  "midnight-club-los-angeles/mcla_vpd_lr_hse_08": {
+    "final_drive": 3.73,
+    "gear_count": 6,
+    "gears": [
+      4.171,
+      2.34,
+      1.521,
+      1.143,
+      0.867,
+      0.691
+    ],
+    "length_m": 4.972,
+    "notes": "Body width excludes mirrors. Transmission ratios are for high range. The bulletin gives engine output on both SAE and EEC bases, and these values convert the SAE figures. Curb mass and front torque fraction are unspecified.",
+    "power_kw": 227.438,
+    "power_rpm": 5750,
+    "references": [
+      "https://landrover.narod.ru/engines.pdf#page=32",
+      "https://landrover.narod.ru/engines.pdf#page=92",
+      "https://landrover.narod.ru/engines.pdf#page=109",
+      "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=24"
+    ],
+    "reverse_ratio": 3.403,
+    "source": "Land Rover 2007-on Vehicle Standards Bulletin; Land Rover North America product guide",
+    "torque_nm": 440.641,
+    "torque_rpm": 4000,
+    "variant": "2008 full-size Range Rover HSE, US 4.4 L V8 and six-speed automatic",
+    "wheelbase_m": 2.88,
+    "width_m": 1.956,
+    "width_with_mirrors_m": 2.216
+  },
+  "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+    "gear_count": 6,
+    "gears": [
+      4.171,
+      2.34,
+      1.521,
+      1.143,
+      0.867,
+      0.691
+    ],
+    "length_m": 4.788,
+    "notes": "The game label does not resolve the engine and trim. Body width excludes mirrors and body length excludes the registration plinth. The factory lists identical six-speed high-range transmission ratios across engines. Final drive, output and curb mass depend on the engine or trim.",
+    "references": [
+      "https://landrover.narod.ru/engines.pdf#page=93",
+      "https://landrover.narod.ru/engines.pdf#page=110"
+    ],
+    "reverse_ratio": 3.403,
+    "source": "Land Rover 2007-on Vehicle Standards Bulletin",
+    "variant": "2008 Range Rover Sport, shared body and transmission dimensions",
+    "wheelbase_m": 2.745,
+    "width_m": 1.928,
+    "width_with_mirrors_m": 2.17
+  },
   "midnight-club-los-angeles/mcla_vpd_pon_gto_66": {
     "front_drive_fraction": 0,
     "length_m": 5.24256,
@@ -11046,6 +11477,2725 @@
     "variant": "1966 Pontiac GTO, series 242 two-door reference",
     "wheelbase_m": 2.921,
     "width_m": 1.88976
+  },
+  "gran-turismo-4/gt4_niss0004": {
+    "name": "Nissan 350Z (Z33) '03",
+    "variant": "2003 UK/European Nissan 350Z Z33 coupe",
+    "notes": "The donor identifier specifies Europe. Nissan GB’s 2003 literature gives the initial European tune as 280 PS in the prototype-era brochure, corroborated by the 280 PS launch announcement. The console power class and non-European output ratings differ. Geometry, trim mass and transmission values require final build evidence.",
+    "references": [
+      "https://uk.nissannews.com/en-GB/releases/z-start",
+      "https://xr793.com/wp-content/uploads/2022/10/2003-Nissan-350Z-UK.pdf#page=3",
+      "https://uk.nissannews.com/en-GB/releases/nissan-dunehawk-paves-the-way-for-suv-future-in-europe"
+    ],
+    "source": "2003 UK/European Nissan 350Z Z33 coupe reference",
+    "power_kw": 206,
+    "power_rpm": 6200,
+    "torque_nm": 363,
+    "torque_rpm": 4800,
+    "governed_speed_mps": 69.44444444444444,
+    "evidence": {
+      "speed_governor": "Nissan GB specifies an electronic limit of 250 km/h for the European launch calibration. This European release covers the European donor match."
+    }
+  },
+  "gran-turismo-4/gt4_niss0019": {
+    "name": "Nissan CUBE EX (FF/CVT) '02",
+    "variant": "2002 Japan Nissan Cube BZ11 EX FWD Xtronic CVT-M6",
+    "notes": "Nissan’s original 2002 launch identifies the 3,730 mm Cube EX and exact FWD CVT variant. The Xtronic CVT has six programmed ratios in manual mode and a continuous automatic range.",
+    "references": [
+      "https://global.nissannews.com/en/releases/021008-01"
+    ],
+    "source": "2002 Japan Nissan Cube BZ11 EX FWD Xtronic CVT-M6 reference",
+    "length_m": 3.73
+  },
+  "gran-turismo-4/gt4_niss0020": {
+    "name": "Nissan March G# '99",
+    "variant": "1999 pre-November Japan March K11 G# three-door 1.3 5MT",
+    "notes": "Nissan’s November 1999 update specifies the outgoing 1.274 L engine as 58 kW and 106 Nm. The GT4 79 PS class selects that earlier 1999 engine rather than the November 85 PS configuration.",
+    "references": [
+      "https://global.nissannews.com/ja-JP/releases/march-undergoes-minor-model-change-j"
+    ],
+    "source": "1999 pre-November Japan March K11 G# three-door 1.3 5MT reference",
+    "power_kw": 58,
+    "torque_nm": 106
+  },
+  "gran-turismo-4/gt4_niss0021": {
+    "name": "Nissan SKYLINE GT-R V-spec II Nur (R34) '02",
+    "variant": "2002 Japan BNR34 Skyline GT-R V-spec II Nür, 6MT",
+    "notes": "Nissan’s January 2002 launch specifies the N1-derived RB26DETT Nür and six-speed manual. The 1,580 kg Heritage M-spec Nür figure is a different variant.",
+    "references": [
+      "https://global.nissannews.com/ja-JP/releases/020124-04"
+    ],
+    "source": "2002 Japan BNR34 Skyline GT-R V-spec II Nür, 6MT reference",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0026": {
+    "name": "Nissan PENNZOIL ZEXEL GT-R (JGTC) '01",
+    "variant": "2001 JGTC No. 23 Pennzoil Zexel GT-R BNR34",
+    "notes": "NISMO’s April 2001 announcement names both works cars and supplies a common race specification. Published lower bounds were 1,100 kg, 460 PS at 6,000 rpm and 70 kgf·m at 4,400 rpm.",
+    "references": [
+      "https://www.nismo.co.jp/M_SPORTS/2001/news/news6/index.html",
+      "https://www.nismo.co.jp/M_SPORTS/2001/jgtc/jgtc_q11.html"
+    ],
+    "source": "2001 JGTC No. 23 Pennzoil Zexel GT-R BNR34 reference",
+    "length_m": 4.6,
+    "width_m": 1.885,
+    "wheelbase_m": 2.665,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0048": {
+    "name": "Nissan SKYLINE GT-R Special Color Midnight Purple II (R34) '99",
+    "variant": "1999 Japan BNR34 Skyline GT-R Midnight Purple II, standard or V-spec 6MT",
+    "notes": "Original January 1999 paint brochure gives the same dimensions, engine output and gearing in both eligible grades. Which grade the asset portrays remains unverified, so curb mass is omitted.",
+    "references": [
+      "https://image.nengun.com/vehicle/brochure/nissan-skyline-gt-r-midnight-purple-ii-199901-b2a593f9.pdf#page=2"
+    ],
+    "source": "1999 Japan BNR34 Skyline GT-R Midnight Purple II, standard or V-spec 6MT reference",
+    "length_m": 4.6,
+    "width_m": 1.785,
+    "wheelbase_m": 2.665,
+    "power_kw": 205.94,
+    "power_rpm": 6800,
+    "torque_nm": 392.27,
+    "torque_rpm": 4400,
+    "gear_count": 6,
+    "gears": [
+      3.827,
+      2.36,
+      1.685,
+      1.312,
+      1,
+      0.793
+    ]
+  },
+  "gran-turismo-4/gt4_niss0049": {
+    "name": "Nissan SKYLINE GT-R Special Color Midnight Purple III (R34) '00",
+    "variant": "2000 Japan BNR34 Skyline GT-R Midnight Purple III, standard or V-spec 6MT",
+    "notes": "Nissan announced this January 2000 color for both retained series-1 grades. The original January 1999 specifications for those grades share dimensions, rated engine and gearbox values. Which grade the asset portrays remains unverified, so curb mass is omitted.",
+    "references": [
+      "https://global.nissannews.com/ja-JP/releases/225gt-v",
+      "https://image.nengun.com/vehicle/brochure/nissan-skyline-gt-r-midnight-purple-ii-199901-b2a593f9.pdf#page=2"
+    ],
+    "source": "2000 Japan BNR34 Skyline GT-R Midnight Purple III, standard or V-spec 6MT reference",
+    "length_m": 4.6,
+    "width_m": 1.785,
+    "wheelbase_m": 2.665,
+    "power_kw": 205.94,
+    "power_rpm": 6800,
+    "torque_nm": 392.27,
+    "torque_rpm": 4400,
+    "gear_count": 6,
+    "gears": [
+      3.827,
+      2.36,
+      1.685,
+      1.312,
+      1,
+      0.793
+    ]
+  },
+  "gran-turismo-4/gt4_niss0050": {
+    "name": "Nissan SKYLINE GT-R (R34) '00",
+    "variant": "2000 Japan BNR34 Skyline GT-R standard, 6MT",
+    "notes": "Nissan’s 2000 release confirms a continued base GT-R with RB26DETT and 6MT. Shared body, engine and transmission values documented by the original base-grade brochure and 2000 V-spec II specifications. August 2000 revision timing is unconfirmed for the asset.",
+    "references": [
+      "https://global.nissannews.com/en/releases/skyline-and-skyline-gt-r-undergo-minor-model-change",
+      "https://image.nengun.com/vehicle/brochure/nissan-skyline-gt-r-midnight-purple-ii-199901-b2a593f9.pdf#page=2"
+    ],
+    "source": "2000 Japan BNR34 Skyline GT-R standard, 6MT reference",
+    "length_m": 4.6,
+    "width_m": 1.785,
+    "wheelbase_m": 2.665,
+    "power_kw": 205.94,
+    "power_rpm": 6800,
+    "torque_nm": 392.27,
+    "torque_rpm": 4400,
+    "gear_count": 6,
+    "gears": [
+      3.827,
+      2.36,
+      1.685,
+      1.312,
+      1,
+      0.793
+    ]
+  },
+  "gran-turismo-4/gt4_niss0052": {
+    "name": "Nissan SKYLINE GT-R V-spec II N1 (R34) '00",
+    "variant": "2000 Japan BNR34 Skyline GT-R V-spec II N1, 6MT",
+    "notes": "Nissan’s August 2000 launch lists the N1 under the new V-spec II with RB26DETT and six-speed manual. Detailed figures in the launch table apply to the separate V-spec II grade.",
+    "references": [
+      "https://global.nissannews.com/en/releases/skyline-and-skyline-gt-r-undergo-minor-model-change"
+    ],
+    "source": "2000 Japan BNR34 Skyline GT-R V-spec II N1, 6MT reference",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0056": {
+    "name": "Nissan SILVIA Spec R AERO (S15) '99",
+    "variant": "1999 Japan Silvia S15 spec-R Aero 6MT",
+    "notes": "The Aero appears in Nissan’s 1999 launch range with the spec-R manual powertrain. Nissan lists body and curb data for spec-R 6MT rather than an Aero-specific column. Mass is omitted pending the Aero column.",
+    "references": [
+      "https://global.nissannews.com/en/releases/19990119-e_presskit",
+      "https://global.nissannews.com/ja-JP/releases/nissan-releases-all-new-silvia-j"
+    ],
+    "source": "1999 Japan Silvia S15 spec-R Aero 6MT reference",
+    "length_m": 4.445,
+    "width_m": 1.695,
+    "wheelbase_m": 2.525,
+    "power_kw": 183.875,
+    "power_rpm": 6400,
+    "torque_nm": 274.586,
+    "torque_rpm": 4800,
+    "gear_count": 6,
+    "gears": [
+      3.626,
+      2.2,
+      1.541,
+      1.213,
+      1,
+      0.767
+    ]
+  },
+  "gran-turismo-4/gt4_niss0057": {
+    "name": "Nissan SILVIA Spec S AERO (S15) '99",
+    "variant": "1999 Japan Silvia S15 spec-S Aero 5MT",
+    "notes": "The Nissan launch range names the Aero, and Nissan’s same-period spec-S page identifies the 5MT engine rating. Body, curb mass and gear ratios require a matching Aero specification column.",
+    "references": [
+      "https://global.nissannews.com/ja-JP/releases/nissan-releases-all-new-silvia-j",
+      "https://history.nissan.co.jp/ELEMENTS/SPEC/xcsp7.html"
+    ],
+    "source": "1999 Japan Silvia S15 spec-S Aero 5MT reference",
+    "power_kw": 121,
+    "power_rpm": 6400,
+    "torque_nm": 192,
+    "torque_rpm": 4800,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0058": {
+    "name": "Nissan SILVIA Varietta (S15) '00",
+    "variant": "2000 Japan Nissan Silvia Varietta GF-S15, 5MT",
+    "notes": "May 2000 Autech original catalog. Curb mass and net engine data from the five-speed manual column. Common axle ratio 4.083.",
+    "references": [
+      "https://www.autech.com/history/sv/PDF/silvia_convertiblevarietta_2000.pdf#page=8",
+      "https://global.nissannews.com/en/releases/autech-japan-to-release-silvia-convertible"
+    ],
+    "source": "2000 Japan Nissan Silvia Varietta GF-S15, 5MT reference",
+    "length_m": 4.445,
+    "width_m": 1.695,
+    "wheelbase_m": 2.525,
+    "mass_kg": 1330,
+    "power_kw": 121,
+    "power_rpm": 6400,
+    "torque_nm": 192,
+    "torque_rpm": 4800,
+    "gear_count": 5,
+    "gears": [
+      3.321,
+      1.902,
+      1.308,
+      1,
+      0.838
+    ]
+  },
+  "gran-turismo-4/gt4_niss0069": {
+    "name": "Nissan SKYLINE GT-R (R33) '95",
+    "variant": "1995 Japanese Nissan Skyline GT-R BCNR33 standard 5MT",
+    "notes": "The two 1995 base GT-R donor entries agree on body, gearbox, gear ratios, final drive, power class and mass. Nissan factory manual E-BCNR33 GT-R classification 003 and Nissan Heritage identify the standard chassis and engine.",
+    "references": [
+      "https://www.nicoclub.com/manuals/Skyline/R33-engine-manual.pdf#page=485",
+      "https://global.nissannews.com/en/releases/19950106-e",
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1995 Japanese Nissan Skyline GT-R BCNR33 standard 5MT reference",
+    "mass_kg": 1530,
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0070": {
+    "name": "Nissan SKYLINE GT-R Vspec (R33) '95",
+    "variant": "1995 Japanese Nissan Skyline GT-R V-spec BCNR33 5MT",
+    "notes": "The two 1995 V-spec donor entries agree on body, power class, curb mass and drivetrain. The reproduced Nissan launch table specifies 1540 kg, and Nissan Heritage confirms the shared engine.",
+    "references": [
+      "https://global.nissannews.com/en/releases/19950106-e",
+      "https://www.mikipress.com/wp/wp-content/uploads/2022/07/684.pdf#page=9",
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1995 Japanese Nissan Skyline GT-R V-spec BCNR33 5MT reference",
+    "mass_kg": 1540,
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0071": {
+    "name": "Nissan SKYLINE GT-R N1 (R33) '95",
+    "variant": "1995 Japanese Nissan Skyline GT-R V-spec N1 BCNR33 5MT",
+    "notes": "Nissan manual classification 008 gives 1540 kg for the V-spec N1 column. The separate classification 011 column has an internally inconsistent transcribed total. Engine peaks await N1-specific certification.",
+    "references": [
+      "https://www.nicoclub.com/manuals/Skyline/R33-engine-manual.pdf#page=486",
+      "https://global.nissannews.com/ja-JP/releases/19950106-01-j"
+    ],
+    "source": "1995 Japanese Nissan Skyline GT-R V-spec N1 BCNR33 5MT reference",
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "mass_kg": 1540,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0072": {
+    "name": "Nissan SKYLINE GT-R (R33) '96",
+    "variant": "1996 Japanese Nissan Skyline GT-R BCNR33 standard 5MT",
+    "notes": "NISMO gives the facelift timeline. Nissan Heritage identifies the same rated engine across standard and V-spec. Variant-specific curb mass is omitted for the later production date.",
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://www.nicoclub.com/manuals/Skyline/R33-engine-manual.pdf#page=485",
+      "https://k-jgk.com/pic/nismopic/katarogu/sp_end.pdf#page=2",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1996 Japanese Nissan Skyline GT-R BCNR33 standard 5MT reference",
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0073": {
+    "name": "Nissan SKYLINE GT-R Vspec (R33) '96",
+    "variant": "1996 Japanese Nissan Skyline GT-R BCNR33 V-spec 5MT",
+    "notes": "NISMO gives the facelift timeline. Nissan Heritage identifies the same rated engine across standard and V-spec. Variant-specific curb mass is omitted for the later production date.",
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://www.nicoclub.com/manuals/Skyline/R33-engine-manual.pdf#page=485",
+      "https://k-jgk.com/pic/nismopic/katarogu/sp_end.pdf#page=2",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1996 Japanese Nissan Skyline GT-R BCNR33 V-spec 5MT reference",
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0075": {
+    "name": "Nissan SKYLINE GT-R (R33) '97",
+    "variant": "1997 Japanese Nissan Skyline GT-R BCNR33 standard 5MT",
+    "notes": "NISMO gives the facelift timeline. Nissan Heritage identifies the same rated engine across standard and V-spec. Variant-specific curb mass is omitted for the later production date.",
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://www.nicoclub.com/manuals/Skyline/R33-engine-manual.pdf#page=485",
+      "https://k-jgk.com/pic/nismopic/katarogu/sp_end.pdf#page=2",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1997 Japanese Nissan Skyline GT-R BCNR33 standard 5MT reference",
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0078": {
+    "name": "Nissan SKYLINE GT-R (R32) '91",
+    "variant": "1991 Japanese Nissan Skyline GT-R BNR32 standard 5MT",
+    "notes": "The three 1991 GT-R stock donor entries match on grade, body dimensions, power class, mass and transmission. Factory brochures on both sides of the 1991 revision agree on these fields. The 1991-specific curb figure remains unverified.",
+    "references": [
+      "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-august-1989-brochure",
+      "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-and-gt-r-v-spec-ii-february-1994-brochure",
+      "https://global.nissannews.com/en/releases/19910820-e"
+    ],
+    "source": "1991 Japanese Nissan Skyline GT-R BNR32 standard 5MT reference",
+    "length_m": 4.545,
+    "width_m": 1.755,
+    "wheelbase_m": 2.615,
+    "power_kw": 205.94,
+    "power_rpm": 6800,
+    "torque_nm": 353.04,
+    "torque_rpm": 4400,
+    "gear_count": 5,
+    "gears": [
+      3.214,
+      1.925,
+      1.302,
+      1,
+      0.752
+    ]
+  },
+  "gran-turismo-4/gt4_niss0082": {
+    "name": "Nissan CALSONIC SKYLINE GT-R Race Car '93",
+    "variant": "1993 season Nissan Skyline GT-R BNR32 No. 12 Calsonic Group A",
+    "notes": "Nissan identifies Heritage exhibit 249 as the No. 12 Calsonic entry victorious in both 1990 and 1993. The English and Japanese race mass figures are lower bounds and differ, so mass is omitted.",
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1993.html",
+      "https://www.nissan.co.jp/HERITAGE/DETAIL/249.html"
+    ],
+    "source": "1993 season Nissan Skyline GT-R BNR32 No. 12 Calsonic Group A reference",
+    "length_m": 4.545,
+    "width_m": 1.755,
+    "wheelbase_m": 2.615,
+    "power_kw": 405,
+    "power_rpm": 7600,
+    "torque_nm": 490,
+    "torque_rpm": 6000,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0085": {
+    "name": "Nissan PRIMERA 20V '01",
+    "variant": "2001 Japan Nissan Primera P12 20V sedan 6MT",
+    "notes": "Nissan’s launch specifically identifies the 20V as the sedan. The W20V wagon is a separate grade with the same engine.",
+    "references": [
+      "https://global.nissannews.com/ja-JP/releases/010828-01"
+    ],
+    "source": "2001 Japan Nissan Primera P12 20V sedan 6MT reference",
+    "power_kw": 150,
+    "power_rpm": 7200,
+    "torque_nm": 206,
+    "torque_rpm": 5200,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0086": {
+    "name": "Nissan SKYLINE SEDAN 300GT '01",
+    "variant": "2001 Japan Nissan Skyline V35 300GT sedan, 5M-ATx",
+    "notes": "Nissan’s 2001 launch specification identifies the base 300GT rear-drive sedan with five-speed automatic. Final drive 3.133.",
+    "references": [
+      "https://global.nissannews.com/en/releases/010618-02"
+    ],
+    "source": "2001 Japan Nissan Skyline V35 300GT sedan, 5M-ATx reference",
+    "length_m": 4.675,
+    "width_m": 1.75,
+    "wheelbase_m": 2.85,
+    "mass_kg": 1490,
+    "power_kw": 191,
+    "power_rpm": 6400,
+    "torque_nm": 324,
+    "torque_rpm": 4800,
+    "gear_count": 5,
+    "gears": [
+      3.54,
+      2.264,
+      1.471,
+      1,
+      0.834
+    ]
+  },
+  "gran-turismo-4/gt4_niss0087": {
+    "name": "Nissan SKYLINE SEDAN 350GT-8 '02",
+    "variant": "2002 Japan Nissan Skyline V35 350GT-8 sedan with Extroid CVT-M8",
+    "notes": "Nissan specifies an Extroid CVT with eight programmed positions in manual mode and continuously variable automatic ratios.",
+    "references": [
+      "https://global.nissannews.com/ja-JP/releases/release-ec87448d8335ad0eb9d804c04a2a9143"
+    ],
+    "source": "2002 Japan Nissan Skyline V35 350GT-8 sedan with Extroid CVT-M8 reference",
+    "power_kw": 200,
+    "torque_nm": 353
+  },
+  "gran-turismo-4/gt4_niss0091": {
+    "name": "Nissan STAGEA 260RS AutechVersion '98",
+    "variant": "1998 Japan Autech Stagea 260RS GF-WGNC34 facelift, 5MT",
+    "notes": "Autech’s historical specification identifies the facelift 4WD 260RS by GF-WGNC34 and the 4,880 mm body. The earlier 4,885-mm E-WGNC34 brochure is a different configuration.",
+    "references": [
+      "https://www.autech.com/history/sv/stagea_autechversion260rs_1998.html"
+    ],
+    "source": "1998 Japan Autech Stagea 260RS GF-WGNC34 facelift, 5MT reference",
+    "length_m": 4.88,
+    "width_m": 1.755,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_niss0095": {
+    "name": "Nissan 300ZX 2seater (Z32) '89",
+    "variant": "1989 Japan Nissan Fairlady Z 300ZX Twin Turbo CZ32 2-seat standard-roof 5MT",
+    "notes": "The catalog explicitly specifies 2-seat and the donor matches the July 1989 Japanese brochure’s standard-roof 5MT column by chassis dimensions, mass, 280 PS class and 3.692 final drive. The U.S. did not sell a 1989 MY twin-turbo Z32. The manufacturer brochure SAE-equivalent distinction is Japanese net output.",
+    "references": [
+      "https://www.nengun.com/oem/nissan/fairlady-z-z32/fairlady-z-july-1989-brochure"
+    ],
+    "source": "1989 Japan Nissan Fairlady Z 300ZX Twin Turbo CZ32 2-seat standard-roof 5MT reference",
+    "length_m": 4.31,
+    "width_m": 1.79,
+    "wheelbase_m": 2.45,
+    "mass_kg": 1510,
+    "power_kw": 205.94,
+    "power_rpm": 6400,
+    "torque_nm": 388.34,
+    "torque_rpm": 3600,
+    "gear_count": 5,
+    "gears": [
+      3.214,
+      1.925,
+      1.302,
+      1,
+      0.752
+    ]
+  },
+  "gran-turismo-4/gt4_niss0100": {
+    "name": "Nissan MOTUL PITWORK Z (JGTC) '04",
+    "variant": "2004 JGTC No. 22 Motul Pitwork Z Z33 GT500",
+    "notes": "NISMO 2004 entrant table identifies No. 22 and the group’s platform technical description gives a Hewland six-speed sequential transaxle. No. 1 Xanavi exhibit values are car-specific.",
+    "references": [
+      "https://www.nismo.co.jp/M_SPORTS/news/040003.html",
+      "https://www.nismo.co.jp/M_SPORTS/RACE/JGTC2004/MACHINE/2004/index.html"
+    ],
+    "source": "2004 JGTC No. 22 Motul Pitwork Z Z33 GT500 reference",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0110": {
+    "name": "Nissan PENNZOIL Nismo GT-R (JGTC) '99",
+    "variant": "1999 JGTC No. 1 Pennzoil NISMO GT-R BNR34",
+    "notes": "NISMO race history identifies the 1999 Pennzoil works entrant. Published lower bounds were 1,200 kg, 500 PS at 6,000 rpm and 72 kgf·m at 4,400 rpm. Lower bounds remain in notes.",
+    "references": [
+      "https://www.nismo.co.jp/M_SPORTS/entertainment/history/data/1999.html"
+    ],
+    "source": "1999 JGTC No. 1 Pennzoil NISMO GT-R BNR34 reference",
+    "length_m": 4.6,
+    "width_m": 1.885,
+    "wheelbase_m": 2.665,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0111": {
+    "name": "Nissan LOCTITE ZEXEL GT-R (JGTC) '00",
+    "variant": "2000 JGTC No. 1 Loctite Zexel GT-R BNR34",
+    "notes": "NISMO race launch identifies the No. 1 and gives its season specifications. Published lower bounds were 1,100 kg, 460 PS at 6,000 rpm and 70 kgf·m at 4,400 rpm.",
+    "references": [
+      "https://www.nismo.co.jp/M_SPORTS/2000/news/news5/index.html",
+      "https://www.nismo.co.jp/M_SPORTS/2000/news/news5/loctite3.html"
+    ],
+    "source": "2000 JGTC No. 1 Loctite Zexel GT-R BNR34 reference",
+    "length_m": 4.6,
+    "width_m": 1.885,
+    "wheelbase_m": 2.665,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0113": {
+    "name": "Nissan XANAVI HIROTO GT-R (JGTC) '01",
+    "variant": "2001 JGTC No. 22 Xanavi Hiroto GT-R BNR34",
+    "notes": "NISMO’s April 2001 announcement names both works cars and supplies a common race specification. Published lower bounds were 1,100 kg, 460 PS at 6,000 rpm and 70 kgf·m at 4,400 rpm.",
+    "references": [
+      "https://www.nismo.co.jp/M_SPORTS/2001/news/news6/index.html",
+      "https://www.nismo.co.jp/M_SPORTS/2001/jgtc/jgtc_q11.html"
+    ],
+    "source": "2001 JGTC No. 22 Xanavi Hiroto GT-R BNR34 reference",
+    "length_m": 4.6,
+    "width_m": 1.885,
+    "wheelbase_m": 2.665,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_niss0116": {
+    "name": "Nissan PRIMERA 2.0Te (J) '90",
+    "variant": "1990 Japan Nissan Primera 2.0Te HP10 5MT",
+    "notes": "Both donor entries identify the early Japanese sedan, SR20DE power class and matching 5MT tuples. The scanned manufacturer brochure gives net engine peaks and the Nissan 1990 press image index labels the body and grade.",
+    "references": [
+      "https://www.japanclassic.ru/en/booklets/96-nissan-primera-1990-p10.html",
+      "https://global.nissannews.com/ja-JP/heritage_model_primera"
+    ],
+    "source": "1990 Japan Nissan Primera 2.0Te HP10 5MT reference",
+    "power_kw": 110.32,
+    "power_rpm": 6400,
+    "torque_nm": 186.33,
+    "torque_rpm": 4800
+  },
+  "gran-turismo/gt_simulation_n_32n": {
+    "name": "R32SKYLINE '91 GT-R",
+    "variant": "1991 Japanese Nissan Skyline GT-R BNR32 standard 5MT",
+    "notes": "The three 1991 GT-R stock donor entries match on grade, body dimensions, power class, mass and transmission. Factory brochures on both sides of the 1991 revision agree on these fields. The 1991-specific curb figure remains unverified.",
+    "references": [
+      "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-august-1989-brochure",
+      "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-and-gt-r-v-spec-ii-february-1994-brochure",
+      "https://global.nissannews.com/en/releases/19910820-e"
+    ],
+    "source": "1991 Japanese Nissan Skyline GT-R BNR32 standard 5MT reference",
+    "length_m": 4.545,
+    "width_m": 1.755,
+    "wheelbase_m": 2.615,
+    "power_kw": 205.94,
+    "power_rpm": 6800,
+    "torque_nm": 353.04,
+    "torque_rpm": 4400,
+    "gear_count": 5,
+    "gears": [
+      3.214,
+      1.925,
+      1.302,
+      1,
+      0.752
+    ]
+  },
+  "gran-turismo/gt_simulation_n_33n": {
+    "name": "NISMO GT-R LM",
+    "variant": "1995 Nissan NISMO GT-R LM homologation road car",
+    "notes": "Nissan Heritage exhibit 181 is the 305 PS, 1,580 kg rear-drive road car. The donor’s body and power distinguish it from the standard R33 and the LM Limited trim.",
+    "references": [
+      "https://www.nissan.co.jp/HERITAGE/DETAIL/181.html"
+    ],
+    "source": "1995 Nissan NISMO GT-R LM homologation road car reference",
+    "length_m": 4.675,
+    "width_m": 1.88,
+    "wheelbase_m": 2.72,
+    "mass_kg": 1580,
+    "power_kw": 224,
+    "power_rpm": 6800,
+    "torque_nm": 372,
+    "torque_rpm": 4500
+  },
+  "gran-turismo/gt_simulation_npron": {
+    "name": "PRIMERA '90 2.0Te",
+    "variant": "1990 Japan Nissan Primera 2.0Te HP10 5MT",
+    "notes": "Both donor entries identify the early Japanese sedan, SR20DE power class and matching 5MT tuples. The scanned manufacturer brochure gives net engine peaks and the Nissan 1990 press image index labels the body and grade.",
+    "references": [
+      "https://www.japanclassic.ru/en/booklets/96-nissan-primera-1990-p10.html",
+      "https://global.nissannews.com/ja-JP/heritage_model_primera"
+    ],
+    "source": "1990 Japan Nissan Primera 2.0Te HP10 5MT reference",
+    "power_kw": 110.32,
+    "power_rpm": 6400,
+    "torque_nm": 186.33,
+    "torque_rpm": 4800
+  },
+  "gran-turismo/gt_simulation_nr32n": {
+    "name": "R32SKYLINE '91 GT-R",
+    "variant": "1991 Japanese Nissan Skyline GT-R BNR32 standard 5MT",
+    "notes": "The three 1991 GT-R stock donor entries match on grade, body dimensions, power class, mass and transmission. Factory brochures on both sides of the 1991 revision agree on these fields. The 1991-specific curb figure remains unverified.",
+    "references": [
+      "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-august-1989-brochure",
+      "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-and-gt-r-v-spec-ii-february-1994-brochure",
+      "https://global.nissannews.com/en/releases/19910820-e"
+    ],
+    "source": "1991 Japanese Nissan Skyline GT-R BNR32 standard 5MT reference",
+    "length_m": 4.545,
+    "width_m": 1.755,
+    "wheelbase_m": 2.615,
+    "power_kw": 205.94,
+    "power_rpm": 6800,
+    "torque_nm": 353.04,
+    "torque_rpm": 4400,
+    "gear_count": 5,
+    "gears": [
+      3.214,
+      1.925,
+      1.302,
+      1,
+      0.752
+    ]
+  },
+  "gran-turismo/gt_simulation_nr33n": {
+    "name": "R33SKYLINE '95 GT-R",
+    "variant": "1995 Japanese Nissan Skyline GT-R BCNR33 standard 5MT",
+    "notes": "The two 1995 base GT-R donor entries agree on body, gearbox, gear ratios, final drive, power class and mass. Nissan factory manual E-BCNR33 GT-R classification 003 and Nissan Heritage identify the standard chassis and engine.",
+    "references": [
+      "https://www.nicoclub.com/manuals/Skyline/R33-engine-manual.pdf#page=485",
+      "https://global.nissannews.com/en/releases/19950106-e",
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1995 Japanese Nissan Skyline GT-R BCNR33 standard 5MT reference",
+    "mass_kg": 1530,
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "gran-turismo/gt_simulation_nv33n": {
+    "name": "R33SKYLINE '95 GT-R Vspec",
+    "variant": "1995 Japanese Nissan Skyline GT-R V-spec BCNR33 5MT",
+    "notes": "The two 1995 V-spec donor entries agree on body, power class, curb mass and drivetrain. The reproduced Nissan launch table specifies 1540 kg, and Nissan Heritage confirms the shared engine.",
+    "references": [
+      "https://global.nissannews.com/en/releases/19950106-e",
+      "https://www.mikipress.com/wp/wp-content/uploads/2022/07/684.pdf#page=9",
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+      "https://australia.nissannews.com/en-AU/releases/godzillas-last-stand-iconic-nissan-gt-r-roars-into-the-history-books-as-a-record-smashing-performance-car-legend"
+    ],
+    "source": "1995 Japanese Nissan Skyline GT-R V-spec BCNR33 5MT reference",
+    "mass_kg": 1540,
+    "length_m": 4.675,
+    "width_m": 1.78,
+    "wheelbase_m": 2.72,
+    "power_kw": 206,
+    "power_rpm": 6800,
+    "torque_nm": 368,
+    "torque_rpm": 4400,
+    "gear_count": 5
+  },
+  "midnight-club-3-remix/mc3_vp_d_g35_05": {
+    "name": "G35 '05",
+    "variant": "U.S. MY2005 Infiniti G35 Coupe V35",
+    "notes": "Infiniti January 2005 Coupe media specification. Values common to automatic and manual, including torque peak RPM. Output, mass and gearing differ with transmission and are omitted.",
+    "references": [
+      "https://vkmotorsports.com/blog/files/infiniti/g35coupe/2005_coupe_specs.pdf#page=1"
+    ],
+    "source": "U.S. MY2005 Infiniti G35 Coupe V35 reference",
+    "length_m": 4.62788,
+    "width_m": 1.8161,
+    "wheelbase_m": 2.84988,
+    "torque_rpm": 4800
+  },
+  "midnight-club-los-angeles/mcla_vp_dsn_280z_75": {
+    "name": "1975 280Z",
+    "source": "U.S. MY1975 Datsun 280Z HLS30 two-seat coupe, fuel-injected L28 reference",
+    "variant": "U.S. MY1975 Datsun 280Z HLS30 two-seat coupe, fuel-injected L28",
+    "notes": "The asset name uses Datsun’s separate two-seat designation. The rendered short roof and 4.376 m catalog silhouette length support the 173.2 in two-seater versus the 185.4 in 2+2. Dimensions are the original U.S. sales specification converted from inches. The 1975 service manual identifies the 2.753 L SOHC fuel-injected engine, four-speed manual and optional three-speed automatic. Net engine peaks are corroborated by the Car and Driver retrospective and a compilation of period U.S. test specifications. Curb mass and transmission remain unspecified. The running profile uses the directly documented body dimensions. Period engine peaks remain unconfirmed in the factory material available.",
+    "references": [
+      "https://importarchive.com/brochures/datsun/datsunz1975_02/datsunz1975_02_007.jpg",
+      "https://www.jdmfsm.info/Auto/Japan/Nissan/S30%20Datsun%20240Z%20260Z%20280Z/1975%20280Z%20S30/1975%20Datsun%20280z%20FSM.pdf#page=5",
+      "https://www.caranddriver.com/features/g15377615/my-fair-lady-a-visual-history-of-the-nissan-z-car/",
+      "https://www.zhome.com/History/zcarperfInCorrection"
+    ],
+    "length_m": 4.39928,
+    "width_m": 1.63068,
+    "wheelbase_m": 2.30378
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_240sx_98": {
+    "name": "1998 240SX",
+    "variant": "U.S. MY1998 Nissan 240SX S14 coupe KA24DE",
+    "notes": "Nissan original MY1998 Full Line confirms all three trims share the 155 hp engine. The contemporary manufacturer press information reproduced by NICOclub gives the common dimensions and SAE net engine ratings. Transmission and trim-dependent mass are omitted.",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2019/06/1998-Nissan-Full-Line.pdf#page=16",
+      "https://www.nicoclub.com/tech/240sx/98-240sx-specs.pdf#page=3"
+    ],
+    "source": "U.S. MY1998 Nissan 240SX S14 coupe KA24DE reference",
+    "length_m": 4.50088,
+    "width_m": 1.72974,
+    "wheelbase_m": 2.52476,
+    "power_kw": 115.58,
+    "power_rpm": 5600,
+    "torque_nm": 216.93,
+    "torque_rpm": 4400
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+    "name": "2006 350Z ROADSTER",
+    "variant": "U.S. MY2006 Nissan 350Z HZ33 Roadster",
+    "notes": "Nissan repair manual lists a common body for the Roadster trim range. The press kit specifies different outputs for the 5AT and 6MT. Unknown catalog transmission and trim leave those fields unfilled.",
+    "references": [
+      "https://www.nicoclub.com/service-manual?fsm_download=350Z%2FCoupe%2F2006%2Fgi.pdf#page=49",
+      "https://usa.nissannews.com/en-US/releases/2006-nissan-350z-coupe-and-roadster-press-kit"
+    ],
+    "source": "U.S. MY2006 Nissan 350Z HZ33 Roadster reference",
+    "length_m": 4.314,
+    "width_m": 1.815,
+    "wheelbase_m": 2.65
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_gtr_08": {
+    "name": "Nissan GTR '08",
+    "source": "Launch Nissan GT-R R35, 2008 calendar-era, GR6 six-speed dual clutch reference",
+    "variant": "Launch Nissan GT-R R35, 2008 calendar-era, GR6 six-speed dual clutch",
+    "notes": "Asset name uses 2008. Nissan introduced the R35 in Japan in December 2007 and sold the North American launch car in calendar 2008 as MY2009. Nissan published a common 2,780 mm wheelbase, rated power at 6,400 rpm and rated torque plateau at 3,200–5,200 rpm. Same 6-speed GR6 forward ratios in the launch Japanese specification and original American launch press materials. Japan reports 353 kW, 588 Nm, 4,655 x 1,895 mm and a 1,740 kg exhibit. The U.S. release reports 480 hp and 430 lb-ft, and the owner manual lists 4,650 x 1,902 mm. The rendered body lacks market-defining evidence, so these differing fields and curb mass are omitted. The third-party reproduction of the April U.S. press table gives 6,800 rpm. The manufacturer-hosted launch release and Nissan’s Japanese technical table both give 6,400 rpm and take precedence for this field.",
+    "references": [
+      "https://uk.nissannews.com/en-GB/releases/nissan-gt-r-moves-tantalisingly-close",
+      "https://usa.nissannews.com/en-US/releases/all-new-2009-nissan-gt-r-comes-to-north-america",
+      "https://owners.nissanusa.com/content/techpub/ManualsAndGuides/GTR/2009/2009-GTR-owner-manual.pdf#page=291",
+      "https://www.nissan.co.jp/HERITAGE/DETAIL/418.html",
+      "https://blog.stillen.com/2008/page/6/"
+    ],
+    "wheelbase_m": 2.78,
+    "power_rpm": 6400,
+    "torque_rpm": 3200,
+    "gear_count": 6,
+    "gears": [
+      4.056,
+      2.301,
+      1.595,
+      1.248,
+      1.001,
+      0.796
+    ]
+  },
+  "gran-turismo-4/gt4_alfa0001": {
+    "field_source_types": {
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "wheelbase_m": "primary"
+    },
+    "field_sources": {
+      "mass_kg": "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio",
+      "power_kw": "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio",
+      "wheelbase_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1606233601/homologation_form_number_1395_group_t.pdf#page=3"
+    },
+    "mass_kg": 745,
+    "notes": [
+      "Museum road configuration. The 745 kg figure is quoted without a fuel or weighing basis.",
+      "FIA 1395 confirms the original 2370 mm chassis wheelbase. Its bumperless competition length and width are omitted for the road configuration."
+    ],
+    "power_kw": 84.582,
+    "references": [
+      "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1606233601/homologation_form_number_1395_group_t.pdf#page=3"
+    ],
+    "source": "Alfa Romeo Heritage Giulia Sprint GTA road-car description",
+    "variant": "1965 Giulia Sprint GTA 1600 Stradale",
+    "wheelbase_m": 2.37
+  },
+  "gran-turismo-4/gt4_alfa0002": {
+    "field_source_types": {
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary"
+    },
+    "field_sources": {
+      "power_kw": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-147-4",
+      "power_rpm": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-147-4",
+      "torque_nm": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-147-4",
+      "torque_rpm": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-147-4"
+    },
+    "notes": [
+      "Crankshaft engine peaks are common to the original manual and Selespeed 2.0."
+    ],
+    "power_kw": 110,
+    "power_rpm": 6300,
+    "references": [
+      "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-147-4"
+    ],
+    "source": "Alfa Romeo first-generation 147 launch technical table",
+    "torque_nm": 181,
+    "torque_rpm": 3800,
+    "variant": "Alfa Romeo 147 2.0 16V Twin Spark, original generation circa 2002"
+  },
+  "gran-turismo-4/gt4_alfa0004": {
+    "field_source_types": {
+      "gears": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.media.stellantis.com/de-de/alfa-romeo/press/text-alfa-147-gta",
+      "power_kw": "https://www.media.stellantis.com/it-it/alfa-romeo/press/alfa-147-gta",
+      "power_rpm": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/alfa-romeo-147-gta-in-uk",
+      "torque_nm": "https://www.media.stellantis.com/de-de/alfa-romeo/press/text-alfa-147-gta",
+      "torque_rpm": "https://www.media.stellantis.com/de-de/alfa-romeo/press/text-alfa-147-gta"
+    },
+    "notes": [
+      "The 184 kW rating is taken directly from the Alfa Romeo Italian launch release. The German release confirms 300 N·m and six gears."
+    ],
+    "power_kw": 184,
+    "power_rpm": 6200,
+    "references": [
+      "https://www.media.stellantis.com/it-it/alfa-romeo/press/alfa-147-gta",
+      "https://www.media.stellantis.com/de-de/alfa-romeo/press/text-alfa-147-gta",
+      "https://www.media.stellantis.com/uk-en/alfa-romeo/press/alfa-romeo-147-gta-in-uk"
+    ],
+    "source": "Alfa Romeo 147 GTA launch and German technical release",
+    "torque_nm": 300,
+    "torque_rpm": 4800,
+    "variant": "2002 Alfa Romeo 147 GTA 3.2 V6 24V launch 6MT",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_alfa0005": {
+    "field_source_types": {
+      "gears": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.media.stellantis.com/em-en/heritage-hub-italy/press/stellantis-heritage-features-at-the-salone-auto-e-moto-d-epoca-guest-of-honor-the-new-alfa-romeo-33-stradale",
+      "power_kw": "https://www.media.stellantis.com/de-de/alfa-romeo/press/techno-classica-2012-alfa-romeo-feiert-gleich-drei-runde-geburtstage",
+      "power_rpm": "https://www.media.stellantis.com/de-de/alfa-romeo/press/techno-classica-2012-alfa-romeo-feiert-gleich-drei-runde-geburtstage"
+    },
+    "notes": [
+      "Alfa Romeo cites 420 PS at 11800 rpm for its museum specification. Heritage separately documents a 400–420 hp range at 11500 rpm across 1993 configurations, so the peak pair is representative of the specific 420 PS description. The race gearbox became sequential midseason."
+    ],
+    "power_kw": 308.909,
+    "power_rpm": 11800,
+    "references": [
+      "https://www.media.stellantis.com/de-de/alfa-romeo/press/techno-classica-2012-alfa-romeo-feiert-gleich-drei-runde-geburtstage",
+      "https://www.media.stellantis.com/em-en/heritage-hub-italy/press/stellantis-heritage-features-at-the-salone-auto-e-moto-d-epoca-guest-of-honor-the-new-alfa-romeo-33-stradale"
+    ],
+    "source": "Alfa Romeo 155 V6 TI DTM heritage technical descriptions",
+    "variant": "1993 Alfa Romeo 155 2.5 V6 TI DTM",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_alfa0006": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-reinvention-of-the-sports-saloon",
+      "length_m": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-reinvention-of-the-sports-saloon",
+      "power_kw": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-145-and-146-at-the-68th-geneva-international-motor-show",
+      "wheelbase_m": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-reinvention-of-the-sports-saloon",
+      "width_m": "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-reinvention-of-the-sports-saloon"
+    },
+    "length_m": 4.43,
+    "notes": [
+      "The original 1998 rating is 140 kW. The later 2002 engine is listed at 141 kW in the revised 156 documentation.",
+      "The 1997 launch brochure gives the shared original saloon body dimensions and original 2.5 V6 24V six-speed manual."
+    ],
+    "power_kw": 140,
+    "references": [
+      "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-145-and-146-at-the-68th-geneva-international-motor-show",
+      "https://www.media.stellantis.com/em-en/alfa-romeo/press/alfa-156-reinvention-of-the-sports-saloon"
+    ],
+    "source": "Alfa Romeo Tipo 932 launch and 1998 Geneva press releases",
+    "variant": "1998 Alfa Romeo 156 2.5 V6 24V original saloon",
+    "wheelbase_m": 2.595,
+    "width_m": 1.74,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_alfa0007": {
+    "field_source_types": {
+      "gears": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary"
+    },
+    "field_sources": {
+      "gears": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "power_kw": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "power_rpm": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "torque_nm": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "torque_rpm": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html"
+    },
+    "notes": [
+      "Original Japanese-market displayed variant supplies engine rating in kW and Nm. Earlier European releases cite a 162 kW calibration."
+    ],
+    "power_kw": 160,
+    "power_rpm": 6300,
+    "references": [
+      "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html"
+    ],
+    "source": "Fiat Auto Japan 2001 Tokyo Motor Show booth specification",
+    "torque_nm": 265,
+    "torque_rpm": 5000,
+    "variant": "2001 Tipo 916 Alfa Romeo GTV 3.0 V6 24V Japan RHD 6MT",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_alfa0008": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.media.stellantis.com/de-de/alfa-romeo/press/fiat-alfa-romeo-und-abarth-sind-partner-der-targa-florio-im-oldtimer-auf-den-spuren-des-legendaren-strassenrennens-auf-sizilien",
+      "length_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1601051701/homologation_form_number_543_group_3.pdf#page=5",
+      "power_kw": "https://www.media.stellantis.com/de-de/alfa-romeo/press/fiat-alfa-romeo-und-abarth-sind-partner-der-targa-florio-im-oldtimer-auf-den-spuren-des-legendaren-strassenrennens-auf-sizilien",
+      "power_rpm": "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio",
+      "wheelbase_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1601051701/homologation_form_number_543_group_3.pdf#page=5",
+      "width_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1601051701/homologation_form_number_543_group_3.pdf#page=5"
+    },
+    "length_m": 4.25,
+    "notes": [
+      "Alfa Romeo Germany supplies 80 kW and five speeds, and the Italian release confirms 109 CV at 6000 rpm.",
+      "The July 1966 FIA form 543 supplies geometry and gives 950 kg without fuel and tools but including oil, water, spare wheel and listed fittings. The homologation mass is omitted as running mass."
+    ],
+    "power_kw": 80,
+    "power_rpm": 6000,
+    "references": [
+      "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio",
+      "https://www.media.stellantis.com/de-de/alfa-romeo/press/fiat-alfa-romeo-und-abarth-sind-partner-der-targa-florio-im-oldtimer-auf-den-spuren-des-legendaren-strassenrennens-auf-sizilien",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601051701/homologation_form_number_543_group_3.pdf#page=5"
+    ],
+    "source": "Alfa Romeo Heritage 1966 1600 Spider Duetto description",
+    "variant": "1966 Alfa Romeo 1600 Spider Duetto first series",
+    "wheelbase_m": 2.25,
+    "width_m": 1.63,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_alfa0009": {
+    "field_source_types": {
+      "gears": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary"
+    },
+    "field_sources": {
+      "gears": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "power_kw": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "power_rpm": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "torque_nm": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "torque_rpm": "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html"
+    },
+    "notes": [
+      "Fiat Auto Japan explicitly supplies the metric power and torque units. Alfa Romeo UK independently confirms 6300 and 5000 rpm and six speeds."
+    ],
+    "power_kw": 160,
+    "power_rpm": 6300,
+    "references": [
+      "https://archive.tokyo-motorshow.com/show/2001/ENGLISH/PUBLIC/BOOTH/FIA/index.html",
+      "https://www.media.stellantis.com/uk-en/alfa-romeo/press/spider-s-24-valve-heart"
+    ],
+    "source": "Fiat Auto Japan 2001 Tokyo Motor Show and Alfa Romeo UK Spider launch",
+    "torque_nm": 265,
+    "torque_rpm": 5000,
+    "variant": "2001 Tipo 916 Alfa Romeo Spider 3.0i V6 24V Japan RHD 6MT",
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_alfa0010": {
+    "field_source_types": {
+      "power_kw": "primary"
+    },
+    "field_sources": {
+      "power_kw": "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio"
+    },
+    "notes": [
+      "Giulia 1600 production version, separate from Giulietta Sprint Speciale 1300."
+    ],
+    "power_kw": 83.111,
+    "references": [
+      "https://www.media.stellantis.com/it-it/heritage-hub-italy/press/fca-alla-101esima-edizione-della-leggendaria-targa-florio"
+    ],
+    "source": "Alfa Romeo Heritage at the 101st Targa Florio",
+    "variant": "1963 Giulia Sprint Speciale 1570 cc"
+  },
+  "gran-turismo-4/gt4_alfa0011": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf#page=17",
+      "length_m": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "mass_kg": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "power_kw": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "power_rpm": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "torque_nm": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "torque_rpm": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "wheelbase_m": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "width_m": "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf"
+    },
+    "length_m": 4.72,
+    "mass_kg": 1520,
+    "notes": [
+      "Uses original PA5106/00 dated June 1998 and exact 2.5 V6 CAE column. Fiat Auto lists 920 kg front and 600 kg rear in running order without a driver, summing to 1520 kg. Uses EEC power and torque, with gears from the February 1999 Service News section."
+    ],
+    "power_kw": 140,
+    "power_rpm": 6200,
+    "references": [
+      "https://www.media.stellantis.com/em-en/alfa-romeo/press/69th-geneva-motor-show-alfa-166",
+      "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf",
+      "https://alfa-klub.com/files/prirocniki/166/Alfa%20Romeo%20166%20-%20Volume%201.pdf#page=17"
+    ],
+    "source": "Fiat Auto 1998 Alfa Romeo 166 technical and service manual",
+    "torque_nm": 221.7,
+    "torque_rpm": 5000,
+    "variant": "Alfa Romeo 166 2.5 V6 24V Sportronic launch specification",
+    "wheelbase_m": 2.7,
+    "width_m": 1.815,
+    "gear_count": 4
+  },
+  "gran-turismo-4/gt4_alfa0012": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "length_m": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "mass_kg": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "power_kw": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "power_rpm": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "torque_nm": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "torque_rpm": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "wheelbase_m": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "width_m": "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk"
+    },
+    "length_m": 4.489,
+    "mass_kg": 1410,
+    "notes": [
+      "UK launch spec gives DIN kerb mass and EC engine outputs. German launch release instead reports 300 N·m at the same rpm. These values use the single UK table consistently."
+    ],
+    "power_kw": 176,
+    "power_rpm": 6200,
+    "references": [
+      "https://www.media.stellantis.com/uk-en/alfa-romeo/press/new-alfa-gt-in-the-uk",
+      "https://www.media.stellantis.com/de-de/alfa-romeo/press/antrieb"
+    ],
+    "source": "Alfa Romeo UK March 2004 Alfa GT launch specifications",
+    "torque_nm": 289,
+    "torque_rpm": 4800,
+    "variant": "2004 Alfa Romeo GT 3.2 V6 24V, UK 6MT",
+    "wheelbase_m": 2.596,
+    "width_m": 1.763,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_lotu0002": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.centuryu.com/uploads/1/4/4/6/144698822/1996_elise.pdf#page=15",
+      "length_m": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "mass_kg": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "power_kw": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "power_rpm": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "torque_nm": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "torque_rpm": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "wheelbase_m": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "width_m": "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf"
+    },
+    "length_m": 3.726,
+    "mass_kg": 755,
+    "notes": [
+      "Lotus Service Notes dated 2000 give standard-model geometry, unladen mass with full tank and EEC engine peaks. Early launch brochure confirms the standard five-speed transaxle."
+    ],
+    "power_kw": 88,
+    "power_rpm": 5500,
+    "references": [
+      "https://blog.designed79.co.uk/wp-content/uploads/2012/08/S1-Service-Manual_UL.pdf",
+      "https://www.centuryu.com/uploads/1/4/4/6/144698822/1996_elise.pdf#page=15"
+    ],
+    "source": "Lotus 2000 Series 1 Elise service notes and factory brochure",
+    "torque_nm": 165,
+    "torque_rpm": 3000,
+    "variant": "2000 Lotus Elise Series 1 1.8 K-series base road model",
+    "wheelbase_m": 2.3,
+    "width_m": 1.701,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_lotu0004": {
+    "field_source_types": {
+      "gears": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary"
+    },
+    "field_sources": {
+      "gears": "https://lccs.nu/wp-content/uploads/2024/04/Lotus1987-komp.pdf#page=2",
+      "power_kw": "https://lccs.nu/wp-content/uploads/2024/04/Lotus1987-komp.pdf#page=2",
+      "power_rpm": "https://lccs.nu/wp-content/uploads/2024/04/Lotus1987-komp.pdf#page=2",
+      "torque_nm": "https://lccs.nu/wp-content/uploads/2024/04/Lotus1987-komp.pdf#page=2",
+      "torque_rpm": "https://lccs.nu/wp-content/uploads/2024/04/Lotus1987-komp.pdf#page=2"
+    },
+    "notes": [
+      "The launch prose gives 6250 rpm for rated power, while the same leaflet’s table says 6200 rpm. Torque rpm is as printed in the technical table. Figures apply to the UK 910S."
+    ],
+    "power_kw": 160.325,
+    "power_rpm": 6250,
+    "references": [
+      "https://lccs.nu/wp-content/uploads/2024/04/Lotus1987-komp.pdf#page=2"
+    ],
+    "source": "Lotus 1987 Esprit Turbo HC original factory brochure",
+    "torque_nm": 298.28,
+    "torque_rpm": 4200,
+    "variant": "1987 Lotus Esprit Turbo HC Series 3, UK 910S carbureted engine",
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_lotu0006": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "length_m": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "power_kw": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "power_rpm": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "torque_nm": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "torque_rpm": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "wheelbase_m": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "width_m": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102"
+    },
+    "length_m": 4.369,
+    "notes": [
+      "Lotus explicitly names Sport 350 in its geometry, and specifies EC engine peak ratings on the V8 page. The generic handbook combines V8 and Sport 350 mass and conflicts with the grade-specific 1300 kg figure reported elsewhere."
+    ],
+    "power_kw": 260,
+    "power_rpm": 6500,
+    "references": [
+      "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=111"
+    ],
+    "source": "Lotus Esprit factory owner manual technical data",
+    "torque_nm": 400,
+    "torque_rpm": 4250,
+    "variant": "2000 Lotus Esprit Sport 350, Lotus Type 918 5MT",
+    "wheelbase_m": 2.42,
+    "width_m": 1.883,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_lotu0007": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "length_m": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "power_kw": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "power_rpm": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "torque_nm": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "torque_rpm": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "wheelbase_m": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3",
+      "width_m": "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3"
+    },
+    "length_m": 4.768,
+    "notes": [
+      "Uses the original technical chart’s DIN output and torque. The 1.812 m overall width excludes the mirrors."
+    ],
+    "power_kw": 281,
+    "power_rpm": 5200,
+    "references": [
+      "https://lotusomega.info/wp-content/uploads/199009_LotusCarlton.pdf#page=3"
+    ],
+    "source": "Period Vauxhall Lotus Carlton factory brochure",
+    "torque_nm": 568,
+    "torque_rpm": 4200,
+    "variant": "1990 UK Lotus Carlton 3.6 24V dual-turbo, ZF 6MT",
+    "wheelbase_m": 2.73,
+    "width_m": 1.812,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_lotu0008": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://historicdb.fia.com/sites/default/files/car_attachment/1731492001/homologation_form_number_127_group_gt.pdf",
+      "length_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1731492001/homologation_form_number_127_group_gt.pdf",
+      "wheelbase_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1731492001/homologation_form_number_127_group_gt.pdf",
+      "width_m": "https://historicdb.fia.com/sites/default/files/car_attachment/1731492001/homologation_form_number_127_group_gt.pdf"
+    },
+    "length_m": 3.68,
+    "notes": [
+      "Lotus lists 1962 as first manufacture. The document recognizes the 1558 cc early Series 1, while the very first 1962 examples had a 1498 cc engine. Only chassis geometry and forward gear count are assigned. Form gives 580 kg with water, oil and spare wheel but without fuel, omitted as running mass."
+    ],
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1731492001/homologation_form_number_127_group_gt.pdf"
+    ],
+    "source": "Lotus Type 26 original FIA recognition application, 127 GT",
+    "variant": "Lotus Elan Series 1 Type 26, 1962 first manufacture recognized 1963",
+    "wheelbase_m": 2.13,
+    "width_m": 1.423,
+    "gear_count": 4
+  },
+  "gran-turismo-4/gt4_lotu0010": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "length_m": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "mass_kg": "https://sd0d1cc7aeff5f989.jimcontent.com/download/version/1601037742/module/12815314487/name/Lotus%20Elise%202004%20Service%20Manual_compressed.pdf#page=28",
+      "power_kw": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "power_rpm": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "torque_nm": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "torque_rpm": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "wheelbase_m": "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "width_m": "https://www.lccs.nu/forum/viewtopic.php?p=5019"
+    },
+    "length_m": 3.785,
+    "mass_kg": 860,
+    "notes": [
+      "Lotus service notes specify the lowest unladen mass including a full tank. Width excludes mirrors. Factory launch release supplies peak outputs, dimensions and gearbox."
+    ],
+    "power_kw": 141,
+    "power_rpm": 7800,
+    "references": [
+      "https://www.lccs.nu/forum/viewtopic.php?p=5019",
+      "https://sd0d1cc7aeff5f989.jimcontent.com/download/version/1601037742/module/12815314487/name/Lotus%20Elise%202004%20Service%20Manual_compressed.pdf#page=28"
+    ],
+    "source": "Original Lotus Elise 111R release and Lotus service notes",
+    "torque_nm": 181,
+    "torque_rpm": 6800,
+    "variant": "2004 Lotus Elise 111R 2ZZ-GE UK standard without options",
+    "wheelbase_m": 2.3,
+    "width_m": 1.719,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_lotu0011": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://kurumacatalog.com/wp-content/uploads/2021/01/2005_Lotus_Elise_catalog.pdf#page=2",
+      "length_m": "https://sd0d1cc7aeff5f989.jimcontent.com/download/version/1601037742/module/12815314487/name/Lotus%20Elise%202004%20Service%20Manual_compressed.pdf#page=28",
+      "power_kw": "https://myelise.fr/modeles/toutes_les_elise_files/elise%20modele%20history.pdf#page=3",
+      "wheelbase_m": "https://sd0d1cc7aeff5f989.jimcontent.com/download/version/1601037742/module/12815314487/name/Lotus%20Elise%202004%20Service%20Manual_compressed.pdf#page=28",
+      "width_m": "https://sd0d1cc7aeff5f989.jimcontent.com/download/version/1601037742/module/12815314487/name/Lotus%20Elise%202004%20Service%20Manual_compressed.pdf#page=28"
+    },
+    "length_m": 3.785,
+    "notes": [
+      "Lotus confirms 160 PS and no powertrain specification change for 2003. The later same-generation 111S retail brochure confirms the PG1 five-speed. Factory pre-2011 Series 2 Elise geometry excludes mirrors. The later brochure’s 842 kg is omitted because its standard hardtop specification may differ from the 2003 car."
+    ],
+    "power_kw": 117.68,
+    "references": [
+      "https://myelise.fr/modeles/toutes_les_elise_files/elise%20modele%20history.pdf#page=3",
+      "https://kurumacatalog.com/wp-content/uploads/2021/01/2005_Lotus_Elise_catalog.pdf#page=2",
+      "https://sd0d1cc7aeff5f989.jimcontent.com/download/version/1601037742/module/12815314487/name/Lotus%20Elise%202004%20Service%20Manual_compressed.pdf#page=28"
+    ],
+    "source": "Lotus Elise model-history service bulletin and original UK retail brochure",
+    "variant": "2003 Series 2 Lotus Elise 111S 1.8 K-Series VVC",
+    "wheelbase_m": 2.3,
+    "width_m": 1.719,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_lotu0012": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "length_m": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "mass_kg": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "power_kw": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "power_rpm": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "torque_nm": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "torque_rpm": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "wheelbase_m": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "width_m": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6"
+    },
+    "length_m": 4.369,
+    "mass_kg": 1380,
+    "notes": [
+      "Factory brochure gives model-specific unladen weight and overall width excluding mirrors. Both carry the same rated engine peaks."
+    ],
+    "power_kw": 260,
+    "power_rpm": 6500,
+    "references": [
+      "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6"
+    ],
+    "source": "Lotus international Esprit V8-GT and V8-SE factory brochure",
+    "torque_nm": 400,
+    "torque_rpm": 4250,
+    "variant": "1998 Lotus Esprit V8-SE 3.5 biturbo",
+    "wheelbase_m": 2.42,
+    "width_m": 1.883,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_lotu0013": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "length_m": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "mass_kg": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "power_kw": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "power_rpm": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "torque_nm": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "torque_rpm": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "wheelbase_m": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6",
+      "width_m": "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6"
+    },
+    "length_m": 4.369,
+    "mass_kg": 1325,
+    "notes": [
+      "Factory brochure gives model-specific unladen weight and overall width excluding mirrors. Both carry the same rated engine peaks."
+    ],
+    "power_kw": 260,
+    "power_rpm": 6500,
+    "references": [
+      "https://www.auto-brochures.com/makes/Lotus/Esprit/Lotus_int%20Esprit_1999-V8.pdf#page=6"
+    ],
+    "source": "Lotus international Esprit V8-GT and V8-SE factory brochure",
+    "torque_nm": 400,
+    "torque_rpm": 4250,
+    "variant": "1998 Lotus Esprit V8-GT 3.5 biturbo",
+    "wheelbase_m": 2.42,
+    "width_m": 1.883,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_lotu0014": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "mass_kg": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "length_m": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "mass_kg": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "power_kw": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "power_rpm": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "torque_nm": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "torque_rpm": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "wheelbase_m": "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102",
+      "width_m": "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1"
+    },
+    "length_m": 4.369,
+    "mass_kg": 1380,
+    "notes": [
+      "The Lotus Cars USA table specifies unladen mass, engine peaks, dimensions and gearbox. Wheelbase is from the matching V8 owner manual."
+    ],
+    "power_kw": 260,
+    "power_rpm": 6500,
+    "references": [
+      "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102"
+    ],
+    "source": "Lotus Cars USA 2002 Esprit technical specification and Lotus owner manual",
+    "torque_nm": 400,
+    "torque_rpm": 4250,
+    "variant": "2002 Lotus Esprit V8, 25th anniversary US specification",
+    "wheelbase_m": 2.42,
+    "width_m": 1.883,
+    "gear_count": 5
+  },
+  "midnight-club-los-angeles/mcla_vp_lam_gallardo_06": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
+      "length_m": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
+      "power_kw": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
+      "power_rpm": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
+      "torque_nm": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
+      "torque_rpm": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
+      "wheelbase_m": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26",
+      "width_m": "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26"
+    },
+    "length_m": 4.3,
+    "notes": [
+      "Factory figures specify 1570 kg unladen without fuel, so mass is excluded from the running-mass fields. The factory gives 382 kW directly. Both manual and e-gear have six forward ratios."
+    ],
+    "power_kw": 382,
+    "power_rpm": 8000,
+    "references": [
+      "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=25",
+      "https://www.lamborghiniclubwest.com/la_press_kit06.pdf#page=26"
+    ],
+    "source": "Lamborghini January 2006 Los Angeles press kit technical data",
+    "torque_nm": 510,
+    "torque_rpm": 4250,
+    "variant": "2006 Gallardo Spyder 4.961 L V10 AWD",
+    "wheelbase_m": 2.56,
+    "width_m": 1.9,
+    "gear_count": 6
+  },
+  "midnight-club-los-angeles/mcla_vp_lam_miura_71": {
+    "field_source_types": {
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary"
+    },
+    "field_sources": {
+      "power_kw": "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni",
+      "power_rpm": "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni",
+      "torque_nm": "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni",
+      "torque_rpm": "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni"
+    },
+    "notes": [
+      "Factory peak outputs are 385 metric CV and 40.7 kgf·m. Lamborghini distinguishes the SV from the earlier P400 and P400 S."
+    ],
+    "power_kw": 283.167,
+    "power_rpm": 7850,
+    "references": [
+      "https://www.lamborghini.com/it-en/news/lamborghini-miura-sv-liconica-supercar-compie-50-anni"
+    ],
+    "source": "Lamborghini Miura SV heritage technical history",
+    "torque_nm": 399.131,
+    "torque_rpm": 5750,
+    "variant": "1971 Miura P400 SV, 3929 cc V12"
+  },
+  "midnight-club-los-angeles/mcla_vp_lam_murcielago_06": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "power_kw": "primary",
+      "power_rpm": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15",
+      "length_m": "https://www.lamborghiniclubwest.com/german%20murciroad%20press%20release.pdf#page=4",
+      "power_kw": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15",
+      "power_rpm": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15",
+      "torque_nm": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15",
+      "torque_rpm": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15",
+      "wheelbase_m": "https://www.lamborghiniclubwest.com/german%20murciroad%20press%20release.pdf#page=4",
+      "width_m": "https://www.lamborghiniclubwest.com/german%20murciroad%20press%20release.pdf#page=4"
+    },
+    "length_m": 4.58,
+    "notes": [
+      "Displayed 2004 matches the Geneva production debut. Both manual and e-gear offer six ratios. The earlier 6.2 L engine is distinct from the subsequent LP640."
+    ],
+    "power_kw": 426,
+    "power_rpm": 7500,
+    "references": [
+      "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/317075_v2.pdf#page=15",
+      "https://www.lamborghiniclubwest.com/german%20murciroad%20press%20release.pdf#page=4"
+    ],
+    "source": "Automobili Lamborghini Murciélago history and Geneva introduction",
+    "torque_nm": 650,
+    "torque_rpm": 5400,
+    "variant": "2004 Murciélago 6.2 V12 Roadster production debut",
+    "wheelbase_m": 2.665,
+    "width_m": 2.045,
+    "gear_count": 6
+  },
+  "midnight-club-los-angeles/mcla_vp_mzd_rx7_95": {
+    "field_source_types": {
+      "power_kw": "primary"
+    },
+    "field_sources": {
+      "power_kw": "https://news.mazdausa.com/news-releases?asPDF=1&item=123192#page=2"
+    },
+    "notes": [
+      "Mazda USA confirms 255 horsepower for the 1995 model. Optional Sport Touring, R2 and transmission configurations are present in the original catalog; the roster does not specify one."
+    ],
+    "power_kw": 190.153,
+    "references": [
+      "https://news.mazdausa.com/news-releases?asPDF=1&item=123192#page=2",
+      "https://importarchive.com/brochure/mazdarx71995_01#page22"
+    ],
+    "source": "Mazda USA RX-7 heritage release and period North American brochure",
+    "variant": "US-market 1995 Mazda RX-7 twin-turbo FD"
+  },
+  "midnight-club-los-angeles/mcla_vp_mzd_rx8_06": {
+    "field_source_types": {
+      "gears": "primary",
+      "length_m": "primary",
+      "torque_nm": "primary",
+      "torque_rpm": "primary",
+      "wheelbase_m": "primary",
+      "width_m": "primary"
+    },
+    "field_sources": {
+      "gears": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "length_m": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "torque_nm": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "torque_rpm": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "wheelbase_m": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10",
+      "width_m": "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10"
+    },
+    "length_m": 4.42722,
+    "notes": [
+      "The brochure gives identical geometry and peak SAE net torque for the manual and automatic. SAE net power differs (232 hp at 8500 rpm for the six-speed manual, 212 hp at 7500 rpm for the six-speed automatic). Both transmissions were offered for Shinka. Published curb weights are RX-8 with popular options, without Shinka-specific weight."
+    ],
+    "references": [
+      "https://www.auto-brochures.com/makes/Mazda/RX-8/Mazda_US%20RX-8_2006.pdf#page=10"
+    ],
+    "source": "Mazda USA 2006 RX-8 and Shinka brochure",
+    "torque_nm": 215.575,
+    "torque_rpm": 5500,
+    "variant": "US-market 2006 RX-8 Shinka Special Edition, common 6MT and 6AT data",
+    "wheelbase_m": 2.70256,
+    "width_m": 1.77038,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_ford0008": {
+    "source": "Ford SVT and Car and Driver road test",
+    "variant": "US 2000 SVT Mustang Cobra R 5.4 6MT",
+    "references": [
+      "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+      "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
+      "https://www.igcd.net/game.php?id=10000294&resultsStyle=asImages&type=vehicules",
+      "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+    ],
+    "notes": [
+      "Manufacturer milestone sheet establishes the US-production 385 hp six-speed Cobra R. The FR2 catalog short name is supported by the matching year and the IGCD roster, which labels it Cobra R. C/D quotes 3580 lb curb for its test vehicle.",
+      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here.",
+      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here."
+    ],
+    "evidence": {
+      "name": "Ford MUSTANG SVT Cobra R '00",
+      "field_sources": {
+        "length_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "width_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "wheelbase_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "mass_kg": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "power_kw": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "power_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "torque_nm": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "torque_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "front_drive_fraction": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "gear_count": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "redline_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "gears": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "final_drive": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "reverse_ratio": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "mass_kg": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary",
+        "redline_rpm": "primary",
+        "gears": "primary",
+        "final_drive": "primary",
+        "reverse_ratio": "primary"
+      }
+    },
+    "length_m": 4.6609,
+    "width_m": 1.85674,
+    "wheelbase_m": 2.57302,
+    "mass_kg": 1623.861,
+    "power_kw": 287.094,
+    "power_rpm": 6250,
+    "torque_nm": 521.99,
+    "torque_rpm": 4250,
+    "front_drive_fraction": 0,
+    "gear_count": 6,
+    "redline_rpm": 6500,
+    "gears": [
+      2.97,
+      2.07,
+      1.43,
+      1,
+      0.8,
+      0.62
+    ],
+    "final_drive": 3.55,
+    "reverse_ratio": 3.28
+  },
+  "ford-racing-2/cobra": {
+    "source": "Ford SVT and Car and Driver road test",
+    "variant": "US 2000 SVT Mustang Cobra R 5.4 6MT",
+    "references": [
+      "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+      "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
+      "https://www.igcd.net/game.php?id=10000294&resultsStyle=asImages&type=vehicules",
+      "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+    ],
+    "notes": [
+      "Manufacturer milestone sheet establishes the US-production 385 hp six-speed Cobra R. The FR2 catalog short name is supported by the matching year and the IGCD roster, which labels it Cobra R. C/D quotes 3580 lb curb for its test vehicle.",
+      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here.",
+      "Ford SVT technical sheet uses 6250 rpm power and 4250 rpm torque. The Car and Driver table gives 5700 and 4500. Ford technical data supplies the RPM and gearing here."
+    ],
+    "evidence": {
+      "name": "SVT COBRA",
+      "field_sources": {
+        "length_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "width_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "wheelbase_m": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "mass_kg": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "power_kw": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "power_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "torque_nm": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "torque_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "front_drive_fraction": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "gear_count": "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+        "redline_rpm": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "gears": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "final_drive": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1",
+        "reverse_ratio": "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "mass_kg": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary",
+        "redline_rpm": "primary",
+        "gears": "primary",
+        "final_drive": "primary",
+        "reverse_ratio": "primary"
+      }
+    },
+    "length_m": 4.6609,
+    "width_m": 1.85674,
+    "wheelbase_m": 2.57302,
+    "mass_kg": 1623.861,
+    "power_kw": 287.094,
+    "power_rpm": 6250,
+    "torque_nm": 521.99,
+    "torque_rpm": 4250,
+    "front_drive_fraction": 0,
+    "gear_count": 6,
+    "redline_rpm": 6500,
+    "gears": [
+      2.97,
+      2.07,
+      1.43,
+      1,
+      0.8,
+      0.62
+    ],
+    "final_drive": 3.55,
+    "reverse_ratio": 3.28
+  },
+  "gran-turismo-4/gt4_ford0011": {
+    "source": "Ford VTS and Car and Driver road test",
+    "variant": "US MY2005 Mustang GT 4.6 fastback coupe",
+    "references": [
+      "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+      "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "https://www.auto-brochures.com/makes/Ford/Mustang/Ford_US%20Mustang_2005.pdf#page=13"
+    ],
+    "notes": [
+      "Ford VTS stock wet curb weight is SAE J1100 3487 lb. C/D weighed a 3523 lb optioned sample. Both Ford stock transmission options have five forward speeds. Transmission-specific ratios are withheld."
+    ],
+    "evidence": {
+      "name": "Ford Mustang GT '05",
+      "field_sources": {
+        "length_m": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+        "width_m": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+        "wheelbase_m": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "rear_track_m": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "mass_kg": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "power_kw": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "power_rpm": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "torque_nm": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "torque_rpm": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "redline_rpm": "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1",
+        "front_drive_fraction": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+        "gear_count": "https://www.auto-brochures.com/makes/Ford/Mustang/Ford_US%20Mustang_2005.pdf#page=13"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "mass_kg": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "redline_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 4.7752,
+    "width_m": 1.87706,
+    "wheelbase_m": 2.72,
+    "rear_track_m": 1.588,
+    "mass_kg": 1581.677,
+    "power_kw": 223.71,
+    "power_rpm": 5750,
+    "torque_nm": 433.862,
+    "torque_rpm": 4500,
+    "redline_rpm": 6200,
+    "front_drive_fraction": 0,
+    "gear_count": 5
+  },
+  "ford-racing-2/thunderbird_2002": {
+    "source": "Ford owner guide and MotorTrend road test",
+    "variant": "US MY2002 Ford Thunderbird 3.9 V8 convertible",
+    "references": [
+      "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2002-Thunderbird-version-2_om_EN-US_07_2001.pdf#page=228",
+      "https://www.motortrend.com/reviews/2002-ford-thunderbird-3"
+    ],
+    "notes": [
+      "Shares the 3.9 V8 and 5R55N automatic across the model year. The door label and exact trim are unknown. MotorTrend lists 3863 lb for its optioned test car, which is not promoted to a grade curb mass."
+    ],
+    "evidence": {
+      "name": "THUNDERBIRD CONVERTIBLE",
+      "field_sources": {
+        "length_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2002-Thunderbird-version-2_om_EN-US_07_2001.pdf#page=228",
+        "width_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2002-Thunderbird-version-2_om_EN-US_07_2001.pdf#page=228",
+        "wheelbase_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2002-Thunderbird-version-2_om_EN-US_07_2001.pdf#page=228",
+        "rear_track_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2002-Thunderbird-version-2_om_EN-US_07_2001.pdf#page=228",
+        "power_kw": "https://www.motortrend.com/reviews/2002-ford-thunderbird-3",
+        "power_rpm": "https://www.motortrend.com/reviews/2002-ford-thunderbird-3",
+        "torque_nm": "https://www.motortrend.com/reviews/2002-ford-thunderbird-3",
+        "torque_rpm": "https://www.motortrend.com/reviews/2002-ford-thunderbird-3",
+        "front_drive_fraction": "https://www.motortrend.com/reviews/2002-ford-thunderbird-3",
+        "gear_count": "https://www.motortrend.com/reviews/2002-ford-thunderbird-3"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 4.732,
+    "width_m": 1.829,
+    "wheelbase_m": 2.722,
+    "rear_track_m": 1.529,
+    "power_kw": 187.916,
+    "power_rpm": 6100,
+    "torque_nm": 362.003,
+    "torque_rpm": 4300,
+    "front_drive_fraction": 0,
+    "gear_count": 5
+  },
+  "ford-racing-2/focus_svt": {
+    "source": "Ford 2002 Focus SVT brochure",
+    "variant": "US 2002 SVT Focus ZX3 2.0 six-speed",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+      "https://www.autoweek.com/news/a2109871/2002-ford-svt-focus-bargain-beauty-hot-hatch-one-best-cars-out-there-any-price/"
+    ],
+    "notes": [
+      "Ford quotes SAE J1349 means and a 2750 lb curb weight. Ford gives gearbox and differential ratios per output shaft. Its rounded overall reductions are 12.7, 7.7, 5.7, 4.6, 3.8, 3.1 and reverse 12.0. A single physical final drive is not assignable."
+    ],
+    "evidence": {
+      "name": "SVT FOCUS",
+      "field_sources": {
+        "length_m": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "width_m": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "wheelbase_m": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "rear_track_m": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "mass_kg": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "front_weight": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "power_kw": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "power_rpm": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "torque_nm": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "torque_rpm": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "redline_rpm": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8",
+        "front_drive_fraction": "https://www.autoweek.com/news/a2109871/2002-ford-svt-focus-bargain-beauty-hot-hatch-one-best-cars-out-there-any-price/",
+        "gear_count": "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "mass_kg": "primary",
+        "front_weight": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "redline_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 4.27,
+    "width_m": 1.699,
+    "wheelbase_m": 2.615,
+    "rear_track_m": 1.486,
+    "mass_kg": 1247.379,
+    "front_weight": 0.61,
+    "power_kw": 126.769,
+    "power_rpm": 7000,
+    "torque_nm": 196.594,
+    "torque_rpm": 5500,
+    "redline_rpm": 7200,
+    "front_drive_fraction": 1,
+    "gear_count": 6
+  },
+  "ford-racing-2/lightning_svt": {
+    "source": "Ford SVT media technical specifications",
+    "variant": "US MY2002 Ford SVT F-150 Lightning, regular-cab Flareside",
+    "references": [
+      "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+      "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=8",
+      "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=9"
+    ],
+    "notes": [
+      "The model-year 2002 Ford owner guide supplies engine and gearbox figures. Ford SVT 2004 common body table supplies dimensions, rear tread and 4670 lb base curb mass."
+    ],
+    "evidence": {
+      "name": "SVT LIGHTNING",
+      "field_sources": {
+        "length_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "width_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "wheelbase_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "rear_track_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "mass_kg": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "power_kw": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=8",
+        "power_rpm": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=8",
+        "torque_nm": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=8",
+        "torque_rpm": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=8",
+        "front_drive_fraction": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=9",
+        "gear_count": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=9",
+        "gears": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=9",
+        "final_drive": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=9",
+        "redline_rpm": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=8",
+        "reverse_ratio": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/02f12sv3e.pdf#page=9"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "mass_kg": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary",
+        "gears": "primary",
+        "final_drive": "primary",
+        "redline_rpm": "primary",
+        "reverse_ratio": "primary"
+      }
+    },
+    "length_m": 5.2832,
+    "width_m": 2.00914,
+    "wheelbase_m": 3.04292,
+    "rear_track_m": 1.65862,
+    "mass_kg": 2118.276,
+    "power_kw": 283.366,
+    "power_rpm": 4750,
+    "torque_nm": 610.118,
+    "torque_rpm": 3250,
+    "front_drive_fraction": 0,
+    "gear_count": 4,
+    "gears": [
+      2.71,
+      1.53,
+      1,
+      0.71
+    ],
+    "final_drive": 3.73,
+    "redline_rpm": 5250,
+    "reverse_ratio": 2.176
+  },
+  "gran-turismo-4/gt4_ford0012": {
+    "source": "Ford SVT media technical specifications",
+    "variant": "US MY2003 Ford SVT F-150 Lightning, regular-cab Flareside",
+    "references": [
+      "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+      "https://www.edmunds.com/ford/f-150/2003/svt-lightning/st-100187510/features-specs/",
+      "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+      "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8"
+    ],
+    "notes": [
+      "Ford SVT 2004 table provides mechanical details for the unchanged 2001–2004 high-output second-generation version. The exact model-year reference cross-checks the common stock specifications. Base curb weight 4670 lb."
+    ],
+    "evidence": {
+      "name": "Ford SVT F-150 Lightning '03",
+      "field_sources": {
+        "length_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "width_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "wheelbase_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "rear_track_m": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "mass_kg": "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+        "power_kw": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+        "power_rpm": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+        "torque_nm": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+        "torque_rpm": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+        "front_drive_fraction": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8",
+        "gear_count": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8",
+        "gears": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8",
+        "final_drive": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8",
+        "redline_rpm": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+        "reverse_ratio": "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "mass_kg": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary",
+        "gears": "primary",
+        "final_drive": "primary",
+        "redline_rpm": "primary",
+        "reverse_ratio": "primary"
+      }
+    },
+    "length_m": 5.2832,
+    "width_m": 2.00914,
+    "wheelbase_m": 3.04292,
+    "rear_track_m": 1.65862,
+    "mass_kg": 2118.276,
+    "power_kw": 283.366,
+    "power_rpm": 4750,
+    "torque_nm": 610.118,
+    "torque_rpm": 3250,
+    "front_drive_fraction": 0,
+    "gear_count": 4,
+    "gears": [
+      2.71,
+      1.53,
+      1,
+      0.71
+    ],
+    "final_drive": 3.73,
+    "redline_rpm": 5250,
+    "reverse_ratio": 2.176
+  },
+  "gran-turismo-4/gt4_ford0006": {
+    "source": "Ford GT production brochure and owner guide",
+    "variant": "US MY2005 production Ford GT 550 hp coupe",
+    "references": [
+      "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+      "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2"
+    ],
+    "notes": [
+      "Both GT4 IDs are named Ford GT ’05 and use the production road-car body. This uses the shared production specification with no tested-option curb weight. Early 500 hp prototype/EPA references remain separate."
+    ],
+    "evidence": {
+      "name": "Ford GT '05",
+      "field_sources": {
+        "length_m": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "width_m": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "wheelbase_m": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "power_kw": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "power_rpm": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "torque_nm": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "torque_rpm": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "front_drive_fraction": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+        "front_weight": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "gear_count": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+        "gears": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+        "final_drive": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "front_weight": "primary",
+        "gear_count": "primary",
+        "gears": "primary",
+        "final_drive": "primary"
+      }
+    },
+    "length_m": 4.644,
+    "width_m": 1.9525,
+    "wheelbase_m": 2.7099,
+    "power_kw": 410.135,
+    "power_rpm": 6500,
+    "torque_nm": 677.909,
+    "torque_rpm": 3750,
+    "front_drive_fraction": 0,
+    "front_weight": 0.43,
+    "gear_count": 6,
+    "gears": [
+      2.61,
+      1.71,
+      1.23,
+      0.94,
+      0.77,
+      0.63
+    ],
+    "final_drive": 3.36
+  },
+  "gran-turismo-4/gt4_ford0015": {
+    "source": "Ford GT production brochure and owner guide",
+    "variant": "US MY2005 production Ford GT 550 hp coupe",
+    "references": [
+      "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+      "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2"
+    ],
+    "notes": [
+      "Both GT4 IDs are named Ford GT ’05 and use the production road-car body. This uses the shared production specification with no tested-option curb weight. Early 500 hp prototype/EPA references remain separate."
+    ],
+    "evidence": {
+      "name": "Ford GT '05",
+      "field_sources": {
+        "length_m": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "width_m": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "wheelbase_m": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "power_kw": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "power_rpm": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "torque_nm": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "torque_rpm": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "front_drive_fraction": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+        "front_weight": "https://autocatalogarchive.com/wp-content/uploads/2016/09/Ford-GT-2005-USA.pdf#page=2",
+        "gear_count": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+        "gears": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174",
+        "final_drive": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2005-Ford-GT-Owners-Manual-version-1_om_EN-US_05_2004.pdf#page=174"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "front_weight": "primary",
+        "gear_count": "primary",
+        "gears": "primary",
+        "final_drive": "primary"
+      }
+    },
+    "length_m": 4.644,
+    "width_m": 1.9525,
+    "wheelbase_m": 2.7099,
+    "power_kw": 410.135,
+    "power_rpm": 6500,
+    "torque_nm": 677.909,
+    "torque_rpm": 3750,
+    "front_drive_fraction": 0,
+    "front_weight": 0.43,
+    "gear_count": 6,
+    "gears": [
+      2.61,
+      1.71,
+      1.23,
+      0.94,
+      0.77,
+      0.63
+    ],
+    "final_drive": 3.36
+  },
+  "ford-racing-2/mustang_68": {
+    "source": "Ford 1968 Mustang brochure",
+    "variant": "US 1968 Mustang production body",
+    "references": [
+      "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16"
+    ],
+    "notes": [
+      "Ford enumerates several standard and optional six- and eight-cylinder engines. GT equipment alone does not resolve the engine or transmission. Common stock exterior dimensions only."
+    ],
+    "evidence": {
+      "name": "'68 MUSTANG",
+      "field_sources": {
+        "length_m": "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16",
+        "width_m": "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16",
+        "wheelbase_m": "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary"
+      }
+    },
+    "length_m": 4.66344,
+    "width_m": 1.80086,
+    "wheelbase_m": 2.7432
+  },
+  "ford-racing-2/mustang_68b": {
+    "source": "Ford 1968 Mustang brochure",
+    "variant": "US 1968 Mustang production body",
+    "references": [
+      "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16"
+    ],
+    "notes": [
+      "Ford enumerates several standard and optional six- and eight-cylinder engines. GT equipment alone does not resolve the engine or transmission. Common stock exterior dimensions only."
+    ],
+    "evidence": {
+      "name": "'68 MUSTANG GT",
+      "field_sources": {
+        "length_m": "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16",
+        "width_m": "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16",
+        "wheelbase_m": "https://ponynsnake.com/wp-content/uploads/2023/07/access-1968_Ford_Mustang_brochure_AR_96_212010_18067.pdf#page=16"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary"
+      }
+    },
+    "length_m": 4.66344,
+    "width_m": 1.80086,
+    "wheelbase_m": 2.7432
+  },
+  "ford-racing-2/mach1_agent": {
+    "source": "Ford 1971 Mustang car facts",
+    "variant": "US 1971 Mustang Mach I SportsRoof body",
+    "references": [
+      "https://cdn.imagearchive.com/7173mustangs/images/71factbook.pdf"
+    ],
+    "notes": [
+      "Mach I film-style sprite. Stock shell dimensions only. Film cars and standard Mustang engine offerings do not identify the engine, transmission or curb mass of the donor."
+    ],
+    "evidence": {
+      "name": "'71 MUSTANG MACH I",
+      "field_sources": {
+        "length_m": "https://cdn.imagearchive.com/7173mustangs/images/71factbook.pdf",
+        "width_m": "https://cdn.imagearchive.com/7173mustangs/images/71factbook.pdf",
+        "wheelbase_m": "https://cdn.imagearchive.com/7173mustangs/images/71factbook.pdf"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary"
+      }
+    },
+    "length_m": 4.8133,
+    "width_m": 1.88214,
+    "wheelbase_m": 2.7686
+  },
+  "ford-racing-2/mach1_sixty": {
+    "source": "Ford 1973 Mustang AMA specification",
+    "variant": "US 1973 Mustang Mach I SportsRoof body",
+    "references": [
+      "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1973-Ford-Mustang-AMA-Specs-1-42-45945e6c.pdf?v=1793356143#page=5",
+      "https://fordimages.com/pages/1973-ford-mustang-factory-reference"
+    ],
+    "notes": [
+      "Film-style striped livery. Stock shell dimensions only. The available engine and transmission choices and a stunt car’s modifications are unresolved."
+    ],
+    "evidence": {
+      "name": "'73 MUSTANG MACH I",
+      "field_sources": {
+        "length_m": "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1973-Ford-Mustang-AMA-Specs-1-42-45945e6c.pdf?v=1793356143#page=5",
+        "width_m": "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1973-Ford-Mustang-AMA-Specs-1-42-45945e6c.pdf?v=1793356143#page=5",
+        "wheelbase_m": "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1973-Ford-Mustang-AMA-Specs-1-42-45945e6c.pdf?v=1793356143#page=5"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary"
+      }
+    },
+    "length_m": 4.92252,
+    "width_m": 1.88214,
+    "wheelbase_m": 2.7686
+  },
+  "ford-racing-2/gran_torino": {
+    "source": "Ford 1976 Torino brochure",
+    "variant": "US 1976 Gran Torino two-door hardtop",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2024/05/1976-Ford-Torino-REV.pdf#page=8"
+    ],
+    "notes": [
+      "The body matches the two-door hardtop. Ford quotes 4156 lb curb for the stock Gran Torino two-door. Engine and mass are left out because the donor’s optional configuration and film build are unknown."
+    ],
+    "evidence": {
+      "name": "'76 GRAN TORINO",
+      "field_sources": {
+        "length_m": "https://xr793.com/wp-content/uploads/2024/05/1976-Ford-Torino-REV.pdf#page=8",
+        "width_m": "https://xr793.com/wp-content/uploads/2024/05/1976-Ford-Torino-REV.pdf#page=8",
+        "wheelbase_m": "https://xr793.com/wp-content/uploads/2024/05/1976-Ford-Torino-REV.pdf#page=8",
+        "rear_track_m": "https://xr793.com/wp-content/uploads/2024/05/1976-Ford-Torino-REV.pdf#page=8"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary"
+      }
+    },
+    "length_m": 5.44576,
+    "width_m": 2.01422,
+    "wheelbase_m": 2.8956,
+    "rear_track_m": 1.6129
+  },
+  "ford-racing-2/thunderbird": {
+    "source": "Ford 1955 Thunderbird AMA specification",
+    "variant": "US 1955 Ford Thunderbird chassis",
+    "references": [
+      "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1955-Ford-Thunderbird-AMA-Revised-1-25-6ebb47b2.pdf?v=1793355874#page=1",
+      "https://fordimages.com/pages/1955-ford-thunderbird-factory-reference"
+    ],
+    "notes": [
+      "Ford AMA sheet revised November 30, 1954 gives 70.3 in maximum overall width and 2985 lb shipping weight. Published 193 and 198 advertised hp figures vary with engine head and transmission and use period ratings. Power, curb mass and gear count are withheld."
+    ],
+    "evidence": {
+      "name": "'55 THUNDERBIRD",
+      "field_sources": {
+        "length_m": "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1955-Ford-Thunderbird-AMA-Revised-1-25-6ebb47b2.pdf?v=1793355874#page=1",
+        "width_m": "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1955-Ford-Thunderbird-AMA-Revised-1-25-6ebb47b2.pdf?v=1793355874#page=1",
+        "wheelbase_m": "https://cdn.shopify.com/s/files/1/0628/3352/4921/files/FordImages-1955-Ford-Thunderbird-AMA-Revised-1-25-6ebb47b2.pdf?v=1793355874#page=1"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary"
+      }
+    },
+    "length_m": 4.45262,
+    "width_m": 1.78562,
+    "wheelbase_m": 2.5908
+  },
+  "ford-racing-2/thunderbird_movie": {
+    "source": "Ford Thunderbird production brochure and owner guide",
+    "variant": "Thunderbird 2003 Limited Edition / 2002 film-car shared exterior",
+    "references": [
+      "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/03tbrog2e.pdf#page=188",
+      "https://xr793.com/wp-content/uploads/2024/01/2003-Ford-Thunderbird.pdf#page=15",
+      "https://www.theautochannel.com/news/2002/12/06/151349.html"
+    ],
+    "notes": [
+      "FR2 display label specifies 2003 L.E. but year metadata says 2002. The 2003 retail 007 model made 280 hp at 6000 rpm and 286 lb-ft at 4000 rpm while the 2002 film basis differs. Common dimensions and five-speed automatic only."
+    ],
+    "evidence": {
+      "name": "2003 L.E. THUNDERBIRD",
+      "field_sources": {
+        "length_m": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/03tbrog2e.pdf#page=188",
+        "width_m": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/03tbrog2e.pdf#page=188",
+        "wheelbase_m": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/03tbrog2e.pdf#page=188",
+        "rear_track_m": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/03tbrog2e.pdf#page=188",
+        "gear_count": "https://xr793.com/wp-content/uploads/2024/01/2003-Ford-Thunderbird.pdf#page=15"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 4.732,
+    "width_m": 1.829,
+    "wheelbase_m": 2.722,
+    "rear_track_m": 1.529,
+    "gear_count": 5
+  },
+  "ford-racing-2/crown_victoria": {
+    "source": "Ford 2002 Crown Victoria brochure",
+    "variant": "US MY2002 regular-wheelbase retail Crown Victoria sedan",
+    "references": [
+      "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12"
+    ],
+    "notes": [
+      "Stock retail sedan dimensions. Standard and optional 4.6 V8 grades differ at 220 and 235 hp. Police, long-wheelbase fleet and CNG data do not identify this donor. No curb mass or engine grade selected."
+    ],
+    "evidence": {
+      "name": "CROWN VICTORIA",
+      "field_sources": {
+        "length_m": "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12",
+        "width_m": "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12",
+        "wheelbase_m": "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary"
+      }
+    },
+    "length_m": 5.3848,
+    "width_m": 1.98628,
+    "wheelbase_m": 2.91338
+  },
+  "ford-racing-2/explorer": {
+    "source": "Ford 2002 Explorer Sport Trac brochure",
+    "variant": "US MY2002 Explorer Sport Trac XLT 4.0 SOHC V6",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9"
+    ],
+    "notes": [
+      "Body, engine and gear count are common to the available 4x2 and 4x4 and both five-speed transmissions. Cab axle, transfer case, individual gearbox ratios and curb mass remain unresolved."
+    ],
+    "evidence": {
+      "name": "EXPLORER SPORT TRAC XLT",
+      "field_sources": {
+        "length_m": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "width_m": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "wheelbase_m": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "power_kw": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "power_rpm": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "torque_nm": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "torque_rpm": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9",
+        "gear_count": "https://xr793.com/wp-content/uploads/2016/10/2002-Ford-Explorer-Sport-Trac.pdf#page=9"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 5.22986,
+    "width_m": 1.82372,
+    "wheelbase_m": 3.19786,
+    "power_kw": 156.597,
+    "power_rpm": 5200,
+    "torque_nm": 325.396,
+    "torque_rpm": 3000,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_ford0013": {
+    "source": "National Museum of Transportation 1915 artifact",
+    "variant": "US 1915 Ford Model T Touring Car",
+    "references": [
+      "https://tnmot.org/collection/model-t-ford-touring-car/",
+      "https://www.thehenryford.org/collections/explore/artifact/230567"
+    ],
+    "notes": [
+      "The museum documents the 1915 20 hp and 100 in wheelbase. The Henry Ford original MY1914 touring car supplies shared engine peak RPM and two-forward-speed transmission. Body length, width, curb mass and torque withheld."
+    ],
+    "evidence": {
+      "name": "Ford Model T Tourer '15",
+      "field_sources": {
+        "wheelbase_m": "https://tnmot.org/collection/model-t-ford-touring-car/",
+        "power_kw": "https://tnmot.org/collection/model-t-ford-touring-car/",
+        "gear_count": "https://www.thehenryford.org/collections/explore/artifact/230567",
+        "power_rpm": "https://www.thehenryford.org/collections/explore/artifact/230567"
+      },
+      "field_source_types": {
+        "wheelbase_m": "primary",
+        "power_kw": "primary",
+        "gear_count": "primary",
+        "power_rpm": "primary"
+      }
+    },
+    "wheelbase_m": 2.54,
+    "power_kw": 14.914,
+    "gear_count": 2,
+    "power_rpm": 1600
+  },
+  "gran-turismo-4/gt4_ford0005": {
+    "source": "Ford 1998 Taurus brochure",
+    "variant": "US MY1998 Taurus SHO 3.4 DOHC V8",
+    "references": [
+      "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+      "https://www.caranddriver.com/reviews/a74207759/1997-30k-luxury-sedans-archive-comparison-test/"
+    ],
+    "notes": [
+      "Ford brochure labels the separate SHO chassis column. C/D corroborates same-generation front drive. Its 1997 test mass is excluded from the 1998 reference."
+    ],
+    "evidence": {
+      "name": "Ford Taurus SHO '98",
+      "field_sources": {
+        "length_m": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "width_m": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "wheelbase_m": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "rear_track_m": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "power_kw": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "power_rpm": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "torque_nm": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "torque_rpm": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11",
+        "front_drive_fraction": "https://www.caranddriver.com/reviews/a74207759/1997-30k-luxury-sedans-archive-comparison-test/",
+        "gear_count": "https://www.auto-brochures.com/makes/Ford/Taurus/Ford_US%20Taurus_1998.pdf#page=11"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 5.03936,
+    "width_m": 1.8542,
+    "wheelbase_m": 2.7559,
+    "rear_track_m": 1.55956,
+    "power_kw": 175.239,
+    "power_rpm": 6100,
+    "torque_nm": 311.838,
+    "torque_rpm": 4800,
+    "front_drive_fraction": 1,
+    "gear_count": 4
+  },
+  "ford-racing-2/49_coupe": {
+    "source": "Ford 1949 brochure and Henry Ford original club coupe",
+    "variant": "US 1949 Ford production coupe body",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2016/11/1949-Ford-Full-Line.pdf#page=8",
+      "https://www.thehenryford.org/collections/explore/artifact/332020"
+    ],
+    "notes": [
+      "Period brochure quotes body dimensions while museum quotes its preserved V8 specimen. The catalog does not establish a Six or V8, options or curb weight. The visibly customized movie coupe is separate."
+    ],
+    "evidence": {
+      "name": "FORD '49",
+      "field_sources": {
+        "length_m": "https://xr793.com/wp-content/uploads/2016/11/1949-Ford-Full-Line.pdf#page=8",
+        "width_m": "https://xr793.com/wp-content/uploads/2016/11/1949-Ford-Full-Line.pdf#page=8",
+        "wheelbase_m": "https://www.thehenryford.org/collections/explore/artifact/332020",
+        "front_drive_fraction": "https://xr793.com/wp-content/uploads/2016/11/1949-Ford-Full-Line.pdf#page=8"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_m": "primary",
+        "wheelbase_m": "primary",
+        "front_drive_fraction": "primary"
+      }
+    },
+    "length_m": 4.99872,
+    "width_m": 1.82118,
+    "wheelbase_m": 2.8956,
+    "front_drive_fraction": 0
+  },
+  "ford-racing-2/f150": {
+    "source": "Ford 2001 F-150 owner guide",
+    "variant": "US MY2001 F-150 Flareside 4x4, shared cab measurements",
+    "references": [
+      "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2001-F150-version-3_om_EN-US_01_2001.pdf#page=260"
+    ],
+    "notes": [
+      "Ford lists both Regular Cab and Super Cab Flareside 4x4, with different lengths and wheelbases. Body width, mirror width and rear track are common in the two applicable columns. Engine, cab, gearbox and unloaded mass are unresolved."
+    ],
+    "evidence": {
+      "name": "F-150 FLARESIDE 4X4",
+      "field_sources": {
+        "width_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2001-F150-version-3_om_EN-US_01_2001.pdf#page=260",
+        "width_with_mirrors_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2001-F150-version-3_om_EN-US_01_2001.pdf#page=260",
+        "rear_track_m": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2001-F150-version-3_om_EN-US_01_2001.pdf#page=260"
+      },
+      "field_source_types": {
+        "width_m": "primary",
+        "width_with_mirrors_m": "primary",
+        "rear_track_m": "primary"
+      }
+    },
+    "width_m": 2.03,
+    "width_with_mirrors_m": 2.279,
+    "rear_track_m": 1.661
+  },
+  "ford-racing-2/f150_2004": {
+    "source": "Ford 2004 FX4 brochure and MotorTrend road test",
+    "variant": "US MY2004 F-150 FX4 5.4 3V",
+    "references": [
+      "https://xr793.com/wp-content/uploads/2024/05/2004-Ford-Trucks.pdf#page=10",
+      "https://www.motortrend.com/reviews/2004-ford-f-150-fx4-2",
+      "https://www.fordf150.net/specs/04f150.php"
+    ],
+    "notes": [
+      "Ford establishes 5.4 3V as standard for all FX4 cabs and multiple axle options. MotorTrend corroborates output and transmission. The cab/bed, curb mass and transfer case drive fraction are unresolved."
+    ],
+    "evidence": {
+      "name": "F-150 FX4",
+      "field_sources": {
+        "power_kw": "https://www.motortrend.com/reviews/2004-ford-f-150-fx4-2",
+        "power_rpm": "https://www.motortrend.com/reviews/2004-ford-f-150-fx4-2",
+        "torque_nm": "https://www.motortrend.com/reviews/2004-ford-f-150-fx4-2",
+        "torque_rpm": "https://www.motortrend.com/reviews/2004-ford-f-150-fx4-2",
+        "gear_count": "https://www.motortrend.com/reviews/2004-ford-f-150-fx4-2",
+        "gears": "https://www.fordf150.net/specs/04f150.php",
+        "reverse_ratio": "https://www.fordf150.net/specs/04f150.php"
+      },
+      "field_source_types": {
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "gear_count": "primary",
+        "gears": "primary",
+        "reverse_ratio": "primary"
+      }
+    },
+    "power_kw": 223.71,
+    "power_rpm": 5000,
+    "torque_nm": 494.874,
+    "torque_rpm": 3750,
+    "gear_count": 4,
+    "gears": [
+      2.84,
+      1.55,
+      1,
+      0.7
+    ],
+    "reverse_ratio": 2.33
+  },
+  "gran-turismo-4/gt4_fdeu0005": {
+    "source": "Ford Focus RS owner supplement and Paris press materials",
+    "variant": "European Mk1 MY2002 Focus RS 2.0 turbo three-door",
+    "references": [
+      "https://www.theautochannel.com/news/2002/09/26/148071.html",
+      "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
+      "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=11",
+      "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html"
+    ],
+    "notes": [
+      "Ford owner supplement explicitly gives 1998 mm including mirrors. The supplemental curb entry is German Leergewicht and no subtraction for driver or fluids is inferred. Body-only width is withheld."
+    ],
+    "evidence": {
+      "name": "Ford FOCUS RS '02",
+      "field_sources": {
+        "length_m": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
+        "width_with_mirrors_m": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
+        "wheelbase_m": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
+        "rear_track_m": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
+        "mass_kg": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=11",
+        "power_kw": "https://www.theautochannel.com/news/2002/09/26/148071.html",
+        "power_rpm": "https://www.theautochannel.com/news/2002/09/26/148071.html",
+        "torque_nm": "https://www.theautochannel.com/news/2002/09/26/148071.html",
+        "torque_rpm": "https://www.theautochannel.com/news/2002/09/26/148071.html",
+        "front_drive_fraction": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=11",
+        "gear_count": "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html"
+      },
+      "field_source_types": {
+        "length_m": "primary",
+        "width_with_mirrors_m": "primary",
+        "wheelbase_m": "primary",
+        "rear_track_m": "primary",
+        "mass_kg": "primary",
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "length_m": 4.182,
+    "width_with_mirrors_m": 1.998,
+    "wheelbase_m": 2.615,
+    "rear_track_m": 1.514,
+    "mass_kg": 1355,
+    "power_kw": 158,
+    "power_rpm": 5500,
+    "torque_nm": 310,
+    "torque_rpm": 3500,
+    "front_drive_fraction": 1,
+    "gear_count": 5
+  },
+  "gran-turismo-4/gt4_fdeu0007": {
+    "source": "Ford Focus ST170 technical brochure",
+    "variant": "European Focus ST170 2.0 hatchback six-speed",
+    "references": [
+      "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13"
+    ],
+    "notes": [
+      "Ford quotes output for the European 173 PS Duratec-ST. The 2002 publication covers stock 3-door and 5-door hatchbacks and estate. No trim-specific curb or USA Focus SVT dimensions are inherited."
+    ],
+    "evidence": {
+      "name": "Ford FOCUS ST170 '03",
+      "field_sources": {
+        "power_kw": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+        "power_rpm": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+        "torque_nm": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+        "torque_rpm": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+        "front_drive_fraction": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+        "gear_count": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13"
+      },
+      "field_source_types": {
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary",
+        "front_drive_fraction": "primary",
+        "gear_count": "primary"
+      }
+    },
+    "power_kw": 127,
+    "power_rpm": 7000,
+    "torque_nm": 196,
+    "torque_rpm": 5500,
+    "front_drive_fraction": 1,
+    "gear_count": 6
+  },
+  "gran-turismo-4/gt4_fdeu0003": {
+    "source": "FIA RS200 road car record",
+    "variant": "Ford RS200 1.8 homologation road car, catalog model-year 1984",
+    "references": [
+      "https://historicdb.fia.com/range/rs"
+    ],
+    "notes": [
+      "FIA gives road car output separately from the rally specification. Its introductory material does not establish the condition of the exact game donor or a trustworthy unloaded curb mass. Selectable/disconnectable driveline split is not collapsed to a fixed ratio."
+    ],
+    "evidence": {
+      "name": "Ford RS200 '84",
+      "field_sources": {
+        "power_kw": "https://historicdb.fia.com/range/rs",
+        "power_rpm": "https://historicdb.fia.com/range/rs",
+        "torque_nm": "https://historicdb.fia.com/range/rs",
+        "torque_rpm": "https://historicdb.fia.com/range/rs"
+      },
+      "field_source_types": {
+        "power_kw": "primary",
+        "power_rpm": "primary",
+        "torque_nm": "primary",
+        "torque_rpm": "primary"
+      }
+    },
+    "power_kw": 186.425,
+    "power_rpm": 6500,
+    "torque_nm": 291.501,
+    "torque_rpm": 4500
   },
   "midnight-club-los-angeles/mcla_vp_am_vantage_07": {
     "source": "Aston Martin 4.3 Roadster brochure + estimates",
@@ -11300,7 +14450,9 @@
   "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08": {
     "source": "EPA stock reference + game estimates",
     "references": [
-      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+      "https://www.carmanualsonline.info/mercedes-benz-cl65amg-2008-c216-owner-s-manual/55",
+      "https://mybenzguy.com/DOG/2008/CL-Class_my08.pdf#page=7"
     ],
     "road_load": [
       217.5002441,
@@ -11353,7 +14505,11 @@
       ]
     },
     "power_kw": 449.657,
-    "gear_count": 5
+    "gear_count": 5,
+    "governed_speed_mps": 69.44444444444444,
+    "evidence": {
+      "speed_governor": "The MY2008 US owner manual gives 250 km/h as standard and separately identifies the 300 km/h increased-top-speed configuration. The stock profile has no equipment basis for the higher calibration."
+    }
   },
   "midnight-club-3-remix/mc3_vp_gallardo_04": {
     "source": "EPA stock reference + game estimates",
