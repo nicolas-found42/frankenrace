@@ -45,6 +45,7 @@ REFERENCE_ROLES = {
     "manufacturer test": "independent_measurement",
     "manufacturer claim": "published_claim",
     "publication estimate": "published_estimate",
+    "publisher-reported figure": "published_origin_unspecified",
     "electronic governor setting": "shared_model_input",
 }
 CALIBRATION_TARGETS = {

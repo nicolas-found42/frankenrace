@@ -171,35 +171,41 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MC3 native render geometry + game handling",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
           "errors": {
             "class_fallback": {
-              "absolute": 0.5350000000000001,
-              "relative": 0.12632821723730817,
-              "signed": -0.5350000000000001
+              "absolute": 1.1449999999999996,
+              "relative": 0.2363261093911248,
+              "signed": -1.1449999999999996
             },
             "exact_donor_id": null,
             "held_out_name_neighbor": null
           },
           "family": [
-            "scion",
-            "tc"
+            "unknown",
+            "eclipse"
           ],
-          "game": "midnight-club-3-remix",
-          "id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
-          "name": "Scion TC '05",
-          "nearest_ids": [],
-          "nearest_names": [],
-          "nearest_score_or_status": "no_cross_game_cross_family_name_candidate",
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
           "predictions": {
             "class_fallback": 3.7,
             "exact_donor_id": null,
             "held_out_name_neighbor": null
           },
           "provenance": "manufacturer_document",
-          "reference": 4.235,
+          "reference": 4.845,
           "urls": [
-            "https://www.scribd.com/document/400357173/2005tC-tech-pdf"
+            "https://charm.li/images/IMP21Q313/asian590/1164646759/"
           ]
         }
       },
@@ -227,22 +233,22 @@
             "0.1": 0.0
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 0.535,
-          "median_abs": 0.535,
-          "n": 1,
-          "p90_abs": 0.535,
-          "predicted": 1,
-          "reference_clusters": 1,
-          "relative_error_eligible": 1,
+          "mae": 0.84,
+          "median_abs": 0.84,
+          "n": 2,
+          "p90_abs": 1.145,
+          "predicted": 2,
+          "reference_clusters": 2,
+          "relative_error_eligible": 2,
           "relative_hits": {
             "0.01": 0,
             "0.03": 0,
             "0.1": 0
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.535
+          "signed_bias": -0.84
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
@@ -260,18 +266,18 @@
             "0.01": null,
             "0.1": null
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
             "0.1": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
+          "n": 2,
           "predicted": 0,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -296,18 +302,18 @@
             "0.01": null,
             "0.1": null
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
             "0.1": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
+          "n": 2,
           "predicted": 0,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -319,6 +325,45 @@
       },
       "same_support_vs_class": {},
       "sample": [
+        {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 1.1449999999999996,
+              "relative": 0.2363261093911248,
+              "signed": -1.1449999999999996
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 3.7,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 4.845,
+          "urls": [
+            "https://charm.li/images/IMP21Q313/asian590/1164646759/"
+          ]
+        },
         {
           "class_group": "CULTURE",
           "donor_source": "MC3 native render geometry + game handling",
@@ -440,7 +485,7 @@
           },
           "absolute_hits": {
             "0": 0,
-            "1": 1
+            "1": 2
           },
           "absolute_precision_predicted": {
             "0": 0.0,
@@ -452,15 +497,15 @@
             "1": 1.0
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
           "mae": 1,
-          "median_abs": 1,
-          "n": 1,
+          "median_abs": 1.0,
+          "n": 2,
           "p90_abs": 1,
-          "predicted": 1,
-          "reference_clusters": 1,
-          "relative_error_eligible": 1,
+          "predicted": 2,
+          "reference_clusters": 2,
+          "relative_error_eligible": 2,
           "relative_hits": {
             "0.01": 0,
             "0.03": 0,
@@ -471,8 +516,8 @@
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "0": 1.0,
-            "1": 1.0
+            "0": 0.5,
+            "1": 0.5
           },
           "absolute_hits": {
             "0": 1,
@@ -482,20 +527,20 @@
             "0": 1.0,
             "1": 1.0
           },
-          "abstain": 0,
+          "abstain": 1,
           "cluster_weighted_absolute_rate_all": {
-            "0": 1.0,
-            "1": 1.0
+            "0": 0.5,
+            "1": 0.5
           },
-          "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "coverage": 0.5,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
           "mae": 0,
           "median_abs": 0,
-          "n": 1,
+          "n": 2,
           "p90_abs": 0,
           "predicted": 1,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 1,
           "relative_hits": {
             "0.01": 1,
@@ -518,17 +563,17 @@
             "0": null,
             "1": null
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "0": 0.0,
             "1": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
+          "n": 2,
           "predicted": 0,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -617,6 +662,45 @@
       "sample": [
         {
           "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 1,
+              "relative": 0.2,
+              "signed": 1
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 6,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 5,
+          "urls": [
+            "https://charm.li/images/IMP21Q313/asian590/1164646759/"
+          ]
+        },
+        {
+          "class_group": "CULTURE",
           "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
@@ -681,18 +765,18 @@
             "0.1": 0.0
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
-          "predicted": 1,
-          "reference_clusters": 1,
+          "n": 2,
+          "predicted": 2,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
             "0.03": 0,
             "0.1": 0
           },
-          "shape_mismatch": 1
+          "shape_mismatch": 2
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
@@ -710,18 +794,18 @@
             "0.01": null,
             "0.1": null
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
             "0.1": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
+          "n": 2,
           "predicted": 0,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -746,18 +830,18 @@
             "0.01": null,
             "0.1": null
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
             "0.1": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
+          "n": 2,
           "predicted": 0,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -769,6 +853,56 @@
       },
       "same_support_vs_class": {},
       "sample": [
+        {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "shape_mismatch": true
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": [
+              3.5,
+              2.605388146113855,
+              1.9394421119744538,
+              1.4437141396035034,
+              1.0746959159142657,
+              0.8
+            ],
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": [
+            3.083,
+            1.684,
+            1.115,
+            0.833,
+            0.666
+          ],
+          "urls": [
+            "https://charm.li/images/IMP21Q313/asian590/1164646759/"
+          ]
+        },
         {
           "class_group": "CULTURE",
           "donor_source": "MC3 native render geometry + game handling",
@@ -820,39 +954,45 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "GT4 stock game data",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
           "errors": {
             "class_fallback": {
-              "absolute": 84.59999999999991,
-              "relative": 0.058344827586206835,
-              "signed": -84.59999999999991
+              "absolute": 128.84704999999985,
+              "relative": 0.08686823277349505,
+              "signed": -128.84704999999985
             },
             "exact_donor_id": {
-              "absolute": 75,
-              "relative": 0.05172413793103448,
-              "signed": 75
+              "absolute": 3.2470499999999447,
+              "relative": 0.0021891498115569788,
+              "signed": -3.2470499999999447
             },
             "held_out_name_neighbor": null
           },
           "family": [
-            "bmw",
-            "330i"
+            "unknown",
+            "eclipse"
           ],
-          "game": "gran-turismo-4",
-          "id": "gran-turismo-4/gt4_bmw_0013",
-          "name": "BMW 330i '05",
-          "nearest_ids": [],
-          "nearest_names": [],
-          "nearest_score_or_status": "no_cross_game_cross_family_name_candidate",
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
           "predictions": {
-            "class_fallback": 1365.4,
-            "exact_donor_id": 1525,
+            "class_fallback": 1354.4,
+            "exact_donor_id": 1480.0,
             "held_out_name_neighbor": null
           },
           "provenance": "manufacturer_document",
-          "reference": 1450,
+          "reference": 1483.24705,
           "urls": [
-            "https://www.kfz-handbuch.de/bmw/3er-reihe/e90-e91-e92-e93/6516dad5d67b3753997318?p=204"
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
           ]
         },
         "exact_donor_id": {
@@ -898,7 +1038,7 @@
           "absolute_hit_rate_all": {
             "1": 0.0,
             "10": 0.0,
-            "50": 0.5
+            "50": 0.333333
           },
           "absolute_hits": {
             "1": 0,
@@ -908,71 +1048,71 @@
           "absolute_precision_predicted": {
             "1": 0.0,
             "10": 0.0,
-            "50": 0.5
+            "50": 0.333333
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
             "1": 0.0,
             "10": 0.0,
-            "50": 0.5
+            "50": 0.333333
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 2,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 62.6070825,
-          "median_abs": 62.6070825,
-          "n": 2,
-          "p90_abs": 84.6,
-          "predicted": 2,
-          "reference_clusters": 2,
-          "relative_error_eligible": 2,
+          "mae": 84.68707167,
+          "median_abs": 84.6,
+          "n": 3,
+          "p90_abs": 128.84705,
+          "predicted": 3,
+          "reference_clusters": 3,
+          "relative_error_eligible": 3,
           "relative_hits": {
             "0.01": 0,
             "0.03": 0,
-            "0.1": 2
+            "0.1": 3
           },
           "shape_mismatch": 0,
-          "signed_bias": -21.9929175
+          "signed_bias": -57.61096167
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
             "1": 0.0,
-            "10": 0.0,
-            "50": 0.0
+            "10": 0.333333,
+            "50": 0.333333
           },
           "absolute_hits": {
             "1": 0,
-            "10": 0,
-            "50": 0
+            "10": 1,
+            "50": 1
           },
           "absolute_precision_predicted": {
             "1": 0.0,
-            "10": 0.0,
-            "50": 0.0
+            "10": 0.333333,
+            "50": 0.333333
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
             "1": 0.0,
-            "10": 0.0,
-            "50": 0.0
+            "10": 0.333333,
+            "50": 0.333333
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 2,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 136.3429175,
-          "median_abs": 136.3429175,
-          "n": 2,
+          "mae": 91.97762833,
+          "median_abs": 75,
+          "n": 3,
           "p90_abs": 197.685835,
-          "predicted": 2,
-          "reference_clusters": 2,
-          "relative_error_eligible": 2,
+          "predicted": 3,
+          "reference_clusters": 3,
+          "relative_error_eligible": 3,
           "relative_hits": {
-            "0.01": 0,
-            "0.03": 0,
-            "0.1": 1
+            "0.01": 1,
+            "0.03": 1,
+            "0.1": 2
           },
           "shape_mismatch": 0,
-          "signed_bias": -61.3429175
+          "signed_bias": -41.97762833
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -990,18 +1130,18 @@
             "10": null,
             "50": null
           },
-          "abstain": 2,
+          "abstain": 3,
           "cluster_weighted_absolute_rate_all": {
             "1": 0.0,
             "10": 0.0,
             "50": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 2,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
-          "n": 2,
+          "n": 3,
           "predicted": 0,
-          "reference_clusters": 2,
+          "reference_clusters": 3,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -1017,7 +1157,7 @@
             "absolute_hit_rate_all": {
               "1": 0.0,
               "10": 0.0,
-              "50": 0.5
+              "50": 0.333333
             },
             "absolute_hits": {
               "1": 0,
@@ -1027,75 +1167,118 @@
             "absolute_precision_predicted": {
               "1": 0.0,
               "10": 0.0,
-              "50": 0.5
+              "50": 0.333333
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "1": 0.0,
               "10": 0.0,
-              "50": 0.5
+              "50": 0.333333
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 2,
+            "distinct_reference_and_prediction_pairs": 3,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 62.6070825,
-            "median_abs": 62.6070825,
-            "n": 2,
-            "p90_abs": 84.6,
-            "predicted": 2,
-            "reference_clusters": 2,
-            "relative_error_eligible": 2,
+            "mae": 84.68707167,
+            "median_abs": 84.6,
+            "n": 3,
+            "p90_abs": 128.84705,
+            "predicted": 3,
+            "reference_clusters": 3,
+            "relative_error_eligible": 3,
             "relative_hits": {
               "0.01": 0,
               "0.03": 0,
-              "0.1": 2
+              "0.1": 3
             },
             "shape_mismatch": 0,
-            "signed_bias": -21.9929175
+            "signed_bias": -57.61096167
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
               "1": 0.0,
-              "10": 0.0,
-              "50": 0.0
+              "10": 0.333333,
+              "50": 0.333333
             },
             "absolute_hits": {
               "1": 0,
-              "10": 0,
-              "50": 0
+              "10": 1,
+              "50": 1
             },
             "absolute_precision_predicted": {
               "1": 0.0,
-              "10": 0.0,
-              "50": 0.0
+              "10": 0.333333,
+              "50": 0.333333
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "1": 0.0,
-              "10": 0.0,
-              "50": 0.0
+              "10": 0.333333,
+              "50": 0.333333
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 2,
+            "distinct_reference_and_prediction_pairs": 3,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 136.3429175,
-            "median_abs": 136.3429175,
-            "n": 2,
+            "mae": 91.97762833,
+            "median_abs": 75,
+            "n": 3,
             "p90_abs": 197.685835,
-            "predicted": 2,
-            "reference_clusters": 2,
-            "relative_error_eligible": 2,
+            "predicted": 3,
+            "reference_clusters": 3,
+            "relative_error_eligible": 3,
             "relative_hits": {
-              "0.01": 0,
-              "0.03": 0,
-              "0.1": 1
+              "0.01": 1,
+              "0.03": 1,
+              "0.1": 2
             },
             "shape_mismatch": 0,
-            "signed_bias": -61.3429175
+            "signed_bias": -41.97762833
           }
         }
       },
       "sample": [
+        {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 128.84704999999985,
+              "relative": 0.08686823277349505,
+              "signed": -128.84704999999985
+            },
+            "exact_donor_id": {
+              "absolute": 3.2470499999999447,
+              "relative": 0.0021891498115569788,
+              "signed": -3.2470499999999447
+            },
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 1354.4,
+            "exact_donor_id": 1480.0,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 1483.24705,
+          "urls": [
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
+          ]
+        },
         {
           "class_group": "CULTURE",
           "donor_source": "MC3 native render geometry + game handling",
@@ -1492,6 +1675,206 @@
         }
       ]
     },
+    "power_rpm": {
+      "common_support_all_methods": {},
+      "largest_numeric_error": {
+        "class_fallback": {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 30,
+              "relative": 0.005,
+              "signed": 30
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 6030,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 6000,
+          "urls": [
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
+          ]
+        }
+      },
+      "metrics": {
+        "class_fallback": {
+          "absolute_hit_rate_all": {
+            "250": 1.0,
+            "50": 1.0,
+            "500": 1.0
+          },
+          "absolute_hits": {
+            "250": 1,
+            "50": 1,
+            "500": 1
+          },
+          "absolute_precision_predicted": {
+            "250": 1.0,
+            "50": 1.0,
+            "500": 1.0
+          },
+          "abstain": 0,
+          "cluster_weighted_absolute_rate_all": {
+            "250": 1.0,
+            "50": 1.0,
+            "500": 1.0
+          },
+          "coverage": 1.0,
+          "distinct_reference_and_prediction_pairs": 1,
+          "duplicate_reference_prediction_rows": 0,
+          "mae": 30,
+          "median_abs": 30,
+          "n": 1,
+          "p90_abs": 30,
+          "predicted": 1,
+          "reference_clusters": 1,
+          "relative_error_eligible": 1,
+          "relative_hits": {
+            "0.01": 1,
+            "0.03": 1,
+            "0.1": 1
+          },
+          "shape_mismatch": 0,
+          "signed_bias": 30
+        },
+        "exact_donor_id": {
+          "absolute_hit_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "absolute_hits": {
+            "250": 0,
+            "50": 0,
+            "500": 0
+          },
+          "absolute_precision_predicted": {
+            "250": null,
+            "50": null,
+            "500": null
+          },
+          "abstain": 1,
+          "cluster_weighted_absolute_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "coverage": 0.0,
+          "distinct_reference_and_prediction_pairs": 1,
+          "duplicate_reference_prediction_rows": 0,
+          "n": 1,
+          "predicted": 0,
+          "reference_clusters": 1,
+          "relative_error_eligible": 0,
+          "relative_hits": {
+            "0.01": 0,
+            "0.03": 0,
+            "0.1": 0
+          },
+          "shape_mismatch": 0
+        },
+        "held_out_name_neighbor": {
+          "absolute_hit_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "absolute_hits": {
+            "250": 0,
+            "50": 0,
+            "500": 0
+          },
+          "absolute_precision_predicted": {
+            "250": null,
+            "50": null,
+            "500": null
+          },
+          "abstain": 1,
+          "cluster_weighted_absolute_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "coverage": 0.0,
+          "distinct_reference_and_prediction_pairs": 1,
+          "duplicate_reference_prediction_rows": 0,
+          "n": 1,
+          "predicted": 0,
+          "reference_clusters": 1,
+          "relative_error_eligible": 0,
+          "relative_hits": {
+            "0.01": 0,
+            "0.03": 0,
+            "0.1": 0
+          },
+          "shape_mismatch": 0
+        }
+      },
+      "same_support_vs_class": {},
+      "sample": [
+        {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 30,
+              "relative": 0.005,
+              "signed": 30
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 6030,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 6000,
+          "urls": [
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
+          ]
+        }
+      ]
+    },
     "reverse_ratio": {
       "common_support_all_methods": {},
       "largest_numeric_error": {
@@ -1575,7 +1958,7 @@
           "absolute_hit_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
-            "0.1": 0.5
+            "0.1": 0.333333
           },
           "absolute_hits": {
             "0.001": 0,
@@ -1585,31 +1968,31 @@
           "absolute_precision_predicted": {
             "0.001": 0.0,
             "0.01": 0.0,
-            "0.1": 0.5
+            "0.1": 0.333333
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
-            "0.1": 0.5
+            "0.1": 0.333333
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 2,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 0.22,
-          "median_abs": 0.22,
-          "n": 2,
+          "mae": 0.258,
+          "median_abs": 0.334,
+          "n": 3,
           "p90_abs": 0.357,
-          "predicted": 2,
-          "reference_clusters": 2,
-          "relative_error_eligible": 2,
+          "predicted": 3,
+          "reference_clusters": 3,
+          "relative_error_eligible": 3,
           "relative_hits": {
             "0.01": 0,
             "0.03": 1,
             "0.1": 2
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.22
+          "signed_bias": -0.03533333
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
@@ -1627,21 +2010,21 @@
             "0.01": 0.0,
             "0.1": 0.0
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
             "0.1": 0.0
           },
-          "coverage": 0.5,
-          "distinct_reference_and_prediction_pairs": 2,
+          "coverage": 0.333333,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
           "mae": 0.505,
           "median_abs": 0.505,
-          "n": 2,
+          "n": 3,
           "p90_abs": 0.505,
           "predicted": 1,
-          "reference_clusters": 2,
+          "reference_clusters": 3,
           "relative_error_eligible": 1,
           "relative_hits": {
             "0.01": 0,
@@ -1667,18 +2050,18 @@
             "0.01": null,
             "0.1": null
           },
-          "abstain": 2,
+          "abstain": 3,
           "cluster_weighted_absolute_rate_all": {
             "0.001": 0.0,
             "0.01": 0.0,
             "0.1": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 2,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
-          "n": 2,
+          "n": 3,
           "predicted": 0,
-          "reference_clusters": 2,
+          "reference_clusters": 3,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -1773,6 +2156,45 @@
         }
       },
       "sample": [
+        {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 0.3340000000000001,
+              "relative": 0.10549589387239422,
+              "signed": 0.3340000000000001
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 3.5,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 3.166,
+          "urls": [
+            "https://charm.li/images/IMP21Q313/asian590/1164646759/"
+          ]
+        },
         {
           "class_group": "CULTURE",
           "donor_source": "GT4 stock game data",
@@ -1947,28 +2369,28 @@
             "30": 0.0
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 714.02643073,
-          "median_abs": 714.02643073,
-          "n": 1,
+          "mae": 621.95391023,
+          "median_abs": 621.95391023,
+          "n": 2,
           "p90_abs": 714.02643073,
-          "predicted": 1,
-          "reference_clusters": 1,
-          "relative_error_eligible": 1,
+          "predicted": 2,
+          "reference_clusters": 2,
+          "relative_error_eligible": 2,
           "relative_hits": {
             "0.01": 0,
             "0.03": 0,
             "0.1": 0
           },
           "shape_mismatch": 0,
-          "signed_bias": 714.02643073
+          "signed_bias": 621.95391023
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "10": 1.0,
-            "2": 1.0,
-            "30": 1.0
+            "10": 0.5,
+            "2": 0.5,
+            "30": 0.5
           },
           "absolute_hits": {
             "10": 1,
@@ -1980,21 +2402,21 @@
             "2": 1.0,
             "30": 1.0
           },
-          "abstain": 0,
+          "abstain": 1,
           "cluster_weighted_absolute_rate_all": {
-            "10": 1.0,
-            "2": 1.0,
-            "30": 1.0
+            "10": 0.5,
+            "2": 0.5,
+            "30": 0.5
           },
-          "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "coverage": 0.5,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
           "mae": 0.08818,
           "median_abs": 0.08818,
-          "n": 1,
+          "n": 2,
           "p90_abs": 0.08818,
           "predicted": 1,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 1,
           "relative_hits": {
             "0.01": 1,
@@ -2020,18 +2442,18 @@
             "2": null,
             "30": null
           },
-          "abstain": 1,
+          "abstain": 2,
           "cluster_weighted_absolute_rate_all": {
             "10": 0.0,
             "2": 0.0,
             "30": 0.0
           },
           "coverage": 0.0,
-          "distinct_reference_and_prediction_pairs": 1,
+          "distinct_reference_and_prediction_pairs": 2,
           "duplicate_reference_prediction_rows": 0,
-          "n": 1,
+          "n": 2,
           "predicted": 0,
-          "reference_clusters": 1,
+          "reference_clusters": 2,
           "relative_error_eligible": 0,
           "relative_hits": {
             "0.01": 0,
@@ -2128,6 +2550,45 @@
       "sample": [
         {
           "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 529.8813897301643,
+              "relative": 1.826263815862234,
+              "signed": 529.8813897301643
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 820.0264307301643,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 290.145041,
+          "urls": [
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
+          ]
+        },
+        {
+          "class_group": "CULTURE",
           "donor_source": "GT4 stock game data + calibrated donor torque shape",
           "errors": {
             "class_fallback": {
@@ -2164,6 +2625,206 @@
           ]
         }
       ]
+    },
+    "torque_rpm": {
+      "common_support_all_methods": {},
+      "largest_numeric_error": {
+        "class_fallback": {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 1341.5999999999995,
+              "relative": 0.4471999999999998,
+              "signed": 1341.5999999999995
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 4341.599999999999,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 3000,
+          "urls": [
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
+          ]
+        }
+      },
+      "metrics": {
+        "class_fallback": {
+          "absolute_hit_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "absolute_hits": {
+            "250": 0,
+            "50": 0,
+            "500": 0
+          },
+          "absolute_precision_predicted": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "abstain": 0,
+          "cluster_weighted_absolute_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "coverage": 1.0,
+          "distinct_reference_and_prediction_pairs": 1,
+          "duplicate_reference_prediction_rows": 0,
+          "mae": 1341.6,
+          "median_abs": 1341.6,
+          "n": 1,
+          "p90_abs": 1341.6,
+          "predicted": 1,
+          "reference_clusters": 1,
+          "relative_error_eligible": 1,
+          "relative_hits": {
+            "0.01": 0,
+            "0.03": 0,
+            "0.1": 0
+          },
+          "shape_mismatch": 0,
+          "signed_bias": 1341.6
+        },
+        "exact_donor_id": {
+          "absolute_hit_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "absolute_hits": {
+            "250": 0,
+            "50": 0,
+            "500": 0
+          },
+          "absolute_precision_predicted": {
+            "250": null,
+            "50": null,
+            "500": null
+          },
+          "abstain": 1,
+          "cluster_weighted_absolute_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "coverage": 0.0,
+          "distinct_reference_and_prediction_pairs": 1,
+          "duplicate_reference_prediction_rows": 0,
+          "n": 1,
+          "predicted": 0,
+          "reference_clusters": 1,
+          "relative_error_eligible": 0,
+          "relative_hits": {
+            "0.01": 0,
+            "0.03": 0,
+            "0.1": 0
+          },
+          "shape_mismatch": 0
+        },
+        "held_out_name_neighbor": {
+          "absolute_hit_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "absolute_hits": {
+            "250": 0,
+            "50": 0,
+            "500": 0
+          },
+          "absolute_precision_predicted": {
+            "250": null,
+            "50": null,
+            "500": null
+          },
+          "abstain": 1,
+          "cluster_weighted_absolute_rate_all": {
+            "250": 0.0,
+            "50": 0.0,
+            "500": 0.0
+          },
+          "coverage": 0.0,
+          "distinct_reference_and_prediction_pairs": 1,
+          "duplicate_reference_prediction_rows": 0,
+          "n": 1,
+          "predicted": 0,
+          "reference_clusters": 1,
+          "relative_error_eligible": 0,
+          "relative_hits": {
+            "0.01": 0,
+            "0.03": 0,
+            "0.1": 0
+          },
+          "shape_mismatch": 0
+        }
+      },
+      "same_support_vs_class": {},
+      "sample": [
+        {
+          "class_group": "CULTURE",
+          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "errors": {
+            "class_fallback": {
+              "absolute": 1341.5999999999995,
+              "relative": 0.4471999999999998,
+              "signed": 1341.5999999999995
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "family": [
+            "unknown",
+            "eclipse"
+          ],
+          "game": "midnight-club-los-angeles",
+          "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "name": "1999 ECLIPSE GSX",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_lotu0011",
+            "gran-turismo-4/gt4_suzk0008"
+          ],
+          "nearest_names": [
+            "Lotus Elise 111S '03",
+            "Suzuki GSX-R/4 '01"
+          ],
+          "nearest_score_or_status": "0.400000",
+          "predictions": {
+            "class_fallback": 4341.599999999999,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": null
+          },
+          "provenance": "manufacturer_document",
+          "reference": 3000,
+          "urls": [
+            "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg"
+          ]
+        }
+      ]
     }
   },
   "input_sha256": {
@@ -2171,7 +2832,7 @@
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
     "assets/gt_stock.json": "8a089cce8b371ed0b7a0848e6f2875acd648a1ad5ffc1e6f0dc4965cbf76d240",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",
-    "assets/vehicle_specs.json": "95999e6ed5a4e0c5f251247700e1325d30fa17949fad0f8899a39caa5d12238d"
+    "assets/vehicle_specs.json": "8a38d3369ec5d0641544533176548426137b999479920339033705f627f6c789"
   },
   "lower_bound_checks": [
     {
@@ -22471,7 +23132,7 @@
   "published_profile_entries": 448,
   "reference_field_filter_counts": {
     "adjacent_or_representative_identity": 6,
-    "donor_informed_identity": 9,
+    "donor_informed_identity": 17,
     "primary_point": 1958,
     "profile_specific_estimates_excluded": 42,
     "published_operating_interval": 4,

@@ -1,18 +1,18 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 26158,
+  "field_checks": 26167,
   "checks_by_input_layer": {
     "MC3": 364,
     "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 19956,
+    "donor": 19955,
     "donor estimate": 233,
-    "external": 3638,
+    "external": 3647,
     "external estimate": 102,
     "hybrid chart": 2,
     "mesh": 453,
     "motorcycle constraint": 19,
-    "qualified bulk": 85
+    "qualified bulk": 86
   },
   "checks_by_field": {
     "axle_lift_area_m2": 1,
@@ -21,16 +21,16 @@
     "cvt": 5,
     "drag_area_m2": 15,
     "electric_drive": 1,
-    "final_drive": 1149,
+    "final_drive": 1150,
     "front_drive_fraction": 1228,
     "front_overhang_fraction": 935,
     "front_track_m": 1202,
     "front_weight": 753,
-    "gear_count": 1234,
-    "gears": 1144,
+    "gear_count": 1235,
+    "gears": 1145,
     "gearset_reduction": 25,
     "governed_speed_mps": 16,
-    "height_m": 914,
+    "height_m": 915,
     "hybrid": 2,
     "is_motorcycle": 1262,
     "lateral_mu": 1,
@@ -39,19 +39,19 @@
     "mass_kg": 1254,
     "motorcycle_fluids_and_battery_kg": 2,
     "motorcycle_fuel_l": 4,
-    "power_kw": 1239,
-    "power_rpm": 1168,
+    "power_kw": 1240,
+    "power_rpm": 1169,
     "rear_track_m": 1209,
     "redline_rpm": 1028,
-    "reverse_ratio": 1091,
+    "reverse_ratio": 1092,
     "road_load": 19,
     "service_brake_mu": 2,
     "steering_lock_rad": 17,
     "tire_mu": 1,
     "tire_radius_m": 752,
     "torque_curve": 541,
-    "torque_nm": 1107,
-    "torque_rpm": 1057,
+    "torque_nm": 1108,
+    "torque_rpm": 1058,
     "visible_width_m": 1262,
     "wheelbase_m": 1262,
     "width_m": 1262
@@ -79,7 +79,7 @@
     },
     "final_drive": {
       "donor": 1052,
-      "external": 95,
+      "external": 96,
       "external estimate": 2
     },
     "front_drive_fraction": {
@@ -106,12 +106,12 @@
     "gear_count": {
       "MC3": 69,
       "donor": 963,
-      "external": 199,
+      "external": 200,
       "external estimate": 3
     },
     "gears": {
       "donor": 1043,
-      "external": 96,
+      "external": 97,
       "external estimate": 5
     },
     "gearset_reduction": {
@@ -123,6 +123,7 @@
     },
     "height_m": {
       "donor": 884,
+      "external": 1,
       "qualified bulk": 30
     },
     "hybrid": {
@@ -146,8 +147,8 @@
     },
     "mass_kg": {
       "MC3": 75,
-      "donor": 967,
-      "external": 206,
+      "donor": 966,
+      "external": 207,
       "external estimate": 2,
       "qualified bulk": 4
     },
@@ -162,12 +163,12 @@
       "donor": 823,
       "external": 346,
       "external estimate": 3,
-      "qualified bulk": 2
+      "qualified bulk": 3
     },
     "power_rpm": {
       "MC3": 71,
       "donor": 801,
-      "external": 291,
+      "external": 292,
       "external estimate": 3,
       "qualified bulk": 2
     },
@@ -185,7 +186,7 @@
     },
     "reverse_ratio": {
       "donor": 1015,
-      "external": 52,
+      "external": 53,
       "external estimate": 2,
       "motorcycle constraint": 19,
       "qualified bulk": 3
@@ -216,13 +217,13 @@
     },
     "torque_nm": {
       "donor": 800,
-      "external": 303,
+      "external": 304,
       "external estimate": 2,
       "qualified bulk": 2
     },
     "torque_rpm": {
       "donor": 778,
-      "external": 275,
+      "external": 276,
       "external estimate": 2,
       "qualified bulk": 2
     },
@@ -316,6 +317,7 @@
     "Mazda 787B published overall height": 1,
     "Mazda Japanese launch nominal overall height": 2,
     "Mercedes-Benz period brochure overall height": 1,
+    "Mitsubishi US MY1999 Eclipse GSX nominal overall height": 1,
     "Nissan Heritage published overall height": 8,
     "Scion period brochure overall height": 1,
     "Swiss type approval nominal exterior height": 6,
@@ -341,7 +343,8 @@
       "qualified bulk": 2
     },
     "midnight-club-los-angeles": {
-      "no qualified exterior height": 61,
+      "external": 1,
+      "no qualified exterior height": 60,
       "qualified bulk": 3
     }
   },

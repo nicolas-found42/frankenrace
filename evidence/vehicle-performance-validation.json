@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 41,
-  "catalog_ids_without_references": 1221,
-  "sources": 56,
-  "published_observations": 215,
+  "catalog_ids_with_references": 42,
+  "catalog_ids_without_references": 1220,
+  "sources": 57,
+  "published_observations": 217,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -25,7 +25,7 @@
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 30
+      "with_reference": 31
     },
     "0–100 mph": {
       "unit": "s",
@@ -60,7 +60,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 25
+      "with_reference": 26
     },
     "quarter-mile exit speed": {
       "unit": "mph",
@@ -238,6 +238,13 @@
       "published_observations": 1,
       "comparisons": 1,
       "scored_comparisons": 1
+    },
+    "publisher-reported figure": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 2,
+      "comparisons": 2,
+      "scored_comparisons": 2
     }
   },
   "comparison_roles": {
@@ -275,6 +282,13 @@
       "published_observations": 1,
       "comparisons": 1,
       "scored_comparisons": 1
+    },
+    "published_origin_unspecified": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 2,
+      "comparisons": 2,
+      "scored_comparisons": 2
     },
     "shared_model_input": {
       "catalog_ids": 3,
@@ -314,11 +328,11 @@
       "scored_comparisons": 41
     },
     "same_configuration": {
-      "catalog_ids": 12,
-      "sources": 19,
-      "published_observations": 67,
-      "comparisons": 72,
-      "scored_comparisons": 72
+      "catalog_ids": 13,
+      "sources": 20,
+      "published_observations": 69,
+      "comparisons": 74,
+      "scored_comparisons": 74
     },
     "same_road_model_donor_inputs": {
       "catalog_ids": 11,
@@ -5238,6 +5252,50 @@
           "simulated_value": 154.9979326767414,
           "delta": -0.0020673232585863843,
           "simulated_governor_mph": 155.0
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "publisher-reported figure",
+      "published_value": 6.5,
+      "configuration": "Stock US 1999 Mitsubishi Eclipse GSX coupe, turbo 2.0 L, AWD, five-speed manual, P215/50VR17 Goodyear Eagle RS-A",
+      "published": "Carey Russ, The Auto Channel, 1999 Mitsubishi Eclipse GSX",
+      "source": "https://www.theautochannel.com/vehicles/new/reviews/1999/russ9847.html",
+      "reference_protocol": "The review publishes 0–60 mph and quarter-mile elapsed time. Measurement origin, instrumentation, rollout, operating load and conditions are unspecified. The listed 3157 lb is curb weight.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "physical_profile": "Mitsubishi US MY1999 Eclipse GSX brochure and service specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "published_origin_unspecified",
+          "simulated_value": 6.262023779800237,
+          "delta": -0.23797622019976306
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "publisher-reported figure",
+      "published_value": 15.1,
+      "configuration": "Stock US 1999 Mitsubishi Eclipse GSX coupe, turbo 2.0 L, AWD, five-speed manual, P215/50VR17 Goodyear Eagle RS-A",
+      "published": "Carey Russ, The Auto Channel, 1999 Mitsubishi Eclipse GSX",
+      "source": "https://www.theautochannel.com/vehicles/new/reviews/1999/russ9847.html",
+      "reference_protocol": "The review publishes 0–60 mph and quarter-mile elapsed time. Measurement origin, instrumentation, rollout, operating load and conditions are unspecified. The listed 3157 lb is curb weight.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+          "physical_profile": "Mitsubishi US MY1999 Eclipse GSX brochure and service specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "published_origin_unspecified",
+          "simulated_value": 14.787166648463069,
+          "delta": -0.3128333515369306
         }
       ]
     },

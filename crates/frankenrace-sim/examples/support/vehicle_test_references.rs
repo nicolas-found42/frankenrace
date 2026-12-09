@@ -89,6 +89,14 @@ const NSX_JAPAN_LAUNCH: RoadTest = RoadTest {
     endpoints: &[("0–100 km/h", 5.5), ("standing 400 m", 13.6)],
 };
 
+const ECLIPSE_GSX_RUSS: RoadTest = RoadTest {
+    configuration: "Stock US 1999 Mitsubishi Eclipse GSX coupe, turbo 2.0 L, AWD, five-speed manual, P215/50VR17 Goodyear Eagle RS-A",
+    published: "Carey Russ, The Auto Channel, 1999 Mitsubishi Eclipse GSX",
+    source: "https://www.theautochannel.com/vehicles/new/reviews/1999/russ9847.html",
+    protocol: "The review publishes 0–60 mph and quarter-mile elapsed time. Measurement origin, instrumentation, rollout, operating load and conditions are unspecified. The listed 3157 lb is curb weight.",
+    endpoints: &[("0–60 mph", 6.5), ("quarter-mile elapsed", 15.1)],
+};
+
 const PRIUS_THS_TEST: RoadTest = RoadTest {
     configuration: "2002 US Toyota Prius sedan, first-generation THS",
     published: "MotorTrend, High-Mileage Hybrids",
@@ -652,6 +660,11 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             &NSX_JAPAN_LAUNCH,
             "manufacturer claim",
             "exact Japanese-market 1990 Honda NSX five-speed coupe",
+        ),
+        "midnight-club-los-angeles/mcla_vp_mit_eclipse_99" => (
+            &ECLIPSE_GSX_RUSS,
+            "publisher-reported figure",
+            "exact model year, trim and transmission",
         ),
         "gran-turismo-4/gt4_acra0009" => (
             &ACURA_CL_TEST,
@@ -1225,5 +1238,34 @@ mod tests {
             assert!(reference(&id, "0–100 km/h").is_none());
             assert!(reference(&id, "top speed").is_none());
         }
+    }
+
+    #[test]
+    fn eclipse_gsx_published_figures_scope_exact_configuration_and_metrics() {
+        let gsx = "midnight-club-los-angeles/mcla_vp_mit_eclipse_99";
+        for (metric, value) in [("0–60 mph", 6.5), ("quarter-mile elapsed", 15.1)] {
+            let published = reference(gsx, metric).unwrap();
+            assert_eq!(published.value, value);
+            assert_eq!(published.kind, "publisher-reported figure");
+            assert_eq!(
+                published.model_match,
+                "exact model year, trim and transmission"
+            );
+            assert!(published.protocol.contains("Measurement origin"));
+            assert_eq!(
+                published.source,
+                "https://www.theautochannel.com/vehicles/new/reviews/1999/russ9847.html"
+            );
+            assert!(additional_reference(gsx, metric).is_none());
+            for other in [
+                "gran-turismo-4/gt4_mits0006",
+                "midnight-club-3-remix/mc3_vp_eclipse_04",
+                "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+            ] {
+                assert!(reference(other, metric).is_none());
+            }
+        }
+        assert!(reference(gsx, "0–100 km/h").is_none());
+        assert!(reference(gsx, "quarter-mile final 66-ft average").is_none());
     }
 }
