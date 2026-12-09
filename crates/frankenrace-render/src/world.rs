@@ -569,15 +569,23 @@ pub fn render_race_canvas(
 
         for (i, car) in sim.cars.iter().enumerate() {
             let spec = car_specs[i];
-            let (offset_y, width_scale) = if spec.is_bike() {
+            let (offset_x, offset_y, length_scale, width_scale) = if spec.is_bike() {
                 let (lean_sin, lean_cos) = car.dynamics.lean_rad.sin_cos();
                 let cg_height = spec.running_gear().operating_cg_height_m();
-                (lean_sin * cg_height * WORLD_UNITS_PER_METER, lean_cos)
+                (0.0, lean_sin * cg_height * WORLD_UNITS_PER_METER, 1.0, lean_cos)
             } else {
-                (car.body_roll * 0.7, 1.0 - car.body_roll.abs() * 0.035)
+                let cg_u = spec.running_gear().operating_cg_height_m() * WORLD_UNITS_PER_METER;
+                let roll_rad = car.dynamics.attitude.roll_rad.clamp(-0.14, 0.14);
+                let pitch_rad = car.dynamics.attitude.pitch_rad.clamp(-0.10, 0.10);
+                // Pitch > 0 = braking dive (weight/body shifts forward); roll > 0 = leans toward outside (-y).
+                let pitch_shift = pitch_rad * cg_u * 1.4;
+                let roll_shift = -roll_rad * cg_u * 1.8 + car.body_roll * 0.35;
+                let len_s = (1.0 - pitch_rad.abs() * 0.35).clamp(0.92, 1.0);
+                let wid_s = (1.0 - roll_rad.abs() * 0.45 - car.body_roll.abs() * 0.015).clamp(0.90, 1.0);
+                (pitch_shift, roll_shift, len_s, wid_s)
             };
-            let susp_xf = Affine::translate((0.0, car.heave + offset_y))
-                * Affine::scale_non_uniform(1.0, width_scale)
+            let susp_xf = Affine::translate((offset_x, car.heave + offset_y))
+                * Affine::scale_non_uniform(length_scale, width_scale)
                 * Affine::rotate(car.heave * 0.012);
             let wetness = water[sector_of(car.s)];
             draw_car_model(

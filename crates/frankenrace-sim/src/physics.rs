@@ -225,6 +225,8 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         prev_rr_x: 0.0,
         prev_rr_y: 0.0,
         has_prev_skid: false,
+        prev_wheel_pos: [[0.0; 2]; 4],
+        wheel_skidding: [false; 4],
         seg_idx: info.seg_idx,
         s: info.s,
         lat: info.lat,
@@ -416,6 +418,87 @@ pub fn emit_tire_effects(
     fx: &mut Effects,
     rng: &mut Rng,
 ) {
+    if !gear.is_motorcycle {
+        let positions = crate::chassis_suspension::wheel_body_positions(
+            gear.wheelbase_m,
+            gear.front_weight,
+            gear.effective_front_track_m(),
+            gear.rear_track_m.max(0.5),
+        );
+        let (sin_a, cos_a) = car.angle.sin_cos();
+        let mut any_skid = false;
+        for (i, [bx, by]) in positions.into_iter().enumerate() {
+            let wx = car.x + (bx * cos_a - by * sin_a) * WORLD_UNITS_PER_METER;
+            let wy = car.y + (bx * sin_a + by * cos_a) * WORLD_UNITS_PER_METER;
+            let w = car.dynamics.wheels[i];
+            let lockup = w.locked && car.speed > 25.0;
+            let wheelspin = w.slip_ratio.abs() > 0.28 && car.speed > 18.0;
+            let slide = w.slip_angle_rad.abs() > 0.24 && car.speed > 55.0;
+            let overheated_slip = w.temp_c > 112.0
+                && (w.slip_ratio.abs() > 0.14 || w.slip_angle_rad.abs() > 0.14)
+                && car.speed > 35.0;
+            let legacy_rear = i >= 2
+                && (basis.abs_lat > 78.0 || (car.handbrake && car.speed > 115.0));
+            let skidding = !w.on_grass && (lockup || wheelspin || slide || overheated_slip || legacy_rear);
+
+            if skidding {
+                any_skid = true;
+                let intensity = (if lockup { 0.95_f64 } else { 0.0_f64 })
+                    .max((w.slip_ratio.abs() - 0.18) * 1.4)
+                    .max((w.slip_angle_rad.abs() - 0.18) * 2.0)
+                    .max(car.drift_level)
+                    .clamp(0.2, 1.0);
+                if car.wheel_skidding[i] {
+                    let sk_alpha = (0.18 + intensity * 0.38).clamp(0.16, 0.56);
+                    fx.add_skid(
+                        car.prev_wheel_pos[i][0],
+                        car.prev_wheel_pos[i][1],
+                        wx,
+                        wy,
+                        sk_alpha,
+                    );
+                }
+                let heat_boost = ((w.temp_c - 95.0) / 40.0).clamp(0.0, 0.45);
+                let smoke_prob = (if lockup { 0.80 } else { 0.42 } + heat_boost).min(0.92);
+                if rng.next_f64() < smoke_prob {
+                    fx.spawn_particle(
+                        wx + (rng.next_f64() - 0.5) * 6.0,
+                        wy + (rng.next_f64() - 0.5) * 6.0,
+                        -car.vx * 0.14 + (rng.next_f64() - 0.5) * 34.0,
+                        -car.vy * 0.14 + (rng.next_f64() - 0.5) * 34.0,
+                        4.2 + intensity * 4.5 + rng.next_f64() * 3.5,
+                        0.40 + heat_boost * 0.25,
+                        COL_TIRE_SMOKE,
+                    );
+                }
+            }
+            if w.on_grass && car.speed > 45.0 && rng.next_f64() < 0.55 {
+                let col = if rng.next_f64() < 0.55 {
+                    COL_TURF_GREEN
+                } else {
+                    COL_TURF_BROWN
+                };
+                fx.spawn_particle(
+                    wx + (rng.next_f64() - 0.5) * 8.0,
+                    wy + (rng.next_f64() - 0.5) * 8.0,
+                    -car.vx * 0.25 + (rng.next_f64() - 0.5) * 65.0,
+                    -car.vy * 0.25 + (rng.next_f64() - 0.5) * 65.0,
+                    3.0 + rng.next_f64() * 3.0,
+                    0.35,
+                    col,
+                );
+            }
+            car.prev_wheel_pos[i] = [wx, wy];
+            car.wheel_skidding[i] = skidding;
+        }
+        car.prev_rl_x = car.prev_wheel_pos[2][0];
+        car.prev_rl_y = car.prev_wheel_pos[2][1];
+        car.prev_rr_x = car.prev_wheel_pos[3][0];
+        car.prev_rr_y = car.prev_wheel_pos[3][1];
+        car.has_prev_skid = any_skid;
+        return;
+    }
+
     let rear_axle = gear.wheelbase_m * gear.front_weight * WORLD_UNITS_PER_METER;
     let half_track = gear.rear_track_m * 0.5 * WORLD_UNITS_PER_METER;
     let rear_x = car.x - basis.nfx * rear_axle;
@@ -727,5 +810,45 @@ mod barrier_tests {
             ..Default::default()
         };
         assert!(barriers.wall_segment(&track, &folded, 1.0).is_none());
+    }
+
+    #[test]
+    fn per_wheel_lockup_and_grass_emit_localized_skids_and_particles() {
+        let track = straight_track();
+        let mut car = create_car(&track, crate::CAR_DEFS[0], 0);
+        let gear = crate::car_catalog()
+            .by_id("gran-turismo-4/gt4_bmw_0005")
+            .unwrap()
+            .running_gear();
+        car.speed = 180.0;
+        car.vx = 180.0;
+        car.angle = 0.0;
+        car.dynamics.wheels[0].locked = true;
+        car.dynamics.wheels[0].temp_c = 122.0;
+        car.dynamics.wheels[1].on_grass = true;
+        let basis = CarBasis {
+            nfx: 1.0,
+            nfy: 0.0,
+            nrx: 0.0,
+            nry: 1.0,
+            abs_lat: 0.0,
+        };
+        let mut fx = Effects::default();
+        let mut rng = Rng::new(7);
+        for step in 0..8 {
+            car.x += 5.0 * f64::from(step > 0);
+            emit_tire_effects(&mut car, &gear, &basis, &mut fx, &mut rng);
+        }
+        assert!(car.wheel_skidding[0], "locked FL tire must leave skidmarks");
+        assert!(!car.wheel_skidding[1], "off-track FR tire must not leave tarmac skidmarks");
+        assert!(!fx.skids.is_empty(), "locked front wheel must generate skid segments");
+        assert!(
+            fx.particles.iter().any(|p| p.color_id == COL_TIRE_SMOKE),
+            "locked hot front wheel must emit tire smoke"
+        );
+        assert!(
+            fx.particles.iter().any(|p| p.color_id == COL_TURF_GREEN || p.color_id == COL_TURF_BROWN),
+            "off-track right wheel must spray turf particles"
+        );
     }
 }

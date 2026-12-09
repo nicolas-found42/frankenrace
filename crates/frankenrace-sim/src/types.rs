@@ -340,6 +340,8 @@ pub struct CarState {
     pub prev_rr_x: f64,
     pub prev_rr_y: f64,
     pub has_prev_skid: bool,
+    pub prev_wheel_pos: [[f64; 2]; 4],
+    pub wheel_skidding: [bool; 4],
     pub seg_idx: i32,
     pub s: f64,
     pub lat: f64,

@@ -5,11 +5,71 @@ use frankenrace_sim::{
 };
 use masonry::core::BrushIndex;
 use masonry::imaging::{Composite, PaintSink, Painter};
-use masonry::kurbo::{Arc, BezPath, Cap, Circle, Point, Rect, RoundedRect, Stroke, Vec2};
+use masonry::kurbo::{Arc, BezPath, Cap, Circle, Line, Point, Rect, RoundedRect, Stroke, Vec2};
 use masonry::parley::{FontContext, FontWeight, LayoutContext};
 use masonry::peniko::{BlendMode, Color};
 
 use crate::text::{FontKind, TextAlign, draw_text};
+
+fn tire_temp_color(temp_c: f64) -> Color {
+    if temp_c < 55.0 {
+        Color::from_rgb8(0x38, 0xbd, 0xf8)
+    } else if temp_c < 75.0 {
+        Color::from_rgb8(0x22, 0xd3, 0xee)
+    } else if temp_c <= 105.0 {
+        Color::from_rgb8(0x38, 0xef, 0x7d)
+    } else if temp_c <= 122.0 {
+        Color::from_rgb8(0xff, 0xb7, 0x03)
+    } else {
+        Color::from_rgb8(0xff, 0x2a, 0x54)
+    }
+}
+
+fn draw_assist_pill<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    font_cx: &mut FontContext,
+    layout_cx: &mut LayoutContext<BrushIndex>,
+    bounds: Rect,
+    label: &str,
+    armed: bool,
+    active: bool,
+) {
+    let rr = RoundedRect::from_rect(bounds, 4.0);
+    let (bg, border, text_c) = if active {
+        (
+            Color::from_rgba8(255, 183, 3, 225),
+            Color::from_rgb8(0xff, 0xe0, 0x82),
+            Color::from_rgb8(0x0b, 0x0f, 0x16),
+        )
+    } else if armed {
+        (
+            Color::from_rgba8(0, 212, 255, 38),
+            Color::from_rgba8(0, 212, 255, 130),
+            Color::from_rgb8(0xe2, 0xe8, 0xf0),
+        )
+    } else {
+        (
+            Color::from_rgba8(255, 255, 255, 14),
+            Color::from_rgba8(255, 255, 255, 34),
+            Color::from_rgb8(0x64, 0x74, 0x8b),
+        )
+    };
+    painter.fill(rr, bg).draw();
+    painter.stroke(rr, &Stroke::new(1.0), border).draw();
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        label,
+        bounds.center().x,
+        bounds.y0 + 11.5,
+        9.0,
+        FontWeight::EXTRA_BOLD,
+        text_c,
+        TextAlign::Center,
+        FontKind::Mono,
+    );
+}
 
 fn draw_panel<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
@@ -401,7 +461,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         FontKind::Display,
     );
     let player = &sim.cars[player_idx];
-    let player_gear = sim.car_model_for(player.name).running_gear();
+    let player_gear = sim.effective_running_gear(player.name);
     draw_text(
         painter,
         font_cx,
@@ -452,6 +512,283 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             Color::from_rgb8(0x38, 0xef, 0x7d),
             TextAlign::Center,
             FontKind::Sans,
+        );
+    }
+
+    // 4b. 4-Wheel Chassis, Tire Heat, Attitude, Boost & Assists card (above Speedometer)
+    if vh >= 380.0 && !player_gear.is_motorcycle {
+        let ch_w = sp_w;
+        let ch_h = 114.0;
+        let ch_x = sp_x;
+        let ch_y = sp_y - ch_h - 10.0;
+        draw_panel(painter, ch_x, ch_y, ch_w, ch_h, 12.0, 36);
+
+        let d = &player.dynamics;
+        let static_corner_n = (player_gear.operating_mass_kg() * 9.81 * 0.25).max(100.0);
+
+        // 4-corner tire diagram: FL, FR (top), RL, RR (bottom)
+        let tire_coords = [
+            (ch_x + 14.0, ch_y + 12.0), // FL
+            (ch_x + 42.0, ch_y + 12.0), // FR
+            (ch_x + 14.0, ch_y + 42.0), // RL
+            (ch_x + 42.0, ch_y + 42.0), // RR
+        ];
+        // Subtle chassis H-frame behind tires
+        let frame_c = Color::from_rgba8(148, 163, 184, 70);
+        painter
+            .stroke(
+                Line::new((ch_x + 22.0, ch_y + 24.0), (ch_x + 50.0, ch_y + 24.0)),
+                &Stroke::new(2.0),
+                frame_c,
+            )
+            .draw();
+        painter
+            .stroke(
+                Line::new((ch_x + 22.0, ch_y + 54.0), (ch_x + 50.0, ch_y + 54.0)),
+                &Stroke::new(2.0),
+                frame_c,
+            )
+            .draw();
+        painter
+            .stroke(
+                Line::new((ch_x + 36.0, ch_y + 24.0), (ch_x + 36.0, ch_y + 54.0)),
+                &Stroke::new(2.0),
+                frame_c,
+            )
+            .draw();
+
+        let mut max_temp = 0.0_f64;
+        let mut any_abs = false;
+        let mut any_lock = false;
+        for (i, &(tx, ty)) in tire_coords.iter().enumerate() {
+            let w = d.wheels[i];
+            let temp = if w.temp_c > 1.0 { w.temp_c } else { 85.0 };
+            max_temp = max_temp.max(temp);
+            any_abs |= w.abs_active;
+            any_lock |= w.locked;
+
+            let rr = RoundedRect::new(tx, ty, tx + 16.0, ty + 24.0, 4.0);
+            let fill_c = tire_temp_color(temp);
+            painter.fill(rr, fill_c).draw();
+
+            // Load-share fill bar along the bottom of each tire icon
+            let load_frac = (w.load_n / (static_corner_n * 1.8)).clamp(0.0, 1.0);
+            let bar_h = 20.0 * load_frac;
+            if bar_h > 1.0 {
+                painter
+                    .fill(
+                        RoundedRect::new(tx + 3.0, ty + 22.0 - bar_h, tx + 13.0, ty + 22.0, 2.0),
+                        Color::from_rgba8(11, 15, 22, 130),
+                    )
+                    .draw();
+            }
+
+            let (stroke_w, border_c) = if w.locked {
+                (2.2, Color::from_rgb8(0xff, 0x2a, 0x54))
+            } else if w.abs_active {
+                (2.0, Color::from_rgb8(0xff, 0xb7, 0x03))
+            } else if w.on_grass {
+                (1.6, Color::from_rgb8(0x38, 0xef, 0x7d))
+            } else if w.on_curb {
+                (1.6, Color::from_rgb8(0xff, 0xd1, 0x66))
+            } else {
+                (1.0, Color::from_rgba8(255, 255, 255, 110))
+            };
+            painter.stroke(rr, &Stroke::new(stroke_w), border_c).draw();
+        }
+        let temp_note = if any_lock {
+            "LOCKUP".to_string()
+        } else {
+            format!("{max_temp:.0}°C")
+        };
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &temp_note,
+            ch_x + 36.0,
+            ch_y + 80.0,
+            9.5,
+            FontWeight::BOLD,
+            if any_lock {
+                Color::from_rgb8(0xff, 0x2a, 0x54)
+            } else {
+                tire_temp_color(max_temp)
+            },
+            TextAlign::Center,
+            FontKind::Mono,
+        );
+
+        // Right-top: Pitch & Roll Attitude scope
+        let sc_cx = ch_x + 120.0;
+        let sc_cy = ch_y + 30.0;
+        let sc_r = 18.0;
+        painter
+            .fill(Circle::new((sc_cx, sc_cy), sc_r), Color::from_rgba8(15, 23, 42, 220))
+            .draw();
+        painter
+            .stroke(
+                Circle::new((sc_cx, sc_cy), sc_r),
+                &Stroke::new(1.2),
+                Color::from_rgba8(148, 163, 184, 120),
+            )
+            .draw();
+        painter
+            .stroke(
+                Line::new((sc_cx - sc_r + 3.0, sc_cy), (sc_cx + sc_r - 3.0, sc_cy)),
+                &Stroke::new(0.8),
+                Color::from_rgba8(148, 163, 184, 80),
+            )
+            .draw();
+        painter
+            .stroke(
+                Line::new((sc_cx, sc_cy - sc_r + 3.0), (sc_cx, sc_cy + sc_r - 3.0)),
+                &Stroke::new(0.8),
+                Color::from_rgba8(148, 163, 184, 80),
+            )
+            .draw();
+        let roll_deg = d.attitude.roll_rad.to_degrees();
+        let pitch_deg = d.attitude.pitch_rad.to_degrees();
+        let dot_x = sc_cx + (roll_deg / 5.0).clamp(-1.0, 1.0) * (sc_r - 4.0);
+        // Pitch > 0 (braking dive) moves indicator upward toward front; squat moves downward.
+        let dot_y = sc_cy - (pitch_deg / 4.0).clamp(-1.0, 1.0) * (sc_r - 4.0);
+        painter
+            .fill(Circle::new((dot_x, dot_y), 3.6), Color::from_rgb8(0x00, 0xd4, 0xff))
+            .draw();
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &format!("R{roll_deg:+.1} P{pitch_deg:+.1}"),
+            sc_cx,
+            ch_y + 58.0,
+            8.5,
+            FontWeight::BOLD,
+            label_c,
+            TextAlign::Center,
+            FontKind::Mono,
+        );
+
+        // Right-middle: Turbo Boost bar (or AWD split / G-force bar for NA cars)
+        let bx = ch_x + 74.0;
+        let by = ch_y + 66.0;
+        let bw = 90.0;
+        let bh = 12.0;
+        if let Some(turbo) = player_gear.turbo {
+            let boost_frac = d.turbo_boost.clamp(0.0, 1.0);
+            let boost_bar = boost_frac * turbo.peak_boost_bar;
+            painter
+                .fill(
+                    RoundedRect::new(bx, by, bx + bw, by + bh, 3.0),
+                    Color::from_rgba8(255, 255, 255, 24),
+                )
+                .draw();
+            if boost_frac > 0.01 {
+                let bc = if boost_frac > 0.85 {
+                    Color::from_rgb8(0xff, 0xb7, 0x03)
+                } else {
+                    Color::from_rgb8(0x00, 0xd4, 0xff)
+                };
+                painter
+                    .fill(
+                        RoundedRect::new(bx, by, bx + bw * boost_frac, by + bh, 3.0),
+                        bc,
+                    )
+                    .draw();
+            }
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                &format!("BST {boost_bar:.2}b"),
+                bx + bw * 0.5,
+                by + 9.5,
+                8.5,
+                FontWeight::EXTRA_BOLD,
+                Color::from_rgb8(0xf8, 0xfa, 0xfc),
+                TextAlign::Center,
+                FontKind::Mono,
+            );
+        } else if player_gear.is_awd() {
+            let f_pct = (d.active_front_drive_fraction * 100.0).round() as i32;
+            painter
+                .fill(
+                    RoundedRect::new(bx, by, bx + bw, by + bh, 3.0),
+                    Color::from_rgba8(255, 255, 255, 24),
+                )
+                .draw();
+            painter
+                .fill(
+                    RoundedRect::new(bx, by, bx + bw * d.active_front_drive_fraction.clamp(0.0, 1.0), by + bh, 3.0),
+                    Color::from_rgb8(0x00, 0xd4, 0xff),
+                )
+                .draw();
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                &format!("AWD {f_pct}% F"),
+                bx + bw * 0.5,
+                by + 9.5,
+                8.5,
+                FontWeight::EXTRA_BOLD,
+                Color::from_rgb8(0xf8, 0xfa, 0xfc),
+                TextAlign::Center,
+                FontKind::Mono,
+            );
+        } else {
+            let g_total = (d.ax_mps2.hypot(d.ay_mps2) / 9.81).min(4.0);
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                &format!("{g_total:.2}G LAT {:.1}", d.ay_mps2.abs() / 9.81),
+                bx + bw * 0.5,
+                by + 9.5,
+                8.5,
+                FontWeight::BOLD,
+                label_c,
+                TextAlign::Center,
+                FontKind::Mono,
+            );
+        }
+
+        // Bottom strip: ABS / TCS / ASM status pills
+        let abs_resolved = player_gear.assists.abs_mode.resolve(player_gear.abs_enabled);
+        let abs_armed = abs_resolved[0] || abs_resolved[1];
+        let tcs_lvl = player_gear.assists.tcs_clamped();
+        let tcs_lbl = if tcs_lvl > 0 {
+            format!("TCS{tcs_lvl}")
+        } else {
+            "TCS".to_string()
+        };
+        let pill_y = ch_y + ch_h - 24.0;
+        draw_assist_pill(
+            painter,
+            font_cx,
+            layout_cx,
+            Rect::new(ch_x + 12.0, pill_y, ch_x + 58.0, pill_y + 16.0),
+            "ABS",
+            abs_armed,
+            any_abs,
+        );
+        draw_assist_pill(
+            painter,
+            font_cx,
+            layout_cx,
+            Rect::new(ch_x + 65.0, pill_y, ch_x + 111.0, pill_y + 16.0),
+            &tcs_lbl,
+            tcs_lvl > 0,
+            d.tcs_active,
+        );
+        draw_assist_pill(
+            painter,
+            font_cx,
+            layout_cx,
+            Rect::new(ch_x + 118.0, pill_y, ch_x + 164.0, pill_y + 16.0),
+            "ASM",
+            player_gear.assists.asm_enabled,
+            d.asm_active,
         );
     }
 
