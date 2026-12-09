@@ -1,5 +1,7 @@
 mod barrier_impact;
 pub mod car_catalog;
+pub mod chassis_suspension;
+pub mod driveline;
 pub mod dynamics;
 pub mod hybrid;
 pub mod mc3_handling;
@@ -7,6 +9,7 @@ mod motorcycle;
 pub mod physics;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod telemetry;
+pub mod tire;
 pub mod track_catalog;
 pub mod types;
 pub mod vehicle;

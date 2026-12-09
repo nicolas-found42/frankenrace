@@ -1,0 +1,279 @@
+//! Non-linear Pacejka Magic-Formula combined-slip tire model with concave
+//! load sensitivity, staggered tire width scaling, dynamic camber, and thermal state.
+
+pub const OPTIMAL_TIRE_TEMP_C: f64 = 85.0;
+const AMBIENT_TIRE_TEMP_C: f64 = 25.0;
+
+// Normalized Pacejka Magic Formula shape parameters:
+//   B chosen so M(1.0) == 1.00000 exactly at sigma = 1.0 (PEAK_SLIP_RATIO = 0.11),
+//   initial slope = B * C = 2.2546, progressive post-peak drop-off to ~0.78 at full lockup.
+const PACEJKA_B: f64 = 1.52335605;
+const PACEJKA_C: f64 = 1.48;
+const PACEJKA_E: f64 = -0.50;
+const PACEJKA_INITIAL_SLOPE: f64 = PACEJKA_B * PACEJKA_C;
+
+/// Longitudinal slip ratio at peak traction/braking force (~11% for radial tires).
+pub const PEAK_SLIP_RATIO: f64 = 0.11;
+
+/// Concave load sensitivity coefficient: at N = N_ref, multiplier is 1.0;
+/// heavier loads yield lower effective mu and lateral load transfer costs net axle grip.
+const LOAD_SENSITIVITY_K: f64 = 0.16;
+
+/// Per-axle tire geometry and surface response multipliers.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct TireSpec {
+    pub front_width_m: f64,
+    pub rear_width_m: f64,
+    pub front_radius_m: f64,
+    pub rear_radius_m: f64,
+    /// Relative grip multiplier on wet tarmac (GT4 default street ~0.80).
+    pub wet_grip_scale: f64,
+    /// Relative grip multiplier on grass/off-track (baseline 0.53).
+    pub grass_grip_scale: f64,
+}
+
+impl TireSpec {
+    pub fn default_with_radius(radius_m: f64) -> Self {
+        let r = if radius_m.is_finite() && radius_m > 0.05 {
+            radius_m
+        } else {
+            0.32
+        };
+        Self {
+            front_width_m: 0.215,
+            rear_width_m: 0.215,
+            front_radius_m: r,
+            rear_radius_m: r,
+            wet_grip_scale: 0.80,
+            grass_grip_scale: 0.53,
+        }
+    }
+
+    pub fn is_valid(&self) -> bool {
+        self.front_width_m.is_finite()
+            && self.front_width_m > 0.04
+            && self.rear_width_m.is_finite()
+            && self.rear_width_m > 0.04
+            && self.front_radius_m.is_finite()
+            && self.front_radius_m > 0.05
+            && self.rear_radius_m.is_finite()
+            && self.rear_radius_m > 0.05
+            && self.wet_grip_scale.is_finite()
+            && self.wet_grip_scale > 0.0
+            && self.grass_grip_scale.is_finite()
+            && self.grass_grip_scale > 0.0
+    }
+
+    /// Reference corner vertical load accounting for staggered front/rear tire width.
+    /// Wider tires sustain higher vertical load before load-sensitivity reduces effective mu.
+    pub fn corner_reference_loads(&self, static_weight_n: f64) -> [f64; 4] {
+        let mean_w = 0.5 * (self.front_width_m + self.rear_width_m).max(0.05);
+        let front_scale = (self.front_width_m / mean_w).clamp(0.65, 1.45).powf(0.75);
+        let rear_scale = (self.rear_width_m / mean_w).clamp(0.65, 1.45).powf(0.75);
+        let base = (0.25 * static_weight_n).max(100.0);
+        let nf = base * front_scale;
+        let nr = base * rear_scale;
+        [nf, nf, nr, nr]
+    }
+
+    /// Cornering stiffness width scaling factor `[front, rear]` relative to mean tire width.
+    pub fn cornering_stiffness_scales(&self) -> [f64; 2] {
+        let mean_w = 0.5 * (self.front_width_m + self.rear_width_m).max(0.05);
+        [
+            (self.front_width_m / mean_w).clamp(0.70, 1.40).sqrt(),
+            (self.rear_width_m / mean_w).clamp(0.70, 1.40).sqrt(),
+        ]
+    }
+
+    pub fn wheel_radii(&self) -> [f64; 4] {
+        [
+            self.front_radius_m,
+            self.front_radius_m,
+            self.rear_radius_m,
+            self.rear_radius_m,
+        ]
+    }
+}
+
+/// Concave tire load-sensitivity multiplier.
+/// Equals 1.0 at `load_n == ref_load_n`, strictly decreases with load so lateral
+/// weight transfer reduces net axle grip and heavier axles saturate earlier.
+pub fn load_sensitivity_factor(load_n: f64, ref_load_n: f64) -> f64 {
+    if load_n <= 0.0 || ref_load_n <= 0.0 {
+        return 0.0;
+    }
+    let ratio = (load_n / ref_load_n).clamp(0.15, 2.8);
+    (1.0 + LOAD_SENSITIVITY_K) / (1.0 + LOAD_SENSITIVITY_K * ratio)
+}
+
+/// Grip multiplier from road-relative wheel camber (`camber_rad < 0` = negative camber).
+/// Equals 1.0 at zero camber, peaks gently near -1.7°, and drops under excessive positive roll camber.
+pub fn camber_grip_factor(camber_rad: f64) -> f64 {
+    let deg = camber_rad.to_degrees();
+    (1.0 + 0.015 * (-deg).clamp(-4.0, 3.0) - 0.0045 * deg * deg).clamp(0.90, 1.035)
+}
+
+/// Thermal grip multiplier: flat 1.0 inside 75–105 °C optimal window,
+/// tapering when cold or overheated during sustained sliding.
+pub fn thermal_grip_factor(temp_c: f64) -> f64 {
+    if temp_c < 75.0 {
+        let t = ((temp_c - AMBIENT_TIRE_TEMP_C) / (75.0 - AMBIENT_TIRE_TEMP_C)).clamp(0.0, 1.0);
+        0.92 + 0.08 * t
+    } else if temp_c > 105.0 {
+        let t = ((temp_c - 105.0) / 50.0).clamp(0.0, 1.0);
+        1.0 - 0.14 * t
+    } else {
+        1.0
+    }
+}
+
+/// Exponentially stable per-wheel tread temperature update.
+pub fn step_tire_temp(temp_c: f64, slip_power_w: f64, speed_mps: f64, dt: f64) -> f64 {
+    if dt <= 0.0 || !temp_c.is_finite() {
+        return OPTIMAL_TIRE_TEMP_C;
+    }
+    // Effective tread thermal mass ~2800 J/°C; airflow cooling grows with road speed.
+    let heat_rate_c_s = (slip_power_w.max(0.0) * 0.00032).min(45.0);
+    let cool_coeff = 0.012 + 0.0018 * speed_mps.abs().min(100.0);
+    // Keep baseline rolling equilibrium near optimal operating window during normal driving
+    // so tires do not artificially freeze on long straights, while heating under heavy sliding.
+    let eq_ambient = AMBIENT_TIRE_TEMP_C + 55.0 * (speed_mps.abs() / 15.0).clamp(0.0, 1.0);
+    let target = (eq_ambient + heat_rate_c_s / cool_coeff).clamp(AMBIENT_TIRE_TEMP_C, 165.0);
+    let next = temp_c + (target - temp_c) * -(-cool_coeff * dt).exp_m1();
+    next.clamp(AMBIENT_TIRE_TEMP_C, 165.0)
+}
+
+/// Normalized Pacejka Magic Formula magnitude `M(sigma) in [0, 1]`.
+pub fn magic_formula(sigma: f64) -> f64 {
+    if sigma <= 0.0 || !sigma.is_finite() {
+        return 0.0;
+    }
+    let bx = PACEJKA_B * sigma;
+    let shaped = bx - PACEJKA_E * (bx - bx.atan());
+    (PACEJKA_C * shaped.atan()).sin().max(0.0)
+}
+
+/// Combined-slip Pacejka wheel force evaluation.
+///
+/// Returns `(fx_n, fy_n, dfx_dkappa_n)` in the wheel's steered frame, where `dfx_dkappa_n >= 0`
+/// is the positive regularized longitudinal stiffness used by the implicit wheel-spin solver.
+#[allow(clippy::too_many_arguments)]
+pub fn combined_slip_force(
+    slip_ratio: f64,
+    slip_angle_rad: f64,
+    load_n: f64,
+    ref_load_n: f64,
+    base_mu_x: f64,
+    base_mu_y: f64,
+    cornering_stiffness_per_load: f64,
+    camber_rad: f64,
+    side_sign: f64,
+    temp_c: f64,
+) -> (f64, f64, f64) {
+    if load_n <= 0.0 || !load_n.is_finite() {
+        return (0.0, 0.0, 0.0);
+    }
+    let load_scale = load_sensitivity_factor(load_n, ref_load_n);
+    let thermal = thermal_grip_factor(temp_c);
+    let camber_scale = camber_grip_factor(camber_rad);
+
+    let mu_x = (base_mu_x * load_scale * thermal).max(0.0);
+    let mu_y = (base_mu_y * load_scale * thermal * camber_scale).max(0.0);
+    if mu_x <= 0.0 && mu_y <= 0.0 {
+        return (0.0, 0.0, 0.0);
+    }
+
+    let tan_alpha = slip_angle_rad.clamp(-1.45, 1.45).tan();
+    let tan_alpha_peak = if mu_y > 0.0 && cornering_stiffness_per_load > 0.0 {
+        (PACEJKA_INITIAL_SLOPE * mu_y / cornering_stiffness_per_load).max(0.04)
+    } else {
+        0.18
+    };
+
+    let sigma_x = slip_ratio / PEAK_SLIP_RATIO;
+    let sigma_y = tan_alpha / tan_alpha_peak;
+    let sigma = sigma_x.hypot(sigma_y);
+
+    // Subtle camber thrust (cancels symmetrically across left/right wheels at zero roll).
+    let camber_thrust = 0.45 * load_n * side_sign * camber_rad.clamp(-0.18, 0.18) * (mu_y / 1.0).min(1.5);
+
+    if sigma < 1e-12 {
+        let dfx_dkappa = PACEJKA_INITIAL_SLOPE * mu_x * load_n / PEAK_SLIP_RATIO;
+        return (0.0, camber_thrust, dfx_dkappa);
+    }
+
+    let mag = magic_formula(sigma);
+    let fx = mu_x * load_n * mag * (sigma_x / sigma);
+    let fy_slip = -mu_y * load_n * mag * (sigma_y / sigma);
+    // Keep combined force inside the tire's lateral budget including camber thrust.
+    let fy = (fy_slip + camber_thrust).clamp(-mu_y * load_n * 1.05, mu_y * load_n * 1.05);
+
+    // Positive regularized longitudinal stiffness for unconditionally stable implicit wheel solve.
+    let dfx_dkappa = (PACEJKA_INITIAL_SLOPE * mu_x * load_n / PEAK_SLIP_RATIO) / (1.0 + sigma * sigma);
+    (fx, fy, dfx_dkappa)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pacejka_peaks_near_nominal_slip_and_drops_off_past_peak() {
+        let peak = magic_formula(1.0);
+        let deep_drift = magic_formula(4.5);
+        let full_lock = magic_formula(9.0);
+        assert!((peak - 1.0).abs() < 1e-6, "peak={peak}");
+        assert!(deep_drift < peak - 0.12, "deep_drift={deep_drift}");
+        assert!(full_lock < deep_drift, "full_lock={full_lock}");
+        assert!(full_lock > 0.74, "full_lock should remain realistic sliding friction: {full_lock}");
+    }
+
+    #[test]
+    fn concave_load_sensitivity_reduces_net_axle_grip_under_lateral_transfer() {
+        let n0 = 3500.0;
+        let equal_grip = 2.0 * n0 * load_sensitivity_factor(n0, n0);
+        let transferred_grip = (n0 + 2000.0) * load_sensitivity_factor(n0 + 2000.0, n0)
+            + (n0 - 2000.0) * load_sensitivity_factor(n0 - 2000.0, n0);
+        assert!((equal_grip - 2.0 * n0).abs() < 1e-9);
+        assert!(
+            transferred_grip < equal_grip * 0.97,
+            "load transfer must reduce net axle grip: {transferred_grip} vs {equal_grip}"
+        );
+    }
+
+    #[test]
+    fn staggered_wider_rear_tires_raise_rear_grip_capacity_over_narrow_fronts() {
+        let staggered = TireSpec {
+            front_width_m: 0.215,
+            rear_width_m: 0.255,
+            ..TireSpec::default_with_radius(0.315)
+        };
+        let refs = staggered.corner_reference_loads(1270.0 * 9.81);
+        let scales = staggered.cornering_stiffness_scales();
+        assert!(refs[2] > refs[0] * 1.10);
+        assert!(scales[1] > scales[0] * 1.05);
+        // Under identical heavy load, the wider rear tire retains higher effective mu.
+        let (_, fy_f, _) = combined_slip_force(0.0, 0.12, 4200.0, refs[0], 1.0, 1.0, 9.0 * scales[0], 0.0, 1.0, OPTIMAL_TIRE_TEMP_C);
+        let (_, fy_r, _) = combined_slip_force(0.0, 0.12, 4200.0, refs[2], 1.0, 1.0, 9.0 * scales[1], 0.0, 1.0, OPTIMAL_TIRE_TEMP_C);
+        assert!(fy_r.abs() > fy_f.abs());
+    }
+
+    #[test]
+    fn negative_camber_boosts_grip_while_excessive_positive_roll_camber_penalizes_it() {
+        assert!((camber_grip_factor(0.0) - 1.0).abs() < 1e-12);
+        assert!(camber_grip_factor((-1.5_f64).to_radians()) > 1.005);
+        assert!(camber_grip_factor((2.5_f64).to_radians()) < 0.95);
+    }
+
+    #[test]
+    fn thermal_model_is_flat_in_optimal_window_and_fades_when_overheated() {
+        assert_eq!(thermal_grip_factor(85.0), 1.0);
+        assert_eq!(thermal_grip_factor(100.0), 1.0);
+        assert!(thermal_grip_factor(145.0) < 0.90);
+        let mut temp = OPTIMAL_TIRE_TEMP_C;
+        for _ in 0..600 {
+            temp = step_tire_temp(temp, 45_000.0, 20.0, 1.0 / 60.0);
+        }
+        assert!(temp > 110.0, "sustained heavy sliding should overheat tread: {temp}");
+    }
+}
