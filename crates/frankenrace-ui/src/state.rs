@@ -47,7 +47,6 @@ pub struct AppState {
     pub expanded_lang_source: String,
     pub selected_diary_hit: usize,
     pub frame_counter: u64,
-    #[cfg(not(target_arch = "wasm32"))]
     recorder: Option<frankenrace_sim::telemetry::RaceRecorder>,
     last_tick: Option<Instant>,
 }
@@ -78,7 +77,6 @@ impl AppState {
             expanded_lang_source: String::new(),
             selected_diary_hit: 0,
             frame_counter: 0,
-            #[cfg(not(target_arch = "wasm32"))]
             recorder: std::env::var_os("FRANKENRACE_TELEMETRY_JSONL").and_then(|path| {
                 frankenrace_sim::telemetry::RaceRecorder::create(std::path::Path::new(&path))
                     .inspect_err(|e| eprintln!("Could not start race telemetry at {path:?}: {e}"))
@@ -126,11 +124,9 @@ impl AppState {
         }
 
         let (vw, vh) = self.viewport;
-        #[cfg(not(target_arch = "wasm32"))]
         let previous_time = self.sim.race_time;
         self.sim.step(dt, self.input, vw.max(320.0), vh.max(240.0));
         self.frame_counter = self.frame_counter.wrapping_add(1);
-        #[cfg(not(target_arch = "wasm32"))]
         if self.sim.race_time > previous_time
             && let Some(recorder) = &mut self.recorder
             && let Err(e) = recorder.frame(self.frame_counter, &self.sim)
@@ -171,58 +167,40 @@ impl AppState {
     }
 
     pub fn export_season_file(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(path) = rfd::FileDialog::new()
+            .set_file_name("frankenrace-season.json")
+            .add_filter("Frankenrace Season", &["json"])
+            .save_file()
         {
-            if let Some(path) = rfd::FileDialog::new()
-                .set_file_name("frankenrace-season.json")
-                .add_filter("Frankenrace Season", &["json"])
-                .save_file()
-            {
-                match std::fs::write(&path, &self.sim.saved_season_json) {
-                    Ok(()) => {
-                        self.sim.save_state = format!("Exported to {}", path.display());
-                    }
-                    Err(e) => {
-                        self.sim.save_state = format!("Export failed: {e}");
-                    }
+            match std::fs::write(&path, &self.sim.saved_season_json) {
+                Ok(()) => {
+                    self.sim.save_state = format!("Exported to {}", path.display());
+                }
+                Err(e) => {
+                    self.sim.save_state = format!("Export failed: {e}");
                 }
             }
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            self.sim.save_state = format!(
-                "Season JSON ready ({} rounds, {} bytes).",
-                self.sim.season.rounds.len(),
-                self.sim.saved_season_json.len()
-            );
         }
     }
 
     pub fn import_season_file(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(path) = rfd::FileDialog::new()
+            .add_filter("Frankenrace Season", &["json"])
+            .pick_file()
         {
-            if let Some(path) = rfd::FileDialog::new()
-                .add_filter("Frankenrace Season", &["json"])
-                .pick_file()
-            {
-                match std::fs::read_to_string(&path) {
-                    Ok(text) => match self.sim.commit_season(&text, true) {
-                        Ok(()) => {
-                            self.sim.save_state = format!("Imported {}", path.display());
-                        }
-                        Err(e) => {
-                            self.sim.save_state = format!("Invalid season: {e}");
-                        }
-                    },
-                    Err(e) => {
-                        self.sim.save_state = format!("Read failed: {e}");
+            match std::fs::read_to_string(&path) {
+                Ok(text) => match self.sim.commit_season(&text, true) {
+                    Ok(()) => {
+                        self.sim.save_state = format!("Imported {}", path.display());
                     }
+                    Err(e) => {
+                        self.sim.save_state = format!("Invalid season: {e}");
+                    }
+                },
+                Err(e) => {
+                    self.sim.save_state = format!("Read failed: {e}");
                 }
             }
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            self.sim.save_state = "Use native desktop build for file import.".into();
         }
     }
 }

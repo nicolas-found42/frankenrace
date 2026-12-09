@@ -1,5 +1,4 @@
 //! Records a fixed-step Practice session on a catalog route without opening a window.
-#[cfg(not(target_arch = "wasm32"))]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use frankenrace_sim::telemetry::RaceRecorder;
     use frankenrace_sim::{InputState, SessionKind, WeekendSim};
@@ -29,9 +28,4 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("{route_id} recorded {frames} frames");
     Ok(())
-}
-
-#[cfg(target_arch = "wasm32")]
-fn main() {
-    panic!("route telemetry requires native filesystem access");
 }

@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 use frankenrace_sim::{CarModelSpec, LightMode, WORLD_UNITS_PER_METER};
@@ -69,13 +69,8 @@ impl CarSpriteSet {
 pub struct CarSpriteCache {
     cars: HashMap<String, CarSpriteSet>,
     lru: VecDeque<String>,
-    pending_car_fetches: Vec<(String, String)>,
-    requested_cars: HashSet<String>,
     thumb_sheets: HashMap<usize, ImageData>,
     thumb_lru: VecDeque<usize>,
-    pending_thumb_fetches: Vec<usize>,
-    requested_thumbs: HashSet<usize>,
-    #[cfg(not(target_arch = "wasm32"))]
     cars_root: Option<std::path::PathBuf>,
 }
 
@@ -90,13 +85,8 @@ impl CarSpriteCache {
         Self {
             cars: HashMap::new(),
             lru: VecDeque::new(),
-            pending_car_fetches: Vec::new(),
-            requested_cars: HashSet::new(),
             thumb_sheets: HashMap::new(),
             thumb_lru: VecDeque::new(),
-            pending_thumb_fetches: Vec::new(),
-            requested_thumbs: HashSet::new(),
-            #[cfg(not(target_arch = "wasm32"))]
             cars_root: find_cars_assets_dir(),
         }
     }
@@ -109,7 +99,6 @@ impl CarSpriteCache {
         while self.lru.len() > MAX_CACHED_CARS {
             if let Some(evict) = self.lru.pop_front() {
                 self.cars.remove(&evict);
-                self.requested_cars.remove(&evict);
             }
         }
     }
@@ -122,7 +111,6 @@ impl CarSpriteCache {
         while self.thumb_lru.len() > MAX_CACHED_THUMB_SHEETS {
             if let Some(evict) = self.thumb_lru.pop_front() {
                 self.thumb_sheets.remove(&evict);
-                self.requested_thumbs.remove(&evict);
             }
         }
     }
@@ -144,25 +132,13 @@ impl CarSpriteCache {
                     self.cars.insert(spec.id.clone(), set);
                     self.touch_car(&spec.id);
                 }
-            } else {
-                #[cfg(not(target_arch = "wasm32"))]
+            } else if let Some(root) = &self.cars_root {
+                let path = root.join(&spec.file);
+                if let Ok(bytes) = std::fs::read(&path)
+                    && let Some(set) = CarSpriteSet::from_webp_bytes(&bytes)
                 {
-                    if let Some(root) = &self.cars_root {
-                        let path = root.join(&spec.file);
-                        if let Ok(bytes) = std::fs::read(&path)
-                            && let Some(set) = CarSpriteSet::from_webp_bytes(&bytes)
-                        {
-                            self.cars.insert(spec.id.clone(), set);
-                            self.touch_car(&spec.id);
-                        }
-                    }
-                }
-                #[cfg(target_arch = "wasm32")]
-                {
-                    if self.requested_cars.insert(spec.id.clone()) {
-                        self.pending_car_fetches
-                            .push((spec.id.clone(), spec.file.clone()));
-                    }
+                    self.cars.insert(spec.id.clone(), set);
+                    self.touch_car(&spec.id);
                 }
             }
         }
@@ -175,33 +151,24 @@ impl CarSpriteCache {
     }
 
     pub fn get_thumb_sheet(&mut self, sheet: usize) -> Option<&ImageData> {
-        if !self.thumb_sheets.contains_key(&sheet) {
-            #[cfg(not(target_arch = "wasm32"))]
+        if !self.thumb_sheets.contains_key(&sheet)
+            && let Some(root) = &self.cars_root
+        {
+            let path = root.join(format!("thumbs-{sheet:02}.webp"));
+            if let Ok(bytes) = std::fs::read(&path)
+                && let Ok(img) = image::load_from_memory(&bytes)
             {
-                if let Some(root) = &self.cars_root {
-                    let path = root.join(format!("thumbs-{sheet:02}.webp"));
-                    if let Ok(bytes) = std::fs::read(&path)
-                        && let Ok(img) = image::load_from_memory(&bytes)
-                    {
-                        let rgba = img.to_rgba8();
-                        let (width, height) = rgba.dimensions();
-                        let data = ImageData {
-                            data: Blob::new(Arc::new(rgba.into_raw())),
-                            format: ImageFormat::Rgba8,
-                            alpha_type: ImageAlphaType::Alpha,
-                            width,
-                            height,
-                        };
-                        self.thumb_sheets.insert(sheet, data);
-                        self.touch_thumb(sheet);
-                    }
-                }
-            }
-            #[cfg(target_arch = "wasm32")]
-            {
-                if self.requested_thumbs.insert(sheet) {
-                    self.pending_thumb_fetches.push(sheet);
-                }
+                let rgba = img.to_rgba8();
+                let (width, height) = rgba.dimensions();
+                let data = ImageData {
+                    data: Blob::new(Arc::new(rgba.into_raw())),
+                    format: ImageFormat::Rgba8,
+                    alpha_type: ImageAlphaType::Alpha,
+                    width,
+                    height,
+                };
+                self.thumb_sheets.insert(sheet, data);
+                self.touch_thumb(sheet);
             }
         }
         if self.thumb_sheets.contains_key(&sheet) {
@@ -212,55 +179,11 @@ impl CarSpriteCache {
         }
     }
 
-    pub fn take_pending_car_fetches(&mut self) -> Vec<(String, String)> {
-        std::mem::take(&mut self.pending_car_fetches)
-    }
-
-    pub fn insert_car_webp(&mut self, id: &str, bytes: &[u8]) -> bool {
-        if let Some(set) = CarSpriteSet::from_webp_bytes(bytes) {
-            self.cars.insert(id.to_string(), set);
-            self.touch_car(id);
-            true
-        } else {
-            false
-        }
-    }
-
-    pub fn mark_car_fetch_failed(&mut self, id: &str) {
-        self.requested_cars.insert(id.to_string());
-    }
-
-    pub fn take_pending_thumb_fetches(&mut self) -> Vec<usize> {
-        std::mem::take(&mut self.pending_thumb_fetches)
-    }
-
-    pub fn insert_thumb_webp(&mut self, sheet: usize, bytes: &[u8]) -> bool {
-        if let Ok(img) = image::load_from_memory(bytes) {
-            let rgba = img.to_rgba8();
-            let (width, height) = rgba.dimensions();
-            self.thumb_sheets.insert(
-                sheet,
-                ImageData {
-                    data: Blob::new(Arc::new(rgba.into_raw())),
-                    format: ImageFormat::Rgba8,
-                    alpha_type: ImageAlphaType::Alpha,
-                    width,
-                    height,
-                },
-            );
-            self.touch_thumb(sheet);
-            true
-        } else {
-            false
-        }
-    }
-
     pub fn cached_car_count(&self) -> usize {
         self.cars.len()
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn find_cars_assets_dir() -> Option<std::path::PathBuf> {
     if let Ok(env_dir) = std::env::var("FRANKENRACE_ASSETS_DIR") {
         let p = std::path::PathBuf::from(env_dir);

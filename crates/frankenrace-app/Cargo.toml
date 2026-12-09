@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [[bin]]
 name = "frankenrace"
@@ -16,12 +16,10 @@ frankenrace-runtimes = { path = "../frankenrace-runtimes" }
 frankenrace-audio = { path = "../frankenrace-audio" }
 frankenrace-sim = { path = "../frankenrace-sim" }
 frankenrace-render = { path = "../frankenrace-render" }
+frankenrace-ui = { path = "../frankenrace-ui" }
 masonry.workspace = true
 imaging.workspace = true
 wgpu.workspace = true
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-frankenrace-ui = { path = "../frankenrace-ui" }
 xilem.workspace = true
 masonry_winit.workspace = true
 imaging_vello.workspace = true
@@ -47,31 +45,4 @@ objc2-game-controller = { version = "0.3.2", default-features = false, features 
     "GCRacingWheel",
     "GCRacingWheelInput",
     "GCSteeringWheelElement",
-] }
-
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-vello = "0.12.1"
-js-sys = "0.3"
-wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
-console_error_panic_hook = "0.1"
-web-sys = { version = "0.3", features = [
-    "Document",
-    "Element",
-    "Event",
-    "EventTarget",
-    "Gamepad",
-    "GamepadButton",
-    "GamepadMappingType",
-    "HtmlButtonElement",
-    "HtmlCanvasElement",
-    "HtmlElement",
-    "HtmlInputElement",
-    "HtmlOptionElement",
-    "HtmlSelectElement",
-    "KeyboardEvent",
-    "Navigator",
-    "Performance",
-    "Response",
-    "Window",
 ] }

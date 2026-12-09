@@ -14,5 +14,5 @@ pub mod world;
 pub use assets::RenderResources;
 pub use car_sprites::{CarSpriteCache, render_garage_preview, render_garage_thumb_strip};
 pub use lap_plot::render_lap_plot;
-pub use map_tiles::{MapFetchRequest, MapTileCache};
+pub use map_tiles::MapTileCache;
 pub use world::render_race_canvas;

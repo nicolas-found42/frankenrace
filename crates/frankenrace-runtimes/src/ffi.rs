@@ -1,9 +1,7 @@
 //! Safe Rust FFI wrappers over the natively compiled C, C++, Assembly, Zig,
 //! Swift, Go, and Fortran static libraries linked by `build.rs`.
 
-#[cfg(not(target_arch = "wasm32"))]
 use std::ffi::{CStr, CString};
-#[cfg(not(target_arch = "wasm32"))]
 use std::os::raw::c_char;
 
 pub const TRACK_N: usize = 320;
@@ -140,7 +138,6 @@ pub struct Particle {
     pub color_id: f32,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 unsafe extern "C" {
     // C: languages/c/track.c
     fn c_track_build(out: *mut TrackData, corner_fn: extern "C" fn(f64) -> f64);
@@ -210,38 +207,32 @@ unsafe extern "C" {
     pub fn franken_synth_mix(out_ptr: *mut f32, frames: usize, channels: usize);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 extern "C" fn fortran_corner_trampoline(kappa: f64) -> f64 {
     fortran_corner_speed(kappa)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn fortran_corner_speed(kappa: f64) -> f64 {
     unsafe { corner_(&kappa) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn c_build_track() -> TrackData {
     let mut data = TrackData::default();
     unsafe { c_track_build(&mut data, fortran_corner_trampoline) };
     data
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn track_query(track: &TrackData, x: f64, y: f64, hint_idx: i32) -> TrackQuery {
     let mut q = TrackQuery::default();
     unsafe { c_track_query(track, x, y, hint_idx, &mut q) };
     q
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn track_sample_at_s(track: &TrackData, s: f64, lane_offset: f64) -> (f64, f64, f64) {
     let (mut x, mut y, mut angle) = (0.0, 0.0, 0.0);
     unsafe { c_track_sample_at_s(track, s, lane_offset, &mut x, &mut y, &mut angle) };
     (x, y, angle)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSparkEvent> {
     let mut events = [CollisionSparkEvent::default(); MAX_COLLISION_EVENTS];
     let n = unsafe {
@@ -255,28 +246,23 @@ pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSpa
     events[..n.max(0) as usize].to_vec()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn update_rankings(cars: &mut [CarRankEntry]) {
     unsafe { c_update_rankings(cars.as_mut_ptr(), cars.len() as i32) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn cpp_wear_step(wear: f64, speed: f64, steer: f64, water: f64, wet: bool, dt: f64) -> f64 {
     unsafe { wearStep(wear, speed, steer, water, i32::from(wet), dt) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn cpp_tire_grip(water: f64, wear: f64, wet: bool) -> f64 {
     unsafe { tireGrip(water, wear, i32::from(wet)) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn asm_pack_gantry(red_mask: i32, green: bool) -> (i32, bool) {
     let packed = unsafe { asm_pack_gantry_lamps(red_mask, i32::from(green)) };
     (packed & 7, (packed & 8) != 0)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn asm_ordinal(rank: i32) -> String {
     let suffix = match unsafe { asm_ordinal_suffix_idx(rank) } {
         0 => "st",
@@ -287,57 +273,47 @@ pub fn asm_ordinal(rank: i32) -> String {
     format!("{rank}{suffix}")
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn asm_advance_skids(skids: &mut [SkidMark], dt: f32) {
     if !skids.is_empty() {
         unsafe { asm_step_skids(skids.as_mut_ptr(), skids.len() as i32, dt) };
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn asm_advance_particle(p: &mut Particle, dt: f32, drag_mul: f32) -> bool {
     unsafe { asm_step_particle(p, dt, drag_mul) != 0 }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn swift_lane_offset(s: f64) -> f64 {
     unsafe { laneOffset(s) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn swift_stall_station(slot: i32) -> f64 {
     unsafe { stallStation(slot) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn swift_service_offset(s: f64, slot: i32) -> f64 {
     unsafe { serviceOffset(s, slot) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn go_replay_reset() {
     unsafe { franken_replay_reset() };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn go_replay_record(ms: i32, water: i32, flags: i32, raw: &[f64; 16], force: bool) -> i32 {
     unsafe { franken_replay_record(ms, water, flags, raw.as_ptr(), i32::from(force)) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn go_replay_seek(ms: i32) -> Option<[f64; 19]> {
     let mut out = [0.0f64; 19];
     let ok = unsafe { franken_replay_seek(ms, out.as_mut_ptr()) };
     (ok != 0).then_some(out)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn go_replay_mark(ms: i32, text: &str) -> i32 {
     let cstr = CString::new(text).unwrap_or_else(|_| CString::new("").unwrap());
     unsafe { franken_replay_mark(ms, cstr.as_ptr()) }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn go_replay_events() -> Vec<(i32, String)> {
     let count = unsafe { franken_replay_event_count() }.max(0);
     let mut out = Vec::with_capacity(count as usize);
@@ -357,47 +333,38 @@ pub fn go_replay_events() -> Vec<(i32, String)> {
     out
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_init(sample_rate: f32) {
     unsafe { franken_synth_init(sample_rate) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_set_muted(muted: bool) {
     unsafe { franken_synth_set_muted(u8::from(muted)) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_is_muted() -> bool {
     unsafe { franken_synth_is_muted() != 0 }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_set_engine(speed_norm: f32, throttle_on: bool, slip_norm: f32) {
     unsafe { franken_synth_set_engine(speed_norm, u8::from(throttle_on), slip_norm) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_set_tires_only(slip_norm: f32) {
     unsafe { franken_synth_set_tires_only(slip_norm) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_silence() {
     unsafe { franken_synth_silence() };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_crash(intensity: f32) {
     unsafe { franken_synth_crash(intensity) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_tone(freq: f32, dur: f32, waveform: u8, delay: f32, gain: f32) {
     unsafe { franken_synth_tone(freq, dur, waveform, delay, gain) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn zig_synth_mix(buf: &mut [f32], channels: usize) {
     if channels == 0 {
         return;
@@ -406,15 +373,7 @@ pub fn zig_synth_mix(buf: &mut [f32], channels: usize) {
     unsafe { franken_synth_mix(buf.as_mut_ptr(), frames, channels) };
 }
 
-// Portable wasm32 fallback implementations (keeps secondary GH Pages build working cleanly)
-#[cfg(any(target_arch = "wasm32", test))]
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-#[path = "wasm_fallbacks.rs"]
-mod wasm_fallbacks;
-#[cfg(target_arch = "wasm32")]
-pub use wasm_fallbacks::*;
-
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(test)]
 mod collision_tests {
     use super::*;
 
@@ -496,25 +455,7 @@ mod collision_tests {
     }
 
     fn solve_with_parity(cars: &mut [CarCollisionBody]) -> Vec<CollisionSparkEvent> {
-        let mut portable_cars = cars.to_vec();
-        let portable_events = wasm_fallbacks::resolve_car_collisions(&mut portable_cars);
-        let native_events = resolve_car_collisions(cars);
-        for (native, portable) in cars.iter().zip(portable_cars) {
-            close(native.x, portable.x);
-            close(native.y, portable.y);
-            close(native.vx, portable.vx);
-            close(native.vy, portable.vy);
-            close(native.speed, portable.speed);
-            close(native.ang_vel, portable.ang_vel);
-        }
-        assert_eq!(native_events.len(), portable_events.len());
-        for (native, portable) in native_events.iter().zip(portable_events) {
-            close(native.hit_x, portable.hit_x);
-            close(native.hit_y, portable.hit_y);
-            close(native.strength, portable.strength);
-            assert_eq!(native.involves_player, portable.involves_player);
-        }
-        native_events
+        resolve_car_collisions(cars)
     }
 
     #[test]

@@ -5,7 +5,6 @@ use frankenrace_runtimes::ffi;
 use std::sync::{Arc, Mutex};
 
 pub struct AudioEngine {
-    #[cfg(not(target_arch = "wasm32"))]
     _stream: Option<cpal::Stream>,
     muted: Arc<Mutex<bool>>,
 }
@@ -15,18 +14,10 @@ impl AudioEngine {
     /// Falls back cleanly to a silent no-op output if no audio device is available (e.g. headless CI).
     pub fn start() -> Self {
         let muted = Arc::new(Mutex::new(false));
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let stream = start_cpal_stream();
-            Self {
-                _stream: stream,
-                muted,
-            }
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            ffi::zig_synth_init(48000.0);
-            Self { muted }
+        let stream = start_cpal_stream();
+        Self {
+            _stream: stream,
+            muted,
         }
     }
 
@@ -34,7 +25,6 @@ impl AudioEngine {
     pub fn headless() -> Self {
         ffi::zig_synth_init(48000.0);
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
             _stream: None,
             muted: Arc::new(Mutex::new(false)),
         }
@@ -93,7 +83,6 @@ impl AudioEngine {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn start_cpal_stream() -> Option<cpal::Stream> {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 

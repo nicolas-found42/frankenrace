@@ -7,7 +7,6 @@ pub mod hybrid;
 pub mod mc3_handling;
 mod motorcycle;
 pub mod physics;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod telemetry;
 pub mod tire;
 pub mod track_catalog;

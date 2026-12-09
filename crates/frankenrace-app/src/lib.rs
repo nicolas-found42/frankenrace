@@ -1,9 +1,8 @@
-//! Frankenrace application runner (Native Desktop via Xilem/Masonry/Vello + Wasm GH Pages).
+//! Frankenrace native desktop application runner (Xilem/Masonry/Vello).
 
 #[cfg(target_os = "macos")]
 mod macos_wheel;
 
-#[cfg(not(target_arch = "wasm32"))]
 mod desktop {
     use std::sync::{Arc, Mutex};
 
@@ -252,8 +251,4 @@ mod desktop {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub use desktop::run_desktop;
-
-#[cfg(target_arch = "wasm32")]
-mod wasm;

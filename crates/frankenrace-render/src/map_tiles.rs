@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 use frankenrace_sim::LightMode;
@@ -6,25 +6,6 @@ use masonry::peniko::{Blob, ImageAlphaType, ImageData, ImageFormat};
 
 const MAX_CACHED_OVERVIEWS: usize = 2;
 const MAX_CACHED_TILES: usize = 16;
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum MapFetchRequest {
-    Overview { city_id: String },
-    Tile { city_id: String, gx: i32, gz: i32 },
-    SurfaceMap { city_id: String },
-}
-
-impl MapFetchRequest {
-    pub fn relative_url(&self) -> String {
-        match self {
-            Self::Overview { city_id } => format!("./maps/{city_id}/overview.webp"),
-            Self::Tile { city_id, gx, gz } => {
-                format!("./maps/{city_id}/tiles/t_{gx:02}_{gz:02}.webp")
-            }
-            Self::SurfaceMap { city_id } => format!("./maps/{city_id}/surface-map.png"),
-        }
-    }
-}
 
 pub struct MapImageSet {
     pub day: ImageData,
@@ -76,9 +57,6 @@ pub struct MapTileCache {
     tiles: HashMap<(String, i32, i32), MapImageSet>,
     tile_lru: VecDeque<(String, i32, i32)>,
     surface_maps: HashMap<String, Arc<Vec<u8>>>,
-    pending_fetches: Vec<MapFetchRequest>,
-    requested: HashSet<MapFetchRequest>,
-    #[cfg(not(target_arch = "wasm32"))]
     maps_root: Option<std::path::PathBuf>,
 }
 
@@ -96,9 +74,6 @@ impl MapTileCache {
             tiles: HashMap::new(),
             tile_lru: VecDeque::new(),
             surface_maps: HashMap::new(),
-            pending_fetches: Vec::new(),
-            requested: HashSet::new(),
-            #[cfg(not(target_arch = "wasm32"))]
             maps_root: find_maps_assets_dir(),
         }
     }
@@ -111,7 +86,6 @@ impl MapTileCache {
         while self.overview_lru.len() > MAX_CACHED_OVERVIEWS {
             if let Some(evict) = self.overview_lru.pop_front() {
                 self.overviews.remove(&evict);
-                self.requested.remove(&MapFetchRequest::Overview { city_id: evict });
             }
         }
     }
@@ -124,37 +98,20 @@ impl MapTileCache {
         while self.tile_lru.len() > MAX_CACHED_TILES {
             if let Some(evict) = self.tile_lru.pop_front() {
                 self.tiles.remove(&evict);
-                self.requested.remove(&MapFetchRequest::Tile {
-                    city_id: evict.0,
-                    gx: evict.1,
-                    gz: evict.2,
-                });
             }
         }
     }
 
     pub fn get_overview(&mut self, city_id: &str, light: LightMode) -> Option<&ImageData> {
-        if !self.overviews.contains_key(city_id) {
-            #[cfg(not(target_arch = "wasm32"))]
+        if !self.overviews.contains_key(city_id)
+            && let Some(root) = &self.maps_root
+        {
+            let path = root.join(city_id).join("overview.webp");
+            if let Ok(bytes) = std::fs::read(&path)
+                && let Some(set) = MapImageSet::from_webp_bytes(&bytes)
             {
-                if let Some(root) = &self.maps_root {
-                    let path = root.join(city_id).join("overview.webp");
-                    if let Ok(bytes) = std::fs::read(&path)
-                        && let Some(set) = MapImageSet::from_webp_bytes(&bytes)
-                    {
-                        self.overviews.insert(city_id.to_string(), set);
-                        self.touch_overview(city_id);
-                    }
-                }
-            }
-            #[cfg(target_arch = "wasm32")]
-            {
-                let req = MapFetchRequest::Overview {
-                    city_id: city_id.to_string(),
-                };
-                if self.requested.insert(req.clone()) {
-                    self.pending_fetches.push(req);
-                }
+                self.overviews.insert(city_id.to_string(), set);
+                self.touch_overview(city_id);
             }
         }
         if self.overviews.contains_key(city_id) {
@@ -169,32 +126,18 @@ impl MapTileCache {
 
     pub fn get_tile(&mut self, city_id: &str, gx: i32, gz: i32, light: LightMode) -> Option<&ImageData> {
         let key = (city_id.to_string(), gx, gz);
-        if !self.tiles.contains_key(&key) {
-            #[cfg(not(target_arch = "wasm32"))]
+        if !self.tiles.contains_key(&key)
+            && let Some(root) = &self.maps_root
+        {
+            let path = root
+                .join(city_id)
+                .join("tiles")
+                .join(format!("t_{gx:02}_{gz:02}.webp"));
+            if let Ok(bytes) = std::fs::read(&path)
+                && let Some(set) = MapImageSet::from_webp_bytes(&bytes)
             {
-                if let Some(root) = &self.maps_root {
-                    let path = root
-                        .join(city_id)
-                        .join("tiles")
-                        .join(format!("t_{gx:02}_{gz:02}.webp"));
-                    if let Ok(bytes) = std::fs::read(&path)
-                        && let Some(set) = MapImageSet::from_webp_bytes(&bytes)
-                    {
-                        self.tiles.insert(key.clone(), set);
-                        self.touch_tile(&key);
-                    }
-                }
-            }
-            #[cfg(target_arch = "wasm32")]
-            {
-                let req = MapFetchRequest::Tile {
-                    city_id: city_id.to_string(),
-                    gx,
-                    gz,
-                };
-                if self.requested.insert(req.clone()) {
-                    self.pending_fetches.push(req);
-                }
+                self.tiles.insert(key.clone(), set);
+                self.touch_tile(&key);
             }
         }
         if self.tiles.contains_key(&key) {
@@ -208,68 +151,15 @@ impl MapTileCache {
     }
 
     pub fn get_surface_map_png(&mut self, city_id: &str) -> Option<Arc<Vec<u8>>> {
-        if !self.surface_maps.contains_key(city_id) {
-            #[cfg(not(target_arch = "wasm32"))]
-            {
-                if let Some(root) = &self.maps_root {
-                    let path = root.join(city_id).join("surface-map.png");
-                    if let Ok(bytes) = std::fs::read(&path) {
-                        self.surface_maps.insert(city_id.to_string(), Arc::new(bytes));
-                    }
-                }
-            }
-            #[cfg(target_arch = "wasm32")]
-            {
-                let req = MapFetchRequest::SurfaceMap {
-                    city_id: city_id.to_string(),
-                };
-                if self.requested.insert(req.clone()) {
-                    self.pending_fetches.push(req);
-                }
+        if !self.surface_maps.contains_key(city_id)
+            && let Some(root) = &self.maps_root
+        {
+            let path = root.join(city_id).join("surface-map.png");
+            if let Ok(bytes) = std::fs::read(&path) {
+                self.surface_maps.insert(city_id.to_string(), Arc::new(bytes));
             }
         }
         self.surface_maps.get(city_id).cloned()
-    }
-
-    pub fn take_pending_fetches(&mut self) -> Vec<MapFetchRequest> {
-        std::mem::take(&mut self.pending_fetches)
-    }
-
-    pub fn insert_fetched_bytes(&mut self, req: &MapFetchRequest, bytes: &[u8]) -> bool {
-        match req {
-            MapFetchRequest::Overview { city_id } => {
-                if let Some(set) = MapImageSet::from_webp_bytes(bytes) {
-                    self.overviews.insert(city_id.clone(), set);
-                    self.touch_overview(city_id);
-                    true
-                } else {
-                    false
-                }
-            }
-            MapFetchRequest::Tile { city_id, gx, gz } => {
-                if let Some(set) = MapImageSet::from_webp_bytes(bytes) {
-                    let key = (city_id.clone(), *gx, *gz);
-                    self.tiles.insert(key.clone(), set);
-                    self.touch_tile(&key);
-                    true
-                } else {
-                    false
-                }
-            }
-            MapFetchRequest::SurfaceMap { city_id } => {
-                if !bytes.is_empty() {
-                    self.surface_maps
-                        .insert(city_id.clone(), Arc::new(bytes.to_vec()));
-                    true
-                } else {
-                    false
-                }
-            }
-        }
-    }
-
-    pub fn mark_fetch_failed(&mut self, req: MapFetchRequest) {
-        self.requested.insert(req);
     }
 
     pub fn cached_tile_count(&self) -> usize {
@@ -277,7 +167,6 @@ impl MapTileCache {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn find_maps_assets_dir() -> Option<std::path::PathBuf> {
     if let Ok(env_dir) = std::env::var("FRANKENRACE_ASSETS_DIR") {
         let p = std::path::PathBuf::from(env_dir);

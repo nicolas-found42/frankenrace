@@ -4,15 +4,13 @@ A rain front is crossing the circuit. You have three laps, four cars and a decis
 
 Frankenrace is a **native Rust + Vello desktop motorsport simulator** powered by **30 programming languages** with **zero JavaScript and zero TypeScript**. Rust drives the Vello vector renderer and experimental Xilem/Masonry pit wall UI, Zig synthesizes real-time engine and race audio, Python brings the rain, Java drives the field, C# runs the pit crew, and COBOL signs the official results sheet.
 
-[![Play WebAssembly Vello preview](media/play-in-browser.png)](https://nicolas-found42.github.io/frankenrace/web/index.html)
-
 [Build the native desktop app](https://nicolas-found42.github.io/frankenrace/manual/start.html#offline) · [Open the pit manual](https://nicolas-found42.github.io/frankenrace/manual/start.html) · [Meet all 30 languages](https://nicolas-found42.github.io/frankenrace/manual/languages.html)
 
-[![Four cars accelerate off the grid in the rotating pursuit camera](media/field.gif)](https://nicolas-found42.github.io/frankenrace/web/index.html)
+[![Four cars accelerate off the grid](media/field.gif)](https://nicolas-found42.github.io/frankenrace/manual/start.html#offline)
 
 ## Run natively on desktop
 
-Install Rust (`1.100+`) and the polyglot toolchains, then launch the native Vello desktop app:
+Install Rust (`1.100+`) and the polyglot toolchains, then launch the native desktop app:
 
 ```sh
 cargo run --release --bin frankenrace
@@ -22,12 +20,6 @@ Run the full 30-language verification suite (including the live `wgpu`/`naga` GL
 
 ```sh
 cargo test --workspace
-```
-
-Build the secondary GitHub Pages WebAssembly (`wasm32-unknown-unknown`) Vello WebGPU bundle with Trunk:
-
-```sh
-trunk build --release
 ```
 
 ## Your first weekend

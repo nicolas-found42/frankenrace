@@ -12,6 +12,4 @@ xilem.workspace = true
 xilem_core.workspace = true
 masonry.workspace = true
 imaging.workspace = true
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rfd.workspace = true

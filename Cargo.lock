@@ -1200,7 +1200,6 @@ dependencies = [
 name = "frankenrace-app"
 version = "0.2.0"
 dependencies = [
- "console_error_panic_hook",
  "frankenrace-audio",
  "frankenrace-render",
  "frankenrace-runtimes",
@@ -1208,15 +1207,10 @@ dependencies = [
  "frankenrace-ui",
  "imaging",
  "imaging_vello",
- "js-sys",
  "masonry",
  "masonry_winit",
  "objc2 0.6.5",
  "objc2-game-controller",
- "vello",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
  "wgpu",
  "winit",
  "xilem",
