@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize input coverage or print the evidence for a single catalog ID."""
+"""Summarize input coverage and query release vehicle evidence."""
 import argparse
 import collections
 import csv
@@ -48,6 +48,64 @@ def performance_evidence(catalog_ids):
             vehicle = vehicles[comparison["car_id"]]
             vehicle["published_comparisons"].append(source | comparison)
     return {"simulation_protocols": references["simulation_protocols"], "vehicles": vehicles}
+
+
+def shared_road_tests(report, games_by_id, selected_car=None):
+    """Compare independently simulated exact configurations on one original measurement."""
+    groups = []
+    protocols = report["simulation_protocols"]
+    rates = report["dt_s_counts"]
+    if len(rates) != 1:
+        raise ValueError("The shared road-test query needs one timestep for the whole report")
+    dt_s = float(next(iter(rates)))
+    if not math.isfinite(dt_s) or dt_s <= 0:
+        raise ValueError("Invalid shared road-test report timestep")
+    for observation in report["observations"]:
+        if observation["reference_kind"] != "instrumented":
+            continue
+        by_protocol = collections.defaultdict(list)
+        excluded = []
+        for case in observation["comparisons"]:
+            car_id = case["car_id"]
+            protocol = case["simulation_protocol"]
+            game = games_by_id[car_id]
+            if type(protocol) is not int or not 0 <= protocol < len(protocols):
+                raise ValueError(f"Invalid simulation protocol for {car_id}")
+            entry = {
+                "car_id": car_id,
+                "game": game,
+                "comparison_role": case["comparison_role"],
+                "match_scope": case["match_scope"],
+            }
+            if (case["comparison_role"] != "independent_measurement"
+                    or case["match_scope"] != "same_configuration"
+                    or case["simulated_value"] is None or case["delta"] is None):
+                excluded.append(entry | {"simulation_protocol": protocol})
+                continue
+            by_protocol[protocol].append(entry | {
+                "simulated_value": case["simulated_value"],
+                "signed_residual": case["delta"],
+            })
+        for protocol, cases in by_protocol.items():
+            if (len({case["game"] for case in cases}) < 2
+                    or selected_car is not None and all(case["car_id"] != selected_car for case in cases)):
+                continue
+            values = [case["simulated_value"] for case in cases]
+            metadata = {key: observation[key] for key in (
+                "source", "published", "configuration", "metric", "unit",
+                "published_value", "reference_protocol", "source_test_id",
+            ) if key in observation}
+            groups.append(metadata | {
+                "simulation_protocol": protocol,
+                "comparisons": sorted(cases, key=lambda case: case["car_id"]),
+                "simulated_spread": max(values) - min(values),
+                "excluded_comparisons": sorted(excluded, key=lambda case: case["car_id"]),
+            })
+    groups.sort(key=lambda group: (
+        group["source"], group["published"], group["configuration"], group["metric"],
+        group["unit"], group["published_value"], group["simulation_protocol"],
+    ))
+    return {"dt_s": dt_s, "simulation_protocols": protocols, "shared_road_tests": groups}
 
 
 def check_published(identifier, record):
@@ -171,8 +229,18 @@ def main():
     view.add_argument("--list", action="store_true", help="list each ID and its available source layers")
     view.add_argument("--performance", action="store_true",
                       help="show each vehicle's release performance and original published comparisons")
+    view.add_argument("--shared-road-tests", action="store_true",
+                      help="compare exact vehicle configurations across source games on shared tests")
     args = parser.parse_args()
     cars = load("cars/catalog.json")["cars"]
+    if args.shared_road_tests:
+        games_by_id = {car["id"]: car["game"] for car in cars}
+        if args.car and args.car not in games_by_id:
+            parser.error("Unknown catalog ID")
+        report = json.loads((ASSETS.parent / "evidence/vehicle-performance-validation.json").read_text())
+        print(json.dumps(shared_road_tests(report, games_by_id, args.car),
+                         indent=2, ensure_ascii=False, allow_nan=False))
+        return
     stock = {**load("gt_stock.json"), **load("additional_stock.json")}
     mc3 = {r["code"]: r for r in load("mc3_handling.json")["vehicles"]}
     mc3_drive = load("mc3_drivetrain.json")

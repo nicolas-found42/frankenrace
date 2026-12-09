@@ -7,14 +7,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 EXPORT = runpy.run_path(str(Path(__file__).resolve().parents[3] / "scripts/summarize-vehicle-sweep.py"))
+AUDIT = runpy.run_path(str(Path(__file__).resolve().parents[3] / "scripts/audit-vehicle-specs.py"))
 
 
 class MeasuredErrorsTest(unittest.TestCase):
     def test_catalog_lookup_keeps_every_original_comparison_with_its_vehicle(self):
         root = Path(__file__).resolve().parents[3]
-        audit = runpy.run_path(str(root / "scripts/audit-vehicle-specs.py"))
         cars = json.loads((root / "assets/cars/catalog.json").read_text())["cars"]
-        lookup = audit["performance_evidence"]({car["id"] for car in cars})
+        lookup = AUDIT["performance_evidence"]({car["id"] for car in cars})
         report = json.loads((root / "evidence/vehicle-performance-validation.json").read_text())
         vehicles = lookup["vehicles"]
         self.assertEqual(lookup["simulation_protocols"], report["simulation_protocols"])
@@ -27,6 +27,73 @@ class MeasuredErrorsTest(unittest.TestCase):
                 self.assertIn(source | case, vehicles[case["car_id"]]["published_comparisons"])
                 seen += 1
         self.assertEqual(seen, sum(len(v["published_comparisons"]) for v in vehicles.values()))
+
+    def test_shared_road_tests_requires_one_measurement_exact_match_and_common_protocol(self):
+        def case(identifier, value, scope="same_configuration", role="independent_measurement", protocol=0):
+            return {
+                "car_id": identifier,
+                "simulation_protocol": protocol,
+                "comparison_role": role,
+                "match_scope": scope,
+                "simulated_value": value,
+                "delta": value - 170.0 if value is not None else None,
+            }
+
+        observation = {
+            "metric": "70–0 mph",
+            "unit": "ft",
+            "reference_kind": "instrumented",
+            "published_value": 170.0,
+            "configuration": "Exact model, manual",
+            "published": "Original publication",
+            "source": "https://example.org/comparison",
+            "reference_protocol": "Standing stop",
+        }
+        a = case("a", 175.0)
+        a_duplicate = case("a-alias", 176.0)
+        b = case("b", 166.0)
+        proxy = case("proxy", 144.0, scope="market_proxy")
+        partial = case("partial", 146.0, scope="same_road_model_donor_inputs")
+        calibrated = case("cal", 170.0, role="calibration_target")
+        selected = case("selected", 170.0, role="model_selection_control")
+        unreached = case("unreached", None)
+        crossed = case("crossed", 140.0, protocol=1)
+        report = {
+            "dt_s_counts": {"0.008333333333333333": 9},
+            "simulation_protocols": ["Standing stop", "Moving start"],
+            "observations": [
+                observation | {"comparisons": [b, proxy, a, partial, calibrated, selected, unreached, crossed]},
+                observation | {"comparisons": [a, crossed], "configuration": "Other body"},
+                observation | {"comparisons": [a, a_duplicate], "configuration": "Only one game"},
+                observation | {"comparisons": [a, b], "reference_kind": "manufacturer claim"},
+                observation | {"comparisons": [a], "configuration": "Only a left specimen"},
+                observation | {"comparisons": [b], "configuration": "Only a right specimen"},
+            ],
+        }
+        games = {"a": "A", "a-alias": "A", "b": "B", "proxy": "C", "partial": "D",
+                 "cal": "E", "selected": "F", "unreached": "G", "crossed": "H"}
+        lookup = AUDIT["shared_road_tests"]
+        result = lookup(report, games)
+        group, = result["shared_road_tests"]
+        self.assertEqual(group["configuration"], "Exact model, manual")
+        self.assertEqual(group["source"], observation["source"])
+        self.assertEqual(group["published_value"], 170.0)
+        self.assertEqual(group["unit"], "ft")
+        self.assertEqual(group["simulation_protocol"], 0)
+        self.assertEqual(group["simulated_spread"], 9.0)
+        self.assertEqual([(c["car_id"], c["signed_residual"]) for c in group["comparisons"]],
+                         [("a", 5.0), ("b", -4.0)])
+        self.assertEqual([(c["car_id"], c["comparison_role"], c["match_scope"])
+                          for c in group["excluded_comparisons"]],
+                         [("cal", "calibration_target", "same_configuration"),
+                          ("partial", "independent_measurement", "same_road_model_donor_inputs"),
+                          ("proxy", "independent_measurement", "market_proxy"),
+                          ("selected", "model_selection_control", "same_configuration"),
+                          ("unreached", "independent_measurement", "same_configuration")])
+        self.assertEqual(lookup(report, games, "a"), result)
+        self.assertEqual(lookup(report, games, "proxy")["shared_road_tests"], [])
+        with self.assertRaisesRegex(ValueError, "one timestep"):
+            lookup(report | {"dt_s_counts": {"0.008333333333333333": 5, "0.004166666666666667": 4}}, games)
 
     def test_unmapped_configuration_and_evidence_labels_are_reported(self):
         report = {"car_id": "test-car", "physical_profile": "test profile"}
