@@ -5,10 +5,10 @@
     "MC3": 364,
     "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 19952,
+    "donor": 19948,
     "donor estimate": 233,
     "external": 3653,
-    "external estimate": 106,
+    "external estimate": 110,
     "hybrid chart": 2,
     "mesh": 453,
     "motorcycle constraint": 19,
@@ -210,9 +210,9 @@
       "external estimate": 1
     },
     "tire_radius_m": {
-      "donor": 722,
+      "donor": 718,
       "external": 28,
-      "external estimate": 2
+      "external estimate": 6
     },
     "torque_curve": {
       "donor": 538,

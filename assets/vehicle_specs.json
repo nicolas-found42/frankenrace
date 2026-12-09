@@ -387,7 +387,14 @@
     "source": "Fiat Turbo Plus factory count + corroborated gearing estimate",
     "gear_count": 6,
     "estimated": {
-      "gears": [3.8, 2.235, 1.52, 1.156, 0.914, 0.816]
+      "gears": [
+        3.8,
+        2.235,
+        1.52,
+        1.156,
+        0.914,
+        0.816
+      ]
     },
     "references": [
       "https://www.media.stellantis.com/it-it/fiat/press/motor-show-di-bologna-1999-coup-eacute-fiat",
@@ -412,7 +419,13 @@
   "gran-turismo-4/gt4_tvr_0007": {
     "source": "TVR Tamora standard five-speed gearing estimate",
     "estimated": {
-      "gears": [2.95, 1.95, 1.34, 1.0, 0.8]
+      "gears": [
+        2.95,
+        1.95,
+        1.34,
+        1.0,
+        0.8
+      ]
     },
     "references": [
       "https://www.evo.co.uk/buying-advice/14098/tvr-tamora-buying-checkpoints",
@@ -441,7 +454,9 @@
     "torque_nm": 176.256,
     "torque_rpm": 7500,
     "references": [
-      "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications"
+      "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications",
+      "https://www.epa.gov/sites/default/files/2016-07/01tstcar.csv",
+      "https://www.integratyper.org/specs/images/press/Press_USDM_2001/r_specs.pdf#page=2"
     ],
     "source": "Published grade data + estimates",
     "evidence": {
@@ -456,7 +471,8 @@
         "power_rpm": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications",
         "torque_nm": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications",
         "torque_rpm": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications",
-        "driven_wheels": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications"
+        "driven_wheels": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications",
+        "tire_radius_m": "https://www.epa.gov/sites/default/files/2016-07/01tstcar.csv"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -467,16 +483,30 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "tire_radius_m": "derived"
       },
       "source_type": "manufacturer_document",
       "source_grades": [
         {
           "url": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications"
         }
-      ]
+      ],
+      "epa_rolling_radius": {
+        "test_id": "1022688",
+        "nv_rpm_per_mph": 55.5,
+        "top_gear": 0.848,
+        "final_drive": 4.4,
+        "overall_top_ratio": 3.7312,
+        "nominal_unloaded_radius_m": 0.29775,
+        "derived_radius_m": 0.28699433,
+        "method": "EPA 2001 certification test 1022688 (M5, 4.40 axle, 55.5 rpm/mph) combined with Acura 2001 Integra Type-R 5MT top-gear overall ratio 3.7312."
+      }
     },
-    "front_drive_fraction": 1
+    "front_drive_fraction": 1,
+    "estimated": {
+      "tire_radius_m": 0.28699433
+    }
   },
   "gran-turismo-4/gt4_acra0009": {
     "length_m": 4.875,
@@ -485,7 +515,8 @@
     "power_rpm": 6100,
     "torque_nm": 314.55,
     "references": [
-      "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S"
+      "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S",
+      "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv"
     ],
     "source": "Published grade data + estimates",
     "evidence": {
@@ -502,7 +533,8 @@
         "power_rpm": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S",
         "driven_wheels": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S",
         "torque_nm": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S",
-        "torque_rpm_range": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S"
+        "torque_rpm_range": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S",
+        "tire_radius_m": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -511,16 +543,30 @@
         "power_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document",
         "torque_nm": "manufacturer_document",
-        "torque_rpm_range": "manufacturer_document"
+        "torque_rpm_range": "manufacturer_document",
+        "tire_radius_m": "derived"
       },
       "source_type": "manufacturer_document",
       "source_grades": [
         {
           "url": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S"
         }
-      ]
+      ],
+      "epa_rolling_radius": {
+        "test_id": "1040543",
+        "nv_rpm_per_mph": 34.8,
+        "top_gear": 0.771,
+        "final_drive": 3.286,
+        "overall_top_ratio": 2.533506,
+        "nominal_unloaded_radius_m": 0.3234,
+        "derived_radius_m": 0.31078529,
+        "method": "EPA 2003 certification test 1040543 (M6, 3.29 axle, 34.8 rpm/mph) combined with Acura 2003 CL Type-S 6MT top-gear overall ratio 2.533506."
+      }
     },
-    "front_drive_fraction": 1
+    "front_drive_fraction": 1,
+    "estimated": {
+      "tire_radius_m": 0.31078529
+    }
   },
   "gran-turismo-4/gt4_hond0002": {
     "length_m": 4.07,
@@ -3397,7 +3443,9 @@
     ],
     "source": "Toyota Japan 1998 Sprinter Trueno BZ-R six-speed manual grade",
     "reverse_ratio": 3.25,
-    "field_source_types": {"reverse_ratio": "manufacturer_hosted_grade_catalog"},
+    "field_source_types": {
+      "reverse_ratio": "manufacturer_hosted_grade_catalog"
+    },
     "field_sources": {
       "reverse_ratio": {
         "value": 3.25,
@@ -6893,7 +6941,13 @@
     "torque_nm": 290.145041,
     "torque_rpm": 3000,
     "gear_count": 5,
-    "gears": [3.083, 1.684, 1.115, 0.833, 0.666],
+    "gears": [
+      3.083,
+      1.684,
+      1.115,
+      0.833,
+      0.666
+    ],
     "final_drive": 4.845,
     "reverse_ratio": 3.166,
     "references": [
@@ -7030,10 +7084,20 @@
     "power_rpm": 5750,
     "torque_nm": 355.224302,
     "torque_rpm": 4500,
-    "gears": [3.214, 2.238, 1.535, 1.171, 1.085, 0.790],
+    "gears": [
+      3.214,
+      2.238,
+      1.535,
+      1.171,
+      1.085,
+      0.79
+    ],
     "reverse_ratio": 3.456,
     "final_drive": 3.777,
-    "gearset_reduction": {"layout": "upper_gears", "ratio": 3.238},
+    "gearset_reduction": {
+      "layout": "upper_gears",
+      "ratio": 3.238
+    },
     "notes": "Rockstar identifies the 2009 Eclipse GT and the original model depicts the Spyder soft top. Six forward positions in the original FWD tune select the US GT Spyder six-speed manual over the five-speed automatic. The factory brochure gives 3,688 lb curb for the manual, and the F6MBA has alternate final reduction for fifth, sixth and reverse.",
     "references": [
       "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
@@ -11270,7 +11334,9 @@
     "torque_rpm": 2500,
     "gear_count": 6,
     "reverse_ratio": 3.857,
-    "field_source_types": {"reverse_ratio": "manufacturer_document"},
+    "field_source_types": {
+      "reverse_ratio": "manufacturer_document"
+    },
     "field_sources": {
       "reverse_ratio": {
         "value": 3.857,
@@ -13581,7 +13647,14 @@
       "torque_nm": 352.512667,
       "torque_rpm": 4800,
       "redline_rpm": 7000,
-      "gears": [3.794, 2.324, 1.624, 1.271, 1.0, 0.794],
+      "gears": [
+        3.794,
+        2.324,
+        1.624,
+        1.271,
+        1.0,
+        0.794
+      ],
       "reverse_ratio": 3.446,
       "final_drive": 3.538
     },
@@ -14458,7 +14531,14 @@
       "power_kw": 173.00237,
       "power_rpm": 8500,
       "redline_rpm": 9000,
-      "gears": [3.76, 2.269, 1.645, 1.187, 1.0, 0.843],
+      "gears": [
+        3.76,
+        2.269,
+        1.645,
+        1.187,
+        1.0,
+        0.843
+      ],
       "reverse_ratio": 3.564,
       "final_drive": 4.444
     },
@@ -15808,7 +15888,14 @@
     "torque_nm": 533.3,
     "torque_rpm": 4800,
     "gear_count": 6,
-    "gears": [2.97, 2.07, 1.43, 1.0, 0.84, 0.56],
+    "gears": [
+      2.97,
+      2.07,
+      1.43,
+      1.0,
+      0.84,
+      0.56
+    ],
     "reverse_ratio": 3.28,
     "final_drive": 3.73,
     "evidence": {
@@ -15878,7 +15965,13 @@
     "torque_nm": 420,
     "torque_rpm": 4400,
     "gear_count": 5,
-    "gears": [3.45, 2.21, 1.6, 1.0, 0.76],
+    "gears": [
+      3.45,
+      2.21,
+      1.6,
+      1.0,
+      0.76
+    ],
     "reverse_ratio": 3.02,
     "final_drive": 2.93,
     "governed_speed_mps": 69.2912,
@@ -16645,7 +16738,10 @@
         "wheelbase_m": 2.525,
         "front_track_m": 1.465,
         "rear_track_m": 1.43,
-        "front_stops_deg": [36.0, 31.0],
+        "front_stops_deg": [
+          36.0,
+          31.0
+        ],
         "rear_stop_deg": 5.0,
         "crossover_speed_kph": 40.0,
         "mode": "Normal (factory default; REVS 2WS off)",
@@ -16676,11 +16772,72 @@
         "wheelbase_m": 2.525,
         "front_track_m": 1.465,
         "rear_track_m": 1.43,
-        "front_stops_deg": [36.0, 31.0],
+        "front_stops_deg": [
+          36.0,
+          31.0
+        ],
         "rear_stop_deg": 5.0,
         "crossover_speed_kph": 40.0,
         "mode": "Normal (factory default; REVS 2WS off)",
         "method": "Virtual front axle-center lock (33.2995 deg) derived from factory 36 deg inner / 31 deg outer front stops with -5 deg counter-phase rear steer. Speed ramp knees (10 and 70 km/h) are symmetric diagram-read estimates around the published 40 km/h Normal-mode crossover."
+      }
+    }
+  },
+  "gran-turismo-4/gt4_acra0014": {
+    "estimated": {
+      "tire_radius_m": 0.30774817
+    },
+    "source": "GT4 stock game data + calibrated donor torque shape + EPA certification rolling-radius estimate",
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+      "https://acuranews.com/en-US/releases/release-5ab0b6e2fc73d22d481d6b004c34c4fb-2004-acura-nsx-introduction"
+    ],
+    "evidence": {
+      "name": "Acura NSX '04",
+      "field_sources": {
+        "tire_radius_m": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+      },
+      "field_source_types": {
+        "tire_radius_m": "derived"
+      },
+      "epa_rolling_radius": {
+        "test_id": "1052543",
+        "nv_rpm_per_mph": 40.4,
+        "top_gear": 0.717,
+        "final_drive": 4.062,
+        "overall_top_ratio": 2.912454,
+        "nominal_unloaded_radius_m": 0.3179,
+        "derived_radius_m": 0.30774817,
+        "method": "EPA 2004 certification test 1052543 (3.2L M6, 4.06 axle, 40.4 rpm/mph) combined with Acura 2004 NSX 6MT top-gear overall ratio 2.912454."
+      }
+    }
+  },
+  "gran-turismo-4/gt4_acra0012": {
+    "estimated": {
+      "tire_radius_m": 0.30524004
+    },
+    "source": "GT4 stock game data + calibrated donor torque shape + EPA certification rolling-radius estimate",
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+      "https://acuranews.com/en-US/releases/release-34d72a086b54bdfac70ff4004c34c4e5-2004-acura-rsx-specifications"
+    ],
+    "evidence": {
+      "name": "Acura RSX Type-S '04",
+      "field_sources": {
+        "tire_radius_m": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+      },
+      "field_source_types": {
+        "tire_radius_m": "derived"
+      },
+      "epa_rolling_radius": {
+        "test_id": "1045019",
+        "nv_rpm_per_mph": 45.3,
+        "top_gear": 0.738,
+        "final_drive": 4.389,
+        "overall_top_ratio": 3.239082,
+        "nominal_unloaded_radius_m": 0.31595,
+        "derived_radius_m": 0.30524004,
+        "method": "EPA 2004 certification test 1045019 (M6, 4.39 axle, 45.3 rpm/mph) combined with Acura 2004 RSX Type-S 6MT top-gear overall ratio 3.239082."
       }
     }
   }

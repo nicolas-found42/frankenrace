@@ -744,9 +744,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -1.7638145934100695,
-        "mean_absolute_error": 1.7638145934100695,
-        "largest_asset_absolute_error": 1.7638145934100695
+        "mean_signed_error": -1.4298425122171388,
+        "mean_absolute_error": 1.4298425122171388,
+        "largest_asset_absolute_error": 1.4298425122171388
       },
       "0–200 km/h": {
         "unit": "s",
@@ -789,9 +789,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.0800749872504607,
-        "mean_absolute_error": 0.0800749872504607,
-        "largest_asset_absolute_error": 0.0800749872504607
+        "mean_signed_error": -0.14994526673860964,
+        "mean_absolute_error": 0.14994526673860964,
+        "largest_asset_absolute_error": 0.14994526673860964
       },
       "120–0 km/h": {
         "unit": "m",
@@ -906,9 +906,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.3141784073804441,
-        "mean_absolute_error": 0.3141784073804441,
-        "largest_asset_absolute_error": 0.3141784073804441
+        "mean_signed_error": -0.3381290165248494,
+        "mean_absolute_error": 0.3381290165248494,
+        "largest_asset_absolute_error": 0.3381290165248494
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
@@ -1017,8 +1017,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.81992501274954,
-          "delta": -0.0800749872504607
+          "simulated_value": 5.750054733261391,
+          "delta": -0.14994526673860964
         }
       ]
     },
@@ -1040,8 +1040,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.43618540658993,
-          "delta": -1.7638145934100695
+          "simulated_value": 13.77015748778286,
+          "delta": -1.4298425122171388
         }
       ]
     },
@@ -1063,8 +1063,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.285821592619556,
-          "delta": -0.3141784073804441
+          "simulated_value": 14.26187098347515,
+          "delta": -0.3381290165248494
         }
       ]
     },
