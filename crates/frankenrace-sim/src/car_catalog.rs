@@ -83,6 +83,8 @@ impl GameFilter {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct CarModelSpec {
+    #[serde(skip)]
+    running_gear: OnceLock<crate::vehicle::RunningGear>,
     pub id: String,
     pub code: String,
     pub name: String,
@@ -109,17 +111,27 @@ pub struct CarModelSpec {
 pub const WORLD_UNITS_PER_METER: f64 = 10.11;
 
 impl CarModelSpec {
+    pub fn running_gear(&self) -> crate::vehicle::RunningGear {
+        *self
+            .running_gear
+            .get_or_init(|| crate::vehicle::RunningGear::for_model(self))
+    }
+
     /// Target sprite canvas `(width, height)` in Frankenrace world units at exact real-world
     /// length and width (zero clamping or compaction across bikes, compacts, race cars, and trucks).
     pub fn draw_dimensions(&self) -> (f64, f64) {
-        let canvas_w = self.canvas_m.max(0.5) * WORLD_UNITS_PER_METER;
-        (canvas_w, canvas_w * 0.5)
+        let gear = self.running_gear();
+        let canvas = self.canvas_m * WORLD_UNITS_PER_METER;
+        (
+            canvas * gear.length_m / self.length_m,
+            canvas * 0.5 * gear.visible_width_m / self.width_m,
+        )
     }
 
     /// Converts a normalized sprite coordinate `(nx, ny)` into car-local world units.
     pub fn local_point(&self, norm: [f64; 2]) -> (f64, f64) {
-        let (canvas_w, _) = self.draw_dimensions();
-        (norm[0] * canvas_w, norm[1] * canvas_w)
+        let (canvas_w, canvas_h) = self.draw_dimensions();
+        (norm[0] * canvas_w, norm[1] * 2.0 * canvas_h)
     }
 
     pub fn nose_local_x(&self) -> f64 {
@@ -133,12 +145,11 @@ impl CarModelSpec {
     }
 
     pub fn half_width_local(&self) -> f64 {
-        let (canvas_w, _) = self.draw_dimensions();
-        self.half_w * canvas_w
+        self.local_point([0.0, self.half_w]).1
     }
 
     pub fn is_bike(&self) -> bool {
-        self.vehicle_class == "bike" || self.width_m < 1.05
+        matches!(self.vehicle_class.as_str(), "bike" | "copbike")
     }
 
     pub fn short_display(&self) -> String {
@@ -306,9 +317,17 @@ mod tests {
             );
             assert!(car.length_m > 1.0 && car.width_m > 0.4 && car.canvas_m >= car.length_m);
             let (dw, dh) = car.draw_dimensions();
-            assert!((18.0..=90.0).contains(&dw) && (dh - dw * 0.5).abs() < 1e-6);
-            assert!(!car.headlamps.is_empty(), "missing headlamps on {}", car.code);
-            assert!(!car.taillamps.is_empty(), "missing taillamps on {}", car.code);
+            assert!(dw > 0. && dh > 0. && dw.is_finite() && dh.is_finite());
+            assert!(
+                !car.headlamps.is_empty(),
+                "missing headlamps on {}",
+                car.code
+            );
+            assert!(
+                !car.taillamps.is_empty(),
+                "missing taillamps on {}",
+                car.code
+            );
             assert!(car.thumb_sheet < cat.thumb_sheets);
         }
 

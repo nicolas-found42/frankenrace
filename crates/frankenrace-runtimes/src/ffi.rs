@@ -8,6 +8,7 @@ use std::os::raw::c_char;
 
 pub const TRACK_N: usize = 320;
 pub const MAX_KERBS: usize = 640;
+const MAX_COLLISION_EVENTS: usize = 16;
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default)]
@@ -82,7 +83,12 @@ pub struct CarCollisionBody {
     pub vx: f64,
     pub vy: f64,
     pub angle: f64,
+    pub ang_vel: f64,
     pub speed: f64,
+    /// Half extents in world units.
+    pub half_length: f64,
+    pub half_width: f64,
+    pub mass_kg: f64,
     pub pit_phase: i32,
     pub is_player: i32,
 }
@@ -234,9 +240,14 @@ pub fn track_sample_at_s(track: &TrackData, s: f64, lane_offset: f64) -> (f64, f
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSparkEvent> {
-    let mut events = [CollisionSparkEvent::default(); 16];
+    let mut events = [CollisionSparkEvent::default(); MAX_COLLISION_EVENTS];
     let n = unsafe {
-        c_resolve_car_collisions(cars.as_mut_ptr(), cars.len() as i32, events.as_mut_ptr(), 16)
+        c_resolve_car_collisions(
+            cars.as_mut_ptr(),
+            cars.len() as i32,
+            events.as_mut_ptr(),
+            MAX_COLLISION_EVENTS as i32,
+        )
     };
     events[..n.max(0) as usize].to_vec()
 }
@@ -388,8 +399,228 @@ pub fn zig_synth_mix(buf: &mut [f32], channels: usize) {
 }
 
 // Portable wasm32 fallback implementations (keeps secondary GH Pages build working cleanly)
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", test))]
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 #[path = "wasm_fallbacks.rs"]
 mod wasm_fallbacks;
 #[cfg(target_arch = "wasm32")]
 pub use wasm_fallbacks::*;
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod collision_tests {
+    use super::*;
+
+    fn body(x: f64, y: f64, mass_kg: f64) -> CarCollisionBody {
+        CarCollisionBody {
+            x,
+            y,
+            half_length: 25.0,
+            half_width: 10.0,
+            mass_kg,
+            ..CarCollisionBody::default()
+        }
+    }
+
+    fn close(actual: f64, expected: f64) {
+        assert!((actual - expected).abs() < 1e-8, "{actual} != {expected}");
+    }
+
+    fn solve_with_parity(cars: &mut [CarCollisionBody]) -> Vec<CollisionSparkEvent> {
+        let mut portable_cars = cars.to_vec();
+        let portable_events = wasm_fallbacks::resolve_car_collisions(&mut portable_cars);
+        let native_events = resolve_car_collisions(cars);
+        for (native, portable) in cars.iter().zip(portable_cars) {
+            close(native.x, portable.x);
+            close(native.y, portable.y);
+            close(native.vx, portable.vx);
+            close(native.vy, portable.vy);
+            close(native.speed, portable.speed);
+            close(native.ang_vel, portable.ang_vel);
+        }
+        assert_eq!(native_events.len(), portable_events.len());
+        for (native, portable) in native_events.iter().zip(portable_events) {
+            close(native.hit_x, portable.hit_x);
+            close(native.hit_y, portable.hit_y);
+            close(native.strength, portable.strength);
+            assert_eq!(native.involves_player, portable.involves_player);
+        }
+        native_events
+    }
+
+    #[test]
+    fn car_collision_conserves_pair_momentum_and_ignores_remote_mass() {
+        let mut a = body(-24.0, 0.0, 1000.0);
+        let mut b = body(24.0, 0.0, 3000.0);
+        a.vx = 80.0;
+        a.vy = 5.0;
+        b.vx = -20.0;
+        b.vy = 5.0;
+        a.is_player = 1;
+        let mut pair = [a, b];
+        let mut grid = [a, b, body(0.0, 1000.0, 100_000.0)];
+        let events = solve_with_parity(&mut pair);
+        solve_with_parity(&mut grid);
+        let [a_after, b_after] = pair;
+        close(
+            a_after.mass_kg * a_after.vx + b_after.mass_kg * b_after.vx,
+            20_000.0,
+        );
+        close(b_after.vx - a_after.vx, 45.0);
+        close(a_after.vx, -28.75);
+        close(b_after.vx, 16.25);
+        close(a_after.vy, 5.0);
+        close(b_after.vy, 5.0);
+        close(a_after.speed, a_after.vx.hypot(5.0));
+        close(b_after.speed, b_after.vx.hypot(5.0));
+        close(a_after.ang_vel, 0.0);
+        close(b_after.ang_vel, 0.0);
+        close(a_after.x, -25.5);
+        close(b_after.x, 24.5);
+        close(a_after.vx, grid[0].vx);
+        close(b_after.vx, grid[1].vx);
+        close(grid[2].y, 1000.0);
+        assert_eq!(events.len(), 1);
+        close(events[0].hit_x, 0.0);
+        close(events[0].hit_y, 0.0);
+        close(events[0].strength, 100.0 / 280.0);
+        assert_eq!(events[0].involves_player, 1);
+    }
+
+    fn momentum_and_energy(cars: &[CarCollisionBody]) -> (f64, f64, f64, f64) {
+        let (mut px, mut py, mut angular, mut energy) = (0.0, 0.0, 0.0, 0.0);
+        for car in cars {
+            let mass = car.mass_kg;
+            let inertia = mass * (car.half_length.powi(2) + car.half_width.powi(2)) / 3.0;
+            px += mass * car.vx;
+            py += mass * car.vy;
+            angular += mass * (car.x * car.vy - car.y * car.vx) + inertia * car.ang_vel;
+            energy +=
+                0.5 * (mass * (car.vx.powi(2) + car.vy.powi(2)) + inertia * car.ang_vel.powi(2));
+        }
+        (px, py, angular, energy)
+    }
+
+    #[test]
+    fn off_center_car_contact_spins_and_conserves_momentum() {
+        let mut a = body(-24.0, 0.0, 1000.0);
+        let mut b = body(24.0, 8.0, 2100.0);
+        a.vx = 80.0;
+        b.vx = -20.0;
+        let (px, py, angular, energy) = momentum_and_energy(&[a, b]);
+        let mut pair = [a, b];
+        let events = solve_with_parity(&mut pair);
+        let (final_px, final_py, final_angular, final_energy) = momentum_and_energy(&pair);
+        close(final_px, px);
+        close(final_py, py);
+        close(final_angular, angular);
+        assert!(final_energy < energy);
+        assert!(pair.iter().all(|car| car.ang_vel > 0.0));
+        assert_eq!(events.len(), 1);
+        close(events[0].hit_y, 4.0);
+        let contact_speed_after =
+            pair[1].vx - pair[0].vx + 4.0 * (pair[0].ang_vel + pair[1].ang_vel);
+        close(contact_speed_after, 45.0);
+
+        let mut reversed = [b, a];
+        solve_with_parity(&mut reversed);
+        close(pair[0].ang_vel, reversed[1].ang_vel);
+        close(pair[1].ang_vel, reversed[0].ang_vel);
+
+        b.y = -b.y;
+        let mut reflected = [a, b];
+        solve_with_parity(&mut reflected);
+        close(pair[0].ang_vel, -reflected[0].ang_vel);
+        close(pair[1].ang_vel, -reflected[1].ang_vel);
+    }
+
+    #[test]
+    fn yaw_can_close_contact_without_approaching_centers() {
+        let mut a = body(-24.0, 0.0, 1000.0);
+        let b = body(24.0, 8.0, 2100.0);
+        a.ang_vel = -10.0;
+        let (_, _, initial_angular, initial_energy) = momentum_and_energy(&[a, b]);
+        let mut pair = [a, b];
+        let events = solve_with_parity(&mut pair);
+        assert_eq!(events.len(), 1);
+        close(events[0].strength, 40.0 / 280.0);
+        assert!(pair[0].vx < 0.0 && pair[1].vx > 0.0);
+        let (px, py, angular, energy) = momentum_and_energy(&pair);
+        close(px, 0.0);
+        close(py, 0.0);
+        close(angular, initial_angular);
+        assert!(energy < initial_energy);
+    }
+
+    #[test]
+    fn angled_contact_clips_against_the_second_cars_face() {
+        let mut a = body(0.0, 0.0, 1000.0);
+        let mut b = body(35.0, 30.0, 1600.0);
+        b.angle = std::f64::consts::FRAC_PI_4;
+        a.vx = 40.0;
+        a.vy = 40.0;
+        let (_, _, initial_angular, initial_energy) = momentum_and_energy(&[a, b]);
+        let mut pair = [a, b];
+        let events = solve_with_parity(&mut pair);
+        assert_eq!(events.len(), 1);
+        assert!((20.0..30.0).contains(&events[0].hit_x));
+        assert!((5.0..16.0).contains(&events[0].hit_y));
+        assert!(pair[0].ang_vel < 0.0 && pair[1].ang_vel > 0.0);
+        let (px, py, angular, energy) = momentum_and_energy(&pair);
+        close(px, 40_000.0);
+        close(py, 40_000.0);
+        close(angular, initial_angular);
+        assert!(energy < initial_energy);
+    }
+
+    #[test]
+    fn car_collision_uses_length_width_and_heading() {
+        let a = body(0.0, 0.0, 1000.0);
+        let mut b = body(53.0, 0.0, 1000.0);
+        b.half_length = 30.0;
+        let mut long_pair = [a, b];
+        solve_with_parity(&mut long_pair);
+        close(long_pair[1].x - long_pair[0].x, 55.0);
+        b.half_length = 12.0;
+        let mut short_pair = [a, b];
+        solve_with_parity(&mut short_pair);
+        close(short_pair[1].x, 53.0);
+
+        b.half_length = 25.0;
+        b.half_width = 4.0;
+        b.x = 0.0;
+        b.y = 16.0;
+        let mut narrow_pair = [a, b];
+        solve_with_parity(&mut narrow_pair);
+        close(narrow_pair[1].y, 16.0);
+        b.angle = std::f64::consts::FRAC_PI_3;
+        let mut angled_pair = [a, b];
+        solve_with_parity(&mut angled_pair);
+        assert!(angled_pair[1].y > 16.0);
+        let separated = angled_pair;
+        solve_with_parity(&mut angled_pair);
+        close(angled_pair[0].x, separated[0].x);
+        close(angled_pair[0].y, separated[0].y);
+    }
+
+    #[test]
+    fn car_collision_separates_without_bounce_and_respects_pit_exclusion() {
+        let mut a = body(0.0, 0.0, 1000.0);
+        let mut b = body(0.0, 14.0, 1000.0);
+        a.vy = -20.0;
+        b.vy = 20.0;
+        let mut separating_pair = [a, b];
+        assert!(solve_with_parity(&mut separating_pair).is_empty());
+        close(separating_pair[1].y - separating_pair[0].y, 20.0);
+        close(separating_pair[0].vy, -20.0);
+        close(separating_pair[1].vy, 20.0);
+
+        b.y = 0.0;
+        b.pit_phase = 2;
+        let mut pit_pair = [a, b];
+        assert!(solve_with_parity(&mut pit_pair).is_empty());
+        close(pit_pair[0].y, 0.0);
+        close(pit_pair[1].y, 0.0);
+        close(pit_pair[0].vy, -20.0);
+        close(pit_pair[1].vy, 20.0);
+    }
+}

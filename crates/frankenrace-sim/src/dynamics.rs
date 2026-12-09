@@ -1,0 +1,917 @@
+use crate::car_catalog::WORLD_UNITS_PER_METER;
+use crate::motorcycle::step_lean;
+use crate::types::CarState;
+use crate::vehicle::RunningGear;
+use std::f64::consts::{PI, TAU};
+
+const GRAVITY: f64 = 9.81;
+const AIR_DENSITY: f64 = 1.225;
+const MAX_SUBSTEP_S: f64 = 1.0 / 240.0;
+const SLIP_SOFT_SPEED: f64 = 2.0;
+/// Maximum road-wheel angle corresponding to a normalized steering command of one.
+pub const STEER_LIMIT_RAD: f64 = 0.46;
+const FRONT_BRAKE_FRACTION: f64 = 0.63;
+const IDLE_RPM: f64 = 850.0;
+
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct AxleForces {
+    /// Normal force on both tires of this axle, in newtons.
+    pub load_n: f64,
+    /// Realized tire forces along the steered wheel axes, in newtons.
+    pub longitudinal_n: f64,
+    pub lateral_n: f64,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DynamicsState {
+    pub rpm: f64,
+    pub gear: usize,
+    pub reverse_selected: bool,
+    pub ax_mps2: f64,
+    pub ay_mps2: f64,
+    pub lean_rad: f64,
+    pub front_slip_rad: f64,
+    pub rear_slip_rad: f64,
+    pub front_axle: AxleForces,
+    pub rear_axle: AxleForces,
+    /// Longitudinal force requested by the driveline before tire limits or brakes.
+    pub drive_request_n: f64,
+    shift_remaining_s: f64,
+    shift_cooldown_s: f64,
+    load_acceleration: f64,
+}
+
+/// Advances the chassis in SI units while keeping CarState in track world units.
+pub fn advance(
+    car: &mut CarState,
+    spec: &RunningGear,
+    grip: f64,
+    on_grass: bool,
+    draft: f64,
+    speed_limit_mps: f64,
+    dt: f64,
+) {
+    if dt <= 0.0 || !dt.is_finite() {
+        return;
+    }
+
+    let steps = (dt / MAX_SUBSTEP_S).ceil() as usize;
+    let step_s = dt / steps as f64;
+    let mut motion = Motion {
+        vx: car.vx / WORLD_UNITS_PER_METER,
+        vy: car.vy / WORLD_UNITS_PER_METER,
+        heading: car.angle,
+        yaw_rate: car.ang_vel,
+    };
+    let mut state = car.dynamics;
+    let reverse_blocked = spec.is_motorcycle && state.reverse_selected;
+    if reverse_blocked {
+        state.reverse_selected = false;
+    }
+    if !spec.is_motorcycle {
+        state.lean_rad = 0.0;
+    }
+    let pedals = Pedals {
+        throttle: if reverse_blocked {
+            0.0
+        } else {
+            car.throttle.clamp(0.0, 1.0)
+        },
+        brake: car.brake.clamp(0.0, 1.0),
+        handbrake: car.handbrake,
+    };
+    let road = Road {
+        grip: grip.max(0.0) * if on_grass { 0.53 } else { 1.0 },
+        rolling_multiplier: if on_grass { 3.0 } else { 1.0 },
+        drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
+        speed_limit_mps,
+    };
+    let steer_target = car.steer.clamp(-1.0, 1.0) * STEER_LIMIT_RAD;
+    for _ in 0..steps {
+        car.wheel_angle += (steer_target - car.wheel_angle) * -(-15.0 * step_s).exp_m1();
+        step_chassis(
+            &mut motion,
+            &mut state,
+            spec,
+            car.wheel_angle,
+            pedals,
+            road,
+            step_s,
+        );
+        if spec.is_motorcycle {
+            state.lean_rad = step_lean(state.lean_rad, state.ay_mps2, GRAVITY, step_s);
+        }
+        car.x += motion.vx * WORLD_UNITS_PER_METER * step_s;
+        car.y += motion.vy * WORLD_UNITS_PER_METER * step_s;
+    }
+
+    car.dynamics = state;
+    car.angle = motion.heading;
+    car.ang_vel = motion.yaw_rate;
+    car.vx = motion.vx * WORLD_UNITS_PER_METER;
+    car.vy = motion.vy * WORLD_UNITS_PER_METER;
+    car.speed = car.vx.hypot(car.vy);
+    let (sin, cos) = car.angle.sin_cos();
+    car.v_fwd = car.vx * cos + car.vy * sin;
+    car.v_lat = -car.vx * sin + car.vy * cos;
+    car.braking_visual = pedals.brake > 0.0 || pedals.handbrake;
+}
+
+struct Motion {
+    vx: f64,
+    vy: f64,
+    heading: f64,
+    yaw_rate: f64,
+}
+
+#[derive(Clone, Copy)]
+struct Pedals {
+    throttle: f64,
+    brake: f64,
+    handbrake: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Road {
+    grip: f64,
+    rolling_multiplier: f64,
+    drag_multiplier: f64,
+    speed_limit_mps: f64,
+}
+
+fn step_chassis(
+    motion: &mut Motion,
+    state: &mut DynamicsState,
+    spec: &RunningGear,
+    steer: f64,
+    pedals: Pedals,
+    road: Road,
+    dt: f64,
+) {
+    let mass = spec.operating_mass_kg();
+    let weight = mass * GRAVITY;
+    let front_arm = spec.wheelbase_m * (1.0 - spec.front_weight);
+    let rear_arm = spec.wheelbase_m * spec.front_weight;
+    // Approximate the chassis as a rectangular mass distribution around its CG.
+    let inertia = mass * (spec.length_m.powi(2) + spec.width_m.powi(2)) / 12.0;
+    let (sin, cos) = motion.heading.sin_cos();
+    let u = cos * motion.vx + sin * motion.vy;
+    let v = -sin * motion.vx + cos * motion.vy;
+    let (steer_sin, steer_cos) = steer.sin_cos();
+    let front_v = v + front_arm * motion.yaw_rate;
+    let rear_v = v - rear_arm * motion.yaw_rate;
+    let front_long = u * steer_cos + front_v * steer_sin;
+    let front_lat = -u * steer_sin + front_v * steer_cos;
+    let front_slip = front_lat.atan2(front_long.hypot(SLIP_SOFT_SPEED));
+    let rear_slip = rear_v.atan2(u.hypot(SLIP_SOFT_SPEED));
+    let direction = if state.reverse_selected { -1.0 } else { 1.0 };
+    let forward_speed = direction * u;
+
+    let limiter = if road.speed_limit_mps.is_finite() {
+        ((road.speed_limit_mps - forward_speed) / 2.0).clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    let throttle = pedals.throttle * limiter;
+    let driven_speed = u + spec.front_drive_fraction * (front_long - u);
+    let engine_force = drive_force(state, spec, driven_speed, throttle, dt);
+    let limiter_brake = ((forward_speed - road.speed_limit_mps) * 0.16).clamp(0.0, 1.0);
+    let service_brake = pedals.brake.max(limiter_brake) * weight * 1.65;
+    let front_brake = service_brake * FRONT_BRAKE_FRACTION;
+    let rear_brake = service_brake * (1.0 - FRONT_BRAKE_FRACTION)
+        + if pedals.handbrake { weight * 0.85 } else { 0.0 };
+    let front_drive = engine_force * spec.front_drive_fraction;
+    let rear_drive = engine_force - front_drive;
+    let speed = u.hypot(v);
+    let tyre_load = (weight + aero_load(spec.lift_area_m2, speed)).max(0.0);
+    let front_load = (tyre_load * spec.front_weight
+        - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
+        .clamp(0.0, tyre_load);
+    let rear_load = tyre_load - front_load;
+    let longitudinal_mu = spec.tire_mu * road.grip;
+    let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * road.grip;
+
+    // Split the available stopping impulse between the axles. Using the full CG
+    // momentum at each axle would let the brakes reverse the car in one step.
+    let front_target = front_drive
+        - braking_force(
+            front_long,
+            front_drive,
+            front_brake,
+            mass * FRONT_BRAKE_FRACTION,
+            dt,
+        );
+    let rear_target = rear_drive
+        - braking_force(
+            u,
+            rear_drive,
+            rear_brake,
+            mass * (1.0 - FRONT_BRAKE_FRACTION),
+            dt,
+        );
+    let (front_fx, front_fy) = axle_force(
+        front_target,
+        front_slip,
+        front_load,
+        longitudinal_mu,
+        lateral_mu,
+    );
+    let (rear_fx, rear_fy) = axle_force(
+        rear_target,
+        rear_slip,
+        rear_load,
+        longitudinal_mu,
+        lateral_mu,
+    );
+    let front_body_x = front_fx * steer_cos - front_fy * steer_sin;
+    let front_body_y = front_fx * steer_sin + front_fy * steer_cos;
+
+    let (resistance_x, resistance_y) = road_resistance(spec, road, tyre_load, u, v, speed);
+    let body_ax = (front_body_x + rear_fx + resistance_x) / mass;
+    let body_ay = (front_body_y + rear_fy + resistance_y) / mass;
+    let yaw_acc = (front_arm * front_body_y - rear_arm * rear_fy) / inertia;
+    motion.vx += (body_ax * cos - body_ay * sin) * dt;
+    motion.vy += (body_ax * sin + body_ay * cos) * dt;
+    motion.yaw_rate += yaw_acc * dt;
+
+    // Finish a straight brake-to-stop without a sign crossing from the other
+    // passive forces sharing the same longitudinal degree of freedom.
+    let next_u = motion.vx * cos + motion.vy * sin;
+    if throttle == 0.0
+        && (front_brake > 0.0 || rear_brake > 0.0)
+        && u.abs() < 0.15
+        && next_u * u <= 0.0
+        && v.abs() < 0.05
+        && motion.yaw_rate.abs() < 0.05
+    {
+        motion.vx -= next_u * cos;
+        motion.vy -= next_u * sin;
+    }
+    motion.heading = (motion.heading + motion.yaw_rate * dt + PI).rem_euclid(TAU) - PI;
+    state.ax_mps2 = body_ax;
+    state.ay_mps2 = body_ay;
+    state.front_slip_rad = front_slip;
+    state.rear_slip_rad = rear_slip;
+    state.front_axle = AxleForces {
+        load_n: front_load,
+        longitudinal_n: front_fx,
+        lateral_n: front_fy,
+    };
+    state.rear_axle = AxleForces {
+        load_n: rear_load,
+        longitudinal_n: rear_fx,
+        lateral_n: rear_fy,
+    };
+    state.drive_request_n = engine_force;
+    let ground_ax = (front_body_x + rear_fx) / mass;
+    state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
+}
+
+fn aero_load(area_m2: f64, speed: f64) -> f64 {
+    0.5 * AIR_DENSITY * area_m2 * speed.powi(2)
+}
+
+fn road_resistance(
+    spec: &RunningGear,
+    road: Road,
+    tyre_load: f64,
+    u: f64,
+    v: f64,
+    speed: f64,
+) -> (f64, f64) {
+    if speed == 0.0 {
+        return (0.0, 0.0);
+    }
+
+    let aero_per_speed = 0.5 * AIR_DENSITY * spec.drag_area_m2 * speed;
+    if let Some([constant, linear, quadratic]) = spec.road_load {
+        // Measured coastdown A/B/C already includes the clean-air rolling and
+        // aero losses. Subtract only an estimated drafting increment.
+        let loss = constant * (speed / 0.4).tanh() + linear * speed + quadratic * speed.powi(2);
+        let draft_reduction = aero_per_speed * speed * (1.0 - road.drag_multiplier);
+        let baseline_rolling = constant.max(0.0).min(loss.max(0.0));
+        let extra_rolling = baseline_rolling * (road.rolling_multiplier - 1.0);
+        let loss_per_speed = (loss + extra_rolling - draft_reduction).max(0.0) / speed;
+        (-loss_per_speed * u, -loss_per_speed * v)
+    } else {
+        let rolling_x =
+            -tyre_load * spec.rolling_coeff * road.rolling_multiplier * (u / 0.4).tanh();
+        let drag_per_speed = aero_per_speed * road.drag_multiplier;
+        (rolling_x - drag_per_speed * u, -drag_per_speed * v)
+    }
+}
+
+fn braking_force(speed: f64, drive: f64, capacity: f64, mass_share: f64, dt: f64) -> f64 {
+    (mass_share * speed / dt + drive).clamp(-capacity, capacity)
+}
+
+fn axle_force(fx: f64, slip: f64, load: f64, longitudinal_mu: f64, lateral_mu: f64) -> (f64, f64) {
+    let fy = -9.0 * load * slip;
+    let x_budget = longitudinal_mu * load;
+    let y_budget = lateral_mu * load;
+    if x_budget <= 0.0 {
+        return (0.0, fy.clamp(-y_budget.max(0.0), y_budget.max(0.0)));
+    }
+    if y_budget <= 0.0 {
+        return (fx.clamp(-x_budget, x_budget), 0.0);
+    }
+    let utilization = (fx / x_budget).hypot(fy / y_budget).max(1.0);
+    (fx / utilization, fy / utilization)
+}
+
+fn drive_force(
+    state: &mut DynamicsState,
+    spec: &RunningGear,
+    speed: f64,
+    throttle: f64,
+    dt: f64,
+) -> f64 {
+    let gear_count = spec.gear_count.clamp(1, spec.gears.len());
+    state.gear = state.gear.clamp(1, gear_count);
+    state.shift_remaining_s = (state.shift_remaining_s - dt).max(0.0);
+    state.shift_cooldown_s = (state.shift_cooldown_s - dt).max(0.0);
+    let wheel_rpm = 60.0 * speed.abs() / (TAU * spec.tire_radius_m);
+    let gear = state.gear - 1;
+    let ratio = spec.gears[gear] * spec.final_drive;
+    let locked_rpm = wheel_rpm * ratio;
+    let current_pull = full_torque(spec, locked_rpm) * ratio;
+
+    if !state.reverse_selected && state.shift_cooldown_s == 0.0 {
+        let upshift = gear + 1 < gear_count && {
+            let next_ratio = spec.gears[gear + 1] * spec.final_drive;
+            let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
+            locked_rpm > spec.redline_rpm * 0.97
+                || (locked_rpm > spec.power_rpm && next_pull > 1.03 * current_pull)
+        };
+        let downshift = gear > 0 && {
+            let previous_ratio = spec.gears[gear - 1] * spec.final_drive;
+            let previous_rpm = wheel_rpm * previous_ratio;
+            let previous_pull = full_torque(spec, previous_rpm) * previous_ratio;
+            locked_rpm < 0.5 * spec.torque_rpm
+                || (throttle > 0.65
+                    && locked_rpm < spec.torque_rpm * 0.85
+                    && previous_rpm < spec.redline_rpm * 0.89
+                    && previous_pull > 1.12 * current_pull)
+        };
+        if upshift || downshift {
+            state.gear = if upshift {
+                state.gear + 1
+            } else {
+                state.gear - 1
+            };
+            state.shift_remaining_s = spec.shift_time_s;
+            state.shift_cooldown_s = spec.shift_time_s + 0.18;
+        }
+    }
+
+    let (ratio, direction) = if state.reverse_selected {
+        (spec.reverse_ratio * spec.final_drive, -1.0)
+    } else {
+        (spec.gears[state.gear - 1] * spec.final_drive, 1.0)
+    };
+    let locked_rpm = wheel_rpm * ratio;
+    // A single-speed curve explicitly defined at zero shaft RPM is modeled as
+    // directly coupled. Other profiles use a simple slipping launch clutch.
+    let direct_drive = gear_count == 1
+        && spec
+            .torque_curve
+            .first()
+            .is_some_and(|point| point[0] == 0.0 && point[1] > 0.0);
+    let launch_rpm = (0.48 * spec.torque_rpm)
+        .clamp(1500.0, 3300.0)
+        .min(0.72 * spec.redline_rpm);
+    let idle = idle_rpm(spec);
+    let rpm_floor = if direct_drive {
+        0.0
+    } else {
+        idle + (launch_rpm - idle) * throttle
+    };
+    let target_rpm = locked_rpm.max(rpm_floor);
+    if state.shift_remaining_s > 0.0 {
+        state.rpm += (target_rpm - state.rpm) * -(-24.0 * dt).exp_m1();
+        return 0.0;
+    }
+    state.rpm = target_rpm;
+    // Keep rated torque available through the declared redline. Taper across a
+    // small overspeed band to avoid abrupt fuel-cut cycling in the final gear.
+    let overrun = (locked_rpm - spec.redline_rpm).max(0.0);
+    let fuel = (1.0 - overrun / (0.015 * spec.redline_rpm)).clamp(0.0, 1.0);
+    let clutch = if direct_drive {
+        1.0
+    } else {
+        0.60 + 0.40 * (locked_rpm / launch_rpm).clamp(0.0, 1.0)
+    };
+    let tractive_torque =
+        direction * full_torque(spec, state.rpm.min(spec.redline_rpm)) * throttle * fuel * clutch;
+    let coast_torque = if direct_drive {
+        0.0
+    } else {
+        0.08 * spec.torque_nm * (1.0 - throttle) * (speed / 3.0).tanh()
+    };
+    (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m
+}
+
+fn full_torque(spec: &RunningGear, rpm: f64) -> f64 {
+    let torque = if spec.torque_curve.is_empty() {
+        estimated_torque(spec, rpm)
+    } else {
+        curve_torque(spec.torque_curve, rpm)
+    };
+    let angular_speed = rpm.max(1.0) * TAU / 60.0;
+    torque
+        .min(spec.torque_nm)
+        .min(spec.power_kw * 1000.0 / angular_speed)
+}
+
+fn idle_rpm(spec: &RunningGear) -> f64 {
+    IDLE_RPM.min(spec.redline_rpm * 0.24)
+}
+
+fn curve_torque(points: &[[f64; 2]], rpm: f64) -> f64 {
+    let upper = points.partition_point(|point| point[0] <= rpm);
+    if upper == 0 {
+        let [first_rpm, first_torque] = points[0];
+        // Charts typically begin after idle. Extrapolate at low rpm with a
+        // conservative positive floor, anchored to the first observed point.
+        return first_torque * (0.40 + 0.60 * (rpm / first_rpm.max(1.0)).clamp(0.0, 1.0));
+    }
+    let [lower_rpm, lower_torque] = points[upper - 1];
+    if let Some(&[upper_rpm, upper_torque]) = points.get(upper) {
+        let fraction = (rpm - lower_rpm) / (upper_rpm - lower_rpm);
+        lower_torque + fraction * (upper_torque - lower_torque)
+    } else {
+        lower_torque
+    }
+}
+
+fn estimated_torque(spec: &RunningGear, rpm: f64) -> f64 {
+    let power_point_torque = spec.power_kw * 1000.0 * 60.0 / (TAU * spec.power_rpm);
+    let power_torque = power_point_torque.min(spec.torque_nm);
+    if rpm <= spec.torque_rpm {
+        let idle = idle_rpm(spec);
+        let fraction = ((rpm - idle) / (spec.torque_rpm - idle).max(1.0)).clamp(0.0, 1.0);
+        spec.torque_nm * (0.58 + 0.42 * fraction)
+    } else if rpm <= spec.power_rpm {
+        let fraction = (rpm - spec.torque_rpm) / (spec.power_rpm - spec.torque_rpm).max(1.0);
+        spec.torque_nm + (power_torque - spec.torque_nm) * fraction
+    } else {
+        let fraction =
+            ((rpm - spec.power_rpm) / (spec.redline_rpm - spec.power_rpm).max(1.0)).clamp(0.0, 1.0);
+        power_torque * (1.0 - 0.25 * fraction)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn motorcycle_uses_realized_body_acceleration_and_rejects_powered_reverse() {
+        let ducati = crate::car_catalog()
+            .by_id("midnight-club-los-angeles/mcla_vpd_duc_1098_07")
+            .unwrap();
+        let spec = ducati.running_gear();
+        assert_eq!(spec.power_kw, 117.0);
+        assert_eq!(spec.gear_count, 6);
+        assert!((spec.operating_mass_kg() - 275.94142).abs() < 0.001);
+        let track = frankenrace_runtimes::ffi::c_build_track();
+        let mut bike = crate::physics::create_car(&track, crate::CAR_DEFS[0], 0);
+        bike.throttle = 1.0;
+        bike.dynamics.reverse_selected = true;
+        advance(&mut bike, &spec, 1.0, false, 0.0, f64::INFINITY, 0.1);
+        assert!(!bike.dynamics.reverse_selected);
+        assert_eq!(bike.speed, 0.0);
+
+        bike.throttle = 0.0;
+        bike.angle = 0.0;
+        bike.vx = 15.0 * WORLD_UNITS_PER_METER;
+        bike.steer = 0.15;
+        advance(&mut bike, &spec, 1.0, false, 0.0, f64::INFINITY, 0.1);
+        assert!(bike.dynamics.ay_mps2 > 0.0);
+        assert!(bike.dynamics.lean_rad > 0.0);
+    }
+
+    fn fixture() -> RunningGear {
+        RunningGear {
+            source: "test fixture",
+            mass_kg: 1250.0,
+            is_motorcycle: false,
+            motorcycle_fuel_l: 0.0,
+            motorcycle_fluids_and_battery_kg: 0.0,
+            wheelbase_m: 2.65,
+            rear_track_m: 1.55,
+            length_m: 4.25,
+            width_m: 1.85,
+            visible_width_m: 1.85,
+            cg_height_m: 0.48,
+            front_weight: 0.53,
+            front_drive_fraction: 0.0,
+            power_kw: 190.0,
+            power_rpm: 6200.0,
+            torque_nm: 335.0,
+            torque_rpm: 3900.0,
+            torque_curve: &[],
+            redline_rpm: 7300.0,
+            tire_radius_m: 0.32,
+            final_drive: 3.8,
+            gears: [3.2, 2.1, 1.5, 1.17, 0.95, 0.8, 0.0, 0.0],
+            gear_count: 6,
+            reverse_ratio: 3.3,
+            drag_area_m2: 0.67,
+            lift_area_m2: 0.0,
+            rolling_coeff: 0.013,
+            road_load: None,
+            tire_mu: 1.05,
+            lateral_mu: None,
+            drive_efficiency: 0.91,
+            shift_time_s: 0.12,
+        }
+    }
+
+    fn motion(speed: f64) -> Motion {
+        Motion {
+            vx: speed,
+            vy: 0.0,
+            heading: 0.0,
+            yaw_rate: 0.0,
+        }
+    }
+
+    fn road(grip: f64) -> Road {
+        Road {
+            grip,
+            rolling_multiplier: 1.0,
+            drag_multiplier: 1.0,
+            speed_limit_mps: f64::INFINITY,
+        }
+    }
+
+    #[test]
+    fn torque_curve_reaches_declared_torque_and_power() {
+        let spec = fixture();
+        assert!((full_torque(&spec, spec.torque_rpm) - spec.torque_nm).abs() < 1e-8);
+        let power_kw = full_torque(&spec, spec.power_rpm) * TAU * spec.power_rpm / 60_000.0;
+        assert!((power_kw - spec.power_kw).abs() < 1e-8);
+    }
+
+    #[test]
+    fn reported_axle_forces_balance_weight_and_reconstruct_body_acceleration() {
+        let spec = fixture();
+        let mut motion = motion(18.0);
+        let mut state = DynamicsState::default();
+        let steer = 0.16_f64;
+        let surface = road(0.7);
+        let pedals = Pedals {
+            throttle: 1.0,
+            brake: 0.0,
+            handbrake: false,
+        };
+        step_chassis(
+            &mut motion,
+            &mut state,
+            &spec,
+            steer,
+            pedals,
+            surface,
+            MAX_SUBSTEP_S,
+        );
+        let front = state.front_axle;
+        let rear = state.rear_axle;
+        let weight = spec.operating_mass_kg() * GRAVITY;
+        let load = front.load_n + rear.load_n;
+        assert!((load - weight - aero_load(spec.lift_area_m2, 18.0)).abs() < 1e-9);
+        for axle in [front, rear] {
+            assert!(
+                axle.longitudinal_n.hypot(axle.lateral_n)
+                    <= axle.load_n * spec.tire_mu * surface.grip + 1e-8
+            );
+        }
+        let (sin, cos) = steer.sin_cos();
+        let (loss_x, loss_y) = road_resistance(&spec, surface, load, 18.0, 0.0, 18.0);
+        let fx = front.longitudinal_n * cos - front.lateral_n * sin + rear.longitudinal_n + loss_x;
+        let fy = front.longitudinal_n * sin + front.lateral_n * cos + rear.lateral_n + loss_y;
+        assert!((state.ax_mps2 * spec.operating_mass_kg() - fx).abs() < 1e-8);
+        assert!((state.ay_mps2 * spec.operating_mass_kg() - fy).abs() < 1e-8);
+        assert!(state.drive_request_n > 0.0);
+    }
+
+    #[test]
+    fn sourced_curve_interpolates_and_preserves_peak_power_at_the_governor() {
+        let mut spec = fixture();
+        spec.power_kw = 515.0;
+        spec.power_rpm = 9000.0;
+        spec.redline_rpm = 9000.0;
+        spec.torque_nm = 608.0;
+        spec.torque_rpm = 6500.0;
+        spec.torque_curve = &[
+            [4000.0, 430.0],
+            [5000.0, 480.0],
+            [6500.0, 608.0],
+            [9000.0, 546.432],
+        ];
+        assert_eq!(full_torque(&spec, 4500.0), 455.0);
+        assert_eq!(full_torque(&spec, 6500.0), 608.0);
+        let mut state = DynamicsState {
+            gear: 6,
+            shift_cooldown_s: 1.0,
+            ..Default::default()
+        };
+        let ratio = spec.gears[5] * spec.final_drive;
+        let redline_speed = TAU * spec.redline_rpm * spec.tire_radius_m / (60.0 * ratio);
+        let force = drive_force(&mut state, &spec, redline_speed, 1.0, MAX_SUBSTEP_S);
+        assert!((force * redline_speed - spec.drive_efficiency * 515_000.0).abs() < 1e-6);
+        assert_eq!(
+            drive_force(&mut state, &spec, 1.02 * redline_speed, 1.0, MAX_SUBSTEP_S),
+            0.0
+        );
+    }
+
+    #[test]
+    fn historic_low_redline_engine_has_a_usable_launch_range() {
+        let mut spec = fixture();
+        spec.gear_count = 1;
+        spec.power_kw = 0.55;
+        spec.power_rpm = 410.0;
+        spec.torque_nm = 14.5;
+        spec.torque_rpm = 300.0;
+        spec.redline_rpm = 500.0;
+        let mut state = DynamicsState::default();
+        assert_eq!(drive_force(&mut state, &spec, 0.0, 0.0, MAX_SUBSTEP_S), 0.0);
+        assert!((0.0..spec.redline_rpm).contains(&state.rpm));
+        assert!(drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S) > 0.0);
+        assert!((idle_rpm(&spec)..spec.redline_rpm).contains(&state.rpm));
+    }
+
+    #[test]
+    fn direct_drive_delivers_zero_speed_curve_torque_without_clutch_loss() {
+        let mut spec = fixture();
+        spec.gear_count = 1;
+        spec.torque_nm = 335.0;
+        spec.torque_curve = &[[0.0, 335.0], [3900.0, 335.0], [6200.0, 292.0]];
+        let mut state = DynamicsState::default();
+        let force = drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S);
+        let expected =
+            335.0 * spec.gears[0] * spec.final_drive * spec.drive_efficiency / spec.tire_radius_m;
+        assert!((force - expected).abs() < 1e-8);
+        assert_eq!(state.rpm, 0.0);
+        assert_eq!(
+            drive_force(&mut state, &spec, 10.0, 0.0, MAX_SUBSTEP_S),
+            0.0
+        );
+    }
+
+    #[test]
+    fn measured_road_load_replaces_generic_losses_on_clean_pavement() {
+        let mut spec = fixture();
+        spec.road_load = Some([193.809, 0.0, 0.5190655]);
+        let weight = spec.mass_kg * GRAVITY;
+        let clean = road(1.0);
+        let speed: f64 = 25.0;
+        let expected = 193.809 + 0.5190655 * speed.powi(2);
+        let (fx, fy) = road_resistance(&spec, clean, weight, speed, 0.0, speed);
+        assert!((fx + expected).abs() < 1e-8);
+        assert_eq!(fy, 0.0);
+        assert_eq!(
+            road_resistance(&spec, clean, weight, 0.0, 0.0, 0.0),
+            (0.0, 0.0)
+        );
+        let draft = Road {
+            drag_multiplier: 0.78,
+            ..clean
+        };
+        let (draft_fx, _) = road_resistance(&spec, draft, weight, speed, 0.0, speed);
+        assert!((draft_fx - fx - 0.22 * aero_load(spec.drag_area_m2, speed)).abs() < 1e-8);
+        spec.drag_area_m2 = 99.0;
+        assert_eq!(
+            road_resistance(&spec, draft, weight, speed, 0.0, speed),
+            (0.0, 0.0)
+        );
+    }
+
+    #[test]
+    fn aerodynamic_load_starts_at_zero_and_grows_with_speed_squared() {
+        assert_eq!(aero_load(4.31, 0.0), 0.0);
+        assert!((aero_load(4.31, 60.0) / aero_load(4.31, 30.0) - 4.0).abs() < 1e-10);
+        assert!((aero_load(4.31, 89.408) - 21_080.0).abs() < 30.0);
+        assert_eq!(aero_load(0.0, 89.408), 0.0);
+    }
+
+    #[test]
+    fn reverse_selection_produces_reverse_traction_and_brakes_hold() {
+        let spec = fixture();
+        let mut car = motion(0.0);
+        let mut state = DynamicsState {
+            reverse_selected: true,
+            ..Default::default()
+        };
+        let reverse = Pedals {
+            throttle: 1.0,
+            brake: 0.0,
+            handbrake: false,
+        };
+        let brakes = Pedals {
+            throttle: 0.0,
+            brake: 1.0,
+            handbrake: false,
+        };
+        for _ in 0..240 {
+            step_chassis(
+                &mut car,
+                &mut state,
+                &spec,
+                0.0,
+                reverse,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+        }
+        assert!(car.vx < -1.0 && state.rpm > IDLE_RPM);
+        for _ in 0..720 {
+            step_chassis(
+                &mut car,
+                &mut state,
+                &spec,
+                0.0,
+                brakes,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+            assert!(car.vx <= 0.0, "brake reversed the car: {}", car.vx);
+        }
+        assert!(car.vx.abs() < 1e-6);
+    }
+
+    #[test]
+    fn gear_ratio_controls_both_traction_and_engine_speed() {
+        let spec = fixture();
+        let mut first = DynamicsState {
+            gear: 1,
+            shift_cooldown_s: 1.0,
+            ..Default::default()
+        };
+        let mut third = DynamicsState {
+            gear: 3,
+            shift_cooldown_s: 1.0,
+            ..Default::default()
+        };
+        let low_force = drive_force(&mut first, &spec, 14.0, 1.0, MAX_SUBSTEP_S);
+        let high_force = drive_force(&mut third, &spec, 14.0, 1.0, MAX_SUBSTEP_S);
+        let expected_first_rpm =
+            60.0 * 14.0 * spec.final_drive * spec.gears[0] / (TAU * spec.tire_radius_m);
+        assert!((first.rpm - expected_first_rpm).abs() < 1e-8);
+        assert!(first.rpm > third.rpm && low_force > high_force);
+    }
+
+    #[test]
+    fn gearbox_cuts_power_then_resumes_at_the_higher_ratio() {
+        let spec = fixture();
+        let mut state = DynamicsState::default();
+        let speed = 0.98 * spec.redline_rpm * (TAU * spec.tire_radius_m)
+            / (60.0 * spec.gears[0] * spec.final_drive);
+        assert_eq!(
+            drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S),
+            0.0
+        );
+        assert_eq!(state.gear, 2);
+        let mut force = 0.0;
+        for _ in 0..(spec.shift_time_s / MAX_SUBSTEP_S).ceil() as usize + 2 {
+            force = drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S);
+        }
+        assert!(force > 0.0 && state.rpm < 0.8 * spec.redline_rpm);
+    }
+
+    #[test]
+    fn braking_holds_rest_and_stops_faster_on_dry_ground() {
+        let spec = fixture();
+        let pedals = Pedals {
+            throttle: 0.0,
+            brake: 1.0,
+            handbrake: false,
+        };
+        let mut dry = motion(25.0);
+        let mut damp = motion(25.0);
+        let mut dry_state = DynamicsState::default();
+        let mut damp_state = DynamicsState::default();
+        for _ in 0..240 {
+            step_chassis(
+                &mut dry,
+                &mut dry_state,
+                &spec,
+                0.0,
+                pedals,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+            step_chassis(
+                &mut damp,
+                &mut damp_state,
+                &spec,
+                0.0,
+                pedals,
+                road(0.65),
+                MAX_SUBSTEP_S,
+            );
+        }
+        assert!(dry.vx < damp.vx);
+        for _ in 0..2400 {
+            step_chassis(
+                &mut dry,
+                &mut dry_state,
+                &spec,
+                0.0,
+                pedals,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+            assert!(dry.vx >= 0.0, "brakes reversed the car: {}", dry.vx);
+        }
+        assert!(dry.vx < 1e-6);
+        assert_eq!(dry.vy, 0.0);
+        assert_eq!(dry.yaw_rate, 0.0);
+    }
+
+    #[test]
+    fn saturated_longitudinal_force_shares_lateral_grip() {
+        let (drive, lateral) = axle_force(8000.0, 0.06, 4000.0, 1.0, 1.0);
+        let (_, coast_lateral) = axle_force(0.0, 0.06, 4000.0, 1.0, 1.0);
+        assert!((drive.hypot(lateral) - 4000.0).abs() < 1e-8);
+        assert!(lateral.abs() < coast_lateral.abs());
+        assert_eq!(axle_force(5000.0, 0.06, 0.0, 1.0, 1.0), (0.0, 0.0));
+    }
+
+    #[test]
+    fn lateral_ellipse_axis_changes_cornering_and_preserves_straight_line_force() {
+        let (drive, _) = axle_force(8000.0, 0.0, 4000.0, 1.0, 0.87);
+        let (_, lateral) = axle_force(0.0, 0.22, 4000.0, 1.0, 0.87);
+        let (mixed_x, mixed_y) = axle_force(8000.0, 0.22, 4000.0, 1.0, 0.87);
+        assert_eq!(drive, 4000.0);
+        assert!((lateral.abs() - 3480.0).abs() < 1e-8);
+        assert!(mixed_x.abs() < 4000.0 && mixed_y.abs() < 3480.0);
+        assert!(((mixed_x / 4000.0).hypot(mixed_y / 3480.0) - 1.0).abs() < 1e-8);
+    }
+
+    #[test]
+    fn steering_at_rest_cannot_propel_or_turn_the_car() {
+        let spec = fixture();
+        let mut stopped = motion(0.0);
+        let mut state = DynamicsState::default();
+        let inputs = Pedals {
+            throttle: 0.0,
+            brake: 0.0,
+            handbrake: false,
+        };
+        for _ in 0..240 {
+            step_chassis(
+                &mut stopped,
+                &mut state,
+                &spec,
+                STEER_LIMIT_RAD,
+                inputs,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+        }
+        assert_eq!(
+            (stopped.vx, stopped.vy, stopped.heading, stopped.yaw_rate),
+            (0.0, 0.0, 0.0, 0.0)
+        );
+    }
+
+    #[test]
+    fn steering_mirrors_lateral_motion_and_yaw() {
+        let spec = fixture();
+        let pedals = Pedals {
+            throttle: 0.2,
+            brake: 0.0,
+            handbrake: false,
+        };
+        let mut left = motion(22.0);
+        let mut right = motion(22.0);
+        let mut left_state = DynamicsState::default();
+        let mut right_state = DynamicsState::default();
+        for _ in 0..240 {
+            step_chassis(
+                &mut left,
+                &mut left_state,
+                &spec,
+                0.06,
+                pedals,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+            step_chassis(
+                &mut right,
+                &mut right_state,
+                &spec,
+                -0.06,
+                pedals,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+        }
+        assert!(left.heading > 0.0 && right.heading < 0.0);
+        assert!((left.vx - right.vx).abs() < 1e-8);
+        assert!((left.vy + right.vy).abs() < 1e-8);
+        assert!((left.yaw_rate + right.yaw_rate).abs() < 1e-8);
+    }
+}

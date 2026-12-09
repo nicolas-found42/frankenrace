@@ -526,6 +526,8 @@ impl WeekendSim {
         cat.by_id(&self.car_models[slot]).unwrap_or(&cat.cars[0])
     }
 
+    /// Inspect the original MC3 handling layer or its class fallback.
+    /// The simulated configuration is available from the car model's running gear.
     pub fn car_handling_for(&self, driver: &str) -> Mc3VehicleHandling {
         mc3_handling_catalog().handling_for_car(self.car_model_for(driver))
     }
@@ -742,9 +744,13 @@ impl WeekendSim {
                 self.go_banner_timer = 1.05;
                 self.audio.play_countdown_beep(true);
             }
+            let gamepad = input.active_gamepad();
             for car in &mut self.cars {
                 if car.is_player && !self.auto_drive {
-                    car.steer = f64::from(input.right) - f64::from(input.left);
+                    car.steer = gamepad.map_or_else(
+                        || f64::from(input.right) - f64::from(input.left),
+                        |pad| pad.steer,
+                    );
                 }
                 car.vx = 0.0;
                 car.vy = 0.0;
@@ -755,7 +761,8 @@ impl WeekendSim {
                 .rt
                 .kotlin_pedals(0, i32::from(input.throttle))
                 .unwrap_or(0);
-            let parked_gas = (pedal & 1) != 0;
+            let parked_gas = (pedal & 1) != 0
+                || (!self.auto_drive && gamepad.is_some_and(|pad| pad.throttle > 0.0));
             self.audio
                 .set_engine(if parked_gas { 0.25 } else { 0.04 }, parked_gas, 0.0);
             self.rt.count("Zig");
@@ -780,14 +787,15 @@ impl WeekendSim {
             self.update_roof_signals();
 
             let p = self.player();
-            let spd_norm = (p.speed / MAX_SPEED).clamp(0.0, 1.0) as f32;
+            let rpm_norm = (p.dynamics.rpm / self.car_model_for(p.name).running_gear().redline_rpm)
+                .clamp(0.0, 1.0) as f32;
             let slip_sound = if !p.on_grass && p.drift_level > 0.28 {
                 ((p.drift_level - 0.28) / 0.72) as f32
             } else {
                 0.0
             };
             self.audio
-                .set_engine(spd_norm, p.throttle > 0.0 && !p.finished, slip_sound);
+                .set_engine(rpm_norm, p.throttle > 0.0 && !p.finished, slip_sound);
             self.rt.count("Zig");
         }
 
@@ -881,11 +889,11 @@ impl WeekendSim {
 
     fn update_car(&mut self, i: usize, dt: f64, input: InputState) {
         // 1. MATLAB suspension step
-        let (speed, ang_vel, s_val, lat_val, pit_phase, on_kerb_last, impact_at, body_roll) = {
+        let (speed, lateral_mps2, s_val, lat_val, pit_phase, on_kerb_last, impact_at, body_roll) = {
             let c = &self.cars[i];
             (
                 c.speed,
-                c.ang_vel,
+                c.dynamics.ay_mps2,
                 c.s,
                 c.lat,
                 c.pit_phase,
@@ -894,7 +902,9 @@ impl WeekendSim {
                 c.body_roll,
             )
         };
-        let lateral_q = (((speed * ang_vel / 30.0).round() as i32) * 30).clamp(-2400, 2400);
+        let lateral_q = (((lateral_mps2 * crate::WORLD_UNITS_PER_METER / 30.0).round() as i32)
+            * 30)
+            .clamp(-2400, 2400);
         let roll_target = if let Some(&cached) = self.roll_cache.get(&lateral_q) {
             cached
         } else {
@@ -902,7 +912,7 @@ impl WeekendSim {
             self.roll_cache.insert(lateral_q, val);
             val
         };
-        let new_roll = body_roll + 0.14 * (roll_target - body_roll);
+        let new_roll = lerp(body_roll, roll_target, -(-9.05 * dt).exp_m1());
         self.max_roll = self.max_roll.max(new_roll.abs());
 
         let sign_lat = if lat_val > 0.0 {
@@ -971,6 +981,7 @@ impl WeekendSim {
         if (!self.cars[i].is_player || self.auto_drive || self.cars[i].finished)
             && self.cars[i].pit_phase < 2
         {
+            self.cars[i].dynamics.reverse_selected = false;
             self.drive_car_java(i, local_water, sec);
         }
 
@@ -984,37 +995,54 @@ impl WeekendSim {
 
         // 5. Kotlin manual controls
         if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
+            let gamepad = input.active_gamepad();
+            let (left, right) = gamepad.map_or_else(
+                || (f64::from(input.left), f64::from(input.right)),
+                |pad| ((-pad.steer).max(0.0), pad.steer.max(0.0)),
+            );
             let new_steer = self
                 .rt
-                .kotlin_steering(
-                    f64::from(input.left),
-                    f64::from(input.right),
-                    self.manual_steer,
-                    dt,
-                )
+                .kotlin_steering(left, right, self.manual_steer, dt)
                 .unwrap_or(0.0);
             self.manual_steer = new_steer;
             let key_mask = i32::from(input.throttle)
                 | (i32::from(input.brake) << 1)
                 | (i32::from(input.handbrake) << 2);
             let pedals = self.rt.kotlin_pedals(0, key_mask).unwrap_or(key_mask);
+            let has_powered_reverse = !self.car_model_for(self.cars[i].name).is_bike();
             let c = &mut self.cars[i];
             c.steer = new_steer;
-            c.throttle = f64::from(pedals & 1);
-            c.brake = f64::from((pedals >> 1) & 1);
+            c.throttle = gamepad.map_or_else(|| f64::from(pedals & 1), |pad| pad.throttle);
+            c.brake = gamepad.map_or_else(|| f64::from((pedals >> 1) & 1), |pad| pad.brake);
             c.handbrake = (pedals & 4) != 0;
+            // Direction changes require a stop. The brake key always holds the car.
+            let request_reverse = has_powered_reverse && input.reverse && !input.throttle;
+            if c.speed < crate::WORLD_UNITS_PER_METER * 0.1 {
+                c.dynamics.reverse_selected = request_reverse;
+            }
+            if request_reverse || input.throttle || c.throttle > 0.0 {
+                if request_reverse == c.dynamics.reverse_selected {
+                    if gamepad.is_none() {
+                        c.throttle = 1.0;
+                    }
+                } else {
+                    c.throttle = 0.0;
+                    c.brake = 1.0;
+                }
+            }
+
             if c.throttle > 0.0 || c.brake > 0.0 || c.steer != 0.0 || c.handbrake {
                 self.legend_fade_timer = self.legend_fade_timer.min(2.5);
             }
         }
 
-        // 6. Rust + MC3 vehCarSim car dynamics, slipstream drafting, tire effects, barrier collision, checkpoints
+        // 6. Physical vehicle dynamics, slipstream drafting, tire effects, barrier collision, checkpoints
         let sector_cap = if self.flags[sec] != 0 {
             YELLOW_SPEED_CAP
         } else {
-            CLEAR_SPEED_CAP
+            f64::INFINITY
         };
-        let handling = mc3_handling_catalog().physics_for_car(self.car_model_for(self.cars[i].name));
+        let handling = self.car_model_for(self.cars[i].name).running_gear();
         let slipstream = self.slipstream_factor(i);
         let basis = step_car_dynamics(
             &mut self.cars[i],
@@ -1024,14 +1052,19 @@ impl WeekendSim {
             slipstream,
             sector_cap,
             dt,
+        );
+        emit_tire_effects(
+            &mut self.cars[i],
+            &handling,
+            &basis,
             &mut self.fx,
             &mut self.rng,
         );
-        emit_tire_effects(&mut self.cars[i], &basis, &mut self.fx, &mut self.rng);
         let (tk, impact) = resolve_barrier_collision(
             &mut self.cars[i],
             &self.track,
             &self.barriers,
+            &handling,
             &basis,
             &mut self.fx,
             &mut self.rng,
@@ -1095,17 +1128,57 @@ impl WeekendSim {
         }
     }
 
-    fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
-        let c_s = self.cars[i].s;
-        let c_speed = self.cars[i].speed;
-        let s_scale = if self.is_dijon() {
-            1.0
-        } else {
-            (STATION_METERS / self.track.seg_len.max(STATION_METERS)).clamp(0.18, 1.0)
+    fn ai_route_speed(
+        &self,
+        station: f64,
+        speed: f64,
+        longitudinal_tire_accel: f64,
+        lateral_tire_accel: f64,
+    ) -> f64 {
+        use crate::car_catalog::WORLD_UNITS_PER_METER as SCALE;
+        // Reserve grip for combined braking and cornering, and room to react.
+        let braking = 0.55 * longitudinal_tire_accel;
+        let lateral_accel = 0.64 * lateral_tire_accel;
+        let response_distance = 0.30 * speed;
+        let preview = response_distance + speed * speed / (2.0 * braking) + 12.0 * SCALE;
+        let mut idx = station.floor() as usize % TRACK_N;
+        let segment_len = |i: usize| {
+            let next = (i + 1) % TRACK_N;
+            (self.track.pts_x[next] - self.track.pts_x[i])
+                .hypot(self.track.pts_y[next] - self.track.pts_y[i])
         };
-        let look = self.rt.java_look_ahead(c_speed).unwrap_or(5.0) * s_scale;
-        let sample = (c_s + look).rem_euclid(TRACK_N as f64);
+        let mut dist = -(station - station.floor()) * segment_len(idx);
+        let mut target_sq = f64::INFINITY;
+        // Propagate each corner's speed limit back to the car along the route.
+        // Allow time for steering and pedal response before counting braking distance.
+        for _ in 0..TRACK_N {
+            let curvature = self.track.curv[idx].abs().max(1e-9);
+            let corner_sq = (lateral_accel / curvature).min(self.track.target_speed[idx].powi(2));
+            let brake_distance = (dist - response_distance).max(0.0);
+            target_sq = target_sq.min(corner_sq + 2.0 * braking * brake_distance);
+            dist += segment_len(idx);
+            if dist > preview {
+                break;
+            }
+            idx = (idx + 1) % TRACK_N;
+        }
+        target_sq.sqrt()
+    }
+
+    fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
+        use crate::car_catalog::WORLD_UNITS_PER_METER as SCALE;
+        let car = &self.cars[i];
+        let c_s = car.s;
+        let c_speed = car.speed;
+        let gear = self.car_model_for(car.name).running_gear();
+        let surface_accel = car.grip * 9.81 * SCALE;
+        let longitudinal_tire_accel = (gear.tire_mu * surface_accel).max(0.1);
+        let lateral_tire_accel = (gear.lateral_mu.unwrap_or(gear.tire_mu) * surface_accel).max(0.1);
+        let look = self.rt.java_look_ahead(c_speed / SCALE).unwrap_or(8.0) * SCALE;
+        let sample = (c_s + look / self.track.seg_len).rem_euclid(TRACK_N as f64);
         let (tx, ty, nx, ny, _) = self.lane_frame(sample);
+        let wheelbase = gear.wheelbase_m * SCALE;
+        let heading = car.angle + 0.12 * car.ang_vel;
 
         let mut gap = TRACK_N as f64;
         let mut offset = 0.0;
@@ -1124,7 +1197,8 @@ impl WeekendSim {
             && self.session.allow_pit()
             && self.cars[i].pit_phase == 0
             && self.race_time - self.cars[i].plan_at > 0.65;
-        let corner_idx = ((c_s + 3.0 * s_scale).floor() as usize) % TRACK_N;
+        let target_speed =
+            self.ai_route_speed(c_s, c_speed, longitudinal_tire_accel, lateral_tire_accel);
         let forecast_mean = self.forecast.iter().sum::<f64>() / 6.0;
         let remaining = (f64::from(self.session.laps() + 1 - self.cars[i].lap) - c_s / TRACK_N as f64)
             .clamp(0.0, f64::from(self.session.laps()));
@@ -1141,15 +1215,15 @@ impl WeekendSim {
                 ty - self.cars[i].y,
                 nx,
                 ny,
-                self.cars[i].angle,
+                heading,
                 c_speed,
-                self.cars[i].lat,
-                gap,
+                car.lat,
+                gap * self.track.seg_len / SCALE,
                 offset,
-                self.track.target_speed[corner_idx],
-                self.cars[i].grip,
+                target_speed,
+                wheelbase,
                 limit,
-                self.race_time,
+                crate::dynamics::STEER_LIMIT_RAD,
                 local_water,
                 forecast_mean,
                 remaining,
@@ -1163,9 +1237,25 @@ impl WeekendSim {
         let pedal = ((((command >> 10) & 2047) as f64) - 1000.0) / 1000.0;
         let steer = (((command & 1023) as f64) - 500.0) / 500.0;
         let order = ((command >> 22) & 3) as i32;
+        // Engine torque at low gearing can use the driven axle's entire grip
+        // budget. Leave room for the lateral force requested by the steering.
+        let gear_ratio = gear.gears[car.dynamics.gear.saturating_sub(1)];
+        let peak_drive_accel =
+            gear.torque_nm * gear_ratio * gear.final_drive * gear.drive_efficiency
+                / (gear.operating_mass_kg() * gear.tire_radius_m);
+        let front_share = gear.front_weight / gear.front_drive_fraction.max(1e-6);
+        let rear_share = (1.0 - gear.front_weight) / (1.0 - gear.front_drive_fraction).max(1e-6);
+        let driven_grip = (longitudinal_tire_accel / SCALE) * front_share.min(rear_share);
+        let lateral_demand = (c_speed / SCALE).powi(2)
+            * (steer * crate::dynamics::STEER_LIMIT_RAD).tan().abs()
+            / gear.wheelbase_m;
+        let lateral_fraction = lateral_demand / (lateral_tire_accel / SCALE);
+        let remaining_grip = (1.0 - lateral_fraction.powi(2)).max(0.0).sqrt();
+        let throttle_limit =
+            (driven_grip * (0.30 + 0.60 * remaining_grip) / peak_drive_accel.max(0.1)).min(1.0);
         let c = &mut self.cars[i];
         c.steer = steer;
-        c.throttle = pedal.max(0.0);
+        c.throttle = pedal.clamp(0.0, throttle_limit);
         c.brake = (-pedal).max(0.0);
         c.handbrake = (command & (1 << 21)) != 0;
         if may_pit {
@@ -1467,38 +1557,36 @@ impl WeekendSim {
     }
 
     fn resolve_collisions(&mut self) {
-        let prev_v: Vec<(f64, f64)> = self.cars.iter().map(|c| (c.vx, c.vy)).collect();
-        let masses: Vec<f64> = self
-            .cars
-            .iter()
-            .map(|c| mc3_handling_catalog().physics_for_car(self.car_model_for(c.name)).mass_kg)
-            .collect();
-        let avg_mass = (masses.iter().sum::<f64>() / masses.len().max(1) as f64).max(400.0);
         let mut bodies: Vec<CarCollisionBody> = self
             .cars
             .iter()
-            .map(|c| CarCollisionBody {
-                x: c.x,
-                y: c.y,
-                vx: c.vx,
-                vy: c.vy,
-                angle: c.angle,
-                speed: c.speed,
-                pit_phase: c.pit_phase,
-                is_player: i32::from(c.is_player),
+            .map(|c| {
+                let gear = self.car_model_for(c.name).running_gear();
+                let half_scale = 0.5 * crate::car_catalog::WORLD_UNITS_PER_METER;
+                CarCollisionBody {
+                    x: c.x,
+                    y: c.y,
+                    vx: c.vx,
+                    vy: c.vy,
+                    angle: c.angle,
+                    ang_vel: c.ang_vel,
+                    speed: c.speed,
+                    half_length: gear.length_m * half_scale,
+                    half_width: gear.width_m * half_scale,
+                    mass_kg: gear.operating_mass_kg(),
+                    pit_phase: c.pit_phase,
+                    is_player: i32::from(c.is_player),
+                }
             })
             .collect();
         self.rt.count("C");
         let sparks = ffi::resolve_car_collisions(&mut bodies);
-        for (idx, (c, b)) in self.cars.iter_mut().zip(bodies.iter()).enumerate() {
+        for (c, b) in self.cars.iter_mut().zip(bodies) {
             c.x = b.x;
             c.y = b.y;
-            // Weight collision impulse by MC3 vehicle mass ratio (heavier SUVs resist deflection)
-            let inv_mass_scale = (avg_mass / masses[idx].max(350.0)).clamp(0.45, 1.55);
-            let dvx = (b.vx - prev_v[idx].0) * inv_mass_scale;
-            let dvy = (b.vy - prev_v[idx].1) * inv_mass_scale;
-            c.vx = prev_v[idx].0 + dvx;
-            c.vy = prev_v[idx].1 + dvy;
+            c.vx = b.vx;
+            c.vy = b.vy;
+            c.ang_vel = b.ang_vel;
             c.speed = c.vx.hypot(c.vy);
         }
         for ev in sparks {
@@ -2119,12 +2207,87 @@ pub(crate) mod tests {
     pub(crate) static REPLAY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
     #[test]
+    fn manual_driver_applies_analog_steering_and_both_pedals() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let input = InputState {
+            gamepad: Some(crate::GamepadInput::from_standard_axes(-0.56, 0.2875, 0.525)),
+            ..InputState::default()
+        };
+        for _ in 0..6 {
+            sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+        }
+        assert!((sim.player().steer + 0.5).abs() < 1e-9);
+        assert!((sim.player().throttle - 0.5).abs() < 1e-9);
+        assert!((sim.player().brake - 0.25).abs() < 1e-9);
+
+        sim.step(
+            1.0 / 60.0,
+            InputState {
+                brake: true,
+                ..input
+            },
+            1000.0,
+            640.0,
+        );
+        assert_eq!(sim.player().throttle, 0.0);
+        assert_eq!(sim.player().brake, 1.0);
+
+        sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
+        assert_eq!(sim.player().throttle, 0.0);
+        assert_eq!(sim.player().brake, 0.0);
+    }
+
+    #[test]
+    fn ai_tire_limited_driver_keeps_dijon_practice_on_the_road() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.set_weather_mode(WeatherMode::Dry);
+        sim.start_weekend();
+        sim.auto_drive = true;
+        let mut grass_frames = 0;
+        for _ in 0..3600 {
+            sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
+            grass_frames += usize::from(sim.player().on_grass);
+            if sim.player().finished {
+                break;
+            }
+        }
+        assert!(sim.player().finished, "AI did not complete the timed lap");
+        assert!(grass_frames < 60, "AI spent {grass_frames} frames on grass");
+    }
+
+    #[test]
+    fn ai_braking_plan_restricts_speed_before_a_tight_turn() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.track.target_speed.fill(600.0);
+        sim.track.curv.fill(0.0);
+        sim.track.curv[10] = 0.01;
+
+        let dry = 100.0;
+        let wet = 65.0;
+        let speed = 350.0;
+        let approach = sim.ai_route_speed(2.0, speed, dry, dry);
+        let apex = sim.ai_route_speed(10.0, speed, dry, dry);
+        assert!(apex < approach && approach < speed);
+        assert!(sim.ai_route_speed(2.0, speed, wet, dry) < approach);
+        assert_eq!(sim.ai_route_speed(10.0, speed, wet, dry), apex);
+        assert!(sim.ai_route_speed(10.0, speed, dry, wet) < apex);
+    }
+
+    #[test]
     fn full_offline_weekend_executes_all_29_sim_languages_with_parity() {
         let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut sim = WeekendSim::new(true).expect("init weekend sim");
         sim.start_weekend();
 
         let input = InputState::default();
+        let mut fitted_wets = HashSet::new();
+        let mut expected_samples = Vec::new();
         for expected_session in [
             SessionKind::Practice,
             SessionKind::Qualifying,
@@ -2132,8 +2295,20 @@ pub(crate) mod tests {
         ] {
             assert_eq!(sim.session, expected_session);
             let mut done = false;
+            let mut pit_affected_laps = HashSet::new();
             for _ in 0..12000 {
                 sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+                for car in sim.cars.iter().filter(|car| car.pit_phase >= 2) {
+                    pit_affected_laps.extend([(car.name, car.lap), (car.name, car.lap + 1)]);
+                }
+                if expected_session == SessionKind::GrandPrix {
+                    fitted_wets.extend(
+                        sim.cars
+                            .iter()
+                            .filter(|car| car.stops > 0 && car.compound == 1)
+                            .map(|car| car.name),
+                    );
+                }
                 if sim.completed.iter().any(|c| c.session == expected_session) {
                     done = true;
                     break;
@@ -2154,22 +2329,69 @@ pub(crate) mod tests {
                     24
                 }
             );
+            expected_samples.extend(
+                sim.session_splits
+                    .iter()
+                    .filter(|(driver, lap, _, _, _)| {
+                        !pit_affected_laps.contains(&(driver.as_str(), *lap))
+                    })
+                    .map(|(driver, _, sector, condition, elapsed)| {
+                        (driver.clone(), *sector, *condition, *elapsed)
+                    }),
+            );
             if expected_session != SessionKind::GrandPrix {
                 sim.advance_next_session();
             }
         }
 
-        // Verify wet GP conditions, 4 pit stops, 72 clean weekend samples, dry consistency report
-        assert!(sim.max_water > 0.5, "expected wet GP, max_water={}", sim.max_water);
+        // Wet stops are historical. Persist only sectors from laps clear of pit traffic.
         assert!(
-            sim.cars.iter().all(|c| c.stops >= 1 && c.compound == 1),
-            "every car must pit for wets"
+            sim.max_water > 0.5,
+            "expected wet GP, max_water={}",
+            sim.max_water
         );
-        assert_eq!(sim.season.rounds.last().unwrap().samples.len(), 72);
         assert!(
-            sim.coach_text.contains("clean sectors"),
-            "unexpected coach: {}",
-            sim.coach_text
+            sim.cars.iter().all(|car| fitted_wets.contains(car.name)),
+            "every car must pit for wets, observed {fitted_wets:?}"
+        );
+        let saved_samples = &sim.season.rounds.last().unwrap().samples;
+        assert_eq!(saved_samples.len(), expected_samples.len());
+        for ((driver, sector, condition, elapsed), (name, sec, cond, duration)) in
+            saved_samples.iter().zip(&expected_samples)
+        {
+            assert_eq!((driver, sector, condition), (name, sec, cond));
+            assert!((elapsed - duration).abs() < 1e-9);
+        }
+        // Select a group with enough clean samples to exercise coach statistics.
+        // Which conditions qualify can change with race and drainage timing.
+        let mut samples_by_conditions = std::collections::BTreeMap::new();
+        for (driver, sector, condition, duration) in &expected_samples {
+            samples_by_conditions
+                .entry((driver.as_str(), *sector, *condition))
+                .or_insert_with(Vec::new)
+                .push(*duration);
+        }
+        let ((driver, sector, condition), mut durations) = samples_by_conditions
+            .into_iter()
+            .find(|(_, durations)| durations.len() >= 2)
+            .expect("at least two clean sectors in matching conditions");
+        sim.coach_driver = ROSTER.iter().position(|name| *name == driver).unwrap();
+        sim.coach_sector = sector;
+        sim.coach_surface = condition;
+        sim.update_coach();
+        let median = |values: &mut [f64]| {
+            values.sort_by(f64::total_cmp);
+            (values[(values.len() - 1) / 2] + values[values.len() / 2]) * 0.5
+        };
+        let med = median(&mut durations);
+        let mut deviations: Vec<f64> = durations.iter().map(|value| (value - med).abs()).collect();
+        let mad = median(&mut deviations);
+        let n = durations.len();
+        assert_eq!(
+            sim.coach_text,
+            format!(
+                "{n} clean sectors · median {med:.2} s · median absolute deviation {mad:.2} s."
+            )
         );
 
         // Verify replay, highlight, diary search, and final car position precision

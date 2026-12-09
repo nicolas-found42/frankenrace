@@ -278,17 +278,23 @@ impl Runtimes {
         ffi::swift_service_offset(s, slot)
     }
 
-    pub fn java_look_ahead(&mut self, speed: f64) -> Result<f64, String> {
+    /// Pursuit look-ahead distance in metres for a speed in metres per second.
+    pub fn java_look_ahead(&mut self, speed_mps: f64) -> Result<f64, String> {
         self.count("Java");
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.jvm
-                .invoke_static("race/Strategy", "lookAhead", None, vec![JvmVal::Double(speed)])?
+                .invoke_static(
+                    "race/Strategy",
+                    "lookAhead",
+                    None,
+                    vec![JvmVal::Double(speed_mps)],
+                )?
                 .as_double()
         }
         #[cfg(target_arch = "wasm32")]
         {
-            Ok((4.2 + speed * 5.2 / 600.0).clamp(4.0, 9.8))
+            Ok((4.2 + speed_mps * 0.55).clamp(4.2, 31.0))
         }
     }
 
@@ -305,9 +311,9 @@ impl Runtimes {
         gap_ahead: f64,
         rival_offset: f64,
         corner_speed: f64,
-        grip: f64,
+        wheelbase: f64,
         limit: f64,
-        time: f64,
+        steering_limit: f64,
         water: f64,
         forecast: f64,
         remaining: f64,
@@ -335,9 +341,9 @@ impl Runtimes {
                         JvmVal::Double(gap_ahead),
                         JvmVal::Double(rival_offset),
                         JvmVal::Double(corner_speed),
-                        JvmVal::Double(grip),
+                        JvmVal::Double(wheelbase),
                         JvmVal::Double(limit),
-                        JvmVal::Double(time),
+                        JvmVal::Double(steering_limit),
                         JvmVal::Double(water),
                         JvmVal::Double(forecast),
                         JvmVal::Double(remaining),
@@ -351,32 +357,36 @@ impl Runtimes {
         }
         #[cfg(target_arch = "wasm32")]
         {
-            let mut lane = (offset * 0.52).clamp(-28.0, 28.0);
+            let mut lane = (offset * 0.35).clamp(-28.0, 28.0);
             let mut side = 0;
-            if gap_ahead > 0.0 && gap_ahead < 8.5 && (rival_offset - lane).abs() < 32.0 {
-                side = if rival_offset > 0.0 { 1 } else { 2 };
-                lane = (rival_offset + if side == 1 { -43.0 } else { 43.0 }).clamp(-60.0, 60.0);
+            if gap_ahead > 0.0 && gap_ahead < 16.0 && (rival_offset - lane).abs() < 32.0 {
+                side = if rival_offset > lane { 1 } else { 2 };
+                let passing_lane =
+                    (rival_offset + if side == 1 { -24.0 } else { 24.0 }).clamp(-42.0, 42.0);
+                lane += (passing_lane - lane) * ((16.0 - gap_ahead) / 12.0).clamp(0.0, 1.0);
             }
-            let aim = (target_dy + normal_y * lane).atan2(target_dx + normal_x * lane) - angle;
+            let dx = target_dx + normal_x * lane;
+            let dy = target_dy + normal_y * lane;
+            let distance = (dx * dx + dy * dy).sqrt();
+            let aim = dy.atan2(dx) - angle;
             let error = aim.sin().atan2(aim.cos());
-            let mut steer = (error * 2.5).clamp(-1.0, 1.0);
-            let target = limit.min(corner_speed * 0.93 * grip);
-            let mut pedal = if speed > target + 38.0 {
-                -((speed - target) / 140.0).clamp(0.25, 0.9)
-            } else if speed < target - 12.0 {
-                1.0
+            let steer = if error.abs() > 1.57 {
+                if error < 0.0 { -1.0 } else { 1.0 }
             } else {
-                0.65
+                ((2.0 * wheelbase * error.sin()).atan2(distance) / steering_limit).clamp(-1.0, 1.0)
             };
-            let mut handbrake = error.abs() > 0.72 && speed > 260.0;
-            if speed < 25.0 && offset.abs() > 95.0 && time > 1.5 {
-                steer = if offset > 0.0 { -1.0 } else { 1.0 };
-                pedal = 1.0;
-                handbrake = false;
+            let mut target = limit.min(corner_speed);
+            if error.abs() > 0.65 {
+                target = target.min(75.0);
             }
+            let diff = target - speed;
+            let mut pedal = if diff < 0.0 {
+                (diff / 35.0).clamp(-1.0, 0.0)
+            } else {
+                (diff / 30.0).clamp(0.0, 1.0)
+            };
             if finished != 0 {
                 pedal = pedal.min(0.35);
-                handbrake = false;
             }
             let order = if may_pit != 0 && finished == 0 {
                 let predicted = 0.35 * water + 0.65 * forecast;
@@ -394,7 +404,6 @@ impl Runtimes {
             };
             Ok((((steer + 1.0) * 500.0).round() as i32)
                 | ((((pedal + 1.0) * 1000.0).round() as i32) << 10)
-                | (i32::from(handbrake) << 21)
                 | (order << 22)
                 | (side << 24))
         }
@@ -749,7 +758,10 @@ mod tests {
         // 8. Java + 9. Kotlin + 10. Scala (JVM .class bytecode VM)
         assert!((rt.java_look_ahead(0.0).unwrap() - 4.2).abs() < 1e-6);
         let cmd = rt
-            .java_drive(100.0, 0.0, 0.0, 1.0, 0.0, 300.0, 0.0, 20.0, 0.0, 550.0, 1.0, 999.0, 5.0, 0.0, 0.0, 2.5, 0.0, 0, 1, 0)
+            .java_drive(
+                100.0, 0.0, 0.0, 1.0, 0.0, 300.0, 0.0, 20.0, 0.0, 550.0, 25.0, 999.0, 0.46, 0.0,
+                0.0, 2.5, 0.0, 0, 1, 0,
+            )
             .unwrap();
         assert!(cmd > 0);
         assert!(rt.kotlin_steering(0.0, 1.0, 0.0, 0.016).unwrap() > 0.0);

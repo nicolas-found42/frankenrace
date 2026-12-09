@@ -8,7 +8,7 @@ pub const CAR_LEN: f64 = 46.0;
 pub const CAR_WID: f64 = 24.0;
 pub const MAX_SPEED: f64 = 635.0;
 pub const MAX_KMH: f64 = 240.0;
-pub const KMH_PER_UNIT: f64 = MAX_KMH / MAX_SPEED;
+pub const KMH_PER_UNIT: f64 = 3.6 / crate::car_catalog::WORLD_UNITS_PER_METER;
 pub const COUNTDOWN_SECONDS: f64 = 3.25;
 pub const YELLOW_SPEED_CAP: f64 = 430.0;
 pub const CLEAR_SPEED_CAP: f64 = 999.0;
@@ -166,11 +166,88 @@ pub enum RacePhase {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct InputState {
+    pub reverse: bool,
     pub left: bool,
     pub right: bool,
     pub throttle: bool,
     pub brake: bool,
     pub handbrake: bool,
+    pub gamepad: Option<GamepadInput>,
+}
+
+impl InputState {
+    pub(crate) fn active_gamepad(self) -> Option<GamepadInput> {
+        if self.reverse || self.left || self.right || self.throttle || self.brake || self.handbrake
+        {
+            return None;
+        }
+        self.gamepad
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GamepadInput {
+    pub(crate) steer: f64,
+    pub(crate) throttle: f64,
+    pub(crate) brake: f64,
+}
+
+impl GamepadInput {
+    pub fn from_standard_axes(steer: f64, left_trigger: f64, right_trigger: f64) -> Self {
+        const STICK_DEADZONE: f64 = 0.12;
+        const TRIGGER_DEADZONE: f64 = 0.05;
+        fn scale(value: f64, deadzone: f64) -> f64 {
+            if value.is_finite() {
+                ((value - deadzone) / (1.0 - deadzone)).clamp(0.0, 1.0)
+            } else {
+                0.0
+            }
+        }
+        Self {
+            steer: scale(steer.abs(), STICK_DEADZONE).copysign(steer),
+            throttle: scale(right_trigger, TRIGGER_DEADZONE),
+            brake: scale(left_trigger, TRIGGER_DEADZONE),
+        }
+    }
+}
+
+#[cfg(test)]
+mod gamepad_tests {
+    use super::*;
+
+    #[test]
+    fn deadzones_and_invalid_values_return_to_neutral() {
+        let neutral = GamepadInput::from_standard_axes(0.0, 0.0, 0.0);
+        assert_eq!(GamepadInput::from_standard_axes(-0.1, 0.04, -1.0), neutral);
+        assert_eq!(
+            GamepadInput::from_standard_axes(f64::NAN, f64::INFINITY, f64::NEG_INFINITY),
+            neutral
+        );
+    }
+
+    #[test]
+    fn steering_and_both_pedals_keep_their_analog_values() {
+        let gamepad = GamepadInput::from_standard_axes(-0.56, 0.525, 0.7625);
+        assert!((gamepad.steer + 0.5).abs() < 1e-9);
+        assert!((gamepad.brake - 0.5).abs() < 1e-9);
+        assert!((gamepad.throttle - 0.75).abs() < 1e-9);
+        let full = GamepadInput::from_standard_axes(1.2, 2.0, 1.0);
+        assert_eq!((full.steer, full.brake, full.throttle), (1.0, 1.0, 1.0));
+    }
+
+    #[test]
+    fn held_digital_input_takes_priority_until_released() {
+        let mut input = InputState {
+            gamepad: Some(GamepadInput::from_standard_axes(0.5, 0.4, 0.6)),
+            handbrake: true,
+            ..Default::default()
+        };
+        assert!(input.active_gamepad().is_none());
+        input.handbrake = false;
+        assert_eq!(input.active_gamepad(), input.gamepad);
+        input.gamepad = None;
+        assert!(input.active_gamepad().is_none());
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -226,8 +303,7 @@ pub struct CarState {
     pub on_grass: bool,
     pub grip: f64,
     pub drift_level: f64,
-    pub drift_charge: f64,
-    pub boost_timer: f64,
+    pub dynamics: crate::dynamics::DynamicsState,
     pub prev_rl_x: f64,
     pub prev_rl_y: f64,
     pub prev_rr_x: f64,

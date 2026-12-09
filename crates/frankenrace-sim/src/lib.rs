@@ -1,8 +1,13 @@
 pub mod car_catalog;
+pub mod dynamics;
 pub mod mc3_handling;
+mod motorcycle;
 pub mod physics;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod telemetry;
 pub mod track_catalog;
 pub mod types;
+pub mod vehicle;
 pub mod weekend;
 
 pub use car_catalog::{CarCatalog, CarModelSpec, GameFilter, WORLD_UNITS_PER_METER, car_catalog, roster_slot};

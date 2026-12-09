@@ -2,8 +2,8 @@
 //! GitHub Pages Wasm build compiles cleanly alongside the native desktop build.
 
 use super::{
-    CarCollisionBody, CarRankEntry, CollisionSparkEvent, KerbSegment, MAX_KERBS, Particle,
-    SkidMark, TRACK_N, TrackData, TrackQuery,
+    CarCollisionBody, CarRankEntry, CollisionSparkEvent, KerbSegment, MAX_COLLISION_EVENTS,
+    MAX_KERBS, Particle, SkidMark, TRACK_N, TrackData, TrackQuery,
 };
 use std::cell::RefCell;
 use std::f64::consts::{PI, TAU};
@@ -218,72 +218,216 @@ pub fn track_sample_at_s(tr: &TrackData, s: f64, lane_offset: f64) -> (f64, f64,
     (cx + nx * lane_offset, cy + ny * lane_offset, (-nx).atan2(ny))
 }
 
+fn dot_axis(a: [f64; 2], b: [f64; 2]) -> f64 {
+    a[0] * b[0] + a[1] * b[1]
+}
+
+fn perpendicular_axis([x, y]: [f64; 2]) -> [f64; 2] {
+    [-y, x]
+}
+
+fn projected_radius(body: &CarCollisionBody, forward: [f64; 2], axis: [f64; 2]) -> f64 {
+    body.half_length * dot_axis(forward, axis).abs()
+        + body.half_width * dot_axis(perpendicular_axis(forward), axis).abs()
+}
+
+fn clip_face(v0: f64, v1: f64, limit: f64, lo: &mut f64, hi: &mut f64) -> bool {
+    if v0 <= limit && v1 <= limit {
+        return true;
+    }
+    if v0 > limit && v1 > limit {
+        return false;
+    }
+    let u = (limit - v0) / (v1 - v0);
+    if v0 > limit {
+        *lo = lo.max(u);
+    } else {
+        *hi = hi.min(u);
+    }
+    *lo <= *hi
+}
+
+// Match the midpoint of the clipped contact face in track.c.
+fn contact_offset(
+    reference: &CarCollisionBody,
+    ref_forward: [f64; 2],
+    incident: &CarCollisionBody,
+    inc_forward: [f64; 2],
+    delta: [f64; 2],
+    normal: [f64; 2],
+) -> [f64; 2] {
+    let tangent = perpendicular_axis(normal);
+    let inc_side = perpendicular_axis(inc_forward);
+    let f_dot = dot_axis(inc_forward, normal);
+    let s_dot = dot_axis(inc_side, normal);
+    let (face_axis, edge, reach, edge_half, toward) = if f_dot.abs() >= s_dot.abs() {
+        (
+            inc_forward,
+            inc_side,
+            incident.half_length,
+            incident.half_width,
+            f_dot,
+        )
+    } else {
+        (
+            inc_side,
+            inc_forward,
+            incident.half_width,
+            incident.half_length,
+            s_dot,
+        )
+    };
+    let reach = if toward > 0.0 { -reach } else { reach };
+    let center = [
+        delta[0] + reach * face_axis[0],
+        delta[1] + reach * face_axis[1],
+    ];
+    let front = projected_radius(reference, ref_forward, normal);
+    let side = projected_radius(reference, ref_forward, tangent);
+    let center_n = dot_axis(center, normal);
+    let edge_n = edge_half * dot_axis(edge, normal);
+    let center_t = dot_axis(center, tangent);
+    let edge_t = edge_half * dot_axis(edge, tangent);
+    let (mut lo, mut hi) = (0.0, 1.0);
+    let (hit_n, hit_t) = if clip_face(center_t - edge_t, center_t + edge_t, side, &mut lo, &mut hi)
+        && clip_face(
+            -center_t + edge_t,
+            -center_t - edge_t,
+            side,
+            &mut lo,
+            &mut hi,
+        )
+        && clip_face(
+            center_n - edge_n,
+            center_n + edge_n,
+            front,
+            &mut lo,
+            &mut hi,
+        ) {
+        let u = lo + hi - 1.0;
+        (0.5 * (front + center_n + u * edge_n), center_t + u * edge_t)
+    } else {
+        let t = dot_axis(delta, tangent);
+        let span = projected_radius(incident, inc_forward, tangent);
+        (
+            0.5 * (front + dot_axis(delta, normal)
+                - projected_radius(incident, inc_forward, normal)),
+            0.5 * ((-side).max(t - span) + side.min(t + span)),
+        )
+    };
+    [
+        hit_n * normal[0] + hit_t * tangent[0],
+        hit_n * normal[1] + hit_t * tangent[1],
+    ]
+}
+
+fn inverse_inertia(body: &CarCollisionBody, inv_mass: f64) -> f64 {
+    3.0 * inv_mass / (body.half_length.powi(2) + body.half_width.powi(2))
+}
+
+fn collidable(body: &CarCollisionBody) -> bool {
+    body.pit_phase <= 1
+        && body.half_length > 0.0
+        && body.half_width > 0.0
+        && body.mass_kg > 0.0
+        && body.mass_kg.is_finite()
+}
+
 pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSparkEvent> {
     let mut out = Vec::new();
     for i in 0..cars.len() {
-        for j in (i + 1)..cars.len() {
-            if cars[i].pit_phase > 1 || cars[j].pit_phase > 1 {
+        let (processed, remaining) = cars.split_at_mut(i + 1);
+        let a = &mut processed[i];
+        if !collidable(a) {
+            continue;
+        }
+        let af = [a.angle.cos(), a.angle.sin()];
+        for b in remaining {
+            if !collidable(b) {
                 continue;
             }
-            if (cars[j].x - cars[i].x).hypot(cars[j].y - cars[i].y) > 52.0 {
+            let delta = [b.x - a.x, b.y - a.y];
+            let reach = a.half_length + a.half_width + b.half_length + b.half_width;
+            if delta[0].abs() >= reach || delta[1].abs() >= reach {
                 continue;
             }
-            let (afx, afy) = (cars[i].angle.cos(), cars[i].angle.sin());
-            let (bfx, bfy) = (cars[j].angle.cos(), cars[j].angle.sin());
-            let a_pts = [
-                [cars[i].x + afx * 11.0, cars[i].y + afy * 11.0],
-                [cars[i].x - afx * 11.0, cars[i].y - afy * 11.0],
-            ];
-            let b_pts = [
-                [cars[j].x + bfx * 11.0, cars[j].y + bfy * 11.0],
-                [cars[j].x - bfx * 11.0, cars[j].y - bfy * 11.0],
-            ];
-            let mut min_d = 1e9;
-            let (mut bnx, mut bny) = (1.0, 0.0);
-            let (mut hx, mut hy) = (0.0, 0.0);
-            for ap in &a_pts {
-                for bp in &b_pts {
-                    let (sx, sy) = (bp[0] - ap[0], bp[1] - ap[1]);
-                    let d = sx.hypot(sy);
-                    if d < min_d {
-                        min_d = d;
-                        if d > 0.001 {
-                            bnx = sx / d;
-                            bny = sy / d;
-                        }
-                        hx = 0.5 * (ap[0] + bp[0]);
-                        hy = 0.5 * (ap[1] + bp[1]);
-                    }
+
+            let bf = [b.angle.cos(), b.angle.sin()];
+            let axes = [af, perpendicular_axis(af), bf, perpendicular_axis(bf)];
+            let mut normal = af;
+            let rel_v = [b.vx - a.vx, b.vy - a.vy];
+            let mut depth = f64::INFINITY;
+            let mut reference_a = true;
+            // Match the four face normals and minimum translation in track.c.
+            for (k, axis) in axes.into_iter().enumerate() {
+                let d = dot_axis(delta, axis);
+                let a_radius = projected_radius(a, af, axis);
+                let b_radius = projected_radius(b, bf, axis);
+                let overlap = a_radius + b_radius - d.abs();
+                if overlap < depth {
+                    depth = overlap;
+                    reference_a = k < 2;
+                    normal = if d < 0.0 || (d == 0.0 && dot_axis(rel_v, axis) > 0.0) {
+                        [-axis[0], -axis[1]]
+                    } else {
+                        axis
+                    };
+                }
+                if depth <= 0.0 {
+                    break;
                 }
             }
-            if min_d >= 23.5 {
+            if depth <= 0.0 || !depth.is_finite() {
                 continue;
             }
-            let ov = (23.5 - min_d) * 0.52;
-            cars[i].x -= bnx * ov;
-            cars[i].y -= bny * ov;
-            cars[j].x += bnx * ov;
-            cars[j].y += bny * ov;
-            let rvn = (cars[j].vx - cars[i].vx) * bnx + (cars[j].vy - cars[i].vy) * bny;
-            if rvn >= 0.0 {
-                continue;
-            }
-            let imp = -1.45 * rvn * 0.5;
-            cars[i].vx -= bnx * imp;
-            cars[i].vy -= bny * imp;
-            cars[j].vx += bnx * imp;
-            cars[j].vy += bny * imp;
-            cars[i].speed = cars[i].vx.hypot(cars[i].vy);
-            cars[j].speed = cars[j].vx.hypot(cars[j].vy);
-            let strength = (-rvn / 280.0).clamp(0.0, 1.0);
-            if strength > 0.12 {
+
+            let a_inv_mass = 1.0 / a.mass_kg;
+            let b_inv_mass = 1.0 / b.mass_kg;
+            let inv_mass_sum = a_inv_mass + b_inv_mass;
+            let [nx, ny] = normal;
+            let r_a = if reference_a {
+                contact_offset(a, af, b, bf, delta, normal)
+            } else {
+                let r = contact_offset(b, bf, a, af, [-delta[0], -delta[1]], [-nx, -ny]);
+                [delta[0] + r[0], delta[1] + r[1]]
+            };
+            let r_b = [r_a[0] - delta[0], r_a[1] - delta[1]];
+            let lever_a = dot_axis(perpendicular_axis(r_a), normal);
+            let lever_b = dot_axis(perpendicular_axis(r_b), normal);
+            let rel_vn = dot_axis(rel_v, normal) + b.ang_vel * lever_b - a.ang_vel * lever_a;
+            let strength = (-rel_vn / 280.0).clamp(0.0, 1.0);
+            if strength > 0.12 && out.len() < MAX_COLLISION_EVENTS {
                 out.push(CollisionSparkEvent {
-                    hit_x: hx,
-                    hit_y: hy,
+                    hit_x: a.x + r_a[0],
+                    hit_y: a.y + r_a[1],
                     strength,
-                    involves_player: i32::from(cars[i].is_player != 0 || cars[j].is_player != 0),
+                    involves_player: i32::from(a.is_player != 0 || b.is_player != 0),
                 });
             }
+
+            let correction = depth / inv_mass_sum;
+            a.x -= nx * (correction * a_inv_mass);
+            a.y -= ny * (correction * a_inv_mass);
+            b.x += nx * (correction * b_inv_mass);
+            b.y += ny * (correction * b_inv_mass);
+
+            if rel_vn >= 0.0 {
+                continue;
+            }
+            const RESTITUTION: f64 = 0.45;
+            let a_inv_inertia = inverse_inertia(a, a_inv_mass);
+            let b_inv_inertia = inverse_inertia(b, b_inv_mass);
+            let inv_effective_mass =
+                inv_mass_sum + lever_a.powi(2) * a_inv_inertia + lever_b.powi(2) * b_inv_inertia;
+            let impulse = -(1.0 + RESTITUTION) * rel_vn / inv_effective_mass;
+            a.ang_vel -= impulse * lever_a * a_inv_inertia;
+            b.ang_vel += impulse * lever_b * b_inv_inertia;
+            a.vx -= nx * (impulse * a_inv_mass);
+            a.vy -= ny * (impulse * a_inv_mass);
+            b.vx += nx * (impulse * b_inv_mass);
+            b.vy += ny * (impulse * b_inv_mass);
+            a.speed = a.vx.hypot(a.vy);
+            b.speed = b.vx.hypot(b.vy);
         }
     }
     out
@@ -389,8 +533,11 @@ pub fn swift_service_offset(s: f64, slot: i32) -> f64 {
     swift_lane_offset(s) + 64.0 * smooth((s - bx + 4.8) / 4.8) * smooth((bx + 4.5 - s) / 4.5)
 }
 
+type ReplayFrames = Vec<(i32, i32, i32, [f64; 16])>;
+type ReplayEvents = Vec<(i32, String)>;
+
 thread_local! {
-    static REPLAY: RefCell<(Vec<(i32, i32, i32, [f64; 16])>, Vec<(i32, String)>)> = RefCell::new((Vec::new(), Vec::new()));
+    static REPLAY: RefCell<(ReplayFrames, ReplayEvents)> = const { RefCell::new((Vec::new(), Vec::new())) };
     static MUTED: RefCell<bool> = const { RefCell::new(false) };
 }
 

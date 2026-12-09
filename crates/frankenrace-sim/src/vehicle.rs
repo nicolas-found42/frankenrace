@@ -1,0 +1,403 @@
+//! Dimensional inputs to the planar chassis model. Published fields take precedence
+//! over donor-game data. Unmeasured quantities retain the estimates described in
+//! evidence/vehicle-physics.md.
+use crate::motorcycle::{GASOLINE_KG_PER_L, RIDER_CG_HEIGHT_M, RIDER_MASS_KG};
+use crate::{CarModelSpec, mc3_handling_catalog};
+use serde::Deserialize;
+use std::{collections::HashMap, sync::OnceLock};
+
+#[derive(Debug, Clone, Copy)]
+pub struct RunningGear {
+    pub source: &'static str,
+    pub length_m: f64,
+    pub width_m: f64,
+    pub visible_width_m: f64,
+    pub wheelbase_m: f64,
+    pub rear_track_m: f64,
+    pub mass_kg: f64,
+    pub is_motorcycle: bool,
+    pub motorcycle_fuel_l: f64,
+    pub motorcycle_fluids_and_battery_kg: f64,
+    pub front_weight: f64,
+    pub cg_height_m: f64,
+    pub front_drive_fraction: f64,
+    pub power_kw: f64,
+    pub power_rpm: f64,
+    pub torque_nm: f64,
+    pub torque_curve: &'static [[f64; 2]],
+    pub torque_rpm: f64,
+    pub redline_rpm: f64,
+    pub gears: [f64; 8],
+    pub gear_count: usize,
+    pub final_drive: f64,
+    pub reverse_ratio: f64,
+    pub lift_area_m2: f64,
+    pub tire_radius_m: f64,
+    pub drag_area_m2: f64,
+    pub rolling_coeff: f64,
+    pub road_load: Option<[f64; 3]>,
+    pub tire_mu: f64,
+    /// Lateral peak coefficient, with the longitudinal coefficient as fallback.
+    pub lateral_mu: Option<f64>,
+    pub drive_efficiency: f64,
+    pub shift_time_s: f64,
+}
+
+#[derive(Debug, Deserialize, Default)]
+struct Fields {
+    length_m: Option<f64>,
+    width_m: Option<f64>,
+    width_with_mirrors_m: Option<f64>,
+    wheelbase_m: Option<f64>,
+    rear_track_m: Option<f64>,
+    mass_kg: Option<f64>,
+    motorcycle_fuel_l: Option<f64>,
+    motorcycle_fluids_and_battery_kg: Option<f64>,
+    front_weight: Option<f64>,
+    cg_height_m: Option<f64>,
+    front_drive_fraction: Option<f64>,
+    power_kw: Option<f64>,
+    power_rpm: Option<f64>,
+    torque_nm: Option<f64>,
+    torque_curve: Option<Vec<[f64; 2]>>,
+    torque_rpm: Option<f64>,
+    redline_rpm: Option<f64>,
+    gears: Option<Vec<f64>>,
+    gear_count: Option<usize>,
+    final_drive: Option<f64>,
+    reverse_ratio: Option<f64>,
+    lift_area_m2: Option<f64>,
+    tire_radius_m: Option<f64>,
+    road_load: Option<[f64; 3]>,
+    drag_area_m2: Option<f64>,
+    tire_mu: Option<f64>,
+    lateral_mu: Option<f64>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Profile {
+    source: String,
+    #[serde(flatten)]
+    values: Fields,
+    #[serde(default)]
+    estimated: Fields,
+}
+
+type Profiles = HashMap<String, Profile>;
+
+fn published() -> &'static Profiles {
+    static PROFILES: OnceLock<Profiles> = OnceLock::new();
+    PROFILES.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../assets/vehicle_specs.json"))
+            .expect("vehicle specifications")
+    })
+}
+
+fn donor() -> &'static Profiles {
+    static PROFILES: OnceLock<Profiles> = OnceLock::new();
+    PROFILES.get_or_init(|| {
+        let mut rows: Profiles =
+            serde_json::from_str(include_str!("../../../assets/gt_stock.json"))
+                .expect("Gran Turismo specifications");
+        let ford: Profiles =
+            serde_json::from_str(include_str!("../../../assets/additional_stock.json"))
+                .expect("Ford Racing specifications");
+        rows.extend(ford);
+        rows
+    })
+}
+
+impl RunningGear {
+    pub(crate) fn for_model(car: &CarModelSpec) -> Self {
+        let catalog = mc3_handling_catalog();
+        let donor_handling = catalog.handling_for_car(car);
+        let mut v = Self {
+            source: if catalog.by_mc3_code(&car.code).is_some() {
+                "MC3 game data + estimates"
+            } else {
+                "Class estimate"
+            },
+            length_m: car.length_m,
+            width_m: car.width_m,
+            visible_width_m: car.width_m,
+            mass_kg: donor_handling.mass_kg,
+            is_motorcycle: car.is_bike(),
+            motorcycle_fuel_l: 0.0,
+            motorcycle_fluids_and_battery_kg: 0.0,
+            wheelbase_m: car.length_m * 0.60,
+            rear_track_m: 0.0,
+            front_weight: 0.52,
+            cg_height_m: 0.50,
+            front_drive_fraction: 0.0,
+            power_kw: donor_handling.hp_base * 0.745699872,
+            power_rpm: donor_handling.opt_rpm.max(1500.),
+            torque_nm: 0.0,
+            torque_curve: &[],
+            torque_rpm: 0.0,
+            redline_rpm: 0.0,
+            gears: [0.; 8],
+            gear_count: donor_handling.num_gears.clamp(1, 8) as usize,
+            final_drive: 3.70,
+            reverse_ratio: 0.0,
+            lift_area_m2: 0.0,
+            tire_radius_m: 0.32,
+            drag_area_m2: 0.66 * car.width_m / 1.8,
+            rolling_coeff: 0.013,
+            road_load: None,
+            tire_mu: 1.0,
+            lateral_mu: None,
+            drive_efficiency: 0.90,
+            shift_time_s: 0.25,
+        };
+        for row in [donor().get(&car.id), published().get(&car.id)]
+            .into_iter()
+            .flatten()
+        {
+            v.source = &row.source;
+            v.overlay(&row.estimated);
+            v.overlay(&row.values);
+            if let Some(curve) = row
+                .values
+                .torque_curve
+                .as_deref()
+                .or(row.estimated.torque_curve.as_deref())
+            {
+                v.torque_curve = curve;
+            }
+        }
+        if v.redline_rpm <= 0.0 {
+            v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
+        }
+        if v.torque_rpm <= 0.0 {
+            v.torque_rpm = 0.72 * v.power_rpm;
+        }
+        if v.torque_nm <= 0.0 {
+            v.torque_nm = 1.12 * v.power_kw * (30_000.0 / std::f64::consts::PI) / v.power_rpm;
+        }
+        if v.gears[0] == 0.0 {
+            for (i, ratio) in v.gears[..v.gear_count].iter_mut().enumerate() {
+                let fraction = i as f64 / (v.gear_count - 1).max(1) as f64;
+                *ratio = 3.5 * (0.80_f64 / 3.5).powf(fraction);
+            }
+        }
+        if !v.is_motorcycle && v.rear_track_m <= 0.0 {
+            v.rear_track_m = 0.86 * v.width_m;
+        }
+        if v.is_motorcycle {
+            v.reverse_ratio = 0.0;
+        } else if v.reverse_ratio <= 0.0 {
+            v.reverse_ratio = v.gears[0];
+        }
+        v
+    }
+
+    /// The vehicle mass used by the solver and contacts, with a nominal rider on bikes.
+    pub fn operating_mass_kg(&self) -> f64 {
+        if self.is_motorcycle {
+            self.mass_kg
+                + self.motorcycle_fuel_l * GASOLINE_KG_PER_L
+                + self.motorcycle_fluids_and_battery_kg
+                + RIDER_MASS_KG
+        } else {
+            self.mass_kg
+        }
+    }
+
+    pub fn operating_cg_height_m(&self) -> f64 {
+        if self.is_motorcycle {
+            let operating_mass = self.operating_mass_kg();
+            self.cg_height_m
+                + RIDER_MASS_KG / operating_mass * (RIDER_CG_HEIGHT_M - self.cg_height_m)
+        } else {
+            self.cg_height_m
+        }
+    }
+
+    fn overlay(&mut self, f: &'static Fields) {
+        macro_rules! apply {
+            ($($field:ident),+) => { $(if let Some(value) = f.$field { self.$field = value; })+ };
+        }
+        apply!(
+            length_m,
+            width_m,
+            wheelbase_m,
+            rear_track_m,
+            mass_kg,
+            motorcycle_fuel_l,
+            motorcycle_fluids_and_battery_kg,
+            front_weight,
+            cg_height_m,
+            front_drive_fraction,
+            power_kw,
+            power_rpm,
+            torque_nm,
+            torque_rpm,
+            redline_rpm,
+            final_drive,
+            reverse_ratio,
+            lift_area_m2,
+            tire_radius_m,
+            drag_area_m2,
+            tire_mu
+        );
+        if let Some(load) = f.road_load {
+            self.road_load = Some(load);
+        }
+        if let Some(mu) = f.lateral_mu {
+            self.lateral_mu = Some(mu);
+        }
+        if f.power_kw.is_some()
+            || f.torque_nm.is_some()
+            || f.power_rpm.is_some()
+            || f.torque_rpm.is_some()
+        {
+            self.torque_curve = &[];
+        }
+        if let Some(w) = f.width_with_mirrors_m.or(f.width_m) {
+            self.visible_width_m = w;
+        }
+        if let Some(count) = f.gear_count {
+            if count != self.gear_count {
+                self.gears = [0.; 8];
+            }
+            self.gear_count = count;
+        }
+        if let Some(ratios) = &f.gears {
+            self.gear_count = ratios.len();
+            self.gears[..ratios.len()].copy_from_slice(ratios);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::car_catalog;
+
+    #[test]
+    fn operating_mass_includes_a_rider_for_bikes_and_police_bikes() {
+        let catalog = car_catalog();
+        for id in [
+            "midnight-club-los-angeles/mcla_vpd_duc_1098_07",
+            "midnight-club-3-remix/mc3_vp_kwz_cop_98",
+        ] {
+            let mut bike = catalog.by_id(id).unwrap().running_gear();
+            bike.mass_kg = 200.0;
+            bike.motorcycle_fuel_l = 10.0;
+            bike.motorcycle_fluids_and_battery_kg = 3.0;
+            assert_eq!(bike.reverse_ratio, 0.0);
+            assert!((bike.operating_mass_kg() - 285.4).abs() < 1e-9);
+        }
+        let car = catalog
+            .by_id("gran-turismo-4/gt4_mazd0013")
+            .unwrap()
+            .running_gear();
+        assert_eq!(car.operating_mass_kg(), car.mass_kg);
+    }
+
+    #[test]
+    fn every_profile_resolves_to_a_driveable_catalog_entry() {
+        let catalog = car_catalog();
+        for id in donor().keys().chain(published().keys()) {
+            assert!(catalog.by_id(id).is_some(), "unknown catalog ID {id}");
+        }
+        for car in &catalog.cars {
+            let v = car.running_gear();
+            let positive = [
+                v.length_m,
+                v.width_m,
+                v.wheelbase_m,
+                v.mass_kg,
+                v.power_kw,
+                v.power_rpm,
+                v.torque_nm,
+                v.torque_rpm,
+                v.redline_rpm,
+                v.tire_radius_m,
+                v.final_drive,
+            ];
+            assert!(
+                positive.iter().all(|x| x.is_finite() && *x > 0.),
+                "{}",
+                car.id
+            );
+            assert!((0.0..=1.0).contains(&v.front_drive_fraction));
+            assert!((0.0..1.0).contains(&v.front_weight));
+            assert!((1..=v.gears.len()).contains(&v.gear_count), "{}", car.id);
+            assert!(
+                v.gears[..v.gear_count]
+                    .iter()
+                    .all(|x| x.is_finite() && *x > 0.),
+                "{}",
+                car.id
+            );
+            assert!(
+                v.torque_curve.windows(2).all(|w| w[0][0] < w[1][0]),
+                "{}",
+                car.id
+            );
+            assert!(
+                v.torque_curve
+                    .iter()
+                    .all(|p| p[0].is_finite() && p[1].is_finite() && p[1] >= 0.)
+            );
+        }
+    }
+
+    #[test]
+    fn every_selected_car_launches_and_brakes_with_finite_motion() {
+        let mut rt = frankenrace_runtimes::Runtimes::new(None).expect("runtimes");
+        let track = rt.build_track();
+        let parked = crate::physics::create_car(&track, crate::CAR_DEFS[3], 0);
+        for model in &car_catalog().cars {
+            let gear = model.running_gear();
+            let mut car = parked.clone();
+            car.throttle = 1.0;
+            for _ in 0..120 {
+                crate::dynamics::advance(&mut car, &gear, 1., false, 0., f64::INFINITY, 1. / 60.);
+            }
+            assert!(
+                car.v_fwd > 0. && car.speed.is_finite(),
+                "{} launch",
+                model.id
+            );
+            let launch_speed = car.speed;
+            car.throttle = 0.;
+            car.brake = 1.;
+            car.steer = 0.2;
+            for _ in 0..60 {
+                crate::dynamics::advance(&mut car, &gear, 1., false, 0., f64::INFINITY, 1. / 60.);
+            }
+            assert!(
+                car.speed < launch_speed
+                    && car.x.is_finite()
+                    && car.y.is_finite()
+                    && car.angle.is_finite()
+                    && car.dynamics.rpm.is_finite(),
+                "{} braking",
+                model.id
+            );
+        }
+    }
+
+    #[test]
+    fn comparison_cars_use_the_intended_configuration_and_units() {
+        let z = car_catalog()
+            .by_id("midnight-club-3-remix/mc3_vp_350z_04")
+            .unwrap()
+            .running_gear();
+        assert_eq!(z.gear_count, 6);
+        assert_eq!(z.gears[0], 3.794);
+        assert!((z.mass_kg - 1462.84).abs() < 0.02 && (z.power_kw - 214.02).abs() < 0.05);
+        let aston = car_catalog()
+            .by_id("midnight-club-los-angeles/mcla_vp_am_vantage_07")
+            .unwrap();
+        let gear = aston.running_gear();
+        assert_eq!((gear.width_m, gear.visible_width_m), (1.865, 2.025));
+        let (x, y) = aston.draw_dimensions();
+        let scale = crate::WORLD_UNITS_PER_METER * aston.canvas_m;
+        assert!((x / scale * aston.length_m - gear.length_m).abs() < 1e-10);
+        assert!((2.0 * y / scale * aston.width_m - gear.visible_width_m).abs() < 1e-10);
+        assert!((crate::KMH_PER_UNIT * crate::WORLD_UNITS_PER_METER - 3.6).abs() < 1e-12);
+    }
+}

@@ -1,0 +1,102 @@
+//! Optional native race capture. One JSON line per active racing frame and vehicle.
+use crate::{WORLD_UNITS_PER_METER, WeekendSim, sector_of};
+use serde_json::json;
+use std::fs::File;
+use std::io::{self, BufWriter, Write};
+use std::path::Path;
+
+pub struct RaceRecorder {
+    output: BufWriter<File>,
+}
+
+impl RaceRecorder {
+    pub fn create(path: &Path) -> io::Result<Self> {
+        Ok(Self {
+            output: BufWriter::new(File::create_new(path)?),
+        })
+    }
+
+    pub fn frame(&mut self, frame: u64, sim: &WeekendSim) -> io::Result<()> {
+        if !sim.active || sim.replay_open {
+            return Ok(());
+        }
+        for car in &sim.cars {
+            if car.finished || car.pit_phase >= 2 {
+                continue;
+            }
+            let d = car.dynamics;
+            let sector = sector_of(car.s);
+            let sample = json!({
+                "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
+                "route": sim.active_route_id, "driver": car.name,
+                "vehicle_id": sim.car_model_for(car.name).id, "lap": car.lap,
+                "manual": car.is_player && !sim.auto_drive, "sector": sector + 1,
+                "water": sim.water[sector], "compound": car.compound, "grip": car.grip,
+                "grass": car.on_grass, "yellow": sim.flags[sector] != 0,
+                "controls": {"steer": car.steer, "throttle": car.throttle, "brake": car.brake,
+                             "handbrake": car.handbrake, "reverse": d.reverse_selected},
+                "pose": {"x_m": car.x / WORLD_UNITS_PER_METER, "y_m": car.y / WORLD_UNITS_PER_METER,
+                         "heading_rad": car.angle, "yaw_rate_rad_s": car.ang_vel,
+                         "vx_world_mps": car.vx / WORLD_UNITS_PER_METER,
+                         "vy_world_mps": car.vy / WORLD_UNITS_PER_METER},
+                "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
+                            "ax_mps2": d.ax_mps2, "ay_mps2": d.ay_mps2, "lean_rad": d.lean_rad,
+                            "drive_request_n": d.drive_request_n,
+                            "front_slip_angle_rad": d.front_slip_rad,
+                            "rear_slip_angle_rad": d.rear_slip_rad,
+                            "front_axle": d.front_axle, "rear_axle": d.rear_axle}
+            });
+            serde_json::to_writer(&mut self.output, &sample)?;
+            self.output.write_all(b"\n")?;
+        }
+        // Preserve completed capture data at the frequency at which callers receive it.
+        self.output.flush()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::InputState;
+
+    #[test]
+    fn captures_a_live_race_frame_without_overwriting_an_existing_trace() {
+        let _guard = crate::weekend::tests::REPLAY_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "frankenrace-trace-{}-{nonce}.jsonl",
+            std::process::id()
+        ));
+        let mut recorder = RaceRecorder::create(&path).unwrap();
+        assert!(
+            matches!(RaceRecorder::create(&path), Err(e) if e.kind() == io::ErrorKind::AlreadyExists)
+        );
+        let mut sim = WeekendSim::new(true).unwrap();
+        sim.start_from_grid();
+        recorder.frame(0, &sim).unwrap();
+        for frame in 1..600 {
+            sim.step(1.0 / 60.0, InputState::default(), 800.0, 600.0);
+            if sim.race_time > 1.0 {
+                recorder.frame(frame, &sim).unwrap();
+                break;
+            }
+        }
+        let raw = std::fs::read_to_string(&path).unwrap();
+        std::fs::remove_file(path).unwrap();
+        let samples: Vec<serde_json::Value> = raw
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(samples.len(), sim.cars.len());
+        for (row, car) in samples.iter().zip(sim.cars.iter()) {
+            assert_eq!(row["vehicle_id"], sim.car_model_for(car.name).id);
+            assert!(row["chassis"]["front_axle"]["load_n"].as_f64().unwrap() > 0.0);
+            assert!((row["time_s"].as_f64().unwrap() - sim.race_time).abs() < 1e-12);
+        }
+    }
+}
