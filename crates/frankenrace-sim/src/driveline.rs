@@ -160,10 +160,10 @@ pub fn split_axle_torque(
             desired.clamp(-equalize_limit, equalize_limit)
         }
         DiffKind::Viscous => {
-            let preload = diff.initial * 3.0;
-            let viscous_coeff = 14.0 + diff.accel * 0.8;
-            let t_cap = preload + viscous_coeff * delta_omega.abs();
-            let desired = delta_omega.signum() * t_cap;
+            // Viscous coupling has zero static clutch preload at rest; torque grows
+            // proportionally with left/right wheel speed difference (fluid shear).
+            let viscous_coeff = 6.0 + diff.initial * 0.25 + diff.accel * 0.35;
+            let desired = delta_omega * viscous_coeff;
             desired.clamp(-equalize_limit, equalize_limit)
         }
         DiffKind::ActiveYaw => {
@@ -272,6 +272,7 @@ pub fn step_wheel_rotation(
     radius_m: f64,
     effective_inertia_kg_m2: f64,
     drive_torque_nm: f64,
+    max_drive_omega_rad_s: f64,
     brake_torque_cap_nm: f64,
     abs_enabled: bool,
     load_n: f64,
@@ -338,10 +339,22 @@ pub fn step_wheel_rotation(
         let dfx_domega = dfx_dkappa * r / v_ref;
         let denom = i_eff + sub_dt * r * dfx_domega;
 
+        // Engine rev-limiter / driveline ceiling: driven wheel cannot spin above its
+        // gear-limited redline speed (nor run away unbounded during a burnout).
+        let effective_drive = if max_drive_omega_rad_s.is_finite()
+            && max_drive_omega_rad_s > 0.0
+            && drive_torque_nm * omega > 0.0
+            && omega.abs() >= max_drive_omega_rad_s
+        {
+            0.0
+        } else {
+            drive_torque_nm
+        };
+
         // Brake torque opposes current wheel rotation (or road motion when wheel is stopped)
         // and is clamped so brakes can hold omega = 0 without spinning the wheel backwards.
-        let free_omega = omega + sub_dt * (drive_torque_nm - fx * r) / denom;
-        let next_omega = if eff_brake > 0.0 {
+        let free_omega = omega + sub_dt * (effective_drive - fx * r) / denom;
+        let mut next_omega = if eff_brake > 0.0 {
             let max_brake_delta = sub_dt * eff_brake / denom;
             if free_omega.abs() <= max_brake_delta {
                 0.0
@@ -351,6 +364,16 @@ pub fn step_wheel_rotation(
         } else {
             free_omega
         };
+        // Bound extreme burnout overspeed to realistic physical tire-slip envelope.
+        let max_burnout_omega = (v_long.abs() + 1.35 * v_ref) / r;
+        if effective_drive.abs() > 0.0 {
+            let ceiling = if max_drive_omega_rad_s.is_finite() && max_drive_omega_rad_s > 0.0 {
+                max_burnout_omega.min(max_drive_omega_rad_s * 1.02)
+            } else {
+                max_burnout_omega
+            };
+            next_omega = next_omega.clamp(-ceiling, ceiling);
+        }
 
         omega = next_omega;
         last_kappa = ((omega * r - v_long) / v_ref).clamp(-1.5, 1.5);
@@ -371,8 +394,11 @@ pub fn step_wheel_rotation(
     }
 
     let locked = v_long.abs() > 2.0 && omega.abs() * r < 0.25 * v_long.abs() && brake_torque_cap_nm > 0.0;
-    let v_slip_long = omega * r - v_long;
-    let v_slip_lat = v_long.abs().max(WHEEL_SLIP_SOFT_SPEED) * slip_angle_rad.clamp(-1.2, 1.2).tan();
+    // Only excess sliding past peak grip heats tread into thermal overheat fade.
+    let excess_kappa = (last_kappa.abs() - crate::tire::PEAK_SLIP_RATIO).max(0.0);
+    let excess_alpha = (slip_angle_rad.abs() - 0.18).max(0.0);
+    let v_slip_long = excess_kappa * v_ref;
+    let v_slip_lat = v_ref * excess_alpha.clamp(0.0, 1.2).tan();
     let slip_power_w = (last_fx * v_slip_long).abs() + (last_fy * v_slip_lat).abs();
 
     WheelStepOutput {
@@ -473,11 +499,11 @@ mod tests {
         let mut out_lock = WheelStepOutput::default();
         for _ in 0..40 {
             out_abs = step_wheel_rotation(
-                w_abs, 25.0, 0.10, 0.32, 1.5, 0.0, 3500.0, true,
+                w_abs, 25.0, 0.10, 0.32, 1.5, 0.0, f64::INFINITY, 3500.0, true,
                 4000.0, 4000.0, 1.0, 1.0, 1.0, 9.0, 0.0, 1.0, OPTIMAL_TIRE_TEMP_C, 1.0 / 240.0,
             );
             out_lock = step_wheel_rotation(
-                w_lock, 25.0, 0.10, 0.32, 1.5, 0.0, 3500.0, false,
+                w_lock, 25.0, 0.10, 0.32, 1.5, 0.0, f64::INFINITY, 3500.0, false,
                 4000.0, 4000.0, 1.0, 1.0, 1.0, 9.0, 0.0, 1.0, OPTIMAL_TIRE_TEMP_C, 1.0 / 240.0,
             );
             w_abs = out_abs.omega_rad_s;
@@ -501,7 +527,7 @@ mod tests {
             let mut out = WheelStepOutput::default();
             for _ in 0..(hz / 4) {
                 out = step_wheel_rotation(
-                    omega, 60.0, 0.08, 0.33, 1.2, 1800.0, 0.0, true,
+                    omega, 60.0, 0.08, 0.33, 1.2, 1800.0, f64::INFINITY, 0.0, true,
                     7500.0, 2000.0, 1.33, 1.33, 1.33, 10.0, -0.02, 1.0, OPTIMAL_TIRE_TEMP_C, dt,
                 );
                 omega = out.omega_rad_s;

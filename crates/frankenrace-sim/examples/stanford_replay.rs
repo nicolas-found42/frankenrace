@@ -112,6 +112,17 @@ impl Chassis {
             brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
+            suspension: None,
+            tires: None,
+            front_diff: frankenrace_sim::driveline::AxleDiffSpec::default(),
+            rear_diff: frankenrace_sim::driveline::AxleDiffSpec::default(),
+            awd_control: None,
+            turbo: None,
+            drivetrain_inertia: None,
+            abs_enabled: [false, false], // 1963 Corvette Grand Sport race car has no ABS
+            active_wing_rear_area_m2: 0.0,
+            fan_downforce_n: 0.0,
+            yaw_inertia_scale: 1.0,
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         }

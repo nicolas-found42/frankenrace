@@ -1,7 +1,10 @@
 //! Dimensional inputs to the planar chassis model. Published fields take precedence
 //! over donor-game data. Unmeasured quantities retain the estimates described in
 //! evidence/vehicle-physics.md.
+use crate::chassis_suspension::SuspensionSpec;
+use crate::driveline::{AwdControlSpec, AxleDiffSpec, DrivetrainInertiaSpec, TurboSpec};
 use crate::motorcycle::{GASOLINE_KG_PER_L, RIDER_CG_HEIGHT_M, RIDER_MASS_KG};
+use crate::tire::TireSpec;
 use crate::{CarModelSpec, mc3_handling_catalog};
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
@@ -140,6 +143,27 @@ pub struct RunningGear {
     pub lateral_mu: Option<f64>,
     /// Front and rear load-normalized lateral force slopes in rad⁻¹.
     pub cornering_stiffness_per_load: [f64; 2],
+    /// Optional explicit per-axle suspension springs, dampers, ARBs, camber, and toe.
+    pub suspension: Option<SuspensionSpec>,
+    /// Optional explicit front/rear tire geometry and surface response multipliers.
+    pub tires: Option<TireSpec>,
+    /// Front and rear axle differentials (Open, Helical, Mechanical, Viscous, ActiveYaw).
+    pub front_diff: AxleDiffSpec,
+    pub rear_diff: AxleDiffSpec,
+    /// Optional dynamic AWD center torque-distribution controller (ATTESA E-TS, ACD, VCD).
+    pub awd_control: Option<AwdControlSpec>,
+    /// Optional turbocharger boost spool and lag parameters.
+    pub turbo: Option<TurboSpec>,
+    /// Optional rotating wheel/flywheel inertia and per-car engine braking scale.
+    pub drivetrain_inertia: Option<DrivetrainInertiaSpec>,
+    /// Per-axle ABS availability `[front, rear]`.
+    pub abs_enabled: [bool; 2],
+    /// Speed-deployed rear active-wing downforce area in m² (above 100 km/h).
+    pub active_wing_rear_area_m2: f64,
+    /// Ground-effect fan suction downforce in N (e.g., Chaparral 2J).
+    pub fan_downforce_n: f64,
+    /// Mass-concentration yaw inertia multiplier relative to a uniform rectangle (default 1.0).
+    pub yaw_inertia_scale: f64,
     pub drive_efficiency: f64,
     pub shift_time_s: f64,
 }
@@ -191,6 +215,17 @@ struct Fields {
     front_tire_radius_m: Option<f64>,
     rear_tire_radius_m: Option<f64>,
     lateral_mu: Option<f64>,
+    suspension: Option<SuspensionSpec>,
+    tires: Option<TireSpec>,
+    front_diff: Option<AxleDiffSpec>,
+    rear_diff: Option<AxleDiffSpec>,
+    awd_control: Option<AwdControlSpec>,
+    turbo: Option<TurboSpec>,
+    drivetrain_inertia: Option<DrivetrainInertiaSpec>,
+    abs_enabled: Option<[bool; 2]>,
+    active_wing_rear_area_m2: Option<f64>,
+    fan_downforce_n: Option<f64>,
+    yaw_inertia_scale: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -301,6 +336,17 @@ impl RunningGear {
             brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
+            suspension: None,
+            tires: None,
+            front_diff: AxleDiffSpec::default(),
+            rear_diff: AxleDiffSpec::default(),
+            awd_control: None,
+            turbo: None,
+            drivetrain_inertia: None,
+            abs_enabled: [true, true],
+            active_wing_rear_area_m2: 0.0,
+            fan_downforce_n: 0.0,
+            yaw_inertia_scale: 1.0,
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         };
@@ -402,9 +448,44 @@ impl RunningGear {
         }
     }
 
-    /// Planar rectangular chassis inertia, also used by the contact solver.
+    /// Planar chassis yaw inertia scaled by layout mass concentration, also used by the contact solver.
     pub fn yaw_inertia_kg_m2(&self) -> f64 {
-        self.operating_mass_kg() * (self.length_m.powi(2) + self.width_m.powi(2)) / 12.0
+        let scale = if self.yaw_inertia_scale.is_finite() && self.yaw_inertia_scale > 0.2 {
+            self.yaw_inertia_scale
+        } else {
+            1.0
+        };
+        scale * self.operating_mass_kg() * (self.length_m.powi(2) + self.width_m.powi(2)) / 12.0
+    }
+
+    pub fn effective_suspension(&self) -> SuspensionSpec {
+        self.suspension
+            .filter(SuspensionSpec::is_valid)
+            .unwrap_or_else(|| SuspensionSpec::default_for_chassis(self.operating_mass_kg(), self.front_weight))
+    }
+
+    pub fn effective_tires(&self) -> TireSpec {
+        self.tires
+            .filter(TireSpec::is_valid)
+            .unwrap_or_else(|| TireSpec::default_with_radius(self.tire_radius_m))
+    }
+
+    pub fn effective_drivetrain_inertia(&self) -> DrivetrainInertiaSpec {
+        self.drivetrain_inertia
+            .filter(DrivetrainInertiaSpec::is_valid)
+            .unwrap_or_default()
+    }
+
+    pub fn effective_front_track_m(&self) -> f64 {
+        self.front_track_m
+            .filter(|t| t.is_finite() && *t > 0.2)
+            .unwrap_or(0.86 * self.width_m)
+    }
+
+    pub fn effective_height_m(&self) -> f64 {
+        self.height_m
+            .filter(|h| h.is_finite() && *h > 0.3)
+            .unwrap_or(1.35)
     }
 
     /// Signed forward distance from the center of mass to the rectangular body midpoint.
@@ -598,6 +679,45 @@ impl RunningGear {
         }
         if let Some(mu) = f.service_brake_mu.filter(|mu| mu.is_finite() && *mu > 0.0) {
             self.service_brake_mu = Some(mu);
+        }
+        if let Some(susp) = f.suspension.filter(SuspensionSpec::is_valid) {
+            self.suspension = Some(susp);
+        }
+        if let Some(tires) = f.tires.filter(TireSpec::is_valid) {
+            self.tires = Some(tires);
+        }
+        if let Some(diff) = f.front_diff.filter(AxleDiffSpec::is_valid) {
+            self.front_diff = diff;
+        }
+        if let Some(diff) = f.rear_diff.filter(AxleDiffSpec::is_valid) {
+            self.rear_diff = diff;
+        }
+        if let Some(awd) = f.awd_control.filter(AwdControlSpec::is_valid) {
+            self.awd_control = Some(awd);
+        }
+        if let Some(turbo) = f.turbo.filter(TurboSpec::is_valid) {
+            self.turbo = Some(turbo);
+        }
+        if let Some(inertia) = f.drivetrain_inertia.filter(DrivetrainInertiaSpec::is_valid) {
+            self.drivetrain_inertia = Some(inertia);
+        }
+        if let Some(abs) = f.abs_enabled {
+            self.abs_enabled = abs;
+        }
+        if let Some(area) = f
+            .active_wing_rear_area_m2
+            .filter(|v| v.is_finite() && *v >= 0.0)
+        {
+            self.active_wing_rear_area_m2 = area;
+        }
+        if let Some(fan) = f.fan_downforce_n.filter(|v| v.is_finite() && *v >= 0.0) {
+            self.fan_downforce_n = fan;
+        }
+        if let Some(scale) = f
+            .yaw_inertia_scale
+            .filter(|v| v.is_finite() && (0.4..=1.5).contains(v))
+        {
+            self.yaw_inertia_scale = scale;
         }
         if !self.is_motorcycle
             && let (Some(front), Some(rear), Some(parking), Some(front_radius), Some(rear_radius)) = (

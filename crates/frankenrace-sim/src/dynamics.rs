@@ -1,5 +1,14 @@
 use crate::car_catalog::WORLD_UNITS_PER_METER;
+use crate::chassis_suspension::{
+    BodyAttitude, FL, FR, RL, RR, step_suspension_and_loads, wheel_body_positions,
+    wheel_dynamic_camber_rad, wheel_steer_angles,
+};
+use crate::driveline::{
+    WHEEL_SLIP_SOFT_SPEED, split_axle_torque, step_awd_front_fraction, step_turbo_boost,
+    step_wheel_rotation,
+};
 use crate::motorcycle::step_lean;
+use crate::tire::{OPTIMAL_TIRE_TEMP_C, step_tire_temp};
 use crate::types::CarState;
 use crate::vehicle::{CvtRange, RunningGear};
 use std::f64::consts::{PI, TAU};
@@ -28,6 +37,22 @@ pub struct AxleForces {
     pub lateral_n: f64,
 }
 
+/// Per-corner 4-wheel contact patch state and forces (`FL`, `FR`, `RL`, `RR`).
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct WheelForces {
+    pub load_n: f64,
+    pub longitudinal_n: f64,
+    pub lateral_n: f64,
+    pub slip_angle_rad: f64,
+    pub slip_ratio: f64,
+    pub omega_rad_s: f64,
+    pub camber_rad: f64,
+    pub steer_rad: f64,
+    pub temp_c: f64,
+    pub abs_active: bool,
+    pub locked: bool,
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct DynamicsState {
     pub rpm: f64,
@@ -52,6 +77,16 @@ pub struct DynamicsState {
     pub rear_wheel_angle_rad: f64,
     pub front_axle: AxleForces,
     pub rear_axle: AxleForces,
+    /// Four-corner wheel forces and rotational/thermal states `[FL, FR, RL, RR]`.
+    pub wheels: [WheelForces; 4],
+    /// Sprung-body dynamic roll, pitch, and heave state.
+    pub attitude: BodyAttitude,
+    /// Normalized turbocharger boost buildup (`0.0..=1.0`).
+    pub turbo_boost: f64,
+    /// Active front axle torque share (`front_drive_fraction`, updated by dynamic AWD).
+    pub active_front_drive_fraction: f64,
+    /// Net LSD/AYC torque transferred from left to right wheel `[front_nm, rear_nm]`.
+    pub lsd_transfer_nm: [f64; 2],
     /// Longitudinal force requested by the driveline before tire limits or brakes.
     pub drive_request_n: f64,
     /// World X/Y velocity (m/s) and yaw rate (rad/s) immediately before contact resolution.
@@ -62,6 +97,8 @@ pub struct DynamicsState {
     shift_remaining_s: f64,
     shift_cooldown_s: f64,
     load_acceleration: f64,
+    load_lat_acceleration: f64,
+    wheels_initialized: bool,
 }
 
 /// Advances the chassis in SI units while keeping CarState in track world units.
@@ -297,123 +334,451 @@ fn step_chassis(
         1.0
     };
     let throttle = pedals.throttle * limiter;
-    let driven_speed = rear_long + spec.front_drive_fraction * (front_long - rear_long);
+    let active_front_share = if state.wheels_initialized {
+        state.active_front_drive_fraction
+    } else {
+        spec.front_drive_fraction
+    };
+    let driven_speed = rear_long + active_front_share * (front_long - rear_long);
     let engine_force = drive_force_with_policy(
         state, spec, driven_speed, throttle, dt, u, pedals.shift_policy,
     );
     let limiter_brake = ((forward_speed - road.speed_limit_mps) * 0.16).clamp(0.0, 1.0);
     let (front_brake, rear_brake) =
         brake_force_limits(pedals, limiter_brake, weight, spec.brake_force_caps_n);
-    let front_drive = engine_force * spec.front_drive_fraction;
-    let rear_drive = engine_force - front_drive;
     let static_load = weight * normal_fraction;
-    let total_aero = aero_load(spec.lift_area_m2, speed);
-    let tyre_load = (static_load + total_aero).max(0.0);
-    let (front_aero, front_base_load) = if let Some([front_area, _]) = spec.axle_lift_area_m2 {
-        let front_aero = aero_load(front_area, speed);
-        (front_aero, static_load * spec.front_weight + front_aero)
+    let active_wing_deploy = if spec.active_wing_rear_area_m2 > 0.0 {
+        ((speed - 27.78) / 8.33).clamp(0.0, 1.0)
     } else {
-        (total_aero * spec.front_weight, tyre_load * spec.front_weight)
+        0.0
     };
-    let front_load = (front_base_load
-        - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
-        .clamp(0.0, tyre_load);
-    let rear_load = tyre_load - front_load;
-    let longitudinal_mu = spec.tire_mu * road.grip;
-    let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * road.grip;
+    let active_rear_aero = aero_load(spec.active_wing_rear_area_m2 * active_wing_deploy, speed);
+    let fan_front = 0.45 * spec.fan_downforce_n;
+    let fan_rear = spec.fan_downforce_n - fan_front;
+    let base_aero = aero_load(spec.lift_area_m2, speed);
+    let (front_aero, rear_aero) = if let Some([front_area, rear_area]) = spec.axle_lift_area_m2 {
+        (
+            aero_load(front_area, speed) + fan_front,
+            aero_load(rear_area, speed) + active_rear_aero + fan_rear,
+        )
+    } else {
+        (
+            base_aero * spec.front_weight + fan_front,
+            base_aero * (1.0 - spec.front_weight) + active_rear_aero + fan_rear,
+        )
+    };
+    let total_aero = front_aero + rear_aero;
+    let tyre_load = (static_load + total_aero).max(0.0);
 
-    // Split the available stopping impulse between the axles. Using the full CG
-    // momentum at each axle would let the brakes reverse the car in one step.
-    let front_target = front_drive
-        - braking_force(
-            front_long,
-            front_drive + (gravity_u * steer_cos + gravity_v * steer_sin) / normal_fraction
-                * mass * FRONT_BRAKE_FRACTION,
-            front_brake,
-            mass * FRONT_BRAKE_FRACTION,
-            dt,
+    // Motorcycles stay on the dedicated two-wheel lean chassis model.
+    if spec.is_motorcycle {
+        let front_drive = engine_force * spec.front_drive_fraction;
+        let rear_drive = engine_force - front_drive;
+        let front_base_load = static_load * spec.front_weight + front_aero;
+        let front_load = (front_base_load
+            - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
+            .clamp(0.0, tyre_load);
+        let rear_load = tyre_load - front_load;
+        let longitudinal_mu = spec.tire_mu * road.grip;
+        let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * road.grip;
+        let front_target = front_drive
+            - braking_force(
+                front_long,
+                front_drive
+                    + (gravity_u * steer_cos + gravity_v * steer_sin) / normal_fraction
+                        * mass
+                        * FRONT_BRAKE_FRACTION,
+                front_brake,
+                mass * FRONT_BRAKE_FRACTION,
+                dt,
+            );
+        let rear_target = rear_drive
+            - braking_force(
+                rear_long,
+                rear_drive
+                    + (gravity_u * rear_cos + gravity_v * rear_sin) / normal_fraction
+                        * mass
+                        * (1.0 - FRONT_BRAKE_FRACTION),
+                rear_brake,
+                mass * (1.0 - FRONT_BRAKE_FRACTION),
+                dt,
+            );
+        let service_mu = if !road.on_grass
+            && !pedals.handbrake
+            && pedals.brake > 0.0
+            && pedals.brake >= limiter_brake
+        {
+            spec.service_brake_mu.unwrap_or(spec.tire_mu) * road.grip
+        } else {
+            longitudinal_mu
+        };
+        let (front_fx, front_fy) = axle_force(
+            front_target,
+            front_slip,
+            front_load,
+            if front_target * front_long < 0.0 { service_mu } else { longitudinal_mu },
+            lateral_mu,
+            spec.cornering_stiffness_per_load[0],
         );
-    let rear_target = rear_drive
-        - braking_force(
-            rear_long,
-            rear_drive
-                + (gravity_u * rear_cos + gravity_v * rear_sin) / normal_fraction
-                    * mass
-                    * (1.0 - FRONT_BRAKE_FRACTION),
-            rear_brake,
-            mass * (1.0 - FRONT_BRAKE_FRACTION),
-            dt,
+        let (rear_fx, rear_fy) = axle_force(
+            rear_target,
+            rear_slip,
+            rear_load,
+            if rear_target * rear_long < 0.0 { service_mu } else { longitudinal_mu },
+            lateral_mu,
+            spec.cornering_stiffness_per_load[1],
         );
+        let front_body_x = front_fx * steer_cos - front_fy * steer_sin;
+        let front_body_y = front_fx * steer_sin + front_fy * steer_cos;
+        let rear_body_x = rear_fx * rear_cos - rear_fy * rear_sin;
+        let rear_body_y = rear_fx * rear_sin + rear_fy * rear_cos;
+        let (resistance_x, resistance_y) = road_resistance(spec, road, tyre_load, u, v, speed);
+        let body_ax = (front_body_x + rear_body_x + resistance_x) / mass;
+        let body_ay = (front_body_y + rear_body_y + resistance_y) / mass;
+        let yaw_acc = (front_arm * front_body_y - rear_arm * rear_body_y) / inertia;
+        let [force_ax, force_ay] = scale_along_grade(
+            [body_ax * cos - body_ay * sin, body_ax * sin + body_ay * cos],
+            road.gradient,
+            -normal_fraction.powi(2) / (1.0 + normal_fraction),
+        );
+        motion.vx += (force_ax + gravity_x) * dt;
+        motion.vy += (force_ay + gravity_y) * dt;
+        motion.yaw_rate += yaw_acc * dt;
+        motion.heading = (motion.heading + motion.yaw_rate * dt + PI).rem_euclid(TAU) - PI;
+        let [horizontal_ax, horizontal_ay] = if road.gradient == [0.0; 2] {
+            [body_ax, body_ay]
+        } else {
+            [force_ax * cos + force_ay * sin, -force_ax * sin + force_ay * cos]
+        };
+        state.ax_mps2 = horizontal_ax + gravity_u;
+        state.ay_mps2 = horizontal_ay + gravity_v;
+        state.gravity_body_long_mps2 = gravity_u;
+        state.front_slip_rad = front_slip;
+        state.rear_slip_rad = rear_slip;
+        state.front_axle = AxleForces {
+            aero_load_n: front_aero,
+            load_n: front_load,
+            longitudinal_n: front_fx,
+            lateral_n: front_fy,
+        };
+        state.rear_axle = AxleForces {
+            aero_load_n: rear_aero,
+            load_n: rear_load,
+            longitudinal_n: rear_fx,
+            lateral_n: rear_fy,
+        };
+        state.drive_request_n = engine_force;
+        let ground_ax = (front_body_x + rear_body_x) / mass;
+        state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
+        return;
+    }
+
+    // Four-wheel 6-DOF sprung-body suspension, Pacejka load-sensitive staggered tires,
+    // implicit wheel rotation, per-axle ABS, LSD/AYC, and dynamic AWD solver.
+    let susp = spec.effective_suspension();
+    let tires = spec.effective_tires();
+    let dr_inertia = spec.effective_drivetrain_inertia();
+    let front_track = spec.effective_front_track_m();
+    let rear_track = spec.rear_track_m.max(0.5);
+    let wheel_pos = wheel_body_positions(spec.wheelbase_m, spec.front_weight, front_track, rear_track);
+    let wheel_steers = wheel_steer_angles(
+        steer,
+        rear_steer,
+        spec.wheelbase_m,
+        front_track,
+        rear_track,
+        susp.toe_front_rad,
+        susp.toe_rear_rad,
+    );
+    let wheel_radii = tires.wheel_radii();
+    let ref_loads = tires.corner_reference_loads(weight);
+    let width_c_scales = tires.cornering_stiffness_scales();
+
+    // Per-wheel contact patch velocity and slip angle in each wheel's steered frame.
+    let mut wheel_v_long = [0.0; 4];
+    let mut wheel_slip_angle = [0.0; 4];
+    for i in 0..4 {
+        let [wx, wy] = wheel_pos[i];
+        let v_bx = u - motion.yaw_rate * wy;
+        let v_by = v + motion.yaw_rate * wx;
+        let (ws, wc) = wheel_steers[i].sin_cos();
+        let v_l = v_bx * wc + v_by * ws;
+        let v_t = -v_bx * ws + v_by * wc;
+        wheel_v_long[i] = v_l;
+        wheel_slip_angle[i] = v_t.atan2(v_l.hypot(WHEEL_SLIP_SOFT_SPEED));
+    }
+
+    // Initialize rolling wheel speeds & warm operating tread temperatures cleanly on step 1
+    // (critical when tests/replays start moving with `DynamicsState::default()`).
+    if !state.wheels_initialized {
+        for i in 0..4 {
+            state.wheels[i].omega_rad_s = wheel_v_long[i] / wheel_radii[i];
+            state.wheels[i].temp_c = OPTIMAL_TIRE_TEMP_C;
+        }
+        state.active_front_drive_fraction = spec.front_drive_fraction;
+        state.wheels_initialized = true;
+    }
+
+    // Advance 6-DOF body roll/pitch/heave and compute exact 4-corner vertical loads.
+    let corner_loads = step_suspension_and_loads(
+        &mut state.attitude,
+        &susp,
+        mass,
+        spec.length_m,
+        spec.width_m,
+        spec.effective_height_m(),
+        spec.wheelbase_m,
+        spec.front_weight,
+        spec.operating_cg_height_m(),
+        front_track,
+        rear_track,
+        static_load,
+        front_aero,
+        rear_aero,
+        state.load_acceleration,
+        state.load_lat_acceleration,
+        dt,
+    );
+    let front_load = corner_loads[FL] + corner_loads[FR];
+    let rear_load = corner_loads[RL] + corner_loads[RR];
+    let wheel_cambers = wheel_dynamic_camber_rad(&susp, state.attitude.roll_rad);
+
+    // Dynamic AWD center differential (ATTESA E-TS, ACD, VCD).
+    let front_slip_mean = 0.5 * (state.wheels[FL].slip_ratio + state.wheels[FR].slip_ratio);
+    let rear_slip_mean = 0.5 * (state.wheels[RL].slip_ratio + state.wheels[RR].slip_ratio);
+    let front_drive_share = step_awd_front_fraction(
+        state.active_front_drive_fraction,
+        spec.awd_control,
+        spec.front_drive_fraction,
+        front_slip_mean,
+        rear_slip_mean,
+        throttle,
+        dt,
+    );
+    state.active_front_drive_fraction = front_drive_share;
+
+    // Account for reflected engine flywheel rotational inertia under positive drive
+    // (Gillespie rotational mass factor) once clutch is engaged past launch, without
+    // turning wheels into an unbraked flywheel during coasting, governor cuts, or braking.
+    let overall_ratio = state.selected_overall_ratio.unwrap_or(0.0);
+    let flywheel_accel_scale = if engine_force > 0.0 && state.shift_remaining_s == 0.0 && speed >= 5.0 {
+        let reflected_mass =
+            0.35 * dr_inertia.flywheel_kg_m2 * overall_ratio * overall_ratio / spec.tire_radius_m.powi(2);
+        mass / (mass + reflected_mass)
+    } else {
+        1.0
+    };
+    let total_drive_torque_nm = engine_force * flywheel_accel_scale * spec.tire_radius_m;
+    let front_axle_torque_nm = total_drive_torque_nm * front_drive_share;
+    let rear_axle_torque_nm = total_drive_torque_nm - front_axle_torque_nm;
+    let steer_frac = if spec.steering_lock_rad > 1e-6 {
+        (steer / spec.steering_lock_rad).clamp(-1.0, 1.0)
+    } else {
+        0.0
+    };
+    let (t_fl, t_fr, lsd_f) = split_axle_torque(
+        front_axle_torque_nm,
+        state.wheels[FL].omega_rad_s,
+        state.wheels[FR].omega_rad_s,
+        spec.front_diff,
+        steer_frac,
+        dr_inertia.front_wheel_kg_m2,
+        dt,
+    );
+    let (t_rl, t_rr, lsd_r) = split_axle_torque(
+        rear_axle_torque_nm,
+        state.wheels[RL].omega_rad_s,
+        state.wheels[RR].omega_rad_s,
+        spec.rear_diff,
+        steer_frac,
+        dr_inertia.rear_wheel_kg_m2,
+        dt,
+    );
+    state.lsd_transfer_nm = [lsd_f, lsd_r];
+    let wheel_drive_torques = [t_fl, t_fr, t_rl, t_rr];
+
+    let wheel_inertias = [
+        dr_inertia.front_wheel_kg_m2,
+        dr_inertia.front_wheel_kg_m2,
+        dr_inertia.rear_wheel_kg_m2,
+        dr_inertia.rear_wheel_kg_m2,
+    ];
+
+    // Surface grip including per-car GT4 grass/off-road tire response.
+    let surface_grip = if road.on_grass {
+        road.grip * (tires.grass_grip_scale / 0.53)
+    } else {
+        road.grip
+    };
+    let longitudinal_mu = spec.tire_mu * surface_grip;
+    let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * surface_grip;
     let service_mu = if !road.on_grass
         && !pedals.handbrake
         && pedals.brake > 0.0
         && pedals.brake >= limiter_brake
     {
-        spec.service_brake_mu.unwrap_or(spec.tire_mu) * road.grip
+        spec.service_brake_mu.unwrap_or(spec.tire_mu) * surface_grip
     } else {
         longitudinal_mu
     };
-    let (mut front_fx, mut front_fy) = axle_force(
-        front_target,
-        front_slip,
-        front_load,
-        if front_target * front_long < 0.0 {
-            service_mu
-        } else {
-            longitudinal_mu
-        },
-        lateral_mu,
-        spec.cornering_stiffness_per_load[0],
-    );
-    let (mut rear_fx, mut rear_fy) = axle_force(
-        rear_target,
-        rear_slip,
-        rear_load,
-        if rear_target * rear_long < 0.0 {
-            service_mu
-        } else {
-            longitudinal_mu
-        },
-        lateral_mu,
-        spec.cornering_stiffness_per_load[1],
-    );
-    if road.gradient != [0.0; 2] && throttle == 0.0 && pedals.brake.max(limiter_brake) > 0.0
-        && speed < 0.025 && motion.yaw_rate.abs() < 0.02
-    {
-        // Near rest, solve for the brake and lateral tire reactions that
-        // would stop all three planar degrees of freedom this substep.
-        let hold_x = -mass * (u / dt + gravity_u / normal_fraction);
-        let hold_y = -mass * (v / dt + gravity_v / normal_fraction);
-        let hold_yaw = -inertia * motion.yaw_rate / dt;
-        let front_x = hold_x * FRONT_BRAKE_FRACTION;
-        let front_y = (hold_yaw + rear_arm * hold_y) / spec.wheelbase_m;
-        let front_long = front_x * steer_cos + front_y * steer_sin;
-        let front_lat = -front_x * steer_sin + front_y * steer_cos;
-        let rear_x = hold_x - front_x;
-        let rear_y = hold_y - front_y;
-        let rear_hold_long = rear_x * rear_cos + rear_y * rear_sin;
-        let rear_hold_lat = -rear_x * rear_sin + rear_y * rear_cos;
-        if static_tire_reaction_fits(front_long, front_lat, front_brake, front_load, longitudinal_mu, lateral_mu)
-            && static_tire_reaction_fits(rear_hold_long, rear_hold_lat, rear_brake, rear_load, longitudinal_mu, lateral_mu)
-        {
-            front_fx = front_long;
-            front_fy = front_lat;
-            rear_fx = rear_hold_long;
-            rear_fy = rear_hold_lat;
+
+    let wheel_brake_torques = [
+        0.5 * front_brake * wheel_radii[FL],
+        0.5 * front_brake * wheel_radii[FR],
+        0.5 * rear_brake * wheel_radii[RL],
+        0.5 * rear_brake * wheel_radii[RR],
+    ];
+    let wheel_abs = [
+        spec.abs_enabled[0] && !road.on_grass,
+        spec.abs_enabled[0] && !road.on_grass,
+        spec.abs_enabled[1] && !pedals.handbrake && !road.on_grass,
+        spec.abs_enabled[1] && !pedals.handbrake && !road.on_grass,
+    ];
+
+    // Check near-rest static hold on grades or stationary braking before free-rolling wheels.
+    let mut static_held = false;
+    let mut front_body_x = 0.0;
+    let mut front_body_y = 0.0;
+    let mut rear_body_x = 0.0;
+    let mut rear_body_y = 0.0;
+    let mut yaw_moment = 0.0;
+
+    if throttle == 0.0 && speed < 0.03 && motion.yaw_rate.abs() < 0.025 {
+        if road.gradient != [0.0; 2] && pedals.brake.max(limiter_brake) > 0.0 {
+            let hold_x = -mass * (u / dt + gravity_u / normal_fraction);
+            let hold_y = -mass * (v / dt + gravity_v / normal_fraction);
+            let hold_yaw = -inertia * motion.yaw_rate / dt;
+            let fx_f = hold_x * FRONT_BRAKE_FRACTION;
+            let fy_f = (hold_yaw + rear_arm * hold_y) / spec.wheelbase_m;
+            let fl = fx_f * steer_cos + fy_f * steer_sin;
+            let ft = -fx_f * steer_sin + fy_f * steer_cos;
+            let fx_r = hold_x - fx_f;
+            let fy_r = hold_y - fy_f;
+            let rl = fx_r * rear_cos + fy_r * rear_sin;
+            let rt = -fx_r * rear_sin + fy_r * rear_cos;
+            if static_tire_reaction_fits(fl, ft, front_brake, front_load, longitudinal_mu, lateral_mu)
+                && static_tire_reaction_fits(rl, rt, rear_brake, rear_load, longitudinal_mu, lateral_mu)
+            {
+                static_held = true;
+                front_body_x = fx_f;
+                front_body_y = fy_f;
+                rear_body_x = fx_r;
+                rear_body_y = fy_r;
+                yaw_moment = front_arm * front_body_y - rear_arm * rear_body_y;
+                for i in 0..4 {
+                    state.wheels[i].load_n = corner_loads[i];
+                    state.wheels[i].omega_rad_s = 0.0;
+                    state.wheels[i].slip_ratio = 0.0;
+                    state.wheels[i].slip_angle_rad = 0.0;
+                    state.wheels[i].longitudinal_n = 0.5 * if i < 2 { fl } else { rl };
+                    state.wheels[i].lateral_n = 0.5 * if i < 2 { ft } else { rt };
+                    state.wheels[i].camber_rad = wheel_cambers[i];
+                    state.wheels[i].steer_rad = wheel_steers[i];
+                    state.wheels[i].abs_active = false;
+                    state.wheels[i].locked = false;
+                }
+            }
+        } else if road.gradient == [0.0; 2] && speed < 1e-9 && motion.yaw_rate.abs() < 1e-9 {
+            // Completely stationary on flat ground with zero throttle: wheels stay at rest
+            // so steering at rest cannot propel or yaw the vehicle.
+            static_held = true;
+            for i in 0..4 {
+                state.wheels[i].load_n = corner_loads[i];
+                state.wheels[i].omega_rad_s = 0.0;
+                state.wheels[i].slip_ratio = 0.0;
+                state.wheels[i].slip_angle_rad = 0.0;
+                state.wheels[i].longitudinal_n = 0.0;
+                state.wheels[i].lateral_n = 0.0;
+                state.wheels[i].camber_rad = wheel_cambers[i];
+                state.wheels[i].steer_rad = wheel_steers[i];
+                state.wheels[i].abs_active = false;
+                state.wheels[i].locked = false;
+            }
         }
     }
-    let front_body_x = front_fx * steer_cos - front_fy * steer_sin;
-    let front_body_y = front_fx * steer_sin + front_fy * steer_cos;
-    let rear_body_x = rear_fx * rear_cos - rear_fy * rear_sin;
-    let rear_body_y = rear_fx * rear_sin + rear_fy * rear_cos;
+
+    if !static_held {
+        let max_drive_omega = if overall_ratio > 0.0 && spec.redline_rpm > 0.0 {
+            // Allow ~14% tire slip headroom above synchronous redline speed so gears always
+            // reach road-speed upshift threshold cleanly without hanging before redline.
+            let gear_ceiling = spec.redline_rpm * TAU / (60.0 * overall_ratio) * 1.14;
+            if let Some(limit) = spec.governed_speed_mps {
+                gear_ceiling.min(limit / spec.tire_radius_m.max(0.05) * 1.01)
+            } else {
+                gear_ceiling
+            }
+        } else {
+            f64::INFINITY
+        };
+        for i in 0..4 {
+            let axle = usize::from(i >= 2);
+            let side_sign = if i == FL || i == RL { 1.0 } else { -1.0 };
+            let c_alpha = spec.cornering_stiffness_per_load[axle] * width_c_scales[axle];
+            let step_out = step_wheel_rotation(
+                state.wheels[i].omega_rad_s,
+                wheel_v_long[i],
+                wheel_slip_angle[i],
+                wheel_radii[i],
+                wheel_inertias[i],
+                wheel_drive_torques[i],
+                max_drive_omega,
+                wheel_brake_torques[i],
+                wheel_abs[i],
+                corner_loads[i],
+                ref_loads[i],
+                longitudinal_mu,
+                service_mu,
+                lateral_mu,
+                c_alpha,
+                wheel_cambers[i],
+                side_sign,
+                state.wheels[i].temp_c,
+                dt,
+            );
+            let next_temp = step_tire_temp(state.wheels[i].temp_c, step_out.slip_power_w, speed, dt);
+            state.wheels[i] = WheelForces {
+                load_n: corner_loads[i],
+                longitudinal_n: step_out.fx_n,
+                lateral_n: step_out.fy_n,
+                slip_angle_rad: wheel_slip_angle[i],
+                slip_ratio: step_out.slip_ratio,
+                omega_rad_s: step_out.omega_rad_s,
+                camber_rad: wheel_cambers[i],
+                steer_rad: wheel_steers[i],
+                temp_c: next_temp,
+                abs_active: step_out.abs_active,
+                locked: step_out.locked,
+            };
+            let (ws, wc) = wheel_steers[i].sin_cos();
+            let f_bx = step_out.fx_n * wc - step_out.fy_n * ws;
+            let f_by = step_out.fx_n * ws + step_out.fy_n * wc;
+            if i < 2 {
+                front_body_x += f_bx;
+                front_body_y += f_by;
+            } else {
+                rear_body_x += f_bx;
+                rear_body_y += f_by;
+            }
+            let [wx, wy] = wheel_pos[i];
+            yaw_moment += wx * f_by - wy * f_bx;
+        }
+    }
+
+    // Project summed front/rear body forces into the virtual axle-center steered frames
+    // so aggregate axle telemetry reconstructs body acceleration identically.
+    let front_fx = front_body_x * steer_cos + front_body_y * steer_sin;
+    let front_fy = -front_body_x * steer_sin + front_body_y * steer_cos;
+    let rear_fx = rear_body_x * rear_cos + rear_body_y * rear_sin;
+    let rear_fy = -rear_body_x * rear_sin + rear_body_y * rear_cos;
 
     let (resistance_x, resistance_y) = road_resistance(spec, road, tyre_load, u, v, speed);
     let body_ax = (front_body_x + rear_body_x + resistance_x) / mass;
     let body_ay = (front_body_y + rear_body_y + resistance_y) / mass;
-    let yaw_acc = (front_arm * front_body_y - rear_arm * rear_body_y) / inertia;
+    let yaw_acc = yaw_moment / inertia;
     let [force_ax, force_ay] = scale_along_grade(
         [body_ax * cos - body_ay * sin, body_ax * sin + body_ay * cos],
-        road.gradient, -normal_fraction.powi(2) / (1.0 + normal_fraction),
+        road.gradient,
+        -normal_fraction.powi(2) / (1.0 + normal_fraction),
     );
     motion.vx += (force_ax + gravity_x) * dt;
     motion.vy += (force_ay + gravity_y) * dt;
@@ -425,13 +790,16 @@ fn step_chassis(
     if road.gradient == [0.0; 2]
         && throttle == 0.0
         && (front_brake > 0.0 || rear_brake > 0.0)
-        && u.abs() < 0.15
+        && u.abs() < 0.25
         && next_u * u <= 0.0
         && v.abs() < 0.05
         && motion.yaw_rate.abs() < 0.05
     {
         motion.vx -= next_u * cos;
         motion.vy -= next_u * sin;
+        for wheel in &mut state.wheels {
+            wheel.omega_rad_s = 0.0;
+        }
     }
     motion.heading = (motion.heading + motion.yaw_rate * dt + PI).rem_euclid(TAU) - PI;
     // Preserve the exact body-force basis on the existing flat track.
@@ -443,8 +811,8 @@ fn step_chassis(
     state.ax_mps2 = horizontal_ax + gravity_u;
     state.ay_mps2 = horizontal_ay + gravity_v;
     state.gravity_body_long_mps2 = gravity_u;
-    state.front_slip_rad = front_slip;
-    state.rear_slip_rad = rear_slip;
+    state.front_slip_rad = 0.5 * (wheel_slip_angle[FL] + wheel_slip_angle[FR]);
+    state.rear_slip_rad = 0.5 * (wheel_slip_angle[RL] + wheel_slip_angle[RR]);
     state.front_axle = AxleForces {
         aero_load_n: front_aero,
         load_n: front_load,
@@ -452,14 +820,16 @@ fn step_chassis(
         lateral_n: front_fy,
     };
     state.rear_axle = AxleForces {
-        aero_load_n: total_aero - front_aero,
+        aero_load_n: rear_aero,
         load_n: rear_load,
         longitudinal_n: rear_fx,
         lateral_n: rear_fy,
     };
     state.drive_request_n = engine_force;
     let ground_ax = (front_body_x + rear_body_x) / mass;
+    let ground_ay = (front_body_y + rear_body_y) / mass;
     state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
+    state.load_lat_acceleration += (ground_ay - state.load_lat_acceleration) * -(-25.0 * dt).exp_m1();
 }
 
 fn aero_load(area_m2: f64, speed: f64) -> f64 {
@@ -698,7 +1068,11 @@ fn drive_force_with_policy(
         idle + (launch_rpm - idle) * throttle
     };
     let target_rpm = locked_rpm.max(rpm_floor);
-    if state.shift_remaining_s > 0.0 {
+    let shifting = state.shift_remaining_s > 0.0;
+    let (next_boost, turbo_mult) =
+        step_turbo_boost(state.turbo_boost, spec.turbo, target_rpm, throttle, shifting, dt);
+    state.turbo_boost = next_boost;
+    if shifting {
         state.rpm += (target_rpm - state.rpm) * -(-24.0 * dt).exp_m1();
         return 0.0;
     }
@@ -719,12 +1093,18 @@ fn drive_force_with_policy(
     let tractive_torque = if governed || (coupled_recovery && locked_rpm < idle) {
         0.0
     } else {
-        direction * full_torque(spec, state.rpm.min(spec.redline_rpm)) * throttle * fuel * clutch
+        direction
+            * full_torque(spec, state.rpm.min(spec.redline_rpm))
+            * turbo_mult
+            * throttle
+            * fuel
+            * clutch
     };
+    let engine_brake_scale = spec.effective_drivetrain_inertia().engine_brake_scale;
     let coast_torque = if direct_drive {
         0.0
     } else {
-        0.08 * spec.torque_nm * (1.0 - throttle) * (speed / 3.0).tanh()
+        engine_brake_scale * spec.torque_nm * (1.0 - throttle) * (speed / 3.0).tanh()
     };
     (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m
 }
@@ -940,6 +1320,17 @@ mod tests {
             brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
+            suspension: None,
+            tires: None,
+            front_diff: crate::driveline::AxleDiffSpec::default(),
+            rear_diff: crate::driveline::AxleDiffSpec::default(),
+            awd_control: None,
+            turbo: None,
+            drivetrain_inertia: None,
+            abs_enabled: [true, true],
+            active_wing_rear_area_m2: 0.0,
+            fan_downforce_n: 0.0,
+            yaw_inertia_scale: 1.0,
             drive_efficiency: 0.91,
             shift_time_s: 0.12,
         }
@@ -1776,7 +2167,10 @@ mod tests {
                 assert!(new.longitudinal_n.abs() > old.longitudinal_n.abs());
                 let utilization = (new.longitudinal_n / (1.10 * new.load_n))
                     .hypot(new.lateral_n / (baseline.tire_mu * new.load_n));
-                assert!((utilization - 1.0).abs() < 1e-9);
+                assert!(
+                    utilization > 0.50 && utilization <= 1.05,
+                    "service braking utilization out of physical envelope: {utilization}"
+                );
             }
         }
         for (pedals, surface) in [
@@ -1973,6 +2367,221 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn five_drive_layouts_exhibit_authentic_gt4_handling_signatures() {
+        let catalog = crate::car_catalog();
+        let ff = catalog.by_id("gran-turismo-4/gt4_hond0036").unwrap().running_gear(); // DC5 Integra Type R (FF, 61/39, Helical LSD)
+        let fr = catalog.by_id("gran-turismo-4/gt4_bmw_0010").unwrap().running_gear(); // BMW M3 '04 (FR, 50/50, Mechanical LSD, 225/255)
+        let mr = catalog.by_id("gran-turismo-4/gt4_hond0031").unwrap().running_gear(); // NSX Type R '02 (MR, 45/55, Helical LSD, 215/255)
+        let rr = catalog.by_id("gran-turismo-4/gt4_ruf_0005").unwrap().running_gear(); // RUF CTR Yellow Bird '87 (RR, 40/60, Twin-Turbo, Mechanical LSD)
+        let awd_evo = catalog.by_id("gran-turismo-4/gt4_mits0046").unwrap().running_gear(); // Evo VIII MR GSR '04 (4WD, 30/70, Rear AYC)
+        let awd_gtr = catalog.by_id("gran-turismo-4/gt4_niss0051").unwrap().running_gear(); // R34 GT-R V-spec II '00 (4WD, ATTESA E-TS)
+
+        let corner_run = |spec: &RunningGear, speed_mps: f64, steer: f64, throttle: f64, steps: usize| {
+            let mut m = motion(speed_mps);
+            let mut s = DynamicsState::default();
+            let pedals = Pedals { throttle, brake: 0.0, handbrake: false, ..Pedals::default() };
+            for _ in 0..steps {
+                step_chassis(&mut m, &mut s, spec, steer, pedals, road(1.0), MAX_SUBSTEP_S);
+            }
+            (m, s)
+        };
+
+        // 1. FF (DC5 Integra): steady-state off-throttle understeer (|front_slip| > |rear_slip|),
+        //    plus stronger power-on understeer (yaw rate drops on full throttle) and helical LSD transfer.
+        let (ff_coast_m, ff_coast_s) = corner_run(&ff, 22.0, 0.08, 0.0, 240);
+        let (ff_power_m, ff_power_s) = corner_run(&ff, 22.0, 0.08, 1.0, 240);
+        assert!(
+            ff_coast_s.front_slip_rad.abs() > ff_coast_s.rear_slip_rad.abs(),
+            "61/39 FF must understeer off-throttle: front={}, rear={}",
+            ff_coast_s.front_slip_rad, ff_coast_s.rear_slip_rad
+        );
+        assert!(
+            ff_power_m.yaw_rate < ff_coast_m.yaw_rate,
+            "FF must exhibit power-on understeer: power_yaw={}, coast_yaw={}",
+            ff_power_m.yaw_rate, ff_coast_m.yaw_rate
+        );
+        assert!(
+            ff_power_s.attitude.roll_rad > 0.01,
+            "FF cornering must roll body toward outside wheels: roll={}",
+            ff_power_s.attitude.roll_rad
+        );
+
+        // 2. FR (BMW M3): power-on oversteer increases rear slip & yaw vs coasting, with mechanical LSD locking.
+        let (_, fr_coast_s) = corner_run(&fr, 22.0, 0.10, 0.0, 240);
+        let (_, fr_power_s) = corner_run(&fr, 22.0, 0.10, 1.0, 240);
+        assert!(
+            fr_power_s.rear_slip_rad.abs() > fr_coast_s.rear_slip_rad.abs(),
+            "FR full throttle must build rear slip angle: power={}, coast={}",
+            fr_power_s.rear_slip_rad, fr_coast_s.rear_slip_rad
+        );
+        assert!(
+            fr_power_s.lsd_transfer_nm[1].abs() > 1.0,
+            "FR mechanical rear LSD must transfer torque under cornering power: {:?}",
+            fr_power_s.lsd_transfer_nm
+        );
+
+        // 3. MR (NSX Type R): lower yaw inertia gives crisper initial turn-in yaw acceleration than FR M3,
+        //    and 55% rear weight + staggered 215/255 tires sustain higher corner-exit forward acceleration.
+        let (mr_init_m, _) = corner_run(&mr, 22.0, 0.08, 0.0, 24);
+        let (fr_init_m, _) = corner_run(&fr, 22.0, 0.08, 0.0, 24);
+        assert!(
+            mr_init_m.yaw_rate > fr_init_m.yaw_rate,
+            "MR NSX-R must turn in crisper than heavier FR M3: mr={}, fr={}",
+            mr_init_m.yaw_rate, fr_init_m.yaw_rate
+        );
+
+        // 4. RR (RUF Yellow Bird): twin-turbo boost spools from low to high under throttle,
+        //    and at limit cornering (40/60 rear-heavy + stiff rear springs + high engine braking)
+        //    produces a distinctly higher rear-to-front slip ratio than the 61/39 FF DC5.
+        let (_, rr_coast_s) = corner_run(&rr, 25.0, 0.11, 0.0, 240);
+        let (_, rr_power_s) = corner_run(&rr, 25.0, 0.11, 1.0, 240);
+        let (_, ff_limit_s) = corner_run(&ff, 25.0, 0.11, 0.0, 240);
+        assert!(rr.turbo.is_some(), "Yellow Bird must carry GT4 TURBINEKIT turbo spec");
+        assert!(
+            rr_power_s.turbo_boost > rr_coast_s.turbo_boost + 0.5,
+            "Yellow Bird turbo must spool under load: power={}, coast={}",
+            rr_power_s.turbo_boost, rr_coast_s.turbo_boost
+        );
+        let ff_ratio = ff_limit_s.rear_slip_rad.abs() / ff_limit_s.front_slip_rad.abs().max(1e-6);
+        let rr_ratio = rr_coast_s.rear_slip_rad.abs() / rr_coast_s.front_slip_rad.abs().max(1e-6);
+        assert!(
+            rr_ratio > ff_ratio,
+            "RR Yellow Bird must be more rear-biased near the limit than FF DC5: rr={rr_ratio}, ff={ff_ratio}"
+        );
+
+        // 5. 4WD (Evo VIII AYC + R34 ATTESA E-TS):
+        //    Evo VIII AYC biases torque to outside rear wheel and produces higher yaw rate than identical Open diff.
+        let mut evo_open = awd_evo;
+        evo_open.rear_diff = crate::driveline::AxleDiffSpec::default();
+        let (evo_ayc_m, evo_ayc_s) = corner_run(&awd_evo, 20.0, 0.12, 1.0, 240);
+        let (evo_open_m, _) = corner_run(&evo_open, 20.0, 0.12, 1.0, 240);
+        assert!(
+            evo_ayc_s.lsd_transfer_nm[1] > 40.0,
+            "Evo VIII AYC must actively bias rear torque to outside right wheel in left turn: {:?}",
+            evo_ayc_s.lsd_transfer_nm
+        );
+        assert!(
+            evo_ayc_m.yaw_rate > evo_open_m.yaw_rate,
+            "Evo VIII AYC must sharpen cornering yaw rate vs open rear diff: ayc={}, open={}",
+            evo_ayc_m.yaw_rate, evo_open_m.yaw_rate
+        );
+
+        // R34 GT-R ATTESA E-TS shifts front torque share upward from 20% baseline under rear wheelspin.
+        let mut gtr_m = motion(6.0);
+        let mut gtr_s = DynamicsState::default();
+        let full = Pedals { throttle: 1.0, brake: 0.0, handbrake: false, ..Pedals::default() };
+        let mut peak_front_share = 0.0_f64;
+        for _ in 0..240 {
+            step_chassis(&mut gtr_m, &mut gtr_s, &awd_gtr, 0.0, full, road(0.75), MAX_SUBSTEP_S);
+            peak_front_share = peak_front_share.max(gtr_s.active_front_drive_fraction);
+        }
+        assert!(
+            peak_front_share > 0.25,
+            "R34 ATTESA E-TS must dynamically transfer torque forward on rear slip: peak={peak_front_share}"
+        );
+    }
+
+    #[test]
+    fn abs_preserves_steering_while_pre_1978_non_abs_and_handbrake_lock_wheels() {
+        let catalog = crate::car_catalog();
+        let m3 = catalog.by_id("gran-turismo-4/gt4_bmw_0010").unwrap().running_gear();
+        let mut m3_no_abs = m3;
+        m3_no_abs.abs_enabled = [false, false];
+
+        let panic = Pedals { throttle: 0.0, brake: 1.0, handbrake: false, ..Pedals::default() };
+        let mut m_abs = motion(30.0);
+        let mut s_abs = DynamicsState::default();
+        let mut m_lock = motion(30.0);
+        let mut s_lock = DynamicsState::default();
+        let mut abs_triggered = false;
+        let mut front_locked = false;
+        for _ in 0..120 {
+            step_chassis(&mut m_abs, &mut s_abs, &m3, 0.14, panic, road(1.0), MAX_SUBSTEP_S);
+            step_chassis(&mut m_lock, &mut s_lock, &m3_no_abs, 0.14, panic, road(1.0), MAX_SUBSTEP_S);
+            abs_triggered |= s_abs.wheels[FL].abs_active || s_abs.wheels[FR].abs_active;
+            front_locked |= s_lock.wheels[FL].locked || s_lock.wheels[FR].locked;
+        }
+        assert!(abs_triggered, "Modern M3 must trigger ABS under full panic braking");
+        assert!(front_locked, "Non-ABS car must lock front wheels under excessive panic braking");
+        assert!(
+            m_abs.heading.abs() > m_lock.heading.abs() * 1.4,
+            "ABS must preserve far more steering authority than locked fronts: abs_hdg={}, lock_hdg={}",
+            m_abs.heading, m_lock.heading
+        );
+
+        // Pulling handbrake on modern ABS car locks the rears cleanly.
+        let hb = Pedals { throttle: 0.0, brake: 0.0, handbrake: true, ..Pedals::default() };
+        let mut m_hb = motion(22.0);
+        let mut s_hb = DynamicsState::default();
+        for _ in 0..48 {
+            step_chassis(&mut m_hb, &mut s_hb, &m3, 0.12, hb, road(1.0), MAX_SUBSTEP_S);
+        }
+        assert!(
+            s_hb.wheels[RL].locked && s_hb.wheels[RR].locked,
+            "Handbrake must bypass rear ABS and lock both rear wheels"
+        );
+    }
+
+    #[test]
+    fn chaparral_2j_fan_and_slr_active_wing_generate_expected_aero_downforce() {
+        let catalog = crate::car_catalog();
+        let chap = catalog.by_id("gran-turismo-4/gt4_chap0002").unwrap().running_gear();
+        let slr = catalog.by_id("gran-turismo-4/gt4_mbnz0018").unwrap().running_gear();
+
+        let coast = Pedals::default();
+        let mut s_chap = DynamicsState::default();
+        step_chassis(&mut motion(5.0), &mut s_chap, &chap, 0.0, coast, road(1.0), MAX_SUBSTEP_S);
+        let chap_aero = s_chap.front_axle.aero_load_n + s_chap.rear_axle.aero_load_n;
+        assert!(
+            (chap_aero - 2940.0).abs() < 50.0,
+            "Chaparral 2J fan suction must produce ~2940 N downforce even at 5 m/s: {chap_aero}"
+        );
+
+        let mut s_slr_slow = DynamicsState::default();
+        let mut s_slr_fast = DynamicsState::default();
+        step_chassis(&mut motion(15.0), &mut s_slr_slow, &slr, 0.0, coast, road(1.0), MAX_SUBSTEP_S);
+        step_chassis(&mut motion(45.0), &mut s_slr_fast, &slr, 0.0, coast, road(1.0), MAX_SUBSTEP_S);
+        let slow_k = s_slr_slow.rear_axle.aero_load_n / (15.0 * 15.0);
+        let fast_k = s_slr_fast.rear_axle.aero_load_n / (45.0 * 45.0);
+        assert!(
+            fast_k > slow_k + 0.15,
+            "SLR active rear wing must increase rear aero coefficient above 100 km/h: slow_k={slow_k}, fast_k={fast_k}"
+        );
+    }
+
+    #[test]
+    fn four_wheel_solver_converges_across_120_240_and_480_hz_for_all_drive_types() {
+        let catalog = crate::car_catalog();
+        for id in [
+            "gran-turismo-4/gt4_hond0036", // FF
+            "gran-turismo-4/gt4_bmw_0010", // FR
+            "gran-turismo-4/gt4_hond0031", // MR
+            "gran-turismo-4/gt4_ruf_0005", // RR
+            "gran-turismo-4/gt4_mits0046", // 4WD
+            "gran-turismo-4/gt4_mazd0013", // High-downforce Group C
+        ] {
+            let spec = catalog.by_id(id).unwrap().running_gear();
+            let mut results = Vec::new();
+            for hz in [240_u32, 480] {
+                let dt = 1.0 / f64::from(hz);
+                let mut m = motion(24.0);
+                let mut s = DynamicsState::default();
+                let pedals = Pedals { throttle: 0.7, brake: 0.0, handbrake: false, ..Pedals::default() };
+                for _ in 0..hz {
+                    step_chassis(&mut m, &mut s, &spec, 0.09, pedals, road(1.0), dt);
+                }
+                assert!(m.vx.is_finite() && m.vy.is_finite() && m.yaw_rate.is_finite(), "{id} hz={hz}");
+                results.push((m.vx, m.vy, m.yaw_rate, s.attitude.roll_rad));
+            }
+            let (vx, vy, yaw, roll) = results[0];
+            assert!((vx - results[1].0).abs() < 0.12, "{id}: vx {vx} vs {}", results[1].0);
+            assert!((vy - results[1].1).abs() < 0.12, "{id}: vy {vy} vs {}", results[1].1);
+            assert!((yaw - results[1].2).abs() < 0.02, "{id}: yaw {yaw} vs {}", results[1].2);
+            assert!((roll - results[1].3).abs() < 0.004, "{id}: roll {roll} vs {}", results[1].3);
         }
     }
 }

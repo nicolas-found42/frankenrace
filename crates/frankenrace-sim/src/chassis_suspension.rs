@@ -171,12 +171,12 @@ fn ackermann_pair(center_angle: f64, wheelbase_m: f64, track_m: f64) -> (f64, f6
 pub fn wheel_dynamic_camber_rad(susp: &SuspensionSpec, roll_rad: f64) -> [f64; 4] {
     let front_static = -susp.camber_front_deg.to_radians();
     let rear_static = -susp.camber_rear_deg.to_radians();
-    // Typical MacPherson/double-wishbone camber recovery absorbs ~35% of body roll,
-    // leaving ~65% of body roll as camber change relative to the pavement.
+    // Multi-link / double-wishbone camber recovery absorbs ~65% of body roll,
+    // leaving ~35% of body roll as camber change relative to the pavement.
     // When roll_rad > 0 (left turn, body leans right):
-    //   - Right (outside) wheels gain positive camber (+roll * 0.65)
-    //   - Left (inside) wheels gain negative camber (-roll * 0.65)
-    let roll_camber = 0.65 * roll_rad;
+    //   - Right (outside) wheels gain positive camber (+roll * 0.35)
+    //   - Left (inside) wheels gain negative camber (-roll * 0.35)
+    let roll_camber = 0.35 * roll_rad;
     [
         front_static - roll_camber, // FL
         front_static + roll_camber, // FR
