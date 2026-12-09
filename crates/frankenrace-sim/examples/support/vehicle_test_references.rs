@@ -466,6 +466,21 @@ const COBRA_R_TEST: RoadTest = RoadTest {
     ],
 };
 
+const COBRA_R_RT_TEST: RoadTest = RoadTest {
+    configuration: "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+    published: "Road & Track, April 2000 issue, Cobra R Road Test panel",
+    source: "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+    protocol: "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+    endpoints: &[
+        ("0–30 mph", 2.0),
+        ("0–60 mph", 4.8),
+        ("0–100 mph", 10.9),
+        ("quarter-mile elapsed", 13.2),
+        ("60–0 mph", 123.0),
+        ("200-ft skidpad", 0.99),
+    ],
+};
+
 const MUSTANG_GT_TEST: RoadTest = RoadTest {
     configuration: "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
     published: "Car and Driver, December 2004 issue",
@@ -827,7 +842,10 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             "earlier model-year proxy for 2004 Vanquish",
         ),
         "gran-turismo-4/gt4_ford0008" | "ford-racing-2/cobra" => (
-            &COBRA_R_TEST,
+            match metric {
+                "0–30 mph" | "60–0 mph" | "200-ft skidpad" => &COBRA_R_RT_TEST,
+                _ => &COBRA_R_TEST,
+            },
             "instrumented",
             "exact model year, trim and transmission",
         ),
@@ -881,6 +899,10 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
 
 pub(super) fn additional_reference(id: &str, metric: &str) -> Option<Reference> {
     let (test, model_match) = match (id, metric) {
+        (
+            "gran-turismo-4/gt4_ford0008" | "ford-racing-2/cobra",
+            "0–60 mph" | "0–100 mph" | "quarter-mile elapsed",
+        ) => (&COBRA_R_RT_TEST, "exact model year, trim and transmission"),
         (
             "midnight-club-3-remix/mc3_vp_d_xlr_04",
             "0–60 mph" | "0–100 mph" | "quarter-mile elapsed",
@@ -1267,5 +1289,59 @@ mod tests {
         }
         assert!(reference(gsx, "0–100 km/h").is_none());
         assert!(reference(gsx, "quarter-mile final 66-ft average").is_none());
+    }
+
+    #[test]
+    fn cobra_r_period_panels_keep_original_sources_and_metric_definitions() {
+        use super::{COBRA_R_RT_TEST, COBRA_R_TEST};
+
+        for id in ["gran-turismo-4/gt4_ford0008", "ford-racing-2/cobra"] {
+            for (metric, value) in [
+                ("0–30 mph", 2.0),
+                ("60–0 mph", 123.0),
+                ("200-ft skidpad", 0.99),
+            ] {
+                let published = reference(id, metric).unwrap();
+                assert_eq!(published.value, value);
+                assert_eq!(published.kind, "instrumented");
+                assert_eq!(published.source, COBRA_R_RT_TEST.source);
+                assert!(additional_reference(id, metric).is_none());
+            }
+            for (metric, cd_value, rt_value) in [
+                ("0–60 mph", 4.5, 4.8),
+                ("0–100 mph", 10.7, 10.9),
+                ("quarter-mile elapsed", 13.0, 13.2),
+            ] {
+                let primary = reference(id, metric).unwrap();
+                let repeat = additional_reference(id, metric).unwrap();
+                assert_eq!((primary.value, repeat.value), (cd_value, rt_value));
+                assert_eq!(primary.source, COBRA_R_TEST.source);
+                assert_eq!(repeat.source, COBRA_R_RT_TEST.source);
+                assert_eq!(
+                    repeat.model_match,
+                    "exact model year, trim and transmission"
+                );
+            }
+            for (metric, value) in [("70–0 mph", 169.0), ("300-ft skidpad", 0.99)] {
+                let published = reference(id, metric).unwrap();
+                assert_eq!(
+                    (published.value, published.source),
+                    (value, COBRA_R_TEST.source)
+                );
+                assert!(additional_reference(id, metric).is_none());
+            }
+            for withheld in [
+                "quarter-mile exit speed",
+                "quarter-mile final 66-ft average",
+                "top speed",
+            ] {
+                assert!(reference(id, withheld).is_none());
+                assert!(additional_reference(id, withheld).is_none());
+            }
+        }
+        for other in ["gran-turismo-4/gt4_ford0011", "ford-racing-2/ford_gt"] {
+            assert!(reference(other, "200-ft skidpad").is_none());
+            assert!(additional_reference(other, "0–60 mph").is_none());
+        }
     }
 }

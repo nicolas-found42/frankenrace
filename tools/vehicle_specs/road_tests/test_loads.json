@@ -110,6 +110,55 @@
           "unit": "g"
         }
       }
+    },
+    {
+      "assets": [
+        {
+          "id": "rt-cobra-r-gt4",
+          "car_id": "gran-turismo-4/gt4_ford0008"
+        },
+        {
+          "id": "rt-cobra-r-ford-racing-2",
+          "car_id": "ford-racing-2/cobra"
+        }
+      ],
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "source_locator": "April 2000 original Road Test panel between printed pp. 68 and 70 (scan 73), General Data, Performance and Test Conditions.",
+      "source_artifact": "indexed_original_magazine_facsimile",
+      "mass_definition": "reported_total",
+      "reported_total_lb": 3790,
+      "separate_curb_lb": 3610,
+      "front_fraction": null,
+      "front_fraction_kind": null,
+      "confounds": "The stock test panel lists separate curb and test weights. Scale procedure, fuel quantity and rollout are unspecified. The printed 57/44% front/rear with driver sums to 101% and is not applied. The simulator retains catalog axle distribution. BFGoodrich g-Force T/A 265/40ZR18, 73°F, 9% humidity, 1010 ft altitude, calm. The article separately describes an endurance-prepared car.",
+      "metrics": {
+        "0–30 mph": {
+          "value": 2.0,
+          "unit": "s"
+        },
+        "0–60 mph": {
+          "value": 4.8,
+          "unit": "s"
+        },
+        "0–100 mph": {
+          "value": 10.9,
+          "unit": "s"
+        },
+        "quarter-mile elapsed": {
+          "value": 13.2,
+          "unit": "s"
+        },
+        "60–0 mph": {
+          "value": 123.0,
+          "unit": "ft"
+        },
+        "200-ft skidpad": {
+          "value": 0.99,
+          "unit": "g"
+        }
+      },
+      "source_sha256": "550c5b46f2d5b0830ec82250dd336d82d851b54a0e7aaaad37a8678b21a475ad"
     }
   ]
 }

@@ -1,9 +1,18 @@
 """Exercise source assignment and loading checks without building the solver."""
 
+import json
 import unittest
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from check_test_loads import load_manifest, metric_values, total_kg, verify_load
+from check_test_loads import (
+    MANIFEST,
+    load_manifest,
+    metric_values,
+    total_kg,
+    verify_load,
+)
 
 
 class TestRoadTestLoads(unittest.TestCase):
@@ -121,6 +130,39 @@ class TestRoadTestLoads(unittest.TestCase):
             }
         )
         verify_load(self.case, self.baseline, self.loaded, apply_split=False)
+
+    def test_shared_panel_expands_in_order_with_stable_ids(self):
+        manifest = json.loads(MANIFEST.read_text())
+        panel, = [case for case in manifest["cases"] if "assets" in case]
+        common = {key: value for key, value in panel.items() if key != "assets"}
+        expanded = [case for case in load_manifest() if case["id"].startswith("rt-cobra-r-")]
+        self.assertEqual([case["id"] for case in expanded],
+                         ["rt-cobra-r-gt4", "rt-cobra-r-ford-racing-2"])
+        self.assertEqual(expanded, [common | asset for asset in panel["assets"]])
+        self.assertTrue(all(case["reported_total_lb"] == 3790 and case["front_fraction"] is None
+                            for case in expanded))
+
+    def test_rejects_conflicting_or_invalid_shared_assets(self):
+        manifest = json.loads(MANIFEST.read_text())
+        first, second = manifest["cases"][-1]["assets"]
+        for changes, error in (
+            ({"car_id": first["car_id"]}, "no top-level id or car_id"),
+            ({"id": first["id"]}, "no top-level id or car_id"),
+            ({"assets": []}, "assets list"),
+            ({"assets": [{"id": first["id"]}]}, "only an id and car_id"),
+            ({"assets": [first, second | {"id": first["id"]}]}, "duplicate test-load asset"),
+            ({"assets": [first, second | {"car_id": first["car_id"]}]}, "duplicate test-load asset"),
+            ({"assets": [first | {"car_id": "wrong/id"}]}, "Invalid or duplicate test-load asset"),
+            ({"assets": [first | {"id": ""}]}, "Invalid or duplicate test-load asset"),
+            ({"assets": [first | {"id": self.case["id"]}]}, "duplicate test-load asset"),
+        ):
+            with self.subTest(changes=changes), TemporaryDirectory() as directory:
+                path = Path(directory) / "loads.json"
+                path.write_text(json.dumps(manifest | {
+                    "cases": [*manifest["cases"][:-1], manifest["cases"][-1] | changes],
+                }))
+                with self.assertRaisesRegex(ValueError, error):
+                    load_manifest(path)
 
 
 if __name__ == "__main__":

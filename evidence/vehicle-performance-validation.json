@@ -3,8 +3,8 @@
   "catalog_ids": 1262,
   "catalog_ids_with_references": 42,
   "catalog_ids_without_references": 1220,
-  "sources": 57,
-  "published_observations": 217,
+  "sources": 58,
+  "published_observations": 223,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -18,7 +18,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 12
+      "with_reference": 14
     },
     "0–60 mph": {
       "unit": "s",
@@ -81,7 +81,7 @@
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 13
+      "with_reference": 15
     },
     "70–0 mph": {
       "unit": "ft",
@@ -109,7 +109,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 5
+      "with_reference": 7
     },
     "top speed": {
       "unit": "mph",
@@ -213,10 +213,10 @@
     },
     "instrumented": {
       "catalog_ids": 33,
-      "sources": 44,
-      "published_observations": 193,
-      "comparisons": 208,
-      "scored_comparisons": 208
+      "sources": 45,
+      "published_observations": 199,
+      "comparisons": 220,
+      "scored_comparisons": 220
     },
     "manufacturer claim": {
       "catalog_ids": 7,
@@ -257,10 +257,10 @@
     },
     "independent_measurement": {
       "catalog_ids": 34,
-      "sources": 47,
-      "published_observations": 184,
-      "comparisons": 201,
-      "scored_comparisons": 201
+      "sources": 48,
+      "published_observations": 190,
+      "comparisons": 213,
+      "scored_comparisons": 213
     },
     "model_selection_control": {
       "catalog_ids": 3,
@@ -329,10 +329,10 @@
     },
     "same_configuration": {
       "catalog_ids": 13,
-      "sources": 20,
-      "published_observations": 69,
-      "comparisons": 74,
-      "scored_comparisons": 74
+      "sources": 21,
+      "published_observations": 75,
+      "comparisons": 86,
+      "scored_comparisons": 86
     },
     "same_road_model_donor_inputs": {
       "catalog_ids": 11,
@@ -622,29 +622,29 @@
     "same_configuration": {
       "0–100 mph": {
         "unit": "s",
-        "published_observations": 8,
+        "published_observations": 9,
         "catalog_ids": 8,
-        "asset_comparisons": 9,
-        "mean_signed_error": -0.5889851309564301,
-        "mean_absolute_error": 0.8039069237027704,
+        "asset_comparisons": 11,
+        "mean_signed_error": -0.5112612096168659,
+        "mean_absolute_error": 0.7393954860691788,
         "largest_asset_absolute_error": 1.6485397238523039
       },
       "0–30 mph": {
         "unit": "s",
-        "published_observations": 3,
-        "catalog_ids": 3,
-        "asset_comparisons": 3,
-        "mean_signed_error": 0.6907430626003165,
-        "mean_absolute_error": 0.6907430626003165,
+        "published_observations": 4,
+        "catalog_ids": 5,
+        "asset_comparisons": 5,
+        "mean_signed_error": 0.6686410166574306,
+        "mean_absolute_error": 0.6686410166574306,
         "largest_asset_absolute_error": 0.8051286468079213
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 11,
+        "published_observations": 12,
         "catalog_ids": 8,
-        "asset_comparisons": 12,
-        "mean_signed_error": 0.41557076606555854,
-        "mean_absolute_error": 0.6113849967055053,
+        "asset_comparisons": 14,
+        "mean_signed_error": 0.4321248232834212,
+        "mean_absolute_error": 0.6116212013700392,
         "largest_asset_absolute_error": 1.181828624453824
       },
       "100–0 mph": {
@@ -658,11 +658,11 @@
       },
       "200-ft skidpad": {
         "unit": "g",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": 0.08515392293663848,
-        "mean_absolute_error": 0.08515392293663848,
+        "published_observations": 2,
+        "catalog_ids": 3,
+        "asset_comparisons": 3,
+        "mean_signed_error": 0.030152759921313388,
+        "mean_absolute_error": 0.055001163015325094,
         "largest_asset_absolute_error": 0.08515392293663848
       },
       "300-ft skidpad": {
@@ -676,11 +676,11 @@
       },
       "60–0 mph": {
         "unit": "ft",
-        "published_observations": 6,
-        "catalog_ids": 5,
-        "asset_comparisons": 6,
-        "mean_signed_error": -0.49886948057279784,
-        "mean_absolute_error": 5.589471154519846,
+        "published_observations": 7,
+        "catalog_ids": 7,
+        "asset_comparisons": 8,
+        "mean_signed_error": -1.2244124328604644,
+        "mean_absolute_error": 5.587785296243649,
         "largest_asset_absolute_error": 11.508157457321957
       },
       "70–0 mph": {
@@ -694,11 +694,11 @@
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 10,
+        "published_observations": 11,
         "catalog_ids": 8,
-        "asset_comparisons": 11,
-        "mean_signed_error": 0.26497425619938547,
-        "mean_absolute_error": 0.3778699930002866,
+        "asset_comparisons": 13,
+        "mean_signed_error": 0.2761263019777769,
+        "mean_absolute_error": 0.37875878997859613,
         "largest_asset_absolute_error": 0.7649135481688116
       },
       "quarter-mile final 66-ft average": {
@@ -2333,6 +2333,38 @@
       ]
     },
     {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.0,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "published": "Road & Track, April 2000 issue, Cobra R Road Test panel",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "reference_protocol": "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.72542937180354,
+          "delta": 0.7254293718035401
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.479240385854005,
+          "delta": 0.4792403858540051
+        }
+      ]
+    },
+    {
       "metric": "0–60 mph",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -2361,6 +2393,38 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 5.146610280905998,
           "delta": 0.6466102809059979
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.8,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "published": "Road & Track, April 2000 issue, Cobra R Road Test panel",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "reference_protocol": "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.681828624453824,
+          "delta": 0.8818286244538243
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.146610280905998,
+          "delta": 0.3466102809059981
         }
       ]
     },
@@ -2397,6 +2461,38 @@
       ]
     },
     {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 10.9,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "published": "Road & Track, April 2000 issue, Cobra R Road Test panel",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "reference_protocol": "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.233834146100094,
+          "delta": 0.3338341461000933
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 10.787226176099201,
+          "delta": -0.11277382390079893
+        }
+      ]
+    },
+    {
       "metric": "quarter-mile elapsed",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -2429,6 +2525,70 @@
       ]
     },
     {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.2,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "published": "Road & Track, April 2000 issue, Cobra R Road Test panel",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "reference_protocol": "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.764913548168812,
+          "delta": 0.5649135481688123
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.410379971354569,
+          "delta": 0.21037997135456976
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 123.0,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "published": "Road & Track, April 2000 issue, Cobra R Road Test panel",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "reference_protocol": "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.46066071023165,
+          "delta": -5.53933928976835
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.38399899659542,
+          "delta": -5.616001003404577
+        }
+      ]
+    },
+    {
       "metric": "70–0 mph",
       "unit": "ft",
       "reference_kind": "instrumented",
@@ -2457,6 +2617,38 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 159.23400024143055,
           "delta": -9.76599975856945
+        }
+      ]
+    },
+    {
+      "metric": "200-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.99,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT, BFGoodrich g-Force T/A 265/40ZR18",
+      "published": "Road & Track, April 2000 issue, Cobra R Road Test panel",
+      "source": "https://bringatrailer.com/wp-content/uploads/2020/10/16019223032498ef18cadCobra-R-04012000-73-scaled.jpg",
+      "reference_protocol": "Standing acceleration, minimum stop from 60 mph and 200-ft skidpad. Rollout is unspecified. The panel lists 3610 lb curb and 3790 lb test weight. Simulated values use catalog mass. The printed 57/44 front/rear split with driver is inconsistent.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9654003113252869,
+          "delta": -0.02459968867471307
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9649028824866897,
+          "delta": -0.02509711751331034
         }
       ]
     },

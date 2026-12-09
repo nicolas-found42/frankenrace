@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 MANIFEST = Path(__file__).with_name("test_loads.json")
+CATALOG = MANIFEST.parents[3] / "assets/cars/catalog.json"
 LB_TO_KG = 0.45359237
 
 
@@ -114,19 +115,37 @@ def run_case(binary, case, hz):
     }
 
 
-def load_manifest():
-    manifest = json.loads(MANIFEST.read_text())
+def load_manifest(path=MANIFEST):
+    manifest = json.loads(path.read_text())
     if manifest["schema"] != 1:
         raise ValueError("Unsupported test-load manifest schema")
+    catalog_ids = {car["id"] for car in json.loads(CATALOG.read_text())["cars"]}
     ids = set()
-    cases = manifest["cases"]
-    for case in cases:
-        ident = case["id"]
+    cases = []
+    for case in manifest["cases"]:
+        if "assets" in case:
+            assets = case["assets"]
+            if "id" in case or "car_id" in case or not isinstance(assets, list) or not assets:
+                raise ValueError("A shared test load needs an assets list and no top-level id or car_id")
+            if any(not isinstance(asset, dict) or asset.keys() != {"id", "car_id"} for asset in assets):
+                raise ValueError("Each shared test-load asset needs only an id and car_id")
+        else:
+            assets = [{key: case.get(key) for key in ("id", "car_id")}]
+        seen_assets = set()
+        for asset in assets:
+            ident, car_id = asset["id"], asset["car_id"]
+            if (
+                not isinstance(ident, str) or not ident or any(char.isspace() for char in ident)
+                or ident in ids or not isinstance(car_id, str) or car_id not in catalog_ids
+                or car_id in seen_assets
+            ):
+                raise ValueError(f"Invalid or duplicate test-load asset: {asset}")
+            ids.add(ident)
+            seen_assets.add(car_id)
         front = case["front_fraction"]
         split_kind = case["front_fraction_kind"]
         if (
-            ident in ids
-            or case["mass_definition"] not in {"reported_total", "estimated_total"}
+            case["mass_definition"] not in {"reported_total", "estimated_total"}
             or not case["reported_total_lb"] > case["separate_curb_lb"] > 0
             or (split_kind is not None and split_kind not in {"reported", "estimated"})
             or (front is None) != (split_kind is None)
@@ -136,8 +155,9 @@ def load_manifest():
             )
             or not case["metrics"]
         ):
-            raise ValueError(f"Invalid or duplicate test load: {ident}")
-        ids.add(ident)
+            raise ValueError(f"Invalid test load for {case['source']}")
+        data = {key: value for key, value in case.items() if key != "assets"}
+        cases.extend(data | asset for asset in assets)
     return cases
 
 
