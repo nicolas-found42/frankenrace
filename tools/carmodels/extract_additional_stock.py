@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate additional profiles from Ford Racing 2 data and MCLA preview axles."""
+"""Generate additional profiles from Ford Racing 2 data and Midnight Club model axles."""
 
 import argparse
 import hashlib
@@ -13,6 +13,8 @@ import sys
 REPO = Path(__file__).resolve().parents[2]
 FR2 = "ford-racing-2"
 MCLA = "midnight-club-los-angeles"
+MC3 = "midnight-club-3-remix"
+MC3_INDEX_SHA256 = "4d35bc1b59b3661786d5390f1e48ba5ba9746806e052b67d85b1378e5f8d6fa7"
 MCLA_NATIVE_INDEX_SHA256 = "a851c26638ba8f700d062886394e6c8d8d9ffb1cd579da810b7e353c8fdafbb8"
 MCLA_INDEX_SHA256 = "a8fe37bef1e4a13e5adccfa9eaf2a512dc25780f980a0a680268ae63fbf1d319"
 CONFIG = Path("games") / FR2 / "_shared" / "config"
@@ -201,6 +203,70 @@ def mcla_profiles(carmodels, cars, published):
     return profiles
 
 
+def mc3_render_wheelbase(folder, entry):
+    from mc3_model import wheel_slots
+    from mc3_pck import Pck, read_bones
+
+    model = Pck.file(folder / entry["file"])
+    if (model.sha256, len(model.data)) != (entry["sha256"], entry["bytes"]):
+        raise ValueError("MC3 main PCK differs from the extraction index")
+    wrapper = model.pointer(model.u32(128 + 8), 0xE5)
+    if model.kind != 0x38E030 or wrapper != 0xD0:
+        raise ValueError("unexpected MC3 model wrapper")
+    skeleton = model.pointer(model.u32(wrapper + 0xDC), 12)
+    slots = wheel_slots(read_bones(model, skeleton)["bones"])
+    native_kind = model.data[wrapper + 0xE4]
+    if native_kind not in (0, 1) or bool(native_kind) != (len(slots) == 2):
+        raise ValueError("MC3 native vehicle kind differs from its wheel joints")
+    if native_kind:
+        return None
+
+    axles = [[slot["translation"] for slot in slots if slot["axle"] == end] for end in (0, 1)]
+    for axle in axles:
+        sides = sorted(center[0] for center in axle)
+        if not sides[0] < 0 < sides[1]:
+            raise ValueError("MC3 axle wheel sides differ")
+        if abs(axle[0][2] - axle[1][2]) > 0.001:
+            raise ValueError("MC3 left and right wheel anchors differ by more than 1 mm longitudinally")
+    front, rear = (sum(center[2] for center in axle) / 2 for axle in axles)
+    return round(rear - front, 6)
+
+
+def mc3_profiles(carmodels, cars, published):
+    folder = carmodels / "games" / MC3 / "cars"
+    index = (folder / "index.json").read_bytes()
+    if hashlib.sha256(index).hexdigest() != MC3_INDEX_SHA256:
+        raise ValueError("Unexpected MC3 extraction index")
+    entries = {}
+    for entry in json.loads(index)["files"]:
+        path = Path(entry["file"])
+        code = path.parts[0]
+        if path.match(f"{code}/assets/*/resources/vehicle/{code}/{code}.pck"):
+            if code in entries:
+                raise ValueError(f"Duplicate MC3 main model for {code}")
+            entries[code] = entry
+
+    sys.path.insert(0, str(carmodels.resolve() / "tools"))
+    profiles = {}
+    for car in cars:
+        if published.get(car["id"], {}).get("wheelbase_m"):
+            continue
+        code = car["code"].removeprefix("MC3_").lower()
+        if car["id"] != f"{MC3}/mc3_{code}" or car["code"] != f"MC3_{code.upper()}":
+            raise ValueError(f"Unexpected MC3 catalog identity for {car['id']}")
+        try:
+            wheelbase_m = mc3_render_wheelbase(folder, entries[code])
+        except (KeyError, OSError, TypeError, ValueError, struct.error) as error:
+            print(f"Skipping {car['id']}: {error}", file=sys.stderr)
+            continue
+        if wheelbase_m is not None:
+            profiles[car["id"]] = {
+                "source": "MC3 render wheelbase + game handling",
+                "wheelbase_m": wheelbase_m,
+            }
+    return profiles
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--carmodels", type=Path, default=REPO.parent / "carmodels")
@@ -212,6 +278,7 @@ def main():
     profiles = fr2_profiles(args.carmodels, [car for car in cars if car["game"] == FR2])
     published = json.loads(args.published.read_text())
     profiles.update(mcla_profiles(args.carmodels, [car for car in cars if car["game"] == MCLA], published))
+    profiles.update(mc3_profiles(args.carmodels, [car for car in cars if car["game"] == MC3], published))
     rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]
     args.output.write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 

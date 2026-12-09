@@ -28,7 +28,7 @@ def check_published(identifier, record):
                 raise ValueError(f"{identifier}: gear count differs from ratio count")
 
 
-def field_sources(car, game, published):
+def field_sources(car, game, published, game_sources):
     fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight",
               "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load",
               "governed_speed_mps", "redline_rpm", "rear_track_m")
@@ -46,7 +46,7 @@ def field_sources(car, game, published):
         elif key == "gears" and "gear_count" in overrides and overrides["gear_count"] != game.get("gear_count"):
             source[key] = "Ratios estimated for published gear count"
         elif key in game:
-            source[key] = game.get("source", "MC3 game data")
+            source[key] = game_sources[key]
         elif key == "power_kw" and "hp_base" in game:
             source[key] = "MC3 base horsepower"
         elif key == "redline_rpm" and "max_rpm" in game:
@@ -77,18 +77,26 @@ def main():
     if args.car and args.car not in ids:
         parser.error("Unknown catalog ID")
     coverage = collections.Counter()
+    supplemental_fields = collections.Counter()
     published_fields = collections.Counter()
     missing_inputs = collections.Counter()
     listings = {}
     for car in cars:
         identifier = car["id"]
-        donor = stock.get(identifier)
-        if not donor and car["game"] == "midnight-club-3-remix":
-            donor = mc3.get(car["code"].lower().removeprefix("mc3_"))
+        model = stock.get(identifier, {})
+        handling = {}
+        if car["game"] == "midnight-club-3-remix":
+            handling = mc3.get(car["code"].lower().removeprefix("mc3_"), {})
+        donor = {**handling, **model}
+        game_sources = {key: "MC3 game data" for key in handling}
+        game_sources.update({key: model["source"] for key in model})
         records = published.get(identifier)
-        base = stock.get(identifier, {}).get("source", "MC3 game data" if donor else "Class estimate")
+        base = "MC3 game data" if handling else model.get("source", "Class estimate")
         coverage[base] += 1
         layers = [base]
+        if handling and model:
+            layers.append(model["source"])
+            supplemental_fields.update(key for key in model if key != "source")
         if records:
             layers.append(records["source"])
             coverage["with published inputs"] += 1
@@ -110,11 +118,12 @@ def main():
         if identifier == args.car:
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
                               "published_record": records, "layers": layers,
-                              "input_sources": field_sources(car, game_fields, external_fields)},
+                              "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))
             return
     result = {"catalog_entries": len(cars), "by_game": dict(collections.Counter(c["game"] for c in cars)),
               "coverage": dict(coverage), "published_fields": dict(published_fields),
+              "additional_fields_over_mc3_handling": dict(supplemental_fields),
               "without_published_or_donor_field": dict(missing_inputs)}
     if args.list:
         result["entries"] = listings
