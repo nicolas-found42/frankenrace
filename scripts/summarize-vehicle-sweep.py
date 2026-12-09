@@ -7,7 +7,6 @@ import math
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "assets" / "cars" / "catalog.json"
-EXPECTED_VEHICLES = 1262
 
 # These are the published JSON metric names and units, followed by their CSV labels.
 METRICS = (
@@ -32,16 +31,17 @@ COLUMNS = (
 
 def sweep_rows(catalog, reports):
     cars = catalog["cars"]
-    if catalog["total_cars"] != EXPECTED_VEHICLES or len(cars) != EXPECTED_VEHICLES:
-        raise ValueError(f"expected a catalog of exactly {EXPECTED_VEHICLES:,} cars")
-    if not isinstance(reports, list) or len(reports) != EXPECTED_VEHICLES:
-        raise ValueError(f"expected exactly {EXPECTED_VEHICLES:,} benchmark reports")
+    expected_count = catalog["total_cars"]
+    if expected_count <= 0 or len(cars) != expected_count:
+        raise ValueError("catalog size disagrees with its declared total")
+    if not isinstance(reports, list) or len(reports) != expected_count:
+        raise ValueError(f"expected exactly {expected_count:,} benchmark reports")
 
     car_ids = [car["id"] for car in cars]
     report_ids = [report["car_id"] for report in reports]
-    if len(set(car_ids)) != EXPECTED_VEHICLES:
+    if len(set(car_ids)) != expected_count:
         raise ValueError("duplicate vehicle ID in the catalog")
-    if len(set(report_ids)) != EXPECTED_VEHICLES:
+    if len(set(report_ids)) != expected_count:
         raise ValueError("duplicate vehicle ID in the benchmark reports")
     for line, (expected, actual) in enumerate(zip(car_ids, report_ids), start=1):
         if actual != expected:

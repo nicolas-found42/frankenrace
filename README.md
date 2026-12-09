@@ -38,9 +38,9 @@ Ready to drive? Clear **AI drives my car** in the Pit Wall. The other cars keep 
 
 | At the wheel | Controls |
 | --- | --- |
-| Accelerate and brake | W / S or ↑ / ↓ |
+| Accelerate and brake | W / S, ↑ / ↓, gamepad triggers, or supported macOS wheel pedals |
 | Reverse | Hold B |
-| Steer | A / D or ← / → |
+| Steer | A / D, ← / →, gamepad left stick, or supported macOS steering wheel |
 | Handbrake | Space |
 | Call for your selected tyres | P while driving manually |
 | Mute Zig DSP synthesizer | M |
