@@ -11,6 +11,43 @@
     "page": 7,
     "sha256": "f9e8e765c4431a73d6316f9a1e5990a3762c6035db4612a335b165cf926172e3"
   },
+  "g500_curb_mass": {
+    "url": "https://offroad-bulgaria.com/filedata/fetch?d=1330969915&id=5353672#page=3",
+    "file": "g500-2003-training.pdf",
+    "cover_page": 1,
+    "imprint_page": 2,
+    "page": 3,
+    "sha256": "6b15680a34432d452a0613b1963e482030958156d61723cb6d845c41f7aff990",
+    "locator": "PDF page 3, USA Models, Curb weight under the G500 (463.249) column"
+  },
+  "g500_curb_mass_corroboration": {
+    "url": "https://ragtop.org/mbbrochures/2004/g_ebrochure.pdf#page=2",
+    "file": "g500-2004-ebrochure.pdf",
+    "page": 2,
+    "sha256": "f1c83bf7cf69919770c13cfe6fb0ad69e10dd71717f29444d25d64071111e677",
+    "locator": "PDF page 2, Exterior Dimensions, Curb weight under the G 500 column"
+  },
+  "g500_transfer_case": {
+    "url": "https://ragtop.org/mbbrochures/2004/g_ebrochure.pdf#page=1",
+    "page": 1,
+    "locator": "PDF page 1, G-Class specifications, Drivetrain, Drive system for the U.S. G 500"
+  },
+  "g500_transfer_case_application": [
+    {
+      "url": "https://lemon-manuals.la/Mercedes%20Benz/2003/G%20500%20%28463.249%29%20V8-5.0L%20%28113.962%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/GF28.10-P-0002GA%20Transfer%20Case%20%28VG%29%2C%20Function/",
+      "file": "g500-2003-wis-case.html",
+      "year": 2003,
+      "sha256": "3d875e6e0939128a35984ec2994ea570b342c99427a1e32c472cc3fa077df13b",
+      "locator": "Mercedes-Benz WIS GF28.10-P-0002GA, MY2003 G 500 463.249; transfer case 750.654 application and power-flow cases"
+    },
+    {
+      "url": "https://lemon-manuals.la/Mercedes%20Benz/2004/G%20500%20%28463.249%29%20V8-5.0L%20%28113.962%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/GF28.10-P-0002GA%20Transfer%20Case%20%28VG%29%2C%20Function/",
+      "file": "g500-2004-wis-case.html",
+      "year": 2004,
+      "sha256": "004a6212112d880e2829a1c708809bfd2964d1ca3ac912aafd1a0023b381af82",
+      "locator": "Mercedes-Benz WIS GF28.10-P-0002GA, MY2004 G 500 463.249; transfer case 750.654 application and power-flow cases"
+    }
+  ],
   "silverado_specification": {
     "url": "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2",
     "file": "silverado-2004-spec.pdf",

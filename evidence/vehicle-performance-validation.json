@@ -1,0 +1,1513 @@
+{
+  "schema": 1,
+  "catalog_ids": 1262,
+  "catalog_ids_with_references": 15,
+  "catalog_ids_without_references": 1247,
+  "sources": 16,
+  "published_observations": 52,
+  "dt_s_counts": {
+    "0.008333333333333333": 1262
+  },
+  "terminal_stop_counts": {
+    "stable_window": 1259,
+    "time_limit": 3
+  },
+  "metrics": {
+    "0–30 mph": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 4
+    },
+    "0–60 mph": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1253,
+      "unavailable": 9,
+      "with_reference": 12
+    },
+    "0–100 mph": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1227,
+      "unavailable": 35,
+      "with_reference": 4
+    },
+    "0–100 km/h": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1253,
+      "unavailable": 9,
+      "with_reference": 3
+    },
+    "quarter-mile elapsed": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 8
+    },
+    "quarter-mile exit speed": {
+      "unit": "mph",
+      "run": 1262,
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 0
+    },
+    "quarter-mile final 66-ft average": {
+      "unit": "mph",
+      "run": 1262,
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 8
+    },
+    "60–0 mph": {
+      "unit": "ft",
+      "run": 1262,
+      "available": 1253,
+      "unavailable": 9,
+      "with_reference": 3
+    },
+    "70–0 mph": {
+      "unit": "ft",
+      "run": 1262,
+      "available": 1248,
+      "unavailable": 14,
+      "with_reference": 5
+    },
+    "100–0 mph": {
+      "unit": "ft",
+      "run": 1262,
+      "available": 1227,
+      "unavailable": 35,
+      "with_reference": 1
+    },
+    "200-ft skidpad": {
+      "unit": "g",
+      "run": 1262,
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 2
+    },
+    "top speed": {
+      "unit": "mph",
+      "run": 1262,
+      "available": 1259,
+      "unavailable": 3,
+      "with_reference": 9
+    },
+    "300-ft skidpad": {
+      "unit": "g",
+      "run": 5,
+      "available": 5,
+      "unavailable": 0,
+      "with_reference": 5
+    }
+  },
+  "reference_kinds": {
+    "electronic governor setting": {
+      "catalog_ids": 2,
+      "sources": 2,
+      "published_observations": 2,
+      "comparisons": 2,
+      "scored_comparisons": 2
+    },
+    "instrumented": {
+      "catalog_ids": 10,
+      "sources": 8,
+      "published_observations": 41,
+      "comparisons": 51,
+      "scored_comparisons": 51
+    },
+    "manufacturer claim": {
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 5,
+      "comparisons": 5,
+      "scored_comparisons": 5
+    },
+    "manufacturer test": {
+      "catalog_ids": 5,
+      "sources": 3,
+      "published_observations": 3,
+      "comparisons": 5,
+      "scored_comparisons": 5
+    },
+    "publication estimate": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 1,
+      "comparisons": 1,
+      "scored_comparisons": 1
+    }
+  },
+  "comparison_roles": {
+    "calibration_target": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 1,
+      "comparisons": 1,
+      "scored_comparisons": 1
+    },
+    "independent_measurement": {
+      "catalog_ids": 11,
+      "sources": 11,
+      "published_observations": 43,
+      "comparisons": 55,
+      "scored_comparisons": 55
+    },
+    "published_claim": {
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 5,
+      "comparisons": 5,
+      "scored_comparisons": 5
+    },
+    "published_estimate": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 1,
+      "comparisons": 1,
+      "scored_comparisons": 1
+    },
+    "shared_model_input": {
+      "catalog_ids": 2,
+      "sources": 2,
+      "published_observations": 2,
+      "comparisons": 2,
+      "scored_comparisons": 2
+    }
+  },
+  "match_scopes": {
+    "market_proxy": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 1,
+      "comparisons": 1,
+      "scored_comparisons": 1
+    },
+    "model_year_proxy": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 7,
+      "comparisons": 7,
+      "scored_comparisons": 7
+    },
+    "partial_configuration_match": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 3,
+      "comparisons": 3,
+      "scored_comparisons": 3
+    },
+    "representative_configuration": {
+      "catalog_ids": 4,
+      "sources": 5,
+      "published_observations": 16,
+      "comparisons": 16,
+      "scored_comparisons": 16
+    },
+    "same_configuration": {
+      "catalog_ids": 6,
+      "sources": 7,
+      "published_observations": 23,
+      "comparisons": 23,
+      "scored_comparisons": 23
+    },
+    "same_road_model_donor_inputs": {
+      "catalog_ids": 2,
+      "sources": 2,
+      "published_observations": 6,
+      "comparisons": 12,
+      "scored_comparisons": 12
+    },
+    "year_and_market_proxy": {
+      "catalog_ids": 1,
+      "sources": 1,
+      "published_observations": 2,
+      "comparisons": 2,
+      "scored_comparisons": 2
+    }
+  },
+  "simulation_protocols": [
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. The referenced articles' period speed windows are unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Distance ends at the first speed at or below 0.1 m/s.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nEach trial starts from the last qualifying lap.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
+  ],
+  "observations": [
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.15,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 3.0766550453743777,
+          "delta": 0.9266550453743778
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.06,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.853146540477674,
+          "delta": 0.7931465404776743
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.46,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 6.054246503520258,
+          "delta": 0.5942465035202584
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.42,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.848792640216548,
+          "delta": 0.42879264021654784
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 108.6,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 116.1511993361118,
+          "delta": 7.551199336111807
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 115.0,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.53252798389272,
+          "delta": 2.53252798389272
+        }
+      ]
+    },
+    {
+      "metric": "200-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.84,
+      "configuration": "2002 Aston Martin V12 Vanquish, 454 hp, 6-speed paddle-actuated manual",
+      "published": "Autoweek, July 22, 2002",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "reference_protocol": "Standing-start test. The driver reported launch wheelspin and a repeatable engine         management intervention about 60 ft into the run. 200-ft skidpad. Rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "earlier model-year proxy for 2004 Vanquish",
+          "match_scope": "model_year_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9658745701531158,
+          "delta": 0.12587457015311587
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "manufacturer claim",
+      "published_value": 190.0,
+      "configuration": "Aston Martin V12 Vanquish, 460 bhp, six-speed paddle-actuated manual",
+      "published": "Aston Martin, 2021 V12 Vanquish retrospective",
+      "source": "https://media.astonmartin.com/celebrating-20-years-of-v12-vanquish-a-modern-classic/?lang=eng",
+      "reference_protocol": "Advertised maximum for the original Vanquish. The source gives no run conditions.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_asmt0004",
+          "physical_profile": "Aston Martin Vanquish literature + road test",
+          "simulation_protocol": 0,
+          "model_match": "standard 460 bhp Vanquish matched to asset; calendar-year 2004 also saw the separately badged S",
+          "match_scope": "representative_configuration",
+          "comparison_role": "published_claim",
+          "simulated_value": 192.07852840882353,
+          "delta": 2.07852840882353
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 3.6,
+      "configuration": "2005 production Ford GT, 550 hp, 6MT, 3520 lb car",
+      "published": "Car and Driver, August 2005 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0006",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.296853500224312,
+          "delta": 0.6968535002243121
+        },
+        {
+          "car_id": "gran-turismo-4/gt4_ford0015",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.296853500224312,
+          "delta": 0.6968535002243121
+        },
+        {
+          "car_id": "ford-racing-2/ford_gt",
+          "physical_profile": "Ford GT brochure + instrumented road test",
+          "simulation_protocol": 0,
+          "model_match": "representative production model for asset labeled 2004",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.439112473782547,
+          "delta": 0.839112473782547
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.0,
+      "configuration": "2005 production Ford GT, 550 hp, 6MT, 3520 lb car",
+      "published": "Car and Driver, August 2005 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0006",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.025269876034509,
+          "delta": 0.025269876034508698
+        },
+        {
+          "car_id": "gran-turismo-4/gt4_ford0015",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.025269876034509,
+          "delta": 0.025269876034508698
+        },
+        {
+          "car_id": "ford-racing-2/ford_gt",
+          "physical_profile": "Ford GT brochure + instrumented road test",
+          "simulation_protocol": 0,
+          "model_match": "representative production model for asset labeled 2004",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.082041026281672,
+          "delta": 0.0820410262816722
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 123.0,
+      "configuration": "2005 production Ford GT, 550 hp, 6MT, 3520 lb car",
+      "published": "Car and Driver, August 2005 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0006",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 130.07213046542236,
+          "delta": 7.072130465422362
+        },
+        {
+          "car_id": "gran-turismo-4/gt4_ford0015",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 130.07213046542236,
+          "delta": 7.072130465422362
+        },
+        {
+          "car_id": "ford-racing-2/ford_gt",
+          "physical_profile": "Ford GT brochure + instrumented road test",
+          "simulation_protocol": 0,
+          "model_match": "representative production model for asset labeled 2004",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 131.4470905471236,
+          "delta": 8.447090547123594
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 173.0,
+      "configuration": "2005 production Ford GT, 550 hp, 6MT, 3520 lb car",
+      "published": "Car and Driver, August 2005 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0006",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.8155505037263,
+          "delta": -14.184449496273686
+        },
+        {
+          "car_id": "gran-turismo-4/gt4_ford0015",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.8155505037263,
+          "delta": -14.184449496273686
+        },
+        {
+          "car_id": "ford-racing-2/ford_gt",
+          "physical_profile": "Ford GT brochure + instrumented road test",
+          "simulation_protocol": 0,
+          "model_match": "representative production model for asset labeled 2004",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.09942888983602,
+          "delta": -13.90057111016398
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.94,
+      "configuration": "2005 production Ford GT, 550 hp, 6MT, 3520 lb car",
+      "published": "Car and Driver, August 2005 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0006",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9511620368427884,
+          "delta": 0.011162036842788492
+        },
+        {
+          "car_id": "gran-turismo-4/gt4_ford0015",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9511620368427884,
+          "delta": 0.011162036842788492
+        },
+        {
+          "car_id": "ford-racing-2/ford_gt",
+          "physical_profile": "Ford GT brochure + instrumented road test",
+          "simulation_protocol": 0,
+          "model_match": "representative production model for asset labeled 2004",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9541713142238571,
+          "delta": 0.014171314223857201
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "manufacturer test",
+      "published_value": 205.0,
+      "configuration": "2005 production Ford GT, 550 hp, 6MT",
+      "published": "Ford engineering release, June 2004",
+      "source": "https://www.theautochannel.com/news/2004/06/08/198949.html",
+      "reference_protocol": "Ford-certified result from its 13 km Nardo durability and high-speed stability trials. The log and speed-averaging interval are unpublished.",
+      "reference_note": "Nardo is a banked circular course. The simulation uses an unbanked straight.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0006",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 195.94345880309106,
+          "delta": -9.056541196908938
+        },
+        {
+          "car_id": "gran-turismo-4/gt4_ford0015",
+          "physical_profile": "Ford GT production brochure and owner guide",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 195.94345880309106,
+          "delta": -9.056541196908938
+        },
+        {
+          "car_id": "ford-racing-2/ford_gt",
+          "physical_profile": "Ford GT brochure + instrumented road test",
+          "simulation_protocol": 0,
+          "model_match": "representative production model for asset labeled 2004",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 201.83980608316375,
+          "delta": -3.160193916836249
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "electronic governor setting",
+      "published_value": 155.3427980593335,
+      "configuration": "2004 Mercedes-Benz SL 65 AMG, R230, standard 5-speed automatic",
+      "published": "Mercedes-Benz Public Archive, 2004–2006 SL 65 AMG",
+      "source": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2004---2006.xhtml?oid=2461807",
+      "reference_protocol": "A nominal 250 km/h electronic limit. This specification is a modeled input and does not supply an instrumented terminal speed.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_mbnz0014",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same standard road variant and R230 body",
+          "match_scope": "same_configuration",
+          "comparison_role": "shared_model_input",
+          "simulated_value": 155.3447628106811,
+          "delta": 0.001964751347600213,
+          "simulated_governor_mph": 155.3427980593335
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "manufacturer test",
+      "published_value": 13.1,
+      "configuration": "October 2002 Nissan Cube 1.4 L with JATCO CVT; precise trim unspecified",
+      "published": "JATCO Technical Review No. 4, Fig. 13",
+      "source": "https://www.jatco.co.jp/wp-jatco/wp-content/themes/JATCO/assets/document/review/4/JTR04.pdf#page=19",
+      "reference_protocol": "The transmission supplier reports 0–100 km/h time for the CVT vehicle. Trim, tires, load, launch timing, road and weather are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_niss0019",
+          "physical_profile": "Nissan Cube Xtronic CVT + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same launch period, 1.4 L engine and CVT; representative trim",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 9.027058271409562,
+          "delta": -4.072941728590438
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.7,
+      "configuration": "2002 US Toyota Prius sedan, first-generation THS",
+      "published": "MotorTrend, High-Mileage Hybrids",
+      "source": "https://www.motortrend.com/reviews/high-mileage-hybrids",
+      "reference_protocol": "Instrumented US car. Battery charge, launch conditions and exact rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0010",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation and model year, US test of a Japanese-market asset",
+          "match_scope": "market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 10.965704385770612,
+          "delta": -1.7342956142293868
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 3.1,
+      "configuration": "2004 US Toyota Prius liftback, second-generation THS II",
+      "published": "MotorTrend, 2004 Car of the Year",
+      "source": "https://www.motortrend.com/reviews/04-coy-win",
+      "reference_protocol": "Instrumented US car. Battery charge, launch conditions and exact rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0008",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 3.1935919504860464,
+          "delta": 0.0935919504860463
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 9.8,
+      "configuration": "2004 US Toyota Prius liftback, second-generation THS II",
+      "published": "MotorTrend, 2004 Car of the Year",
+      "source": "https://www.motortrend.com/reviews/04-coy-win",
+      "reference_protocol": "Instrumented US car. Battery charge, launch conditions and exact rollout unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0008",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 9.127109242590475,
+          "delta": -0.672890757409526
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 1.8,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.558597477893906,
+          "delta": 0.758597477893906
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.3,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.456275940993296,
+          "delta": 0.15627594099329656
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.0,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.529771043804205,
+          "delta": -0.4702289561957951
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.77,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.02141407920554,
+          "delta": 0.2514140792055404
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 100.94,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 105.44691425147809,
+          "delta": 4.5069142514780935
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 113.0,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.01563571245593,
+          "delta": 4.015635712455932
+        }
+      ]
+    },
+    {
+      "metric": "100–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 318.0,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "reference_note": "The source’s online unit label is garbled. Feet are inferred from the companion stopping-distance row.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 318.1778372592724,
+          "delta": 0.17783725927239402
+        }
+      ]
+    },
+    {
+      "metric": "200-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.87,
+      "configuration": "2004 US Nissan 350Z Track coupe, 6MT, Bridgestone Potenza RE040",
+      "published": "MotorTrend, March 2004 issue",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+          "physical_profile": "Nissan US 350Z Track 6MT reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "representative trim for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "calibration_target",
+          "simulated_value": 0.8687796869467435,
+          "delta": -0.0012203130532565387,
+          "calibration_note": "The 0.87 g MotorTrend result was used to set the 350Z lateral grip coefficient."
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 10.2,
+      "configuration": "US G500 463.249, 5.0 L M113 V8, five-speed automatic",
+      "published": "Mercedes-Benz USA 2003 introductory training handout, USA Models table",
+      "source": "https://www.scribd.com/document/18233692/217-HO-01-Intro-ICC-OP-TF-2-17-03",
+      "reference_protocol": "Preliminary manufacturer figure. Test load, surface, atmosphere and start timing are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_g500_03",
+          "physical_profile": "Mercedes-Benz USA 2003 G-Class Operator's Manual and USA Models training handout + US EPA Test Car List and independent manufacturer specifications",
+          "simulation_protocol": 0,
+          "model_match": "same US model year and powertrain configuration",
+          "match_scope": "same_configuration",
+          "comparison_role": "published_claim",
+          "simulated_value": 7.405820985697274,
+          "delta": -2.794179014302725
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 3.9,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.842251426213981,
+          "delta": 0.9422514262139807
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 8.5,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 8.722716505389107,
+          "delta": 0.2227165053891067
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.1,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.520146113484888,
+          "delta": 0.42014611348488806
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 121.0,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 123.77081437284883,
+          "delta": 2.7708143728488324
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 153.0,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.26377832849056,
+          "delta": 6.2637783284905595
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 1.0,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9603108324918848,
+          "delta": -0.03968916750811524
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "publication estimate",
+      "published_value": 190.0,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Car and Driver, November 2002 issue",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "reference_protocol": "Car and Driver labels the speed estimated in its instrumented road-test article.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "published_estimate",
+          "simulated_value": 200.9174267908799,
+          "delta": 10.917426790879887
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 4.9,
+      "configuration": "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
+      "published": "Aston Martin, 2007 model brochure",
+      "source": "https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30",
+      "reference_protocol": "Advertised standing-start figures. Rollout, tires and test transmission unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+          "physical_profile": "Aston Martin 4.3 Roadster brochure + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same model year and body",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "published_claim",
+          "simulated_value": 5.462827815040424,
+          "delta": 0.562827815040424
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 5.0,
+      "configuration": "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
+      "published": "Aston Martin, 2007 model brochure",
+      "source": "https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30",
+      "reference_protocol": "Advertised standing-start figures. Rollout, tires and test transmission unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+          "physical_profile": "Aston Martin 4.3 Roadster brochure + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same model year and body",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "published_claim",
+          "simulated_value": 5.677764156514183,
+          "delta": 0.6777641565141828
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "manufacturer claim",
+      "published_value": 175.0,
+      "configuration": "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
+      "published": "Aston Martin, 2007 model brochure",
+      "source": "https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30",
+      "reference_protocol": "Advertised maximum. Six-speed manual is standard and Sportshift is optional. The brochure gives no run-specific transmission, roof position, measurement method or weather.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+          "physical_profile": "Aston Martin 4.3 Roadster brochure + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same model year, 4.3 L engine and roadster body",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "published_claim",
+          "simulated_value": 182.495818699163,
+          "delta": 7.49581869916301
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 3.6,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+      "published": "Car and Driver, March 2007 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.651959022396402,
+          "delta": 1.0519590223964017
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 8.3,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+      "published": "Car and Driver, March 2007 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 8.626440504496607,
+          "delta": 0.3264405044966061
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 11.8,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+      "published": "Car and Driver, March 2007 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.431732027709,
+          "delta": 0.631732027708999
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 122.0,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+      "published": "Car and Driver, March 2007 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 126.94972024887534,
+          "delta": 4.949720248875337
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 153.0,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+      "published": "Car and Driver, March 2007 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.8883904957177,
+          "delta": 5.888390495717687
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.99,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT, 3180 lb car",
+      "published": "Car and Driver, March 2007 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "reference_protocol": "Standing-start and standing quarter mile, 70–0 mph stopping distance, 300-ft-diameter skidpad. Car and Driver documents a 3 mph threshold before its December 2019 change to one-foot rollout. The period article does not specify the logger setup or speed-trap window.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9604084731935071,
+          "delta": -0.029591526806492907
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "manufacturer test",
+      "published_value": 198.0,
+      "configuration": "2007 Chevrolet Corvette Z06 C6 coupe, LS7, 6MT",
+      "published": "Chevrolet, 2007 Corvette brochure",
+      "source": "https://www.corvsport.com/wp-content/uploads/2023/01/2007-Corvette-Sales-Brochures.pdf#page=15",
+      "reference_protocol": "Test-track result reported by Chevrolet. Timing, direction and weather are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+          "physical_profile": "Chevrolet Z06 order guide + model specification",
+          "simulation_protocol": 0,
+          "model_match": "same model year, LS7 Z06 trim and six-speed manual",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 207.36336984398514,
+          "delta": 9.36336984398514
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.1,
+      "configuration": "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+      "published": "MotorTrend, December 2005 issue",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+          "physical_profile": "Dodge Charger SRT8 engineering press kit",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.763211106736698,
+          "delta": 0.6632111067366977
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.0,
+      "configuration": "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+      "published": "MotorTrend, December 2005 issue",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+          "physical_profile": "Dodge Charger SRT8 engineering press kit",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.734699774544832,
+          "delta": 0.7346997745448318
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 11.9,
+      "configuration": "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+      "published": "MotorTrend, December 2005 issue",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+          "physical_profile": "Dodge Charger SRT8 engineering press kit",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.502282287008105,
+          "delta": -0.39771771299189496
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.5,
+      "configuration": "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+      "published": "MotorTrend, December 2005 issue",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+          "physical_profile": "Dodge Charger SRT8 engineering press kit",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.853418341154807,
+          "delta": 0.3534183411548071
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 106.3,
+      "configuration": "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+      "published": "MotorTrend, December 2005 issue",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+          "physical_profile": "Dodge Charger SRT8 engineering press kit",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 111.57168329185204,
+          "delta": 5.271683291852042
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 124.0,
+      "configuration": "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
+      "published": "MotorTrend, December 2005 issue",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "reference_protocol": "Standing-start and standing quarter mile. MotorTrend documents roughly one foot of rollout. The period article does not specify the exact rollout or speed-trap window. Braking distances use the published approach speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+          "physical_profile": "Dodge Charger SRT8 engineering press kit",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.55949650012678,
+          "delta": -6.440503499873216
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "electronic governor setting",
+      "published_value": 186.41135767120016,
+      "configuration": "Mercedes-Benz CLK 63 AMG Black Series, C209, 373 kW",
+      "published": "Mercedes-Benz Media, May 2020 AMG coupé retrospective",
+      "source": "https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8",
+      "reference_protocol": "A nominal 300 km/h electronic limit. This specification is a modeled input and does not supply an instrumented terminal speed.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same CLK 63 AMG Black Series, sold as MY2008 in the US",
+          "match_scope": "same_configuration",
+          "comparison_role": "shared_model_input",
+          "simulated_value": 185.36651058296667,
+          "delta": -1.044847088233496,
+          "simulated_governor_mph": 186.4113576712002
+        }
+      ]
+    }
+  ]
+}

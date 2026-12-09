@@ -14,7 +14,7 @@ ADAPTERS = {
     "epa": ({"road_load", "power_kw", "front_drive_fraction"}, {"www.epa.gov"}),
     "fuel-economy": ({"front_drive_fraction", "gear_count"}, {"www.fueleconomy.gov"}),
     "nissan": (GEOMETRY, {"www.nissan-global.com", "www2.nissan-global.com"}),
-    "oem-engine": ({"power_rpm", "torque_nm", "torque_rpm", "redline_rpm", "front_drive_fraction"},
+    "oem-engine": ({"power_rpm", "torque_nm", "torque_rpm", "redline_rpm", "front_drive_fraction", "mass_kg"},
                    {"static.nhtsa.gov", "news.chevrolet.com"}),
     "registry": (GEOMETRY, {"opendata.astra.admin.ch"}),
 }
@@ -22,7 +22,7 @@ ADAPTERS = {
 METRE_LIMITS = {"length_m": (0.5, 25), "width_m": (0.25, 5),
                 "wheelbase_m": (0.5, 20), "rear_track_m": (0.25, 5)}
 OEM_UNITS = {"power_rpm": "rpm", "torque_rpm": "rpm", "redline_rpm": "rpm",
-             "torque_nm": "N·m", "front_drive_fraction": "fraction"}
+             "torque_nm": "N·m", "front_drive_fraction": "fraction", "mass_kg": "kg"}
 
 
 def unique_keys(pairs):
@@ -60,6 +60,8 @@ def valid_value(field, value):
         return 0 < value < 30000
     if field == "torque_nm":
         return 0 < value < 10000
+    if field == "mass_kg":
+        return 25 < value < 20000
     minimum, maximum = METRE_LIMITS[field]
     return minimum <= value <= maximum
 

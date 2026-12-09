@@ -1,7 +1,8 @@
-"""Replay OEM engine and AWD specifications for two reviewed EPA controls."""
+"""Replay OEM engine, driveline and curb-mass specifications for two reviewed EPA controls."""
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import subprocess
@@ -14,6 +15,7 @@ EVIDENCE = REPO / "evidence/vehicle-sources/oem-engine"
 G500 = "midnight-club-3-remix/mc3_vp_g500_03"
 SILVERADO = "midnight-club-3-remix/mc3_vp_silverado_ss_04"
 FT_LBF_NM = Decimal("0.3048") * Decimal("4.4482216152605")
+LB_KG = Decimal("0.45359237")
 
 
 def require(condition, message):
@@ -152,6 +154,93 @@ def confirm_g500_vin(page):
         page,
         "G500 W463 VIN table entry",
     )
+
+
+def g500_curb_mass(cover, imprint, specification, corroboration, expected_hp):
+    require(
+        "217 HO Intro" in cover and "2-17-03" in cover,
+        "wrong G-Class training handout revision",
+    )
+    require(
+        "Copyright Mercedes-Benz USA, LLC, 2003" in imprint,
+        "wrong G-Class training handout market or date",
+    )
+    match_once(
+        r"^ *USA Models\s*\n *G500 +G55 AMG\s*\n *463\.249 +463\.246\s*$",
+        specification,
+        "USA Models G500/G55 column order",
+        re.MULTILINE,
+    )
+    match_once(
+        rf"^\s*• Engine: +5\.0 V8 +5\.5 V8\s*\n\s*• Horse power: +{expected_hp} hp +349 hp\s*$",
+        specification,
+        "reviewed 5.0-liter G500 rating",
+        re.MULTILINE,
+    )
+    pounds = match_once(
+        r"^\s*• (Curb weight): +(\d+ lbs\.) +5540 lbs\.\s*$",
+        specification,
+        "curb weight in the G500 column",
+        re.MULTILINE,
+    )
+    curb_lb = int(pounds[2].split()[0])
+    mass_kg = curb_lb * LB_KG
+    match_once(
+        r"^SUSPENSION AND STEERING +G 500 +G 55 AMG\s*$",
+        corroboration,
+        "G-Class brochure G500/G55 column order",
+        re.MULTILINE,
+    )
+    match_once(
+        rf"^\s*Curb weight +{curb_lb:,} lb/{round(mass_kg):,} kg +5,540 lb/2,512 kg\s*$",
+        corroboration,
+        "corroborating G500 curb weight",
+        re.MULTILINE,
+    )
+    return float(mass_kg), "kg", pounds[1], pounds[2]
+
+
+def confirm_g500_transfer_case(source, year):
+    match_once(
+        rf"<title>GF28\.10-P-0002GA[^<]*{year} Mercedes Benz G 500 \(463\.249\)"
+        r" V8-5\.0L \(113\.962\)[^<]*</title>",
+        source,
+        f"MY{year} G500 WIS transfer case application",
+    )
+    text = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", source)).split())
+    match_once(
+        r"MODEL 463\.244 /245 /247 /248 /249 /250 /254 /303 /309 /322 /323 /332 /333 "
+        r"/340 /341 up to 31\.8\.08 with TRANSFER CASE 750\.654",
+        text,
+        "463.249 WIS 750.654 transfer case",
+    )
+    require(
+        'A "HIGH" on-road driving' in text and "D Differential lock engaged" in text,
+        "WIS must identify HIGH on-road and differential lock as separate cases",
+    )
+
+
+def g500_drive_fraction(specification):
+    match_once(
+        r"^ENGINE +G 500 +G 55 AMG\s*$",
+        specification,
+        "G-Class brochure G500/G55 column order",
+        re.MULTILINE,
+    )
+    split = match_once(
+        r"^\s*Drive system (Permanent full-time 4-wheel drive, with (\d+)/(\d+) "
+        r"front/rear torque split) and mechanically locking center, rear and front "
+        r"differentials, sequentially activated by driver\.",
+        specification,
+        "nominal permanent-drive front/rear split",
+        re.MULTILINE,
+    )
+    front, rear = int(split[2]), int(split[3])
+    require(
+        (front, rear) == (50, 50),
+        "nominal split differs from reviewed 50:50 front:rear",
+    )
+    return front / 100, "fraction", "Drive system", split[1]
 
 
 def confirm_silverado_kit(page):
@@ -348,6 +437,81 @@ def run(directory, restore=False):
     )
     vin = entries["g500_identity"]
     confirm_g500_vin(pdf_text(source_file(directory, vin, restore), vin["page"]))
+    training = entries["g500_curb_mass"]
+    handout = source_file(directory, training, restore)
+    brochure = entries["g500_curb_mass_corroboration"]
+    brochure_path = source_file(directory, brochure, restore)
+    mass = g500_curb_mass(
+        pdf_text(handout, training["cover_page"]),
+        pdf_text(handout, training["imprint_page"]),
+        pdf_text(handout, training["page"]),
+        pdf_text(brochure_path, brochure["page"]),
+        anchors[G500]["rated_hp"],
+    )
+    g500 = accepted(
+        g500_fields(load(receipt), anchors[G500]["rated_hp"]),
+        "Mercedes-Benz USA 2003 G-Class Operator's Manual and USA Models training handout",
+        mercedes,
+        digest,
+        "reviewed factual receipt",
+        vin["url"],
+    )
+    curb = accepted(
+        {"mass_kg": mass},
+        g500["source"],
+        training,
+        training["sha256"],
+        "source PDF",
+        brochure["url"],
+    )
+    g500["references"].extend(curb["references"])
+    g500["mass_kg"] = curb["mass_kg"]
+    g500["field_sources"]["mass_kg"] = curb["field_sources"]["mass_kg"]
+    g500["field_sources"]["mass_kg"]["interpretation"] = (
+        "Published U.S. stock curb weight, converted from pounds; "
+        "the handout does not document a weigh-in or exact test loading."
+    )
+    g500["field_sources"]["mass_kg"]["corroborating_reference"] = brochure["url"]
+    transfer_case = entries["g500_transfer_case"]
+    manuals = entries["g500_transfer_case_application"]
+    require(
+        tuple(manual["year"] for manual in manuals) == (2003, 2004),
+        "G500 transfer-case evidence must cover the exact and brochure model years",
+    )
+    for manual in manuals:
+        confirm_g500_transfer_case(
+            source_file(directory, manual, restore).read_text(encoding="utf-8"),
+            manual["year"],
+        )
+    g500_drive = accepted(
+        {
+            "front_drive_fraction": g500_drive_fraction(
+                pdf_text(brochure_path, transfer_case["page"])
+            )
+        },
+        g500["source"],
+        transfer_case,
+        brochure["sha256"],
+        "source PDF",
+        manuals[0]["url"],
+    )
+    g500["references"].extend([*g500_drive["references"], manuals[1]["url"]])
+    g500["front_drive_fraction"] = g500_drive["front_drive_fraction"]
+    field = g500_drive["field_sources"]["front_drive_fraction"]
+    field["interpretation"] = (
+        "Nominal full-time front torque fraction for the 750.654 center differential "
+        "with the driver-operated locks disengaged."
+    )
+    field["application_sources"] = [
+        {
+            "source_url": manual["url"],
+            "source_sha256": manual["sha256"],
+            "locator": manual["locator"],
+            "model_year": manual["year"],
+        }
+        for manual in manuals
+    ]
+    g500["field_sources"]["front_drive_fraction"] = field
     gm = entries["silverado_specification"]
     gm_fields = silverado_fields(
         pdf_text(source_file(directory, gm, restore), gm["page"]),
@@ -388,14 +552,7 @@ def run(directory, restore=False):
     field["application_references"] = [kit["url"], options["url"]]
     silverado["field_sources"]["front_drive_fraction"] = field
     return {
-        G500: accepted(
-            g500_fields(load(receipt), anchors[G500]["rated_hp"]),
-            "Mercedes-Benz USA 2003 G-Class Operator's Manual",
-            mercedes,
-            digest,
-            "reviewed factual receipt",
-            vin["url"],
-        ),
+        G500: g500,
         SILVERADO: silverado,
     }
 
@@ -406,7 +563,7 @@ def main():
         "source_dir", type=Path, help="scratch directory for source documents"
     )
     parser.add_argument(
-        "--restore", action="store_true", help="restore missing public PDF sources"
+        "--restore", action="store_true", help="restore missing public sources"
     )
     args = parser.parse_args()
     try:

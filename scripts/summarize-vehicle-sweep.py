@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Export a complete vehicle_test --all --top-speed sweep to CSV."""
+"""Export a complete vehicle_test --all --top-speed sweep and reference coverage."""
 import argparse
 import csv
 import json
 import math
+from collections import Counter, defaultdict
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "assets" / "cars" / "catalog.json"
@@ -27,6 +28,39 @@ COLUMNS = (
     *(column for _, _, column in METRICS),
     "terminal_stop_reason",
 )
+
+# Source kind and independence are separate. In particular, one instrumented
+# result informed the current lateral tire model, while the other endpoints
+# from the same MotorTrend test were held out of that fit.
+REFERENCE_ROLES = {
+    "instrumented": "independent_measurement",
+    "manufacturer test": "independent_measurement",
+    "manufacturer claim": "published_claim",
+    "publication estimate": "published_estimate",
+    "electronic governor setting": "shared_model_input",
+}
+CALIBRATION_TARGETS = {
+    ("midnight-club-3-remix/mc3_vp_350z_04", "200-ft skidpad"):
+        "The 0.87 g MotorTrend result was used to set the 350Z lateral grip coefficient.",
+}
+MODEL_SCOPES = {
+    "exact model year, trim and transmission": "same_configuration",
+    "same model year, LS7 Z06 trim and six-speed manual": "same_configuration",
+    "same US model year and powertrain configuration": "same_configuration",
+    "exact road-car model with donor-game physical inputs": "same_road_model_donor_inputs",
+    "same model year and body": "partial_configuration_match",
+    "same model year, 4.3 L engine and roadster body": "partial_configuration_match",
+    "standard 460 bhp Vanquish matched to asset; calendar-year 2004 also saw the separately badged S":
+        "representative_configuration",
+    "representative trim for asset": "representative_configuration",
+    "representative production model for asset labeled 2004": "representative_configuration",
+    "same launch period, 1.4 L engine and CVT; representative trim": "representative_configuration",
+    "same generation and model year, US test of a Japanese-market asset": "market_proxy",
+    "same generation, US model year 2004 proxy for Japanese-market 2003 Touring": "year_and_market_proxy",
+    "earlier model-year proxy for 2004 Vanquish": "model_year_proxy",
+    "same standard road variant and R230 body": "same_configuration",
+    "same CLK 63 AMG Black Series, sold as MY2008 in the US": "same_configuration",
+}
 
 
 def sweep_rows(catalog, reports):
@@ -79,23 +113,173 @@ def sweep_rows(catalog, reports):
         yield row
 
 
+def finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def reference_match(report, metric, simulation_protocol):
+    reference = metric.get("reference")
+    reported_delta = metric.get("delta")
+    car_id, name = report["car_id"], metric["name"]
+    location = f"{car_id}: {name}"
+    if reference is None:
+        if reported_delta is not None:
+            raise ValueError(f"{location}: reported delta without a reference")
+        return None
+    if not isinstance(reference, dict):
+        raise TypeError(f"{location}: invalid reference metadata")
+
+    for field in ("kind", "model_match", "configuration", "published", "source", "protocol"):
+        if not isinstance(reference.get(field), str) or not reference[field].strip():
+            raise ValueError(f"{location}: missing reference {field}")
+    original = reference["value"]
+    if not finite_number(original):
+        raise ValueError(f"{location}: nonnumeric reference value")
+    value = metric["value"]
+    delta = None if value is None else value - original
+    if delta is None:
+        if reported_delta is not None:
+            raise ValueError(f"{location}: reported delta for an unavailable simulation")
+    elif not finite_number(reported_delta) or not math.isclose(
+        reported_delta, delta, rel_tol=1e-12, abs_tol=1e-12,
+    ):
+        raise ValueError(f"{location}: reported delta disagrees with simulated minus published")
+
+    observation = {
+        "metric": name,
+        "unit": metric["unit"],
+        "reference_kind": reference["kind"],
+        "published_value": original,
+        "configuration": reference["configuration"],
+        "published": reference["published"],
+        "source": reference["source"],
+        "reference_protocol": reference["protocol"],
+    }
+    if "note" in reference:
+        observation["reference_note"] = reference["note"]
+    calibration = CALIBRATION_TARGETS.get((car_id, name))
+    model_match = reference["model_match"]
+    comparison = {
+        "car_id": car_id,
+        "physical_profile": report["physical_profile"],
+        "simulation_protocol": simulation_protocol,
+        "model_match": model_match,
+        "match_scope": MODEL_SCOPES.get(model_match, "unclassified"),
+        "comparison_role": "calibration_target" if calibration else
+            REFERENCE_ROLES.get(reference["kind"], "unclassified_reference"),
+        "simulated_value": value,
+        "delta": delta,
+    }
+    if calibration:
+        comparison["calibration_note"] = calibration
+    if reference["kind"] == "electronic governor setting":
+        comparison["simulated_governor_mph"] = report["top_speed"].get("vehicle_governor_mph")
+    return observation, comparison
+
+
+def reference_coverage(observations, classifier):
+    by_label = defaultdict(list)
+    for index, observation in enumerate(observations):
+        for comparison in observation["comparisons"]:
+            by_label[classifier(observation, comparison)].append((index, observation, comparison))
+    return {
+        label: {
+            "catalog_ids": len({comparison["car_id"] for _, _, comparison in entries}),
+            "sources": len({observation["source"] for _, observation, _ in entries}),
+            "published_observations": len({index for index, _, _ in entries}),
+            "comparisons": len(entries),
+            "scored_comparisons": sum(comparison["delta"] is not None for _, _, comparison in entries),
+        }
+        for label, entries in sorted(by_label.items())
+    }
+
+
+def reference_report(reports):
+    rows_by_metric = defaultdict(Counter)
+    metric_units = {}
+    protocols = {}
+    observations = {}
+    for report in reports:
+        protocol = report["protocol"]
+        if not isinstance(protocol, str) or not protocol.strip():
+            raise ValueError(f"{report['car_id']}: missing simulation protocol")
+        if not finite_number(report["dt_s"]) or report["dt_s"] <= 0:
+            raise ValueError(f"{report['car_id']}: invalid timestep")
+        protocol_index = protocols.setdefault(protocol, len(protocols))
+        for metric in report["metrics"]:
+            name, unit, value = metric["name"], metric["unit"], metric["value"]
+            if not isinstance(unit, str) or not unit.strip():
+                raise ValueError(f"{report['car_id']}: missing units for {name!r}")
+            if value is not None and not finite_number(value):
+                raise ValueError(f"{report['car_id']}: nonnumeric value for benchmark metric {name!r}")
+            if metric_units.setdefault(name, unit) != unit:
+                raise ValueError(f"{report['car_id']}: inconsistent units for {name!r}")
+            counts = rows_by_metric[name]
+            counts["run"] += 1
+            counts["available"] += value is not None
+            match = reference_match(report, metric, protocol_index)
+            if match is None:
+                continue
+            counts["with_reference"] += 1
+            observation, comparison = match
+            # One published endpoint can be attached to several game assets.
+            key = (observation["source"], observation["configuration"], name, unit)
+            original, comparisons = observations.setdefault(key, (observation, []))
+            if original != observation:
+                raise ValueError(f"{report['car_id']}: inconsistent published observation for {name!r}")
+            comparisons.append(comparison)
+
+    reference_rows = [observation | {"comparisons": comparisons}
+                      for observation, comparisons in observations.values()]
+    all_ids = {c["car_id"] for r in reference_rows for c in r["comparisons"]}
+    return {
+        "schema": 1,
+        "catalog_ids": len(reports),
+        "catalog_ids_with_references": len(all_ids),
+        "catalog_ids_without_references": len(reports) - len(all_ids),
+        "sources": len({r["source"] for r in reference_rows}),
+        "published_observations": len(reference_rows),
+        "dt_s_counts": dict(sorted(Counter(r["dt_s"] for r in reports).items())),
+        "terminal_stop_counts": dict(sorted(Counter(r["top_speed"]["stop"] for r in reports).items())),
+        "metrics": {name: {"unit": metric_units[name], "run": counts["run"],
+                           "available": counts["available"], "unavailable": counts["run"] - counts["available"],
+                           "with_reference": counts["with_reference"]}
+                    for name, counts in rows_by_metric.items()},
+        "reference_kinds": reference_coverage(reference_rows, lambda r, _: r["reference_kind"]),
+        "comparison_roles": reference_coverage(reference_rows, lambda _, c: c["comparison_role"]),
+        "match_scopes": reference_coverage(reference_rows, lambda _, c: c["match_scope"]),
+        "simulation_protocols": list(protocols),
+        "observations": reference_rows,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("benchmark_json", type=Path, help="JSON from vehicle_test --all --top-speed")
     parser.add_argument("output_csv", type=Path, help="destination CSV")
     parser.add_argument("--catalog", type=Path, default=CATALOG, help="catalog JSON to match")
+    parser.add_argument("--reference-report", type=Path, help="also write published reference coverage and deltas as JSON")
     args = parser.parse_args()
 
     try:
-        if args.output_csv.resolve() in (args.catalog.resolve(), args.benchmark_json.resolve()):
+        inputs = {args.catalog.resolve(), args.benchmark_json.resolve()}
+        if args.output_csv.resolve() in inputs:
             raise ValueError("CSV destination must differ from the JSON input paths")
+        if args.reference_report and args.reference_report.resolve() in inputs | {args.output_csv.resolve()}:
+            raise ValueError("reference report destination must differ from the CSV and JSON input paths")
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         reports = json.loads(args.benchmark_json.read_text(encoding="utf-8"))
         rows = list(sweep_rows(catalog, reports))
+        coverage = (
+            json.dumps(reference_report(reports), ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+            if args.reference_report else None
+        )
         with args.output_csv.open("w", encoding="utf-8", newline="") as output:
             writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+        if args.reference_report:
+            args.reference_report.write_text(coverage, encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as exc:
         parser.error(str(exc))
 

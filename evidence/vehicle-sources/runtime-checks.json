@@ -1,8 +1,8 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 19150,
+  "field_checks": 19151,
   "checks_by_input_layer": {
-    "MC3": 375,
+    "MC3": 374,
     "MC3 drivetrain": 47,
     "catalog": 1262,
     "donor": 13134,
@@ -11,7 +11,7 @@
     "hybrid chart": 2,
     "mesh": 782,
     "motorcycle constraint": 19,
-    "qualified bulk": 32
+    "qualified bulk": 34
   },
   "checks_by_field": {
     "cg_height_m": 2,
@@ -19,7 +19,7 @@
     "drag_area_m2": 8,
     "electric_drive": 1,
     "final_drive": 980,
-    "front_drive_fraction": 1062,
+    "front_drive_fraction": 1063,
     "front_weight": 750,
     "gear_count": 1068,
     "gears": 847,

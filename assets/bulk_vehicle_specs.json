@@ -155,6 +155,47 @@
   },
   "midnight-club-3-remix/mc3_vp_g500_03": {
     "field_sources": {
+      "front_drive_fraction": {
+        "oem-engine": {
+          "application_sources": [
+            {
+              "locator": "Mercedes-Benz WIS GF28.10-P-0002GA, MY2003 G 500 463.249; transfer case 750.654 application and power-flow cases",
+              "model_year": 2003,
+              "source_sha256": "3d875e6e0939128a35984ec2994ea570b342c99427a1e32c472cc3fa077df13b",
+              "source_url": "https://lemon-manuals.la/Mercedes%20Benz/2003/G%20500%20%28463.249%29%20V8-5.0L%20%28113.962%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/GF28.10-P-0002GA%20Transfer%20Case%20%28VG%29%2C%20Function/"
+            },
+            {
+              "locator": "Mercedes-Benz WIS GF28.10-P-0002GA, MY2004 G 500 463.249; transfer case 750.654 application and power-flow cases",
+              "model_year": 2004,
+              "source_sha256": "004a6212112d880e2829a1c708809bfd2964d1ca3ac912aafd1a0023b381af82",
+              "source_url": "https://lemon-manuals.la/Mercedes%20Benz/2004/G%20500%20%28463.249%29%20V8-5.0L%20%28113.962%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/GF28.10-P-0002GA%20Transfer%20Case%20%28VG%29%2C%20Function/"
+            }
+          ],
+          "hash_scope": "source PDF",
+          "interpretation": "Nominal full-time front torque fraction for the 750.654 center differential with the driver-operated locks disengaged.",
+          "locator": "PDF page 1, G-Class specifications, Drivetrain, Drive system for the U.S. G 500",
+          "source_label": "Drive system",
+          "source_sha256": "f1c83bf7cf69919770c13cfe6fb0ad69e10dd71717f29444d25d64071111e677",
+          "source_url": "https://ragtop.org/mbbrochures/2004/g_ebrochure.pdf#page=1",
+          "source_value": "Permanent full-time 4-wheel drive, with 50/50 front/rear torque split",
+          "unit": "fraction",
+          "value": 0.5
+        }
+      },
+      "mass_kg": {
+        "oem-engine": {
+          "corroborating_reference": "https://ragtop.org/mbbrochures/2004/g_ebrochure.pdf#page=2",
+          "hash_scope": "source PDF",
+          "interpretation": "Published U.S. stock curb weight, converted from pounds; the handout does not document a weigh-in or exact test loading.",
+          "locator": "PDF page 3, USA Models, Curb weight under the G500 (463.249) column",
+          "source_label": "Curb weight",
+          "source_sha256": "6b15680a34432d452a0613b1963e482030958156d61723cb6d845c41f7aff990",
+          "source_url": "https://offroad-bulgaria.com/filedata/fetch?d=1330969915&id=5353672#page=3",
+          "source_value": "5423 lbs.",
+          "unit": "kg",
+          "value": 2459.83142251
+        }
+      },
       "power_kw": {
         "epa": "VC_RTD_HP_MSR, 292 mechanical hp; 03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882"
       },
@@ -211,10 +252,17 @@
         }
       }
     },
+    "front_drive_fraction": 0.5,
+    "mass_kg": 2459.83142251,
     "power_kw": 217.7443625020229,
     "power_rpm": 5500,
     "redline_rpm": 6000,
     "references": [
+      "https://lemon-manuals.la/Mercedes%20Benz/2003/G%20500%20%28463.249%29%20V8-5.0L%20%28113.962%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/GF28.10-P-0002GA%20Transfer%20Case%20%28VG%29%2C%20Function/",
+      "https://lemon-manuals.la/Mercedes%20Benz/2004/G%20500%20%28463.249%29%20V8-5.0L%20%28113.962%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Transfer%20Case/Description%20and%20Operation/GF28.10-P-0002GA%20Transfer%20Case%20%28VG%29%2C%20Function/",
+      "https://offroad-bulgaria.com/filedata/fetch?d=1330969915&id=5353672#page=3",
+      "https://ragtop.org/mbbrochures/2004/g_ebrochure.pdf#page=1",
+      "https://ragtop.org/mbbrochures/2004/g_ebrochure.pdf#page=2",
       "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7",
       "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
       "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
@@ -225,7 +273,7 @@
       8.726789108875977,
       0.9123934536552953
     ],
-    "source": "Mercedes-Benz USA 2003 G-Class Operator's Manual + US EPA Test Car List and independent manufacturer specifications",
+    "source": "Mercedes-Benz USA 2003 G-Class Operator's Manual and USA Models training handout + US EPA Test Car List and independent manufacturer specifications",
     "torque_nm": 454,
     "torque_rpm": 2800
   },

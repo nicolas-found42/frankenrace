@@ -17,7 +17,7 @@ The exporter verifies 1,262 distinct IDs in benchmark and catalog order before o
 
 | Asset benchmark | Original reference | Model match | Simulated / published 0–60 mph | Simulated / published braking |
 |---|---|---|---:|---:|
-| 2003 Mercedes-Benz G500 | [Mercedes-Benz USA introductory training handout, USA Models table](https://www.scribd.com/document/18233692/217-HO-01-Intro-ICC-OP-TF-2-17-03) | Same US model year and powertrain. The preliminary manufacturer figure has unspecified load, surface and start timing. | 8.365 / 10.2 s (−1.835 s) | — |
+| 2003 Mercedes-Benz G500 | [Mercedes-Benz USA introductory training handout, USA Models table](https://offroad-bulgaria.com/filedata/fetch?d=1330969915&id=5353672#page=3) | Same US model year and powertrain. The preliminary manufacturer figure has unspecified load, surface and start timing. | 7.406 / 10.2 s (−2.794 s) | — |
 | 2007 Chevrolet Corvette Z06 | [Car and Driver, March 2007](https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/) | Same model year, LS7 Z06 trim and six-speed manual. The tested car weighed 3,180 lb. | 4.652 / 3.60 s (+1.052 s) | 70–0 mph, 158.89 / 153 ft (+5.89 ft) |
 | 2003 Dodge Viper SRT-10 | [Car and Driver, November 2002](https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/) | Same model year, V10 roadster trim and six-speed manual. | 4.842 / 3.90 s (+0.942 s) | 70–0 mph, 159.26 / 153 ft (+6.26 ft) |
 | 2006 Dodge Charger SRT8 | [MotorTrend, December 2005](https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review) · [Original issue scan](https://over-drive-magazine.com/wp-content/uploads/2023/03/2005-12-MT-2005-GTO-vs-2006-Charger-Test-1-7.pdf#page=4) | Same model year, 6.1 L SRT8 trim and five-speed automatic. The tested car had Goodyear Eagle F1 Supercar tires. | 5.735 / 5.00 s (+0.735 s) | 60–0 mph, 117.56 / 124 ft (−6.44 ft) |
@@ -108,3 +108,30 @@ Clockwise and counterclockwise radii agree within 10⁻⁸ m. These are tire-cen
 ## Prius hybrid acceleration
 
 The Japanese 2002 Prius G took 10.97 s to reach 60 mph using Toyota’s combined wheel-force curve. MotorTrend recorded 12.7 s for a US 2002 Prius. The 2003 Prius G Touring Selection took 9.13 s against 9.8 s for MotorTrend’s US 2004 car from the same generation. Other US tests of the second generation reported 11.3 s and 12.04 s. These comparisons were held out of the curve reconstruction. Charge state, payload and timing protocol affect the results. [Toyota system curves](https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5) · [MotorTrend 2002 test](https://www.motortrend.com/reviews/high-mileage-hybrids) · [MotorTrend 2004 test](https://www.motortrend.com/reviews/04-coy-win) · [Car and Driver](https://www.caranddriver.com/reviews/a15133256/toyota-prius-road-test/) · [US DOE test](https://avt.inl.gov/sites/default/files/pdf/hev/prius2004hevamerica.pdf#page=1)
+
+## Fleet reference coverage
+
+The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **15 IDs with a published reference** and **1,247 with simulated results only**. Its 52 distinct published observations from 16 source URLs produce 64 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. Each Ford GT article or test supplies one original observation per endpoint, even when attached to all three Ford GT assets.
+
+| Original reference kind | Catalog IDs | Unique sources | Published observations | Asset comparisons |
+|---|---:|---:|---:|---:|
+| Instrumented | 10 | 8 | 41 | 51 |
+| Manufacturer test | 5 | 3 | 3 | 5 |
+| Manufacturer claim | 3 | 3 | 5 | 5 |
+| Publication estimate | 1 | 1 | 1 | 1 |
+| Electronic governor setting | 2 | 2 | 2 | 2 |
+
+Of these, **43 independent measured observations** from 11 sources cover **11 IDs** through 55 comparisons. The 19 comparisons with the same documented model year, trim and transmission or powertrain cover three IDs. The GT4 Ford GT comparisons use the equivalent road model and donor-game physical inputs. The export preserves those distinctions alongside representative trims, prior-year and different-market proxies. An asset or a source can appear in more than one row, so each rollup counts its own distinct IDs and sources.
+
+The 350Z's 0.87 g skidpad result is a calibration target. The remaining endpoints from its MotorTrend test were held out of that tire calibration. The two electronic governor references are inputs to the model. Their signed differences compare stable simulated speed with a stated setting. The Aston Martin claims, Mercedes-Benz G500 claim and Viper's estimated top speed are also excluded from the independent measurement count. Among the exact matched instrumented 0–60 mph cases, the simulator is approximately 1.05 s slower for the Z06, 0.94 s slower for the Viper, and 0.74 s slower for the Charger. Period timing differences still qualify those comparisons. These measured cases are too few and too concentrated by configuration and protocol to infer a fleet-wide accuracy rate.
+
+The full report also counts unavailable simulation outputs by metric and unit. The sweep produced **1,253** 0–60 mph times, **1,227** 0–100 mph times, and **1,259** stable terminal speeds. A missing simulation value stays null with its published reference retained where one exists. The exporter checks catalog IDs and order, verifies reported deltas against simulated minus published values, and refuses to write a reference report for inconsistent inputs. All case-level deltas retain their own units.
+
+```sh
+cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-speed \
+  > /tmp/frankenrace-vehicle-sweep.json
+python3 scripts/summarize-vehicle-sweep.py /tmp/frankenrace-vehicle-sweep.json \
+  /tmp/frankenrace-vehicle-performance.csv \
+  --reference-report /tmp/frankenrace-vehicle-performance-validation.json
+cmp /tmp/frankenrace-vehicle-performance-validation.json evidence/vehicle-performance-validation.json
+```
