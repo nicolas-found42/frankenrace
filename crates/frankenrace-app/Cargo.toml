@@ -28,15 +28,25 @@ imaging_vello.workspace = true
 winit.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
 objc2-game-controller = { version = "0.3.2", default-features = false, features = [
     "std",
+    "GCAxisElement",
+    "GCAxisInput",
+    "GCButtonElement",
     "GCController",
     "GCControllerAxisInput",
     "GCControllerButtonInput",
     "GCControllerDirectionPad",
     "GCControllerElement",
     "GCExtendedGamepad",
+    "GCLinearInput",
+    "GCPhysicalInputElement",
     "GCPhysicalInputProfile",
+    "GCPressedStateInput",
+    "GCRacingWheel",
+    "GCRacingWheelInput",
+    "GCSteeringWheelElement",
 ] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

@@ -1211,6 +1211,7 @@ dependencies = [
  "js-sys",
  "masonry",
  "masonry_winit",
+ "objc2 0.6.5",
  "objc2-game-controller",
  "vello",
  "wasm-bindgen",

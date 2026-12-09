@@ -1,5 +1,8 @@
 //! Frankenrace application runner (Native Desktop via Xilem/Masonry/Vello + Wasm GH Pages).
 
+#[cfg(target_os = "macos")]
+mod macos_wheel;
+
 #[cfg(not(target_arch = "wasm32"))]
 mod desktop {
     use std::sync::{Arc, Mutex};
@@ -22,6 +25,8 @@ mod desktop {
         control: Arc<Mutex<SharedControl>>,
         #[cfg(target_os = "macos")]
         focused: bool,
+        #[cfg(target_os = "macos")]
+        wheel: Option<super::macos_wheel::RacingWheel>,
     }
 
     impl FrankenraceApp {
@@ -107,6 +112,9 @@ mod desktop {
             #[cfg(target_os = "macos")]
             {
                 self.focused = false;
+                if let Some(wheel) = &mut self.wheel {
+                    wheel.set_active(false);
+                }
             }
             if let Ok(mut ctrl) = self.control.lock() {
                 ctrl.input = Default::default();
@@ -131,6 +139,9 @@ mod desktop {
                     #[cfg(target_os = "macos")]
                     {
                         self.focused = *focused;
+                        if !focused && let Some(wheel) = &mut self.wheel {
+                            wheel.set_active(false);
+                        }
                     }
                     if !focused && let Ok(mut ctrl) = self.control.lock() {
                         ctrl.input = Default::default();
@@ -164,9 +175,16 @@ mod desktop {
             if matches!(&event, MasonryUserEvent::AsyncAction(..))
                 && let Ok(mut ctrl) = self.control.lock()
             {
-                ctrl.input.gamepad = (self.focused && !ctrl.ui_capturing_keys)
-                    .then(poll_gamepad)
-                    .flatten();
+                let active = self.focused && !ctrl.ui_capturing_keys;
+                let wheel_input = self.wheel.as_mut().and_then(|wheel| {
+                    wheel.set_active(active);
+                    wheel.input()
+                });
+                ctrl.input.gamepad = if active {
+                    wheel_input.or_else(poll_gamepad)
+                } else {
+                    None
+                };
             }
             self.masonry_state
                 .handle_user_event(event_loop, event, self.app_driver.as_mut());
@@ -186,11 +204,7 @@ mod desktop {
             );
         }
 
-        fn new_events(
-            &mut self,
-            event_loop: &ActiveEventLoop,
-            cause: winit::event::StartCause,
-        ) {
+        fn new_events(&mut self, event_loop: &ActiveEventLoop, cause: winit::event::StartCause) {
             self.masonry_state
                 .handle_new_events(event_loop, cause, self.app_driver.as_mut());
         }
@@ -216,9 +230,8 @@ mod desktop {
         let xilem = Xilem::new_simple(state, app_view, window_options);
         let event_loop = EventLoop::with_user_event().build()?;
         let proxy = event_loop.create_proxy();
-        let (driver, windows) = xilem.into_driver_and_windows(move |ev| {
-            proxy.send_event(ev).map_err(|err| err.0)
-        });
+        let (driver, windows) =
+            xilem.into_driver_and_windows(move |ev| proxy.send_event(ev).map_err(|err| err.0));
         let masonry_state = MasonryState::new::<VelloRenderer>(
             event_loop.create_proxy(),
             event_loop.owned_display_handle(),
@@ -232,6 +245,8 @@ mod desktop {
             control,
             #[cfg(target_os = "macos")]
             focused: false,
+            #[cfg(target_os = "macos")]
+            wheel: super::macos_wheel::RacingWheel::new(),
         };
         event_loop.run_app(&mut app)
     }

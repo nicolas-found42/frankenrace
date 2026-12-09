@@ -193,6 +193,22 @@ pub struct GamepadInput {
 }
 
 impl GamepadInput {
+    /// Wheel profiles already normalize and dead-zone their physical axes.
+    pub fn from_wheel_axes(steer: f64, accelerator: f64, brake: f64) -> Self {
+        fn clamp_axis(value: f64, lower: f64) -> f64 {
+            if value.is_finite() {
+                value.clamp(lower, 1.0)
+            } else {
+                0.0
+            }
+        }
+        Self {
+            steer: clamp_axis(steer, -1.0),
+            throttle: clamp_axis(accelerator, 0.0),
+            brake: clamp_axis(brake, 0.0),
+        }
+    }
+
     pub fn from_standard_axes(steer: f64, left_trigger: f64, right_trigger: f64) -> Self {
         const STICK_DEADZONE: f64 = 0.12;
         const TRIGGER_DEADZONE: f64 = 0.05;
@@ -233,6 +249,20 @@ mod gamepad_tests {
         assert!((gamepad.throttle - 0.75).abs() < 1e-9);
         let full = GamepadInput::from_standard_axes(1.2, 2.0, 1.0);
         assert_eq!((full.steer, full.brake, full.throttle), (1.0, 1.0, 1.0));
+    }
+
+    #[test]
+    fn wheel_uses_native_axis_ranges_without_gamepad_deadzones() {
+        let wheel = GamepadInput::from_wheel_axes(-0.01, 0.03, 0.02);
+        assert_eq!(
+            (wheel.steer, wheel.throttle, wheel.brake),
+            (-0.01, 0.03, 0.02)
+        );
+        let bounded = GamepadInput::from_wheel_axes(-2.0, f64::NAN, 2.0);
+        assert_eq!(
+            (bounded.steer, bounded.throttle, bounded.brake),
+            (-1.0, 0.0, 1.0)
+        );
     }
 
     #[test]
