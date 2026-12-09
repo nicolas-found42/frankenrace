@@ -36,6 +36,25 @@ The mixed-control test coasted for one second from 17 m/s with normalized steeri
 
 A headless Dijon Practice session with both Ford GT assets, the Acura NSX and the BMW M3 completed in 2,915 frames at 60 Hz with either stock brake hardware or fallback brake hardware. This exercises the race entry point and AI controls for that lineup.
 
+## Held-out tests of GT4 stock tire and brake predictors
+
+The PAL stock-equipment join establishes exact tire part IDs for all 730 GT4 assets. Every exact road-stop control selects the same front and rear compound slots `gt4_cm / gt4_dirt / gt4_cm` and the same force-volume slots `n / n / w`. Slot zero has six values across the GT4 roster, including 567 `gt4_cm` cars. The other five values have no corresponding exact road-stop control in this panel, so there is no observed compound contrast on which to fit or test a road-grip adjustment. The existing native brake gains provide a separate hardware feature. All 727 ordinary donor rows have full pedal hardware capacities between 1.885 and 6.243 times stock vehicle weight. The model requests 1.65 times weight before the available grip limits force. Measured full stops alone cannot attribute the remaining errors to brake hardware, tire adhesion, ABS or conditions. [Specific stock tire table mapping](https://github.com/Nenkai/PDTools/blob/ffe0bb26/PDTools.SpecDB/Core/Mapping/Tables/FrontTire.cs) · [GT4 native brake data](gt4-brakes.md)
+
+Each fold removes the entire model family from training. It collapses the two Ford GT assets to one published endpoint, keeps both Mustangs in one family and weights families equally. The strict panel uses exact-scope independent observations from the published receipt. The expanded panel adds the previously reviewed MotorTrend Ford GT 60–0 and 100–0 mph stops and the Car and Driver 1991 NSX stop. Manufacturer claims and the Viper and Corvette Z06 calibration observations are outside both panels. The 70-mph-only comparison checks sensitivity to measurement speed. Published and simulated distances are converted to effective average deceleration `v² / (2gd)`. The normalized baseline uses the other families’ mean published deceleration. Each hardware probe fits a separate, regularized slope for the residual relative to the current solver. [Published receipt](../vehicle-performance-validation.json) · [Analysis script](../../tools/carmodels/check_gt4_brake_transfer.py)
+
+| Held-out comparison | Endpoints / families | Existing solver | Mean effective g | Solver + bias | Exact compound | Brake authority | Front brake share |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Strict receipt | 7 / 5 | 13.16 ft | 9.93 ft | 10.06 ft | 10.06 ft | 10.34 ft | 34.62 ft |
+| Expanded exact controls | 10 / 6 | 11.52 ft | 12.75 ft | 12.56 ft | 12.56 ft | 14.35 ft | 12.53 ft |
+| Expanded, 70 mph only | 7 / 6 | 11.66 ft | 9.58 ft | 9.71 ft | 9.71 ft | 8.44 ft | 12.39 ft |
+
+These are mean absolute errors averaged by family. Brake authority improves the 70-mph subset, then loses to the existing solver when the other exact endpoints are included. For example, it predicts about 361 ft for the Ford GT’s 297-ft stop from 100 mph, compared with 319 ft from the current solver. The tested stock compounds provide no predictive distinction. The tests cover six families, largely from the 1990–2005 model years, with little information on actual test tires, surface, ABS or pedal travel. The experiment supports leaving the current dry-braking model in place. [Ford GT instrumented comparison](https://www.motortrend.com/reviews/2005-ford-gt-vs-ferrari-f430-comparison-test-review) · [NSX instrumented comparison](https://www.caranddriver.com/reviews/comparison-test/a28930414/2019-honda-civic-type-r-vs-1991-acura-nsx/)
+
+```sh
+cargo run --release -p frankenrace-sim --example vehicle_test -- --all > /tmp/frankenrace-brake-sweep.json
+python3 -B tools/carmodels/check_gt4_brake_transfer.py /tmp/frankenrace-brake-sweep.json > /tmp/frankenrace-brake-transfer.json
+```
+
 ## External data limits
 
 NHTSA measured dry asphalt peak adhesion of 1.063, 1.026 and 0.997 at 20, 40 and 64 km/h as averages over its traction-trailer experiments. Its individual stock tires showed a 0.043–0.083 change between 20 and 64.4 km/h. The report also found material effects of tire construction, loading and surface temperature. This supports speed dependence for the tested conditions. The catalog lacks the matched tire and surface data needed to extrapolate that curve. The instrumented nine-vehicle study of ABS and disabled ABS showed meaningful brake-in-turn differences, including a vehicle whose ABS released pressure early in the stop. The chassis solver has no wheel-speed or brake-pressure state to reproduce lockup, individual-wheel ABS action, electronic brake force distribution or ABS-off behavior. Older vehicles without ABS retain that modeling limitation. [NHTSA tire and surface study, Table 4.6](https://www.nhtsa.gov/sites/nhtsa.gov/files/absperformancefinalreport.pdf#page=39) · [NHTSA ABS track evaluation, Figures 14–15](https://www.nhtsa.gov/sites/nhtsa.dot.gov/files/sae1999-01-1287.pdf#page=8)
