@@ -339,6 +339,17 @@ def crosscheck(catalog, runtime, published, donor, path):
             "catalog_rows_missing_year": missing_year,
             "comparisons": comparisons}, accepted
 
+def load_inputs(runtime_path):
+    catalog = json.loads((ROOT / "assets/cars/catalog.json").read_text())["cars"]
+    runtime = json.loads(runtime_path.read_text())
+    if {car["id"] for car in catalog} != runtime.keys():
+        raise ValueError("runtime IDs do not match catalog")
+    published = json.loads((ROOT / "assets/vehicle_specs.json").read_text())
+    donor = {key: value for filename in ("gt_stock.json", "additional_stock.json")
+             for key, value in json.loads((ROOT / "assets" / filename).read_text()).items()}
+    return catalog, runtime, published, donor
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source_zip", type=Path)
@@ -346,13 +357,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--accepted", type=Path, required=True)
     args = parser.parse_args()
-    catalog = json.loads((ROOT / "assets/cars/catalog.json").read_text())["cars"]
-    runtime = json.loads(args.runtime_json.read_text())
-    if {c["id"] for c in catalog} != runtime.keys():
-        raise ValueError("runtime IDs do not match catalog")
-    published = json.loads((ROOT / "assets/vehicle_specs.json").read_text())
-    donor = {k: v for file in ("gt_stock.json", "additional_stock.json")
-             for k, v in json.loads((ROOT / "assets" / file).read_text()).items()}
+    catalog, runtime, published, donor = load_inputs(args.runtime_json)
     result, accepted = crosscheck(catalog, runtime, published, donor, args.source_zip)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     args.accepted.write_text(json.dumps(accepted, indent=2, sort_keys=True) + "\n")

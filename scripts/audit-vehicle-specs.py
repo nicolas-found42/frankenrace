@@ -100,6 +100,8 @@ def main():
         donor = {**handling, **model}
         game_sources = {key: "MC3 game data" for key in handling}
         game_sources.update({key: model["source"] for key in model})
+        if "rear_track_source" in model:
+            game_sources["rear_track_m"] = model["rear_track_source"]
         drivetrain = mc3_drive.get(identifier, {})
         if "front_drive_fraction" in drivetrain:
             donor.setdefault("front_drive_fraction", drivetrain["front_drive_fraction"])
@@ -143,7 +145,8 @@ def main():
                               "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))
             return
-    result = {"catalog_entries": len(cars), "by_game": dict(collections.Counter(c["game"] for c in cars)),
+    result = {"catalog_entries": len(cars), "with_any_published_or_bulk_input": len(published.keys() | bulk.keys()),
+              "by_game": dict(collections.Counter(c["game"] for c in cars)),
               "coverage": dict(coverage), "published_fields": dict(published_fields), "bulk_fields": dict(bulk_fields),
               "additional_fields_over_mc3_handling": dict(supplemental_fields),
               "without_published_or_donor_field": dict(missing_inputs)}

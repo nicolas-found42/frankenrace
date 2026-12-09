@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GEOMETRY = {"length_m", "width_m", "wheelbase_m", "rear_track_m"}
 # Each adapter owns the fields and source authority that its qualification checks cover.
 ADAPTERS = {
+    "canada": (GEOMETRY, {"open.canada.ca", "carsp.ca"}),
     "epa": ({"road_load"}, {"www.epa.gov"}),
     "fuel-economy": ({"front_drive_fraction", "gear_count"}, {"www.fueleconomy.gov"}),
     "nissan": (GEOMETRY, {"www.nissan-global.com", "www2.nissan-global.com"}),

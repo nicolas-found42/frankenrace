@@ -1,0 +1,44 @@
+{
+  "accepted_fields": {},
+  "accepted_rows": 0,
+  "annual_source_rows": 21773,
+  "equal_native_corroboration_fields": 9,
+  "equal_native_corroboration_rows": 7,
+  "fleet": 1262,
+  "geometry_controls": {
+    "exact": {
+      "conflict": 11,
+      "pass": 25,
+      "unsupported": 6
+    },
+    "invariant": {
+      "conflict": 18,
+      "pass": 37,
+      "unsupported": 11
+    },
+    "loose": {
+      "conflict": 117,
+      "pass": 65,
+      "unsupported": 6
+    }
+  },
+  "input_hashes": {
+    "assets/additional_stock.json": "a07a9f250b089d60649a6e2083085d8750fff3cd3620cb911e698d95d0b9aa2c",
+    "assets/cars/catalog.json": "cfdb22e12559bd2d2b07270513be65ef30fc2c3147145d2d16a17d00bb84c605",
+    "assets/gt_stock.json": "cb330a6330bad7db48af2af5038eeaf768aa92b0480ed06b0db524018836f8ec",
+    "assets/vehicle_specs.json": "a795c9b697c5c9ce18ec7f21bf32624b60e87d5beeeecc491341ab7c19f4919d",
+    "projection.json": "f2456afe0a9583035316d7e331f0af75791c189d93811b4c735f21e5ad7e9553"
+  },
+  "outcomes": {
+    "corroborated_only": 37,
+    "game_make_unresolved": 197,
+    "game_model_unresolved": 1,
+    "game_year_conflict": 1,
+    "game_year_missing": 292,
+    "no_exact_model_or_family": 545,
+    "no_independent_geometry_agreement": 29,
+    "non_stock_or_vehicle_class": 160
+  },
+  "projected_candidate_rows": 540,
+  "rear_track_uncovered_with_geometry_agreement": 0
+}

@@ -1,0 +1,83 @@
+{
+  "gran-turismo-4/gt4_acra0004": {
+    "field_sources": {
+      "wheelbase_m": "spe1997.dbf:8:WB (cm)",
+      "width_m": "spe1997.dbf:8:OW (cm)"
+    },
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)",
+    "wheelbase_m": 2.53,
+    "width_m": 1.81
+  },
+  "gran-turismo-4/gt4_acra0012": {
+    "field_sources": {
+      "wheelbase_m": "spe2004.dbf:8:WB (cm)"
+    },
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)",
+    "wheelbase_m": 2.57
+  },
+  "gran-turismo-4/gt4_hond0062": {
+    "field_sources": {
+      "length_m": "spe2003.dbf:416:OL (cm); spe2003.dbf:417:OL (cm)"
+    },
+    "length_m": 4.3,
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)"
+  },
+  "gran-turismo-4/gt4_infi0003": {
+    "field_sources": {
+      "wheelbase_m": "spe2003.dbf:440:WB (cm)"
+    },
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)",
+    "wheelbase_m": 2.85
+  },
+  "gran-turismo-4/gt4_lxus0007": {
+    "field_sources": {
+      "wheelbase_m": "spe2000.dbf:436:WB (cm)",
+      "width_m": "spe2000.dbf:436:OW (cm)"
+    },
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)",
+    "wheelbase_m": 2.8,
+    "width_m": 1.8
+  },
+  "gran-turismo-4/gt4_mini0001": {
+    "field_sources": {
+      "width_m": "spe2002.dbf:536:OW (cm)"
+    },
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)",
+    "width_m": 1.69
+  },
+  "gran-turismo-4/gt4_niss0032": {
+    "field_sources": {
+      "length_m": "spe2003.dbf:580:OL (cm)"
+    },
+    "length_m": 4.31,
+    "references": [
+      "https://carsp.ca/en/news-and-resources/safety-sources/canadian-vehicle-specifications/",
+      "https://open.canada.ca/data/dataset/913f8940-036a-45f2-a5f2-19bde76c1252/resource/15dd7a58-f8c1-4ff0-84bf-200198ea17fb/download/guide_to_the_canadian_vehicle_specifications_databaseen.pdf"
+    ],
+    "source": "Transport Canada CVS (independent dimensional corroboration)"
+  }
+}

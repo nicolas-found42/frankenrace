@@ -32,14 +32,19 @@ The four retained drive fields are the 2002 Lotus Esprit V8, 2008 Cadillac XLR-V
 
 The 45 checks use the pinned raw data and focused in-memory mutations. The original 2005 Ford GT family proves a real positive gear count when the existing authored values are withheld for the control. The same check verifies that the real, authored rows are preserved. Negative controls cover wrong year, missing make, token continuation, race, concept and market conflicts, multiple plausible families, mixed and unknown axle data, mixed or malformed gear counts, CVT, EV, fuel cell, capacity limits, and conflicting donor or effective gearing.
 
-Regenerate the source data with the Python standard library, the pinned ZIP, and the effective catalog JSON emitted by the `vehicle_inputs` example. The example below uses the workspace’s captured paths. The evidence comparison limits its row listing to the exact and prefix identities that met the stock and US criteria.
+From the repository root, fetch the source archive and produce the effective catalog JSON with the Rust `vehicle_inputs` example. The Python verifier requires only the standard library. It checks the archive’s pinned SHA-256 before reading it, reruns all 45 controls, and compares all three artifacts byte for byte. FuelEconomy.gov can replace its download at the same URL. If the checksum differs, supply a saved copy of the pinned archive.
 
 ```sh
-python3 tools/vehicle_specs/fuel_economy.py \
-  .afk/research/bulk-methods/fuel-economy-vehicles.csv.zip \
-  .afk/research/bulk-methods/effective-vehicle-inputs.json \
-  --output .afk/research/bulk-methods/us-family-audit.json \
-  --accepted evidence/vehicle-sources/fuel-economy/accepted.json
+work=$(mktemp -d)
+curl --fail --location \
+  https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip \
+  --output "$work/vehicles.csv.zip"
+cargo run --locked --quiet -p frankenrace-sim --example vehicle_inputs \
+  > "$work/vehicle-inputs.json"
+tools/vehicle_specs/check_fuel_economy.py \
+  "$work/vehicles.csv.zip" "$work/vehicle-inputs.json"
 ```
+
+Repeat the verifier command with `--write` to regenerate all three evidence files. Use `--output-dir PATH` to generate or check a scratch directory. The compact method comparison records only the exact and prefix identities that met the stock and US criteria. The importer’s existing `--output` option still provides the complete audit when needed.
 
 [Accepted fields](accepted.json) · [Method comparison and configuration rows](method-comparison.json) · [Qualification check results](qualification-checks.json)

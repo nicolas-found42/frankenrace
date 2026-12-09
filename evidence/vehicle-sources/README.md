@@ -1,0 +1,49 @@
+# Bulk verification of vehicle physics inputs
+
+The race loads 1,262 catalog IDs. Each active physical field can come from an original game record, an independently sourced vehicle configuration, or an estimate. This audit tests two things that can fail independently. A source may describe the wrong trim or market, and a correctly attributed field may still be lost or converted incorrectly on its way to the solver.
+
+## Choosing the matching method
+
+A 46-pair stress test used 15 actual catalog entries, 37 public vehicle rows and 10 labeled exact matches. The same blind fields went to each method. The strict matcher checked make, year, model, body, market, transmission and production status where required. The Jev replay records the resolved model revision, class probabilities and abstentions. Neither the game nor the offline replay makes an inference request. [Identity fixtures, source links and results](../vehicle-identity/README.md)
+
+| Method on the labeled candidates | Correct exact matches | False exact matches |
+| --- | ---: | ---: |
+| Normalized name similarity | 5 | 12 |
+| Strict identity checks | 8 | 0 |
+| TypeSafe Jev with confidence and margin thresholds | 6 | 0 |
+| Strict checks with Jev on abstentions | 8 | 0 |
+
+Original game records provide a second way to obtain inputs at scale. A comparison with 1,870 published reference values across 301 catalog IDs tested the original vehicle ID, the class fallback and transfer from another game's nearest name. Against the same 191 wheelbase references, the exact donor ID reduced mean absolute error from 124.74 to 5.99 mm. For mass the corresponding figures were 226.17 and 15.50 kg across 127 cases. For power they were 299.35 and 8.51 kW across 220 cases. Power agreement depended heavily on the game. GT4 had 0.87 kW mean error across 206 examples, while the five MC3 examples averaged 328.55 kW. These rates apply to the reference set and measurement definitions in the report. [Per-source and held-out comparisons](../vehicle-source-comparison.json)
+
+## Results by source
+
+| Source and tested scope | Qualified result |
+| --- | --- |
+| [Swiss FEDRO, 128,608 passenger approvals](registry/research.md) | Seven body dimensions across three catalog IDs, checked against original versioned approvals. The vehicle year, European configuration and every applicable body variant constrain each field independently. |
+| [US fuel economy, 50,744 configurations](fuel-economy/README.md) | Four driven-axle fields. Five additional catalog identities found by strict family-prefix matching corroborate existing driven axles. Mixed gearboxes and unspecified AWD splits remain open. |
+| [US EPA, 52,865 test records](epa/README.md) | Nine additional road-load curves. These use independently reviewed vehicle configurations. An automatic scan found 124 model-year leads with coefficients. The existing game metadata alone qualified zero for an exact road-load transfer. |
+| [Nissan Heritage, 382 exhibits](nissan/README.md) | Nine groups of dimensions corroborated, including nine independent rear-track controls. All qualifying dimensions were already supplied. |
+| [Transport Canada CVS, 21,773 relevant vehicle-year rows](canada/README.md) | Nine dimension values corroborate native data across seven vehicles. The market evidence did not qualify any new inputs. |
+| [Original MC3 drivetrains](mc3-drivetrain.md) | All 94 stock and upgraded pairs had matching native categories. Sixty-six rear-drive and seven front-drive assignments qualified. The other 21 retain their native codes for inspection. |
+| [Original tracks from three games](track-geometry.md) | 178 GT1 nominal rear treads and 129 neutral-pose rear tracks from the two Midnight Club games. Published dimensions retain precedence. |
+| [NHTSA mass properties and rollover testing](nhtsa-inertia/README.md) | The historical tables contain 423 measured yaw inertias. Direct vehicle-specific transfer to this roster qualified zero after identity and loading checks. |
+
+The US 2009 Mitsubishi Eclipse previously drove the rear axle. Every matching US configuration drives the front axle. The original 2005 Scion tC drivetrain and both federal rows also identify front drive. Their simulated 0–60 mph times changed from 5.31 to 7.11 s and from 5.39 to 7.07 s respectively. These are simulation outputs. An independent instrumented acceleration test at matching load and on matching tires would be needed to establish their real timing errors. [Per-vehicle benchmark export](../vehicle-performance.csv)
+
+Measured road cars also provide a way to test the rectangular-chassis inertia approximation. A wheelbase-based estimate reduced median absolute percentage error from 15.59% to 4.86% on 36 measured historical passenger-car configurations with independent body dimensions. The two closest catalog candidates represent the same 1996 Impala SS. The measured sedans failed to cover that generation and mass together. The candidate inertia model remains available in the offline benchmark. [Model comparison and applicability](yaw-inertia/README.md)
+
+## Reproduce the runtime audit
+
+The catalog audit finds 429 IDs with at least one input from a published configuration or one of the new external bulk sources. The bulk compiler validates each accepted field against its permitted source and units, preserves row identifiers, rejects conflicting values and prevents an import from overwriting an authored field. The independent Rust export exercises the same lookup as the race. Its checker compares every supported selected source field in the export, including full ratio vectors and torque, hybrid and road-load curves. One vector counts as one comparison. Unmeasured solver defaults have no source reference to compare. [Field totals and mismatches](runtime-checks.json)
+
+```sh
+python3 tools/vehicle_specs/compile_profiles.py --check
+python3 tools/vehicle_specs/check_federal_receipts.py
+python3 tools/vehicle_specs/registry/check_receipts.py
+cargo run --locked --quiet -p frankenrace-sim --example vehicle_inputs > /tmp/frankenrace-inputs.json
+python3 scripts/verify-vehicle-inputs.py --challenge /tmp/frankenrace-inputs.json > /tmp/frankenrace-checks.json
+diff -u evidence/vehicle-sources/runtime-checks.json /tmp/frankenrace-checks.json
+python3 scripts/audit-vehicle-specs.py --car midnight-club-los-angeles/mcla_vpd_mit_eclipse_09
+```
+
+The challenge mutates real selected values for wheelbase, road load, engine torque and hybrid tractive effort, then drops a catalog ID. Each mutation must be detected. Original-source replays in the individual reports independently check identity, dimensions and units. The [instrumented comparisons](../vehicle-benchmark-references.md) and [two recorded steering replays](../stanford-replay.md) evaluate vehicle motion.
