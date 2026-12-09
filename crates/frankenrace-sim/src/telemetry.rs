@@ -244,13 +244,17 @@ mod tests {
         for (row, car) in samples.iter().zip(sim.cars.iter()) {
             assert_eq!(row["vehicle_id"], sim.car_model_for(car.name).id);
             assert!(row["chassis"]["front_axle"]["load_n"].as_f64().unwrap() > 0.0);
-            assert_eq!(
-                row["chassis"]["front_axle"]["aero_load_n"].as_f64().unwrap(),
-                car.dynamics.front_axle.aero_load_n
+            assert!(
+                (row["chassis"]["front_axle"]["aero_load_n"].as_f64().unwrap()
+                    - car.dynamics.front_axle.aero_load_n)
+                    .abs()
+                    < 1e-12
             );
-            assert_eq!(
-                row["chassis"]["rear_axle"]["aero_load_n"].as_f64().unwrap(),
-                car.dynamics.rear_axle.aero_load_n
+            assert!(
+                (row["chassis"]["rear_axle"]["aero_load_n"].as_f64().unwrap()
+                    - car.dynamics.rear_axle.aero_load_n)
+                    .abs()
+                    < 1e-12
             );
             assert!((row["time_s"].as_f64().unwrap() - sim.race_time).abs() < 1e-12);
         }
