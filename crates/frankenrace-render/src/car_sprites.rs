@@ -626,8 +626,9 @@ mod tests {
             let set = cache
                 .get_car(spec)
                 .unwrap_or_else(|| panic!("expected baked sprite for {}", spec.id));
-            assert!(
-                matches!((set.day.width, set.day.height), (512, 256) | (1024, 512)),
+            assert_eq!(
+                (set.day.width, set.day.height),
+                (1024, 512),
                 "unexpected sprite size for {}: {}x{}",
                 spec.id,
                 set.day.width,
