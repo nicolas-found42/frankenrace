@@ -1,0 +1,509 @@
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+
+use frankenrace_runtimes::Runtimes;
+use frankenrace_runtimes::ffi::{KerbSegment, MAX_KERBS, TrackData};
+use serde::Deserialize;
+
+use crate::car_catalog::WORLD_UNITS_PER_METER;
+use crate::physics::{Barriers, norm_angle};
+use crate::types::{LightMode, TRACK_N};
+
+pub const MAP_CATALOG_JSON: &str = include_str!("../../../assets/maps/catalog.json");
+pub const DIJON_ROUTE_ID: &str = "dijon-prenois";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CityFilter {
+    All,
+    SanDiego,
+    Atlanta,
+    Detroit,
+    Tokyo,
+    Dijon,
+}
+
+impl CityFilter {
+    pub const ALL: [Self; 6] = [
+        Self::All,
+        Self::SanDiego,
+        Self::Atlanta,
+        Self::Detroit,
+        Self::Tokyo,
+        Self::Dijon,
+    ];
+
+    pub fn slug(self) -> Option<&'static str> {
+        match self {
+            Self::All => None,
+            Self::SanDiego => Some("san-diego"),
+            Self::Atlanta => Some("atlanta"),
+            Self::Detroit => Some("detroit"),
+            Self::Tokyo => Some("tokyo"),
+            Self::Dijon => Some(DIJON_ROUTE_ID),
+        }
+    }
+
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Self::All => "All",
+            Self::SanDiego => "SD",
+            Self::Atlanta => "ATL",
+            Self::Detroit => "DET",
+            Self::Tokyo => "TKY",
+            Self::Dijon => "DIJ",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::All => "All cities",
+            Self::SanDiego => "San Diego (MC3)",
+            Self::Atlanta => "Atlanta (MC3)",
+            Self::Detroit => "Detroit (MC3)",
+            Self::Tokyo => "Tokyo (MC3)",
+            Self::Dijon => "Dijon-Prenois",
+        }
+    }
+
+    pub fn matches(self, city_id: &str) -> bool {
+        self.slug().is_none_or(|slug| slug == city_id)
+    }
+
+    pub fn from_slug(s: &str) -> Self {
+        match s {
+            "san-diego" | "sd" => Self::SanDiego,
+            "atlanta" | "atl" => Self::Atlanta,
+            "detroit" | "det" => Self::Detroit,
+            "tokyo" | "tky" => Self::Tokyo,
+            "dijon-prenois" | "dijon" | "dij" => Self::Dijon,
+            _ => Self::All,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct RawCityMapSpec {
+    id: String,
+    iso_code: String,
+    name: String,
+    short: String,
+    subtitle: String,
+    default_light: String,
+    origin_x_m: f64,
+    origin_z_m: f64,
+    span_m: f64,
+    tile_m: f64,
+    tile_px: u32,
+    overview_px: u32,
+    grid_w: i32,
+    grid_h: i32,
+    tiles: Vec<[i32; 2]>,
+    streetlamps_m: Vec<[f64; 2]>,
+}
+
+#[derive(Debug, Clone)]
+pub struct CityMapSpec {
+    pub id: String,
+    pub iso_code: String,
+    pub name: String,
+    pub short: String,
+    pub subtitle: String,
+    pub default_light: LightMode,
+    pub origin_x_m: f64,
+    pub origin_z_m: f64,
+    pub span_m: f64,
+    pub tile_m: f64,
+    pub tile_px: u32,
+    pub overview_px: u32,
+    pub grid_w: i32,
+    pub grid_h: i32,
+    pub tiles: Vec<[i32; 2]>,
+    tile_set: HashSet<(i32, i32)>,
+    pub streetlamps_world: Vec<[f64; 2]>,
+}
+
+impl CityMapSpec {
+    pub fn world_origin(&self) -> (f64, f64) {
+        (
+            self.origin_x_m * WORLD_UNITS_PER_METER,
+            self.origin_z_m * WORLD_UNITS_PER_METER,
+        )
+    }
+
+    pub fn world_span(&self) -> f64 {
+        self.span_m * WORLD_UNITS_PER_METER
+    }
+
+    pub fn tile_world_size(&self) -> f64 {
+        self.tile_m * WORLD_UNITS_PER_METER
+    }
+
+    pub fn world_bounds(&self) -> [f64; 4] {
+        let (ox, oy) = self.world_origin();
+        let span = self.world_span();
+        [ox, oy, span, span]
+    }
+
+    pub fn has_tile(&self, gx: i32, gz: i32) -> bool {
+        self.tile_set.contains(&(gx, gz))
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RouteSpec {
+    pub id: String,
+    pub city_id: String,
+    pub name: String,
+    pub source: String,
+    pub difficulty: String,
+    pub laps: i32,
+    pub length_m: f64,
+    pub sky_clear: f64,
+    pub min_cos: f64,
+    pub pts_x_m: Vec<f64>,
+    pub pts_z_m: Vec<f64>,
+    pub half_w_m: Vec<f64>,
+}
+
+impl RouteSpec {
+    pub fn is_dijon(&self) -> bool {
+        self.id == DIJON_ROUTE_ID
+    }
+
+    pub fn source_badge(&self) -> &'static str {
+        if self.source == "aib-grid" || self.source == "grid" {
+            "AIB GRID"
+        } else if self.source.ends_with(".rac") || self.source == "iso" {
+            "MC3 ISO"
+        } else {
+            "CLASSIC"
+        }
+    }
+
+    pub fn short_display(&self) -> String {
+        let city_tag = match self.city_id.as_str() {
+            "san-diego" => "SD",
+            "atlanta" => "ATL",
+            "detroit" => "DET",
+            "tokyo" => "TKY",
+            _ => "DIJ",
+        };
+        let km = self.length_m / 1000.0;
+        format!("[{city_tag}] {} ({km:.2} km · {})", self.name, self.source_badge())
+    }
+
+    /// Builds a 320-station `TrackData` (using Fortran `corner_` speed profile) and matching
+    /// curb `Barriers` for this route.
+    pub fn build_track_and_barriers(&self, rt: &mut Runtimes) -> (TrackData, Barriers) {
+        if self.is_dijon() {
+            return (rt.build_track(), Barriers::load());
+        }
+        assert_eq!(self.pts_x_m.len(), TRACK_N, "route {} must have 320 stations", self.id);
+        assert_eq!(self.pts_z_m.len(), TRACK_N);
+        assert_eq!(self.half_w_m.len(), TRACK_N);
+
+        let mut out = TrackData::default();
+        for i in 0..TRACK_N {
+            out.pts_x[i] = self.pts_x_m[i] * WORLD_UNITS_PER_METER;
+            out.pts_y[i] = self.pts_z_m[i] * WORLD_UNITS_PER_METER;
+        }
+
+        let mut total_len = 0.0;
+        for i in 0..TRACK_N {
+            let next = (i + 1) % TRACK_N;
+            total_len += (out.pts_x[next] - out.pts_x[i]).hypot(out.pts_y[next] - out.pts_y[i]);
+        }
+        out.total_len = total_len.max(1.0);
+        out.seg_len = out.total_len / TRACK_N as f64;
+
+        for i in 0..TRACK_N {
+            let prev = (i + TRACK_N - 1) % TRACK_N;
+            let next = (i + 1) % TRACK_N;
+            let dx = out.pts_x[next] - out.pts_x[prev];
+            let dy = out.pts_y[next] - out.pts_y[prev];
+            let len = dx.hypot(dy).max(1e-9);
+            let tx = dx / len;
+            let ty = dy / len;
+            out.tan_x[i] = tx;
+            out.tan_y[i] = ty;
+            out.norm_x[i] = -ty;
+            out.norm_y[i] = tx;
+        }
+
+        for i in 0..TRACK_N {
+            let p = (i + TRACK_N - 2) % TRACK_N;
+            let n = (i + 2) % TRACK_N;
+            let a1 = out.tan_y[p].atan2(out.tan_x[p]);
+            let a2 = out.tan_y[n].atan2(out.tan_x[n]);
+            out.curv[i] = norm_angle(a2 - a1) / (4.0 * out.seg_len);
+        }
+
+        // Physical lookahead scaled to station length so Fortran corner speed matches street curvature
+        let ahead = ((140.0 / out.seg_len).round() as isize).clamp(2, 6);
+        for i in 0..TRACK_N {
+            let mut max_abs_c = 0.0f64;
+            for k in -2..=ahead {
+                let idx = (i as isize + k).rem_euclid(TRACK_N as isize) as usize;
+                max_abs_c = max_abs_c.max(out.curv[idx].abs());
+            }
+            out.target_speed[i] = rt.corner_speed(max_abs_c);
+        }
+
+        // Two backward braking envelope passes (identical to languages/c/track.c)
+        for _pass in 0..2 {
+            for i in (0..TRACK_N).rev() {
+                let next_idx = (i + 1) % TRACK_N;
+                let v = out.target_speed[next_idx];
+                let allowed = (v * v + 2.0 * 520.0 * out.seg_len).sqrt();
+                if allowed < out.target_speed[i] {
+                    out.target_speed[i] = allowed;
+                }
+            }
+        }
+
+        out.min_x = 1e9;
+        out.max_x = -1e9;
+        out.min_y = 1e9;
+        out.max_y = -1e9;
+        out.kerb_count = 0;
+        for i in 0..TRACK_N {
+            let px = out.pts_x[i];
+            let py = out.pts_y[i];
+            out.min_x = out.min_x.min(px);
+            out.max_x = out.max_x.max(px);
+            out.min_y = out.min_y.min(py);
+            out.max_y = out.max_y.max(py);
+
+            let c = out.curv[i];
+            if c.abs() > 0.0017 && (out.kerb_count as usize) < MAX_KERBS {
+                out.kerbs[out.kerb_count as usize] = KerbSegment {
+                    idx: i as i32,
+                    side: if c > 0.0 { 1 } else { -1 },
+                };
+                out.kerb_count += 1;
+            }
+            let c_behind = out.curv[(i + TRACK_N - 5) % TRACK_N];
+            if c_behind.abs() > 0.0023 && (out.kerb_count as usize) < MAX_KERBS {
+                out.kerbs[out.kerb_count as usize] = KerbSegment {
+                    idx: i as i32,
+                    side: if c_behind > 0.0 { -1 } else { 1 },
+                };
+                out.kerb_count += 1;
+            }
+        }
+
+        let widths: Vec<f64> = self
+            .half_w_m
+            .iter()
+            .map(|&hw| (hw * WORLD_UNITS_PER_METER).clamp(72.0, 170.0))
+            .collect();
+        let barriers = Barriers::from_symmetric(widths, false);
+        (out, barriers)
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct RawMapCatalog {
+    default_route_id: String,
+    cities: Vec<RawCityMapSpec>,
+    routes: Vec<RouteSpec>,
+}
+
+pub struct TrackCatalog {
+    pub default_route_id: String,
+    pub cities: Vec<CityMapSpec>,
+    pub routes: Vec<RouteSpec>,
+    city_by_id: HashMap<String, usize>,
+    route_by_id: HashMap<String, usize>,
+}
+
+impl TrackCatalog {
+    fn load() -> Self {
+        let raw: RawMapCatalog =
+            serde_json::from_str(MAP_CATALOG_JSON).expect("valid assets/maps/catalog.json");
+        let mut cities = Vec::with_capacity(raw.cities.len());
+        let mut city_by_id = HashMap::with_capacity(raw.cities.len());
+        for (i, c) in raw.cities.into_iter().enumerate() {
+            let default_light = match c.default_light.as_str() {
+                "dusk" => LightMode::Dusk,
+                "night" => LightMode::Night,
+                _ => LightMode::Day,
+            };
+            let tile_set: HashSet<(i32, i32)> = c.tiles.iter().map(|t| (t[0], t[1])).collect();
+            let streetlamps_world: Vec<[f64; 2]> = c
+                .streetlamps_m
+                .into_iter()
+                .map(|[x, z]| [x * WORLD_UNITS_PER_METER, z * WORLD_UNITS_PER_METER])
+                .collect();
+            city_by_id.insert(c.id.clone(), i);
+            cities.push(CityMapSpec {
+                id: c.id,
+                iso_code: c.iso_code,
+                name: c.name,
+                short: c.short,
+                subtitle: c.subtitle,
+                default_light,
+                origin_x_m: c.origin_x_m,
+                origin_z_m: c.origin_z_m,
+                span_m: c.span_m,
+                tile_m: c.tile_m,
+                tile_px: c.tile_px,
+                overview_px: c.overview_px,
+                grid_w: c.grid_w,
+                grid_h: c.grid_h,
+                tiles: c.tiles,
+                tile_set,
+                streetlamps_world,
+            });
+        }
+
+        let mut routes = raw.routes;
+        // Include classic Dijon-Prenois circuit so players can switch seamlessly between MC3 cities & Dijon
+        routes.push(RouteSpec {
+            id: DIJON_ROUTE_ID.to_string(),
+            city_id: DIJON_ROUTE_ID.to_string(),
+            name: "Dijon-Prenois GP".to_string(),
+            source: "circuit".to_string(),
+            difficulty: "classic".to_string(),
+            laps: 3,
+            length_m: 636.8,
+            sky_clear: 1.0,
+            min_cos: 0.72,
+            pts_x_m: Vec::new(),
+            pts_z_m: Vec::new(),
+            half_w_m: Vec::new(),
+        });
+
+        let mut route_by_id = HashMap::with_capacity(routes.len());
+        for (i, r) in routes.iter().enumerate() {
+            route_by_id.insert(r.id.clone(), i);
+        }
+
+        let default_route_id = if route_by_id.contains_key(&raw.default_route_id) {
+            raw.default_route_id
+        } else {
+            routes
+                .first()
+                .map_or_else(|| DIJON_ROUTE_ID.to_string(), |r| r.id.clone())
+        };
+
+        Self {
+            default_route_id,
+            cities,
+            routes,
+            city_by_id,
+            route_by_id,
+        }
+    }
+
+    pub fn city_by_id(&self, id: &str) -> Option<&CityMapSpec> {
+        self.city_by_id.get(id).map(|&i| &self.cities[i])
+    }
+
+    pub fn route_by_id(&self, id: &str) -> Option<&RouteSpec> {
+        self.route_by_id.get(id).map(|&i| &self.routes[i])
+    }
+
+    pub fn filter_routes(&self, filter: CityFilter) -> Vec<usize> {
+        self.routes
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| filter.matches(&r.city_id))
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    pub fn count_by_city(&self, filter: CityFilter) -> usize {
+        self.routes
+            .iter()
+            .filter(|r| filter.matches(&r.city_id))
+            .count()
+    }
+}
+
+pub fn track_catalog() -> &'static TrackCatalog {
+    static CATALOG: OnceLock<TrackCatalog> = OnceLock::new();
+    CATALOG.get_or_init(TrackCatalog::load)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{InputState, SessionKind, WeekendSim};
+
+    #[test]
+    fn track_catalog_loads_all_four_mc3_cities_and_dijon_with_valid_routes() {
+        let cat = track_catalog();
+        assert_eq!(cat.cities.len(), 4, "expected all 4 MC3 open-world cities");
+        for cid in ["san-diego", "atlanta", "detroit", "tokyo"] {
+            let city = cat
+                .city_by_id(cid)
+                .unwrap_or_else(|| panic!("missing MC3 city {cid}"));
+            assert!(!city.tiles.is_empty(), "city {cid} has no tiles");
+            assert!(!city.streetlamps_world.is_empty(), "city {cid} has no streetlamps");
+            assert_eq!(city.tile_px, 1024);
+            assert!(city.span_m >= 2000.0);
+        }
+        assert!(cat.route_by_id(DIJON_ROUTE_ID).is_some());
+        assert!(cat.route_by_id(&cat.default_route_id).is_some());
+
+        let mc3_routes: Vec<_> = cat.routes.iter().filter(|r| !r.is_dijon()).collect();
+        assert!(
+            mc3_routes.len() >= 16,
+            "expected >= 16 MC3 street circuits, got {}",
+            mc3_routes.len()
+        );
+        for rt in mc3_routes {
+            assert_eq!(rt.pts_x_m.len(), TRACK_N);
+            assert_eq!(rt.pts_z_m.len(), TRACK_N);
+            assert_eq!(rt.half_w_m.len(), TRACK_N);
+            assert!(rt.length_m >= 1000.0 && rt.length_m <= 7500.0, "bad length on {}", rt.id);
+            assert!(rt.sky_clear >= 0.70, "too obscured: {} ({})", rt.id, rt.sky_clear);
+        }
+    }
+
+    #[test]
+    fn all_four_mc3_cities_complete_full_ai_laps_cleanly() {
+        let _guard = crate::weekend::tests::REPLAY_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let cat = track_catalog();
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        let input = InputState::default();
+
+        for cf in [
+            CityFilter::SanDiego,
+            CityFilter::Atlanta,
+            CityFilter::Detroit,
+            CityFilter::Tokyo,
+        ] {
+            let matches = cat.filter_routes(cf);
+            assert!(!matches.is_empty(), "no routes for {cf:?}");
+            let route_id = cat.routes[matches[0]].id.clone();
+            assert!(sim.set_track(&route_id), "failed to switch to {route_id}");
+            sim.start_session(SessionKind::Practice, true, false);
+            let mut done = false;
+            for _ in 0..14000 {
+                sim.step(1.0 / 60.0, input, 1024.0, 680.0);
+                if sim.completed.iter().any(|c| c.session == SessionKind::Practice) {
+                    done = true;
+                    break;
+                }
+            }
+            assert!(
+                done,
+                "AI pack failed to finish Practice lap on MC3 route {route_id} (player s={:.1}, lap={}, cp={})",
+                sim.player().s,
+                sim.player().lap,
+                sim.player().next_cp
+            );
+            let splits = sim
+                .completed
+                .iter()
+                .find(|c| c.session == SessionKind::Practice)
+                .unwrap()
+                .splits;
+            assert_eq!(splits, 24, "expected 24 splits on {route_id}, got {splits}");
+        }
+    }
+}

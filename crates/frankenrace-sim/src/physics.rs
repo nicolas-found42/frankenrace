@@ -1,3 +1,4 @@
+use crate::mc3_handling::Mc3PhysicsParams;
 use crate::types::*;
 use frankenrace_runtimes::ffi::{self, Particle, SkidMark, TrackData, TrackQuery};
 use std::f64::consts::{PI, TAU};
@@ -19,6 +20,7 @@ pub const BARRIERS_JSON: &str = include_str!("../../../assets/barriers.json");
 #[derive(Debug, Clone)]
 pub struct Barriers {
     sides: [Vec<f64>; 2],
+    has_dijon_pit_bay: bool,
 }
 
 impl Barriers {
@@ -28,11 +30,24 @@ impl Barriers {
         assert_eq!(parsed.len(), 2);
         Self {
             sides: [parsed[0].clone(), parsed[1].clone()],
+            has_dijon_pit_bay: true,
         }
     }
 
+    pub fn from_symmetric(widths: Vec<f64>, has_dijon_pit_bay: bool) -> Self {
+        assert_eq!(widths.len(), TRACK_N);
+        Self {
+            sides: [widths.clone(), widths],
+            has_dijon_pit_bay,
+        }
+    }
+
+    pub fn is_dijon(&self) -> bool {
+        self.has_dijon_pit_bay
+    }
+
     pub fn limit(&self, station: f64, lat: f64) -> f64 {
-        if lat > 0.0 && (station >= 257.0 || station <= 13.0) {
+        if self.has_dijon_pit_bay && lat > 0.0 && (station >= 257.0 || station <= 13.0) {
             return if (280.3..=307.8).contains(&station) {
                 105.0
             } else {
@@ -120,7 +135,14 @@ pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
 }
 
 pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState {
-    let grid_s = TRACK_N as f64 - 4.2 - grid_index as f64 * 2.4;
+    // Keep Dijon-Prenois exact (seg_len ~= 20.12 -> step 2.4 stations), and keep physical ~48u
+    // car spacing on longer MC3 open-world city circuits.
+    let scale = if track.seg_len > 25.0 {
+        (20.12 / track.seg_len).clamp(0.22, 1.0)
+    } else {
+        1.0
+    };
+    let grid_s = TRACK_N as f64 - 4.2 * scale - grid_index as f64 * 2.4 * scale;
     let grid_lane = if grid_index.is_multiple_of(2) { -26.0 } else { 26.0 };
     let (x, y, angle) = ffi::track_sample_at_s(track, grid_s, grid_lane);
     let info = ffi::track_query(track, x, y, grid_s.floor() as i32);
@@ -195,9 +217,13 @@ pub struct CarBasis {
     pub abs_lat: f64,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn step_car_dynamics(
     car: &mut CarState,
     track: &TrackData,
+    barriers: &Barriers,
+    handling: &Mc3PhysicsParams,
+    slipstream: f64,
     sector_cap: f64,
     dt: f64,
     fx: &mut Effects,
@@ -215,19 +241,29 @@ pub fn step_car_dynamics(
     car.seg_idx = pre.seg_idx;
     car.s = pre.s;
     car.lat = pre.lat;
-    car.on_grass = pre.lat.abs() > ROAD_HALF_W + 6.0;
+    car.on_grass = if barriers.is_dijon() {
+        pre.lat.abs() > ROAD_HALF_W + 6.0
+    } else {
+        pre.lat.abs() > barriers.limit(pre.s, pre.lat) - 2.0
+    };
 
     if car.boost_timer > 0.0 {
         car.boost_timer -= dt;
     }
-    let max_fwd = sector_cap.min((MAX_SPEED + if car.boost_timer > 0.0 { 48.0 } else { 0.0 }) * car.grip);
-    let accel_rate = 735.0 * car.grip;
-    let brake_rate = 940.0 * car.grip;
+    let boost_add = if car.boost_timer > 0.0 {
+        handling.boost_bonus_u
+    } else {
+        0.0
+    };
+    let draft_add = slipstream.clamp(0.0, 1.0) * 28.0;
+    let max_fwd = sector_cap.min((handling.top_speed_u + boost_add + draft_add) * car.grip);
+    let accel_rate = handling.accel_rate * car.grip;
+    let brake_rate = handling.brake_rate * car.grip;
     let max_rev = -215.0;
 
     car.braking_visual = false;
     if car.throttle > 0.0 {
-        let headroom = (1.0 - (v_fwd / max_fwd) * 0.82).clamp(0.14, 1.0);
+        let headroom = (1.0 - (v_fwd / max_fwd.max(1.0)) * 0.82).clamp(0.14, 1.0);
         v_fwd += car.throttle * accel_rate * headroom * dt;
     }
     if car.brake > 0.0 {
@@ -245,14 +281,20 @@ pub fn step_car_dynamics(
 
     let total_spd = v_fwd.hypot(v_lat);
     let low_ramp = (total_spd / 85.0).clamp(0.0, 1.0);
-    let high_taper = 1.0 - 0.26 * (total_spd / 640.0).clamp(0.0, 1.0);
+    let high_taper = 1.0 - 0.26 * (total_spd / handling.top_speed_u.max(500.0)).clamp(0.0, 1.0);
     let rev_dir = if v_fwd >= -12.0 { 1.0 } else { -1.0 };
     let drift_boost = if car.handbrake { 1.3 } else { 1.0 };
-    let target_ang_vel = car.steer * rev_dir * 3.35 * low_ramp * high_taper * drift_boost;
+    let target_ang_vel =
+        car.steer * rev_dir * handling.max_ang_vel * low_ramp * high_taper * drift_boost;
     car.ang_vel = lerp(
         car.ang_vel,
         target_ang_vel,
-        (dt * if car.handbrake { 11.0 } else { 15.0 }).clamp(0.0, 1.0),
+        (dt * if car.handbrake {
+            handling.yaw_settle_hb
+        } else {
+            handling.yaw_settle
+        })
+        .clamp(0.0, 1.0),
     );
     car.angle = norm_angle(car.angle + car.ang_vel * dt);
 
@@ -261,20 +303,26 @@ pub fn step_car_dynamics(
     let nrx = -nfy;
     let nry = nfx;
     if car.handbrake && car.steer.abs() > 0.1 && v_fwd > 130.0 {
-        v_lat -= car.steer * 210.0 * dt;
+        v_lat -= car.steer * handling.hb_kick * dt;
     }
-    let mut fwd_drag = if car.throttle > 0.0 { 0.34 } else { 1.15 };
+    let draft_cut = 1.0 - slipstream.clamp(0.0, 1.0) * handling.slipstream_drag_cut;
+    let mut fwd_drag = if car.throttle > 0.0 {
+        handling.fwd_drag_on * draft_cut
+    } else {
+        1.15
+    };
     if car.on_grass {
-        fwd_drag += 2.65;
+        // Scaled by MC3 physicslib/grass.physicst surface friction
+        fwd_drag += 2.65 * (1.0 / handling.grass_friction.max(0.5));
     }
     let lat_grip = if car.handbrake {
-        2.05
+        handling.lat_grip_hb
     } else if car.on_grass {
-        4.1
+        4.1 * handling.grass_friction
     } else if v_lat.abs() > 135.0 {
-        5.4
+        handling.lat_grip_slide
     } else {
-        8.8
+        handling.lat_grip_base
     };
     v_fwd *= (-fwd_drag * dt).exp();
     v_lat *= (-lat_grip * car.grip * dt).exp();
@@ -296,7 +344,7 @@ pub fn step_car_dynamics(
         car.drift_charge = (car.drift_charge + dt).min(1.2);
     } else {
         if car.drift_charge > 0.42 && !car.handbrake && car.throttle > 0.0 && !car.on_grass {
-            car.boost_timer = 0.38;
+            car.boost_timer = handling.boost_dur_s;
             for p in 0..6 {
                 fx.spawn_particle(
                     car.x - nfx * 24.0,
@@ -444,4 +492,84 @@ pub fn resolve_barrier_collision(
         );
     }
     (tk, impact_norm)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mc3_handling::mc3_handling_catalog;
+
+    #[test]
+    fn mc3_physics_differentiates_hummer_charger_murcielago_and_ducati() {
+        let mut rt = frankenrace_runtimes::Runtimes::new(None).expect("Runtimes");
+        let track = rt.build_track();
+        let barriers = Barriers::load();
+        let hcat = mc3_handling_catalog();
+
+        let p_hummer = hcat
+            .by_mc3_code("vp_hummer_02")
+            .expect("hummer")
+            .to_sim_params(hcat.grass_friction);
+        let p_charger = hcat
+            .by_mc3_code("vp_charger_69")
+            .expect("charger")
+            .to_sim_params(hcat.grass_friction);
+        let p_murc = hcat
+            .by_mc3_code("vp_murcielago_04")
+            .expect("murcielago")
+            .to_sim_params(hcat.grass_friction);
+        let p_ducati = hcat
+            .by_mc3_code("vp_ducati_999r_04")
+            .expect("ducati")
+            .to_sim_params(hcat.grass_friction);
+
+        // 1. Straight-line acceleration test: 1.5s full throttle from standstill
+        let run_accel = |params: &Mc3PhysicsParams, slipstream: f64| -> f64 {
+            let mut car = create_car(&track, CAR_DEFS[3], 0);
+            car.throttle = 1.0;
+            let mut fx = Effects::default();
+            let mut rng = Rng::new(7);
+            for _ in 0..90 {
+                step_car_dynamics(&mut car, &track, &barriers, params, slipstream, CLEAR_SPEED_CAP, 1.0 / 60.0, &mut fx, &mut rng);
+            }
+            car.v_fwd
+        };
+        let v_hummer = run_accel(&p_hummer, 0.0);
+        let v_murc = run_accel(&p_murc, 0.0);
+        let v_ducati = run_accel(&p_ducati, 0.0);
+        let v_murc_draft = run_accel(&p_murc, 1.0);
+        assert!(
+            v_ducati > v_hummer + 60.0 && v_murc > v_hummer + 55.0,
+            "expected exotic/superbike to out-accelerate Hummer: hummer={v_hummer:.1}, murc={v_murc:.1}, ducati={v_ducati:.1}"
+        );
+        assert!(
+            v_murc_draft > v_murc + 5.0,
+            "expected MC3 slipstream draft to boost speed: clean={v_murc:.1}, draft={v_murc_draft:.1}"
+        );
+
+        // 2. Handbrake drift slip test: muscle car ('69 Charger) kicks wider slip than planted AWD Murcielago
+        let run_drift = |params: &Mc3PhysicsParams| -> f64 {
+            let mut car = create_car(&track, CAR_DEFS[3], 0);
+            car.vx = car.angle.cos() * 420.0;
+            car.vy = car.angle.sin() * 420.0;
+            car.speed = 420.0;
+            car.throttle = 0.6;
+            car.steer = 1.0;
+            car.handbrake = true;
+            let mut fx = Effects::default();
+            let mut rng = Rng::new(11);
+            let mut peak_lat = 0.0f64;
+            for _ in 0..35 {
+                step_car_dynamics(&mut car, &track, &barriers, params, 0.0, CLEAR_SPEED_CAP, 1.0 / 60.0, &mut fx, &mut rng);
+                peak_lat = peak_lat.max(car.v_lat.abs());
+            }
+            peak_lat
+        };
+        let slip_charger = run_drift(&p_charger);
+        let slip_murc = run_drift(&p_murc);
+        assert!(
+            slip_charger > slip_murc + 15.0,
+            "expected loose '69 Charger to drift wider than planted Murcielago: charger={slip_charger:.1}, murc={slip_murc:.1}"
+        );
+    }
 }
