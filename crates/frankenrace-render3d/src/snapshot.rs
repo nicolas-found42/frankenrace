@@ -199,9 +199,12 @@ pub struct Skid3d {
 #[derive(Debug, Clone, Copy)]
 pub struct Particle3d {
     pub pos: Vec3,
+    pub vel: Vec3,
     pub size_m: f32,
+    /// Remaining life fraction `1.0 -> 0.0` (age = `1.0 - life_frac`).
     pub alpha: f32,
     pub color_id: u32,
+    pub seed: f32,
 }
 
 #[derive(Debug, Clone)]
@@ -490,15 +493,26 @@ impl Visual3dTracker {
             .fx
             .particles
             .iter()
-            .filter(|p| p.life > 0.0)
-            .map(|p| {
+            .enumerate()
+            .filter(|(_, p)| p.life > 0.0)
+            .map(|(idx, p)| {
                 let frac = (p.life / p.max_life.max(1e-3)).clamp(0.0, 1.0);
-                let rise = (1.0 - frac) * 1.1;
+                let age = 1.0 - frac;
+                let color_id = p.color_id.round().max(0.0) as u32;
+                // Keep tire smoke/spray close to the road surface so puffs trail behind wheels
+                // instead of hovering above the rear spoiler like floating bokeh circles.
+                let rise = if color_id == 2 {
+                    age * 0.34
+                } else {
+                    age * 0.48
+                };
                 Particle3d {
-                    pos: Vec3::new(p.x / scale, player_elev + 0.22 + rise, p.y / scale),
-                    size_m: (p.size / scale).max(0.18),
+                    pos: Vec3::new(p.x / scale, player_elev + 0.14 + rise, p.y / scale),
+                    vel: Vec3::new(p.vx / scale, 0.28, p.vy / scale),
+                    size_m: (p.size / scale).clamp(0.12, 0.42),
                     alpha: frac,
-                    color_id: p.color_id.round().max(0.0) as u32,
+                    color_id,
+                    seed: ((idx as f32 * 0.371) + p.max_life * 11.3).fract(),
                 }
             })
             .collect();

@@ -228,21 +228,21 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
         let v0 = cum_dist[i] * 0.12;
         let v1 = cum_dist[i + 1] * 0.12;
 
-        // Main asphalt ribbon (slightly cambered at center for drainage realism)
-        let l0 = c0 - r0 * hw0;
-        let r_0 = c0 + r0 * hw0;
-        let l1 = c1 - r1 * hw1;
-        let r_1 = c1 + r1 * hw1;
-        // Upward normal (+Y): l0 -> l1 -> r_1 -> r_0
+        // Main asphalt ribbon (overlaps 0.14m under kerb inner edge to eliminate any white road/shoulder seam)
+        let l0 = c0 - r0 * (hw0 + 0.14);
+        let r_0 = c0 + r0 * (hw0 + 0.14);
+        let l1 = c1 - r1 * (hw1 + 0.14);
+        let r_1 = c1 + r1 * (hw1 + 0.14);
+        // Upward normal (+Y): l0 -> r_0 -> r_1 -> l1
         wb.push_quad(
             l0,
-            l1,
-            r_1,
             r_0,
+            r_1,
+            l1,
             [0.0, v0],
-            [0.0, v1],
-            [1.0, v1],
             [1.0, v0],
+            [1.0, v1],
+            [0.0, v1],
             [56, 59, 64, 255],
             BUCKET_ROAD,
             Some(1), // road asphalt surface
@@ -250,69 +250,71 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
 
         // Crisp painted white track edge lines
         for side in [-1.0f32, 1.0f32] {
-            let e_in0 = c0 + r0 * (side * (hw0 - 0.36)) + Vec3::Y * 0.015;
-            let e_out0 = c0 + r0 * (side * (hw0 - 0.08)) + Vec3::Y * 0.015;
-            let e_in1 = c1 + r1 * (side * (hw1 - 0.36)) + Vec3::Y * 0.015;
-            let e_out1 = c1 + r1 * (side * (hw1 - 0.08)) + Vec3::Y * 0.015;
+            let e_in0 = c0 + r0 * (side * (hw0 - 0.36)) + Vec3::Y * 0.008;
+            let e_out0 = c0 + r0 * (side * (hw0 - 0.10)) + Vec3::Y * 0.008;
+            let e_in1 = c1 + r1 * (side * (hw1 - 0.36)) + Vec3::Y * 0.008;
+            let e_out1 = c1 + r1 * (side * (hw1 - 0.10)) + Vec3::Y * 0.008;
             if side > 0.0 {
                 wb.push_quad(
                     e_in0,
-                    e_in1,
-                    e_out1,
                     e_out0,
+                    e_out1,
+                    e_in1,
                     [0.0, v0],
-                    [0.0, v1],
-                    [1.0, v1],
                     [1.0, v0],
-                    [236, 238, 240, 255],
+                    [1.0, v1],
+                    [0.0, v1],
+                    [196, 200, 204, 255],
                     BUCKET_ROAD,
                     None,
                 );
             } else {
                 wb.push_quad(
                     e_out0,
-                    e_out1,
-                    e_in1,
                     e_in0,
+                    e_in1,
+                    e_out1,
                     [0.0, v0],
-                    [0.0, v1],
-                    [1.0, v1],
                     [1.0, v0],
-                    [236, 238, 240, 255],
+                    [1.0, v1],
+                    [0.0, v1],
+                    [196, 200, 204, 255],
                     BUCKET_ROAD,
                     None,
                 );
             }
         }
     }
-    // Checkered start/finish line across S=0
+    // Checkered start/finish line across S=0 (3 rows of crisp 1:1 FIA square tiles)
     {
         let c = centers[0];
         let r = rights[0];
         let a = angles[0];
         let fwd = Vec3::new(a.cos(), 0.0, a.sin());
         let hw = half_widths[0] - 0.4;
-        let squares = 12;
-        for row in 0..2 {
-            let x0 = (row as f32 - 1.0) * 1.1;
-            let x1 = x0 + 1.1;
+        let span_w = 2.0 * hw;
+        let squares = (span_w / 0.95).round().max(12.0) as usize;
+        let tile_sz = span_w / squares as f32;
+        for row in 0..3 {
+            let x0 = (row as f32 - 1.5) * tile_sz;
+            let x1 = x0 + tile_sz;
             for sq in 0..squares {
                 let t0 = -1.0 + 2.0 * (sq as f32 / squares as f32);
                 let t1 = -1.0 + 2.0 * ((sq + 1) as f32 / squares as f32);
                 let col = if (row + sq) % 2 == 0 {
-                    [245, 246, 248, 255]
+                    [236, 238, 240, 255]
                 } else {
-                    [22, 24, 28, 255]
+                    [26, 28, 32, 255]
                 };
                 wb.push_quad(
-                    c + fwd * x0 + r * (hw * t0) + Vec3::Y * 0.022,
-                    c + fwd * x1 + r * (hw * t0) + Vec3::Y * 0.022,
-                    c + fwd * x1 + r * (hw * t1) + Vec3::Y * 0.022,
-                    c + fwd * x0 + r * (hw * t1) + Vec3::Y * 0.022,
+                    c + fwd * x0 + r * (hw * t0) + Vec3::Y * 0.012,
+                    c + fwd * x0 + r * (hw * t1) + Vec3::Y * 0.012,
+                    c + fwd * x1 + r * (hw * t1) + Vec3::Y * 0.012,
+                    c + fwd * x1 + r * (hw * t0) + Vec3::Y * 0.012,
                     [0.0, 0.0],
-                    [1.0, 0.0],
-                    [1.0, 1.0],
                     [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
                     col,
                     BUCKET_ROAD,
                     None,
@@ -358,17 +360,17 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             let k_in1 = c1 + r1 * (side * hw1);
             let k_out1 = c1 + r1 * (side * (hw1 + k_w)) + Vec3::Y * k_h;
 
-            // Kerb / shoulder
+            // Kerb / shoulder (upward +Y normal)
             if side > 0.0 {
                 wb.push_quad(
                     k_in0,
-                    k_in1,
-                    k_out1,
                     k_out0,
+                    k_out1,
+                    k_in1,
                     [0.0, 0.0],
-                    [0.0, 1.0],
-                    [1.0, 1.0],
                     [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
                     k_col,
                     BUCKET_OPAQUE,
                     Some(2), // curb/shoulder
@@ -376,13 +378,13 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             } else {
                 wb.push_quad(
                     k_out0,
-                    k_out1,
-                    k_in1,
                     k_in0,
+                    k_in1,
+                    k_out1,
                     [0.0, 0.0],
-                    [0.0, 1.0],
-                    [1.0, 1.0],
                     [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
                     k_col,
                     BUCKET_OPAQUE,
                     Some(2),
@@ -423,26 +425,26 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             if side > 0.0 {
                 wb.push_quad(
                     k_out0,
-                    k_out1,
-                    v_out1,
                     v_out0,
+                    v_out1,
+                    k_out1,
                     [0.0, 0.0],
-                    [0.0, 1.0],
-                    [1.0, 1.0],
                     [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
                     verge_col,
                     BUCKET_OPAQUE,
                     Some(3),
                 );
                 wb.push_quad(
                     v_out0,
-                    v_out1,
-                    h_out1,
                     h_out0,
+                    h_out1,
+                    v_out1,
                     [0.0, 0.0],
-                    [0.0, 1.0],
-                    [1.0, 1.0],
                     [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
                     hill_col,
                     BUCKET_OPAQUE,
                     None,
@@ -450,26 +452,26 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             } else {
                 wb.push_quad(
                     v_out0,
-                    v_out1,
-                    k_out1,
                     k_out0,
+                    k_out1,
+                    v_out1,
                     [0.0, 0.0],
-                    [0.0, 1.0],
-                    [1.0, 1.0],
                     [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
                     verge_col,
                     BUCKET_OPAQUE,
                     Some(3),
                 );
                 wb.push_quad(
                     h_out0,
-                    h_out1,
-                    v_out1,
                     v_out0,
+                    v_out1,
+                    h_out1,
                     [0.0, 0.0],
-                    [0.0, 1.0],
-                    [1.0, 1.0],
                     [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
                     hill_col,
                     BUCKET_OPAQUE,
                     None,
@@ -518,18 +520,45 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             }
         }
 
-        // Trackside stadium floodlight poles + warm streetlamp points every 10 segments
+        // Trackside stadium floodlight poles with steel cantilever mounting arms + fixture hoods
         if i % 10 == 0 {
             let side = if (i / 10) % 2 == 0 { 1.0 } else { -1.0 };
             let base_p = c0 + r0 * (side * (hw0 + 11.2));
+            let fwd_p = Vec3::new(angles[i].cos(), 0.0, angles[i].sin());
+            let inward = -r0 * side;
+            // Concrete plinth base + tapered steel mast
             wb.push_box(
-                base_p + Vec3::new(-0.18, 0.0, -0.18),
-                base_p + Vec3::new(0.18, 9.5, 0.18),
-                [110, 116, 126, 255],
+                base_p + Vec3::new(-0.34, 0.0, -0.34),
+                base_p + Vec3::new(0.34, 0.45, 0.34),
+                [142, 146, 152, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                base_p + Vec3::new(-0.15, 0.45, -0.15),
+                base_p + Vec3::new(0.15, 9.45, 0.15),
+                [98, 105, 116, 255],
+                BUCKET_OPAQUE,
+            );
+            // Cantilever mounting arm physically connecting pole mast to luminaire head (oriented along track normal)
+            let arm_p0 = base_p + Vec3::Y * 9.05;
+            let arm_p1 = base_p + Vec3::Y * 9.32 + inward * 2.25;
+            let arm_w = fwd_p * 0.09;
+            let arm_h = Vec3::Y * 0.14;
+            // Top, bottom, and both side faces of cantilever boom
+            wb.push_quad(arm_p0 - arm_w + arm_h, arm_p1 - arm_w + arm_h, arm_p1 + arm_w + arm_h, arm_p0 + arm_w + arm_h, [0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [92, 98, 108, 255], BUCKET_OPAQUE, None);
+            wb.push_quad(arm_p0 + arm_w, arm_p1 + arm_w, arm_p1 - arm_w, arm_p0 - arm_w, [0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [72, 78, 86, 255], BUCKET_OPAQUE, None);
+            wb.push_quad(arm_p0 + arm_w, arm_p0 + arm_w + arm_h, arm_p1 + arm_w + arm_h, arm_p1 + arm_w, [0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [84, 90, 100, 255], BUCKET_OPAQUE, None);
+            wb.push_quad(arm_p1 - arm_w, arm_p1 - arm_w + arm_h, arm_p0 - arm_w + arm_h, arm_p0 - arm_w, [0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [84, 90, 100, 255], BUCKET_OPAQUE, None);
+            // Dark anodized metal luminaire hood sitting cleanly at end of cantilever arm
+            let lamp_pos = arm_p1 - Vec3::Y * 0.08;
+            wb.push_box(
+                lamp_pos + Vec3::new(-0.36, 0.02, -0.36),
+                lamp_pos + Vec3::new(0.36, 0.18, 0.36),
+                [46, 52, 62, 255],
                 BUCKET_OPAQUE,
             );
             wb.lamps.push(StreetlampPoint {
-                pos: (base_p + Vec3::Y * 9.2 - r0 * (side * 2.2)).to_array(),
+                pos: lamp_pos.to_array(),
                 radius_m: 34.0,
                 color: [1.0, 0.86, 0.66],
                 intensity: 1.5,
@@ -545,21 +574,34 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
         let fwd = Vec3::new(a.cos(), 0.0, a.sin());
         let span = half_widths[0] + 3.2;
 
-        // Left & right gantry towers + bridge beam (axis-aligned approximation along track frame via quads)
+        // Left & right gantry towers with concrete plinth footings + steel collar trim
         for side in [-1.0f32, 1.0f32] {
             let p = c + r * (side * span);
             wb.push_box(
-                p + Vec3::new(-0.7, 0.0, -0.7),
-                p + Vec3::new(0.7, 7.6, 0.7),
-                [215, 220, 226, 255],
+                p + Vec3::new(-1.05, 0.0, -1.05),
+                p + Vec3::new(1.05, 0.75, 1.05),
+                [122, 128, 136, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p + Vec3::new(-0.72, 0.75, -0.72),
+                p + Vec3::new(0.72, 7.65, 0.72),
+                [198, 204, 212, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p + Vec3::new(-0.84, 5.95, -0.84),
+                p + Vec3::new(0.84, 6.22, 0.84),
+                [52, 58, 68, 255],
                 BUCKET_OPAQUE,
             );
         }
-        // Overhead bridge beam spanning left to right
+        // Overhead bridge beam spanning left to right + crisp red FIA motorsport trim fascia
         let g_l = c - r * span + Vec3::Y * 6.2;
         let g_r = c + r * span + Vec3::Y * 6.2;
         let thick = fwd * 1.1;
         let h_vec = Vec3::Y * 1.4;
+        let trim_h = Vec3::Y * 0.22;
         wb.push_quad(
             g_l - thick,
             g_l - thick + h_vec,
@@ -569,7 +611,20 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             [0.0, 1.0],
             [1.0, 1.0],
             [1.0, 0.0],
-            [24, 28, 38, 255],
+            [28, 34, 46, 255],
+            BUCKET_OPAQUE,
+            None,
+        );
+        wb.push_quad(
+            g_l - thick - fwd * 0.04 + h_vec - trim_h,
+            g_l - thick - fwd * 0.04 + h_vec,
+            g_r - thick - fwd * 0.04 + h_vec,
+            g_r - thick - fwd * 0.04 + h_vec - trim_h,
+            [0.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 0.0],
+            [208, 36, 44, 255],
             BUCKET_OPAQUE,
             None,
         );
@@ -582,7 +637,7 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             [0.0, 1.0],
             [1.0, 1.0],
             [1.0, 0.0],
-            [24, 28, 38, 255],
+            [28, 34, 46, 255],
             BUCKET_OPAQUE,
             None,
         );
@@ -595,38 +650,78 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             [0.0, 1.0],
             [1.0, 1.0],
             [1.0, 0.0],
-            [218, 34, 42, 255],
+            [208, 36, 44, 255],
             BUCKET_OPAQUE,
             None,
         );
 
-        // Pit building & main grandstand along the front straight
+        // Architectural pit complex (plinth + garage bays + glazed race-control band + overhanging roof fascia)
+        // and stepped main grandstand with canopy roof along the front straight
         for k in -2..=3 {
             let p_pit = c + fwd * (k as f32 * 22.0) + r * (half_widths[0] + 22.0);
             wb.push_box(
-                p_pit + Vec3::new(-9.0, 0.0, -7.0),
-                p_pit + Vec3::new(9.0, 6.8, 7.0),
-                [214, 218, 224, 255],
+                p_pit + Vec3::new(-9.4, 0.0, -7.2),
+                p_pit + Vec3::new(9.4, 0.5, 7.2),
+                [128, 134, 142, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p_pit + Vec3::new(-9.0, 0.5, -6.8),
+                p_pit + Vec3::new(9.0, 6.4, 6.8),
+                [196, 202, 210, 255],
+                BUCKET_OPAQUE,
+            );
+            // Dark glazed upper control-room band + dark pit-bay doors
+            wb.push_box(
+                p_pit + Vec3::new(-8.6, 3.8, -7.0),
+                p_pit + Vec3::new(8.6, 5.2, 7.0),
+                [36, 48, 64, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p_pit + Vec3::new(-9.6, 6.35, -7.6),
+                p_pit + Vec3::new(9.6, 6.95, 7.6),
+                [54, 62, 74, 255],
                 BUCKET_OPAQUE,
             );
             let p_stand = c + fwd * (k as f32 * 24.0) - r * (half_widths[0] + 24.0);
             wb.push_box(
-                p_stand + Vec3::new(-10.0, 0.0, -8.0),
-                p_stand + Vec3::new(10.0, 9.5, 8.0),
-                [54, 62, 76, 255],
+                p_stand + Vec3::new(-10.2, 0.0, -8.2),
+                p_stand + Vec3::new(10.2, 3.2, 8.2),
+                [66, 74, 88, 255],
                 BUCKET_OPAQUE,
             );
+            wb.push_box(
+                p_stand + Vec3::new(-9.8, 3.2, -6.4),
+                p_stand + Vec3::new(9.8, 6.6, 6.4),
+                [52, 60, 74, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p_stand + Vec3::new(-10.6, 9.2, -8.6),
+                p_stand + Vec3::new(10.6, 9.8, 8.6),
+                [188, 194, 202, 255],
+                BUCKET_OPAQUE,
+            );
+            for post_x in [-9.4f32, 0.0, 9.4] {
+                wb.push_box(
+                    p_stand + Vec3::new(post_x - 0.25, 6.4, -7.8),
+                    p_stand + Vec3::new(post_x + 0.25, 9.3, -7.3),
+                    [110, 118, 128, 255],
+                    BUCKET_OPAQUE,
+                );
+            }
         }
     }
     wb.finish_group(BUCKET_OPAQUE, env_start);
 
-    // ---- Group 3: Floodlight glowing heads (BUCKET_NEON = 3 -> HDR bloom!) ----
+    // ---- Group 3: Floodlight glowing lenses (sleek recessed downward lens; soft radial FX halo added in renderer) ----
     let neon_start = wb.indices.len() as u32;
     for lamp in &wb.lamps.clone() {
         let p = Vec3::from_array(lamp.pos);
         wb.push_box(
-            p - Vec3::splat(0.35),
-            p + Vec3::splat(0.35),
+            p + Vec3::new(-0.22, -0.04, -0.22),
+            p + Vec3::new(0.22, 0.03, 0.22),
             [255, 232, 184, 255],
             BUCKET_NEON,
         );

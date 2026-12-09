@@ -495,6 +495,35 @@ impl WeekendSim {
         }
     }
 
+    fn ambient_tire_temp_c(&self) -> f64 {
+        let base = match self.light {
+            LightMode::Day => 54.0,
+            LightMode::Dusk => 44.0,
+            LightMode::Night => 36.0,
+        };
+        let wet_cool = self.max_water.clamp(0.0, 1.0) * 14.0;
+        (base - wet_cool).clamp(22.0, 60.0)
+    }
+
+    fn seed_ambient_tire_temps(&mut self) {
+        let amb_temp = self.ambient_tire_temp_c();
+        for i in 0..self.cars.len() {
+            let front_frac = self.effective_running_gear(self.cars[i].name).front_drive_fraction;
+            self.cars[i].dynamics.seed_ambient_tires(amb_temp, front_frac);
+        }
+    }
+
+    pub fn set_weather_preset(&mut self, wet: f64, rain: f64) {
+        let w = wet.clamp(0.0, 1.0);
+        let r = rain.clamp(0.0, 1.0);
+        self.water = [w; 6];
+        self.showers = [r; 6];
+        self.max_water = w;
+        if self.phase == RacePhase::Countdown && self.race_time <= 0.01 {
+            self.seed_ambient_tire_temps();
+        }
+    }
+
     pub fn start_from_grid(&mut self) {
         if self.started {
             return;
@@ -705,20 +734,63 @@ impl WeekendSim {
         self.legend_fade_timer = 9.0;
         self.cam_shake = 0.0;
         self.pursuit_angle = None;
-        let (px, py) = {
-            let player = self.player();
-            (player.x, player.y)
-        };
-        // Seed initial 3D elevation from active route + `*_bnd.pck` world collider
-        let route_ref = self.active_route();
-        for car in &mut self.cars {
+        // Clamp grid slots strictly inside drivable road bounds (margin from curbs) and seed 3D elevation
+        let route_ref = self.active_route().clone();
+        let scale = crate::WORLD_UNITS_PER_METER;
+        for i in 0..self.cars.len() {
+            let gear = self.effective_running_gear(self.cars[i].name);
+            let half_w_u = gear.width_m * 0.5 * scale;
+            let bar_lim = self
+                .barriers
+                .limit(self.cars[i].s, self.cars[i].lat)
+                .max(half_w_u + 12.0);
+            let max_lat = (bar_lim - half_w_u - 1.15 * scale).max(8.0);
+            let mut target_lat = self.cars[i].lat.clamp(-max_lat, max_lat);
+            // If `*_bnd.pck` collider is active, pull inward if either wheel edge lands on sidewalk/wall
+            if let Some(col) = &self.world_collider {
+                let (elev_est, _) = route_ref.elevation_and_grade_at(self.cars[i].s).unwrap_or((0.0, 0.0));
+                let is_curb_or_sidewalk = |lat_u: f64| -> bool {
+                    let (cx, cy, ang) = ffi::track_sample_at_s(&self.track, self.cars[i].s, lat_u);
+                    let (sa, ca) = ang.sin_cos();
+                    let probes = [0.0, -(half_w_u + 0.35 * scale), half_w_u + 0.35 * scale];
+                    probes.iter().any(|&off| {
+                        let px = ((cx - sa * off) / scale) as f32;
+                        let pz = ((cy + ca * off) / scale) as f32;
+                        col.sample_ground(px, pz, elev_est as f32)
+                            .is_some_and(|h| matches!(h.surface.id, 21 | 25 | 8 | 26))
+                    })
+                };
+                if is_curb_or_sidewalk(target_lat) {
+                    let sign = if target_lat >= 0.0 { 1.0 } else { -1.0 };
+                    for step in 1..=6 {
+                        let cand = target_lat - sign * (step as f64) * 0.65 * scale;
+                        if !is_curb_or_sidewalk(cand) {
+                            target_lat = cand;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (target_lat - self.cars[i].lat).abs() > 0.5 {
+                let (nx, ny, nang) = ffi::track_sample_at_s(&self.track, self.cars[i].s, target_lat);
+                let info = ffi::track_query(&self.track, nx, ny, self.cars[i].seg_idx);
+                let car = &mut self.cars[i];
+                car.x = nx;
+                car.y = ny;
+                car.angle = nang;
+                car.s = info.s;
+                car.seg_idx = info.seg_idx;
+                car.lat = info.lat;
+            }
+
+            let car = &mut self.cars[i];
             let (mut elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
             let mut pitch = grade.atan();
             let mut roll = 0.0;
             if let Some(col) = &self.world_collider
                 && let Some(hit) = col.sample_ground(
-                    (car.x / crate::WORLD_UNITS_PER_METER) as f32,
-                    (car.y / crate::WORLD_UNITS_PER_METER) as f32,
+                    (car.x / scale) as f32,
+                    (car.y / scale) as f32,
                     elev as f32,
                 )
             {
@@ -735,6 +807,11 @@ impl WeekendSim {
             car.road_pitch_rad = pitch;
             car.road_roll_rad = roll;
         }
+        self.seed_ambient_tire_temps();
+        let (px, py) = {
+            let player = self.player();
+            (player.x, player.y)
+        };
         self.cam_x = px;
         self.cam_y = py;
         self.cam_zoom = 1.0;
@@ -876,12 +953,18 @@ impl WeekendSim {
             }
             if self.green {
                 self.phase = RacePhase::Racing;
-                self.go_banner_timer = 1.05;
+                self.race_time = 0.0;
+                for c in &mut self.cars {
+                    c.lap_start_time = 0.0;
+                }
+                self.go_banner_timer = 0.65;
                 self.audio.play_countdown_beep(true);
             }
+            let amb_temp = self.ambient_tire_temp_c();
             let gamepad = input.active_gamepad();
             for i in 0..self.cars.len() {
                 let lock = self.effective_running_gear(self.cars[i].name).steering_lock_rad;
+                let front_frac = self.effective_running_gear(self.cars[i].name).front_drive_fraction;
                 let car = &mut self.cars[i];
                 if car.is_player && !self.auto_drive {
                     car.steer = gamepad.map_or_else(
@@ -892,6 +975,7 @@ impl WeekendSim {
                 car.vx = 0.0;
                 car.vy = 0.0;
                 car.speed = 0.0;
+                car.dynamics.seed_ambient_tires(amb_temp, front_frac);
                 car.wheel_angle = lerp(
                     car.wheel_angle,
                     car.steer.clamp(-1.0, 1.0) * lock,
@@ -1534,18 +1618,30 @@ impl WeekendSim {
         let wheelbase = gear.wheelbase_m * SCALE;
         let heading = car.angle + 0.12 * car.ang_vel;
 
-        let mut gap = TRACK_N as f64;
+        let mut gap_m = 1e6_f64;
         let mut offset = 0.0;
+        let seg_m = self.track.seg_len / SCALE;
         for (j, other) in self.cars.iter().enumerate() {
             if j == i || other.pit_phase >= 2 || other.finished {
                 continue;
             }
-            let ahead = (other.s - c_s).rem_euclid(TRACK_N as f64);
-            if ahead > 0.0 && ahead < gap {
-                gap = ahead;
-                offset = other.lat;
+            let signed_s = wrap_delta(c_s, other.s, TRACK_N as f64);
+            let signed_m = signed_s * seg_m;
+            // Detect both cars ahead (up to 24m) and side-by-side overlaps (-5.5m..0m)
+            // so AI cars never steer across a rival's fender or wing endplate!
+            if signed_m > -5.5 && signed_m < 24.0 {
+                let eff_gap = if signed_m <= 0.0 {
+                    1.0
+                } else {
+                    signed_m
+                };
+                if eff_gap < gap_m {
+                    gap_m = eff_gap;
+                    offset = other.lat;
+                }
             }
         }
+        let gap = gap_m / seg_m.max(1e-6);
 
         let may_pit = !self.cars[i].finished
             && self.session.allow_pit()

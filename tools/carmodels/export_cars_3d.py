@@ -187,7 +187,12 @@ def classify_node(name: str) -> int | None:
     lo = name.lower()
     if "drop_shadow" in lo or "dropshadow" in lo or lo == "shadow" or "_shadow" in lo:
         return None
-    is_wheel = any(k in lo for k in ("wheel", "tire", "tyre", "rim", "whl")) and "steering" not in lo and "well" not in lo
+    is_wheel = (
+        any(k in lo for k in ("wheel", "tire", "tyre", "rim", "whl"))
+        and "steer" not in lo
+        and "well" not in lo
+        and "spare" not in lo
+    )
     if is_wheel:
         is_front = any(k in lo for k in ("front", "_f_", "_fl", "_fr", "fl_", "fr_", "whl_f"))
         is_rear = any(k in lo for k in ("rear", "back", "_r_", "_rl", "_rr", "rl_", "rr_", "whl_r"))
@@ -208,23 +213,88 @@ def classify_node(name: str) -> int | None:
 
 def classify_material(
     mat_name: str,
+    node_name: str,
     node_id: int,
     has_tex: bool,
-    base_rgb: tuple[float, float, float],
+    base_rgba: tuple[float, float, float, float],
     metallic: float,
     roughness: float,
     alpha_mode: str,
     emissive: tuple[float, float, float],
     game: str,
+    source_shader: str = "",
 ) -> tuple[int, float] | None:
-    """Returns `(material_kind, clearcoat)` or `None` to skip (`drop_shadow`)."""
+    """Returns `(material_kind, clearcoat)` or `None` to skip (`drop_shadow`, transparent lamp covers, zero-alpha placeholders)."""
     lo = mat_name.lower()
-    if "drop_shadow" in lo or "dropshadow" in lo or "ground_shadow" in lo or "shadowplane" in lo:
+    nlo = node_name.lower()
+    ss = source_shader.lower()
+    base_rgb = (base_rgba[0], base_rgba[1], base_rgba[2])
+    base_alpha = base_rgba[3]
+
+    # Skip zero-alpha invisible decal/placeholder overlays (e.g. MC3 `wheel_floating_poly`, `car_decal`)
+    if alpha_mode == "BLEND" and base_alpha < 0.05:
         return None
+    if any(k in lo for k in ("drop_shadow", "dropshadow", "ground_shadow", "shadowplane", "under_shadow", "flame_anim")):
+        return None
+
+    # Midnight Club: Los Angeles embeds authoritative Rockstar shader names in `extras.sourceShader`
+    if game == "midnight-club-los-angeles" and ss:
+        # `bumpedglass` is exclusively used for clear outer headlamp/taillamp/foglight lenses;
+        # skipping it reveals the detailed 3D chrome reflectors, black bezels, and `CarLight` bulbs underneath.
+        if ss == "bumpedglass":
+            return None
+        if ss in ("carglass", "ambientcarglass", "blackopaqueglass"):
+            return (MAT_GLASS, 1.0)
+        if ss in ("carpaintcustomizable", "ambientcarpaint", "carpaintnormalmapped"):
+            return (MAT_PAINT, 0.96)
+        if ss in ("chrome", "bumpedalphachrome", "anisotropicbilletmetal"):
+            return (MAT_CHROME, 0.6)
+        if ss in ("brushedmetal", "bumpedbrushedmetal", "rimmain"):
+            return (MAT_ALLOY, 0.6)
+        if ss == "wheelrubber":
+            return (MAT_RUBBER, 0.0)
+        if ss == "ambienttire":
+            return (MAT_LIVERY if has_tex else MAT_RUBBER, 0.0)
+        if ss in ("blackmatte", "ambientblackmatte", "underbody", "bumpersubframe", "carbonfiber", "licenseplate"):
+            return (MAT_TRIM, 0.15)
+        if ss == "wheelbrakerotor":
+            return (MAT_ROTOR, 0.35)
+        if ss == "brakecaliper":
+            return (MAT_CALIPER, 0.7)
+        if ss in ("carlight", "ambientcarlight"):
+            combined = f"{lo} {nlo}"
+            if "headlight" in combined or "bumper_f" in combined or "bike_cowl" in combined or "@hl/" in combined:
+                return (MAT_HEADLAMP, 1.0)
+            if "reverse" in combined:
+                return (MAT_REVERSE, 0.8)
+            return (MAT_TAILLAMP, 0.9)
+        # Textured interior, trim, grill, engine bay, rim badges, bump-spec details
+        return (MAT_LIVERY if has_tex else MAT_TRIM, 0.18 if node_id == 0 else 0.35)
+
+    # Midnight Club 3: skip semi-transparent `colored_glass` outer lamp lens covers that otherwise black out emissive lamps
+    if (
+        game == "midnight-club-3-remix"
+        and alpha_mode == "BLEND"
+        and base_alpha < 0.60
+        and "glass" in lo
+        and any(k in nlo for k in ("lense", "lens", "hlight", "tlight"))
+    ):
+        return None
+
+    # Ford Racing 2: untextured `Header untextured 0x...` materials encode tinted windows, clear lamp covers, and trim
+    if game == "ford-racing-2" and not has_tex:
+        if alpha_mode == "BLEND":
+            if base_alpha < 0.35:
+                return None
+            return (MAT_GLASS, 1.0)
+        return (MAT_TRIM, 0.22)
+
     if "brakes/" in lo or "brk_" in lo or "rotor" in lo or "disc" in lo:
         return (MAT_ROTOR, 0.35)
     if "caliper" in lo:
         return (MAT_CALIPER, 0.7)
+    if "reverselight" in lo or "reverse_light" in lo:
+        return (MAT_REVERSE, 0.8)
     if max(emissive) > 0.25 or "brakelight" in lo or "brake_light" in lo or "taillight" in lo or "tail_light" in lo:
         if "head" in lo or "front" in lo:
             return (MAT_HEADLAMP, 1.0)
@@ -237,38 +307,96 @@ def classify_material(
         return (MAT_GLASS, 1.0)
     if "chrome" in lo or (metallic > 0.85 and roughness < 0.22 and not has_tex):
         return (MAT_CHROME, 0.6)
-    if "rubber" in lo or "tire" in lo or "tyre" in lo:
-        return (MAT_LIVERY if has_tex else MAT_RUBBER, 0.05)
+    if any(k in lo for k in ("rubber", "tire", "tyre")) or any(k in nlo for k in ("tire", "tyre")):
+        return (MAT_LIVERY if has_tex else MAT_RUBBER, 0.0)
     if "carpaint" in lo or "body_paint" in lo or ("paint" in lo and not has_tex and game in ("midnight-club-3-remix", "midnight-club-los-angeles")):
         return (MAT_PAINT, 0.96)
     if has_tex:
-        # Textured livery/panel/wheel: clearcoat high on body, low on tires
-        cc = 0.08 if node_id in (1, 2, 3, 4) and "tire" in lo else (0.86 if node_id == 0 else 0.45)
+        # Textured livery/panel/wheel: clearcoat high on body, zero on tires, satin on wheel rims
+        cc = 0.0 if (node_id in (1, 2, 3, 4) and ("tire" in lo or "tyre" in lo)) else (0.86 if node_id == 0 else 0.45)
         return (MAT_LIVERY, cc)
     if node_id in (1, 2, 3, 4):
         lum = 0.3 * base_rgb[0] + 0.59 * base_rgb[1] + 0.11 * base_rgb[2]
-        return (MAT_RUBBER, 0.05) if lum < 0.22 else (MAT_ALLOY, 0.6)
+        return (MAT_RUBBER, 0.0) if lum < 0.22 else (MAT_ALLOY, 0.6)
     if "carbon" in lo or "matte" in lo or "interior" in lo or "black" in lo or "trim" in lo:
         return (MAT_TRIM, 0.22)
     return (MAT_PAINT, 0.92)
 
 
+def _resize_rgba_safe(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Resizes RGBA images without Lanczos dark/white ringing around transparent alpha cutouts."""
+    im = im.convert("RGBA")
+    extrema = im.getextrema()
+    has_trans = extrema[3][0] < 255
+    if not has_trans:
+        return im.resize(size, Image.Resampling.LANCZOS)
+    # Premultiply RGB by alpha, resize with BILINEAR (non-negative kernel), then un-premultiply cleanly
+    px = bytearray(im.tobytes())
+    for i in range(0, len(px), 4):
+        a = px[i + 3]
+        if a == 0:
+            px[i] = px[i + 1] = px[i + 2] = 0
+        elif a < 255:
+            px[i] = (px[i] * a + 127) // 255
+            px[i + 1] = (px[i + 1] * a + 127) // 255
+            px[i + 2] = (px[i + 2] * a + 127) // 255
+    premul = Image.frombytes("RGBA", im.size, bytes(px)).resize(size, Image.Resampling.BILINEAR)
+    out = bytearray(premul.tobytes())
+    for i in range(0, len(out), 4):
+        a = out[i + 3]
+        if a == 0:
+            out[i] = out[i + 1] = out[i + 2] = 0
+        elif a < 255:
+            out[i] = min(255, (out[i] * 255 + a // 2) // a)
+            out[i + 1] = min(255, (out[i + 1] * 255 + a // 2) // a)
+            out[i + 2] = min(255, (out[i + 2] * 255 + a // 2) // a)
+    return Image.frombytes("RGBA", size, bytes(out))
+
+
+def _paste_with_edge_bleed(atlas: Image.Image, im: Image.Image, x: int, y: int, pad: int) -> None:
+    """Pastes `im` at `(x, y)` and extrudes its 1px border outward by `pad` pixels on all 4 sides + corners.
+    Prevents white/black gutter bleeding across mipmap levels 0..2."""
+    w, h = im.size
+    atlas.paste(im, (x, y))
+    if pad <= 0 or w <= 0 or h <= 0:
+        return
+    top_row = im.crop((0, 0, w, 1))
+    bot_row = im.crop((0, h - 1, w, h))
+    left_col = im.crop((0, 0, 1, h))
+    right_col = im.crop((w - 1, 0, w, h))
+    for k in range(1, pad + 1):
+        atlas.paste(top_row, (x, y - k))
+        atlas.paste(bot_row, (x, y + h - 1 + k))
+        atlas.paste(left_col, (x - k, y))
+        atlas.paste(right_col, (x + w - 1 + k, y))
+    tl = im.getpixel((0, 0))
+    tr = im.getpixel((w - 1, 0))
+    bl = im.getpixel((0, h - 1))
+    br = im.getpixel((w - 1, h - 1))
+    atlas.paste(Image.new("RGBA", (pad, pad), tl), (x - pad, y - pad))
+    atlas.paste(Image.new("RGBA", (pad, pad), tr), (x + w, y - pad))
+    atlas.paste(Image.new("RGBA", (pad, pad), bl), (x - pad, y + h))
+    atlas.paste(Image.new("RGBA", (pad, pad), br), (x + w, y + h))
+
+
 def pack_texture_atlas(images: dict[int, Image.Image], max_dim: int = 1024) -> tuple[Image.Image | None, dict[int, tuple[float, float, float, float]]]:
-    """Packs per-car textures into one clean RGBA8 atlas with 2px gutter and returns UV rects `(u0, v0, du, dv)`."""
+    """Packs per-car textures into one clean RGBA8 atlas with 4px edge-extruded gutter and returns UV rects `(u0, v0, du, dv)`."""
     if not images:
         return None, {}
-    pad = 2
-    # Cap individual tiles so huge 50-image GT4 cars fit comfortably into a crisp 1024^2 atlas
+    pad = 4
+    # Cap individual tiles so huge 50-image GT4 cars fit comfortably into a crisp 1024^2 atlas with 4px bleed aprons
     n = len(images)
-    cap = 512 if n <= 4 else (256 if n <= 16 else (128 if n <= 48 else 96))
+    cap = 500 if n <= 4 else (244 if n <= 16 else (120 if n <= 48 else 88))
     items = []
     for img_idx, im in images.items():
         w, h = im.size
         if w > cap or h > cap:
             sc = min(cap / w, cap / h)
-            im = im.resize((max(4, int(w * sc)), max(4, int(h * sc))), Image.Resampling.LANCZOS)
-        items.append((img_idx, im.convert("RGBA")))
-    # Shelf packing sorted by descending height
+            im = _resize_rgba_safe(im, (max(4, int(w * sc)), max(4, int(h * sc))))
+        else:
+            im = im.convert("RGBA")
+        items.append((img_idx, im))
+    # Shelf packing sorted by descending height; each tile reserves `pad` pixels on ALL 4 sides (2*pad between tiles)
     items.sort(key=lambda kv: (-kv[1].size[1], -kv[1].size[0]))
 
     def try_pack(atlas_sz: int):
@@ -278,12 +406,12 @@ def pack_texture_atlas(images: dict[int, Image.Image], max_dim: int = 1024) -> t
             w, h = im.size
             if x + w + pad > atlas_sz:
                 x = pad
-                y += row_h + pad
+                y += row_h + 2 * pad
                 row_h = 0
             if y + h + pad > atlas_sz:
                 return None
             rects[img_idx] = (x, y, w, h, im)
-            x += w + pad
+            x += w + 2 * pad
             row_h = max(row_h, h)
         return rects
 
@@ -298,23 +426,125 @@ def pack_texture_atlas(images: dict[int, Image.Image], max_dim: int = 1024) -> t
     if placed is None:
         # Shrink items uniformly to guarantee fit inside max_dim
         atlas_sz = max_dim
-        items = [(i, im.resize((max(4, im.size[0] // 2), max(4, im.size[1] // 2)), Image.Resampling.LANCZOS)) for i, im in items]
-        placed = try_pack(atlas_sz)
+        while placed is None:
+            items = [(i, _resize_rgba_safe(im, (max(4, int(im.size[0] * 0.75)), max(4, int(im.size[1] * 0.75))))) for i, im in items]
+            placed = try_pack(atlas_sz)
+            if all(im.size[0] <= 4 and im.size[1] <= 4 for _, im in items):
+                break
         if placed is None:
             return None, {}
 
-    atlas = Image.new("RGBA", (atlas_sz, atlas_sz), (255, 255, 255, 255))
+    # Transparent background (never pure white!) + dedicated 4px edge-pixel extrusion around every tile
+    atlas = Image.new("RGBA", (atlas_sz, atlas_sz), (0, 0, 0, 0))
     uv_rects = {}
     for img_idx, (x, y, w, h, im) in placed.items():
-        atlas.paste(im, (x, y))
-        # Clamp 1px border bleed by bleeding edge pixels into gutter
-        # Half-texel inset avoids bilinear sampling adjacent tile
+        _paste_with_edge_bleed(atlas, im, x, y, pad)
+        # Half-texel inset avoids bilinear sampling across edge discontinuity
         u0 = (x + 0.5) / atlas_sz
         v0 = (y + 0.5) / atlas_sz
         du = max(0.0, (w - 1.0) / atlas_sz)
         dv = max(0.0, (h - 1.0) / atlas_sz)
         uv_rects[img_idx] = (u0, v0, du, dv)
     return atlas, uv_rects
+
+
+def _normalize_tri_uv_axis(vals: tuple[float, float, float]) -> tuple[float, float, float]:
+    """Shifts a triangle's 3 UV coordinates coherently by a shared integer offset into [0, 1]
+    so triangles touching u=1.0, v=1.0, v=0.0, or u=2.0 never snap backwards across the atlas tile."""
+    vmin = min(vals)
+    vmax = max(vals)
+    if vmin >= -1e-4 and vmax <= 1.0 + 1e-4:
+        return (
+            min(1.0, max(0.0, vals[0])),
+            min(1.0, max(0.0, vals[1])),
+            min(1.0, max(0.0, vals[2])),
+        )
+    s = math.floor(vmin)
+    if vmax - s <= 1.0 + 1e-4:
+        return (
+            min(1.0, max(0.0, vals[0] - s)),
+            min(1.0, max(0.0, vals[1] - s)),
+            min(1.0, max(0.0, vals[2] - s)),
+        )
+    s2 = math.floor(vmax)
+    if vmin - s2 >= -1e-4:
+        return (
+            min(1.0, max(0.0, vals[0] - s2)),
+            min(1.0, max(0.0, vals[1] - s2)),
+            min(1.0, max(0.0, vals[2] - s2)),
+        )
+    sm = math.floor(0.5 * (vmin + vmax))
+    return (
+        min(1.0, max(0.0, vals[0] - sm)),
+        min(1.0, max(0.0, vals[1] - sm)),
+        min(1.0, max(0.0, vals[2] - sm)),
+    )
+
+
+def _lin_to_srgb_u8(c: float) -> int:
+    c = min(1.0, max(0.0, c))
+    return int(round((c ** (1.0 / 2.2)) * 255.0))
+
+
+def _recompute_welded_body_normals(prims: list) -> list:
+    """Recomputes smooth area-weighted geometric normals welded across split CLUT primitives
+    and across the Z=0 centerline (55° crease threshold). Fixes GT1 PS1 centerline seams and
+    mismatched/inverted per-primitive normals on coplanar headlamp overlays."""
+    cos_crease = math.cos(math.radians(55.0))
+    # Map quantized 3D position -> list of (area_weighted_nx, ny, nz, unit_nx, ny, nz)
+    pos_faces: dict[tuple[int, int, int], list[tuple[float, float, float, float, float, float]]] = {}
+    prim_tri_normals: list[list[tuple[float, float, float]]] = []
+
+    for s_pos, _w_nrm, _w_uv, idx_raw, _rgba8, _mk, _img, _cc in prims:
+        tri_ns: list[tuple[float, float, float]] = []
+        for t in range(0, len(idx_raw) - 2, 3):
+            a = s_pos[idx_raw[t]]
+            b = s_pos[idx_raw[t + 1]]
+            c = s_pos[idx_raw[t + 2]]
+            e1x, e1y, e1z = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+            e2x, e2y, e2z = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+            fx = e1y * e2z - e1z * e2y
+            fy = e1z * e2x - e1x * e2z
+            fz = e1x * e2y - e1y * e2x
+            ln = math.sqrt(fx * fx + fy * fy + fz * fz)
+            if ln > 1e-10:
+                ux, uy, uz = fx / ln, fy / ln, fz / ln
+                tri_ns.append((ux, uy, uz))
+                entry = (fx, fy, fz, ux, uy, uz)
+                for p in (a, b, c):
+                    key = (round(p[0] * 2000.0), round(p[1] * 2000.0), round(p[2] * 2000.0))
+                    pos_faces.setdefault(key, []).append(entry)
+            else:
+                tri_ns.append((0.0, 1.0, 0.0))
+        prim_tri_normals.append(tri_ns)
+
+    out_prims = []
+    for p_i, (s_pos, _w_nrm, w_uv, idx_raw, rgba8, mk, img, cc) in enumerate(prims):
+        tri_ns = prim_tri_normals[p_i]
+        new_pos = []
+        new_nrm = []
+        new_uv = []
+        new_idx = []
+        for t_i in range(0, len(idx_raw) - 2, 3):
+            ux, uy, uz = tri_ns[t_i // 3]
+            for corner in range(3):
+                vi = idx_raw[t_i + corner]
+                p = s_pos[vi]
+                key = (round(p[0] * 2000.0), round(p[1] * 2000.0), round(p[2] * 2000.0))
+                ax, ay, az = 0.0, 0.0, 0.0
+                for fx, fy, fz, oux, ouy, ouz in pos_faces.get(key, ()):
+                    if ux * oux + uy * ouy + uz * ouz >= cos_crease:
+                        ax += fx
+                        ay += fy
+                        az += fz
+                ln = math.sqrt(ax * ax + ay * ay + az * az)
+                wn = (ax / ln, ay / ln, az / ln) if ln > 1e-10 else (ux, uy, uz)
+                new_idx.append(len(new_pos))
+                new_pos.append(p)
+                new_nrm.append(wn)
+                new_uv.append(w_uv[vi])
+        out_prims.append((new_pos, new_nrm, new_uv, new_idx, rgba8, mk, img, cc))
+    return out_prims
 
 
 def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
@@ -392,11 +622,14 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
             return None
 
     # Coordinate conversion: glTF -> Frankenrace (+X forward, +Y up, +Z right)
+    # Note: Ford Racing 2 GLBs are left-handed (+Z forward, +Y up, +X right), so mapping
+    # `(gx, gy, gz) -> (gz, gy, gx)` preserves true left/right orientation (fixing mirrored
+    # plates/badges) and we flip triangle index winding below to restore right-handed outward faces.
     fr2 = game == "ford-racing-2"
 
     def to_fr(p: tuple[float, float, float]) -> tuple[float, float, float]:
         gx, gy, gz = p
-        return (gz, gy, -gx) if fr2 else (-gz, gy, gx)
+        return (gz, gy, gx) if fr2 else (-gz, gy, gx)
 
     # First pass: gather raw transformed primitives into node buckets (0=body, 1..4=wheels)
     # Each entry: (node_id, pos_list, nrm_list, uv_list, idx_list, rgba8, mat_kind, img_idx_or_none, clearcoat)
@@ -430,23 +663,32 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
 
             pbr = mat.get("pbrMetallicRoughness", {})
             base_f = pbr.get("baseColorFactor", [1.0, 1.0, 1.0, 1.0])
+            base_rgba = (
+                float(base_f[0]),
+                float(base_f[1]),
+                float(base_f[2]),
+                float(base_f[3]) if len(base_f) >= 4 else 1.0,
+            )
             metallic = float(pbr.get("metallicFactor", 0.2))
             roughness = float(pbr.get("roughnessFactor", 0.4))
             alpha_mode = mat.get("alphaMode", "OPAQUE")
             emissive = tuple(mat.get("emissiveFactor", [0.0, 0.0, 0.0]))
+            source_shader = str(mat.get("extras", {}).get("sourceShader", ""))
             tex_ref = pbr.get("baseColorTexture", {}).get("index")
             img_idx = load_image_idx(tex_ref) if tex_ref is not None else None
 
             mat_res = classify_material(
                 mat_name,
+                full_name,
                 node_bucket if node_bucket >= 0 else 1,
                 img_idx is not None,
-                (base_f[0], base_f[1], base_f[2]),
+                base_rgba,
                 metallic,
                 roughness,
                 alpha_mode,
                 emissive,
                 game,
+                source_shader,
             )
             if mat_res is None:
                 continue
@@ -461,6 +703,10 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
                 idx_raw = list(range(len(pos_raw)))
             if len(idx_raw) < 3:
                 continue
+            if fr2:
+                # Restore right-handed outward winding after `(gx, gy, gz) -> (gz, gy, gx)` reflection
+                for ti in range(0, len(idx_raw) - 2, 3):
+                    idx_raw[ti + 1], idx_raw[ti + 2] = idx_raw[ti + 2], idx_raw[ti + 1]
 
             w_pos = [to_fr(transform_point(wm, p)) for p in pos_raw]
             if nrm_raw:
@@ -490,9 +736,9 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
                 rgba8 = (accent_rgba[0], accent_rgba[1], accent_rgba[2], v_alpha)
             else:
                 rgba8 = (
-                    int(min(255, max(0, base_f[0] * 255))),
-                    int(min(255, max(0, base_f[1] * 255))),
-                    int(min(255, max(0, base_f[2] * 255))),
+                    _lin_to_srgb_u8(base_rgba[0]),
+                    _lin_to_srgb_u8(base_rgba[1]),
+                    _lin_to_srgb_u8(base_rgba[2]),
                     v_alpha,
                 )
             raw_prims.append((nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
@@ -523,6 +769,10 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
+    # Recompute smooth welded geometric normals for PS1 Gran Turismo bodies (eliminates Z=0 seam & headlamp glare boxes)
+    if game == "gran-turismo" and node_buckets[0]:
+        node_buckets[0] = _recompute_welded_body_normals(node_buckets[0])
+
     # Re-center wheel nodes (1..=4) around their exact geometric axle center (`pivot`)!
     final_verts = bytearray()
     final_indices: list[int] = []
@@ -543,31 +793,54 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
 
         first_idx = len(final_indices)
         for s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat in prims:
-            v_base = len(final_verts) // 48
             rect = uv_rects.get(img_idx) if img_idx is not None else None
             tex_slot = 0 if rect is not None else 0xFFFFFFFF
             mk = MAT_LIVERY if (rect is not None and mat_kind == MAT_LIVERY) else (MAT_PAINT if (rect is None and mat_kind == MAT_LIVERY) else mat_kind)
-            for j in range(len(s_pos)):
-                px, py, pz = s_pos[j][0] - piv[0], s_pos[j][1] - piv[1], s_pos[j][2] - piv[2]
-                nx, ny, nz = w_nrm[j]
-                u, v = w_uv[j]
-                if rect is not None:
-                    # Wrap UVs into [0, 1] before mapping into packed atlas sub-rect!
-                    u = u - math.floor(u)
-                    v = v - math.floor(v)
-                    u = rect[0] + u * rect[2]
-                    v = rect[1] + v * rect[3]
-                final_verts += pack_v(
-                    px, py, pz,
-                    nx, ny, nz,
-                    u, v,
-                    rgba8[0], rgba8[1], rgba8[2], rgba8[3],
-                    mk,
-                    tex_slot,
-                    clearcoat,
-                )
-            for ix in idx_raw:
-                final_indices.append(v_base + ix)
+            if rect is not None:
+                # Per-triangle coherent UV normalization avoids snapping u=1.0/v=1.0/u=2.0 backwards across atlas tile
+                vert_cache: dict[tuple[int, int, int], int] = {}
+                r_u0, r_v0, r_du, r_dv = rect
+                for ti in range(0, len(idx_raw) - 2, 3):
+                    i0, i1, i2 = idx_raw[ti], idx_raw[ti + 1], idx_raw[ti + 2]
+                    nu = _normalize_tri_uv_axis((w_uv[i0][0], w_uv[i1][0], w_uv[i2][0]))
+                    nv = _normalize_tri_uv_axis((w_uv[i0][1], w_uv[i1][1], w_uv[i2][1]))
+                    for k, vi in enumerate((i0, i1, i2)):
+                        u = r_u0 + nu[k] * r_du
+                        v = r_v0 + nv[k] * r_dv
+                        ckey = (vi, round(u * 65536.0), round(v * 65536.0))
+                        out_vi = vert_cache.get(ckey)
+                        if out_vi is None:
+                            out_vi = len(final_verts) // 48
+                            vert_cache[ckey] = out_vi
+                            px, py, pz = s_pos[vi][0] - piv[0], s_pos[vi][1] - piv[1], s_pos[vi][2] - piv[2]
+                            nx, ny, nz = w_nrm[vi]
+                            final_verts += pack_v(
+                                px, py, pz,
+                                nx, ny, nz,
+                                u, v,
+                                rgba8[0], rgba8[1], rgba8[2], rgba8[3],
+                                mk,
+                                tex_slot,
+                                clearcoat,
+                            )
+                        final_indices.append(out_vi)
+            else:
+                v_base = len(final_verts) // 48
+                for j in range(len(s_pos)):
+                    px, py, pz = s_pos[j][0] - piv[0], s_pos[j][1] - piv[1], s_pos[j][2] - piv[2]
+                    nx, ny, nz = w_nrm[j]
+                    u, v = w_uv[j]
+                    final_verts += pack_v(
+                        px, py, pz,
+                        nx, ny, nz,
+                        u, v,
+                        rgba8[0], rgba8[1], rgba8[2], rgba8[3],
+                        mk,
+                        tex_slot,
+                        clearcoat,
+                    )
+                for ix in idx_raw:
+                    final_indices.append(v_base + ix)
 
         final_nodes.append((node_id, first_idx, len(final_indices) - first_idx, piv[0], piv[1], piv[2]))
 

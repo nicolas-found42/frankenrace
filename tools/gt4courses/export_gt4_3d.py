@@ -324,10 +324,13 @@ def export_gt4_world(
     if slots[55] and slots[55] < len(raw) - 64 and raw[slots[55] : slots[55] + 4] == b"RNW4":
         spline_320, coll_tris = parse_rnw4_spline(raw, slots[55])
 
-    # Collect world/road/building/prop MDLS slots (skip sky/sun/marker domes 21..24 since we render physical Nishita sky!)
+    # Collect world/road/building/prop MDLS slots.
+    # On race courses, skip slot 5 (low-res 32x16 mirror/reflection duplicate that Z-fights with slot 1 bridges/signs)
+    # and skip sky/sun/marker domes 21..24 since we render physical Nishita sky!
     mdls_slots = []
     seen_offs = set()
-    for si in (1, 5, 9, 13, 17, 27):
+    slot_candidates = (1, 5, 9, 13, 17, 27) if is_showroom else (1, 9, 13, 17, 27)
+    for si in slot_candidates:
         off = slots[si]
         if off and off not in seen_offs and off + 128 < len(raw) and raw[off : off + 4] == b"MDLS":
             seen_offs.add(off)

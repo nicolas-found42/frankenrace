@@ -107,6 +107,18 @@ pub struct DynamicsState {
     wheels_initialized: bool,
 }
 
+impl DynamicsState {
+    /// Seeds stationary grid tires to ambient track/weather temperature while marking wheels initialized.
+    pub fn seed_ambient_tires(&mut self, temp_c: f64, front_drive_fraction: f64) {
+        for w in &mut self.wheels {
+            w.temp_c = temp_c;
+            w.omega_rad_s = 0.0;
+        }
+        self.active_front_drive_fraction = front_drive_fraction;
+        self.wheels_initialized = true;
+    }
+}
+
 /// Advances the chassis in SI units while keeping CarState in track world units.
 pub fn advance(
     car: &mut CarState,

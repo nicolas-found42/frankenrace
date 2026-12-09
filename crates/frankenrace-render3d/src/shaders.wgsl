@@ -117,34 +117,69 @@ fn eval_sky_radiance(dir: vec3<f32>, include_stars: bool) -> vec3<f32> {
     let mie = pow(cos_s, 14.0) * 0.45 * (1.0 - 0.65 * night) + pow(cos_s, 180.0) * 1.4;
     col += frame.sun_color.rgb * mie * (0.35 + 0.45 * frame.sun_dir.w);
 
+    // Subtle high-altitude wispy clouds during daytime & twilight so clear skies never look flat
+    if (d.y > 0.035 && night < 0.55) {
+        let cloud_uv = d.xz / (d.y + 0.16) * 0.72 + vec2<f32>(frame.camera_pos.w * 0.0025, 0.0);
+        let c1 = fbm2(cloud_uv * 1.15);
+        let c2 = fbm2(cloud_uv * 2.6 + vec2<f32>(7.4, -3.1));
+        let wisp = smoothstep(0.50, 0.84, c1 * 0.68 + c2 * 0.32) * smoothstep(0.035, 0.24, d.y) * (1.0 - smoothstep(0.65, 0.98, d.y));
+        let day_w = 1.0 - smoothstep(0.18, 0.55, night);
+        let cloud_col = mix(vec3<f32>(0.94, 0.96, 1.0), frame.sky_horizon.rgb * 1.15, smoothstep(0.0, 0.35, night));
+        col = mix(col, cloud_col, wisp * 0.26 * day_w);
+    }
+
     if (include_stars && cos_s > 0.9991 && d.y > -0.02) {
         let disc = smoothstep(0.9991, 0.99965, cos_s);
         let disc_boost = mix(12.0, 3.2, night);
         col += frame.sun_color.rgb * disc * disc_boost;
     }
 
-    if (include_stars && night > 0.25 && d.y > 0.05) {
-        let star_uv = floor(d.xz / (d.y + 0.18) * 160.0);
-        let h = hash21(star_uv);
-        if (h > 0.995) {
-            let twinkle = 0.65 + 0.35 * sin(frame.camera_pos.w * 2.5 + h * 120.0);
-            let clear = 1.0 - frame.ambient_ground.w * 0.85;
-            col += vec3<f32>(0.85, 0.92, 1.0) * twinkle * night * clear * smoothstep(0.05, 0.35, d.y) * 1.6;
+    // Gate stars strictly to true night (zero salt-noise dots in peach/violet dusk skies!)
+    if (include_stars && night > 0.72 && d.y > 0.08) {
+        let night_vis = smoothstep(0.72, 0.95, night);
+        let clear = 1.0 - frame.ambient_ground.w * 0.88;
+        let p_sky = d.xz / (d.y + 0.22) * 115.0;
+        let cell = floor(p_sky);
+        let f_uv = fract(p_sky);
+        let h1 = hash21(cell);
+        if (h1 > 0.988) {
+            let h2 = hash21(cell + vec2<f32>(37.1, 19.7));
+            let h3 = hash21(cell + vec2<f32>(91.3, 53.9));
+            let center = vec2<f32>(0.25 + 0.50 * h2, 0.25 + 0.50 * h3);
+            let dist = length(f_uv - center);
+            let star_rad = mix(0.08, 0.19, fract(h1 * 83.0));
+            let core = smoothstep(star_rad, 0.0, dist);
+            let mag = pow(fract(h1 * 31.7), 1.6);
+            let twinkle = 0.72 + 0.28 * sin(frame.camera_pos.w * 2.1 + h1 * 120.0);
+            let tint = mix(vec3<f32>(1.0, 0.90, 0.76), vec3<f32>(0.78, 0.88, 1.0), h2);
+            col += tint * core * (0.28 + 1.05 * mag) * twinkle * night_vis * clear * smoothstep(0.08, 0.36, d.y);
         }
     }
     return col;
 }
 
-// ---- Live Dynamic Reflection Cubemap IBL lookup (with smooth fallback to sky) ----
+// ---- Live Dynamic Reflection Cubemap IBL lookup (roughness-filtered multi-tap, clamped HDR) ----
 fn sample_env_ibl(dir: vec3<f32>, roughness: f32) -> vec3<f32> {
-    let sky_fb = eval_sky_radiance(dir, false);
+    let d = normalize(dir);
+    let sky_fb = eval_sky_radiance(d, false);
     if (frame.env_params.x < 0.5 || frame.env_params.z > 0.5) {
         return sky_fb;
     }
-    // Sample live 256^2 x 6 city cubemap (reflecting Tokyo neon, buildings, bridges, sky!)
-    let cube_rad = textureSampleLevel(env_cube, linear_samp, normalize(dir), 0.0).rgb;
+    var cube_rad = textureSampleLevel(env_cube, linear_samp, d, 0.0).rgb;
+    let spread = clamp(roughness * 0.22, 0.0, 0.18);
+    if (spread > 0.015) {
+        let up_ref = select(vec3<f32>(0.0, 1.0, 0.0), vec3<f32>(1.0, 0.0, 0.0), abs(d.y) > 0.92);
+        let t1 = normalize(cross(up_ref, d)) * spread;
+        let t2 = cross(d, t1);
+        cube_rad = cube_rad * 0.36
+            + textureSampleLevel(env_cube, linear_samp, normalize(d + t1), 0.0).rgb * 0.16
+            + textureSampleLevel(env_cube, linear_samp, normalize(d - t1), 0.0).rgb * 0.16
+            + textureSampleLevel(env_cube, linear_samp, normalize(d + t2), 0.0).rgb * 0.16
+            + textureSampleLevel(env_cube, linear_samp, normalize(d - t2), 0.0).rgb * 0.16;
+    }
+    cube_rad = min(cube_rad, vec3<f32>(2.8));
     // Blend smoothly with smooth sky as roughness increases so rough surfaces stay noise-free
-    let sharp = clamp(1.0 - roughness * 0.85, 0.15, 1.0);
+    let sharp = clamp(1.0 - roughness * 0.92, 0.08, 0.88);
     return mix(sky_fb, cube_rad, sharp);
 }
 
@@ -166,8 +201,8 @@ fn sample_csm_shadow(world_pos: vec3<f32>, n_dot_l: f32) -> f32 {
     if (uv.x <= 0.01 || uv.x >= 0.99 || uv.y <= 0.01 || uv.y >= 0.99 || ndc.z <= 0.0 || ndc.z >= 1.0) {
         return 1.0;
     }
-    let cascade_bias_scale = 1.0 + f32(cascade) * 0.75;
-    let bias = max(0.00035, 0.0016 * (1.0 - n_dot_l)) * cascade_bias_scale;
+    let cascade_bias_scale = 1.0 + f32(cascade) * 0.55;
+    let bias = max(0.00018, 0.00075 * (1.0 - n_dot_l)) * cascade_bias_scale;
     let depth_cmp = clamp(ndc.z - bias, 0.0, 1.0);
     let texel = 1.0 / 2048.0;
     var acc = 0.0;
@@ -185,7 +220,7 @@ fn sample_csm_shadow(world_pos: vec3<f32>, n_dot_l: f32) -> f32 {
     return acc / 9.0;
 }
 
-// ---- Analytical grounding contact AO under every vehicle (gives unmistakable planted weight!) ----
+// ---- Analytical grounding contact AO under every vehicle (tight underbody + wheel pockets) ----
 fn eval_car_contact_ao(world_pos: vec3<f32>) -> f32 {
     let count = u32(frame.env_params.w);
     var ao = 1.0;
@@ -195,23 +230,28 @@ fn eval_car_contact_ao(world_pos: vec3<f32>) -> f32 {
             continue;
         }
         let dy = abs(world_pos.y - box.pos_yaw.y);
-        if (dy > 0.75) {
+        if (dy > 0.65) {
             continue;
         }
+        let v_fade = 1.0 - smoothstep(0.08, 0.65, dy);
         let rel = world_pos.xz - box.pos_yaw.xz;
         let ca = cos(box.pos_yaw.w);
         let sa = sin(box.pos_yaw.w);
         let lx = rel.x * ca + rel.y * sa;
         let lz = -rel.x * sa + rel.y * ca;
-        let nx = lx / (box.half_ext.x * 1.15);
-        let nz = lz / (box.half_ext.y * 1.22);
-        let r2 = nx * nx + nz * nz;
-        if (r2 < 1.35) {
-            let shadow_f = smoothstep(1.35, 0.45, r2) * (1.0 - dy / 0.75);
-            ao = min(ao, 1.0 - shadow_f * 0.72);
+        // Rounded-box signed distance to exact chassis footprint so bumper/wheel edges feel planted
+        let q = abs(vec2<f32>(lx, lz)) - vec2<f32>(box.half_ext.x * 0.96, box.half_ext.y * 0.94);
+        let outside_d = length(max(q, vec2<f32>(0.0)));
+        let inside_d = min(max(q.x, q.y), 0.0);
+        let sdf = outside_d + inside_d;
+        if (sdf < 0.65) {
+            let core = (1.0 - smoothstep(-0.12, 0.22, sdf)) * 0.86;
+            let penumbra = (1.0 - smoothstep(0.0, 0.62, sdf)) * 0.42;
+            let shadow_f = max(core, penumbra) * v_fade;
+            ao = min(ao, 1.0 - shadow_f);
         }
     }
-    return ao;
+    return clamp(ao, 0.12, 1.0);
 }
 
 // ---- PBR GGX + Dual-Lobe Clearcoat BRDF ----
@@ -247,16 +287,16 @@ fn eval_pbr_direct(
     let f0 = mix(vec3<f32>(0.04), albedo, metallic);
     let fresnel = f0 + (vec3<f32>(1.0) - f0) * pow(1.0 - vdh, 5.0);
 
-    let spec = (d_ggx * g_vis) * fresnel / (4.0 * ndv * ndl + 1e-4);
+    let spec = min((d_ggx * g_vis) * fresnel / (4.0 * ndv * ndl + 1e-4), vec3<f32>(6.0));
     let kd = (vec3<f32>(1.0) - fresnel) * (1.0 - metallic);
     var out_c = (kd * albedo / PI + spec) * ndl;
 
     if (clearcoat > 0.01) {
-        let cc_a2 = 0.0032;
+        let cc_a2 = 0.0085;
         let cc_d_den = ndh * ndh * (cc_a2 - 1.0) + 1.0;
         let cc_d = cc_a2 / (PI * cc_d_den * cc_d_den + 1e-5);
         let cc_f = 0.04 + 0.96 * pow(1.0 - vdh, 5.0);
-        out_c += vec3<f32>(cc_d * cc_f * clearcoat * 0.30) * ndl;
+        out_c += vec3<f32>(min(cc_d * cc_f * clearcoat * 0.28, 4.5)) * ndl;
     }
     return out_c;
 }
@@ -291,16 +331,20 @@ fn eval_dynamic_lights(
         let to_p = world_pos - sp.pos_range.xyz;
         let dist2 = dot(to_p, to_p);
         let range = sp.pos_range.w;
-        if (dist2 < range * range && dist2 > 0.01) {
+        if (dist2 < range * range && dist2 > 0.04) {
             let dist = sqrt(dist2);
             let dir_to_p = to_p / dist;
             let cone = dot(dir_to_p, sp.dir_cos.xyz);
-            let spot_f = smoothstep(sp.dir_cos.w, sp.dir_cos.w + 0.22, cone);
+            let spot_f = smoothstep(sp.dir_cos.w, sp.dir_cos.w + 0.28, cone);
             if (spot_f > 0.001) {
-                let atten = pow(clamp(1.0 - dist / range, 0.0, 1.0), 1.8) * spot_f / (1.0 + 0.04 * dist2);
+                let atten = pow(clamp(1.0 - dist / range, 0.0, 1.0), 1.5) * spot_f / (1.0 + 0.014 * dist2);
                 let l = -dir_to_p;
-                total += eval_pbr_direct(n, v, l, albedo, metallic, roughness, clearcoat)
-                    * sp.color_int.rgb * sp.color_int.w * atten * 2.6;
+                let direct_s = eval_pbr_direct(n, v, l, albedo, metallic, roughness, clearcoat);
+                // Grazing-angle road scatter floor ensures headlamps visibly illuminate even dark wet asphalt
+                let road_wrap = max(dot(n, l), 0.28 * smoothstep(-0.10, 0.22, dot(n, l))) * step(0.55, n.y);
+                let road_albedo = max(albedo, vec3<f32>(0.095));
+                let road_bounce = (road_albedo / PI) * road_wrap * 1.15;
+                total += (direct_s + road_bounce) * sp.color_int.rgb * sp.color_int.w * atten * 3.4;
             }
         }
     }
@@ -432,12 +476,13 @@ fn fs_env_world(in: EnvVertOut) -> @location(0) vec4<f32> {
     }
     let night = pass_u.eye_pos.w;
     if (bucket == 3u) {
-        return vec4<f32>(albedo * mix(1.6, 5.5, night), alpha);
+        let neon = min(albedo * mix(1.0, 2.4, night), vec3<f32>(2.8));
+        return vec4<f32>(neon, alpha);
     }
     let n = normalize(in.world_normal);
     let hemi = n.y * 0.5 + 0.5;
-    let light_lvl = mix(mix(0.28, 1.15, hemi), mix(0.05, 0.16, hemi), night);
-    return vec4<f32>(albedo * light_lvl, alpha);
+    let light_lvl = mix(mix(0.28, 1.05, hemi), mix(0.05, 0.16, hemi), night);
+    return vec4<f32>(min(albedo * light_lvl, vec3<f32>(2.8)), alpha);
 }
 
 // ============================================================================
@@ -490,11 +535,14 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
         discard;
     }
 
-    // Additive neon / glowing billboards (`sb=3`)
+    // Additive neon / glowing billboards (`sb=3`) — luminance-clamped to prevent white tower bloom blowouts
     if (bucket == 3u) {
         let night = frame.sun_color.w;
-        let boost = mix(1.5, 4.8, night);
-        let emissive = albedo * boost;
+        let boost = mix(0.45, 1.35, night);
+        let raw_e = albedo * boost;
+        let luma_e = dot(raw_e, vec3<f32>(0.2126, 0.7152, 0.0722));
+        let max_luma = mix(0.60, 1.42, night);
+        let emissive = raw_e * (min(luma_e, max_luma) / max(luma_e, 1e-4));
         return vec4<f32>(apply_fog(emissive, in.world_pos), alpha);
     }
 
@@ -504,29 +552,36 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
     var metallic = 0.0;
     var clearcoat = spec_mask * 0.75;
 
-    // Roadbed (`bucket == 1`): micro-grain asphalt + GPU wet.frag puddles + live cubemap neon reflection!
+    // Roadbed (`bucket == 1`): micro-grain asphalt + cohesive damp sheen (no cellular puddle blotches)
     if (bucket == 1u) {
-        let grain_hi = value_noise(in.world_pos.xz * 7.5) - 0.5;
-        let grain_lo = fbm2(in.world_pos.xz * 0.45) - 0.5;
-        albedo *= (0.90 + 0.18 * grain_lo + 0.08 * grain_hi);
-        n = normalize(n + vec3<f32>(grain_hi * 0.085, 0.0, grain_lo * 0.055));
-        roughness = clamp(0.76 + 0.14 * grain_lo, 0.35, 0.92);
+        if (n.y < 0.0) {
+            n = -n;
+        }
+        let grain_hi = value_noise(in.world_pos.xz * 12.0) - 0.5;
+        let grain_lo = fbm2(in.world_pos.xz * 0.35) - 0.5;
+        albedo *= (0.93 + 0.10 * grain_lo + 0.05 * grain_hi);
+        n = normalize(n + vec3<f32>(grain_hi * 0.018, 0.0, grain_lo * 0.008));
+        roughness = clamp(0.78 + 0.10 * grain_lo, 0.45, 0.92);
 
         var local_wet = frame.ambient_sky.w;
         if (frame.post_params.w > 0.5) {
             let wuv = (in.world_pos.xz - frame.wet_bounds.xy) * frame.wet_bounds.zw;
             if (wuv.x >= 0.0 && wuv.x <= 1.0 && wuv.y >= 0.0 && wuv.y <= 1.0) {
                 let wet_s = textureSample(wet_tex, linear_samp, wuv);
-                local_wet = max(local_wet * 0.65, wet_s.a * 1.15);
+                local_wet = mix(local_wet * 0.88, max(local_wet * 0.80, wet_s.a * 0.90), 0.25);
             }
         }
         if (local_wet > 0.02) {
-            let puddle_n = fbm2(in.world_pos.xz * 0.15);
-            let puddle = smoothstep(0.60 - local_wet * 0.42, 0.78 - local_wet * 0.30, puddle_n) * local_wet;
-            albedo *= mix(1.0, 0.48, clamp(local_wet * 0.75 + puddle * 0.38, 0.0, 0.88));
-            roughness = mix(roughness, 0.05, clamp(puddle * 0.96 + local_wet * 0.38, 0.0, 0.96));
-            clearcoat = max(clearcoat, puddle * 1.0 + local_wet * 0.35);
-            n = normalize(mix(n, vec3<f32>(0.0, 1.0, 0.0), puddle * 0.88));
+            let p_lo = value_noise(in.world_pos.xz * 0.022);
+            let p_mid = value_noise(in.world_pos.xz * 0.065 + vec2<f32>(11.3, 4.7));
+            let puddle_n = 0.65 * p_lo + 0.35 * p_mid;
+            let puddle = mix(0.45, 0.85, smoothstep(0.18, 0.84, puddle_n)) * local_wet;
+            albedo *= mix(1.0, 0.62, clamp(local_wet * 0.58 + puddle * 0.14, 0.0, 0.72));
+            // Cohesive satin-wet tarmac (roughness 0.24..0.40) and subtle clearcoat so reflections stay silky, never blotchy
+            let damp_rough = mix(roughness, 0.40, clamp(local_wet * 0.85, 0.0, 0.88));
+            roughness = mix(damp_rough, 0.24, clamp(puddle * 0.72, 0.0, 0.76));
+            clearcoat = max(clearcoat, local_wet * 0.20 + puddle * 0.14);
+            n = normalize(mix(n, vec3<f32>(0.0, 1.0, 0.0), clamp(local_wet * 0.92, 0.0, 0.96)));
         }
     } else if (bucket == 5u) {
         // Animated reflective water (`0x7A1F58`)
@@ -535,24 +590,32 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
         let w2 = value_noise(in.world_pos.xz * 0.85 - vec2<f32>(t * 0.35, -t * 0.4)) - 0.5;
         n = normalize(vec3<f32>((w1 + w2) * 0.14, 1.0, (w1 - w2) * 0.14));
         albedo = vec3<f32>(0.02, 0.06, 0.11);
-        roughness = 0.05;
+        roughness = 0.08;
         clearcoat = 1.0;
     } else {
         let det = fbm2(in.world_pos.xz * 0.28 + in.world_pos.yy * 0.4) - 0.5;
-        albedo *= (0.94 + 0.12 * det);
+        let macro_det = fbm2(in.world_pos.xz * 0.042 + vec2<f32>(3.7, 8.2)) - 0.5;
+        let terrain_boost = select(0.0, 0.16 * macro_det, bucket == 0u && n.y > 0.55);
+        albedo *= (0.94 + 0.12 * det + terrain_boost);
         if (has_spec_alpha) {
-            roughness = mix(0.80, 0.14, spec_mask);
-            metallic = spec_mask * 0.28;
+            roughness = mix(0.82, 0.22, spec_mask);
+            metallic = spec_mask * 0.24;
+        }
+        // Damp curb/sidewalk specular anti-aliasing so wet edges never firefly at grazing angles
+        let curb_wet = frame.ambient_sky.w;
+        if (curb_wet > 0.1 && n.y > 0.6) {
+            roughness = max(roughness, 0.34);
+            clearcoat = min(clearcoat, 0.28);
         }
     }
 
     let sun_l = normalize(frame.sun_dir.xyz);
     let ndl = max(dot(n, sun_l), 0.0);
-    let shadow = select(1.0, sample_csm_shadow(in.world_pos + n * 0.04, ndl), ndl > 0.001);
+    let shadow = select(1.0, sample_csm_shadow(in.world_pos + n * 0.02, ndl), ndl > 0.001);
     let car_ao = eval_car_contact_ao(in.world_pos);
 
     var lit = eval_pbr_direct(n, v, sun_l, albedo, metallic, roughness, clearcoat)
-        * frame.sun_color.rgb * frame.sun_dir.w * shadow;
+        * frame.sun_color.rgb * frame.sun_dir.w * shadow * mix(0.30, 1.0, car_ao);
 
     let hemi = n.y * 0.5 + 0.5;
     let amb = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, hemi);
@@ -560,9 +623,11 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
 
     // Live cubemap + sky reflection on wet puddles, water, and specular skyscraper glass!
     let refl = reflect(-v, n);
-    let fres = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-    let env_spec = sample_env_ibl(refl, roughness) * fres * (1.0 - roughness) * (0.18 + 0.52 * clearcoat) * car_ao;
-    lit += env_spec;
+    let ndv_w = max(dot(n, v), 0.05);
+    let fres = 0.04 + 0.72 * pow(1.0 - ndv_w, 4.5);
+    let env_spec = sample_env_ibl(refl, roughness) * fres * (1.0 - roughness * 0.85)
+        * (0.14 + 0.36 * clearcoat) * (car_ao * car_ao) * mix(0.45, 1.0, shadow);
+    lit += min(env_spec, vec3<f32>(1.8));
 
     lit += eval_dynamic_lights(in.world_pos, n, v, albedo, metallic, roughness, clearcoat) * car_ao;
 
@@ -599,8 +664,13 @@ fn vs_car(v: CarVertIn) -> CarVertOut {
 
 @fragment
 fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
-    let n = normalize(in.world_normal);
+    var n = normalize(in.world_normal);
     let v = normalize(frame.camera_pos.xyz - in.world_pos);
+    // Double-sided donor car meshes (e.g. GT1 RX-7 wheel hubs) can carry inward-pointing normals;
+    // align with view hemisphere so Fresnel never spikes to 1.0 pure white on tire faces.
+    if (dot(n, v) < 0.0) {
+        n = -n;
+    }
     var albedo = pow(in.color.rgb, vec3<f32>(2.2));
     var metallic = 0.1;
     var roughness = 0.30;
@@ -612,7 +682,8 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
         if (in.color.a < 0.75 && tex_s.a < 0.35) {
             discard;
         }
-        albedo = pow(tex_s.rgb, vec3<f32>(2.2));
+        // Respect glTF 2.0 baseColorFactor * baseColorTexture (e.g. dark GT4 tire & MCLA trim tint)
+        albedo = pow(tex_s.rgb, vec3<f32>(2.2)) * pow(in.color.rgb, vec3<f32>(2.2));
         // Custom GT4 Pat0 paint override on clearcoat body panels (preserves panel seams & decals)
         if (car_u.flags.w > 1.5 && in.clearcoat > 0.72) {
             let luma = dot(albedo, vec3<f32>(0.299, 0.587, 0.114));
@@ -687,16 +758,17 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             clearcoat = 0.8;
         }
         case 8u: { // Headlamps
-            albedo = vec3<f32>(0.95, 0.96, 1.0);
+            albedo = vec3<f32>(0.86, 0.89, 0.94);
+            metallic = 0.25;
             roughness = 0.08;
-            let hl = mix(0.65, 6.5, car_u.flags.x);
+            let hl = mix(0.18, 6.2, car_u.flags.x);
             emissive = vec3<f32>(1.0, 0.95, 0.84) * hl;
         }
         case 9u: { // Taillamps & Brake Lights
-            albedo = vec3<f32>(0.45, 0.01, 0.02);
+            albedo = vec3<f32>(0.42, 0.015, 0.02);
             roughness = 0.12;
-            let tail_base = mix(0.35, 1.8, frame.sun_color.w);
-            let brake_boost = car_u.flags.y * 6.5;
+            let tail_base = mix(0.12, 1.8, frame.sun_color.w);
+            let brake_boost = car_u.flags.y * mix(2.2, 6.5, frame.sun_color.w);
             emissive = vec3<f32>(1.0, 0.04, 0.03) * (tail_base + brake_boost);
         }
         case 10u: { // Reverse Lamp
@@ -704,32 +776,43 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             roughness = 0.15;
             emissive = vec3<f32>(0.92, 0.96, 1.0) * (car_u.flags.z * 4.5);
         }
-        default: { // Textured GT4/MC3 livery (`11`)
-            metallic = 0.24;
-            roughness = 0.22;
-            clearcoat = max(clearcoat, 0.88);
+        default: { // Textured GT4/MC3/GT1 livery & wheels (`11`)
+            // Respect per-vertex clearcoat so textured rubber tires stay rich dark matte while painted panels stay glossy.
+            let is_rubber_part = in.clearcoat < 0.14;
+            let is_matte_part = in.clearcoat < 0.52;
+            if (is_rubber_part) {
+                metallic = 0.0;
+                roughness = 0.88;
+                clearcoat = 0.0;
+            } else {
+                metallic = select(0.22, 0.04, is_matte_part);
+                roughness = select(0.28, 0.72, is_matte_part);
+                clearcoat = select(clamp(in.clearcoat, 0.45, 0.80), in.clearcoat * 0.35, is_matte_part);
+            }
         }
     }
 
     let sun_l = normalize(frame.sun_dir.xyz);
     let ndl = max(dot(n, sun_l), 0.0);
-    let shadow = select(1.0, sample_csm_shadow(in.world_pos + n * 0.03, ndl), ndl > 0.001);
+    let shadow = select(1.0, sample_csm_shadow(in.world_pos + n * 0.025, ndl), ndl > 0.001);
 
+    // Vehicles fully receive environment shadows (e.g. overhead Laguna Seca bridge) with realistic darkening
     var lit = eval_pbr_direct(n, v, sun_l, albedo, metallic, roughness, clearcoat)
-        * frame.sun_color.rgb * frame.sun_dir.w * (0.28 + 0.72 * shadow);
+        * frame.sun_color.rgb * frame.sun_dir.w * shadow;
 
+    let env_shadow_scale = mix(0.46, 1.0, shadow);
     let hemi = n.y * 0.5 + 0.5;
     let amb = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, hemi);
-    lit += albedo * amb * (1.0 - metallic * 0.65) * 0.52;
+    lit += albedo * amb * (1.0 - metallic * 0.65) * 0.52 * mix(0.62, 1.0, shadow);
 
-    // Live 256^2 x 6 city reflection cubemap on clearcoat paint, glass & chrome!
+    // Live 256^2 x 6 city reflection cubemap on clearcoat paint, glass & chrome (Lagarde roughness-attenuated Fresnel prevents frosted white halos on matte rubber tires!)
     let refl = reflect(-v, n);
-    let ndv = max(dot(n, v), 0.0);
+    let ndv = max(dot(n, v), 0.04);
     let f0 = mix(vec3<f32>(0.04), albedo, metallic);
-    let fres = f0 + (vec3<f32>(1.0) - f0) * pow(1.0 - ndv, 5.0);
+    let fres = f0 + (max(vec3<f32>(1.0 - roughness), f0) - f0) * pow(1.0 - ndv, 5.0);
     let cc_fres = (0.04 + 0.96 * pow(1.0 - ndv, 5.0)) * clearcoat;
     let env_rad = sample_env_ibl(refl, roughness);
-    lit += env_rad * (fres * (1.0 - roughness * 0.78) + vec3<f32>(cc_fres * 0.26));
+    lit += env_rad * (fres * (1.0 - roughness * 0.82) + vec3<f32>(cc_fres * 0.22)) * env_shadow_scale;
 
     lit += eval_dynamic_lights(in.world_pos, n, v, albedo, metallic, roughness, clearcoat);
     lit += emissive;
@@ -738,13 +821,16 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
 }
 
 // ============================================================================
-// 6. 3D FX PASS (Skids, Smoke, Sparks, Backfire, 3D Rain Streaks)
+// 6. 3D FX PASS (Skids, Depth-Soft Smoke/Spray, Sparks, Backfire, 3D Rain)
 // ============================================================================
+@group(1) @binding(0) var fx_scene_depth: texture_depth_2d;
+
 struct FxVertIn {
     @location(0) pos: vec3<f32>,
     @location(1) uv: vec2<f32>,
     @location(2) color: vec4<f32>,
     @location(3) kind: u32,
+    @location(4) seed: f32,
 }
 
 struct FxVertOut {
@@ -752,6 +838,13 @@ struct FxVertOut {
     @location(0) uv: vec2<f32>,
     @location(1) color: vec4<f32>,
     @location(2) @interpolate(flat) kind: u32,
+    @location(3) @interpolate(flat) seed: f32,
+}
+
+fn linearize_depth(d: f32) -> f32 {
+    let near_p = 0.15;
+    let far_p = 2600.0;
+    return (near_p * far_p) / max(far_p - d * (far_p - near_p), 1e-4);
 }
 
 @vertex
@@ -761,6 +854,7 @@ fn vs_fx(v: FxVertIn) -> FxVertOut {
     out.uv = v.uv;
     out.color = v.color;
     out.kind = v.kind;
+    out.seed = v.seed;
     return out;
 }
 
@@ -768,15 +862,40 @@ fn vs_fx(v: FxVertIn) -> FxVertOut {
 fn fs_fx(in: FxVertOut) -> @location(0) vec4<f32> {
     var a = in.color.a;
     if (in.kind == 1u) {
-        let d = length(in.uv * 2.0 - vec2<f32>(1.0));
-        let falloff = clamp(1.0 - d * d, 0.0, 1.0);
-        a *= falloff * falloff;
+        // Soft procedural wispy smoke/spray with guaranteed 0.0 falloff before quad border (r >= 0.48)
+        let centered = in.uv - vec2<f32>(0.5);
+        let r = length(centered);
+        if (r >= 0.48) {
+            discard;
+        }
+        let radial = smoothstep(0.48, 0.06, r);
+        let ang = in.seed * 6.28318;
+        let ca = cos(ang);
+        let sa = sin(ang);
+        let rot_uv = vec2<f32>(centered.x * ca - centered.y * sa, centered.x * sa + centered.y * ca);
+        let wisp = fbm2(rot_uv * 4.4 + vec2<f32>(in.seed * 19.3, in.seed * 7.1 + frame.camera_pos.w * 0.35));
+        a *= radial * radial * (0.45 + 0.75 * wisp);
+
+        // Depth-buffer soft-particle fade eliminates straight quad intersections with asphalt/diffusers
+        let dims = textureDimensions(fx_scene_depth);
+        let px = clamp(vec2<i32>(in.clip_pos.xy), vec2<i32>(0), vec2<i32>(dims) - vec2<i32>(1));
+        let scene_d = textureLoad(fx_scene_depth, px, 0);
+        let depth_diff = linearize_depth(scene_d) - linearize_depth(in.clip_pos.z);
+        a *= smoothstep(0.0, 0.75, depth_diff);
     } else if (in.kind == 2u) {
         let edge_x = 1.0 - abs(in.uv.x * 2.0 - 1.0);
         let edge_y = sin(in.uv.y * PI);
         a *= edge_x * edge_y;
+    } else if (in.kind == 3u) {
+        // Pure smooth radial light halo (strictly 0.0 before r >= 0.48, zero square borders!)
+        let r = length(in.uv - vec2<f32>(0.5));
+        if (r >= 0.48) {
+            discard;
+        }
+        let falloff = smoothstep(0.48, 0.0, r);
+        a *= falloff * falloff * falloff;
     }
-    if (a < 0.005) {
+    if (a < 0.004) {
         discard;
     }
     return vec4<f32>(in.color.rgb, a);
