@@ -2,12 +2,24 @@
 
 The [benchmark](../crates/frankenrace-sim/examples/vehicle_test.rs) reports the road-test configuration, publisher and issue, protocol, model match, and simulated-minus-published deltas. Its [reference table](../crates/frankenrace-sim/examples/support/vehicle_test_references.rs) is independent of the physical profile inputs.
 
+Use `--all` to run every catalog entry in catalog order. It is mutually exclusive with explicit `--car` selections. An unreached launch or distance target, a braking test whose starting speed could not be reached, and a skidpad with no qualifying lap are represented by null values.
+
+Export a full-catalog sweep with the [CSV summary script](../scripts/summarize-vehicle-sweep.py):
+
+```sh
+cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-speed > /tmp/frankenrace-vehicle-sweep.json
+python3 scripts/summarize-vehicle-sweep.py /tmp/frankenrace-vehicle-sweep.json /tmp/frankenrace-vehicle-performance.csv
+```
+
+The exporter verifies 1,262 distinct IDs in benchmark and catalog order before opening its destination. Each row contains the vehicle’s catalog name and game, applied physical profile source, integration step, acceleration and braking metrics, quarter-mile elapsed time and both speed fields, 200-ft skidpad lateral g, and the terminal speed and stop reason. A blank numeric cell carries the benchmark’s null result. For example, a timed-out top-speed test leaves the speed blank and preserves `time_limit` as its stop reason.
+
 | Asset benchmark | Original reference | Model match | Simulated / published 0–60 mph | Simulated / published braking |
 |---|---|---|---:|---:|
 | 2007 Chevrolet Corvette Z06 | [Car and Driver, March 2007](https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/) | Same model year, LS7 Z06 trim and six-speed manual. The tested car weighed 3,180 lb. | 4.652 / 3.60 s (+1.052 s) | 70–0 mph, 158.89 / 153 ft (+5.89 ft) |
 | 2003 Dodge Viper SRT-10 | [Car and Driver, November 2002](https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/) | Same model year, V10 roadster trim and six-speed manual. | 4.842 / 3.90 s (+0.942 s) | 70–0 mph, 159.26 / 153 ft (+6.26 ft) |
 | 2006 Dodge Charger SRT8 | [MotorTrend, December 2005](https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review) · [Original issue scan](https://over-drive-magazine.com/wp-content/uploads/2023/03/2005-12-MT-2005-GTO-vs-2006-Charger-Test-1-7.pdf#page=4) | Same model year, 6.1 L SRT8 trim and five-speed automatic. The tested car had Goodyear Eagle F1 Supercar tires. | 5.735 / 5.00 s (+0.735 s) | 60–0 mph, 117.56 / 124 ft (−6.44 ft) |
 | Ford Racing 2 Ford GT | [Car and Driver, August 2005](https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/) | The catalog says 2004. The physical profile represents the 550 hp 2005 production six-speed. The tested car weighed 3,520 lb. The same test also attaches to the two designated 2005 Ford GT donor-game profiles in GT4. | 4.439 / 3.60 s (+0.839 s) | 70–0 mph, 159.10 / 173 ft (−13.90 ft) |
+| GT4 Ford GT ’05, both assets | [Car and Driver, August 2005](https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/) | Same production road-car model and six-speed transmission, using GT4 donor profiles. | 4.297 / 3.60 s (+0.697 s) | 70–0 mph, 158.82 / 173 ft (−14.18 ft) |
 | 2004 Aston Martin Vanquish | [Autoweek, July 22, 2002](https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/) | Earlier model-year proxy. The 2002 test used the 454 hp standard Vanquish with a six-speed paddle-actuated manual and documented engine-management intervention during the launch. | 5.853 / 5.06 s (+0.793 s) | 60–0 mph, 117.53 / 115 ft (+2.53 ft) |
 
 ## Quarter-mile timing and matching skidpads
@@ -20,7 +32,7 @@ The [benchmark](../crates/frankenrace-sim/examples/vehicle_test.rs) reports the 
 | 2003 Dodge Viper SRT-10 | 124.80 | 123.77 | 121 | 300 ft, 0.960 / 1.00 g |
 | 2006 Dodge Charger SRT8 | 112.57 | 111.57 | 106.30 | — |
 | Ford Racing 2 Ford GT production representative | 132.49 | 131.45 | 123 | 300 ft, 0.954 / 0.94 g |
-| GT4 Ford GT ’05, both assets | 132.67 | 131.53 | 123 | 300 ft, 0.951 / 0.94 g |
+| GT4 Ford GT ’05, both assets | 131.21 | 130.07 | 123 | 300 ft, 0.951 / 0.94 g |
 | 2004 Aston Martin Vanquish, 2002 proxy | 117.19 | 116.15 | 108.60 | 200 ft, 0.966 / 0.84 g |
 
 **Quarter mile.** The benchmark interpolates the time and instantaneous vehicle speed at the 1,320-ft finish line. It separately calculates the average speed over the final 66 ft by dividing that distance by the elapsed time between interpolated crossings at 1,254 and 1,320 ft. NHRA uses these two timing points and the raceway describes the resulting value as average speed. Period articles in this table publish quarter-mile speed without identifying the speed window. The benchmark attaches their published speed and a conditional delta to the 66-ft output. The instantaneous result is for comparison between simulator protocols. [NHRA timing and scoring](https://media.nhra.com/wp-content/uploads/CWDRS21-MediaGuide.pdf#page=374) · [Sonoma Raceway timing explanation](https://www.sonomaraceway.com/documents/admj_track-materials-nhra-brochure-16.pdf#page=2)
@@ -32,3 +44,34 @@ The [benchmark](../crates/frankenrace-sim/examples/vehicle_test.rs) reports the 
 **CSV telemetry.** Seven `model_*` columns expose model-predicted front and rear normal load, wheel-frame longitudinal and lateral force for each axle, and requested drivetrain force in newtons. These channels come from the final chassis substep at each output tick, with an unstepped initial row at time zero. The road-test articles do not supply corresponding measured force trace channels.
 
 The existing [350Z instrumented table](https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison) now also supplies a 100 mph stopping-distance comparison. The 350Z column gives 318 in that row. Its unit is garbled in the online table, and feet are inferred from the companion braking row. The benchmark labels that uncertainty. The [2007 V8 Vantage Roadster brochure](https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30) remains a manufacturer-claim comparison for acceleration.
+
+## Flat-road terminal speed
+
+Add `--top-speed` to the [benchmark](../crates/frankenrace-sim/examples/vehicle_test.rs), for example:
+
+```sh
+cargo run --release -p frankenrace-sim --example vehicle_test -- --top-speed \
+  --car midnight-club-los-angeles/mcla_vp_am_vantage_07
+```
+
+The car accelerates at full throttle from rest on a flat, dry, unlimited straight in free air. The normal chassis model integrates each tick with its automatic shift behavior and any configured vehicle governor. The track imposes no speed cap. Two consecutive blocks of approximately 10 s qualify when their combined speed range is at most 1 mph and their mean speeds differ by at most 0.10 mph. The reported top speed averages all ticks in the two blocks. At most 180 s are simulated, rounded down to whole blocks of whole ticks. A timeout retains the last window’s speed and gear ranges, signed change in mean speed, and run peak. Its top-speed metric and comparison delta are null. The JSON reports the modeled governor separately from the measured window. `--trace-csv` includes the `top-speed` scenario at approximately 10 Hz plus block endpoints, with all ticks still contributing to the statistics.
+
+| Asset benchmark, 120 Hz | Simulated mean (mph) | Final range (mph) | Time / gear | Published mph and basis | Delta (mph) |
+|---|---:|---:|---:|---|---:|
+| 2004 Nissan 350Z Track representative | 153.20 | 153.12–153.26 | 120 s / 6 | — | — |
+| 2007 Aston Martin V8 Vantage Roadster | 182.50 | 182.38–182.58 | 150 s / 6 | 175, [Aston Martin 4.3 L roadster brochure claim](https://xr793.com/wp-content/uploads/2022/01/2007-Aston-Martin-Vantage-Roadster.pdf#page=30) | +7.50 |
+| 2007 Chevrolet Corvette Z06 | 207.36 | 207.30–207.40 | 110 s / 5 | 198, [Chevrolet test-track result](https://www.corvsport.com/wp-content/uploads/2023/01/2007-Corvette-Sales-Brochures.pdf#page=15) | +9.36 |
+| 2003 Dodge Viper SRT-10 | 200.92 | 200.86–200.94 | 100 s / 5 | 190, [Car and Driver estimate](https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/) | +10.92 |
+| 2006 Dodge Charger SRT8 | 185.51 | 185.42–185.57 | 140 s / 5 | — | — |
+| Ford Racing 2 Ford GT production representative | 201.84 | 201.78–201.88 | 110 s / 4 | 205, [Ford’s 2005-model Nardò test](https://www.theautochannel.com/news/2004/06/08/198949.html) | −3.16 |
+| GT4 Ford GT ’05, both assets | 195.94 | 195.83–196.02 | 110 s / 5 | 205, [Ford’s 2005-model Nardò test](https://www.theautochannel.com/news/2004/06/08/198949.html) | −9.06 |
+| 2004 Aston Martin Vanquish, standard 460 bhp | 192.08 | 191.98–192.14 | 120 s / 5 | 190, [Aston Martin standard Vanquish claim](https://media.astonmartin.com/celebrating-20-years-of-v12-vanquish-a-modern-classic/?lang=eng) | +2.08 |
+
+The Ford result came from its engineering program on a 13 km circular proving ground. Chevrolet reports its test-track result to the nearest mph. Individual run traces and weather are unavailable for both. Aston Martin’s Vantage brochure lists the standard six-speed manual and optional Sportshift and gives one maximum for the 4.3 L Roadster. Roof position and transmission for that number are unspecified. The 350Z’s 155 mph UK governor appears in Nissan’s **2007 UK** materials, which describe a later engine and a different market from the 2004 US Track. Period Charger coverage estimates top speed from the 300C SRT8, so there is no comparison delta for the Charger. A governor setting is metadata about speed control and cannot certify the aerodynamic equilibrium of a vehicle. [Nissan’s 2007 UK range release](https://uk.nissannews.com/en-GB/releases/2007-nissan-350z-prices-announced) · [Period Dodge Charger SRT8 preview](https://www.motortrend.com/reviews/dodge-charger-srt8-3)
+
+| Vehicle with a sourced governor, 120 Hz | Published setting | Simulated mean / range (mph) | Time / gear |
+|---|---:|---:|---:|
+| 2004 Mercedes-Benz SL 65 AMG | 250 km/h (155.343 mph), [Mercedes-Benz Public Archive](https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/SL-65-AMG--R-230-E-60-LA-2004---2006.xhtml?oid=2461807) | 155.345 / 155.331–155.358 | 40 s / 4 |
+| 2008 Mercedes-Benz CLK 63 AMG Black Series | 300 km/h (186.411 mph), [Mercedes-Benz variant history](https://media.mercedes-benz.com/en/article/49324cfc-b572-4f3e-8225-ea5366bedfb8) | 185.367 / 185.248–185.415 | 80 s / 6 |
+
+The SL 65 AMG settles into a narrow speed cycle around its governor. The CLK 63 Black Series qualifies below its setpoint, and its maximum observed speed stays below the setpoint throughout the run. Both settings are inputs shared with the simulation. These runs exercise the governor and distinguish the resulting behavior from a measured speed comparison.
