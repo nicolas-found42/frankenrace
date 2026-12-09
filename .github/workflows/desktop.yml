@@ -50,6 +50,7 @@ jobs:
           python3 tools/vehicle_specs/redlines/check.py
           python3 tools/vehicle_specs/registry/check_receipts.py
           python3 -m unittest discover -s tools/vehicle_specs/registry -p test_check_receipts.py
+          python3 -m unittest discover -s tools/vehicle_specs/rdw
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
           python3 -m unittest discover -s tools/carmodels
@@ -65,6 +66,7 @@ jobs:
           git diff --exit-code -- evidence/vehicle-sources/japan-grades
           cargo run --quiet -p frankenrace-sim --example vehicle_inputs > "$RUNNER_TEMP/vehicle-inputs.json"
           python3 tools/vehicle_specs/check_c4_corvette.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 tools/vehicle_specs/check_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
           python3 scripts/verify-vehicle-inputs.py --challenge "$RUNNER_TEMP/vehicle-inputs.json" > "$RUNNER_TEMP/vehicle-checks.json"
           diff -u evidence/vehicle-sources/runtime-checks.json "$RUNNER_TEMP/vehicle-checks.json"
       - name: Run Clippy lints

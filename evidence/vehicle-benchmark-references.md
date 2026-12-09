@@ -137,17 +137,19 @@ The flat-road runner accepts an absolute test mass and an optional measured fron
 
 ## Fleet reference coverage
 
-The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **38 IDs with a published reference** and **1,224 with simulated results only**. Its 198 distinct published observations from 51 source URLs produce 215 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
+The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **38 IDs with a published reference** and **1,224 with simulated results only**. Its 204 distinct published observations from 53 source URLs produce 221 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
 
 | Original reference kind | Catalog IDs | Unique sources | Published observations | Asset comparisons |
 |---|---:|---:|---:|---:|
-| Instrumented | 31 | 40 | 178 | 193 |
+| Instrumented | 31 | 42 | 184 | 199 |
 | Manufacturer test | 5 | 3 | 3 | 5 |
 | Manufacturer claim | 6 | 6 | 13 | 13 |
 | Publication estimate | 1 | 1 | 1 | 1 |
 | Electronic governor setting | 3 | 3 | 3 | 3 |
 
-The report includes **169 independent measured observations** from 43 sources across **32 IDs** and 186 comparisons. Nine additional GT1 observations informed engine model selection and have their own role in the report. Among the independent measurements, 60 comparisons across nine IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The 2005 tC comparison uses the MC3 gear count to distinguish the manual. The simulated car reaches 60 mph in 7.747 s against 7.4 s measured and brakes from 70 mph in 158.91 ft against 179 ft measured. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md) · [Scion source records](vehicle-sources/scion-2005-tc.md)
+The report includes **175 independent measured observations** from 45 sources across **32 IDs** and 192 comparisons. Nine additional GT1 observations informed engine model selection and have their own role in the report. Among the independent measurements, 63 comparisons across nine IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The 2005 tC comparison uses the MC3 gear count to distinguish the manual. The simulated car reaches 60 mph in 7.747 s against 7.4 s measured and brakes from 70 mph in 158.91 ft against 179 ft measured. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md) · [Scion source records](vehicle-sources/scion-2005-tc.md)
+
+The MotorWeek archive adds two independent tests. Its Scion tC took 7.6 s to 60 mph, covered the quarter in 15.9 s, and averaged 130 ft stopping from 60 mph. The simulation returned 7.747 s, 16.028 s and 117.21 ft. For the Cadillac XLR the simulated values were 5.894 s, 14.236 s and 117.31 ft against 6.5 s, 14.8 s and 121 ft measured. Both tests used US production cars. Their launch clock, occupied mass and speed-trap timing window are unspecified. Comparing only the elapsed times and stopping distances preserves those limits. [Archive screening and protocols](vehicle-sources/motorweek/README.md)
 
 The 350Z's 0.87 g skidpad result and the Viper and Z06 70–0 mph stopping distances are calibration targets. The remaining measured endpoints were held out of those fits. The three electronic governor references are shared model inputs, and their signed differences compare stable simulated speed with the stated settings. The independent measurement count also excludes manufacturer claims and the Viper's estimated top speed. Among the exact matched instrumented 0–60 mph cases, the simulator is approximately 1.05 s slower for the Z06, 0.94 s slower for the Viper, and 0.74 s slower for the Charger. Period timing differences qualify those comparisons. These measured cases are too few and too concentrated by configuration and protocol to infer a fleet-wide accuracy rate.
 
@@ -159,9 +161,9 @@ The `independent_errors_by_match_scope` section measures held-out results for ea
 
 | Measurement | Published observations | Game IDs | Mean absolute error | Largest single error |
 |---|---:|---:|---:|---:|
-| 0–60 mph | 10 | 8 | 0.612 s | 1.182 s |
-| Quarter-mile elapsed | 9 | 8 | 0.357 s | 0.765 s |
-| 60–0 mph | 5 | 5 | 5.97 ft | 11.51 ft |
+| 0–60 mph | 11 | 8 | 0.611 s | 1.182 s |
+| Quarter-mile elapsed | 10 | 8 | 0.378 s | 0.765 s |
+| 60–0 mph | 6 | 5 | 5.59 ft | 11.51 ft |
 | 70–0 mph | 4 | 5 | 13.45 ft | 22.82 ft |
 | 300-ft skidpad | 6 | 6 | 0.047 g | 0.080 g |
 

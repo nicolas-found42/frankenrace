@@ -1,0 +1,504 @@
+{
+  "1362": {
+    "source": "https://motorweek.org/road_tests/2000_honda_s2000program_1904/",
+    "sha256": "fd3a566a9a3775a87df764221d5923b8b1210bcef6c5d193dd4a870e9b4e0169",
+    "rated_hp": 240,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "6.5 Seconds"
+      ],
+      "1/4 mile": [
+        "14.9 Seconds @ 96 MPH"
+      ],
+      "60-0 mph": [
+        "101"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1460": {
+    "source": "https://motorweek.org/road_tests/2002_ford_thunderbird_program_2041/",
+    "sha256": "b051910ecf2305c1c26ad554664b9552a3f1a83581871e59e3c35b77725b02ae",
+    "rated_hp": 252,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "7 Seconds"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1479": {
+    "source": "https://motorweek.org/road_tests/2002_ford_thunderbird_program_2107/",
+    "sha256": "efbc563ff1a3b64e26f8f2160d7c9e000272992187ecfa7ec3d89c431871d007",
+    "rated_hp": 252,
+    "epa_mileage": true,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "7.7 Seconds"
+      ],
+      "1/4 mile": [
+        "15.8 Seconds @ 92 MPH"
+      ],
+      "60-0 mph": [
+        "120 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": true,
+    "narrative_average_stop": false
+  },
+  "1486": {
+    "source": "https://motorweek.org/road_tests/2002_kenny_brown_p2_panther_program_2111/",
+    "sha256": "084315385419fc2381606683ee56741a1dff7978e834251f572da4a80eb0c5d0",
+    "rated_hp": 350,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "5.2 Seconds"
+      ],
+      "1/4 mile": [
+        "13.8 Seconds @ 102 MPH"
+      ],
+      "60-0 mph": [
+        "121 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1509": {
+    "source": "https://motorweek.org/road_tests/2003_infiniti_g35_program_2133/",
+    "sha256": "6fda7570c3e1fcbc43cbe2ec55188da9613c20f65d3a704132dcb8f99415a433",
+    "rated_hp": 260,
+    "epa_mileage": true,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "6.2 Seconds"
+      ],
+      "1/4 mile": [
+        "14.8 Seconds @ 95 MPH"
+      ],
+      "60-0 mph": [
+        "115 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": true,
+    "narrative_average_stop": false
+  },
+  "1515": {
+    "source": "https://motorweek.org/road_tests/2002_mini_cooper_program_2137/",
+    "sha256": "a7386b9fb6730e73f907c2d887368e3d6ec1b38cba4eb10acc4f0c5e1fa4286c",
+    "rated_hp": 115,
+    "epa_mileage": true,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "8.1 Seconds"
+      ],
+      "1/4 mile": [
+        "16.4 Seconds @ 85 MPH"
+      ],
+      "60-0 mph": [
+        "130 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": true,
+    "narrative_average_stop": true
+  },
+  "1532": {
+    "source": "https://motorweek.org/road_tests/2003_mitsubishi_eclipse_gts_program_2152/",
+    "sha256": "1611e9431b1431173a8d9150109bf3d79db48d065bbd945a67b0d53a9f8dacf1",
+    "rated_hp": 210,
+    "epa_mileage": true,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "8.1 Seconds"
+      ],
+      "1/4 mile": [
+        "16.1 Seconds @ 89 MPH"
+      ],
+      "60-0 mph": [
+        "134 Feet"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": true,
+    "narrative_average_stop": false
+  },
+  "1534": {
+    "source": "https://motorweek.org/road_tests/2003_dodge_viper_srt-10_program_2201/",
+    "sha256": "5c7d4678e422bcfa8a2039a692782d11344d8d36e0dadebe45f3a9a4aceef3c1",
+    "rated_hp": 500,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "4.0 Seconds"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1536": {
+    "source": "https://motorweek.org/road_tests/2003_hummer_h2_program_2202/",
+    "sha256": "e5df2ce5cb3f261aa3c6646eead1fde22b8deb11b26195b1e4db7f85ad3a8d79",
+    "rated_hp": 316,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "9.7 Seconds"
+      ],
+      "1/4 mile": [
+        "17.3 Seconds @ 81 MPH"
+      ],
+      "60-0 mph": [
+        "150 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": true,
+    "narrative_average_stop": true
+  },
+  "1549": {
+    "source": "https://motorweek.org/road_tests/2003_honda_element_program_2209/",
+    "sha256": "7467df58b917527676eb1fe40873f0212e122abc46ad94d16b3a426c6657e960",
+    "rated_hp": 160,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "8.1 Seconds"
+      ],
+      "1/4 mile": [
+        "16.2 Seconds @ 86 MPH"
+      ],
+      "60-0 mph": [
+        "126 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": true,
+    "narrative_average_stop": false
+  },
+  "1566": {
+    "source": "https://motorweek.org/road_tests/2003_bmw_z4_program_2225/",
+    "sha256": "21fe898c093267541d0f178a5e0ce946628cd78c17eead08fb7222a9301e7a75",
+    "rated_hp": 225,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "6.0 Seconds"
+      ],
+      "1/4 mile": [
+        "14.7 Seconds @ 94 MPH"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1584": {
+    "source": "https://motorweek.org/road_tests/2004_chrysler_crossfire_program_2237/",
+    "sha256": "8056dd2ed5bc0e94ecd762e4c99758866d27ea13b1796d297181e1217289e869",
+    "rated_hp": 215,
+    "epa_mileage": false,
+    "tested_gears": [
+      [
+        5,
+        "automatic"
+      ]
+    ],
+    "cells": {
+      "0-60 mph": [
+        "6.3 Seconds"
+      ],
+      "1/4 mile": [
+        "14.8 Seconds @ 97 MPH"
+      ],
+      "60-0 mph": [
+        "118 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": true,
+    "narrative_average_stop": true
+  },
+  "1602": {
+    "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+    "sha256": "16ef073240e8137607e7389aee806ca463acafba30f8f6ded7cf91ab00b5064b",
+    "rated_hp": 320,
+    "epa_mileage": true,
+    "tested_gears": [
+      [
+        5,
+        "automatic"
+      ]
+    ],
+    "cells": {
+      "0-60 mph": [
+        "6.5 Seconds"
+      ],
+      "1/4 mile": [
+        "14.8 Seconds @ 97 MPH"
+      ],
+      "60-0 mph": [
+        "121 Feet"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": true,
+    "narrative_average_stop": true
+  },
+  "1603": {
+    "source": "https://motorweek.org/road_tests/2003_chevrolet_ssr_program_2303/",
+    "sha256": "786c5fd9895d2ec144bd15b011cbd750640d8819b81373c74b05d0f9a705fa80",
+    "rated_hp": 300,
+    "epa_mileage": true,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "7.9 Seconds"
+      ],
+      "1/4 mile": [
+        "16.0 Seconds @ 87 MPH"
+      ],
+      "60-0 mph": [
+        "132 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": true
+  },
+  "1609": {
+    "source": "https://motorweek.org/road_tests/2004_pontiac_gto_program_2306/",
+    "sha256": "1058545ca0b042ca4924f39bfc59c879be621b8b50a3dde521a1836975559b32",
+    "rated_hp": 350,
+    "epa_mileage": true,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "5.3 Seconds"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1637": {
+    "source": "https://motorweek.org/road_tests/2004_honda_s2000_program_2326/",
+    "sha256": "7c05ce31952dabe81de7ae871235c4d22812c769b1a9f6be5bbdca1932caa2f1",
+    "rated_hp": 240,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "6.3 Seconds"
+      ],
+      "1/4 mile": [
+        "14.6 Seconds @ 98 MPH"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": true,
+    "narrative_average_stop": false
+  },
+  "1655": {
+    "source": "https://motorweek.org/road_tests/2005_ford_gt_program_2338/",
+    "sha256": "fe33e847c3c2601c586cd1a950847627d665932bc05282a017b3e23e2a9ef754",
+    "rated_hp": 500,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "3.7 Seconds"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "1662": {
+    "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+    "sha256": "2ca77d6dd913d52b746910fc43b26337f7ac5f73f8af0ab7c9701a8beb78e2fc",
+    "rated_hp": 160,
+    "epa_mileage": true,
+    "tested_gears": [
+      [
+        5,
+        "manual"
+      ]
+    ],
+    "cells": {
+      "0-60 mph": [
+        "7.6 Seconds"
+      ],
+      "1/4 mile": [
+        "15.9 Seconds @ 87 MPH"
+      ],
+      "60-0 mph": [
+        "130 Feet"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": true,
+    "narrative_average_stop": true
+  },
+  "1729": {
+    "source": "https://motorweek.org/road_tests/2006_dodge_charger_program_2440/",
+    "sha256": "41c5e85181f23c0b02a4b4fc02bfee2a007c0a0a42831b31a11a43be3ef7afa0",
+    "rated_hp": null,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {},
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "3511": {
+    "source": "https://motorweek.org/road_tests/2014_scion_tc/",
+    "sha256": "dda3f3565bab785a67d1a7599f5f1b30c95c25dfd795ddb8d8c0dd54fcb8af82",
+    "rated_hp": 179,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "7.4 seconds"
+      ],
+      "1/4 mile": [
+        "15.6 seconds @ 92 mph"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "572": {
+    "source": "https://motorweek.org/road_tests/2006_pontiac_solstice/",
+    "sha256": "3da6e0223be40c841876cb0215d200e8c7748f6f251f9c1da01d4a59d71a2685",
+    "rated_hp": 177,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "7.2 Seconds"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  },
+  "610": {
+    "source": "https://motorweek.org/road_tests/2006_dodge_charger_srt8/",
+    "sha256": "65852116dbb89390b152c5d2a5c8b5810334a5048b0ee4b51a3407abe72da0f5",
+    "rated_hp": 425,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "5.0 Seconds"
+      ],
+      "1/4 mile": [
+        "13.4 Seconds @ 104 MPH"
+      ],
+      "60-0 mph": [
+        "128 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": true
+  },
+  "631": {
+    "source": "https://motorweek.org/road_tests/2006_cadillac_xlr-v/",
+    "sha256": "9e6057744c6bcf6400e5a1584e138d622a67d1d5a36f614bc6f368ac267c46aa",
+    "rated_hp": 443,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "4.6 Seconds"
+      ],
+      "1/4 mile": [
+        "13.0 Seconds @ 111 MPH"
+      ],
+      "60-0 mph": [
+        "122 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": true
+  },
+  "736": {
+    "source": "https://motorweek.org/road_tests/2008_volkswagen_r32/",
+    "sha256": "718c482352ccb5f27dd08d69d33328802b0aa56a0e132616fb94b3c3286fb568",
+    "rated_hp": 250,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "6.2 Seconds"
+      ],
+      "1/4 mile": [
+        "14.7 Seconds @ 98 MPH"
+      ],
+      "60-0 mph": [
+        "131 Feet"
+      ]
+    },
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": true
+  },
+  "748": {
+    "source": "https://motorweek.org/road_tests/2008_audi_r8/",
+    "sha256": "90d9e965d68ad5545bcc6c75d3169f5797cc34c81d441bd8b063470bd5365cc1",
+    "rated_hp": 420,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {
+      "0-60 mph": [
+        "4.5 Seconds"
+      ],
+      "1/4 mile": [
+        "13.1 Seconds @ 112 MPH"
+      ],
+      "60-0 mph": [
+        "113 Feet"
+      ]
+    },
+    "narrative_launch": true,
+    "narrative_quarter": false,
+    "narrative_average_stop": true
+  },
+  "935": {
+    "source": "https://motorweek.org/road_tests/2011_scion_tc/",
+    "sha256": "5745ff5180441668001ca9201217a41355d8209e41c653c806d0bbb06b5b83a7",
+    "rated_hp": 180,
+    "epa_mileage": false,
+    "tested_gears": [],
+    "cells": {},
+    "narrative_launch": false,
+    "narrative_quarter": false,
+    "narrative_average_stop": false
+  }
+}

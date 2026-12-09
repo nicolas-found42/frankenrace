@@ -1,4 +1,5 @@
 import csv
+import json
 import runpy
 import unittest
 from copy import deepcopy
@@ -9,6 +10,24 @@ EXPORT = runpy.run_path(str(Path(__file__).resolve().parents[3] / "scripts/summa
 
 
 class MeasuredErrorsTest(unittest.TestCase):
+    def test_catalog_lookup_keeps_every_original_comparison_with_its_vehicle(self):
+        root = Path(__file__).resolve().parents[3]
+        audit = runpy.run_path(str(root / "scripts/audit-vehicle-specs.py"))
+        cars = json.loads((root / "assets/cars/catalog.json").read_text())["cars"]
+        lookup = audit["performance_evidence"]({car["id"] for car in cars})
+        report = json.loads((root / "evidence/vehicle-performance-validation.json").read_text())
+        vehicles = lookup["vehicles"]
+        self.assertEqual(lookup["simulation_protocols"], report["simulation_protocols"])
+        self.assertEqual(sum(not v["published_comparisons"] for v in vehicles.values()),
+                         report["catalog_ids_without_references"])
+        seen = 0
+        for observation in report["observations"]:
+            source = {k: v for k, v in observation.items() if k != "comparisons"}
+            for case in observation["comparisons"]:
+                self.assertIn(source | case, vehicles[case["car_id"]]["published_comparisons"])
+                seen += 1
+        self.assertEqual(seen, sum(len(v["published_comparisons"]) for v in vehicles.values()))
+
     def test_unmapped_configuration_and_evidence_labels_are_reported(self):
         report = {"car_id": "test-car", "physical_profile": "test profile"}
         metric = {"name": "0–60 mph", "unit": "s", "value": 5.0}
@@ -62,6 +81,35 @@ class MeasuredErrorsTest(unittest.TestCase):
         self.assertEqual(exact["mean_signed_error"], 0.0)
         self.assertEqual(exact["largest_asset_absolute_error"], 4.0)
         self.assertEqual(groups["market_proxy"]["0–60 mph"]["mean_absolute_error"], 7.0)
+
+    def test_supplemental_article_counts_distinct_specimens_once_each(self):
+        def run(car_id, configuration, time, test_id="magazine:article"):
+            reference = {
+                "source_test_id": test_id, "source_metric": "0–60 mph", "source_region": "US",
+                "transmission": "manual", "test_model_year": 2005, "test_gear_count": 5,
+                "match_scope": "same_configuration", "source_timing": "unspecified",
+                "independent": True, "kind": "instrumented", "model_match": "synthetic",
+                "configuration": configuration, "published": "synthetic comparison",
+                "protocol": "synthetic", "source": "https://example.org/compare", "value": time,
+            }
+            return {
+                "car_id": car_id, "physical_profile": "test profile", "dt_s": 1 / 120,
+                "protocol": "standing start", "top_speed": {"stop": "stable_window"},
+                "metrics": [{"name": "0–60 mph", "unit": "s", "value": 6.0,
+                             "reference": reference, "delta": 6.0 - time}],
+            }
+
+        for other_id in ("magazine:article", "magazine:other-specimen"):
+            reports = [run("a", "specimen A", 5.0), run("b", "specimen A", 5.0),
+                       run("c", "specimen B", 7.0, other_id)]
+            report = EXPORT["reference_report"](reports)
+            self.assertEqual(report["sources"], 1)
+            self.assertEqual(report["published_observations"], 2)
+            self.assertEqual([len(row["comparisons"]) for row in report["observations"]], [2, 1])
+        reports[1]["metrics"][0]["reference"]["value"] = 5.5
+        reports[1]["metrics"][0]["delta"] = 0.5
+        with self.assertRaisesRegex(ValueError, "inconsistent published observation"):
+            EXPORT["reference_report"](reports)
 
     def test_sensitivity_runs_cannot_replace_canonical_fleet_results(self):
         catalog = {"total_cars": 1, "cars": [{"id": "a"}]}

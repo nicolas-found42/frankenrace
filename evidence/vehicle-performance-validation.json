@@ -3,8 +3,8 @@
   "catalog_ids": 1262,
   "catalog_ids_with_references": 38,
   "catalog_ids_without_references": 1224,
-  "sources": 51,
-  "published_observations": 198,
+  "sources": 53,
+  "published_observations": 204,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -67,7 +67,7 @@
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 12
+      "with_reference": 13
     },
     "70–0 mph": {
       "unit": "ft",
@@ -171,10 +171,10 @@
     },
     "instrumented": {
       "catalog_ids": 31,
-      "sources": 40,
-      "published_observations": 178,
-      "comparisons": 193,
-      "scored_comparisons": 193
+      "sources": 42,
+      "published_observations": 184,
+      "comparisons": 199,
+      "scored_comparisons": 199
     },
     "manufacturer claim": {
       "catalog_ids": 6,
@@ -208,10 +208,10 @@
     },
     "independent_measurement": {
       "catalog_ids": 32,
-      "sources": 43,
-      "published_observations": 169,
-      "comparisons": 186,
-      "scored_comparisons": 186
+      "sources": 45,
+      "published_observations": 175,
+      "comparisons": 192,
+      "scored_comparisons": 192
     },
     "model_selection_control": {
       "catalog_ids": 3,
@@ -273,17 +273,17 @@
     },
     "same_configuration": {
       "catalog_ids": 11,
-      "sources": 17,
-      "published_observations": 62,
-      "comparisons": 67,
-      "scored_comparisons": 67
+      "sources": 18,
+      "published_observations": 65,
+      "comparisons": 70,
+      "scored_comparisons": 70
     },
     "same_road_model_donor_inputs": {
       "catalog_ids": 9,
-      "sources": 10,
-      "published_observations": 47,
-      "comparisons": 53,
-      "scored_comparisons": 53
+      "sources": 11,
+      "published_observations": 50,
+      "comparisons": 56,
+      "scored_comparisons": 56
     },
     "year_and_market_proxy": {
       "catalog_ids": 4,
@@ -477,9 +477,9 @@
         "published_observations": 3,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.24284291958887808,
-        "mean_absolute_error": 0.5031711962952029,
-        "largest_asset_absolute_error": 0.6487922176303265
+        "mean_signed_error": -0.3851001916694532,
+        "mean_absolute_error": 0.645428468375778,
+        "largest_asset_absolute_error": 1.0755640338720518
       },
       "0–30 mph": {
         "unit": "s",
@@ -495,9 +495,9 @@
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.8065295654931296,
-        "mean_absolute_error": 0.8065295654931296,
-        "largest_asset_absolute_error": 1.1768249009888017
+        "mean_signed_error": 0.6998474226019017,
+        "mean_absolute_error": 0.6998474226019017,
+        "largest_asset_absolute_error": 1.0539049462078731
       },
       "100–0 mph": {
         "unit": "ft",
@@ -513,9 +513,9 @@
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.05657442636213511,
-        "mean_absolute_error": 0.05657442636213511,
-        "largest_asset_absolute_error": 0.13615915317233618
+        "mean_signed_error": 0.05947808171108945,
+        "mean_absolute_error": 0.05947808171108945,
+        "largest_asset_absolute_error": 0.14777377456815355
       },
       "60–0 mph": {
         "unit": "ft",
@@ -540,17 +540,17 @@
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.47684669845417105,
-        "mean_absolute_error": 0.47684669845417105,
-        "largest_asset_absolute_error": 0.8955892444109903
+        "mean_signed_error": 0.4046459817823802,
+        "mean_absolute_error": 0.4046459817823802,
+        "largest_asset_absolute_error": 0.6783424439184813
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 6,
         "catalog_ids": 5,
         "asset_comparisons": 6,
-        "mean_signed_error": 4.490754341236283,
-        "mean_absolute_error": 4.490754341236283,
+        "mean_signed_error": 4.570871933059517,
+        "mean_absolute_error": 4.570871933059517,
         "largest_asset_absolute_error": 8.447090547123594
       },
       "top speed": {
@@ -558,9 +558,9 @@
         "published_observations": 3,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.2923728116730331,
-        "mean_absolute_error": 3.931721863608933,
-        "largest_asset_absolute_error": 5.459023577903849
+        "mean_signed_error": -0.2912570022018883,
+        "mean_absolute_error": 3.9328376730800776,
+        "largest_asset_absolute_error": 5.462371006317284
       }
     },
     "same_configuration": {
@@ -584,11 +584,11 @@
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 10,
+        "published_observations": 11,
         "catalog_ids": 8,
-        "asset_comparisons": 11,
-        "mean_signed_error": 0.5177525283303652,
-        "mean_absolute_error": 0.6118988107178049,
+        "asset_comparisons": 12,
+        "mean_signed_error": 0.41557076606555854,
+        "mean_absolute_error": 0.6113849967055053,
         "largest_asset_absolute_error": 1.181828624453824
       },
       "100–0 mph": {
@@ -620,11 +620,11 @@
       },
       "60–0 mph": {
         "unit": "ft",
-        "published_observations": 5,
+        "published_observations": 6,
         "catalog_ids": 5,
-        "asset_comparisons": 5,
-        "mean_signed_error": 0.14030639101414977,
-        "mean_absolute_error": 5.968415617722309,
+        "asset_comparisons": 6,
+        "mean_signed_error": -0.49886948057279784,
+        "mean_absolute_error": 5.589471154519846,
         "largest_asset_absolute_error": 11.508157457321957
       },
       "70–0 mph": {
@@ -638,11 +638,11 @@
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 9,
+        "published_observations": 10,
         "catalog_ids": 8,
-        "asset_comparisons": 10,
-        "mean_signed_error": 0.3571356939998178,
-        "mean_absolute_error": 0.3571356939998178,
+        "asset_comparisons": 11,
+        "mean_signed_error": 0.26497425619938547,
+        "mean_absolute_error": 0.3778699930002866,
         "largest_asset_absolute_error": 0.7649135481688116
       },
       "quarter-mile final 66-ft average": {
@@ -712,11 +712,11 @@
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 6,
+        "published_observations": 7,
         "catalog_ids": 6,
-        "asset_comparisons": 7,
-        "mean_signed_error": 0.9711078796826736,
-        "mean_absolute_error": 0.9711078796826736,
+        "asset_comparisons": 8,
+        "mean_signed_error": 0.8534424452171758,
+        "mean_absolute_error": 0.8534424452171758,
         "largest_asset_absolute_error": 1.8211153982644488
       },
       "0–60 mph (1-ft rollout)": {
@@ -766,12 +766,12 @@
       },
       "60–0 mph": {
         "unit": "ft",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": 5.19403491863774,
-        "mean_absolute_error": 5.19403491863774,
-        "largest_asset_absolute_error": 5.19403491863774
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -3.7988167363106626,
+        "mean_absolute_error": 8.992851654948403,
+        "largest_asset_absolute_error": 12.791668391259066
       },
       "70–0 mph": {
         "unit": "ft",
@@ -784,11 +784,11 @@
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 6,
+        "published_observations": 7,
         "catalog_ids": 6,
-        "asset_comparisons": 7,
-        "mean_signed_error": 0.6468292135822331,
-        "mean_absolute_error": 0.6468292135822331,
+        "asset_comparisons": 8,
+        "mean_signed_error": 0.5726953755793094,
+        "mean_absolute_error": 0.5726953755793094,
         "largest_asset_absolute_error": 1.4875609797420957
       },
       "quarter-mile elapsed (1-ft rollout)": {
@@ -3198,13 +3198,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 8.076824900988802,
-          "delta": 1.1768249009888017
+          "simulated_value": 7.65009632942389,
+          "delta": 0.75009632942389
         }
       ]
     },
@@ -3220,13 +3220,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 18.551207782369673,
-          "delta": -0.6487922176303265
+          "simulated_value": 18.124435966127947,
+          "delta": -1.0755640338720518
         }
       ]
     },
@@ -3242,13 +3242,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 16.29558924441099,
-          "delta": 0.8955892444109903
+          "simulated_value": 16.006786377723827,
+          "delta": 0.6067863777238269
         }
       ]
     },
@@ -3265,13 +3265,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 94.10697943975667,
-          "delta": 2.106979439756671
+          "simulated_value": 94.58768499069608,
+          "delta": 2.5876849906960757
         }
       ]
     },
@@ -3287,7 +3287,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
@@ -3309,13 +3309,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9461591531723362,
-          "delta": 0.13615915317233618
+          "simulated_value": 0.9577737745681536,
+          "delta": 0.14777377456815355
         }
       ]
     },
@@ -3332,13 +3332,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_hinsn",
-          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
           "simulation_protocol": 0,
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 140.45902357790385,
-          "delta": 5.459023577903849
+          "simulated_value": 140.46237100631728,
+          "delta": 5.462371006317284
         }
       ]
     },
@@ -3443,7 +3443,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3466,7 +3466,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3488,7 +3488,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3510,7 +3510,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3533,7 +3533,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3556,7 +3556,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3579,7 +3579,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3601,7 +3601,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3623,7 +3623,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3646,7 +3646,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -3670,7 +3670,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_dvpgn",
-          "physical_profile": "GT1 stock game data",
+          "physical_profile": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
           "simulation_protocol": 0,
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
@@ -4084,6 +4084,35 @@
       ]
     },
     {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 7.6,
+      "configuration": "U.S. model-year 2005 Scion tC ANT10 liftback, naturally aspirated 2AZ-FE 2.4 L and E350 five-speed manual",
+      "published": "MotorWeek, 2005 Scion tC Program #2347 (archive date 2004-07-23)",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "reference_protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "source_test_id": "motorweek:1662",
+      "source_metric": "0–60 mph",
+      "source_region": "US",
+      "transmission": "5-speed manual",
+      "test_model_year": 2005,
+      "test_gear_count": 5,
+      "source_timing": "unspecified",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 7.747449838424188,
+          "delta": 0.14744983842418868
+        }
+      ]
+    },
+    {
       "metric": "0–100 mph",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -4130,6 +4159,35 @@
       ]
     },
     {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 15.9,
+      "configuration": "U.S. model-year 2005 Scion tC ANT10 liftback, naturally aspirated 2AZ-FE 2.4 L and E350 five-speed manual",
+      "published": "MotorWeek, 2005 Scion tC Program #2347 (archive date 2004-07-23)",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "reference_protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "source_test_id": "motorweek:1662",
+      "source_metric": "quarter-mile elapsed",
+      "source_region": "US",
+      "transmission": "5-speed manual",
+      "test_model_year": 2005,
+      "test_gear_count": 5,
+      "source_timing": "unspecified",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 16.027892347561767,
+          "delta": 0.12789234756176704
+        }
+      ]
+    },
+    {
       "metric": "quarter-mile final 66-ft average",
       "unit": "mph",
       "reference_kind": "instrumented",
@@ -4149,6 +4207,34 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 89.06085652292946,
           "delta": 1.0608565229294555
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 130.0,
+      "configuration": "U.S. model-year 2005 Scion tC ANT10 liftback, naturally aspirated 2AZ-FE 2.4 L and E350 five-speed manual",
+      "published": "MotorWeek, 2005 Scion tC Program #2347 (archive date 2004-07-23)",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "reference_protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "source_test_id": "motorweek:1662",
+      "source_metric": "60–0 mph",
+      "source_region": "US",
+      "transmission": "5-speed manual",
+      "test_model_year": 2005,
+      "test_gear_count": 5,
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+          "physical_profile": "Toyota 2005 Scion tC 5MT factory specifications",
+          "simulation_protocol": 0,
+          "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.20833160874093,
+          "delta": -12.791668391259066
         }
       ]
     },
@@ -4465,6 +4551,35 @@
       ]
     },
     {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.5,
+      "configuration": "US model-year 2004 Cadillac XLR retractable hardtop, 4.6 L Northstar V8 VVT and rear Hydra-Matic 5L50-E five-speed automatic",
+      "published": "MotorWeek, 2004 Cadillac XLR Program #2302 (archive date 2003-09-12)",
+      "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+      "reference_protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "source_test_id": "motorweek:1602",
+      "source_metric": "0–60 mph",
+      "source_region": "US",
+      "transmission": "5-speed automatic",
+      "test_model_year": 2004,
+      "test_gear_count": 5,
+      "source_timing": "unspecified",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.8937531434174915,
+          "delta": -0.6062468565825085
+        }
+      ]
+    },
+    {
       "metric": "0–100 mph",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -4553,6 +4668,35 @@
       ]
     },
     {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.8,
+      "configuration": "US model-year 2004 Cadillac XLR retractable hardtop, 4.6 L Northstar V8 VVT and rear Hydra-Matic 5L50-E five-speed automatic",
+      "published": "MotorWeek, 2004 Cadillac XLR Program #2302 (archive date 2003-09-12)",
+      "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+      "reference_protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "source_test_id": "motorweek:1602",
+      "source_metric": "quarter-mile elapsed",
+      "source_region": "US",
+      "transmission": "5-speed automatic",
+      "test_model_year": 2004,
+      "test_gear_count": 5,
+      "source_timing": "unspecified",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 14.235521315995495,
+          "delta": -0.5644786840045057
+        }
+      ]
+    },
+    {
       "metric": "quarter-mile final 66-ft average",
       "unit": "mph",
       "reference_kind": "instrumented",
@@ -4594,6 +4738,34 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 117.30525116149246,
           "delta": -4.694748838507536
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 121.0,
+      "configuration": "US model-year 2004 Cadillac XLR retractable hardtop, 4.6 L Northstar V8 VVT and rear Hydra-Matic 5L50-E five-speed automatic",
+      "published": "MotorWeek, 2004 Cadillac XLR Program #2302 (archive date 2003-09-12)",
+      "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+      "reference_protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "source_test_id": "motorweek:1602",
+      "source_metric": "60–0 mph",
+      "source_region": "US",
+      "transmission": "5-speed automatic",
+      "test_model_year": 2004,
+      "test_gear_count": 5,
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.30525116149246,
+          "delta": -3.694748838507536
         }
       ]
     },

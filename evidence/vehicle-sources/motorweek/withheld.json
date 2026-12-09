@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1662,
+    "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+    "sha256": "2ca77d6dd913d52b746910fc43b26337f7ac5f73f8af0ab7c9701a8beb78e2fc",
+    "trap_mph_withheld": 87.0,
+    "trap_reason": "Publisher did not define trap speed measurement window."
+  },
+  {
+    "id": 1602,
+    "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+    "sha256": "16ef073240e8137607e7389aee806ca463acafba30f8f6ded7cf91ab00b5064b",
+    "trap_mph_withheld": 97.0,
+    "trap_reason": "Publisher did not define trap speed measurement window."
+  }
+]

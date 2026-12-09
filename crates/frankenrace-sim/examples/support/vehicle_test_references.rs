@@ -17,6 +17,12 @@ pub(super) struct Reference {
     note: Option<&'static str>,
 }
 
+impl Reference {
+    pub(super) fn source_url(&self) -> &'static str {
+        self.source
+    }
+}
+
 struct RoadTest {
     configuration: &'static str,
     published: &'static str,

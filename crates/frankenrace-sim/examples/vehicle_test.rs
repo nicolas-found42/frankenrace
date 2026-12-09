@@ -1,6 +1,9 @@
 //! Flat, dry vehicle-model benchmarks. Run with --help for the protocol.
 #[path = "support/vehicle_test_references.rs"]
 mod vehicle_test_references;
+#[path = "support/vehicle_test_supplemental.rs"]
+mod vehicle_test_supplemental;
+use vehicle_test_supplemental::{NO_SUPPLEMENTAL, Supplemental, SupplementalReference};
 
 use frankenrace_runtimes::Runtimes;
 use frankenrace_sim::{
@@ -76,7 +79,7 @@ struct Metric {
     name: &'static str,
     unit: &'static str,
     value: Option<f64>,
-    reference: Option<Reference>,
+    reference: Option<ComparisonReference>,
     delta: Option<f64>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     additional_references: Vec<ReferenceComparison>,
@@ -84,8 +87,24 @@ struct Metric {
 
 #[derive(Serialize)]
 struct ReferenceComparison {
-    reference: Reference,
+    reference: ComparisonReference,
     delta: Option<f64>,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum ComparisonReference {
+    Curated(Reference),
+    Supplemental(SupplementalReference),
+}
+
+impl ComparisonReference {
+    fn value(&self) -> f64 {
+        match self {
+            Self::Curated(reference) => reference.value,
+            Self::Supplemental(reference) => reference.value,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -359,15 +378,36 @@ fn trace_row(
     Ok(())
 }
 
-fn metric(id: &str, name: &'static str, unit: &'static str, value: Option<f64>) -> Metric {
-    let reference = reference(id, name);
-    let delta = value.zip(reference.as_ref()).map(|(v, r)| v - r.value);
-    let additional_references = additional_reference(id, name)
+fn metric(
+    id: &str,
+    name: &'static str,
+    unit: &'static str,
+    value: Option<f64>,
+    supplemental: &Supplemental,
+) -> Metric {
+    let curated_secondary = additional_reference(id, name).map(ComparisonReference::Curated);
+    let mut supplements = supplemental
+        .get(id, name)
+        .iter()
+        .cloned()
+        .map(ComparisonReference::Supplemental);
+    let reference = reference(id, name)
+        .map(ComparisonReference::Curated)
+        .or_else(|| {
+            if curated_secondary.is_none() {
+                supplements.next()
+            } else {
+                None
+            }
+        });
+    let delta = value.zip(reference.as_ref()).map(|(v, r)| v - r.value());
+    let additional_references = curated_secondary
+        .into_iter()
+        .chain(supplements)
         .map(|reference| ReferenceComparison {
-            delta: value.map(|v| v - reference.value),
+            delta: value.map(|v| v - reference.value()),
             reference,
         })
-        .into_iter()
         .collect();
     Metric {
         name,
@@ -389,7 +429,8 @@ struct TestLoadReport {
 }
 
 #[derive(Clone, Copy)]
-struct RunOptions {
+struct RunOptions<'a> {
+    supplemental: &'a Supplemental,
     dt: f64,
     added_payload_kg: Option<f64>,
     test_mass_kg: Option<f64>,
@@ -399,9 +440,10 @@ struct RunOptions {
     skidpad_start: SkidpadStart,
 }
 
-impl Default for RunOptions {
+impl Default for RunOptions<'_> {
     fn default() -> Self {
         Self {
+            supplemental: &NO_SUPPLEMENTAL,
             dt: 1.0 / 120.0,
             added_payload_kg: None,
             test_mass_kg: None,
@@ -416,10 +458,11 @@ impl Default for RunOptions {
 fn run(
     id: &str,
     initial: &CarState,
-    options: RunOptions,
+    options: RunOptions<'_>,
     trace: &mut Option<BufWriter<File>>,
 ) -> Result<Report<'static>, Box<dyn Error>> {
     let RunOptions {
+        supplemental,
         dt,
         added_payload_kg,
         test_mass_kg,
@@ -432,6 +475,12 @@ fn run(
         .by_id(id)
         .ok_or_else(|| format!("unknown car asset ID {id}"))?;
     let id = spec.id.as_str();
+    let has_reference = |name| {
+        reference(id, name).is_some()
+            || additional_reference(id, name).is_some()
+            || !supplemental.get(id, name).is_empty()
+    };
+    let metric = |name, unit, value| metric(id, name, unit, value, supplemental);
     let mut gear = spec.running_gear();
     let test_load = if let Some(total_mass_kg) = test_mass_kg {
         if added_payload_kg.is_some() {
@@ -486,8 +535,7 @@ fn run(
 
     let mut car = initial.clone();
     car.throttle = 1.0;
-    let compare_high_speed =
-        reference(id, "0–200 km/h").is_some() || reference(id, "200–0 km/h").is_some();
+    let compare_high_speed = has_reference("0–200 km/h") || has_reference("200–0 km/h");
     let thresholds = [
         30.0 * MPH,
         60.0 * MPH,
@@ -605,24 +653,17 @@ fn run(
         },
     )?;
     let mut metrics = vec![
-        metric(id, "0–30 mph", "s", times[0]),
-        metric(id, "0–60 mph", "s", times[1]),
-        metric(id, "0–100 mph", "s", times[3]),
-        metric(id, "0–100 km/h", "s", times[4]),
+        metric("0–30 mph", "s", times[0]),
+        metric("0–60 mph", "s", times[1]),
+        metric("0–100 mph", "s", times[3]),
+        metric("0–100 km/h", "s", times[4]),
+        metric("quarter-mile elapsed", "s", quarter.map(|(time, _)| time)),
         metric(
-            id,
-            "quarter-mile elapsed",
-            "s",
-            quarter.map(|(time, _)| time),
-        ),
-        metric(
-            id,
             "quarter-mile exit speed",
             "mph",
             quarter.map(|(_, speed)| speed / MPH),
         ),
         metric(
-            id,
             "quarter-mile final 66-ft average",
             "mph",
             quarter
@@ -631,11 +672,10 @@ fn run(
                     (exit_s > entry_s).then(|| TRAP_LENGTH_M / (exit_s - entry_s) / MPH)
                 }),
         ),
-        metric(id, "60–0 mph", "ft", stop_distance[0].map(|m| m / FOOT_M)),
-        metric(id, "70–0 mph", "ft", stop_distance[1].map(|m| m / FOOT_M)),
-        metric(id, "100–0 mph", "ft", stop_distance[2].map(|m| m / FOOT_M)),
+        metric("60–0 mph", "ft", stop_distance[0].map(|m| m / FOOT_M)),
+        metric("70–0 mph", "ft", stop_distance[1].map(|m| m / FOOT_M)),
+        metric("100–0 mph", "ft", stop_distance[2].map(|m| m / FOOT_M)),
         metric(
-            id,
             "200-ft skidpad",
             "g",
             skidpad_200_ft.as_ref().map(|lap| lap.lateral_g),
@@ -647,17 +687,17 @@ fn run(
         (THREE_MPH_METRICS, time_to_three_mph_s),
     ] {
         for (name, time) in names.into_iter().zip(finish_times) {
-            if reference(id, name).is_some() {
+            if has_reference(name) {
                 let timed = time.zip(time_origin).map(|(finish, start)| finish - start);
-                metrics.push(metric(id, name, "s", timed));
+                metrics.push(metric(name, "s", timed));
             }
         }
     }
     if compare_high_speed {
-        metrics.push(metric(id, "0–200 km/h", "s", times[5]));
-        metrics.push(metric(id, "200–0 km/h", "s", high_speed_stop_time));
+        metrics.push(metric("0–200 km/h", "s", times[5]));
+        metrics.push(metric("200–0 km/h", "s", high_speed_stop_time));
     }
-    let skidpad_300_ft = if reference(id, "300-ft skidpad").is_some() {
+    let skidpad_300_ft = if has_reference("300-ft skidpad") {
         let mut lap = |turn_sign, trace_name| {
             skidpad(
                 id,
@@ -680,7 +720,7 @@ fn run(
             counterclockwise: lap(1.0, "skidpad-300-ft-ccw")?,
             clockwise: lap(-1.0, "skidpad-300-ft-cw")?,
         };
-        metrics.push(metric(id, "300-ft skidpad", "g", laps.lateral_g()));
+        metrics.push(metric("300-ft skidpad", "g", laps.lateral_g()));
         Some(laps)
     } else {
         None
@@ -696,7 +736,7 @@ fn run(
         )?;
         let settled_mph =
             matches!(run.stop, TerminalStop::StableWindow).then_some(run.window.mean_mph);
-        metrics.push(metric(id, "top speed", "mph", settled_mph));
+        metrics.push(metric("top speed", "mph", settled_mph));
         Some(run)
     } else {
         None
@@ -988,6 +1028,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         ids.push(NISSAN.to_owned());
     }
 
+    let supplemental = Supplemental::embedded()?;
+    options.supplemental = &supplemental;
     let mut runtimes = Runtimes::new(None)?;
     let track = runtimes.build_track();
     let mut initial = create_car(&track, CAR_DEFS[3], 0);
@@ -1008,6 +1050,64 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn supplemental_only_skidpad_and_rollout_run_their_own_protocols() {
+        // Synthetic source tests scenario selection, never a published comparison.
+        let panel = |source_id, url, timing, elapsed, pad| {
+            serde_json::json!({
+                "car_id": "midnight-club-3-remix/mc3_vp_350z_04",
+                "source_test_id": source_id, "source": url, "source_region": "US",
+                "test_model_year": 2004, "test_gear_count": 6, "transmission": "manual",
+                "model_match": "synthetic exact fixture", "match_scope": "same_configuration",
+                "configuration": "synthetic fixture", "published": "test fixture",
+                "protocol": "synthetic rollout and 300-ft skidpad", "timing": timing,
+                "independent": true, "endpoints": [
+                    {"metric":"0–60 mph","unit":"s","value":elapsed},
+                    {"metric":"300-ft skidpad","unit":"g","value":pad},
+                ]
+            })
+        };
+        let fixture = serde_json::json!({"schema": 1, "panels": [
+            panel("fixture:1", "https://example.org/panel-1", "one_foot_rollout", 7.7, 0.82),
+            panel("fixture:2", "https://example.org/panel-2", "one_foot_rollout", 7.9, 0.80),
+        ]});
+        let catalog = Supplemental::parse(&fixture.to_string()).unwrap();
+        assert!(reference(NISSAN, "300-ft skidpad").is_none());
+        assert!(additional_reference(NISSAN, "300-ft skidpad").is_none());
+        let report = run(
+            "midnight-club-3-remix/mc3_vp_350z_04",
+            &initial_car(),
+            RunOptions {
+                supplemental: &catalog,
+                ..RunOptions::default()
+            },
+            &mut None,
+        )
+        .unwrap();
+        let find = |name| {
+            report
+                .metrics
+                .iter()
+                .find(|metric| metric.name == name)
+                .unwrap()
+        };
+        let raw = find("0–60 mph");
+        let rollout = find(ONE_FOOT_METRICS[0]);
+        assert!(raw.reference.is_some());
+        assert_eq!(rollout.reference.as_ref().unwrap().value(), 7.7);
+        assert_eq!(rollout.additional_references[0].reference.value(), 7.9);
+        assert_eq!(rollout.delta, rollout.value.map(|value| value - 7.7));
+        assert_eq!(
+            rollout.value.unwrap(),
+            raw.value.unwrap() - report.time_to_one_foot_s.unwrap()
+        );
+        let pad = find("300-ft skidpad");
+        assert_eq!(pad.reference.as_ref().unwrap().value(), 0.82);
+        assert_eq!(pad.additional_references[0].reference.value(), 0.80);
+        assert_eq!(pad.additional_references.len(), 1);
+        assert!(report.skidpad_300_ft.is_some());
+    }
 
     fn initial_car() -> CarState {
         let mut runtimes = Runtimes::new(None).expect("load default track");
@@ -1131,7 +1231,7 @@ mod tests {
             let measured = find(name).expect("rollout endpoint");
             let raw = find(base).expect("standing endpoint");
             assert!(raw.reference.is_none());
-            assert_eq!(measured.reference.as_ref().unwrap().value, published);
+            assert_eq!(measured.reference.as_ref().unwrap().value(), published);
             assert!((measured.value.unwrap() - (raw.value.unwrap() - t3)).abs() < 1e-10);
         }
         assert!(ONE_FOOT_METRICS.iter().all(|name| find(name).is_none()));

@@ -2,6 +2,7 @@
 """Summarize input coverage or print the evidence for a single catalog ID."""
 import argparse
 import collections
+import csv
 import json
 import math
 from pathlib import Path
@@ -12,6 +13,7 @@ MCLA_MASS_COMPARISONS = ASSETS.parent / "evidence/vehicle-sources/mcla-mass/phys
 
 PHYSICAL_FIELDS = (
     "length_m", "width_m", "width_with_mirrors_m", "wheelbase_m", "front_track_m", "rear_track_m",
+    "front_overhang_fraction",
     "mass_kg", "front_weight", "cg_height_m", "front_drive_fraction", "power_kw", "power_rpm",
     "torque_nm", "torque_rpm", "redline_rpm", "gears", "gear_count", "final_drive",
     "reverse_ratio", "gearset_reduction", "torque_curve", "road_load", "governed_speed_mps",
@@ -25,10 +27,37 @@ def load(path):
     return json.loads((ASSETS / path).read_text())
 
 
+def performance_evidence(catalog_ids):
+    """Join the release simulation and original published observations by exact asset ID."""
+    evidence = ASSETS.parent / "evidence"
+    with (evidence / "vehicle-performance.csv").open(newline="", encoding="utf-8") as source:
+        vehicles = {}
+        for row in csv.DictReader(source):
+            car_id = row.pop("car_id")
+            if car_id in vehicles:
+                raise ValueError(f"Duplicate release benchmark for {car_id}")
+            for key in row.keys() - {"car_name", "asset_source", "physical_profile", "terminal_stop_reason"}:
+                row[key] = float(row[key]) if row[key] else None
+            vehicles[car_id] = {"simulation": row, "published_comparisons": []}
+    if vehicles.keys() != catalog_ids:
+        raise ValueError("Release benchmark IDs differ from the garage catalog")
+    references = json.loads((evidence / "vehicle-performance-validation.json").read_text())
+    for observation in references["observations"]:
+        source = {key: value for key, value in observation.items() if key != "comparisons"}
+        for comparison in observation["comparisons"]:
+            vehicle = vehicles[comparison["car_id"]]
+            vehicle["published_comparisons"].append(source | comparison)
+    return {"simulation_protocols": references["simulation_protocols"], "vehicles": vehicles}
+
+
 def check_published(identifier, record):
     if not record.get("source") or not record.get("references"):
         raise ValueError(f"{identifier}: missing source attribution")
     for layer in (record, record.get("estimated", {})):
+        if "front_overhang_fraction" in layer:
+            fraction = layer["front_overhang_fraction"]
+            if type(fraction) not in (int, float) or not 0 < fraction < 1:
+                raise ValueError(f"{identifier}: front_overhang_fraction must be in (0, 1)")
         if "axle_lift_area_m2" in layer:
             areas = layer["axle_lift_area_m2"]
             if len(areas) != 2 or not all(math.isfinite(area) for area in areas):
@@ -71,8 +100,16 @@ def field_sources(car, game, published, game_sources):
         key in overrides and overrides[key] != game.get(key)
         for key in ("gears", "gear_count", "final_drive")
     )
+    body_length = overrides.get("length_m", game.get("length_m", car["length_m"]))
+    wheelbase = overrides.get("wheelbase_m", game.get("wheelbase_m"))
     for key in PHYSICAL_FIELDS:
-        if active_cvt and key in ("gears", "gear_count"):
+        if key == "front_overhang_fraction" and car["class"] in ("bike", "copbike", "chopper"):
+            source[key] = "CG-centered model fallback for motorcycle"
+        elif key == "front_overhang_fraction" and wheelbase is not None and body_length <= wheelbase:
+            source[key] = "CG-centered model fallback without positive total overhang"
+        elif key == "front_overhang_fraction" and key in published:
+            source[key] = published.get("front_overhang_source", "Authored overhang with unspecified field provenance")
+        elif active_cvt and key in ("gears", "gear_count"):
             source[key] = "Single Drive slot using the selected CVT's maximum launch reduction"
         elif key == "cvt" and replaced_cvt and not active_cvt:
             source[key] = "Replaced by the selected transmission"
@@ -104,6 +141,8 @@ def field_sources(car, game, published, game_sources):
             source[key] = "MC3 game data"
         elif key == "front_track_m":
             source[key] = "No sourced front track"
+        elif key == "front_overhang_fraction":
+            source[key] = "No sourced front-overhang split; CG-centered model fallback"
         elif key == "governed_speed_mps":
             source[key] = "No vehicle governor specified"
         elif key == "cvt":
@@ -118,7 +157,10 @@ def field_sources(car, game, published, game_sources):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--car", help="exact catalog ID")
-    parser.add_argument("--list", action="store_true", help="list each ID and its available source layers")
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument("--list", action="store_true", help="list each ID and its available source layers")
+    view.add_argument("--performance", action="store_true",
+                      help="show each vehicle's release performance and original published comparisons")
     args = parser.parse_args()
     cars = load("cars/catalog.json")["cars"]
     stock = {**load("gt_stock.json"), **load("additional_stock.json")}
@@ -134,6 +176,12 @@ def main():
         check_published(identifier, record)
     if args.car and args.car not in ids:
         parser.error("Unknown catalog ID")
+    performance = performance_evidence(ids) if args.car or args.performance else None
+    if args.performance:
+        if args.car:
+            performance["vehicles"] = {args.car: performance["vehicles"][args.car]}
+        print(json.dumps(performance, indent=2, ensure_ascii=False, allow_nan=False))
+        return
     coverage = collections.Counter()
     supplemental_fields = collections.Counter()
     published_fields = collections.Counter()
@@ -150,7 +198,10 @@ def main():
         donor = {**handling, **model}
         game_sources = {key: "MC3 game data" for key in handling}
         game_sources.update({
-            key: model.get(key.removesuffix("_m") + "_source", model["source"])
+            key: model.get(
+                "front_overhang_source" if key == "front_overhang_fraction" else key.removesuffix("_m") + "_source",
+                model["source"],
+            )
             for key in model
         })
         drivetrain = mc3_drive.get(identifier, {})
@@ -196,6 +247,9 @@ def main():
                               "published_record": records, "bulk_record": imported,
                               "mc3_drivetrain": drivetrain, "hybrid_wheel_force_record": hybrid.get(identifier),
                               "physical_source_comparisons": comparisons,
+                              "performance": performance["vehicles"][identifier],
+                              "simulation_protocols": performance["simulation_protocols"],
+                              "front_overhang_definition": "Front axle to nose divided by total front and rear overhang. This is geometry, separate from measured center of gravity.",
                               "layers": layers,
                               "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))

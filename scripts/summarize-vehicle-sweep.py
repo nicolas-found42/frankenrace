@@ -112,6 +112,38 @@ MODEL_SCOPES = {
 }
 
 
+SUPPLEMENTAL_SCOPES = {
+    "same_configuration", "same_road_model_donor_inputs", "market_proxy",
+    "model_year_proxy", "year_and_market_proxy",
+}
+
+
+def source_match_scope(reference, observation, location):
+    if "source_test_id" not in reference:
+        model_match = reference["model_match"]
+        if model_match not in MODEL_SCOPES:
+            raise ValueError(f"{location}: unknown published configuration scope {model_match!r}")
+        return MODEL_SCOPES[model_match]
+
+    scope = reference.get("match_scope")
+    if (scope not in SUPPLEMENTAL_SCOPES or reference.get("independent") is not True
+            or reference["kind"] != "instrumented"):
+        raise ValueError(f"{location}: invalid supplemental scope or independence")
+    for field in ("source_test_id", "source_metric", "source_region", "transmission"):
+        value = reference.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{location}: missing supplemental {field}")
+        observation[field] = value
+    for field in ("test_model_year", "test_gear_count"):
+        value = reference.get(field)
+        if type(value) is not int or value <= 0:
+            raise ValueError(f"{location}: invalid supplemental {field}")
+        observation[field] = value
+    if "source_timing" in reference:
+        observation["source_timing"] = reference["source_timing"]
+    return scope
+
+
 def sweep_rows(catalog, reports):
     cars = catalog["cars"]
     expected_count = catalog["total_cars"]
@@ -220,8 +252,7 @@ def reference_match(report, metric, simulation_protocol, result):
         observation["reference_note"] = reference["note"]
     calibration = CALIBRATION_TARGETS.get((car_id, name, reference["source"]))
     model_match = reference["model_match"]
-    if model_match not in MODEL_SCOPES:
-        raise ValueError(f"{location}: unknown published configuration scope {model_match!r}")
+    scope = source_match_scope(reference, observation, location)
     if reference["kind"] not in REFERENCE_ROLES:
         raise ValueError(f"{location}: unknown published evidence kind {reference['kind']!r}")
     comparison = {
@@ -229,7 +260,7 @@ def reference_match(report, metric, simulation_protocol, result):
         "physical_profile": report["physical_profile"],
         "simulation_protocol": simulation_protocol,
         "model_match": model_match,
-        "match_scope": MODEL_SCOPES[model_match],
+        "match_scope": scope,
         "comparison_role": "calibration_target" if calibration else REFERENCE_ROLES[reference["kind"]],
         "simulated_value": value,
         "delta": delta,
@@ -324,7 +355,12 @@ def reference_report(reports):
                     continue
                 observation, comparison = match
                 # One published endpoint can be attached to several game assets.
-                key = (observation["source"], observation["configuration"], name, unit)
+                source_id = observation.get("source_test_id")
+                if source_id is None:
+                    key = ("curated", observation["source"], observation["configuration"], name, unit)
+                else:
+                    key = ("supplemental", source_id, observation["configuration"],
+                           observation["source_metric"], unit)
                 if key in metric_sources:
                     raise ValueError(f"{report['car_id']}: duplicate published observation for {name!r}")
                 metric_sources.add(key)
