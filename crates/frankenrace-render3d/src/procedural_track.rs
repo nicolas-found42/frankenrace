@@ -285,7 +285,7 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             }
         }
     }
-    // Checkered start/finish line across S=0 (true 1:1 square tiles)
+    // Checkered start/finish line across S=0 (3 rows of crisp 1:1 FIA square tiles)
     {
         let c = centers[0];
         let r = rights[0];
@@ -293,10 +293,10 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
         let fwd = Vec3::new(a.cos(), 0.0, a.sin());
         let hw = half_widths[0] - 0.4;
         let span_w = 2.0 * hw;
-        let squares = (span_w / 0.85).round().max(12.0) as usize;
+        let squares = (span_w / 0.95).round().max(12.0) as usize;
         let tile_sz = span_w / squares as f32;
-        for row in 0..2 {
-            let x0 = (row as f32 - 1.0) * tile_sz;
+        for row in 0..3 {
+            let x0 = (row as f32 - 1.5) * tile_sz;
             let x1 = x0 + tile_sz;
             for sq in 0..squares {
                 let t0 = -1.0 + 2.0 * (sq as f32 / squares as f32);
@@ -574,21 +574,34 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
         let fwd = Vec3::new(a.cos(), 0.0, a.sin());
         let span = half_widths[0] + 3.2;
 
-        // Left & right gantry towers + bridge beam (axis-aligned approximation along track frame via quads)
+        // Left & right gantry towers with concrete plinth footings + steel collar trim
         for side in [-1.0f32, 1.0f32] {
             let p = c + r * (side * span);
             wb.push_box(
-                p + Vec3::new(-0.7, 0.0, -0.7),
-                p + Vec3::new(0.7, 7.6, 0.7),
-                [215, 220, 226, 255],
+                p + Vec3::new(-1.05, 0.0, -1.05),
+                p + Vec3::new(1.05, 0.75, 1.05),
+                [122, 128, 136, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p + Vec3::new(-0.72, 0.75, -0.72),
+                p + Vec3::new(0.72, 7.65, 0.72),
+                [198, 204, 212, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p + Vec3::new(-0.84, 5.95, -0.84),
+                p + Vec3::new(0.84, 6.22, 0.84),
+                [52, 58, 68, 255],
                 BUCKET_OPAQUE,
             );
         }
-        // Overhead bridge beam spanning left to right
+        // Overhead bridge beam spanning left to right + crisp red FIA motorsport trim fascia
         let g_l = c - r * span + Vec3::Y * 6.2;
         let g_r = c + r * span + Vec3::Y * 6.2;
         let thick = fwd * 1.1;
         let h_vec = Vec3::Y * 1.4;
+        let trim_h = Vec3::Y * 0.22;
         wb.push_quad(
             g_l - thick,
             g_l - thick + h_vec,
@@ -598,7 +611,20 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             [0.0, 1.0],
             [1.0, 1.0],
             [1.0, 0.0],
-            [24, 28, 38, 255],
+            [28, 34, 46, 255],
+            BUCKET_OPAQUE,
+            None,
+        );
+        wb.push_quad(
+            g_l - thick - fwd * 0.04 + h_vec - trim_h,
+            g_l - thick - fwd * 0.04 + h_vec,
+            g_r - thick - fwd * 0.04 + h_vec,
+            g_r - thick - fwd * 0.04 + h_vec - trim_h,
+            [0.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 0.0],
+            [208, 36, 44, 255],
             BUCKET_OPAQUE,
             None,
         );
@@ -611,7 +637,7 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             [0.0, 1.0],
             [1.0, 1.0],
             [1.0, 0.0],
-            [24, 28, 38, 255],
+            [28, 34, 46, 255],
             BUCKET_OPAQUE,
             None,
         );
@@ -624,27 +650,67 @@ pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d
             [0.0, 1.0],
             [1.0, 1.0],
             [1.0, 0.0],
-            [218, 34, 42, 255],
+            [208, 36, 44, 255],
             BUCKET_OPAQUE,
             None,
         );
 
-        // Pit building & main grandstand along the front straight
+        // Architectural pit complex (plinth + garage bays + glazed race-control band + overhanging roof fascia)
+        // and stepped main grandstand with canopy roof along the front straight
         for k in -2..=3 {
             let p_pit = c + fwd * (k as f32 * 22.0) + r * (half_widths[0] + 22.0);
             wb.push_box(
-                p_pit + Vec3::new(-9.0, 0.0, -7.0),
-                p_pit + Vec3::new(9.0, 6.8, 7.0),
-                [214, 218, 224, 255],
+                p_pit + Vec3::new(-9.4, 0.0, -7.2),
+                p_pit + Vec3::new(9.4, 0.5, 7.2),
+                [128, 134, 142, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p_pit + Vec3::new(-9.0, 0.5, -6.8),
+                p_pit + Vec3::new(9.0, 6.4, 6.8),
+                [196, 202, 210, 255],
+                BUCKET_OPAQUE,
+            );
+            // Dark glazed upper control-room band + dark pit-bay doors
+            wb.push_box(
+                p_pit + Vec3::new(-8.6, 3.8, -7.0),
+                p_pit + Vec3::new(8.6, 5.2, 7.0),
+                [36, 48, 64, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p_pit + Vec3::new(-9.6, 6.35, -7.6),
+                p_pit + Vec3::new(9.6, 6.95, 7.6),
+                [54, 62, 74, 255],
                 BUCKET_OPAQUE,
             );
             let p_stand = c + fwd * (k as f32 * 24.0) - r * (half_widths[0] + 24.0);
             wb.push_box(
-                p_stand + Vec3::new(-10.0, 0.0, -8.0),
-                p_stand + Vec3::new(10.0, 9.5, 8.0),
-                [54, 62, 76, 255],
+                p_stand + Vec3::new(-10.2, 0.0, -8.2),
+                p_stand + Vec3::new(10.2, 3.2, 8.2),
+                [66, 74, 88, 255],
                 BUCKET_OPAQUE,
             );
+            wb.push_box(
+                p_stand + Vec3::new(-9.8, 3.2, -6.4),
+                p_stand + Vec3::new(9.8, 6.6, 6.4),
+                [52, 60, 74, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.push_box(
+                p_stand + Vec3::new(-10.6, 9.2, -8.6),
+                p_stand + Vec3::new(10.6, 9.8, 8.6),
+                [188, 194, 202, 255],
+                BUCKET_OPAQUE,
+            );
+            for post_x in [-9.4f32, 0.0, 9.4] {
+                wb.push_box(
+                    p_stand + Vec3::new(post_x - 0.25, 6.4, -7.8),
+                    p_stand + Vec3::new(post_x + 0.25, 9.3, -7.3),
+                    [110, 118, 128, 255],
+                    BUCKET_OPAQUE,
+                );
+            }
         }
     }
     wb.finish_group(BUCKET_OPAQUE, env_start);

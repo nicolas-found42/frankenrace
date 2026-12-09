@@ -224,6 +224,42 @@ impl MeshBuilder {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
+    fn push_smooth_quad(
+        &mut self,
+        p0: Vec3,
+        p1: Vec3,
+        p2: Vec3,
+        p3: Vec3,
+        n0: Vec3,
+        n1: Vec3,
+        n2: Vec3,
+        n3: Vec3,
+        color: [u8; 4],
+        mat: u32,
+        clearcoat: f32,
+    ) {
+        let base = self.verts.len() as u32;
+        for (p, n, uv) in [
+            (p0, n0, [0.0, 0.0]),
+            (p1, n1, [1.0, 0.0]),
+            (p2, n2, [1.0, 1.0]),
+            (p3, n3, [0.0, 1.0]),
+        ] {
+            self.verts.push(CarVertex {
+                pos: p.to_array(),
+                normal: n.normalize_or_zero().to_array(),
+                uv,
+                color,
+                material_kind: mat,
+                tex_idx: u32::MAX,
+                clearcoat,
+            });
+        }
+        self.indices
+            .extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+    }
+
     /// Push a lofted symmetric car body from longitudinal stations `[x_norm, y_bot, y_belt, y_top, half_w_bot, half_w_belt, half_w_top]`.
     fn push_lofted_shell(
         &mut self,
@@ -231,11 +267,13 @@ impl MeshBuilder {
         body_color: [u8; 4],
         glass_stations: (usize, usize),
     ) {
-        // Cross-section ring has 6 symmetric points from bottom-left -> belt-left -> roof-left -> roof-right -> belt-right -> bottom-right
-        for s in 0..stations.len().saturating_sub(1) {
-            let a = stations[s];
-            let b = stations[s + 1];
-            let ring = |st: [f32; 7]| -> [Vec3; 6] {
+        let n_st = stations.len();
+        if n_st < 2 {
+            return;
+        }
+        let rings: Vec<[Vec3; 6]> = stations
+            .iter()
+            .map(|st| {
                 [
                     Vec3::new(st[0], st[1], -st[4]),
                     Vec3::new(st[0], st[2], -st[5]),
@@ -244,27 +282,65 @@ impl MeshBuilder {
                     Vec3::new(st[0], st[2], st[5]),
                     Vec3::new(st[0], st[1], st[4]),
                 ]
-            };
-            let ra = ring(a);
-            let rb = ring(b);
+            })
+            .collect();
+        // Accumulate smooth vertex normals per (station, ring_pt) for sleek continuous bodywork & unified tinted glass
+        let mut smooth_n = vec![[Vec3::ZERO; 6]; n_st];
+        for s in 0..(n_st - 1) {
+            for k in 0..5 {
+                let p0 = rings[s][k];
+                let p1 = rings[s + 1][k];
+                let p2 = rings[s + 1][k + 1];
+                let p3 = rings[s][k + 1];
+                let fn_v = (p1 - p0).cross(p2 - p0).normalize_or_zero();
+                let w = ((p1 - p0).length() * (p3 - p0).length()).max(0.01);
+                smooth_n[s][k] += fn_v * w;
+                smooth_n[s + 1][k] += fn_v * w;
+                smooth_n[s + 1][k + 1] += fn_v * w;
+                smooth_n[s][k + 1] += fn_v * w;
+            }
+        }
+        for row in &mut smooth_n {
+            for n in row.iter_mut() {
+                *n = n.normalize_or_zero();
+            }
+        }
+
+        for s in 0..(n_st - 1) {
+            let ra = rings[s];
+            let rb = rings[s + 1];
+            let na = smooth_n[s];
+            let nb = smooth_n[s + 1];
             let is_greenhouse = s >= glass_stations.0 && s < glass_stations.1;
-            let is_windshield = s == glass_stations.0.saturating_sub(1);
-            let is_rear_glass = s == glass_stations.1;
+            let is_rear_glass = s + 1 == glass_stations.0;
+            let is_windshield = s == glass_stations.1;
 
             for k in 0..5 {
-                let is_side_glass = is_greenhouse && (k == 1 || k == 3);
+                let is_side_glass = (is_greenhouse || is_rear_glass || is_windshield) && (k == 1 || k == 3);
                 let is_roof = k == 2;
                 let (col, mat, cc) = if is_side_glass
                     || (is_roof && (is_windshield || is_rear_glass))
                 {
-                    ([24, 32, 42, 255], MAT_GLASS, 1.0)
+                    ([20, 26, 36, 255], MAT_GLASS, 1.0)
                 } else if k == 0 || k == 4 {
                     (body_color, MAT_PAINT, 0.92)
                 } else {
                     (body_color, MAT_PAINT, 1.0)
                 };
                 // Outward-facing winding: a[k] -> b[k] -> b[k+1] -> a[k+1]
-                self.push_quad(ra[k], rb[k], rb[k + 1], ra[k + 1], col, mat, cc);
+                self.push_smooth_quad(
+                    ra[k],
+                    rb[k],
+                    rb[k + 1],
+                    ra[k + 1],
+                    na[k],
+                    nb[k],
+                    nb[k + 1],
+                    na[k + 1],
+                    col,
+                    mat,
+                    cc,
+                );
             }
             // Floor panel closing bottom
             self.push_quad(
@@ -272,7 +348,7 @@ impl MeshBuilder {
                 rb[5],
                 rb[0],
                 ra[0],
-                [18, 20, 24, 255],
+                [16, 18, 22, 255],
                 MAT_TRIM,
                 0.0,
             );
@@ -446,38 +522,65 @@ pub fn build_procedural_car(car: &CarSnapshot3d) -> BakedCar3d {
             // Nose / front bumper
             [x_front, clearance + 0.04, nose, nose + 0.06, body_hw * 0.82, body_hw * 0.88, body_hw * 0.74],
         ];
-        mb.push_lofted_shell(&stations, body_col, (2, 5));
+        mb.push_lofted_shell(&stations, body_col, (2, 4));
 
-        // Front carbon splitter
+        // Recessed dark wheel-well arch liners around all 4 wheels so hubs sit inside clean fender cavities
+        for w in &car.wheels {
+            let wx = w.body_offset_m[0];
+            let wz = w.body_offset_m[1];
+            let wr = w.radius_m.clamp(0.24, 0.45);
+            let arch_r = wr + 0.06;
+            let z_in = wz * 0.56;
+            let z_out = wz * 0.92;
+            mb.push_box(
+                Vec3::new(wx - arch_r, clearance + 0.02, z_in.min(z_out)),
+                Vec3::new(wx + arch_r, (wr * 2.0 + 0.05).min(belt * 0.94), z_in.max(z_out)),
+                [14, 16, 20, 255],
+                MAT_TRIM,
+                0.05,
+            );
+        }
+
+        // Tucked front carbon splitter (flush with tapered nose width)
         mb.push_box(
-            Vec3::new(x_front - 0.18, clearance - 0.03, -hw * 0.94),
-            Vec3::new(x_front + 0.06, clearance + 0.02, hw * 0.94),
+            Vec3::new(x_front - 0.14, clearance - 0.01, -body_hw * 0.86),
+            Vec3::new(x_front + 0.03, clearance + 0.035, body_hw * 0.86),
             [20, 22, 26, 255],
             MAT_TRIM,
             0.25,
         );
         // Rear carbon diffuser + twin chrome exhaust tips
         mb.push_box(
-            Vec3::new(x_rear - 0.04, clearance - 0.02, -hw * 0.82),
-            Vec3::new(x_rear + 0.16, clearance + 0.14, hw * 0.82),
+            Vec3::new(x_rear - 0.03, clearance, -body_hw * 0.84),
+            Vec3::new(x_rear + 0.16, clearance + 0.14, body_hw * 0.84),
             [18, 20, 24, 255],
             MAT_TRIM,
             0.2,
         );
-        for ez in [-hw * 0.42, hw * 0.42] {
+        for ez in [-body_hw * 0.44, body_hw * 0.44] {
             mb.push_box(
-                Vec3::new(x_rear - 0.08, clearance + 0.04, ez - 0.055),
-                Vec3::new(x_rear + 0.06, clearance + 0.13, ez + 0.055),
+                Vec3::new(x_rear - 0.07, clearance + 0.04, ez - 0.05),
+                Vec3::new(x_rear + 0.05, clearance + 0.12, ez + 0.05),
                 [215, 220, 228, 255],
                 MAT_CHROME,
                 0.95,
             );
         }
-        // Side mirrors
+        // Side mirrors with dark mounting stalks physically anchored to A-pillar/door shoulder
         for side in [-1.0f32, 1.0f32] {
+            let z_door = side * (body_hw * 0.90);
+            let z_stalk_end = side * (hw * 0.96);
+            let z_cap_end = side * (hw * 1.08);
             mb.push_box(
-                Vec3::new(x_rear + len * 0.62, belt * 0.98, side * (hw * 0.94)),
-                Vec3::new(x_rear + len * 0.67, belt * 1.08, side * (hw * 1.12)),
+                Vec3::new(x_rear + len * 0.59, belt * 0.95, z_door.min(z_stalk_end)),
+                Vec3::new(x_rear + len * 0.63, belt * 1.01, z_door.max(z_stalk_end)),
+                [22, 24, 28, 255],
+                MAT_TRIM,
+                0.2,
+            );
+            mb.push_box(
+                Vec3::new(x_rear + len * 0.58, belt * 0.98, z_stalk_end.min(z_cap_end)),
+                Vec3::new(x_rear + len * 0.65, belt * 1.07, z_stalk_end.max(z_cap_end)),
                 body_col,
                 MAT_PAINT,
                 0.95,
@@ -485,11 +588,11 @@ pub fn build_procedural_car(car: &CarSnapshot3d) -> BakedCar3d {
         }
         // Twin front headlamps (bright HDR emissive at night)
         for side in [-1.0f32, 1.0f32] {
-            let z0 = side * hw * 0.46;
-            let z1 = side * hw * 0.82;
+            let z0 = side * body_hw * 0.46;
+            let z1 = side * body_hw * 0.82;
             mb.push_box(
-                Vec3::new(x_front - 0.10, nose - 0.05, z0.min(z1)),
-                Vec3::new(x_front + 0.02, nose + 0.06, z0.max(z1)),
+                Vec3::new(x_front - 0.09, nose - 0.04, z0.min(z1)),
+                Vec3::new(x_front + 0.01, nose + 0.06, z0.max(z1)),
                 [255, 248, 232, 255],
                 MAT_HEADLAMP,
                 1.0,
@@ -497,24 +600,28 @@ pub fn build_procedural_car(car: &CarSnapshot3d) -> BakedCar3d {
         }
         // Twin rear brake/tail lamps (glow bright crimson HDR when braking!)
         for side in [-1.0f32, 1.0f32] {
-            let z0 = side * hw * 0.38;
-            let z1 = side * hw * 0.86;
+            let z0 = side * body_hw * 0.40;
+            let z1 = side * body_hw * 0.86;
             mb.push_box(
                 Vec3::new(x_rear - 0.02, belt * 0.78, z0.min(z1)),
-                Vec3::new(x_rear + 0.06, belt * 0.94, z0.max(z1)),
+                Vec3::new(x_rear + 0.05, belt * 0.93, z0.max(z1)),
                 [255, 28, 36, 255],
                 MAT_TAILLAMP,
                 0.9,
             );
         }
-        // Reverse lamp strip
-        mb.push_box(
-            Vec3::new(x_rear - 0.02, belt * 0.79, -hw * 0.28),
-            Vec3::new(x_rear + 0.05, belt * 0.88, hw * 0.28),
-            [240, 246, 255, 255],
-            MAT_REVERSE,
-            0.8,
-        );
+        // Subtle twin inboard reverse lamps (zero wide center plate hotspot)
+        for side in [-1.0f32, 1.0f32] {
+            let z0 = side * body_hw * 0.24;
+            let z1 = side * body_hw * 0.36;
+            mb.push_box(
+                Vec3::new(x_rear - 0.015, belt * 0.81, z0.min(z1)),
+                Vec3::new(x_rear + 0.04, belt * 0.89, z0.max(z1)),
+                [240, 246, 255, 255],
+                MAT_REVERSE,
+                0.8,
+            );
+        }
     }
     nodes.push(CarNodeRange {
         node_id: 0,
@@ -622,5 +729,65 @@ pub fn build_procedural_car(car: &CarSnapshot3d) -> BakedCar3d {
         indices: mb.indices,
         nodes,
         textures: Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::snapshot::WheelSnapshot3d;
+
+    #[test]
+    fn procedural_sedan_has_smooth_glass_wheel_arches_and_finite_vertices() {
+        let car = CarSnapshot3d {
+            model_id: "test/sedan".to_string(),
+            name: "Test Sedan".to_string(),
+            pos_m: Vec3::ZERO,
+            heading_rad: 0.0,
+            road_pitch_rad: 0.0,
+            road_roll_rad: 0.0,
+            roll_rad: 0.0,
+            pitch_rad: 0.0,
+            heave_m: 0.0,
+            speed_mps: 0.0,
+            length_m: 4.5,
+            width_m: 1.85,
+            height_m: 1.32,
+            body_center_offset_m: 0.0,
+            rear_track_m: 1.56,
+            is_motorcycle: false,
+            is_player: true,
+            accent_rgb: [0.1, 0.35, 0.78],
+            paint_index: 0,
+            custom_rim_id: None,
+            custom_wing_id: None,
+            braking_visual: false,
+            reversing: false,
+            headlights_on: true,
+            brake_heat: 0.0,
+            backfire_intensity: 0.0,
+            wheels: [WheelSnapshot3d {
+                body_offset_m: [1.35, -0.78],
+                radius_m: 0.33,
+                width_m: 0.24,
+                spin_rad: 0.0,
+                steer_rad: 0.0,
+                camber_rad: 0.0,
+                compression_m: 0.0,
+                on_grass: false,
+            }; 4],
+        };
+        let baked = build_procedural_car(&car);
+        assert!(baked.vertices.len() > 300);
+        assert!(baked.nodes.len() == 10);
+        let glass_count = baked
+            .vertices
+            .iter()
+            .filter(|v| v.material_kind == MAT_GLASS)
+            .count();
+        assert!(glass_count >= 24, "windshield, side windows, and rear glass must all use MAT_GLASS");
+        assert!(baked.vertices.iter().all(|v| {
+            v.pos.iter().all(|c| c.is_finite()) && v.normal.iter().all(|c| c.is_finite())
+        }));
     }
 }

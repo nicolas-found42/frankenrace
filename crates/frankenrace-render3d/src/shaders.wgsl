@@ -134,13 +134,25 @@ fn eval_sky_radiance(dir: vec3<f32>, include_stars: bool) -> vec3<f32> {
         col += frame.sun_color.rgb * disc * disc_boost;
     }
 
-    if (include_stars && night > 0.25 && d.y > 0.05) {
-        let star_uv = floor(d.xz / (d.y + 0.18) * 160.0);
-        let h = hash21(star_uv);
-        if (h > 0.995) {
-            let twinkle = 0.65 + 0.35 * sin(frame.camera_pos.w * 2.5 + h * 120.0);
-            let clear = 1.0 - frame.ambient_ground.w * 0.85;
-            col += vec3<f32>(0.85, 0.92, 1.0) * twinkle * night * clear * smoothstep(0.05, 0.35, d.y) * 1.6;
+    // Gate stars strictly to true night (zero salt-noise dots in peach/violet dusk skies!)
+    if (include_stars && night > 0.72 && d.y > 0.08) {
+        let night_vis = smoothstep(0.72, 0.95, night);
+        let clear = 1.0 - frame.ambient_ground.w * 0.88;
+        let p_sky = d.xz / (d.y + 0.22) * 115.0;
+        let cell = floor(p_sky);
+        let f_uv = fract(p_sky);
+        let h1 = hash21(cell);
+        if (h1 > 0.988) {
+            let h2 = hash21(cell + vec2<f32>(37.1, 19.7));
+            let h3 = hash21(cell + vec2<f32>(91.3, 53.9));
+            let center = vec2<f32>(0.25 + 0.50 * h2, 0.25 + 0.50 * h3);
+            let dist = length(f_uv - center);
+            let star_rad = mix(0.08, 0.19, fract(h1 * 83.0));
+            let core = smoothstep(star_rad, 0.0, dist);
+            let mag = pow(fract(h1 * 31.7), 1.6);
+            let twinkle = 0.72 + 0.28 * sin(frame.camera_pos.w * 2.1 + h1 * 120.0);
+            let tint = mix(vec3<f32>(1.0, 0.90, 0.76), vec3<f32>(0.78, 0.88, 1.0), h2);
+            col += tint * core * (0.28 + 1.05 * mag) * twinkle * night_vis * clear * smoothstep(0.08, 0.36, d.y);
         }
     }
     return col;

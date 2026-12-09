@@ -2008,16 +2008,19 @@ impl Renderer3d {
                     spot_count += 1;
                 }
             }
-            if car.braking_visual && light_count < MAX_DYNAMIC_LIGHTS {
-                // Soft crimson road sheen right behind the diffuser without blasting the bumper or creating a foreground dot
-                let tail = car.pos_m
-                    + fwd * (car.body_center_offset_m - car.length_m * 0.5 - 0.38)
-                    + Vec3::Y * 0.44;
-                gpu_lights[light_count] = GpuLightPoint {
-                    pos_radius: [tail.x, tail.y, tail.z, 4.2],
-                    color_int: [1.0, 0.06, 0.04, 0.14 + 0.16 * atmo.night_factor],
-                };
-                light_count += 1;
+            if car.braking_visual && light_count + 2 <= MAX_DYNAMIC_LIGHTS {
+                // Subtle twin taillight crimson road-bounce behind left/right lamp clusters (no center hotspot orb)
+                for side in [-1.0f32, 1.0f32] {
+                    let tail = car.pos_m
+                        + fwd * (car.body_center_offset_m - car.length_m * 0.5 - 0.35)
+                        + right * (side * car.width_m * 0.34)
+                        + Vec3::Y * 0.42;
+                    gpu_lights[light_count] = GpuLightPoint {
+                        pos_radius: [tail.x, tail.y, tail.z, 3.2],
+                        color_int: [1.0, 0.06, 0.04, 0.07 + 0.11 * atmo.night_factor],
+                    };
+                    light_count += 1;
+                }
             }
         }
 
