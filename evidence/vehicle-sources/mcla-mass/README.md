@@ -1,6 +1,6 @@
 # Original Midnight Club Los Angeles vehicle mass
 
-The Xbox 360 Complete Edition stores a `Mass` field in the `vehSim` base tune for each of the 64 catalog entries. Frankenrace uses 37 original-game values as donor masses where no independent mass takes precedence. The US 2009 Mitsubishi Eclipse GT Spyder uses the published six-speed manual curb weight. [Source receipt](receipt.json) · [Physical comparison](physical-comparisons.json)
+The Xbox 360 Complete Edition stores a `Mass` field in the `vehSim` base tune for each of the 64 catalog entries. Frankenrace currently selects 36 of these original-game values, down from 37 before the US 1999 Mitsubishi Eclipse GSX adopted the published five-speed manual curb weight. The US 2009 Eclipse GT Spyder uses its published six-speed manual curb weight. [Source receipt](receipt.json) · [Physical comparison](physical-comparisons.json) · [1999 Eclipse GSX sources](../epa/README.md#engine-power-and-driven-axle)
 
 ## Source and qualification
 
@@ -12,14 +12,16 @@ The original game’s loading convention remains unknown. Cars with existing pub
 
 ## Comparison with prior estimates
 
-The comparison uses the same 16 already-authored passenger references for both methods without tuning either to those references. The prior estimate comes from the runtime’s MC3 class average and catalog-length adjustment. The published references include curb weights, an instrumented test weight and brochure values with limited loading detail. [Per-car comparison](benchmark.json)
+The current comparison uses the same 18 published passenger masses for both methods, without tuning either method to those values. The 16 historical controls are unchanged. The two added Eclipse references select the factory manual configuration using the original game's forward gear count and driven wheels. The class estimate uses the runtime’s MC3 class prior and catalog-length adjustment. The published references include curb weights, an instrumented test weight and brochure values with limited loading detail. [Per-car comparison](benchmark.json) · [Historical 16-car comparison](https://github.com/nicolas-found42/frankenrace/blob/c15959f73959606bb18c4ebfed7ed23ecfea5711/evidence/vehicle-sources/mcla-mass/benchmark.json)
 
-| Mass input | Mean absolute error | Median absolute error |
-| --- | ---: | ---: |
-| Original MCLA base mass | 35.13 kg | 23.50 kg |
-| Previous class estimate | 295.15 kg | 156.73 kg |
+| Panel | Mass input | Mean absolute error | Median absolute error |
+| --- | --- | ---: | ---: |
+| Historical 16 | Original MCLA base mass | 35.13 kg | 23.50 kg |
+| Historical 16 | Class estimate | 295.15 kg | 156.73 kg |
+| Current 18 | Original MCLA base mass | 46.57 kg | 23.50 kg |
+| Current 18 | Class estimate | 286.19 kg | 156.73 kg |
 
-The largest difference in that set is the S600 at 2,091 kg from the game and 2,250 kg from the published reference. The full-size Range Rover and Range Rover Sport donor masses of 2,650 and 2,572 kg agree with reported Supercharged values. The adjacent US 2009 Range Rover Sport brochure gives 2,572–2,614 kg unladen for its Supercharged grade. [S600 comparison](benchmark.json) · [US Range Rover Sport specifications](https://www.auto-brochures.com/makes/landrover/Range%20Rover%20Sport/Land%20Rover_US%20RangeRoverSport_2009.pdf#page=57) · [2008 Range Rover Supercharged](https://www.edmunds.com/land-rover/range-rover/2008/st-100946104/features-specs/)
+The largest historical difference was the S600 at 2,091 kg from the game and 2,250 kg from the published reference. The 2009 Eclipse GT Spyder now has the largest difference at 272.849 kg. The 1999 Eclipse GSX is 3.247 kg below its factory curb value in the original game. The full-size Range Rover and Range Rover Sport donor masses of 2,650 and 2,572 kg agree with reported Supercharged values. The adjacent US 2009 Range Rover Sport brochure gives 2,572–2,614 kg unladen for its Supercharged grade. [Per-car comparison](benchmark.json) · [US Range Rover Sport specifications](https://www.auto-brochures.com/makes/landrover/Range%20Rover%20Sport/Land%20Rover_US%20RangeRoverSport_2009.pdf#page=57) · [2008 Range Rover Supercharged](https://www.edmunds.com/land-rover/range-rover/2008/st-100946104/features-specs/)
 
 ### 2009 Mitsubishi Eclipse GT Spyder
 

@@ -1616,9 +1616,9 @@
   },
   "identity_input_digests": {
     "additional_stock": {
-      "bytes": 67884,
+      "bytes": 67787,
       "name": "additional_stock.json",
-      "sha256": "2f0c3233b1bf9a79c670b5fab3ba6e0227d86c64a148c58e7f94630132b1473e"
+      "sha256": "dd980644b15e8f2fa09ab3d2d953df3eb6fdd7b1b5d530a0e86a1036dd5f222d"
     },
     "anchors": {
       "bytes": 14985,

@@ -127,7 +127,7 @@
       "gear_count": 1193,
       "gears": 1099,
       "length_m": 908,
-      "mass_kg": 1233,
+      "mass_kg": 1232,
       "power_kw": 1155,
       "power_rpm": 986,
       "rear_track_m": 1193,
@@ -146,7 +146,7 @@
       "gear_count": 223,
       "gears": 156,
       "length_m": 122,
-      "mass_kg": 225,
+      "mass_kg": 223,
       "power_kw": 200,
       "power_rpm": 136,
       "rear_track_m": 229,
@@ -171,7 +171,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 1.1449999999999996,
@@ -327,7 +327,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 1.1449999999999996,
@@ -662,7 +662,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 1,
@@ -855,7 +855,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "shape_mismatch": true
@@ -954,18 +954,14 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 128.84704999999985,
               "relative": 0.08686823277349505,
               "signed": -128.84704999999985
             },
-            "exact_donor_id": {
-              "absolute": 3.2470499999999447,
-              "relative": 0.0021891498115569788,
-              "signed": -3.2470499999999447
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": null
           },
           "family": [
@@ -986,7 +982,7 @@
           "nearest_score_or_status": "0.400000",
           "predictions": {
             "class_fallback": 1354.4,
-            "exact_donor_id": 1480.0,
+            "exact_donor_id": null,
             "held_out_name_neighbor": null
           },
           "provenance": "manufacturer_document",
@@ -1077,42 +1073,42 @@
         "exact_donor_id": {
           "absolute_hit_rate_all": {
             "1": 0.0,
-            "10": 0.333333,
-            "50": 0.333333
+            "10": 0.0,
+            "50": 0.0
           },
           "absolute_hits": {
             "1": 0,
-            "10": 1,
-            "50": 1
+            "10": 0,
+            "50": 0
           },
           "absolute_precision_predicted": {
             "1": 0.0,
-            "10": 0.333333,
-            "50": 0.333333
+            "10": 0.0,
+            "50": 0.0
           },
-          "abstain": 0,
+          "abstain": 1,
           "cluster_weighted_absolute_rate_all": {
             "1": 0.0,
-            "10": 0.333333,
-            "50": 0.333333
+            "10": 0.0,
+            "50": 0.0
           },
-          "coverage": 1.0,
+          "coverage": 0.666667,
           "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 91.97762833,
-          "median_abs": 75,
+          "mae": 136.3429175,
+          "median_abs": 136.3429175,
           "n": 3,
           "p90_abs": 197.685835,
-          "predicted": 3,
+          "predicted": 2,
           "reference_clusters": 3,
-          "relative_error_eligible": 3,
+          "relative_error_eligible": 2,
           "relative_hits": {
-            "0.01": 1,
-            "0.03": 1,
-            "0.1": 2
+            "0.01": 0,
+            "0.03": 0,
+            "0.1": 1
           },
           "shape_mismatch": 0,
-          "signed_bias": -41.97762833
+          "signed_bias": -61.3429175
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -1157,7 +1153,7 @@
             "absolute_hit_rate_all": {
               "1": 0.0,
               "10": 0.0,
-              "50": 0.333333
+              "50": 0.5
             },
             "absolute_hits": {
               "1": 0,
@@ -1167,89 +1163,85 @@
             "absolute_precision_predicted": {
               "1": 0.0,
               "10": 0.0,
-              "50": 0.333333
+              "50": 0.5
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "1": 0.0,
               "10": 0.0,
-              "50": 0.333333
+              "50": 0.5
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 3,
+            "distinct_reference_and_prediction_pairs": 2,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 84.68707167,
-            "median_abs": 84.6,
-            "n": 3,
-            "p90_abs": 128.84705,
-            "predicted": 3,
-            "reference_clusters": 3,
-            "relative_error_eligible": 3,
+            "mae": 62.6070825,
+            "median_abs": 62.6070825,
+            "n": 2,
+            "p90_abs": 84.6,
+            "predicted": 2,
+            "reference_clusters": 2,
+            "relative_error_eligible": 2,
             "relative_hits": {
               "0.01": 0,
               "0.03": 0,
-              "0.1": 3
+              "0.1": 2
             },
             "shape_mismatch": 0,
-            "signed_bias": -57.61096167
+            "signed_bias": -21.9929175
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
               "1": 0.0,
-              "10": 0.333333,
-              "50": 0.333333
+              "10": 0.0,
+              "50": 0.0
             },
             "absolute_hits": {
               "1": 0,
-              "10": 1,
-              "50": 1
+              "10": 0,
+              "50": 0
             },
             "absolute_precision_predicted": {
               "1": 0.0,
-              "10": 0.333333,
-              "50": 0.333333
+              "10": 0.0,
+              "50": 0.0
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "1": 0.0,
-              "10": 0.333333,
-              "50": 0.333333
+              "10": 0.0,
+              "50": 0.0
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 3,
+            "distinct_reference_and_prediction_pairs": 2,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 91.97762833,
-            "median_abs": 75,
-            "n": 3,
+            "mae": 136.3429175,
+            "median_abs": 136.3429175,
+            "n": 2,
             "p90_abs": 197.685835,
-            "predicted": 3,
-            "reference_clusters": 3,
-            "relative_error_eligible": 3,
+            "predicted": 2,
+            "reference_clusters": 2,
+            "relative_error_eligible": 2,
             "relative_hits": {
-              "0.01": 1,
-              "0.03": 1,
-              "0.1": 2
+              "0.01": 0,
+              "0.03": 0,
+              "0.1": 1
             },
             "shape_mismatch": 0,
-            "signed_bias": -41.97762833
+            "signed_bias": -61.3429175
           }
         }
       },
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 128.84704999999985,
               "relative": 0.08686823277349505,
               "signed": -128.84704999999985
             },
-            "exact_donor_id": {
-              "absolute": 3.2470499999999447,
-              "relative": 0.0021891498115569788,
-              "signed": -3.2470499999999447
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": null
           },
           "family": [
@@ -1270,7 +1262,7 @@
           "nearest_score_or_status": "0.400000",
           "predictions": {
             "class_fallback": 1354.4,
-            "exact_donor_id": 1480.0,
+            "exact_donor_id": null,
             "held_out_name_neighbor": null
           },
           "provenance": "manufacturer_document",
@@ -1680,7 +1672,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 30,
@@ -1836,7 +1828,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 30,
@@ -2158,7 +2150,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 0.3340000000000001,
@@ -2550,7 +2542,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 529.8813897301643,
@@ -2631,7 +2623,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 1341.5999999999995,
@@ -2787,7 +2779,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MCLA native base mass + render geometry + class estimates",
+          "donor_source": "MCLA render rear track + class estimates",
           "errors": {
             "class_fallback": {
               "absolute": 1341.5999999999995,
@@ -2828,7 +2820,7 @@
     }
   },
   "input_sha256": {
-    "assets/additional_stock.json": "2f0c3233b1bf9a79c670b5fab3ba6e0227d86c64a148c58e7f94630132b1473e",
+    "assets/additional_stock.json": "dd980644b15e8f2fa09ab3d2d953df3eb6fdd7b1b5d530a0e86a1036dd5f222d",
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
     "assets/gt_stock.json": "8a089cce8b371ed0b7a0848e6f2875acd648a1ad5ffc1e6f0dc4965cbf76d240",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",

@@ -1,12 +1,12 @@
 {
-  "count": 16,
+  "count": 18,
   "metrics": {
     "class": {
-      "mean_absolute_error_kg": 295.1503,
+      "mean_absolute_error_kg": 286.1945,
       "median_absolute_error_kg": 156.7256
     },
     "native": {
-      "mean_absolute_error_kg": 35.1312,
+      "mean_absolute_error_kg": 46.5664,
       "median_absolute_error_kg": 23.5
     }
   },
@@ -92,6 +92,14 @@
       "published_mass_kg": 2250
     },
     {
+      "class_absolute_error_kg": 128.84704999999985,
+      "class_estimate_mass_kg": 1354.4,
+      "id": "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+      "native_absolute_error_kg": 3.2470499999999447,
+      "native_mass_kg": 1480.0,
+      "published_mass_kg": 1483.24705
+    },
+    {
       "class_absolute_error_kg": 188.0,
       "class_estimate_mass_kg": 1372.0,
       "id": "midnight-club-los-angeles/mcla_vp_nsn_skyline_99",
@@ -138,6 +146,14 @@
       "native_absolute_error_kg": 30.0,
       "native_mass_kg": 1760.0,
       "published_mass_kg": 1790
+    },
+    {
+      "class_absolute_error_kg": 300.249,
+      "class_estimate_mass_kg": 1372.6,
+      "id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+      "native_absolute_error_kg": 272.84899999999993,
+      "native_mass_kg": 1400.0,
+      "published_mass_kg": 1672.849
     }
   ]
 }
