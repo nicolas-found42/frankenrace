@@ -8,7 +8,7 @@ use crate::driveline::{
     step_wheel_rotation,
 };
 use crate::motorcycle::step_lean;
-use crate::tire::{OPTIMAL_TIRE_TEMP_C, step_tire_temp};
+use crate::tire::{OPTIMAL_TIRE_TEMP_C, step_tire_temp, wet_weather_grip_factor};
 use crate::types::CarState;
 use crate::vehicle::{CvtRange, RunningGear};
 use std::f64::consts::{PI, TAU};
@@ -255,6 +255,8 @@ pub(crate) struct Road {
     drag_multiplier: f64,
     speed_limit_mps: f64,
     gradient: [f64; 2],
+    water: f64,
+    wet_compound: bool,
 }
 
 impl Road {
@@ -267,7 +269,15 @@ impl Road {
             drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
             speed_limit_mps,
             gradient,
+            water: 0.0,
+            wet_compound: false,
         }
+    }
+
+    pub(crate) fn with_weather(mut self, water: f64, wet_compound: bool) -> Self {
+        self.water = water.clamp(0.0, 1.0);
+        self.wet_compound = wet_compound;
+        self
     }
 }
 
@@ -379,8 +389,15 @@ fn step_chassis(
             - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
             .clamp(0.0, tyre_load);
         let rear_load = tyre_load - front_load;
-        let longitudinal_mu = spec.tire_mu * road.grip;
-        let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * road.grip;
+        let wet_mult = wet_weather_grip_factor(
+            road.water,
+            road.wet_compound,
+            spec.tire_mu,
+            spec.effective_tires().wet_grip_scale,
+            speed,
+        );
+        let longitudinal_mu = spec.tire_mu * road.grip * wet_mult;
+        let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * road.grip * wet_mult;
         let front_target = front_drive
             - braking_force(
                 front_long,
@@ -604,11 +621,18 @@ fn step_chassis(
         dr_inertia.rear_wheel_kg_m2,
     ];
 
-    // Surface grip including per-car GT4 grass/off-road tire response.
+    // Surface grip including per-car GT4 grass/off-road and wet-weather compound scaling.
+    let wet_mult = wet_weather_grip_factor(
+        road.water,
+        road.wet_compound,
+        spec.tire_mu,
+        tires.wet_grip_scale,
+        speed,
+    );
     let surface_grip = if road.on_grass {
         road.grip * (tires.grass_grip_scale / 0.53)
     } else {
-        road.grip
+        road.grip * wet_mult
     };
     let longitudinal_mu = spec.tire_mu * surface_grip;
     let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * surface_grip;
@@ -1353,6 +1377,8 @@ mod tests {
             drag_multiplier: 1.0,
             speed_limit_mps: f64::INFINITY,
             gradient: [0.0; 2],
+            water: 0.0,
+            wet_compound: false,
         }
     }
 

@@ -1103,10 +1103,15 @@ impl WeekendSim {
         for _ in 0..slices {
             for (car, frame) in self.cars.iter_mut().zip(frame.iter_mut()) {
                 let Some(frame) = frame else { continue };
+                let water = self.water[sector_of(car.s)];
                 let basis = step_car_on_surface(
                     car,
                     &self.track,
-                    TrackSurface { barriers: &self.barriers, route: Some(route) },
+                    TrackSurface {
+                        barriers: &self.barriers,
+                        route: Some(route),
+                        water,
+                    },
                     &frame.gear,
                     frame.slipstream,
                     frame.speed_cap,

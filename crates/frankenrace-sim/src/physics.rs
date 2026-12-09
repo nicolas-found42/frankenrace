@@ -284,6 +284,7 @@ pub fn step_car_dynamics(
         TrackSurface {
             barriers,
             route: None,
+            water: 0.0,
         },
         gear,
         slipstream,
@@ -295,6 +296,7 @@ pub fn step_car_dynamics(
 pub(crate) struct TrackSurface<'a> {
     pub barriers: &'a Barriers,
     pub route: Option<&'a crate::track_catalog::RouteSpec>,
+    pub water: f64,
 }
 
 pub(crate) fn step_car_on_surface(
@@ -326,7 +328,8 @@ pub(crate) fn step_car_on_surface(
         slipstream,
         sector_cap / WORLD_UNITS_PER_METER,
         gradient,
-    );
+    )
+    .with_weather(surface.water, car.compound != 0);
     crate::dynamics::advance_on_road(car, gear, road, dt);
     let (nfy, nfx) = car.angle.sin_cos();
     let (nrx, nry) = (-nfy, nfx);

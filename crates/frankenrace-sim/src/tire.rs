@@ -155,7 +155,41 @@ fn magic_curve(sigma: f64, b: f64, c: f64, e: f64) -> f64 {
     (c * shaped.atan()).sin().max(0.0)
 }
 
-/// Normalized lateral Pacejka Magic Formula magnitude `M_y(sigma) in [0, 1]`.
+/// Relative wet-weather grip multiplier on top of the track's base `car.grip`.
+///
+/// Normalized to `1.0` for a grooved street tire (`tire_mu = 1.0`, `wet_grip_scale = 0.80`)
+/// or when dry (`water <= 0.0`). Racing slicks (`tire_mu > 1.05`) lose significantly more
+/// grip in standing water and at hydroplaning speeds, while switching to the Wet (`W`)
+/// pit compound restores grooved drainage.
+pub fn wet_weather_grip_factor(
+    water: f64,
+    wet_compound: bool,
+    tire_mu: f64,
+    wet_grip_scale: f64,
+    speed_mps: f64,
+) -> f64 {
+    let w = water.clamp(0.0, 1.0);
+    if w <= 0.0 || !w.is_finite() {
+        return 1.0;
+    }
+    if wet_compound {
+        // Grooved wet tires resist hydroplaning and neutralize slick dry-compound penalties.
+        let bonus = ((wet_grip_scale - 0.80) * 0.25 * w).clamp(-0.04, 0.06);
+        return (1.0 + bonus).clamp(0.92, 1.08);
+    }
+    // Relative drainage difference vs baseline 0.80 street wet_grip_scale.
+    let drainage_delta = ((wet_grip_scale - 0.80) / 0.80).clamp(-0.50, 0.35);
+    let drainage_factor = 1.0 + drainage_delta * w;
+    // Smooth racing slicks (tire_mu > 1.05) lack water channels and lose extra grip in rain.
+    let slickness = ((tire_mu - 1.05).max(0.0) / 0.30).clamp(0.0, 1.2);
+    let slick_loss = 0.34 * slickness * w;
+    let hydroplaning = ((speed_mps.abs() - 24.0) / 50.0).clamp(0.0, 1.0)
+        * w
+        * (0.04 + 0.14 * slickness);
+    (drainage_factor - slick_loss - hydroplaning).clamp(0.45, 1.15)
+}
+
+/// Normalized Pacejka Magic Formula magnitude `M_y(sigma) in [0, 1]`.
 pub fn magic_formula(sigma: f64) -> f64 {
     magic_curve(sigma, PACEJKA_BY, PACEJKA_CY, PACEJKA_EY)
 }
@@ -294,5 +328,30 @@ mod tests {
             temp = step_tire_temp(temp, 45_000.0, 20.0, 1.0 / 60.0);
         }
         assert!(temp > 110.0, "sustained heavy sliding should overheat tread: {temp}");
+    }
+
+    #[test]
+    fn wet_weather_penalizes_racing_slicks_far_more_than_street_or_wet_tires() {
+        // Dry track is always exact 1.0 regardless of compound or slick rating.
+        assert_eq!(wet_weather_grip_factor(0.0, false, 1.333, 0.80, 50.0), 1.0);
+        assert_eq!(wet_weather_grip_factor(0.0, true, 1.0, 0.80, 50.0), 1.0);
+
+        // Baseline street tire in heavy rain stays near 1.0 (base C++ tireGrip already scales it).
+        let street_rain = wet_weather_grip_factor(0.85, false, 1.0, 0.80, 22.0);
+        assert!((street_rain - 1.0).abs() < 1e-9);
+
+        // Formula GT racing slicks (mu=1.333) lose substantial extra grip in heavy rain.
+        let slick_rain = wet_weather_grip_factor(0.85, false, 1.333, 0.80, 40.0);
+        let wet_fitted = wet_weather_grip_factor(0.85, true, 1.333, 0.80, 40.0);
+        assert!(
+            slick_rain < 0.72,
+            "racing slicks must suffer severe wet grip loss in standing water: {slick_rain}"
+        );
+        assert!(
+            wet_fitted > slick_rain + 0.28,
+            "switching to wet compound must restore wet traction: wet={wet_fitted}, slick={slick_rain}"
+        );
+        // Effective wet mu of dry slicks falls below street tires at high speed in heavy rain.
+        assert!(1.333 * slick_rain < 1.0 * street_rain);
     }
 }
