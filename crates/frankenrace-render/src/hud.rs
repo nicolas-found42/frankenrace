@@ -111,8 +111,9 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     let drift_level = sim.cars[player_idx].drift_level;
     let on_grass = sim.cars[player_idx].on_grass;
 
-    // 1. Position card (top-left)
-    draw_panel(painter, 18.0, 18.0, 210.0, 86.0, 12.0, 36);
+    // 1. Position card (top-left) — unified upright typography & flush column width with track badge below
+    let tl_w = 224.0;
+    draw_panel(painter, 18.0, 18.0, tl_w, 86.0, 12.0, 36);
     let rank_color = match rank {
         1 => Color::from_rgb8(0xff, 0xd1, 0x66),
         2 => Color::from_rgb8(0xe2, 0xe8, 0xf0),
@@ -138,7 +139,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         "LAP",
-        142.0,
+        152.0,
         38.0,
         11.0,
         FontWeight::BOLD,
@@ -152,21 +153,21 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         layout_cx,
         &ordinal,
         32.0,
-        72.0,
-        32.0,
-        FontWeight::BLACK,
+        71.0,
+        28.0,
+        FontWeight::EXTRA_BOLD,
         rank_color,
         TextAlign::Left,
-        FontKind::Display,
+        FontKind::Sans,
     );
     draw_text(
         painter,
         font_cx,
         layout_cx,
         &format!("/ {car_count}"),
-        92.0,
-        72.0,
-        16.0,
+        88.0,
+        71.0,
+        15.0,
         FontWeight::BOLD,
         Color::from_rgb8(0x64, 0x74, 0x8b),
         TextAlign::Left,
@@ -177,13 +178,13 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         &format!("{lap}/{}", sim.total_laps),
-        142.0,
-        72.0,
-        30.0,
-        FontWeight::BLACK,
+        152.0,
+        71.0,
+        26.0,
+        FontWeight::EXTRA_BOLD,
         Color::from_rgb8(0xf8, 0xfa, 0xfc),
         TextAlign::Left,
-        FontKind::Display,
+        FontKind::Sans,
     );
     let cleared = if finished {
         SECTOR_COUNT as i32
@@ -203,8 +204,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     };
     if sim.phase != RacePhase::Countdown {
         for s in 0..SECTOR_COUNT as i32 {
-            let sx = 32.0 + f64::from(s) * 29.0;
-            let bar = RoundedRect::new(sx, 86.0, sx + 24.0, 92.0, 3.0);
+            let sx = 32.0 + f64::from(s) * 31.5;
+            let bar = RoundedRect::new(sx, 86.0, sx + 26.0, 92.0, 3.0);
             if s < cleared {
                 painter.fill(bar, Color::from_rgb8(0x00, 0xd4, 0xff)).draw();
             } else if s == active_sector {
@@ -222,18 +223,25 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         }
     }
 
-    // 1b. Active City & Street Circuit badge (below Position card)
+    // 1b. Active City & Street Circuit badge (flush width with Position card directly above)
     let route = sim.active_route();
     let city_tag = sim
         .active_city()
         .map_or("CLASSIC", |c| c.name.as_str());
-    let badge_text = format!(
+    let raw_badge = format!(
         "{} · {}",
         city_tag.to_uppercase(),
         route.name.to_uppercase()
     );
-    let badge_w = (badge_text.len() as f64 * 6.5 + 26.0).clamp(210.0, 330.0);
-    draw_panel(painter, 18.0, 112.0, badge_w, 26.0, 8.0, 34);
+    let max_chars = 28usize;
+    let badge_text = if raw_badge.chars().count() > max_chars {
+        let mut s: String = raw_badge.chars().take(max_chars - 1).collect();
+        s.push('…');
+        s
+    } else {
+        raw_badge
+    };
+    draw_panel(painter, 18.0, 112.0, tl_w, 26.0, 8.0, 34);
     painter
         .fill(Circle::new((30.0, 125.0), 3.5), Color::from_rgb8(0x00, 0xd4, 0xff))
         .draw();
@@ -244,7 +252,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         &badge_text,
         40.0,
         129.0,
-        10.5,
+        9.5,
         FontWeight::BOLD,
         Color::from_rgb8(0xe2, 0xe8, 0xf0),
         TextAlign::Left,
