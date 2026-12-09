@@ -994,9 +994,15 @@ mod tests {
 
     #[test]
     fn cvt_holds_rated_rpm_between_ratio_limits_and_keeps_positive_pull() {
-        for id in ["gran-turismo-4/gt4_niss0019", "gran-turismo-4/gt4_niss0087"] {
+        for id in [
+            "gran-turismo-4/gt4_niss0019",
+            "gran-turismo-4/gt4_niss0087",
+            "gran-turismo-4/gt4_hond0029",
+            "gran-turismo-4/gt4_mits0013",
+            "gran-turismo-4/gt4_mits0014",
+        ] {
             let spec = crate::car_catalog().by_id(id).unwrap().running_gear();
-            let range = spec.cvt.expect("published CVT range");
+            let range = spec.cvt.expect("source-backed CVT range");
             let mut state = DynamicsState::default();
             assert_eq!(
                 drive_force(&mut state, &spec, 0.0, 0.0, MAX_SUBSTEP_S, 0.0),
@@ -1034,8 +1040,23 @@ mod tests {
             let reverse = drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0);
             assert!(reverse.is_finite() && reverse < 0.0);
             assert_eq!(state.cvt_ratio, None);
+            assert_eq!(state.selected_overall_ratio, Some(spec.reverse_drive_ratio()));
+
+            // The overspeed taper ends at 101.5% of the declared engine limit.
+            let cutoff_speed = |overall_ratio| {
+                1.02 * spec.redline_rpm * TAU * spec.tire_radius_m / (60.0 * overall_ratio)
+            };
+            let reverse_cutoff = cutoff_speed(spec.reverse_drive_ratio());
+            assert_eq!(
+                drive_force(&mut state, &spec, -reverse_cutoff, 1.0, MAX_SUBSTEP_S, 0.0),
+                0.0
+            );
             state.reverse_selected = false;
-            assert!(drive_force(&mut state, &spec, 200.0, 1.0, MAX_SUBSTEP_S, 200.0) == 0.0);
+            let forward_cutoff = cutoff_speed(range.min_ratio * spec.final_drive);
+            assert_eq!(
+                drive_force(&mut state, &spec, forward_cutoff, 1.0, MAX_SUBSTEP_S, forward_cutoff),
+                0.0
+            );
             assert_eq!(state.cvt_ratio, Some(range.min_ratio));
         }
     }

@@ -270,7 +270,11 @@ class Machine:
         self.condition = False
         self.r[4:8] = [EQ, speed, OUT, 1]
         self.r[29], self.r[31] = SP, STOP
-        pc, pending = ENTRY, None
+        steps = self.run(ENTRY)
+        return list(struct.unpack_from("<12h", self.mem, OUT)), steps
+
+    def run(self, entry):
+        pc, pending = entry, None
         steps = 0
         while pc != STOP and steps < 10000:
             if not 0x100000 <= pc < 0x617A14 or pc % 4:
@@ -289,7 +293,24 @@ class Machine:
                 pending = outcome
         if pc != STOP:
             raise RuntimeError("opcode budget exceeded")
-        return list(struct.unpack_from("<12h", self.mem, OUT)), steps
+        return steps
+
+    def variator(self, mode, relative_minimum, angular_speed):
+        self.mem[EQ:SP] = bytes(SP - EQ)
+        self.put(EQ + 18, 1, mode)
+        self.put(EQ + 2, 1, 2)
+        self.put(EQ + 48, 2, 5800)  # Controlled target, not a stock calibration claim.
+        struct.pack_into("<f", self.mem, EQ + 72, relative_minimum)
+        struct.pack_into("<2f", self.mem, OUT, angular_speed, 1.0)
+        self.r = [0] * 32
+        self.f = [0] * 32
+        self.lo = self.hi = 0
+        self.condition = False
+        self.r[4:7] = [EQ, OUT, OUT + 4]
+        self.r[29], self.r[31] = SP, STOP
+        self.run(0x3F1FB0)
+        speed, multiplier = struct.unpack_from("<2f", self.mem, OUT)
+        return self.r[2], speed, multiplier
 
 
 def case_params(case):
@@ -352,7 +373,9 @@ def select_stock(directory, decoder, catalog):
         variant_by_code[code] = label
 
     stock = {}
+    variators = {}
     flag_counts = {0: 0, 1: 0}
+    transmission_modes = dict.fromkeys(range(5), 0)
     gear_ids = set()
     selected = [car for car in catalog["cars"] if car["game"] == "gran-turismo-4"]
     require(len(selected) == 730, "expected 730 selected GT4 catalog identities")
@@ -372,11 +395,20 @@ def select_stock(directory, decoder, catalog):
             return rows["TIRESIZE"][size_id]
 
         gear = chosen("GEAR")
-        count, flag = gear[36:38]
+        mode, count, flag = gear[35:38]
         require(
             flag in flag_counts, f"unknown selected gear flag {flag} for {car['id']}"
         )
+        require(
+            mode in transmission_modes, f"unknown selected transmission mode {mode} for {car['id']}"
+        )
         flag_counts[flag] += 1
+        transmission_modes[mode] += 1
+        if mode == 1:
+            variators[car["id"]] = {
+                "gear_id": part_keys[tables["GEAR"].table_id],
+                "gear_record_hex": gear.hex(),
+            }
         if flag == 0:
             continue
         require(
@@ -413,7 +445,50 @@ def select_stock(directory, decoder, catalog):
             },
         }
     require(flag_counts == {0: 603, 1: 127}, f"stock flag counts differ: {flag_counts}")
-    return stock, flag_counts
+    return stock, flag_counts, transmission_modes, variators
+
+
+def compare_variators(variators, donor):
+    exported = {car_id for car_id, profile in donor.items() if "cvt" in profile}
+    require(exported == variators.keys(), "the stock CVT export differs from native mode 1")
+    for car_id, row in variators.items():
+        gear = bytes.fromhex(row["gear_record_hex"])
+        maximum, minimum = struct.unpack_from("<2h", gear)
+        reverse = struct.unpack_from("<h", gear, 22)[0]
+        final = struct.unpack_from("<h", gear, 28)[0]
+        profile = donor[car_id]
+        require(
+            profile["cvt"] == {"max_ratio": maximum / 1000, "min_ratio": minimum / 1000}
+            and profile["final_drive"] == final / 1000
+            and profile["reverse_ratio"] == reverse / 1000
+            and "gears" not in profile,
+            f"native mode-1 CVT export differs for {car_id}",
+        )
+
+
+def compare_original_variator(cpu, variators):
+    controls = 0
+    for mode in (0, 2, 3, 4):
+        require(
+            cpu.variator(mode, 0.17, 1200.0) == (0, 1200.0, 1.0),
+            f"mode {mode} unexpectedly invoked the original type-1 variator",
+        )
+        controls += 1
+    for car_id, row in variators.items():
+        maximum, minimum = struct.unpack_from("<2h", bytes.fromhex(row["gear_record_hex"]))
+        relative_minimum = minimum / maximum
+        for speed, expected in (
+            (300.0, 1.0),
+            (1200.0, 5800.0 * fvalue(0x3DD6774E) / 1200.0),
+            (5000.0, relative_minimum),
+        ):
+            active, _, multiplier = cpu.variator(1, relative_minimum, speed)
+            require(
+                active == 1 and abs(multiplier - expected) < 1e-7,
+                f"original mode-1 ratio differs for {car_id} at {speed}",
+            )
+            controls += 1
+    return controls
 
 
 def compare_play(cpu, play):
@@ -502,10 +577,13 @@ def main():
         exec(compile(decoder_source, str(args.decoder), "exec"), vars(decoder))  # noqa: S102
         catalog = args.catalog.read_bytes()
         donor_stock = args.donor_stock.read_bytes()
-        rows, flags = select_stock(args.specdb, decoder, json.loads(catalog))
+        rows, flags, modes, variators = select_stock(args.specdb, decoder, json.loads(catalog))
         cpu = Machine(elf)
         controls = compare_play(cpu, play)
-        runs, steps = compare_stock(cpu, rows, json.loads(donor_stock))
+        donor = json.loads(donor_stock)
+        runs, steps = compare_stock(cpu, rows, donor)
+        compare_variators(variators, donor)
+        variator_controls = compare_original_variator(cpu, variators)
         m3_id = "gran-turismo-4/gt4_bmw_0003"
         expanded = bytes.fromhex(receipt["outputs"]["expanded"]["hex"])
         for address, content in rows[m3_id]["input"].items():
@@ -529,6 +607,9 @@ def main():
             "specdb_manifest_sha256": digest(MANIFEST.read_bytes()),
             "original_entry": hex(ENTRY),
             "stock_flag_counts": flags,
+            "stock_transmission_mode_counts": modes,
+            "stock_variator_records": dict(sorted(variators.items())),
+            "original_variator_controls_equal": variator_controls,
             "play_controls_equal_all_12_words": controls,
             "archived_m3_equal_sparse_input_bytes": sum(
                 len(value) // 2 for value in rows[m3_id]["input"].values()

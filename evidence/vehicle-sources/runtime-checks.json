@@ -1,14 +1,14 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 20836,
+  "field_checks": 20844,
   "checks_by_input_layer": {
     "MC3": 374,
     "MC3 drivetrain": 47,
     "catalog": 1262,
-    "donor": 14545,
+    "donor": 14548,
     "donor estimate": 190,
-    "external": 3472,
-    "external estimate": 90,
+    "external": 3478,
+    "external estimate": 89,
     "hybrid chart": 2,
     "mesh": 782,
     "motorcycle constraint": 19,
@@ -18,15 +18,15 @@
     "axle_lift_area_m2": 1,
     "brake_force_caps_n": 727,
     "cg_height_m": 2,
-    "cvt": 2,
+    "cvt": 5,
     "drag_area_m2": 12,
     "electric_drive": 1,
-    "final_drive": 986,
+    "final_drive": 987,
     "front_drive_fraction": 1069,
     "front_weight": 750,
-    "gear_count": 1074,
-    "gears": 981,
-    "gearset_reduction": 24,
+    "gear_count": 1075,
+    "gears": 982,
+    "gearset_reduction": 25,
     "governed_speed_mps": 15,
     "hybrid": 2,
     "is_motorcycle": 1262,
@@ -40,7 +40,7 @@
     "power_rpm": 1009,
     "rear_track_m": 1050,
     "redline_rpm": 865,
-    "reverse_ratio": 771,
+    "reverse_ratio": 772,
     "road_load": 19,
     "service_brake_mu": 2,
     "steering_lock_rad": 4,
@@ -64,6 +64,7 @@
       "external estimate": 2
     },
     "cvt": {
+      "donor": 3,
       "external": 2
     },
     "drag_area_m2": {
@@ -75,7 +76,7 @@
     },
     "final_drive": {
       "donor": 893,
-      "external": 91,
+      "external": 92,
       "external estimate": 2
     },
     "front_drive_fraction": {
@@ -94,17 +95,17 @@
     "gear_count": {
       "MC3": 71,
       "donor": 805,
-      "external": 195,
+      "external": 196,
       "external estimate": 3
     },
     "gears": {
       "donor": 885,
-      "external": 91,
+      "external": 92,
       "external estimate": 5
     },
     "gearset_reduction": {
       "donor": 22,
-      "external": 2
+      "external": 3
     },
     "governed_speed_mps": {
       "external": 15
@@ -131,8 +132,8 @@
     "mass_kg": {
       "MC3": 78,
       "donor": 810,
-      "external": 200,
-      "external estimate": 3,
+      "external": 201,
+      "external estimate": 2,
       "qualified bulk": 4
     },
     "motorcycle_fluids_and_battery_kg": {
@@ -169,7 +170,7 @@
     },
     "reverse_ratio": {
       "donor": 700,
-      "external": 47,
+      "external": 48,
       "external estimate": 2,
       "motorcycle constraint": 19,
       "qualified bulk": 3

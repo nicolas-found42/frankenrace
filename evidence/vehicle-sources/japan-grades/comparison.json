@@ -475,9 +475,9 @@
     "gran-turismo-4/gt4_hond0029": {
       "body": "Jazz 1.4 dsi Se Sp  ",
       "chassis": [],
-      "cvt": false,
+      "cvt": true,
       "drive": "ff",
-      "gear_count": 2,
+      "gear_count": null,
       "make": "HONDA",
       "name": "Honda Jazz 1.4 dsi Se Sp '01",
       "reason": "family_outside_pilot_budget",

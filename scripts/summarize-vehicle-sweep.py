@@ -41,11 +41,20 @@ REFERENCE_ROLES = {
     "electronic governor setting": "shared_model_input",
 }
 CALIBRATION_TARGETS = {
-    ("midnight-club-3-remix/mc3_vp_350z_04", "200-ft skidpad"):
+    (
+        "midnight-club-3-remix/mc3_vp_350z_04", "200-ft skidpad",
+        "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+    ):
         "The 0.87 g MotorTrend result was used to set the 350Z lateral grip coefficient.",
-    ("midnight-club-3-remix/mc3_vp_viper_03", "70–0 mph"):
+    (
+        "midnight-club-3-remix/mc3_vp_viper_03", "70–0 mph",
+        "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+    ):
         "This 153-ft stop was used to set the Viper's effective service-braking coefficient.",
-    ("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", "70–0 mph"):
+    (
+        "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", "70–0 mph",
+        "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+    ):
         "This 153-ft stop was used to set the Z06's effective service-braking coefficient.",
 }
 MODEL_SCOPES = {
@@ -66,6 +75,8 @@ MODEL_SCOPES = {
     "US AP1 launch model proxy for the 1999 Japanese S2000": "year_and_market_proxy",
     "same generation, US model year 2004 proxy for Japanese-market 2003 Touring": "year_and_market_proxy",
     "earlier model-year proxy for 2004 Vanquish": "model_year_proxy",
+    "June 2002 European CVT launch specification for the same grade with a 2001 game label":
+        "model_year_proxy",
     "same standard road variant and R230 body": "same_configuration",
     "same CLK 63 AMG Black Series, sold as MY2008 in the US": "same_configuration",
 }
@@ -95,6 +106,8 @@ def sweep_rows(catalog, reports):
             raise ValueError(f"{car_id}: canonical fleet export requires the catalog operating mass")
         if report.get("lateral_mu_override") is not None:
             raise ValueError(f"{car_id}: canonical fleet export requires the catalog tire grip")
+        if report.get("skidpad_start", "chained") != "chained":
+            raise ValueError(f"{car_id}: canonical fleet export requires the chained skidpad start")
         metrics = report["metrics"]
         by_name = {metric["name"]: metric for metric in metrics}
         if len(by_name) != len(metrics):
@@ -169,7 +182,7 @@ def reference_match(report, metric, simulation_protocol, result):
     }
     if "note" in reference:
         observation["reference_note"] = reference["note"]
-    calibration = CALIBRATION_TARGETS.get((car_id, name)) if result is metric else None
+    calibration = CALIBRATION_TARGETS.get((car_id, name, reference["source"]))
     model_match = reference["model_match"]
     comparison = {
         "car_id": car_id,

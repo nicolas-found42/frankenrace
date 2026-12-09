@@ -281,6 +281,28 @@ def gt4_gearset_reduction(gear):
     return None
 
 
+def gt4_cvt_fields(gear):
+    # GEAR[35] becomes the runtime transmission mode at 0x441ed8.
+    # Mode 1 consumes the stock forward endpoints as a variable ratio.
+    if gear[35] != 1:
+        return None
+    maximum, minimum = struct.unpack_from("<2h", gear)
+    reverse, final_min, final_max, final, secondary = struct.unpack_from("<5h", gear, 22)
+    if (
+        gear[36:38] != bytes((2, 0))
+        or gear[41] != 0
+        or secondary != 0
+        or not (100 <= minimum < maximum and reverse >= 100)
+        or not (final_min == final_max == final and final >= 500)
+    ):
+        raise ValueError("Unsupported GT4 stock variator")
+    return {
+        "cvt": {"min_ratio": minimum / 1000, "max_ratio": maximum / 1000},
+        "reverse_ratio": reverse / 1000,
+        "final_drive": final / 1000,
+    }
+
+
 def gt4_fixed_gear_fields(gear, count):
     # The native constructor at 0x34b0dc bounds the loop by GEAR[36].
     # At 0x34b190 a forward slot under 100 ends the set after first gear.
@@ -422,7 +444,10 @@ def read_gt4(carmodels, published_ratings):
             profile["final_drive"] = final_drive / 1000
         if not 1 <= gear_count <= 8:
             raise ValueError(f"Unsupported GT4 stock gear count for {code}")
-        if gear_flag != 0:
+        if cvt := gt4_cvt_fields(gear):
+            profile.update(cvt)
+            profile["source"] += " + native CVT"
+        elif gear_flag != 0:
             if not standard_wheels or cars[spec["label"]][19] == 6:
                 raise ValueError(f"Unsupported GT4 stock gear radius for {code}")
             profile["gear_count"] = gear_count

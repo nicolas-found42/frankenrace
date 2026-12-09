@@ -1391,11 +1391,12 @@
     "eligible_without_complete_family_proof": 0,
     "observed_consensus_ids": [],
     "status_counts": {
-      "missing_existing_oem_profile": 74,
-      "missing_unambiguous_us_market_label": 39,
-      "no_explicit_make_family_lead": 2,
+      "estimated_identity_fields": 7,
+      "missing_existing_oem_profile": 62,
+      "missing_unambiguous_us_market_label": 40,
+      "no_explicit_make_family_lead": 3,
       "observed_family_target_incomplete": 1,
-      "observed_family_targets_conflict": 8
+      "observed_family_targets_conflict": 11
     }
   },
   "existing_asset_qualification": {
@@ -1433,10 +1434,11 @@
     ],
     "reviewed_exact_year_target_leads": 124,
     "status_counts": {
-      "missing_exact_quoted_model_year": 4,
+      "estimated_identity_fields": 1,
+      "missing_exact_quoted_model_year": 6,
       "missing_existing_oem_profile": 62,
-      "missing_quoted_displacement_power_gearbox_or_drive": 7,
-      "missing_unambiguous_us_market_label": 51
+      "missing_quoted_displacement_power_gearbox_or_drive": 9,
+      "missing_unambiguous_us_market_label": 46
     }
   },
   "identity_input_digests": {
@@ -1456,9 +1458,9 @@
       "sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0"
     },
     "gt_stock": {
-      "bytes": 902750,
+      "bytes": 902810,
       "name": "gt_stock.json",
-      "sha256": "025dc4c78f3df8ef92ee75c6f8f8d12a286901634157b06c88f9fa172cf5ca29"
+      "sha256": "1c7858516ee71060f25dedd35267dbcbaeaee958f36783dba286bfc8cf0778f4"
     },
     "known_overlays": {
       "bytes": 442,
@@ -1466,9 +1468,9 @@
       "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
     },
     "vehicle_specs": {
-      "bytes": 689753,
+      "bytes": 691127,
       "name": "vehicle_specs.json",
-      "sha256": "b7e4d3256bfbbb1615b086a973405ac4e1416a3fee57c13eeb17cd081c827abc"
+      "sha256": "5127cefbbbe95b790e21133bf2024162197b8845dc458049de585074c1696dd6"
     }
   },
   "inputs_by_schema": {

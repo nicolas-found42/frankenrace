@@ -2,7 +2,6 @@ import runpy
 import unittest
 from pathlib import Path
 
-
 EXPORT = runpy.run_path(str(Path(__file__).resolve().parents[3] / "scripts/summarize-vehicle-sweep.py"))
 
 
@@ -28,8 +27,12 @@ class MeasuredErrorsTest(unittest.TestCase):
         self.assertEqual(exact["largest_asset_absolute_error"], 4.0)
         self.assertEqual(groups["market_proxy"]["0–60 mph"]["mean_absolute_error"], 7.0)
 
-    def test_modified_tires_or_loading_cannot_replace_stock_fleet_results(self):
+    def test_sensitivity_runs_cannot_replace_canonical_fleet_results(self):
         catalog = {"total_cars": 1, "cars": [{"id": "a"}]}
-        for changes in [{"added_payload_kg": 111}, {"lateral_mu_override": 1.4}]:
+        for changes in [
+            {"added_payload_kg": 111},
+            {"lateral_mu_override": 1.4},
+            {"skidpad_start": "tangent"},
+        ]:
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "canonical fleet"):
                 list(EXPORT["sweep_rows"](catalog, [{"car_id": "a", **changes}]))

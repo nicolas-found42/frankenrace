@@ -5,7 +5,9 @@ from pathlib import Path
 from ingest import (
     ROOT,
     accepted_profile,
+    asset_family_check,
     build,
+    existing_asset_check,
     family_consensus,
     rate_stock_fields,
     read_inputs,
@@ -57,6 +59,16 @@ class EpaAuditTest(unittest.TestCase):
         self.assertNotIn("power_kw", self.accepted[sport])
         self.assertNotIn(full_size, self.accepted)
 
+    def test_eclipse_spyder_federal_rating_and_gearbox_control(self):
+        ident = "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09"
+        rows = [row for row in self.rows if row["year"] == 2009 and row["model"] == "ECLIPSE SPYDER"
+                and row["cubic_inches"] == 234]
+        self.assertEqual({row["rated_hp"] for row in rows}, {260})
+        self.assertEqual({(row["drive"], row["transmission"], row["vehicle_id"]) for row in rows},
+                         {("F", "M6", "EB08-B832"), ("F", "L5", "EB08-B831")})
+        self.assertEqual(len({target_tuple(row) for row in rows}), 2)
+        self.assertNotIn(ident, self.accepted)
+
     def test_consensus_and_negative_controls(self):
         r8 = self.decisions["midnight-club-los-angeles/mcla_vp_aud_r8_08"]
         self.assertEqual(r8["status"], "candidate")
@@ -85,7 +97,7 @@ class EpaAuditTest(unittest.TestCase):
         family = self.audit["existing_asset_family_bounds"]
         self.assertEqual(sum(family["status_counts"].values()), 124)
         self.assertEqual(family["observed_consensus_ids"], [])
-        self.assertEqual(family["status_counts"]["observed_family_targets_conflict"], 8)
+        self.assertEqual(family["status_counts"]["observed_family_targets_conflict"], 11)
         vantage = self.decisions["midnight-club-los-angeles/mcla_vp_am_vantage_07"]
         self.assertEqual(vantage["all_discovered_family_rows_status"], "observed_family_consensus_unproven_coverage")
         self.assertEqual(vantage["status"], "native_or_test_grade_unresolved")
@@ -94,6 +106,34 @@ class EpaAuditTest(unittest.TestCase):
         self.assertEqual(family_consensus(rows, rows), "observed_family_target_incomplete")
         rows["convertible"] = [{"target_original_abc": ["41", "0.60", "0.015"]}]
         self.assertEqual(family_consensus(rows, rows), "observed_family_targets_conflict")
+
+    def test_quoted_diagnostics_scope_estimates_without_qualifying_family(self):
+        ident = "gran-turismo-4/gt4_acra0012"
+        row = self.decisions[ident]["strict_rows"][0]
+        grouped = {(row["year"], row["maker"], row["model"]): [row]}
+        car = {"name": "Acura RSX Type-S '04", "year": "2004"}
+        profile = {
+            "references": ["oem-document"],
+            "variant": "US 2004 Acura RSX Type-S",
+            "notes": "2.0 liter, 200 hp, 6-speed manual",
+            "front_drive_fraction": 1,
+            "estimated": {"tire_radius_m": 0.3, "drag_area_m2": 0.66},
+        }
+        self.assertEqual(existing_asset_check(car, profile, grouped, grouped)["status"],
+                         "printed_attributes_join_without_exact_grade_or_gearbox_proof")
+        self.assertEqual(asset_family_check(car, profile, grouped, grouped),
+                         "observed_family_consensus_unproven_coverage")
+        for field in ("front_drive_fraction", "power_kw", "cvt", "gears", "unknown_estimate"):
+            estimated = dict(profile, estimated={field: True})
+            self.assertEqual(existing_asset_check(car, estimated, grouped, grouped)["status"],
+                             "estimated_identity_fields")
+            self.assertEqual(asset_family_check(car, estimated, grouped, grouped), "estimated_identity_fields")
+        cvt = dict(row, transmission="C6")
+        self.assertFalse(strict_identity(cvt, self.anchors[ident]))
+        automatic = dict(profile, notes="2.0 liter, 200 hp, 6-speed automatic")
+        grouped[next(iter(grouped))] = [cvt]
+        self.assertEqual(existing_asset_check(car, automatic, grouped, grouped)["status"],
+                         "no_printed_attribute_join")
 
     def test_two_stock_power_corrections_have_traceable_raw_ratings(self):
         power = self.audit["stock_field_qualification"]["power_kw"]

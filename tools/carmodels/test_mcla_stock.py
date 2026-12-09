@@ -34,20 +34,24 @@ class MclaStockMassTests(unittest.TestCase):
         self.assertNotIn("midnight-club-los-angeles/mcla_vp_duc_999r_06", actual)
         self.assertNotIn("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", actual)
 
-    def test_eclipse_estimate_minimizes_the_endpoint_error_without_selecting_a_transmission(self):
+    def test_eclipse_six_forward_selects_manual_curb_weight_and_transaxle(self):
         identifier = "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09"
         report = load(RECEIPT.parent / "physical-comparisons.json")[identifier]["mass_kg"]
         weights = report["manufacturer_candidates_lb"]
-        qualifying = [weight * 0.45359237 for mode, weight in weights.items() if mode.startswith("GT Spyder")]
+        native = load(RECEIPT.parent.parent / "mcla-drivetrain/receipt.json")["records"][identifier]
+        base = bytes.fromhex(native["base"])
+        self.assertEqual(int.from_bytes(base[:4], "big"), 1)  # Front drive
+        self.assertEqual(int.from_bytes(base[4:8], "big") - 2, 6)  # Exclude reverse and neutral
         donor = self.receipt["records"][identifier]["base"]["mass_kg"]
         self.assertEqual(donor, report["donor_base_kg"])
         self.assertLess(donor, min(weights.values()) * 0.45359237)
-        estimate = self.published[identifier]["estimated"]["mass_kg"]
-        self.assertEqual(estimate, report["selected_estimate_kg"])
-        self.assertEqual(estimate, round(sum(qualifying) / len(qualifying), 3))
-        self.assertEqual(report["qualified_bounds_kg"], [round(weight, 3) for weight in qualifying])
-        self.assertLess(max(abs(estimate - endpoint) for endpoint in qualifying), 15)
-        self.assertGreater(max(abs(donor - endpoint) for endpoint in qualifying), 300)
+        published = self.published[identifier]
+        self.assertEqual(published["mass_kg"], report["selected_published_kg"])
+        self.assertEqual(published["mass_kg"], round(weights["GT Spyder 6MT"] * 0.45359237, 3))
+        self.assertEqual(published["gears"], [3.214, 2.238, 1.535, 1.171, 1.085, 0.790])
+        self.assertEqual(published["reverse_ratio"], 3.456)
+        self.assertEqual(published["final_drive"], 3.777)
+        self.assertEqual(published["gearset_reduction"], {"layout": "upper_gears", "ratio": 3.238})
 
     def test_geometry_preserved_when_mass_is_added(self):
         identifier = "midnight-club-los-angeles/mcla_vp_mzd_rx8_06"

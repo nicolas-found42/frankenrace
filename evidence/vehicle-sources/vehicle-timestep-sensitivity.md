@@ -4,6 +4,8 @@ All 1,262 vehicles were benchmarked at 120 and 240 Hz with the same release bina
 
 This is a numerical sensitivity test of specific simulated outputs. The production chassis integrator already subdivides steps above 1/240 s, so the original 120 and 240 Hz callers both integrate the chassis at 240 Hz. They differ in how often they apply feedback, sample, interpolate events, and check acceptance. Separate 480 and 960 Hz cases below refine the actual chassis step as well. The study establishes neither an asymptotic error bound nor physical agreement across the fleet. [NASA Glenn temporal verification](https://www.grc.nasa.gov/www/wind/valid/tutorial/tempconv.html) · [NASA Glenn validation assessment](https://www.grc.nasa.gov/www/wind/valid/tutorial/valassess.html) · [Production stepping](../../crates/frankenrace-sim/src/dynamics.rs) · [Benchmark protocol](../../crates/frankenrace-sim/examples/vehicle_test.rs)
 
+The table records the controller experiment's fixed input snapshot. A later repeat with the recovered GT4 CVTs and the Eclipse manual resolved 1,256 rather than 1,253 launches to 60 mph and 1,260 stable terminal speeds. In that repeat both rates reproduced their own outputs byte for byte, every endpoint's availability agreed, and the selected skidpad targets agreed on every vehicle. The retained [fleet export](../vehicle-performance.csv) uses the catalog's stock configuration.
+
 | Metric | Paired IDs | Neither resolved | p95 absolute difference | p99 absolute difference | Largest absolute difference |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 0–60 mph | 1,253 | 9 | 0.0000020 s | 0.0000040 s | 0.001441 s |
@@ -31,7 +33,15 @@ At 120 and 240 Hz the original benchmark both qualified 17.25 m/s and failed 17.
 | Fixed 120-Hz cadence and chained starts | 17.25 m/s / 1.00968 g | 17.25 m/s / 1.00968 g | 21.00 m/s / 1.45396 g | 20.75 m/s / 1.43447 g |
 | Fixed cadence and independent starts, diagnostic | 20.75 m/s / 1.43052 g | 20.75 m/s / 1.43052 g | 20.75 m/s / 1.42951 g | 20.75 m/s / 1.42908 g |
 
-The independent-start diagnostic initializes each candidate at the circle entrance tangent, with the target speed, corresponding yaw rate and fresh controller state. It preserves the radius and speed acceptance bands, warmup, lap length and speed grid. Both a lower sustained result from the chained approach and a higher orbit after explicit initialization are feasible within the model. No exact Mazda road or skidpad result qualifies either operating point as physical peak grip. Its wind-tunnel measurements describe vertical and drag forces under a race setup, with no lateral circle measurement. [Mazda 787B designer’s aero account](https://porschecarshistory.com/wp-content/old/lib/magazines/RE/2018/RE2018-10.pdf#page=46)
+The benchmark exposes the independent-start diagnostic as `--skidpad-start tangent`. Each candidate starts at the circle entrance, with velocity and heading tangent to the circle, initial speed equal to the target, and signed yaw rate equal to speed divided by radius. Each trial resets the powertrain and controller seed. The radius and speed bands, warmup, lap length, speed grid, stock rolling inputs and scoring remain common. JSON records the run’s `skidpad_start` and each winning lap’s `initial_state`, including position, speed, heading, yaw rate, road-wheel angle and both controller integrals. In a CSV trace, each trial’s time-zero row records its starting motion. The exporter reserves canonical results for the default `chained` procedure.
+
+```sh
+cargo run --release -p frankenrace-sim --example vehicle_test -- \
+  --car gran-turismo-4/gt4_mazd0013 --car gran-turismo-4/gt4_ford0006 \
+  --skidpad-start tangent
+```
+
+The live CLI reproduced the Mazda’s **20.75 m/s and 1.43052 g** at both 120 and 240 Hz. The same runs returned **0.93870 g** for the Ford GT’s bidirectional 300-ft result against the published **0.94 g**. A controlled tangent seed shows which orbits the model can sustain from that initial state. It does not reconstruct a driver's approach, tire preparation, or a physical car’s limit. The Mazda wind-tunnel measurements describe vertical and drag forces for one race setup. A matching Mazda lateral circle measurement remains unavailable. [Ford GT road test](https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/) · [Mazda 787B designer’s aero account](https://porschecarshistory.com/wp-content/old/lib/magazines/RE/2018/RE2018-10.pdf#page=46)
 
 ### Held-out skidpad comparisons
 

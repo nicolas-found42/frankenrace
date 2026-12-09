@@ -6353,23 +6353,28 @@
     "length_m": 4.5822,
     "width_m": 1.8339,
     "wheelbase_m": 2.5756,
+    "mass_kg": 1672.849,
     "power_kw": 197.610466,
     "power_rpm": 5750,
     "torque_nm": 355.224302,
     "torque_rpm": 4500,
-    "estimated": {
-      "mass_kg": 1687.817
-    },
-    "notes": "Rockstar identifies the 2009 Eclipse GT and the original model depicts the Spyder soft top. Mitsubishi specifies 265 hp at 5,750 rpm and 262 lb-ft at 4,500 rpm for both GT Spyder transmissions. Estimate uses the midpoint of the US GT Spyder 3,688 lb manual and 3,754 lb automatic curb weights. The original game tune gives 1,400 kg, below both manufacturer values.",
+    "gears": [3.214, 2.238, 1.535, 1.171, 1.085, 0.790],
+    "reverse_ratio": 3.456,
+    "final_drive": 3.777,
+    "gearset_reduction": {"layout": "upper_gears", "ratio": 3.238},
+    "notes": "Rockstar identifies the 2009 Eclipse GT and the original model depicts the Spyder soft top. Six forward positions in the original FWD tune select the US GT Spyder six-speed manual over the five-speed automatic. The factory brochure gives 3,688 lb curb for the manual, and the F6MBA has alternate final reduction for fifth, sixth and reverse.",
     "references": [
       "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
       "https://www.rockstargames.com/videos/1876t5s5",
-      "https://www.xbox.com/en-US/games/store/south-central-vehicle-pack-1/BPZ7C45S92Q3"
+      "https://www.xbox.com/en-US/games/store/south-central-vehicle-pack-1/BPZ7C45S92Q3",
+      "https://parts.mitsubishicars.com/v-2009-mitsubishi-eclipse--spyder-gt--3-8l-v6-gas/manual-transmission--manual-transaxle",
+      "https://charm.li/Mitsubishi/2009/Eclipse%20V6-3.8L%20%286G75%29/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Manual%20Transmission%2FTransaxle/Application%20and%20ID/General%20Specifications/",
+      "https://tearstone.com/eclipsefsm/2006_PS24S_MMNA_TIM/GR00000100-00.pdf#page=5"
     ],
-    "source": "Published grade data + estimates",
+    "source": "Mitsubishi US brochure and factory service manual",
     "evidence": {
       "name": "Mitsubishi Eclipse '09",
-      "identity_note": "US 2009 Eclipse, Mitsubishi brochure. Coupe and Spyder across GS and GT share these dimensions.",
+      "identity_note": "US 2009 Mitsubishi Eclipse GT Spyder 6MT. Factory parts catalog assigns manual transaxle assembly 2500A133 to both the GT coupe and GT Spyder. The 6G75 service entry identifies F6MBA-1-LKJA.",
       "field_sources": {
         "length_m": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
         "width_m": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
@@ -6377,7 +6382,12 @@
         "power_kw": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
         "power_rpm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
         "torque_nm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
-        "torque_rpm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12"
+        "torque_rpm": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "mass_kg": "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "gears": "https://charm.li/images/IMP22Q313/asian609/969214321/",
+        "reverse_ratio": "https://charm.li/images/IMP22Q313/asian609/969214321/",
+        "final_drive": "https://charm.li/images/IMP22Q313/asian609/969214321/",
+        "gearset_reduction": "https://tearstone.com/eclipsefsm/2006_PS24S_MMNA_TIM/GR00000100-00.pdf#page=5"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -6386,7 +6396,12 @@
         "power_kw": "manufacturer_document",
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
-        "torque_rpm": "manufacturer_document"
+        "torque_rpm": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document",
+        "final_drive": "manufacturer_document",
+        "gearset_reduction": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "source_grades": [

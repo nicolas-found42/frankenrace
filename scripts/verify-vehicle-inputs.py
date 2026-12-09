@@ -74,7 +74,22 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
         fields["front_drive_fraction"] = (mc3_drivetrain["front_drive_fraction"], "MC3 drivetrain")
     for record, origin in [(stock, "donor"), (bulk, "qualified bulk"), (published, "external")]:
         for layer, label in [(record.get("estimated", {}), origin + " estimate"), (record, origin)]:
-            changes_gearset = "cvt" in layer or any(
+            cvt = layer.get("cvt")
+            cvt_is_valid = cvt is not None and (
+                math.isfinite(cvt["min_ratio"]) and math.isfinite(cvt["max_ratio"])
+                and 0 < cvt["min_ratio"] < cvt["max_ratio"]
+            )
+            replaces_cvt = (
+                fields.get("cvt", (None,))[0] is not None and not cvt_is_valid
+                and (
+                    "gears" in layer or layer.get("gear_count", 0) > 1
+                    or layer.get("electric_drive") is True
+                    or (layer.get("gearset_reduction") or {}).get("ratio", 0) >= 0.5
+                )
+            )
+            if replaces_cvt:
+                fields["cvt"] = (None, label)
+            changes_gearset = replaces_cvt or cvt_is_valid or any(
                 key in layer and layer[key] != fields.get(key, (None,))[0]
                 for key in ("final_drive", "gear_count", "gears")
             )
@@ -88,6 +103,8 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
             if "lift_area_m2" in layer:
                 fields.pop("axle_lift_area_m2", None)
             for key in DIRECT.intersection(layer):
+                if key == "cvt" and not cvt_is_valid:
+                    continue
                 source = origin + " estimate" if layer.get(key + "_estimated") else label
                 fields[key] = (layer[key], source)
             if "axle_lift_area_m2" in layer:
@@ -111,10 +128,13 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
         fields["hybrid"] = ({"samples": hybrid["samples"], "reverse": reverse_inputs}, "hybrid chart")
     if fields["is_motorcycle"][0]:
         fields["reverse_ratio"] = (0.0, "motorcycle constraint")
-    if "cvt" in fields:
+    if fields.get("cvt", (None,))[0] is not None:
         cvt, label = fields["cvt"]
-        fields["gears"] = ([cvt["max_ratio"]], label)
-        fields["gear_count"] = (1, label)
+        if fields.get("electric_drive", (False,))[0] and fields.get("gear_count", (None,))[0] == 1:
+            fields["cvt"] = (None, fields["electric_drive"][1])
+        else:
+            fields["gears"] = ([cvt["max_ratio"]], label)
+            fields["gear_count"] = (1, label)
     # A donor limit below the published rated-power RPM is deliberately replaced.
     if ("redline_rpm" in fields and "power_rpm" in published
             and fields["redline_rpm"][1] in ("donor", "MC3")

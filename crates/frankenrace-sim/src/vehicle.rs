@@ -369,12 +369,28 @@ impl RunningGear {
     }
 
     fn overlay(&mut self, f: &'static Fields) {
-        let changes_gearset = f.final_drive.is_some_and(|ratio| ratio != self.final_drive)
+        let cvt = f.cvt.filter(|range| {
+            range.min_ratio.is_finite()
+                && range.max_ratio.is_finite()
+                && range.min_ratio > 0.0
+                && range.max_ratio > range.min_ratio
+        });
+        let fixed_replacement = self.cvt.is_some()
+            && cvt.is_none()
+            && (f.gears.is_some()
+                || f.gear_count.is_some_and(|count| count > 1)
+                || f.electric_drive == Some(true)
+                || f.gearset_reduction.is_some_and(|model| model.ratio >= 0.5));
+        if fixed_replacement {
+            self.cvt = None;
+        }
+        let changes_gearset = fixed_replacement
+            || f.final_drive.is_some_and(|ratio| ratio != self.final_drive)
             || f.gear_count.is_some_and(|count| count != self.gear_count)
             || f.gears.as_ref().is_some_and(|ratios| {
                 self.gears.get(..self.gear_count) != Some(ratios.as_slice())
             })
-            || f.cvt.is_some();
+            || cvt.is_some();
         if changes_gearset {
             self.gearset_reduction = None;
             // A reverse gear carried over from a different transmission is unknown.
@@ -426,12 +442,7 @@ impl RunningGear {
         {
             self.steering_lock_rad = lock;
         }
-        if let Some(cvt) = f.cvt.filter(|range| {
-            range.min_ratio.is_finite()
-                && range.max_ratio.is_finite()
-                && range.min_ratio > 0.0
-                && range.max_ratio > range.min_ratio
-        }) {
+        if let Some(cvt) = cvt {
             self.cvt = Some(cvt);
         }
         if let Some(speed) = f
@@ -617,6 +628,77 @@ mod tests {
                 "{id}"
             );
         }
+    }
+
+    #[test]
+    fn gt4_native_variator_uses_two_bounds_and_preserves_mechanical_reverse() {
+        let levels = [
+            ("gt4_hond0029", 0.407, 2.367, 5.777, 4.226),
+            ("gt4_mits0013", 0.445, 2.316, 5.219, 2.588),
+            ("gt4_mits0014", 0.445, 2.319, 5.219, 2.588),
+        ];
+        let mut donor_ids: Vec<_> = donor()
+            .iter()
+            .filter_map(|(id, row)| row.values.cvt.map(|_| id.as_str()))
+            .collect();
+        donor_ids.sort_unstable();
+        assert_eq!(
+            donor_ids,
+            levels.map(|(code, ..)| format!("gran-turismo-4/{code}"))
+        );
+
+        for (code, minimum, maximum, final_drive, reverse) in levels {
+            let id = format!("gran-turismo-4/{code}");
+            let spec = car_catalog().by_id(&id).unwrap().running_gear();
+            let range = spec.cvt.expect("type-1 stock CVT");
+            assert_eq!((range.min_ratio, range.max_ratio), (minimum, maximum));
+            assert_eq!(spec.gear_count, 1);
+            assert_eq!(spec.gears[0], maximum);
+            assert_eq!(spec.final_drive, final_drive);
+            assert_eq!(spec.reverse_ratio, reverse);
+            assert_eq!(spec.reverse_drive_ratio(), reverse * final_drive);
+            assert!(spec.hybrid.is_none() && !spec.electric_drive);
+        }
+    }
+
+    #[test]
+    fn explicit_fixed_transmissions_supersede_a_donor_variator() {
+        let jazz = car_catalog()
+            .by_id("gran-turismo-4/gt4_hond0029")
+            .unwrap()
+            .running_gear();
+        let launch_ratio = jazz.gears[0];
+        for electric in [false, true] {
+            let mut replacement = jazz;
+            replacement.overlay(Box::leak(Box::new(Fields {
+                gears: Some(vec![launch_ratio]),
+                electric_drive: Some(electric),
+                ..Fields::default()
+            })));
+            assert!(replacement.cvt.is_none());
+            assert_eq!(replacement.reverse_ratio, -1.0);
+            assert_eq!(replacement.electric_drive, electric);
+            assert_eq!(replacement.fixed_drive_ratio(0), launch_ratio * jazz.final_drive);
+        }
+
+        let mut metadata = jazz;
+        metadata.overlay(Box::leak(Box::new(Fields {
+            gear_count: Some(1),
+            final_drive: Some(5.8),
+            ..Fields::default()
+        })));
+        assert!(metadata.cvt.is_some());
+
+        let mut drive = jazz;
+        drive.overlay(Box::leak(Box::new(Fields {
+            cvt: Some(CvtRange { min_ratio: 0.427, max_ratio: 2.561 }),
+            gear_count: Some(1),
+            gears: Some(vec![2.561]),
+            reverse_ratio: Some(2.689),
+            ..Fields::default()
+        })));
+        assert_eq!(drive.cvt.unwrap().max_ratio, 2.561);
+        assert_eq!(drive.reverse_ratio, 2.689);
     }
 
     #[test]

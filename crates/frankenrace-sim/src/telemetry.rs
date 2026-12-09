@@ -1,18 +1,21 @@
 //! Optional native race capture. One JSON line per active racing frame and vehicle.
 use crate::{WORLD_UNITS_PER_METER, WeekendSim, sector_of};
 use serde_json::json;
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
 
 pub struct RaceRecorder {
     output: BufWriter<File>,
+    recorded_models: HashSet<&'static str>,
 }
 
 impl RaceRecorder {
     pub fn create(path: &Path) -> io::Result<Self> {
         Ok(Self {
             output: BufWriter::new(File::create_new(path)?),
+            recorded_models: HashSet::new(),
         })
     }
 
@@ -36,7 +39,7 @@ impl RaceRecorder {
             let vx = car.vx / WORLD_UNITS_PER_METER;
             let vy = car.vy / WORLD_UNITS_PER_METER;
             let road_profile = d.road_station.and_then(|s| route.elevation_and_grade_at(s));
-            let sample = json!({
+            let mut sample = json!({
                 "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
                 "route": sim.active_route_id, "driver": car.name,
                 "vehicle_id": model.id, "lap": car.lap,
@@ -66,8 +69,17 @@ impl RaceRecorder {
                             "rear_slip_angle_rad": d.rear_slip_rad,
                             "front_axle": d.front_axle, "rear_axle": d.rear_axle}
             });
+            if !self.recorded_models.contains(model.id.as_str()) {
+                sample["model_inputs"] = json!({
+                    "running_gear": gear,
+                    "operating_mass_kg": mass,
+                    "operating_cg_height_m": gear.operating_cg_height_m(),
+                    "yaw_inertia_kg_m2": yaw_inertia_kg_m2
+                });
+            }
             serde_json::to_writer(&mut self.output, &sample)?;
             self.output.write_all(b"\n")?;
+            self.recorded_models.insert(model.id.as_str());
         }
         // Preserve completed capture data at the frequency at which callers receive it.
         self.output.flush()
@@ -143,13 +155,28 @@ mod tests {
                 break;
             }
         }
+        recorder.frame(601, &sim).unwrap();
         let raw = std::fs::read_to_string(&path).unwrap();
         std::fs::remove_file(path).unwrap();
         let samples: Vec<serde_json::Value> = raw
             .lines()
             .map(|line| serde_json::from_str(line).unwrap())
             .collect();
-        assert_eq!(samples.len(), sim.cars.len());
+        assert_eq!(samples.len(), 2 * sim.cars.len());
+        let mut seen = HashSet::new();
+        for row in &samples {
+            let id = row["vehicle_id"].as_str().unwrap();
+            if seen.insert(id) {
+                let gear = crate::car_catalog().by_id(id).unwrap().running_gear();
+                let input = &row["model_inputs"];
+                assert_eq!(input["running_gear"]["gear_count"], gear.gear_count);
+                assert_eq!(input["running_gear"]["source"], gear.source);
+                let captured_mass = input["operating_mass_kg"].as_f64().unwrap();
+                assert!((captured_mass - gear.operating_mass_kg()).abs() < 1e-9);
+            } else {
+                assert!(row.get("model_inputs").is_none());
+            }
+        }
         let gear = sim.car_model_for(sim.cars[0].name).running_gear();
         let mass = gear.operating_mass_kg();
         let inertia_kg_m2 =

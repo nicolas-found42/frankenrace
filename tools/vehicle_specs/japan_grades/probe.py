@@ -169,7 +169,8 @@ def source_rows():
         if lead:
             chassis.append(lead[1].upper())
             body = body[lead.end() :]
-        drive = donor.get(car["id"], {}).get("front_drive_fraction")
+        stock = donor.get(car["id"], {})
+        drive = stock.get("front_drive_fraction")
         drive = (
             "ff"
             if drive == 1
@@ -186,8 +187,8 @@ def source_rows():
             "year": int(year) if str(year).isdigit() else None,
             "chassis": sorted({g.upper() for g in chassis}),
             "drive": drive,
-            "gear_count": donor.get(car["id"], {}).get("gear_count"),
-            "cvt": "cvt" in specs.get(car["id"], {}) or "cvt" in catalog_name.lower(),
+            "gear_count": stock.get("gear_count"),
+            "cvt": "cvt" in specs.get(car["id"], {}) or "cvt" in stock or "cvt" in catalog_name.lower(),
         }
     return rows, excluded
 

@@ -70,6 +70,20 @@ class CompileTests(unittest.TestCase):
         original = {"road_load": [150., 1.2, 0.32]}
         self.assertTrue(checks.same(original, copy.deepcopy(original)))
 
+    def test_explicit_transmission_replaces_donor_cvt(self):
+        car = {"class": "stock", "length_m": 3.8, "width_m": 1.7}
+        stock = {"cvt": {"min_ratio": 0.407, "max_ratio": 2.367}, "reverse_ratio": 4.226}
+        for fixed in ({"gear_count": 4}, {"gears": [2.367]}, {"electric_drive": True, "gears": [2.367]}):
+            fields = checks.source_fields(car, {}, {}, stock, {}, fixed, None)
+            self.assertEqual(fields["cvt"], (None, "external"))
+            self.assertNotIn("reverse_ratio", fields)
+        updated = {"cvt": {"min_ratio": 0.427, "max_ratio": 2.561}, "gears": [2.561], "gear_count": 1}
+        fields = checks.source_fields(car, {}, {}, stock, {}, updated, None)
+        self.assertEqual(fields["cvt"], (updated["cvt"], "external"))
+        self.assertEqual(fields["gears"], ([2.561], "external"))
+        fields = checks.source_fields(car, {}, {}, stock, {}, {"gear_count": 1}, None)
+        self.assertEqual(fields["cvt"], (stock["cvt"], "donor"))
+
     def test_combined_engine_ratings_must_be_attainable(self):
         physical = {"power_kw": 218, "power_rpm": 5500, "torque_nm": 454,
                     "torque_rpm": 2800, "redline_rpm": 6000}

@@ -6,7 +6,7 @@ from pathlib import Path
 import struct
 import unittest
 
-from extract_gt_stock import gt4_fixed_gear_fields
+from extract_gt_stock import gt4_cvt_fields, gt4_fixed_gear_fields
 from gt4_generated_gears import build_ratios, stock_gear_fields, tire_radius
 
 # Original Play! output words for 150, 200, 250, 300, 340, and 400 km/h.
@@ -76,6 +76,34 @@ class StockGearTests(unittest.TestCase):
         self.assertEqual(sum(map(len, selected.values())), 854)
         packed = json.dumps(selected, sort_keys=True, separators=(",", ":")).encode()
         self.assertEqual(hashlib.sha256(packed).hexdigest(), receipt["stock_result_sha256"])
+
+    def test_native_variator_reads_bounds_and_powered_reverse_only_for_mode_one(self):
+        gear = bytearray(45)
+        struct.pack_into("<2h", gear, 0, 2367, 407)
+        struct.pack_into("<4h", gear, 22, 4226, 5777, 5777, 5777)
+        gear[35:38] = bytes((1, 2, 0))
+        self.assertEqual(
+            gt4_cvt_fields(gear),
+            {
+                "cvt": {"min_ratio": 0.407, "max_ratio": 2.367},
+                "reverse_ratio": 4.226,
+                "final_drive": 5.777,
+            },
+        )
+        for mode in (0, 2, 3, 4):
+            with self.subTest(mode=mode):
+                alternate = gear.copy()
+                alternate[35] = mode
+                self.assertIsNone(gt4_cvt_fields(alternate))
+        for offset, value in ((2, 0), (22, 0), (24, 5000), (30, 3000), (36, 1), (37, 1), (41, 1)):
+            with self.subTest(offset=offset):
+                alternate = gear.copy()
+                if offset < 35:
+                    struct.pack_into("<h", alternate, offset, value)
+                else:
+                    alternate[offset] = value
+                with self.assertRaisesRegex(ValueError, "stock variator"):
+                    gt4_cvt_fields(alternate)
 
     def test_fixed_gear_constructor_limits_and_truncation(self):
         for raw, count, reverse, expected in [

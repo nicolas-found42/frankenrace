@@ -33,7 +33,7 @@ const TERMINAL_MAX_BLOCKS: u32 = 18;
 const TERMINAL_MAX_SPAN_MPH: f64 = 1.0;
 const TERMINAL_MAX_MEAN_CHANGE_MPH: f64 = 0.10;
 const USAGE: &str =
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--top-speed] [--trace-csv PATH]
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]
 Defaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.
 Summary JSON goes to stdout. Unreached speed and distance targets are null.
 Controls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.
@@ -53,8 +53,10 @@ Skidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with
 steering and speed feedback. A published 300-ft result also runs 8–30 m/s in both
 directions at 300 ft and averages the two timing-derived roadholding readings.
 The controller and lap qualification sample at 120 Hz. The requested timestep
-limits physics-step size within each interval. Each trial starts from the last
-qualifying lap.
+limits physics-step size within each interval. The default chained start carries
+the last qualifying lap into the next trial. Tangent independently initializes each
+trial at target speed on the circle tangent, with yaw rate set to speed / radius
+in the direction of travel and fresh controller and powertrain state.
 A result needs a complete revolution after warmup with radius and speed each within
 2% of target. The highest qualifying speed is controller- and sweep-dependent.
 Top speed (optional): full throttle from rest on an unlimited straight. Two
@@ -101,6 +103,7 @@ impl State {
 #[derive(Serialize)]
 struct CircleLap {
     target_speed_mps: f64,
+    initial_state: SkidpadInitialState,
     mean_speed_mps: f64,
     mean_radius_m: f64,
     max_radius_error_m: f64,
@@ -108,6 +111,24 @@ struct CircleLap {
     lateral_g: f64,
     lap_time_s: f64,
     timed_lap_g: f64,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum SkidpadStart {
+    Chained,
+    Tangent,
+}
+
+#[derive(Serialize)]
+struct SkidpadInitialState {
+    position_m: [f64; 2],
+    speed_mps: f64,
+    heading_rad: f64,
+    yaw_rate_rad_s: f64,
+    road_wheel_angle_rad: f64,
+    speed_integral: f64,
+    steer_integral: f64,
 }
 
 #[derive(Serialize)]
@@ -132,6 +153,7 @@ struct Skidpad {
     yaw_damping: f64,
     steering_scale: f64,
     trace_name: &'static str,
+    start: SkidpadStart,
 }
 
 #[derive(Default)]
@@ -240,6 +262,7 @@ struct Report<'a> {
     time_to_one_foot_s: Option<f64>,
     protocol: &'static str,
     metrics: Vec<Metric>,
+    skidpad_start: SkidpadStart,
     skidpad: Option<CircleLap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     skidpad_300_ft: Option<BidirectionalSkidpad>,
@@ -338,15 +361,40 @@ fn metric(id: &str, name: &'static str, unit: &'static str, value: Option<f64>) 
     }
 }
 
-fn run(
-    id: &str,
-    initial: &CarState,
+#[derive(Clone, Copy)]
+struct RunOptions {
     dt: f64,
     added_payload_kg: f64,
     lateral_mu_override: Option<f64>,
     measure_top_speed: bool,
+    skidpad_start: SkidpadStart,
+}
+
+impl Default for RunOptions {
+    fn default() -> Self {
+        Self {
+            dt: 1.0 / 120.0,
+            added_payload_kg: 0.0,
+            lateral_mu_override: None,
+            measure_top_speed: false,
+            skidpad_start: SkidpadStart::Chained,
+        }
+    }
+}
+
+fn run(
+    id: &str,
+    initial: &CarState,
+    options: RunOptions,
     trace: &mut Option<BufWriter<File>>,
 ) -> Result<Report<'static>, Box<dyn Error>> {
+    let RunOptions {
+        dt,
+        added_payload_kg,
+        lateral_mu_override,
+        measure_top_speed,
+        skidpad_start,
+    } = options;
     let spec = car_catalog()
         .by_id(id)
         .ok_or_else(|| format!("unknown car asset ID {id}"))?;
@@ -478,6 +526,7 @@ fn run(
             yaw_damping: 0.0,
             steering_scale: STEER_LIMIT_RAD / gear.steering_lock_rad,
             trace_name: "skidpad",
+            start: skidpad_start,
         },
     )?;
     let mut metrics = vec![
@@ -548,6 +597,7 @@ fn run(
                     yaw_damping: 0.4,
                     steering_scale: STEER_LIMIT_RAD / gear.steering_lock_rad,
                     trace_name,
+                    start: skidpad_start,
                 },
             )
         };
@@ -597,6 +647,7 @@ fn run(
         time_to_one_foot_s,
         protocol: USAGE,
         metrics,
+        skidpad_start,
         skidpad: skidpad_200_ft,
         skidpad_300_ft,
         top_speed,
@@ -688,9 +739,28 @@ fn skidpad(
     for trial in 0..=((pad.max_speed_mps - 8.0) / 0.25) as u32 {
         let target = 8.0 + 0.25 * trial as f64;
         let mut car = seed.clone();
+        if pad.start == SkidpadStart::Tangent {
+            car.y = 0.0;
+            car.vx = 0.0;
+            car.vy = pad.turn_sign * target * WORLD_UNITS_PER_METER;
+            car.v_fwd = car.vy.abs();
+            car.v_lat = 0.0;
+            car.speed = car.v_fwd;
+            car.ang_vel = pad.turn_sign * target / pad.radius_m;
+            car.wheel_angle = seed_steer_integral;
+        }
         let timeout = 8.0 + 2.0 * TAU * pad.radius_m / target;
         let mut speed_integral = seed_speed_integral;
         let mut steer_integral = seed_steer_integral;
+        let initial_state = SkidpadInitialState {
+            position_m: [car.x / WORLD_UNITS_PER_METER, car.y / WORLD_UNITS_PER_METER],
+            speed_mps: car.speed / WORLD_UNITS_PER_METER,
+            heading_rad: car.angle,
+            yaw_rate_rad_s: car.ang_vel,
+            road_wheel_angle_rad: car.wheel_angle,
+            speed_integral,
+            steer_integral,
+        };
         let mut acc = LapAccum::default();
         trace_row(trace, id, pad.trace_name, target, 0.0, &car)?;
         for tick in 1..=((timeout / dt).ceil() as u32) {
@@ -738,13 +808,16 @@ fn skidpad(
             acc.max_radius_error = acc.max_radius_error.max(radius_error);
             acc.max_speed_error = acc.max_speed_error.max(speed_error);
             if acc.progress >= TAU {
-                seed = car;
-                seed_speed_integral = speed_integral;
-                seed_steer_integral = steer_integral;
+                if pad.start == SkidpadStart::Chained {
+                    seed = car;
+                    seed_speed_integral = speed_integral;
+                    seed_steer_integral = steer_integral;
+                }
                 let samples = f64::from(acc.samples);
                 let lap_time_s = (samples - (acc.progress - TAU) / sweep) * dt;
                 best = Some(CircleLap {
                     target_speed_mps: target,
+                    initial_state,
                     mean_speed_mps: acc.speed_sum / samples,
                     mean_radius_m: acc.radius_sum / samples,
                     max_radius_error_m: acc.max_radius_error,
@@ -763,26 +836,31 @@ fn skidpad(
 fn main() -> Result<(), Box<dyn Error>> {
     let mut ids = Vec::new();
     let mut all = false;
-    let mut dt = 1.0 / 120.0;
-    let mut added_payload_kg = 0.0;
-    let mut lateral_mu_override = None;
-    let mut measure_top_speed = false;
+    let mut options = RunOptions::default();
     let mut trace = None;
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--car" => ids.push(args.next().ok_or("--car requires an ID")?),
             "--all" => all = true,
-            "--dt" => dt = args.next().ok_or("--dt requires seconds")?.parse::<f64>()?,
-            "--top-speed" => measure_top_speed = true,
+            "--dt" => options.dt = args.next().ok_or("--dt requires seconds")?.parse::<f64>()?,
+            "--top-speed" => options.measure_top_speed = true,
+            "--skidpad-start" => {
+                options.skidpad_start = match args.next().as_deref() {
+                    Some("chained") => SkidpadStart::Chained,
+                    Some("tangent") => SkidpadStart::Tangent,
+                    _ => return Err("--skidpad-start requires chained or tangent".into()),
+                };
+            }
             "--payload-kg" => {
-                added_payload_kg = args
+                let added_payload_kg = args
                     .next()
                     .ok_or("--payload-kg requires kg")?
                     .parse::<f64>()?;
                 if !added_payload_kg.is_finite() || added_payload_kg < 0.0 {
                     return Err("--payload-kg must be finite and nonnegative".into());
                 }
+                options.added_payload_kg = added_payload_kg;
             }
             "--lateral-mu" => {
                 let coefficient = args
@@ -792,7 +870,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 if !coefficient.is_finite() || coefficient <= 0.0 {
                     return Err("--lateral-mu must be finite and positive".into());
                 }
-                lateral_mu_override = Some(coefficient);
+                options.lateral_mu_override = Some(coefficient);
             }
             "--trace-csv" => {
                 let path = args.next().ok_or("--trace-csv requires a path")?;
@@ -810,7 +888,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             _ => return Err(format!("unknown argument {arg:?}; see --help").into()),
         }
     }
-    if !(0.001..=0.02).contains(&dt) {
+    if !(0.001..=0.02).contains(&options.dt) {
         return Err("--dt must be between 0.001 and 0.02 seconds".into());
     }
     if all && !ids.is_empty() {
@@ -830,17 +908,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     initial.angle = 0.0;
     let reports = ids
         .iter()
-        .map(|id| {
-            run(
-                id,
-                &initial,
-                dt,
-                added_payload_kg,
-                lateral_mu_override,
-                measure_top_speed,
-                &mut trace,
-            )
-        })
+        .map(|id| run(id, &initial, options, &mut trace))
         .collect::<Result<Vec<_>, _>>()?;
     if let Some(writer) = &mut trace {
         writer.flush()?;
@@ -866,15 +934,75 @@ mod tests {
         let id = "gran-turismo-4/gt4_mazd0013";
         let initial = initial_car();
         let run_lap = |dt| {
-            run(id, &initial, dt, 0.0, None, false, &mut None)
-                .expect("run vehicle benchmark")
-                .skidpad
-                .expect("qualifying skidpad lap")
+            run(
+                id,
+                &initial,
+                RunOptions {
+                    dt,
+                    ..RunOptions::default()
+                },
+                &mut None,
+            )
+            .expect("run vehicle benchmark")
+            .skidpad
+            .expect("qualifying skidpad lap")
         };
         let coarse = run_lap(1.0 / 120.0);
         let fine = run_lap(1.0 / 240.0);
         assert_eq!(coarse.target_speed_mps, fine.target_speed_mps);
         assert!((coarse.lateral_g - fine.lateral_g).abs() < 1e-9);
+    }
+
+    #[test]
+    fn tangent_starts_reproduce_mazda_orbit_and_ford_gt_skidpad_control() {
+        let mut initial = initial_car();
+        (initial.x, initial.y, initial.angle) = (0.0, 0.0, 0.0);
+        let benchmark = |id, dt, skidpad_start| {
+            let options = RunOptions {
+                dt,
+                skidpad_start,
+                ..RunOptions::default()
+            };
+            run(id, &initial, options, &mut None).expect("run vehicle benchmark")
+        };
+        let mazda = "gran-turismo-4/gt4_mazd0013";
+        let chained = benchmark(mazda, 1.0 / 120.0, SkidpadStart::Chained)
+            .skidpad
+            .unwrap();
+        let coarse = benchmark(mazda, 1.0 / 120.0, SkidpadStart::Tangent)
+            .skidpad
+            .unwrap();
+        let fine = benchmark(mazda, 1.0 / 240.0, SkidpadStart::Tangent)
+            .skidpad
+            .unwrap();
+        assert!(chained.target_speed_mps < coarse.target_speed_mps);
+        assert_eq!(coarse.target_speed_mps, 20.75);
+        assert_eq!(coarse.target_speed_mps, fine.target_speed_mps);
+        assert!((coarse.lateral_g - fine.lateral_g).abs() < 1e-9);
+        assert!((coarse.initial_state.speed_mps - coarse.target_speed_mps).abs() < 1e-9);
+        assert!(
+            (coarse.initial_state.yaw_rate_rad_s - coarse.target_speed_mps / (100.0 * FOOT_M))
+                .abs()
+                < 1e-9
+        );
+
+        let ford = "gran-turismo-4/gt4_ford0006";
+        let report = benchmark(ford, 1.0 / 120.0, SkidpadStart::Tangent);
+        let laps = report.skidpad_300_ft.expect("bidirectional 300-ft result");
+        let published = reference(ford, "300-ft skidpad").expect("instrumented Ford GT result");
+        assert_eq!(published.value, 0.94);
+        assert!((laps.lateral_g().unwrap() - published.value).abs() < 0.005);
+        for (lap, sign) in [(laps.counterclockwise, 1.0), (laps.clockwise, -1.0)] {
+            let lap = lap.expect("qualifying lap");
+            let start = lap.initial_state;
+            assert!((start.position_m[0] - 150.0 * FOOT_M).abs() < 1e-9);
+            assert_eq!(start.position_m[1], 0.0);
+            assert_eq!(start.heading_rad, sign * FRAC_PI_2);
+            assert!(
+                (start.yaw_rate_rad_s - sign * lap.target_speed_mps / (150.0 * FOOT_M)).abs()
+                    < 1e-9
+            );
+        }
     }
 
     fn turning_paths(

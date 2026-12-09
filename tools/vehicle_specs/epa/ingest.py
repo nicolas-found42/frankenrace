@@ -404,6 +404,22 @@ def asset_variant(profile):
     return " ".join((profile.get("variant") or "", profile.get("source") or "")).split("https://")[0]
 
 
+# These fields are never used to derive the candidate's identity or its EPA tuple.
+# Unknown estimated fields stay blocked until their scope is reviewed.
+SCREENING_INDEPENDENT_ESTIMATES = frozenset({
+    "axle_lift_area_m2", "cg_height_m", "drag_area_m2", "front_weight",
+    "lateral_mu", "lift_area_m2", "mass_kg", "motorcycle_fluids_and_battery_kg",
+    "motorcycle_fuel_l", "service_brake_mu", "steering_lock_rad", "tire_mu", "tire_radius_m",
+})
+
+
+def has_identity_estimates(profile):
+    estimates = profile.get("estimated")
+    return bool(estimates) and (
+        not isinstance(estimates, dict) or bool(estimates.keys() - SCREENING_INDEPENDENT_ESTIMATES)
+    )
+
+
 def existing_asset_check(car, profile, groups, rows):
     """Audit existing structured evidence and separately test explicitly printed attribute candidates."""
     if not profile:
@@ -413,8 +429,10 @@ def existing_asset_check(car, profile, groups, rows):
     if isinstance(notes, list):
         notes = " ".join(value for value in notes if isinstance(value, str))
     cited = f"{identity} {notes}"
-    if profile.get("estimated") or not profile.get("references") or not MARKET.search(identity):
+    if not profile.get("references") or not MARKET.search(identity):
         return {"status": "missing_unambiguous_us_market_label"}
+    if has_identity_estimates(profile):
+        return {"status": "estimated_identity_fields"}
     if not re.search(rf"\b{explicit_year(car)}\b", identity):
         return {"status": "missing_exact_quoted_model_year"}
     liters = set(DISPLACEMENT.findall(cited))
@@ -434,6 +452,7 @@ def existing_asset_check(car, profile, groups, rows):
         if row["drive"] == drive and row["rated_hp"] == horsepower
         and row["cubic_inches"] is not None
         and (Decimal(row["cubic_inches"]) / Decimal("61.0237441")).quantize(displacement) == displacement
+        and row["transmission"][:1] in {"M", "L", "S", "A"}
         and row["transmission"][1:].isdigit()
         and (int(row["transmission"][1:]), "M" if row["transmission"][0] == "M" else "L") in gearboxes
     ]
@@ -456,8 +475,10 @@ def family_consensus(groups, rows):
 
 
 def asset_family_check(car, profile, groups, rows):
-    if not profile or profile.get("estimated") or not profile.get("references"):
+    if not profile or not profile.get("references"):
         return "missing_existing_oem_profile"
+    if has_identity_estimates(profile):
+        return "estimated_identity_fields"
     identity = asset_variant(profile)
     if not MARKET.search(identity):
         return "missing_unambiguous_us_market_label"

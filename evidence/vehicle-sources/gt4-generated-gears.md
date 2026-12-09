@@ -1,6 +1,6 @@
 # GT4 stock generated forward and reverse gears
 
-GT4 builds the stock ratios for **127 of 730** vehicles from factory settings. The extractor now reconstructs each of these forward arrays and its native reverse ratio. The other **603** rows use direct-format slots. Counting those as the native fixed-gear reader does gives forward and reverse coverage across all **730** GT4 profiles. GT4's gearing is game evidence, with independently verified physical ratios retaining precedence. [Generated stock data](../../assets/gt_stock.json) · [Roster extractor](../../tools/carmodels/extract_gt_stock.py) · [Numeric implementation](../../tools/carmodels/gt4_generated_gears.py)
+GT4 builds the stock ratios for **127 of 730** vehicles from factory settings. The extractor now reconstructs each of these forward arrays and its native reverse ratio. Of the other **603** direct-format rows, 600 use discrete slots and three use [two forward bounds for a continuously variable transmission](gt4-cvt.md). These paths give forward and reverse coverage across all **730** GT4 profiles. GT4's gearing is game evidence, with independently verified physical ratios retaining precedence. [Generated stock data](../../assets/gt_stock.json) · [Roster extractor](../../tools/carmodels/extract_gt_stock.py) · [Numeric implementation](../../tools/carmodels/gt4_generated_gears.py)
 
 ## Original stock path
 

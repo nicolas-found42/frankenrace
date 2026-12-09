@@ -470,11 +470,11 @@ def load_articles(paths):
 def fuzzy_score(base, article, idf):
     tokens = article["tokens"]
     shared = set(base) & tokens
-    overlap = sum(idf.get(t, 0) for t in shared)
+    overlap = math.fsum(idf.get(t, 0) for t in shared)
     if not overlap:
         return 0.0
-    query = sum(idf.get(t, 0) for t in set(base))
-    doc = sum(idf.get(t, 0) for t in tokens)
+    query = math.fsum(idf.get(t, 0) for t in set(base))
+    doc = math.fsum(idf.get(t, 0) for t in tokens)
     return 2 * overlap / (query + doc)
 
 

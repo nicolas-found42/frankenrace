@@ -79,6 +79,8 @@ def compare(catalog, coarse, fine, coarse_hz, fine_hz):
     skidpad_target_changes = []
     for a, b in zip(coarse, fine, strict=True):
         identity = a["car_id"]
+        require(a.get("skidpad_start", "chained") == b.get("skidpad_start", "chained"),
+                f"{identity}: skidpad start differs")
         for field in (
             "physical_profile", "steering_lock_rad", "rpm_source", "protocol",
             "added_payload_kg", "operating_mass_kg", "longitudinal_mu", "lateral_mu",

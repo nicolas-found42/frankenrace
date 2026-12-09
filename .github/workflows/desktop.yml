@@ -57,6 +57,7 @@ jobs:
           python3 -m unittest discover -s tools/vehicle_specs/road_tests
           python3 tools/vehicle_specs/road_tests/screen.py check-receipt evidence/vehicle-performance-validation.json
           python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json
+          python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json --manifest tools/vehicle_specs/road_tests/fleet_publisher_new_tests.json
           python3 tools/vehicle_specs/japan_mlit/audit.py --check > "$RUNNER_TEMP/mlit-candidates.json"
           python3 tools/vehicle_specs/japan_grades/probe.py
           python3 -m unittest discover -s tools/vehicle_specs/japan_grades -p test_probe.py

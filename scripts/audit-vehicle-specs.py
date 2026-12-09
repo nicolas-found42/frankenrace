@@ -54,13 +54,29 @@ def field_sources(car, game, published, game_sources):
     source = {}
     estimates = published.get("estimated", {})
     overrides = {**estimates, **published}
+    active_cvt = game.get("cvt")
+    replaced_cvt = False
+    for layer in (estimates, published):
+        if layer.get("cvt"):
+            active_cvt = layer["cvt"]
+        elif active_cvt and (
+            "gears" in layer or layer.get("gear_count", 0) > 1
+            or layer.get("electric_drive") is True
+            or (layer.get("gearset_reduction") or {}).get("ratio", 0) >= 0.5
+        ):
+            active_cvt = None
+            replaced_cvt = True
     changed_engine = any(k in overrides for k in ("power_kw", "power_rpm", "torque_nm", "torque_rpm"))
-    changed_gearset = "cvt" in overrides or any(
+    changed_gearset = replaced_cvt or "cvt" in overrides or any(
         key in overrides and overrides[key] != game.get(key)
         for key in ("gears", "gear_count", "final_drive")
     )
     for key in PHYSICAL_FIELDS:
-        if key in published:
+        if active_cvt and key in ("gears", "gear_count"):
+            source[key] = "Single Drive slot using the selected CVT's maximum launch reduction"
+        elif key == "cvt" and replaced_cvt and not active_cvt:
+            source[key] = "Replaced by the selected transmission"
+        elif key in published:
             source[key] = published["source"]
         elif key in estimates:
             source[key] = "Profile-specific estimate"
@@ -121,6 +137,7 @@ def main():
     published_fields = collections.Counter()
     bulk_fields = collections.Counter()
     missing_inputs = collections.Counter(dict.fromkeys(("wheelbase_m", "mass_kg", "power_kw", "gears"), 0))
+    missing_forward_transmission = 0
     listings = {}
     for car in cars:
         identifier = car["id"]
@@ -162,6 +179,9 @@ def main():
         game_fields = {**donor, **{key: imported[key] for key in imported.get("field_sources", {})}}
         game_sources.update({key: imported["source"] for key in imported.get("field_sources", {})})
         external_fields = records or {}
+        if (identifier not in hybrid
+                and not any(key in layer for layer in (game_fields, external_fields) for key in ("gears", "cvt"))):
+            missing_forward_transmission += 1
         for k in missing_inputs:
             game_value = "hp_base" if k == "power_kw" and "hp_base" in game_fields else k
             if k not in external_fields and game_value not in game_fields:
@@ -185,7 +205,8 @@ def main():
               "by_game": dict(collections.Counter(c["game"] for c in cars)),
               "coverage": dict(coverage), "published_fields": dict(published_fields), "bulk_fields": dict(bulk_fields),
               "additional_fields_over_mc3_handling": dict(supplemental_fields),
-              "without_published_or_donor_field": dict(missing_inputs)}
+              "without_published_or_donor_field": dict(missing_inputs),
+              "without_published_or_donor_forward_transmission": missing_forward_transmission}
     if args.list:
         result["entries"] = listings
     print(json.dumps(result, indent=2, ensure_ascii=False))

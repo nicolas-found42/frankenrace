@@ -99,6 +99,14 @@ const CUBE_CVT_TEST: RoadTest = RoadTest {
     endpoints: &[("0–100 km/h", 13.1)],
 };
 
+const JAZZ_CVT_CLAIM: RoadTest = RoadTest {
+    configuration: "European Honda Jazz 1.4 i-DSI SE Sport/ES, CVT-7, 185/55R15",
+    published: "Honda Europe, Jazz CVT release, 17 June 2002",
+    source: "https://hondanews.eu/eu/en/cars/media/pressreleases/34281/jazz-cvt",
+    protocol: "Honda reports the SE Sport/ES standing-start time to 0.1 s and maximum speed as 160 km/h, converted to mph for this comparison. Launch timing, rollout, CVT mode, load, road, weather and maximum-speed measurement method are unspecified.",
+    endpoints: &[("0–100 km/h", 12.3), ("top speed", 160.0 / KMH_PER_MPH)],
+};
+
 const VANTAGE_CLAIM: RoadTest = RoadTest {
     configuration: "2007 Aston Martin V8 Vantage Roadster, 4.3 L",
     published: "Aston Martin, 2007 model brochure",
@@ -119,6 +127,35 @@ const C6_TEST: RoadTest = RoadTest {
         ("quarter-mile final 66-ft average", 122.0),
         ("70–0 mph", 153.0),
         ("300-ft skidpad", 0.99),
+    ],
+};
+
+const C6_REPEAT_TEST: RoadTest = RoadTest {
+    configuration: "2007 US Chevrolet Corvette Z06 C6, LS7, 6MT, Goodyear Eagle F1 Supercar EMT, 3198 lb",
+    published: "Car and Driver, October 2007 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a15389566/2008-dodge-viper-srt10-vs-2007-chevrolet-corvette-z06-comparison-test/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 3.7),
+        ("quarter-mile elapsed", 11.7),
+        ("quarter-mile final 66-ft average", 125.0),
+        ("70–0 mph", 149.0),
+        ("300-ft skidpad", 0.99),
+    ],
+};
+
+const C4_ZR1_TEST: RoadTest = RoadTest {
+    configuration: "1990 US Chevrolet Corvette ZR-1 C4, 5.7 L LT5, 6MT",
+    published: "Car and Driver, April 1990 issue",
+    source: "https://www.caranddriver.com/reviews/a64928177/1990-chevrolet-corvette-zr-1-archive-test/",
+    protocol: C_D_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 4.6),
+        ("0–100 mph", 10.6),
+        ("quarter-mile elapsed", 12.9),
+        ("quarter-mile final 66-ft average", 111.0),
+        ("70–0 mph", 162.0),
+        ("300-ft skidpad", 0.87),
     ],
 };
 
@@ -357,7 +394,8 @@ const BMW_CSL_SUPERTEST: RoadTest = RoadTest {
     endpoints: &[("0–200 km/h", 16.7), ("200–0 km/h", 4.7)],
 };
 
-const RANGE_ROVER_UK_MATCH: &str = "same model year and supercharged grade, UK claim for North American profile";
+const RANGE_ROVER_UK_MATCH: &str =
+    "same model year and supercharged grade, UK claim for North American profile";
 const RANGE_ROVER_UK_PROTOCOL: &str = "Land Rover UK performance claims for the Supercharged petrol column. Launch timing, vehicle loading, weather and the maximum-speed limiter mechanism are unspecified. The simulated engine uses the North American SAE rating.";
 const RANGE_ROVER_UK: RoadTest = RoadTest {
     configuration: "2008 UK Range Rover Supercharged L322, 4.2 L V8, 6AT",
@@ -375,15 +413,29 @@ const RANGE_ROVER_SPORT_UK: RoadTest = RoadTest {
 };
 
 pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
-    if metric == "top speed" && let Some(claim) = terminal_reference(id) {
+    if metric == "top speed"
+        && let Some(claim) = terminal_reference(id)
+    {
         return Some(claim);
     }
     let (test, kind, model_match) = match id {
-        "midnight-club-los-angeles/mcla_vpd_lr_hse_08" => (
-            &RANGE_ROVER_UK, "manufacturer claim", RANGE_ROVER_UK_MATCH,
+        "gran-turismo-4/gt4_hond0029" => (
+            &JAZZ_CVT_CLAIM,
+            "manufacturer claim",
+            "June 2002 European CVT launch specification for the same grade with a 2001 game label",
         ),
+        "midnight-club-los-angeles/mcla_vpd_lr_hse_08" => {
+            (&RANGE_ROVER_UK, "manufacturer claim", RANGE_ROVER_UK_MATCH)
+        }
         "midnight-club-los-angeles/mcla_vpd_lr_sport_08" => (
-            &RANGE_ROVER_SPORT_UK, "manufacturer claim", RANGE_ROVER_UK_MATCH,
+            &RANGE_ROVER_SPORT_UK,
+            "manufacturer claim",
+            RANGE_ROVER_UK_MATCH,
+        ),
+        "gran-turismo-4/gt4_chev0013" => (
+            &C4_ZR1_TEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
         ),
         "gran-turismo-4/gt4_pont0005" => (
             &PONTIAC_GTO_TEST,
@@ -527,6 +579,9 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
 
 pub(super) fn additional_reference(id: &str, metric: &str) -> Option<Reference> {
     let (test, model_match) = match (id, metric) {
+        ("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", _) => {
+            (&C6_REPEAT_TEST, "exact model year, trim and transmission")
+        }
         (
             "gran-turismo-4/gt4_dodg0003",
             "0–60 mph" | "quarter-mile elapsed" | "quarter-mile final 66-ft average",
@@ -561,6 +616,13 @@ fn test_reference(
         ("midnight-club-3-remix/mc3_vp_d_cobalt_05", _) => Some(
             "The measured car has the factory optional Quaife limited-slip differential. The asset's original option package is unspecified.",
         ),
+        (_, "quarter-mile final 66-ft average")
+            if [C4_ZR1_TEST.source, C6_REPEAT_TEST.source].contains(&test.source) =>
+        {
+            Some(
+                "The period article reports trap speed without a timing window or sampling location. The simulator averages 1254–1320 ft. A 1300-ft point-speed comparison would use a different convention.",
+            )
+        }
         (_, "quarter-mile final 66-ft average") => Some(
             "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
         ),
@@ -598,6 +660,18 @@ fn test_reference(
 
 fn terminal_reference(id: &str) -> Option<Reference> {
     Some(match id {
+        "gran-turismo-4/gt4_chev0013" => Reference {
+            value: 176.0,
+            kind: "instrumented",
+            model_match: "exact road-car model with donor-game physical inputs",
+            configuration: C4_ZR1_TEST.configuration,
+            published: C4_ZR1_TEST.published,
+            source: C4_ZR1_TEST.source,
+            protocol: "Measured maximum on Transportation Research Center of Ohio's 7.5-mile high-speed oval. Direction averaging and run weather are unspecified.",
+            note: Some(
+                "The original article states that the observed car came from the production line.",
+            ),
+        },
         "midnight-club-los-angeles/mcla_vp_am_vantage_07" => Reference {
             value: 175.0,
             kind: "manufacturer claim",
@@ -678,4 +752,29 @@ fn terminal_reference(id: &str) -> Option<Reference> {
         },
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{KMH_PER_MPH, reference};
+
+    #[test]
+    fn jazz_cvt_uses_only_the_european_se_sport_claims() {
+        let jazz = "gran-turismo-4/gt4_hond0029";
+        let acceleration = reference(jazz, "0–100 km/h").unwrap();
+        let speed = reference(jazz, "top speed").unwrap();
+        assert_eq!(acceleration.value, 12.3);
+        assert_eq!(speed.value, 160.0 / KMH_PER_MPH);
+        for claim in [acceleration, speed] {
+            assert_eq!(claim.kind, "manufacturer claim");
+            assert!(claim.model_match.contains("June 2002 European"));
+            assert!(claim.configuration.contains("SE Sport/ES"));
+        }
+        assert!(reference(jazz, "0–60 mph").is_none());
+        for other in ["gt4_spon0001", "gt4_mits0013", "gt4_mits0014"] {
+            let id = format!("gran-turismo-4/{other}");
+            assert!(reference(&id, "0–100 km/h").is_none());
+            assert!(reference(&id, "top speed").is_none());
+        }
+    }
 }

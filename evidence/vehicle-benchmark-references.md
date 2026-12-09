@@ -123,21 +123,21 @@ The E46 M3 CSL benchmark adds independent 0–200 and 200–0 km/h time comparis
 
 ## Fleet reference coverage
 
-The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **27 IDs with a published reference** and **1,235 with simulated results only**. Its 113 distinct published observations from 34 source URLs produce 130 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
+The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **29 IDs with a published reference** and **1,233 with simulated results only**. Its 127 distinct published observations from 37 source URLs produce 144 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
 
 | Original reference kind | Catalog IDs | Unique sources | Published observations | Asset comparisons |
 |---|---:|---:|---:|---:|
-| Instrumented | 21 | 24 | 96 | 111 |
+| Instrumented | 22 | 26 | 108 | 123 |
 | Manufacturer test | 5 | 3 | 3 | 5 |
-| Manufacturer claim | 5 | 5 | 11 | 11 |
+| Manufacturer claim | 6 | 6 | 13 | 13 |
 | Publication estimate | 1 | 1 | 1 | 1 |
 | Electronic governor setting | 2 | 2 | 2 | 2 |
 
-The report includes **96 independent measured observations** from 27 sources across **22 IDs** and 113 comparisons. Of these, 44 comparisons across eight IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md)
+The report includes **108 independent measured observations** from 29 sources across **23 IDs** and 125 comparisons. Of these, 49 comparisons across eight IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md)
 
 The 350Z's 0.87 g skidpad result and the Viper and Z06 70–0 mph stopping distances are calibration targets. The remaining measured endpoints were held out of those fits. The two electronic governor references are shared model inputs, and their signed differences compare stable simulated speed with the stated settings. The independent measurement count also excludes manufacturer claims and the Viper's estimated top speed. Among the exact matched instrumented 0–60 mph cases, the simulator is approximately 1.05 s slower for the Z06, 0.94 s slower for the Viper, and 0.74 s slower for the Charger. Period timing differences qualify those comparisons. These measured cases are too few and too concentrated by configuration and protocol to infer a fleet-wide accuracy rate.
 
-The full report also counts unavailable simulation outputs by metric and unit. The sweep produced **1,253** 0–60 mph times, **1,227** 0–100 mph times, and **1,260** stable terminal speeds. A missing simulation value stays null with its published reference retained where one exists. The exporter checks catalog IDs and order, verifies reported deltas against simulated minus published values, and refuses to write a reference report for inconsistent inputs. All case-level deltas retain their own units.
+The full report also counts unavailable simulation outputs by metric and unit. The sweep produced **1,256** 0–60 mph times, **1,230** 0–100 mph times, and **1,260** stable terminal speeds. A missing simulation value stays null with its published reference retained where one exists. The exporter checks catalog IDs and order, verifies reported deltas against simulated minus published values, and refuses to write a reference report for inconsistent inputs. All case-level deltas retain their own units.
 
 ### Errors on matching physical configurations
 
@@ -145,11 +145,11 @@ The `independent_errors_by_match_scope` section measures held-out results for ea
 
 | Measurement | Published observations | Game IDs | Mean absolute error | Largest single error |
 |---|---:|---:|---:|---:|
-| 0–60 mph | 7 | 7 | 0.687 s | 1.182 s |
-| Quarter-mile elapsed | 6 | 7 | 0.400 s | 0.765 s |
+| 0–60 mph | 8 | 7 | 0.720 s | 1.182 s |
+| Quarter-mile elapsed | 7 | 7 | 0.447 s | 0.765 s |
 | 60–0 mph | 4 | 4 | 6.48 ft | 11.51 ft |
-| 70–0 mph | 3 | 4 | 16.35 ft | 22.08 ft |
-| 300-ft skidpad | 5 | 6 | 0.050 g | 0.080 g |
+| 70–0 mph | 4 | 5 | 13.26 ft | 22.08 ft |
+| 300-ft skidpad | 6 | 6 | 0.047 g | 0.080 g |
 
 ```sh
 cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-speed \
