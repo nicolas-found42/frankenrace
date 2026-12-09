@@ -732,6 +732,8 @@ fn sync_garage_dom(doc: &web_sys::Document, st: &WasmState) {
     if let Some(img) = doc.get_element_by_id("garage-preview") {
         let _ = img.set_attribute("src", &format!("./cars/{}", spec.file));
         let _ = img.set_attribute("alt", &format!("{} top-down sprite", spec.name));
+        let pct = (spec.canvas_m / 7.0 * 100.0).clamp(18.0, 100.0);
+        let _ = img.set_attribute("style", &format!("width: {pct:.1}%; height: auto;"));
     }
     if let Some(info) = doc.get_element_by_id("garage-info") {
         let shown = matches.len().min(250);

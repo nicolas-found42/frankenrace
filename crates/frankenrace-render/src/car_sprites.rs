@@ -464,11 +464,14 @@ pub fn render_garage_preview<S: PaintSink + ?Sized>(
     if let Some(set) = cache.get_car(spec) {
         let avail_w = (w - 28.0).max(40.0);
         let avail_h = (h - 46.0).max(20.0);
-        let sx = avail_w / set.day.width as f64;
-        let sy = avail_h / set.day.height as f64;
-        let scale = sx.min(sy);
-        let draw_w = set.day.width as f64 * scale;
-        let draw_h = set.day.height as f64 * scale;
+        // Calibrated 7.0m x 3.5m pit bay so every car displays at its true physical length & width
+        let px_per_m = (avail_w / 7.0).min(avail_h / 3.5);
+        let raw_w = spec.canvas_m.max(0.5) * px_per_m;
+        let raw_h = raw_w * (set.day.height as f64 / set.day.width.max(1) as f64);
+        let fit = (avail_w / raw_w).min(avail_h / raw_h).min(1.0);
+        let draw_w = raw_w * fit;
+        let draw_h = raw_h * fit;
+        let scale = draw_w / set.day.width.max(1) as f64;
         let ox = (w - draw_w) * 0.5;
         let oy = (h - draw_h) * 0.5 + 1.0;
 
@@ -487,7 +490,7 @@ pub fn render_garage_preview<S: PaintSink + ?Sized>(
             .composite(Composite::new(BlendMode::default(), 0.62))
             .draw();
 
-        // Crisp 512x256 car render
+        // Crisp 1024x512 top-down Cycles car render
         let car_xf = Affine::translate((ox, oy)) * Affine::scale(scale);
         painter.draw_image(&set.day, car_xf);
     }

@@ -105,15 +105,14 @@ pub struct CarModelSpec {
     pub thumb_idx: usize,
 }
 
+/// Exact world-units-per-meter scale on Dijon-Prenois (46 world units ~= 4.55m GT race car).
+pub const WORLD_UNITS_PER_METER: f64 = 10.11;
+
 impl CarModelSpec {
-    /// Target sprite canvas `(width, height)` in Frankenrace world units.
-    /// Keeps real vehicle proportions intact while clamping extremes (motorcycles and
-    /// 6.4m tank cars) so every vehicle stays readable and fits inside pit stalls.
+    /// Target sprite canvas `(width, height)` in Frankenrace world units at exact real-world
+    /// length and width (zero clamping or compaction across bikes, compacts, race cars, and trucks).
     pub fn draw_dimensions(&self) -> (f64, f64) {
-        let len_m = self.length_m.max(0.5);
-        let target_len = (len_m * 10.11).clamp(30.0, 56.0);
-        let world_per_m = target_len / len_m;
-        let canvas_w = self.canvas_m * world_per_m;
+        let canvas_w = self.canvas_m.max(0.5) * WORLD_UNITS_PER_METER;
         (canvas_w, canvas_w * 0.5)
     }
 
@@ -307,7 +306,7 @@ mod tests {
             );
             assert!(car.length_m > 1.0 && car.width_m > 0.4 && car.canvas_m >= car.length_m);
             let (dw, dh) = car.draw_dimensions();
-            assert!((30.0..=80.0).contains(&dw) && (dh - dw * 0.5).abs() < 1e-6);
+            assert!((18.0..=90.0).contains(&dw) && (dh - dw * 0.5).abs() < 1e-6);
             assert!(!car.headlamps.is_empty(), "missing headlamps on {}", car.code);
             assert!(!car.taillamps.is_empty(), "missing taillamps on {}", car.code);
             assert!(car.thumb_sheet < cat.thumb_sheets);

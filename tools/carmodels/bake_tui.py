@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import base64
 import collections
+import fcntl
 import io
 import json
 import math
@@ -27,6 +28,7 @@ import random
 import select
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import termios
@@ -112,8 +114,31 @@ def supports_kitty_graphics(mode: str = "auto") -> bool:
 _STUDIO_BG_CACHE: dict[tuple[int, int], Image.Image] = {}
 
 
-def get_studio_backdrop(out_w: int, out_h: int) -> Image.Image:
-    key = (out_w, out_h)
+def get_terminal_cell_pixels() -> tuple[float, float]:
+    """Query exact cell width/height in pixels via TIOCGWINSZ so Kitty images never stretch."""
+    for stream in (sys.stdout, sys.stdin):
+        try:
+            res = fcntl.ioctl(stream.fileno(), termios.TIOCGWINSZ, b"\x00" * 8)
+            rows, cols, xpix, ypix = struct.unpack("HHHH", res)
+            if rows > 0 and cols > 0 and xpix > 0 and ypix > 0:
+                return xpix / cols, ypix / rows
+        except Exception:
+            pass
+    # Typical monospace terminal cell ratio (~1:2.05 width:height)
+    return 10.0, 20.5
+
+
+def studio_metrics(out_w: int, out_h: int) -> tuple[int, float]:
+    """Return (pad, px_per_m) for a calibrated 7.0m × 3.5m pit bay shared by grid & car."""
+    pad = max(14, min(out_w, out_h) // 26)
+    avail_w = max(32, out_w - 2 * pad - 12)
+    avail_h = max(32, out_h - 2 * pad - 20)
+    px_per_m = min(avail_w / 7.0, avail_h / 3.5)
+    return pad, px_per_m
+
+
+def get_studio_backdrop(out_w: int, out_h: int, true_scale: bool = True) -> Image.Image:
+    key = (out_w, out_h, true_scale)
     cached = _STUDIO_BG_CACHE.get(key)
     if cached is not None:
         return cached
@@ -138,15 +163,37 @@ def get_studio_backdrop(out_w: int, out_h: int) -> Image.Image:
     bg_im = small.resize((out_w, out_h), Image.Resampling.BICUBIC)
     draw = ImageDraw.Draw(bg_im, "RGBA")
 
-    # Subtle calibrated metric gridlines
-    step = max(32, out_w // 12)
-    for gx in range(step, out_w, step):
-        draw.line([(gx, 14), (gx, out_h - 14)], fill=(148, 163, 184, 14), width=1)
-    for gy in range(step, out_h, step):
-        draw.line([(14, gy), (out_w - 14, gy)], fill=(148, 163, 184, 14), width=1)
+    pad, px_per_m = studio_metrics(out_w, out_h)
+
+    if true_scale:
+        # True 1.0-meter calibrated studio floor grid centered on the pit bay
+        mid_x, mid_y = out_w * 0.5, out_h * 0.5
+        for m in range(-4, 5):
+            gx = int(round(mid_x + m * px_per_m))
+            if pad < gx < out_w - pad:
+                a = 38 if m == 0 else 20
+                draw.line([(gx, pad), (gx, out_h - pad)], fill=(148, 163, 184, a), width=1)
+        for m in range(-2, 3):
+            gy = int(round(mid_y + m * px_per_m))
+            if pad < gy < out_h - pad:
+                a = 38 if m == 0 else 20
+                draw.line([(pad, gy), (out_w - pad, gy)], fill=(148, 163, 184, a), width=1)
+        # 1-meter tick ruler along bottom of the 7.0m calibration bay
+        y_r = out_h - pad - 4
+        x_start = int(round(mid_x - 3.5 * px_per_m))
+        x_end = int(round(mid_x + 3.5 * px_per_m))
+        draw.line([(x_start, y_r), (x_end, y_r)], fill=(255, 209, 102, 110), width=1)
+        for m in range(8):
+            tx = int(round(x_start + m * px_per_m))
+            draw.line([(tx, y_r - 6), (tx, y_r + 2)], fill=(255, 209, 102, 160), width=2)
+    else:
+        step = max(32, out_w // 12)
+        for gx in range(step, out_w, step):
+            draw.line([(gx, pad), (gx, out_h - pad)], fill=(148, 163, 184, 14), width=1)
+        for gy in range(step, out_h, step):
+            draw.line([(pad, gy), (out_w - pad, gy)], fill=(148, 163, 184, 14), width=1)
 
     # Pit-box blueprint frame + cyan corner L-brackets
-    pad = 16
     draw.rectangle([pad, pad, out_w - pad, out_h - pad], outline=(0, 212, 255, 36), width=1)
     blen = 22
     c_hi = (0, 212, 255, 165)
@@ -164,20 +211,35 @@ def get_studio_backdrop(out_w: int, out_h: int) -> Image.Image:
 
 
 def render_car_studio_png(
-    webp_path: pathlib.Path, out_w: int = 960, out_h: int = 480
+    webp_path: pathlib.Path,
+    out_w: int = 960,
+    out_h: int = 560,
+    canvas_m: float = 0.0,
+    true_scale: bool = True,
 ) -> tuple[bytes, tuple[int, int]]:
-    """Composite a full-resolution top-down car WebP onto a studio pad PNG for native Kitty graphics."""
-    canvas = get_studio_backdrop(out_w, out_h).copy()
+    """Composite a top-down car WebP at exact 1:1 square pixels (true meter scale or fit-to-frame)."""
+    canvas = get_studio_backdrop(out_w, out_h, true_scale=true_scale).copy()
     src_size = (0, 0)
     try:
         with Image.open(webp_path) as raw:
             src_size = raw.size
             im = raw.convert("RGBA")
-            margin_x = int(out_w * 0.05)
-            margin_y = int(out_h * 0.07)
-            scale = min((out_w - 2 * margin_x) / max(im.width, 1), (out_h - 2 * margin_y) / max(im.height, 1))
-            tw = max(1, int(round(im.width * scale)))
-            th = max(1, int(round(im.height * scale)))
+            pad, px_per_m = studio_metrics(out_w, out_h)
+            avail_w = max(32, out_w - 2 * pad - 12)
+            avail_h = max(32, out_h - 2 * pad - 20)
+            if true_scale and canvas_m > 0.5:
+                # Calibrated 7.0m x 3.5m pit bay: car matches the 1.0m studio floor grid pixel-for-pixel
+                tw = max(16, int(round(canvas_m * px_per_m)))
+                th = max(8, int(round(tw * (im.height / max(im.width, 1)))))
+                if tw > out_w - 8 or th > out_h - 8:
+                    fit = min((out_w - 8) / tw, (out_h - 8) / th)
+                    tw = max(16, int(round(tw * fit)))
+                    th = max(8, int(round(th * fit)))
+            else:
+                scale = min(avail_w / max(im.width, 1), avail_h / max(im.height, 1))
+                tw = max(1, int(round(im.width * scale)))
+                th = max(1, int(round(im.height * scale)))
+
             resized = im.resize((tw, th), Image.Resampling.LANCZOS) if (tw, th) != im.size else im
             ox = (out_w - tw) // 2
             oy = (out_h - th) // 2
@@ -187,8 +249,8 @@ def render_car_studio_png(
             sh_fill = Image.new("RGBA", (tw, th), (4, 6, 10, 255))
             a_band = resized.getchannel("A").point(lambda v: int(v * 0.68))
             sh_fill.putalpha(a_band)
-            sh_layer.paste(sh_fill, (ox + 6, oy + 10))
-            sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=9))
+            sh_layer.paste(sh_fill, (ox + 5, oy + 8))
+            sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=8))
             canvas.alpha_composite(sh_layer)
             canvas.alpha_composite(resized, (ox, oy))
     except Exception:
@@ -223,7 +285,13 @@ def kitty_place_image(row: int, col: int, cols: int, rows: int, img_id: int = 1)
     return f"\x1b[{row};{col}H\x1b_Ga=p,i={img_id},p=1,c={cols},r={rows},C=1,q=2\x1b\\"
 
 
-def render_car_halfblocks(webp_path: pathlib.Path, cols: int, rows: int) -> tuple[list[str], tuple[int, int]]:
+def render_car_halfblocks(
+    webp_path: pathlib.Path,
+    cols: int,
+    rows: int,
+    canvas_m: float = 0.0,
+    true_scale: bool = True,
+) -> tuple[list[str], tuple[int, int]]:
     """Fallback 24-bit half-block renderer for terminals without Kitty Graphics Protocol."""
     px_w = max(8, cols)
     px_h = max(4, rows * 2)
@@ -242,9 +310,18 @@ def render_car_halfblocks(webp_path: pathlib.Path, cols: int, rows: int) -> tupl
         with Image.open(webp_path) as raw:
             src_size = raw.size
             im = raw.convert("RGBA")
-            scale = min((px_w - 2) / im.width, (px_h - 2) / im.height)
-            tw = max(1, int(round(im.width * scale)))
-            th = max(1, int(round(im.height * scale)))
+            if true_scale and canvas_m > 0.5:
+                px_per_m = min((px_w - 2) / 7.0, (px_h - 4) / 3.5)
+                tw = max(4, int(round(canvas_m * px_per_m)))
+                th = max(2, int(round(tw * (im.height / max(im.width, 1)))))
+                if tw > px_w - 2 or th > px_h - 4:
+                    fit = min((px_w - 2) / tw, (px_h - 4) / th)
+                    tw = max(4, int(round(tw * fit)))
+                    th = max(2, int(round(th * fit)))
+            else:
+                scale = min((px_w - 2) / im.width, (px_h - 2) / im.height)
+                tw = max(1, int(round(im.width * scale)))
+                th = max(1, int(round(im.height * scale)))
             resized = im.resize((tw, th), Image.Resampling.LANCZOS)
             ox = (px_w - tw) // 2
             oy = (px_h - th) // 2
@@ -447,7 +524,8 @@ def build_frame(
     term_h: int,
     tick: int,
     use_kitty: bool = False,
-) -> tuple[str, int, tuple[pathlib.Path, float, int, int, int, int, int] | None]:
+    true_scale: bool = True,
+) -> tuple[str, int, tuple[pathlib.Path, float, int, float, int, int, int, int] | None]:
     w = max(86, min(term_w, 164))
     cyan = fg(0, 212, 255)
     gold = fg(255, 209, 102)
@@ -543,8 +621,9 @@ def build_frame(
     # Left column: Native Kitty Retina PNG or TrueColor Half-Block Preview!
     left_lines: list[str] = []
     mode_tag = f"{green}LIVE FOLLOW{RESET}" if mode_follow else f"{gold}SHOWROOM #{browse_idx + 1}/{max(len(filtered), 1)}{RESET}"
+    scale_tag = f"{gold}1:1 SCALE (7m BAY){RESET}" if true_scale else f"{muted}FIT{RESET}"
     gfx_tag = f"{cyan}RETINA PNG{RESET}" if use_kitty else f"{muted}HALF-BLOCK{RESET}"
-    left_lines.append(f" {BOLD}{cyan}TOP-DOWN STUDIO PREVIEW{RESET}  {mode_tag}  {muted}[{filter_label}]{RESET}  {gfx_tag}")
+    left_lines.append(f" {BOLD}{cyan}STUDIO PREVIEW{RESET}  {mode_tag}  {muted}[{filter_label}]{RESET}  {scale_tag} · {gfx_tag}")
 
     preview_rows = max(12, min(22, term_h - 14))
     preview_cols = left_w - 2
@@ -553,6 +632,7 @@ def build_frame(
         sel_mtime, sel_game, sel_path, sel_bytes = sel
         meta = load_car_meta(sel_game, sel_path)
         g_short = next((g[1] for g in GAMES if g[0] == sel_game), sel_game)
+        canvas_m = float(meta.get("canvas_m") or 0.0)
         if use_kitty:
             try:
                 with Image.open(sel_path) as raw_probe:
@@ -562,9 +642,11 @@ def build_frame(
             for _ in range(preview_rows):
                 left_lines.append("")
             # Row 1..6 = header+progress+dividers, Row 7 = preview title, Row 8.. = image cells
-            kitty_slot = (sel_path, sel_mtime, sel_bytes, 8, 3, preview_cols, preview_rows)
+            kitty_slot = (sel_path, sel_mtime, sel_bytes, canvas_m, 8, 3, preview_cols, preview_rows)
         else:
-            car_art, (src_w, src_h) = render_car_halfblocks(sel_path, preview_cols, preview_rows)
+            car_art, (src_w, src_h) = render_car_halfblocks(
+                sel_path, preview_cols, preview_rows, canvas_m=canvas_m, true_scale=true_scale
+            )
             for art_line in car_art:
                 left_lines.append(" " + art_line)
         code_str = meta.get("code") or sel_path.stem.upper()
@@ -656,7 +738,8 @@ def build_frame(
         f" {gold}[f]{RESET} Follow  "
         f"{gold}[←/→]{RESET} Browse  "
         f"{gold}[r]{RESET} Random  "
-        f"{gold}[0-5]{RESET} Filter (0:All 1:GT4 2:GT1 3:MC3 4:MCLA 5:FR2)  "
+        f"{gold}[0-5]{RESET} Filter  "
+        f"{gold}[s]{RESET} True Scale/Fit  "
         f"{gold}[g]{RESET} GFX  "
         f"{red}[q]{RESET} Quit"
     )
@@ -673,6 +756,7 @@ def run_interactive(gfx_mode: str = "auto") -> None:
     prev_done = None
     prev_time = started_at
     mode_follow = True
+    true_scale = True
     filter_idx = 0
     browse_idx = 0
     tick = 0
@@ -722,6 +806,7 @@ def run_interactive(gfx_mode: str = "auto") -> None:
                 tsize.lines,
                 tick,
                 use_kitty=use_kitty,
+                true_scale=true_scale,
             )
 
             buf_out = ["\x1b[?2026h"]
@@ -730,10 +815,19 @@ def run_interactive(gfx_mode: str = "auto") -> None:
                 uploaded_key = None
             buf_out.extend(["\x1b[H", frame, "\x1b[J"])
             if use_kitty and kitty_slot is not None:
-                sel_path, sel_mtime, sel_bytes, prow, pcol, pcols, prows = kitty_slot
-                key = (str(sel_path), sel_mtime, sel_bytes)
+                sel_path, sel_mtime, sel_bytes, canvas_m, prow, pcol, pcols, prows = kitty_slot
+                cell_w, cell_h = get_terminal_cell_pixels()
+                raw_w = max(320.0, pcols * cell_w)
+                raw_h = max(160.0, prows * cell_h)
+                # Cap width at 1440px while preserving EXACT terminal cell-box pixel aspect ratio (1:1 square pixels!)
+                cap = min(1.0, 1440.0 / raw_w)
+                out_w = max(320, int(round(raw_w * cap)))
+                out_h = max(160, int(round(raw_h * cap)))
+                key = (str(sel_path), sel_mtime, sel_bytes, out_w, out_h, true_scale)
                 if key != uploaded_key:
-                    png_bytes, _ = render_car_studio_png(sel_path, out_w=960, out_h=480)
+                    png_bytes, _ = render_car_studio_png(
+                        sel_path, out_w=out_w, out_h=out_h, canvas_m=canvas_m, true_scale=true_scale
+                    )
                     buf_out.append(kitty_delete_image(1))
                     buf_out.append(kitty_transmit_png(png_bytes, 1))
                     uploaded_key = key
@@ -763,6 +857,10 @@ def run_interactive(gfx_mode: str = "auto") -> None:
                 elif ch in (b"f", b"F"):
                     mode_follow = True
                     browse_idx = 0
+                    break
+                elif ch in (b"s", b"S"):
+                    true_scale = not true_scale
+                    uploaded_key = None
                     break
                 elif ch in (b"g", b"G"):
                     use_kitty = not use_kitty
