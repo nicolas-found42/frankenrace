@@ -30,7 +30,8 @@ def check_published(identifier, record):
 
 def field_sources(car, game, published):
     fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight",
-              "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load")
+              "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load",
+              "governed_speed_mps", "redline_rpm", "rear_track_m")
     source = {}
     estimates = published.get("estimated", {})
     overrides = {**estimates, **published}
@@ -48,6 +49,8 @@ def field_sources(car, game, published):
             source[key] = game.get("source", "MC3 game data")
         elif key == "power_kw" and "hp_base" in game:
             source[key] = "MC3 base horsepower"
+        elif key == "redline_rpm" and "max_rpm" in game:
+            source[key] = "MC3 game data"
         elif key == "gear_count" and "num_gears" in game:
             source[key] = "MC3 game data"
         elif key in ("length_m", "width_m") and key in car:
@@ -90,7 +93,7 @@ def main():
             layers.append(records["source"])
             coverage["with published inputs"] += 1
             for k in ("length_m", "width_m", "wheelbase_m", "mass_kg", "power_kw",
-                      "torque_nm", "gears", "road_load", "torque_curve"):
+                      "torque_nm", "gears", "road_load", "torque_curve", "governed_speed_mps"):
                 if k in records:
                     published_fields[k] += 1
         if not records and not donor:

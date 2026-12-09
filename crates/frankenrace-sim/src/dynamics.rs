@@ -174,7 +174,7 @@ fn step_chassis(
     };
     let throttle = pedals.throttle * limiter;
     let driven_speed = u + spec.front_drive_fraction * (front_long - u);
-    let engine_force = drive_force(state, spec, driven_speed, throttle, dt);
+    let engine_force = drive_force(state, spec, driven_speed, throttle, dt, u);
     let limiter_brake = ((forward_speed - road.speed_limit_mps) * 0.16).clamp(0.0, 1.0);
     let service_brake = pedals.brake.max(limiter_brake) * weight * 1.65;
     let front_brake = service_brake * FRONT_BRAKE_FRACTION;
@@ -215,6 +215,7 @@ fn step_chassis(
         front_load,
         longitudinal_mu,
         lateral_mu,
+        spec.cornering_stiffness_per_load[0],
     );
     let (rear_fx, rear_fy) = axle_force(
         rear_target,
@@ -222,6 +223,7 @@ fn step_chassis(
         rear_load,
         longitudinal_mu,
         lateral_mu,
+        spec.cornering_stiffness_per_load[1],
     );
     let front_body_x = front_fx * steer_cos - front_fy * steer_sin;
     let front_body_y = front_fx * steer_sin + front_fy * steer_cos;
@@ -305,8 +307,15 @@ fn braking_force(speed: f64, drive: f64, capacity: f64, mass_share: f64, dt: f64
     (mass_share * speed / dt + drive).clamp(-capacity, capacity)
 }
 
-fn axle_force(fx: f64, slip: f64, load: f64, longitudinal_mu: f64, lateral_mu: f64) -> (f64, f64) {
-    let fy = -9.0 * load * slip;
+fn axle_force(
+    fx: f64,
+    slip: f64,
+    load: f64,
+    longitudinal_mu: f64,
+    lateral_mu: f64,
+    cornering_stiffness_per_load: f64,
+) -> (f64, f64) {
+    let fy = -cornering_stiffness_per_load * load * slip;
     let x_budget = longitudinal_mu * load;
     let y_budget = lateral_mu * load;
     if x_budget <= 0.0 {
@@ -325,6 +334,7 @@ fn drive_force(
     speed: f64,
     throttle: f64,
     dt: f64,
+    forward_road_speed_mps: f64,
 ) -> f64 {
     let gear_count = spec.gear_count.clamp(1, spec.gears.len());
     state.gear = state.gear.clamp(1, gear_count);
@@ -406,8 +416,15 @@ fn drive_force(
     } else {
         0.60 + 0.40 * (locked_rpm / launch_rpm).clamp(0.0, 1.0)
     };
-    let tractive_torque =
-        direction * full_torque(spec, state.rpm.min(spec.redline_rpm)) * throttle * fuel * clutch;
+    let governed = !state.reverse_selected
+        && spec
+            .governed_speed_mps
+            .is_some_and(|limit| forward_road_speed_mps >= limit);
+    let tractive_torque = if governed {
+        0.0
+    } else {
+        direction * full_torque(spec, state.rpm.min(spec.redline_rpm)) * throttle * fuel * clutch
+    };
     let coast_torque = if direct_drive {
         0.0
     } else {
@@ -526,8 +543,10 @@ mod tests {
             lift_area_m2: 0.0,
             rolling_coeff: 0.013,
             road_load: None,
+            governed_speed_mps: None,
             tire_mu: 1.05,
             lateral_mu: None,
+            cornering_stiffness_per_load: [9.0; 2],
             drive_efficiency: 0.91,
             shift_time_s: 0.12,
         }
@@ -623,10 +642,17 @@ mod tests {
         };
         let ratio = spec.gears[5] * spec.final_drive;
         let redline_speed = TAU * spec.redline_rpm * spec.tire_radius_m / (60.0 * ratio);
-        let force = drive_force(&mut state, &spec, redline_speed, 1.0, MAX_SUBSTEP_S);
+        let force = drive_force(&mut state, &spec, redline_speed, 1.0, MAX_SUBSTEP_S, 0.0);
         assert!((force * redline_speed - spec.drive_efficiency * 515_000.0).abs() < 1e-6);
         assert_eq!(
-            drive_force(&mut state, &spec, 1.02 * redline_speed, 1.0, MAX_SUBSTEP_S),
+            drive_force(
+                &mut state,
+                &spec,
+                1.02 * redline_speed,
+                1.0,
+                MAX_SUBSTEP_S,
+                0.0
+            ),
             0.0
         );
     }
@@ -641,9 +667,12 @@ mod tests {
         spec.torque_rpm = 300.0;
         spec.redline_rpm = 500.0;
         let mut state = DynamicsState::default();
-        assert_eq!(drive_force(&mut state, &spec, 0.0, 0.0, MAX_SUBSTEP_S), 0.0);
+        assert_eq!(
+            drive_force(&mut state, &spec, 0.0, 0.0, MAX_SUBSTEP_S, 0.0),
+            0.0
+        );
         assert!((0.0..spec.redline_rpm).contains(&state.rpm));
-        assert!(drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S) > 0.0);
+        assert!(drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0) > 0.0);
         assert!((idle_rpm(&spec)..spec.redline_rpm).contains(&state.rpm));
     }
 
@@ -654,13 +683,13 @@ mod tests {
         spec.torque_nm = 335.0;
         spec.torque_curve = &[[0.0, 335.0], [3900.0, 335.0], [6200.0, 292.0]];
         let mut state = DynamicsState::default();
-        let force = drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S);
+        let force = drive_force(&mut state, &spec, 0.0, 1.0, MAX_SUBSTEP_S, 0.0);
         let expected =
             335.0 * spec.gears[0] * spec.final_drive * spec.drive_efficiency / spec.tire_radius_m;
         assert!((force - expected).abs() < 1e-8);
         assert_eq!(state.rpm, 0.0);
         assert_eq!(
-            drive_force(&mut state, &spec, 10.0, 0.0, MAX_SUBSTEP_S),
+            drive_force(&mut state, &spec, 10.0, 0.0, MAX_SUBSTEP_S, 0.0),
             0.0
         );
     }
@@ -759,12 +788,104 @@ mod tests {
             shift_cooldown_s: 1.0,
             ..Default::default()
         };
-        let low_force = drive_force(&mut first, &spec, 14.0, 1.0, MAX_SUBSTEP_S);
-        let high_force = drive_force(&mut third, &spec, 14.0, 1.0, MAX_SUBSTEP_S);
+        let low_force = drive_force(&mut first, &spec, 14.0, 1.0, MAX_SUBSTEP_S, 0.0);
+        let high_force = drive_force(&mut third, &spec, 14.0, 1.0, MAX_SUBSTEP_S, 0.0);
         let expected_first_rpm =
             60.0 * 14.0 * spec.final_drive * spec.gears[0] / (TAU * spec.tire_radius_m);
         assert!((first.rpm - expected_first_rpm).abs() < 1e-8);
         assert!(first.rpm > third.rpm && low_force > high_force);
+    }
+
+    #[test]
+    fn factory_governor_uses_forward_road_speed_and_cuts_only_propulsion() {
+        let unrestricted = fixture();
+        let mut limited = unrestricted;
+        limited.governed_speed_mps = Some(14.0);
+        let drive = Pedals {
+            throttle: 1.0,
+            brake: 0.0,
+            handbrake: false,
+        };
+        let step = |spec: &RunningGear, speed, pedals| {
+            let mut car = motion(speed);
+            let mut state = DynamicsState::default();
+            step_chassis(
+                &mut car,
+                &mut state,
+                spec,
+                0.0,
+                pedals,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+            (car.vx, state.drive_request_n)
+        };
+
+        assert_eq!(
+            step(&limited, 13.0, drive),
+            step(&unrestricted, 13.0, drive)
+        );
+        let (speed, force) = step(&limited, 14.0, drive);
+        assert_eq!(force, 0.0);
+        assert!(speed < 14.0 && step(&unrestricted, 14.0, drive).1 > 0.0);
+        let (speed, force) = step(&limited, 15.0, drive);
+        assert_eq!(force, 0.0);
+        assert!(
+            speed > 14.0,
+            "factory cut snapped speed down to its threshold"
+        );
+        for brake in [0.0, 1.0] {
+            let passive = Pedals {
+                throttle: 0.0,
+                brake,
+                ..drive
+            };
+            for speed in [13.0, 15.0] {
+                assert_eq!(
+                    step(&limited, speed, passive),
+                    step(&unrestricted, speed, passive)
+                );
+            }
+        }
+
+        // Driven speed can differ from body-forward road speed while steering.
+        let mut state = DynamicsState::default();
+        assert!(drive_force(&mut state, &limited, 14.5, 1.0, MAX_SUBSTEP_S, 13.5) > 0.0);
+        assert_eq!(
+            drive_force(&mut state, &limited, 13.5, 1.0, MAX_SUBSTEP_S, 14.5),
+            0.0
+        );
+        let mut reverse = DynamicsState {
+            reverse_selected: true,
+            ..Default::default()
+        };
+        assert!(drive_force(&mut reverse, &limited, -14.5, 1.0, MAX_SUBSTEP_S, -14.5) < 0.0);
+    }
+
+    #[test]
+    fn factory_governor_limits_sustained_acceleration_without_brakes() {
+        let mut limited = fixture();
+        limited.governed_speed_mps = Some(14.0);
+        let mut car = motion(13.0);
+        let mut state = DynamicsState::default();
+        let drive = Pedals {
+            throttle: 1.0,
+            brake: 0.0,
+            handbrake: false,
+        };
+        for _ in 0..720 {
+            step_chassis(
+                &mut car,
+                &mut state,
+                &limited,
+                0.0,
+                drive,
+                road(1.0),
+                MAX_SUBSTEP_S,
+            );
+            assert!(car.vx < 14.05);
+        }
+        assert!((car.vx - 14.0).abs() < 0.05);
     }
 
     #[test]
@@ -777,10 +898,10 @@ mod tests {
             gear: 1,
             ..Default::default()
         };
-        let force = drive_force(&mut state, &spec, 60.0 * 0.44704, 1.0, MAX_SUBSTEP_S);
+        let force = drive_force(&mut state, &spec, 60.0 * 0.44704, 1.0, MAX_SUBSTEP_S, 0.0);
         assert_eq!(state.gear, 1);
         assert!(force > 0.0 && state.rpm < spec.redline_rpm);
-        drive_force(&mut state, &spec, 62.0 * 0.44704, 1.0, MAX_SUBSTEP_S);
+        drive_force(&mut state, &spec, 62.0 * 0.44704, 1.0, MAX_SUBSTEP_S, 0.0);
         assert_eq!(state.gear, 2);
     }
 
@@ -791,13 +912,13 @@ mod tests {
         let speed = 1.002 * spec.redline_rpm * (TAU * spec.tire_radius_m)
             / (60.0 * spec.gears[0] * spec.final_drive);
         assert_eq!(
-            drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S),
+            drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S, 0.0),
             0.0
         );
         assert_eq!(state.gear, 2);
         let mut force = 0.0;
         for _ in 0..(spec.shift_time_s / MAX_SUBSTEP_S).ceil() as usize + 2 {
-            force = drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S);
+            force = drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S, 0.0);
         }
         assert!(force > 0.0 && state.rpm < 0.8 * spec.redline_rpm);
     }
@@ -854,18 +975,18 @@ mod tests {
 
     #[test]
     fn saturated_longitudinal_force_shares_lateral_grip() {
-        let (drive, lateral) = axle_force(8000.0, 0.06, 4000.0, 1.0, 1.0);
-        let (_, coast_lateral) = axle_force(0.0, 0.06, 4000.0, 1.0, 1.0);
+        let (drive, lateral) = axle_force(8000.0, 0.06, 4000.0, 1.0, 1.0, 9.0);
+        let (_, coast_lateral) = axle_force(0.0, 0.06, 4000.0, 1.0, 1.0, 9.0);
         assert!((drive.hypot(lateral) - 4000.0).abs() < 1e-8);
         assert!(lateral.abs() < coast_lateral.abs());
-        assert_eq!(axle_force(5000.0, 0.06, 0.0, 1.0, 1.0), (0.0, 0.0));
+        assert_eq!(axle_force(5000.0, 0.06, 0.0, 1.0, 1.0, 9.0), (0.0, 0.0));
     }
 
     #[test]
     fn lateral_ellipse_axis_changes_cornering_and_preserves_straight_line_force() {
-        let (drive, _) = axle_force(8000.0, 0.0, 4000.0, 1.0, 0.87);
-        let (_, lateral) = axle_force(0.0, 0.22, 4000.0, 1.0, 0.87);
-        let (mixed_x, mixed_y) = axle_force(8000.0, 0.22, 4000.0, 1.0, 0.87);
+        let (drive, _) = axle_force(8000.0, 0.0, 4000.0, 1.0, 0.87, 9.0);
+        let (_, lateral) = axle_force(0.0, 0.22, 4000.0, 1.0, 0.87, 9.0);
+        let (mixed_x, mixed_y) = axle_force(8000.0, 0.22, 4000.0, 1.0, 0.87, 9.0);
         assert_eq!(drive, 4000.0);
         assert!((lateral.abs() - 3480.0).abs() < 1e-8);
         assert!(mixed_x.abs() < 4000.0 && mixed_y.abs() < 3480.0);

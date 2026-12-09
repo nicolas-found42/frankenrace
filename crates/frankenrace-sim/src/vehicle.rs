@@ -36,9 +36,13 @@ pub struct RunningGear {
     pub drag_area_m2: f64,
     pub rolling_coeff: f64,
     pub road_load: Option<[f64; 3]>,
+    /// Forward road speed at which the factory governor cuts propulsion, in m/s.
+    pub governed_speed_mps: Option<f64>,
     pub tire_mu: f64,
     /// Lateral peak coefficient, with the longitudinal coefficient as fallback.
     pub lateral_mu: Option<f64>,
+    /// Front and rear load-normalized lateral force slopes in rad⁻¹.
+    pub cornering_stiffness_per_load: [f64; 2],
     pub drive_efficiency: f64,
     pub shift_time_s: f64,
 }
@@ -69,6 +73,7 @@ struct Fields {
     lift_area_m2: Option<f64>,
     tire_radius_m: Option<f64>,
     road_load: Option<[f64; 3]>,
+    governed_speed_mps: Option<f64>,
     drag_area_m2: Option<f64>,
     tire_mu: Option<f64>,
     lateral_mu: Option<f64>,
@@ -99,10 +104,10 @@ fn donor() -> &'static Profiles {
         let mut rows: Profiles =
             serde_json::from_str(include_str!("../../../assets/gt_stock.json"))
                 .expect("Gran Turismo specifications");
-        let ford: Profiles =
+        let additional: Profiles =
             serde_json::from_str(include_str!("../../../assets/additional_stock.json"))
-                .expect("Ford Racing specifications");
-        rows.extend(ford);
+                .expect("additional vehicle specifications");
+        rows.extend(additional);
         rows
     })
 }
@@ -110,9 +115,10 @@ fn donor() -> &'static Profiles {
 impl RunningGear {
     pub(crate) fn for_model(car: &CarModelSpec) -> Self {
         let catalog = mc3_handling_catalog();
+        let mc3 = catalog.by_mc3_code(&car.code);
         let donor_handling = catalog.handling_for_car(car);
         let mut v = Self {
-            source: if catalog.by_mc3_code(&car.code).is_some() {
+            source: if mc3.is_some() {
                 "MC3 game data + estimates"
             } else {
                 "Class estimate"
@@ -134,7 +140,7 @@ impl RunningGear {
             torque_nm: 0.0,
             torque_curve: &[],
             torque_rpm: 0.0,
-            redline_rpm: 0.0,
+            redline_rpm: mc3.map_or(0.0, |row| row.max_rpm),
             gears: [0.; 8],
             gear_count: donor_handling.num_gears.clamp(1, 8) as usize,
             final_drive: 3.70,
@@ -144,8 +150,10 @@ impl RunningGear {
             drag_area_m2: 0.66 * car.width_m / 1.8,
             rolling_coeff: 0.013,
             road_load: None,
+            governed_speed_mps: None,
             tire_mu: 1.0,
             lateral_mu: None,
+            cornering_stiffness_per_load: [9.0; 2],
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         };
@@ -166,6 +174,14 @@ impl RunningGear {
             }
         }
         if v.redline_rpm <= 0.0 {
+            v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
+        }
+        if let Some(row) = published().get(&car.id)
+            && row.values.redline_rpm.is_none()
+            && row.estimated.redline_rpm.is_none()
+            && row.values.power_rpm.is_some_and(|rpm| rpm > v.redline_rpm)
+        {
+            // A higher published rating can supersede a donor's lower engine limit.
             v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
         }
         if v.torque_rpm <= 0.0 {
@@ -242,6 +258,12 @@ impl RunningGear {
         );
         if let Some(load) = f.road_load {
             self.road_load = Some(load);
+        }
+        if let Some(speed) = f
+            .governed_speed_mps
+            .filter(|speed| speed.is_finite() && *speed > 0.0)
+        {
+            self.governed_speed_mps = Some(speed);
         }
         if let Some(mu) = f.lateral_mu {
             self.lateral_mu = Some(mu);
