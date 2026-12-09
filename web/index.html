@@ -75,6 +75,11 @@
     .garage-stack { display: flex; flex-direction: column; gap: 6px; }
     .garage-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .garage-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .tune-field { display: flex; flex-direction: column; gap: 2px; }
+    .tune-hdr { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }
+    .tune-hdr span:last-child { color: #00d4ff; font-family: ui-monospace, monospace; }
+    input[type="range"] { padding: 0; accent-color: #00d4ff; cursor: pointer; }
+    .hidden { display: none; }
     .garage-preview-wrap {
       background: radial-gradient(circle at 50% 48%, #2b3342 0%, #181f2c 65%, #10151f 100%);
       border: 1px solid rgba(0, 212, 255, 0.28);
@@ -175,6 +180,60 @@
           <button id="btn-car-shuffle">Shuffle 4</button>
         </div>
         <div id="garage-info" class="sub">Loading car catalog…</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>ASSISTS &amp; TUNING GARAGE</h2>
+      <div class="garage-stack">
+        <div class="btns">
+          <button id="btn-abs">ABS: STOCK</button>
+          <button id="btn-tcs">TCS: OFF</button>
+          <button id="btn-asm">ASM: OFF</button>
+          <button id="btn-tune-reset">Reset Stock</button>
+        </div>
+        <div id="tune-sliders" class="garage-stack">
+          <div class="tune-field">
+            <div class="tune-hdr"><span>Front Springs</span><span id="val-spring-f">100%</span></div>
+            <input id="tune-spring-f" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
+          </div>
+          <div class="tune-field">
+            <div class="tune-hdr"><span>Rear Springs</span><span id="val-spring-r">100%</span></div>
+            <input id="tune-spring-r" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
+          </div>
+          <div class="tune-field">
+            <div class="tune-hdr"><span>Front / Rear ARB</span><span id="val-arb">1.0 / 1.0</span></div>
+            <div class="garage-row">
+              <input id="tune-arb-f" type="range" min="0" max="7" step="0.5" value="1" aria-label="Front ARB" />
+              <input id="tune-arb-r" type="range" min="0" max="7" step="0.5" value="1" aria-label="Rear ARB" />
+            </div>
+          </div>
+          <div class="tune-field">
+            <div class="tune-hdr"><span>Front / Rear Camber</span><span id="val-camber">-0.5° / -0.5°</span></div>
+            <div class="garage-row">
+              <input id="tune-camber-f" type="range" min="0" max="4.5" step="0.1" value="0.5" aria-label="Front Camber" />
+              <input id="tune-camber-r" type="range" min="0" max="4.5" step="0.1" value="0.5" aria-label="Rear Camber" />
+            </div>
+          </div>
+          <div class="tune-field">
+            <div class="tune-hdr"><span>Front / Rear Toe</span><span id="val-toe">+0.00° / +0.00°</span></div>
+            <div class="garage-row">
+              <input id="tune-toe-f" type="range" min="-0.5" max="0.5" step="0.05" value="0" aria-label="Front Toe" />
+              <input id="tune-toe-r" type="range" min="-0.5" max="0.5" step="0.05" value="0" aria-label="Rear Toe" />
+            </div>
+          </div>
+          <div class="tune-field">
+            <div class="tune-hdr"><span id="lbl-lsd">Driven LSD (Init/Acc/Dec)</span><span id="val-lsd">0 / 0 / 0</span></div>
+            <div class="garage-btns">
+              <input id="tune-lsd-init" type="range" min="0" max="60" step="2" value="0" aria-label="LSD Initial" />
+              <input id="tune-lsd-accel" type="range" min="0" max="60" step="2" value="0" aria-label="LSD Accel" />
+              <input id="tune-lsd-decel" type="range" min="0" max="60" step="2" value="0" aria-label="LSD Decel" />
+            </div>
+          </div>
+          <div id="tune-awd-wrap" class="tune-field hidden">
+            <div class="tune-hdr"><span>AWD VCD Split</span><span id="val-awd">30% F / 70% R</span></div>
+            <input id="tune-awd-split" type="range" min="10" max="50" step="5" value="30" />
+          </div>
+        </div>
       </div>
     </div>
     <div class="card">

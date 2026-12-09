@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use frankenrace_render::{MapFetchRequest, RenderResources, render_race_canvas};
 use frankenrace_sim::{
-    CityFilter, GameFilter, GamepadInput, InputState, ROSTER, WORLD_UNITS_PER_METER, WeekendSim,
-    car_catalog, track_catalog,
+    CityFilter, GameFilter, GamepadInput, GarageSetup, InputState, ROSTER, WORLD_UNITS_PER_METER,
+    WeekendSim, car_catalog, track_catalog,
 };
 use imaging::{
     BlurredRoundedRect, ClipRef, FillRef, GeometryRef, GlyphRunRef, GroupRef, PaintSink,
@@ -966,6 +966,189 @@ fn sync_garage_dom(doc: &web_sys::Document, st: &WasmState) {
             running_gear.source,
         )));
     }
+    sync_tuning_dom(doc, st);
+}
+
+fn sync_tuning_dom(doc: &web_sys::Document, st: &WasmState) {
+    let slot = st.garage_slot.min(ROSTER.len() - 1);
+    let setup = st.sim.slot_setup(slot);
+    let gear = st.sim.effective_running_gear_for_slot(slot);
+    let susp = gear.effective_suspension();
+    let is_fwd = gear.front_drive_fraction > 0.5;
+
+    let set_text = |id: &str, text: &str| {
+        if let Some(el) = doc.get_element_by_id(id) {
+            el.set_text_content(Some(text));
+        }
+    };
+    let set_val = |id: &str, val: f64| {
+        if let Some(inp) = doc
+            .get_element_by_id(id)
+            .and_then(|e| e.dyn_into::<HtmlInputElement>().ok())
+        {
+            inp.set_value(&format!("{val:.2}"));
+        }
+    };
+
+    set_text("btn-abs", &format!("ABS: {}", setup.assists.abs_mode.label()));
+    let tcs_txt = if setup.assists.tcs_clamped() == 0 {
+        "TCS: OFF".to_string()
+    } else {
+        format!("TCS: {}", setup.assists.tcs_clamped())
+    };
+    set_text("btn-tcs", &tcs_txt);
+    set_text(
+        "btn-asm",
+        if setup.assists.asm_enabled { "ASM: ON" } else { "ASM: OFF" },
+    );
+
+    if let Some(wrap) = doc.get_element_by_id("tune-sliders") {
+        let _ = wrap.set_attribute(
+            "class",
+            if gear.is_motorcycle { "garage-stack hidden" } else { "garage-stack" },
+        );
+    }
+
+    set_val("tune-spring-f", setup.front_spring_scale);
+    set_val("tune-spring-r", setup.rear_spring_scale);
+    set_val("tune-arb-f", setup.front_stabilizer);
+    set_val("tune-arb-r", setup.rear_stabilizer);
+    set_val("tune-camber-f", setup.camber_front_deg);
+    set_val("tune-camber-r", setup.camber_rear_deg);
+    set_val("tune-toe-f", setup.toe_front_deg);
+    set_val("tune-toe-r", setup.toe_rear_deg);
+
+    set_text(
+        "val-spring-f",
+        &format!(
+            "{:.1} kN/m ({:.0}%)",
+            susp.front_spring_rate_n_m / 1000.0,
+            setup.front_spring_scale * 100.0
+        ),
+    );
+    set_text(
+        "val-spring-r",
+        &format!(
+            "{:.1} kN/m ({:.0}%)",
+            susp.rear_spring_rate_n_m / 1000.0,
+            setup.rear_spring_scale * 100.0
+        ),
+    );
+    set_text(
+        "val-arb",
+        &format!("{:.1} / {:.1}", setup.front_stabilizer, setup.rear_stabilizer),
+    );
+    set_text(
+        "val-camber",
+        &format!("-{:.1}° / -{:.1}°", setup.camber_front_deg, setup.camber_rear_deg),
+    );
+    set_text(
+        "val-toe",
+        &format!("{:+.2}° / {:+.2}°", setup.toe_front_deg, setup.toe_rear_deg),
+    );
+
+    let (lsd_i, lsd_a, lsd_d) = if is_fwd {
+        set_text("lbl-lsd", "Front LSD (I/A/D)");
+        (setup.lsd_front_initial, setup.lsd_front_accel, setup.lsd_front_decel)
+    } else {
+        set_text("lbl-lsd", "Rear LSD (I/A/D)");
+        (setup.lsd_rear_initial, setup.lsd_rear_accel, setup.lsd_rear_decel)
+    };
+    set_val("tune-lsd-init", lsd_i);
+    set_val("tune-lsd-accel", lsd_a);
+    set_val("tune-lsd-decel", lsd_d);
+    set_text("val-lsd", &format!("{lsd_i:.0} / {lsd_a:.0} / {lsd_d:.0}"));
+
+    if let Some(wrap) = doc.get_element_by_id("tune-awd-wrap") {
+        let _ = wrap.set_attribute(
+            "class",
+            if gear.is_awd() { "tune-field" } else { "tune-field hidden" },
+        );
+    }
+    set_val("tune-awd-split", setup.awd_front_pct);
+    let f_pct = setup.awd_front_pct.round() as i32;
+    set_text("val-awd", &format!("{f_pct}% F / {}% R", 100 - f_pct));
+}
+
+fn bind_range_slider(
+    doc: &web_sys::Document,
+    id: &'static str,
+    state: Rc<RefCell<WasmState>>,
+    apply: impl Fn(&mut GarageSetup, bool, f64) + 'static,
+) {
+    if let Some(el) = doc.get_element_by_id(id) {
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(inp) = d_c
+                .get_element_by_id(id)
+                .and_then(|e| e.dyn_into::<HtmlInputElement>().ok())
+                && let Ok(val) = inp.value().parse::<f64>()
+                && let Ok(mut st) = state.try_borrow_mut()
+            {
+                let slot = st.garage_slot.min(ROSTER.len() - 1);
+                let is_fwd = st.sim.effective_running_gear_for_slot(slot).front_drive_fraction > 0.5;
+                let mut setup = st.sim.slot_setup(slot);
+                apply(&mut setup, is_fwd, val);
+                setup.customized = true;
+                st.sim.set_slot_setup(slot, setup);
+                sync_tuning_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("input", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+}
+
+fn bind_tuning_controls(doc: &web_sys::Document, state: Rc<RefCell<WasmState>>) {
+    let d_abs = doc.clone();
+    bind_button(doc, "btn-abs", Rc::clone(&state), move |st| {
+        let s = st.garage_slot.min(ROSTER.len() - 1);
+        let mut a = st.sim.slot_assists[s];
+        a.abs_mode = a.abs_mode.next();
+        st.sim.set_slot_assists(s, a);
+        sync_tuning_dom(&d_abs, st);
+    });
+    let d_tcs = doc.clone();
+    bind_button(doc, "btn-tcs", Rc::clone(&state), move |st| {
+        let s = st.garage_slot.min(ROSTER.len() - 1);
+        let mut a = st.sim.slot_assists[s];
+        a.tcs_level = (a.tcs_clamped() + 1) % 6;
+        st.sim.set_slot_assists(s, a);
+        sync_tuning_dom(&d_tcs, st);
+    });
+    let d_asm = doc.clone();
+    bind_button(doc, "btn-asm", Rc::clone(&state), move |st| {
+        let s = st.garage_slot.min(ROSTER.len() - 1);
+        let mut a = st.sim.slot_assists[s];
+        a.asm_enabled = !a.asm_enabled;
+        st.sim.set_slot_assists(s, a);
+        sync_tuning_dom(&d_asm, st);
+    });
+    let d_rst = doc.clone();
+    bind_button(doc, "btn-tune-reset", Rc::clone(&state), move |st| {
+        let s = st.garage_slot.min(ROSTER.len() - 1);
+        st.sim.reset_slot_setup(s);
+        sync_tuning_dom(&d_rst, st);
+    });
+
+    bind_range_slider(doc, "tune-spring-f", Rc::clone(&state), |s, _, v| s.front_spring_scale = v);
+    bind_range_slider(doc, "tune-spring-r", Rc::clone(&state), |s, _, v| s.rear_spring_scale = v);
+    bind_range_slider(doc, "tune-arb-f", Rc::clone(&state), |s, _, v| s.front_stabilizer = v);
+    bind_range_slider(doc, "tune-arb-r", Rc::clone(&state), |s, _, v| s.rear_stabilizer = v);
+    bind_range_slider(doc, "tune-camber-f", Rc::clone(&state), |s, _, v| s.camber_front_deg = v);
+    bind_range_slider(doc, "tune-camber-r", Rc::clone(&state), |s, _, v| s.camber_rear_deg = v);
+    bind_range_slider(doc, "tune-toe-f", Rc::clone(&state), |s, _, v| s.toe_front_deg = v);
+    bind_range_slider(doc, "tune-toe-r", Rc::clone(&state), |s, _, v| s.toe_rear_deg = v);
+    bind_range_slider(doc, "tune-lsd-init", Rc::clone(&state), |s, fwd, v| {
+        if fwd { s.lsd_front_initial = v; } else { s.lsd_rear_initial = v; }
+    });
+    bind_range_slider(doc, "tune-lsd-accel", Rc::clone(&state), |s, fwd, v| {
+        if fwd { s.lsd_front_accel = v; } else { s.lsd_rear_accel = v; }
+    });
+    bind_range_slider(doc, "tune-lsd-decel", Rc::clone(&state), |s, fwd, v| {
+        if fwd { s.lsd_front_decel = v; } else { s.lsd_rear_decel = v; }
+    });
+    bind_range_slider(doc, "tune-awd-split", state, |s, _, v| s.awd_front_pct = v);
 }
 
 fn bind_garage_controls(doc: &web_sys::Document, state: Rc<RefCell<WasmState>>) {
@@ -1059,4 +1242,5 @@ fn bind_garage_controls(doc: &web_sys::Document, state: Rc<RefCell<WasmState>>) 
         st.sim.shuffle_grid_models(filter);
         sync_garage_dom(&d_shuf, st);
     });
+    bind_tuning_controls(doc, state);
 }
