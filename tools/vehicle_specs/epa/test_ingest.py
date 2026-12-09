@@ -4,9 +4,12 @@ from pathlib import Path
 
 from ingest import (
     ROOT,
+    accepted_profile,
     build,
     family_consensus,
+    rate_stock_fields,
     read_inputs,
+    stock_profiles,
     strict_identity,
     target_tuple,
     to_si,
@@ -21,8 +24,9 @@ class EpaAuditTest(unittest.TestCase):
         known = json.loads((here / "known-road-load.json").read_text())
         catalog = json.loads((ROOT / "assets/cars/catalog.json").read_text())["cars"]
         existing = json.loads((ROOT / "assets/vehicle_specs.json").read_text())
+        stock = stock_profiles(ROOT / "assets" / name for name in ("gt_stock.json", "additional_stock.json"))
         cls.rows = read_inputs()
-        cls.accepted, cls.discovery, cls.audit = build(cls.rows, catalog, cls.anchors, known, {}, existing)
+        cls.accepted, cls.discovery, cls.audit = build(cls.rows, catalog, cls.anchors, known, {}, existing, stock)
         cls.decisions = cls.audit["decisions"]
 
     def test_source_coverage_and_review_funnel(self):
@@ -77,6 +81,57 @@ class EpaAuditTest(unittest.TestCase):
         rows = {"coupe": [{"target_original_abc": ["40", "0.60", "0.015"]}],
                 "convertible": [{"target_original_abc": ["", "", ""]}]}
         self.assertEqual(family_consensus(rows, rows), "observed_family_target_incomplete")
+
+    def test_two_stock_power_corrections_have_traceable_raw_ratings(self):
+        power = self.audit["stock_field_qualification"]["power_kw"]
+        self.assertEqual(power["accepted_ids"], [
+            "midnight-club-3-remix/mc3_vp_g500_03", "midnight-club-3-remix/mc3_vp_silverado_ss_04",
+        ])
+        self.assertEqual(self.audit["stock_field_qualification"]["front_drive_fraction"]["accepted_ids"], [])
+        for ident, hp, kw, tests in (
+            (power["accepted_ids"][0], 292, 217.7443625020229, {"1044916", "1044882"}),
+            (power["accepted_ids"][1], 345, 257.2664556958832, {"1050462", "1050461"}),
+        ):
+            profile = accepted_profile(self.accepted[ident])
+            self.assertAlmostEqual(profile["power_kw"], kw)
+            self.assertIn(f"{hp} mechanical hp", profile["field_sources"]["power_kw"])
+            rows = self.decisions[ident]["strict_rows"]
+            self.assertEqual({row["rated_hp"] for row in rows}, {hp})
+            self.assertEqual({row["test_id"] for row in rows}, tests)
+            self.assertEqual({row["drive"] for row in rows}, {"4"})
+            self.assertNotIn("mass_kg", profile)
+            self.assertNotIn("front_drive_fraction", profile)
+
+    def test_rated_fields_are_independent_of_coastdown_consensus(self):
+        ident = "gran-turismo-4/gt4_acra0012"
+        anchor = self.anchors[ident]
+        source_row = self.decisions[ident]["strict_rows"][0]
+        conflicting_records = [
+            dict(source_row, target_original_abc=["1", "0", "0.08"]),
+            dict(source_row, target_original_abc=["2", "0", "0.08"]),
+            dict(source_row, target_original_abc=["", "", ""]),
+        ]
+        rating = rate_stock_fields(anchor, conflicting_records, {}, {
+            "front_drive_fraction": 0.0, "front_drive_fraction_estimated": True,
+        })
+        self.assertEqual(rating["power_kw"]["status"], "candidate")
+        self.assertEqual(rating["front_drive_fraction"]["status"], "candidate")
+        self.assertEqual(rating["front_drive_fraction"]["binary_front_drive_fraction"], 1.0)
+        untraceable = [dict(source_row, test_id="")]
+        rating = rate_stock_fields(anchor, untraceable, {}, {})
+        self.assertEqual(rating["power_kw"]["status"], "source_record_untraceable")
+
+    def test_authored_power_and_unverified_torque_curves_are_preserved(self):
+        ident = "gran-turismo-4/gt4_pont0002"
+        anchor = self.anchors[ident]
+        rows = self.decisions[ident]["strict_rows"]
+        assessment = self.decisions[ident]["stock_field_assessment"]["power_kw"]
+        self.assertEqual(assessment["status"], "corroborated_donor_rating_retained")
+        self.assertEqual(assessment["torque_curve_compatibility"], "unverified_existing_curve_retained")
+        rating = rate_stock_fields(anchor, rows, {}, {"power_kw": 150, "torque_curve": [[1000, 200]]})
+        self.assertEqual(rating["power_kw"]["status"], "held_for_donor_curve_compatibility")
+        rating = rate_stock_fields(anchor, rows, {"estimated": {"power_kw": 150}}, {})
+        self.assertEqual(rating["power_kw"]["status"], "authored_rating_retained")
 
 
 if __name__ == "__main__":

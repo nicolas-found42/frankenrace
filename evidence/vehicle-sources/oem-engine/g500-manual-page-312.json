@@ -1,0 +1,36 @@
+{
+  "source": "Mercedes-Benz USA, 2003 G-Class Operator's Manual, Technical data — Engine",
+  "market": "United States",
+  "year": 2003,
+  "page": 312,
+  "rows": [
+    {
+      "model": "G 500",
+      "type": "463.249",
+      "engine": "113",
+      "displacement_cuin": 303.0,
+      "power_label": "Output acc. to SAE J 1349",
+      "power": "292 hp/5500 rpm",
+      "power_si": "218 kW/5500 rpm",
+      "torque_label": "Maximum torque acc. to SAE J 1349",
+      "torque": "454 Nm/2800 rpm",
+      "torque_us": "336 ft.lb/2800 rpm",
+      "limit_label": "Maximum engine speed",
+      "limit": "6000 rpm"
+    },
+    {
+      "model": "G 55 AMG",
+      "type": "463.246",
+      "engine": "113",
+      "displacement_cuin": 331.8,
+      "power_label": "Output acc. to SAE J 1349",
+      "power": "349 hp/5500 rpm",
+      "power_si": "260 kW/5500 rpm",
+      "torque_label": "Maximum torque acc. to SAE J 1349",
+      "torque": "525 Nm/2600 rpm",
+      "torque_us": "387 ft.lb/2600 rpm",
+      "limit_label": "Maximum engine speed",
+      "limit": "6000 rpm"
+    }
+  ]
+}

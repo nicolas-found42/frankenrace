@@ -19,6 +19,10 @@ ROOT = HERE.parents[2]
 LBF_N = Decimal("4.4482216152605")
 MPH_MPS = Decimal("0.44704")
 LB_KG = Decimal("0.45359237")
+MECHANICAL_HP_KW = Decimal("0.74569987158227022")
+REVIEWED_SCOPES = {"single_native_configuration", "proven_invariant_variants"}
+EPA_DRIVEN_AXLE = {"F": 1.0, "R": 0.0}
+RATED_FIELDS = ("power_kw", "front_drive_fraction")
 
 MODERN = {
     "year": "MDLYR_DT", "maker": "VI_MFR_NM", "model": "CL_NM",
@@ -295,6 +299,87 @@ def locator(row):
     return f"{path}, line {row['line']}, vehicle {row['vehicle_id']}, test {row.get('test_id') or 'unknown'}"
 
 
+def close_power(value, rated_kw):
+    difference = abs(value - rated_kw)
+    return difference <= 1.0 and difference <= rated_kw * 0.01
+
+
+def authored_value(profile, key):
+    estimated = profile.get("estimated")
+    return profile.get(key, estimated.get(key) if isinstance(estimated, dict) else None)
+
+
+def reviewed_configuration(matches, anchor):
+    if not matches:
+        return "no_exact_epa_configuration"
+    if {row["transmission"] for row in matches} != set(anchor["transmissions"]):
+        return "missing_permissible_transmission"
+    if not all(row["vehicle_id"] and row.get("test_id") for row in matches):
+        return "source_record_untraceable"
+    if anchor["scope"] not in REVIEWED_SCOPES:
+        return "native_or_test_grade_unresolved"
+    return "qualified"
+
+
+def rated_power_status(rated_kw, authored, donor, has_curve):
+    if authored is not None:
+        return "authored_rating_retained"
+    if donor is not None and close_power(donor, rated_kw):
+        return "corroborated_donor_rating_retained"
+    if has_curve:
+        return "held_for_donor_curve_compatibility"
+    return "candidate"
+
+
+def driven_axle_status(front_fraction, authored, donor, fallback):
+    if front_fraction is None:
+        return "no_binary_driven_axle"
+    if authored is not None:
+        return "authored_fraction_retained"
+    if donor is not None:
+        return "corroborated_donor_fraction_retained" if donor == front_fraction else "donor_fraction_conflict"
+    if fallback is None:
+        return "runtime_fallback_unverified"
+    return "candidate" if fallback != front_fraction else "runtime_fallback_already_matches"
+
+
+def rate_stock_fields(anchor, matches, existing, donor):
+    qualification = reviewed_configuration(matches, anchor)
+    rated_kw = float(Decimal(anchor["rated_hp"]) * MECHANICAL_HP_KW)
+    authored_power = authored_value(existing, "power_kw")
+    donor_power = donor.get("power_kw")
+    has_curve = bool(authored_value(existing, "torque_curve") or donor.get("torque_curve"))
+    fraction = EPA_DRIVEN_AXLE.get(anchor["drive"])
+    authored_axle = authored_value(existing, "front_drive_fraction")
+    axle_estimated = donor.get("front_drive_fraction_estimated")
+    donor_axle = donor.get("front_drive_fraction") if not axle_estimated else None
+    fallback_axle = donor.get("front_drive_fraction") if axle_estimated else None
+    power_status = qualification
+    axle_status = qualification
+    if qualification == "qualified":
+        power_status = rated_power_status(rated_kw, authored_power, donor_power, has_curve)
+        axle_status = driven_axle_status(fraction, authored_axle, donor_axle, fallback_axle)
+    return {
+        "power_kw": {
+            "status": power_status,
+            "anchor_rated_hp": anchor["rated_hp"],
+            "mechanical_hp_kw": str(MECHANICAL_HP_KW),
+            "rated_kw": rated_kw,
+            "authored_power_kw": authored_power,
+            "donor_power_kw": donor_power,
+            "torque_curve_compatibility": "unverified_existing_curve_retained" if has_curve else "no_curve",
+        },
+        "front_drive_fraction": {
+            "status": axle_status,
+            "epa_drive_code": anchor["drive"],
+            "binary_front_drive_fraction": fraction,
+            "authored_front_drive_fraction": authored_axle,
+            "donor_front_drive_fraction": donor_axle,
+            "tracked_fallback_front_drive_fraction": fallback_axle,
+        },
+    }
+
+
 MARKET = re.compile(r"(?<![A-Za-z])(?:U\.S\.(?:A\.)?|USA|US|United States)(?![A-Za-z])")
 DISPLACEMENT = re.compile(r"\b(\d{1,2}\.\d{1,3})\s*(?:-\s*)?(?:L|liters?|litres?)\b", re.IGNORECASE)
 RATED_HP = re.compile(r"\b(\d{2,4})\s*(?:(?:SAE)(?:\s+net)?\s+)?(?:bhp|hp)\b", re.IGNORECASE)
@@ -408,7 +493,8 @@ def inspect(rows, year, pattern):
         print(json.dumps([*key, tests]))
 
 
-def build(rows, catalog, anchors, known, native, existing):
+def build(rows, catalog, anchors, known, native, existing, stock=None):
+    stock = stock or {}
     by_year = defaultdict(list)
     for row in rows:
         by_year[row["year"]].append(row)
@@ -419,6 +505,7 @@ def build(rows, catalog, anchors, known, native, existing):
     discovery = {}
     automatic = {}
     families = {}
+    rating_status_counts = {field: Counter() for field in RATED_FIELDS}
     for car in catalog:
         id = car["id"]
         found = discover(car, native.get(id, ""), search_groups, search_index)
@@ -476,24 +563,34 @@ def build(rows, catalog, anchors, known, native, existing):
             status = "missing_target_coefficients_in_configuration"
         elif not all(row["vehicle_id"] and row.get("test_id") for row in matches):
             status = "source_record_untraceable"
-        elif anchor["scope"] not in {"single_native_configuration", "proven_invariant_variants"}:
+        elif anchor["scope"] not in REVIEWED_SCOPES:
             status = "native_or_test_grade_unresolved"
         elif car["id"] in known:
             status = "existing_overlay"
         else:
             status = "candidate"
-            selected = next(iter(values))
-            candidates[car["id"]] = {
+        rating = rate_stock_fields(anchor, matches, existing.get(id, {}), stock.get(id, {}))
+        for field, assessment in rating.items():
+            rating_status_counts[field][assessment["status"]] += 1
+        stock_fields = {
+            field: rating[field][key]
+            for field, key in (("power_kw", "rated_kw"), ("front_drive_fraction", "binary_front_drive_fraction"))
+            if rating[field]["status"] == "candidate"
+        }
+        if status == "candidate" or stock_fields:
+            candidates[id] = {
                 "name": car["name"],
-                "source": "EPA target road load; configuration-matched",
-                "road_load": to_si(selected),
                 "references": sorted(set(anchor["references"]) | {row["source"] for row in matches}),
                 "evidence": {"anchor": anchor, "target_si_order": ["N", "N/(m/s)", "N/(m/s)^2"],
                              "epa_records": [audit_row(row) for row in matches]},
+                **stock_fields,
             }
+            if status == "candidate":
+                candidates[id]["road_load"] = to_si(next(iter(values)))
         coverage[status] += 1
         decisions[car["id"]] = {
             "status": status, "anchor": anchor,
+            "stock_field_assessment": rating,
             "all_discovered_family_rows_status": family_consensus(
                 [group for group in family_keys
                  if group[0] == year and normalize_label(group[1]) == normalize_label(anchor["maker"])],
@@ -520,7 +617,8 @@ def build(rows, catalog, anchors, known, native, existing):
                             "reviewed_exact_year_target_leads": len(automatic),
                             "status_counts": dict(Counter(value["status"] for value in automatic.values())),
                             "also_has_reviewed_anchor": sorted(set(automatic) & set(decisions)),
-                            "manually_accepted": sorted(candidates),
+                            "manually_accepted": sorted(ident for ident, profile in candidates.items()
+                                                        if "road_load" in profile),
                             "automatically_accepted": [],
                         },
                         "existing_asset_candidate_audit": automatic,
@@ -533,12 +631,44 @@ def build(rows, catalog, anchors, known, native, existing):
                             "eligible_without_complete_family_proof": 0,
                         },
                         "existing_asset_family_audit": families,
+                        "stock_field_qualification": {
+                            field: {
+                                "accepted_ids": sorted(ident for ident, profile in candidates.items() if field in profile),
+                                "status_counts": dict(rating_status_counts[field]),
+                            }
+                            for field in RATED_FIELDS
+                        },
                         "decisions": decisions}
 
 
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+
+
+def accepted_profile(profile):
+    rows = profile["evidence"]["epa_records"]
+    locations = "; ".join(locator(row) for row in rows)
+    field_locations = {
+        "road_load": locations,
+        "power_kw": f"VC_RTD_HP_MSR, {profile['evidence']['anchor']['rated_hp']} mechanical hp; {locations}",
+        "front_drive_fraction": f"DRV_SYS_CD, {profile['evidence']['anchor']['drive']}; {locations}",
+    }
+    fields = {field: profile[field] for field in ("road_load", *RATED_FIELDS) if field in profile}
+    return {
+        "source": "US EPA Test Car List and independent manufacturer specifications",
+        "references": profile["references"],
+        "field_sources": {field: field_locations[field] for field in fields},
+        **fields,
+    }
+
+
+def stock_profiles(paths):
+    profiles = defaultdict(dict)
+    for path in paths:
+        for ident, profile in json.loads(path.read_text()).items():
+            profiles[ident].update(profile)
+    return profiles
 
 
 def main():
@@ -556,6 +686,8 @@ def main():
     else:
         catalog = json.loads(args.catalog.read_text())["cars"]
         existing = json.loads(args.vehicle_specs.read_text())
+        donor_paths = (ROOT / "assets/gt_stock.json", ROOT / "assets/additional_stock.json")
+        stock = stock_profiles(donor_paths)
         anchors = json.loads((HERE / "anchors.json").read_text())
         known = json.loads((HERE / "known-road-load.json").read_text())
         native = {}
@@ -564,10 +696,11 @@ def main():
                 key: (value.get("native_label") or "")
                 for key, value in json.loads(args.native_profiles.read_text())["profiles"].items()
             }
-        candidates, discovery, audit = build(rows, catalog, anchors, known, native, existing)
+        candidates, discovery, audit = build(rows, catalog, anchors, known, native, existing, stock)
         for input_name, path in (
             ("catalog", args.catalog),
             ("vehicle_specs", args.vehicle_specs),
+            *((path.stem, path) for path in donor_paths),
             ("native_donor_labels", args.native_profiles),
             ("anchors", HERE / "anchors.json"),
             ("known_overlays", HERE / "known-road-load.json"),
@@ -585,17 +718,7 @@ def main():
             ):
                 write_json(args.audit_dir / file, data)
         if args.evidence_dir:
-            accepted = {
-                ident: {
-                    "source": "US EPA Test Car List target road load",
-                    "references": value["references"],
-                    "field_sources": {"road_load": "; ".join(
-                        locator(row) for row in value["evidence"]["epa_records"]
-                    )},
-                    "road_load": value["road_load"],
-                }
-                for ident, value in candidates.items()
-            }
+            accepted = {ident: accepted_profile(value) for ident, value in candidates.items()}
             write_json(args.evidence_dir / "accepted.json", accepted)
             compact = {key: value for key, value in audit.items()
                        if key not in ("decisions", "existing_asset_candidate_audit",
@@ -603,6 +726,7 @@ def main():
             compact["decisions"] = {
                 ident: {
                     "status": decision["status"],
+                    "stock_field_assessment": decision["stock_field_assessment"],
                     "all_discovered_family_rows_status": decision["all_discovered_family_rows_status"],
                     "loose_name_matches": decision["loose_name_matches"],
                     "matching_configuration_count": decision["matching_configuration_count"],
@@ -610,6 +734,7 @@ def main():
                         {
                             "locator": locator(row), "source": row["source"],
                             "gearbox": row["transmission"], "engine_code": row.get("engine_code"),
+                            "rated_hp": row["rated_hp"], "drive": row["drive"],
                             "target_original_abc": row["target_original_abc"],
                             "equivalent_test_weight_lb": row.get("equivalent_weight_lb"),
                         }

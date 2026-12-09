@@ -13,6 +13,7 @@ The adapter scanned all 1,262 catalog IDs against 52,865 EPA test records from U
 | Independently reviewed configurations | 20 |
 | At least one exact EPA test-configuration join | 19 |
 | Newly accepted after independent review | 9 |
+| Independently corroborated manufacturer power additions | 2 |
 
 The full-roster pass uses catalog strings and codes. It strips generic labels and ignores opaque donor codes as model names. Exact-year leads come from documented catalog model years. Code suffixes can suggest a year for search. For models with no year, the audit can show cross-year leads. Search alone establishes neither grade nor U.S. identity.
 
@@ -36,6 +37,19 @@ An independent anchor establishes the U.S. year, body or grade, displacement, ra
 | 2007 Aston Martin V8 Vantage Roadster | EPA gearbox-specific records do not identify the convertible body. |
 
 Target road load uses (F(v)=A+Bv+Cv^2). EPA publishes target coefficients in lbf, lbf/mph, and lbf/mph². The adapter multiplies A by 4.4482216152605 N/lbf, divides B by 0.44704 m/s per mph after that force conversion, and divides C by the square of that speed conversion. B can legitimately be negative in a fitted polynomial. These are target road-load coefficients. Dynamometer set coefficients and early dynamometer horsepower settings have separate fields and supply no substitutions. Equivalent test weight in QA is the assigned dynamometer test inertia in pounds and is unsuitable as curb mass. Late-2009 source rows carry liters and separate gearbox type/count fields, so the full audit retains both source values and normalized lookup keys. [2000–2009 field definitions](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-for-model-years-2000-2009_1.pdf) · [1999 and earlier field definitions](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-model-years-1999-and-earlier.pdf) · [EPA road-load procedure](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-U/part-1066/subpart-D/section-1066.305)
+
+## Engine power and driven axle
+
+The EPA test vehicle rated horsepower field `VC_RTD_HP_MSR` corroborates the U.S. manufacturer's engine rating. One mechanical hp equals 0.74569987158227022 kW. The dynamometer horsepower field represents a separate test setup value. Rated-field eligibility requires traceable records and a reviewed configuration match across eligible gearboxes. It runs independently of road-load agreement and retains authored direct and estimated power. A donor rating is corroborated if it is within both 1% and 1 kW of the manufacturer figure. The adapter flags retained torque curves whose compatibility is unverified. A conflicting donor power rating with an unverified curve requires further review before applying new power. [EPA rated horsepower field definition](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-for-model-years-2000-2009_1.pdf#page=3)
+
+| Tested configuration | Original rating | Published overlay | EPA test numbers |
+| --- | ---: | ---: | --- |
+| 2003 Mercedes-Benz G500 5.0 AWD | 292 hp | 217.744 kW | 1044916, 1044882 |
+| 2004 Chevrolet Silverado SS 6.0 AWD | 345 hp | 257.266 kW | 1050462, 1050461 |
+
+The pre-import runtime had selected 671.130 kW and 745.700 kW, respectively. The program reviewed all 20 existing anchors and retained seven authored ratings and three corroborated donor ratings. Seven controls have unresolved configurations, and one has no exact EPA test row. Both power additions already qualified for road load. [Mercedes-Benz model-year certification letter](https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7) · [Chevrolet model-year specification](https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2)
+
+No driven-axle fractions qualified. The EPA four-wheel-drive code supplies no torque split. A new front- or rear-drive fraction requires independent configuration corroboration, no authored or donor axle value, and a materially different estimated fraction in the tracked original donor input. The importer reads only pre-overlay tracked assets for the comparison, so a compiled runtime result cannot change eligibility or QA.
 
 ## Reproduce from repository root
 

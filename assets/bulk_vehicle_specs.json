@@ -14,7 +14,7 @@
       4.22592993915787,
       0.39286049271830314
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "gran-turismo-4/gt4_acra0012": {
     "field_sources": {
@@ -31,7 +31,7 @@
       4.292597541211927,
       0.3777247910158416
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "gran-turismo-4/gt4_acra0014": {
     "field_sources": {
@@ -49,7 +49,7 @@
       2.5124730624849594,
       0.3743860332873574
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "gran-turismo-4/gt4_fdeu0005": {
     "field_sources": {
@@ -151,14 +151,69 @@
       2.423218078839454,
       0.5055769536319284
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-3-remix/mc3_vp_g500_03": {
     "field_sources": {
+      "power_kw": {
+        "epa": "VC_RTD_HP_MSR, 292 mechanical hp; 03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882"
+      },
+      "power_rpm": {
+        "oem-engine": {
+          "hash_scope": "reviewed factual receipt",
+          "locator": "printed page 312, Technical data — Engine, G 500 (463.249) column",
+          "source_label": "Output acc. to SAE J 1349",
+          "source_sha256": "866a43642393889eec7d2b8ee82e6f9aa1fb9f86f4623d81bb7da910872676e4",
+          "source_url": "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+          "source_value": "292 hp/5500 rpm",
+          "unit": "rpm",
+          "value": 5500
+        }
+      },
+      "redline_rpm": {
+        "oem-engine": {
+          "hash_scope": "reviewed factual receipt",
+          "interpretation": "Published maximum engine speed as a modeled limit; fuel-cut behavior is unspecified.",
+          "locator": "printed page 312, Technical data — Engine, G 500 (463.249) column",
+          "source_label": "Maximum engine speed",
+          "source_sha256": "866a43642393889eec7d2b8ee82e6f9aa1fb9f86f4623d81bb7da910872676e4",
+          "source_url": "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+          "source_value": "6000 rpm",
+          "unit": "rpm",
+          "value": 6000
+        }
+      },
       "road_load": {
         "epa": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882"
+      },
+      "torque_nm": {
+        "oem-engine": {
+          "hash_scope": "reviewed factual receipt",
+          "locator": "printed page 312, Technical data — Engine, G 500 (463.249) column",
+          "source_label": "Maximum torque acc. to SAE J 1349",
+          "source_sha256": "866a43642393889eec7d2b8ee82e6f9aa1fb9f86f4623d81bb7da910872676e4",
+          "source_url": "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+          "source_value": "454 Nm/2800 rpm",
+          "unit": "N·m",
+          "value": 454
+        }
+      },
+      "torque_rpm": {
+        "oem-engine": {
+          "hash_scope": "reviewed factual receipt",
+          "locator": "printed page 312, Technical data — Engine, G 500 (463.249) column",
+          "source_label": "Maximum torque acc. to SAE J 1349",
+          "source_sha256": "866a43642393889eec7d2b8ee82e6f9aa1fb9f86f4623d81bb7da910872676e4",
+          "source_url": "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+          "source_value": "454 Nm/2800 rpm",
+          "unit": "rpm",
+          "value": 2800
+        }
       }
     },
+    "power_kw": 217.7443625020229,
+    "power_rpm": 5500,
+    "redline_rpm": 6000,
     "references": [
       "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7",
       "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
@@ -170,16 +225,79 @@
       8.726789108875977,
       0.9123934536552953
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "Mercedes-Benz USA 2003 G-Class Operator's Manual + US EPA Test Car List and independent manufacturer specifications",
+    "torque_nm": 454,
+    "torque_rpm": 2800
   },
   "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
     "field_sources": {
+      "front_drive_fraction": {
+        "oem-engine": {
+          "application_references": [
+            "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=17",
+            "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=67"
+          ],
+          "hash_scope": "source PDF",
+          "interpretation": "Nominal front torque fraction of the full-time AWD planetary differential. The viscous coupling's slip-dependent bias is unspecified here.",
+          "locator": "PDF page 93 (printed page 79), Transfer Case — NVG 149-NP3 (One Speed Automatic)",
+          "source_label": "Planetary differential normal torque split",
+          "source_sha256": "4306dc41146589b9507f08c4a8038a9a16b0def1c2e519fef891fb6db04bcb5c",
+          "source_url": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=93",
+          "source_value": "splits the torque, normally 38 percent to the front wheels and 62 percent to the rear wheels.",
+          "unit": "fraction",
+          "value": 0.38
+        }
+      },
+      "power_kw": {
+        "epa": "VC_RTD_HP_MSR, 345 mechanical hp; 04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461"
+      },
+      "power_rpm": {
+        "oem-engine": {
+          "hash_scope": "source PDF",
+          "locator": "PDF page 2, ENGINES, Vortec high-output 6000 V8 SFI for Silverado SS",
+          "source_label": "High-output Vortec 6000 horsepower",
+          "source_sha256": "737156f331b9208c86e44b4cd81138533e89b1656289d918ddcdad1b49e8c661",
+          "source_url": "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2",
+          "source_value": "345 hp @ 5200 rpm",
+          "unit": "rpm",
+          "value": 5200
+        }
+      },
       "road_load": {
         "epa": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461"
+      },
+      "torque_nm": {
+        "oem-engine": {
+          "hash_scope": "source PDF",
+          "locator": "PDF page 2, ENGINES, Vortec high-output 6000 V8 SFI for Silverado SS",
+          "source_label": "High-output Vortec 6000 torque",
+          "source_sha256": "737156f331b9208c86e44b4cd81138533e89b1656289d918ddcdad1b49e8c661",
+          "source_url": "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2",
+          "source_value": "380 lb.-ft. @ 4000 rpm",
+          "unit": "N·m",
+          "value": 515.2108203659321
+        }
+      },
+      "torque_rpm": {
+        "oem-engine": {
+          "hash_scope": "source PDF",
+          "locator": "PDF page 2, ENGINES, Vortec high-output 6000 V8 SFI for Silverado SS",
+          "source_label": "High-output Vortec 6000 torque",
+          "source_sha256": "737156f331b9208c86e44b4cd81138533e89b1656289d918ddcdad1b49e8c661",
+          "source_url": "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2",
+          "source_value": "380 lb.-ft. @ 4000 rpm",
+          "unit": "rpm",
+          "value": 4000
+        }
       }
     },
+    "front_drive_fraction": 0.38,
+    "power_kw": 257.2664556958832,
+    "power_rpm": 5200,
     "references": [
       "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=17",
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=67",
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=93",
       "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
       "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2"
     ],
@@ -188,7 +306,9 @@
       18.103736593604495,
       0.5043750008496741
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "Chevrolet 2004 Silverado specification sheet and Truck Restoration Kit + US EPA Test Car List and independent manufacturer specifications",
+    "torque_nm": 515.2108203659321,
+    "torque_rpm": 4000
   },
   "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
     "field_sources": {
@@ -206,7 +326,7 @@
       3.243826607406324,
       0.30048819556357464
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
     "field_sources": {
@@ -223,7 +343,7 @@
       5.449827708209949,
       0.4008735112666651
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
     "field_sources": {
@@ -241,7 +361,7 @@
       5.771225252440699,
       0.3605858346762896
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08": {
     "field_sources": {

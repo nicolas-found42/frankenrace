@@ -160,6 +160,14 @@ const VANQUISH_TEST: RoadTest = RoadTest {
     ],
 };
 
+const G500_CLAIM: RoadTest = RoadTest {
+    configuration: "US G500 463.249, 5.0 L M113 V8, five-speed automatic",
+    published: "Mercedes-Benz USA 2003 introductory training handout, USA Models table",
+    source: "https://www.scribd.com/document/18233692/217-HO-01-Intro-ICC-OP-TF-2-17-03",
+    protocol: "Preliminary manufacturer figure. Test load, surface, atmosphere and start timing are unspecified.",
+    endpoints: &[("0–60 mph", 10.2)],
+};
+
 pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
     if metric == "top speed" {
         return terminal_reference(id);
@@ -169,6 +177,11 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             &NISSAN_TEST,
             "instrumented",
             "representative trim for asset",
+        ),
+        "midnight-club-3-remix/mc3_vp_g500_03" => (
+            &G500_CLAIM,
+            "manufacturer claim",
+            "same US model year and powertrain configuration",
         ),
         "gran-turismo-4/gt4_toyt0010" => (
             &PRIUS_THS_TEST,

@@ -9,22 +9,43 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "evidence/vehicle-sources"
 
 
 def epa(approved, decisions):
-    selected = {ident for ident, row in decisions.items() if row["status"] == "candidate"}
-    if selected != approved.keys():
-        raise ValueError("EPA decision and accepted ID sets differ")
+    selected = {}
+    for ident, row in decisions.items():
+        fields = {key for key, value in row.get("stock_field_assessment", {}).items()
+                  if value["status"] == "candidate"}
+        if row["status"] == "candidate":
+            fields.add("road_load")
+        if fields:
+            selected[ident] = fields
+    if selected != {ident: set(record["field_sources"]) for ident, record in approved.items()}:
+        raise ValueError("EPA decisions and accepted vehicle fields differ")
     for ident, record in approved.items():
         rows = decisions[ident]["strict_rows"]
         locations = [r["locator"] for r in rows]
-        if not locations or len(locations) != len(set(locations)) or "; ".join(locations) != record["field_sources"]["road_load"]:
-            raise ValueError(f"{ident}: EPA test locators differ")
+        if not locations or len(locations) != len(set(locations)):
+            raise ValueError(f"{ident}: EPA test records are empty or duplicated")
+        locators = "; ".join(locations)
         for row in rows:
             if row["source"] not in record["references"]:
                 raise ValueError(f"{ident}: EPA source differs")
-            # F[lbf] = A + B*v[mph] + C*v[mph]^2. Convert each term to N at v in m/s.
-            coefficients = [float(Decimal(c) * Decimal("4.4482216152605") / Decimal("0.44704")**i)
-                            for i, c in enumerate(row["target_original_abc"])]
-            if coefficients != record["road_load"]:
-                raise ValueError(f"{ident}: original EPA target does not yield adopted SI coefficients")
+            if "road_load" in selected[ident]:
+                # F[lbf] = A + B*v[mph] + C*v[mph]^2. Convert each term to N at v in m/s.
+                coefficients = [float(Decimal(c) * Decimal("4.4482216152605") / Decimal("0.44704")**i)
+                                for i, c in enumerate(row["target_original_abc"])]
+                if coefficients != record["road_load"] or locators != record["field_sources"]["road_load"]:
+                    raise ValueError(f"{ident}: EPA target coefficients or row locators differ")
+            if "power_kw" in selected[ident]:
+                # A mechanical horsepower is 550 foot-pounds-force per second.
+                hp = row["rated_hp"]
+                watts = Decimal(hp) * 550 * Decimal("0.3048") * Decimal("4.4482216152605")
+                locator = f"VC_RTD_HP_MSR, {hp} mechanical hp; {locators}"
+                if float(watts / 1000) != record["power_kw"] or locator != record["field_sources"]["power_kw"]:
+                    raise ValueError(f"{ident}: EPA rated horsepower or row locators differ")
+            if "front_drive_fraction" in selected[ident]:
+                fraction = {"F": 1.0, "R": 0.0}.get(row["drive"])
+                locator = f"DRV_SYS_CD, {row['drive']}; {locators}"
+                if fraction != record["front_drive_fraction"] or locator != record["field_sources"]["front_drive_fraction"]:
+                    raise ValueError(f"{ident}: EPA driven axle or row locators differ")
 
 
 def fuel(approved, projection):

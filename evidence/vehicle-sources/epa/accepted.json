@@ -12,7 +12,7 @@
       4.22592993915787,
       0.39286049271830314
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "gran-turismo-4/gt4_acra0012": {
     "field_sources": {
@@ -27,7 +27,7 @@
       4.292597541211927,
       0.3777247910158416
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "gran-turismo-4/gt4_acra0014": {
     "field_sources": {
@@ -43,7 +43,7 @@
       2.5124730624849594,
       0.3743860332873574
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "gran-turismo-4/gt4_pont0002": {
     "field_sources": {
@@ -59,12 +59,14 @@
       2.423218078839454,
       0.5055769536319284
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-3-remix/mc3_vp_g500_03": {
     "field_sources": {
+      "power_kw": "VC_RTD_HP_MSR, 292 mechanical hp; 03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882",
       "road_load": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882"
     },
+    "power_kw": 217.7443625020229,
     "references": [
       "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7",
       "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
@@ -76,12 +78,14 @@
       8.726789108875977,
       0.9123934536552953
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
     "field_sources": {
+      "power_kw": "VC_RTD_HP_MSR, 345 mechanical hp; 04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461",
       "road_load": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461"
     },
+    "power_kw": 257.2664556958832,
     "references": [
       "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=17",
       "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
@@ -92,7 +96,7 @@
       18.103736593604495,
       0.5043750008496741
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
     "field_sources": {
@@ -108,7 +112,7 @@
       3.243826607406324,
       0.30048819556357464
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
     "field_sources": {
@@ -123,7 +127,7 @@
       5.449827708209949,
       0.4008735112666651
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   },
   "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
     "field_sources": {
@@ -139,6 +143,6 @@
       5.771225252440699,
       0.3605858346762896
     ],
-    "source": "US EPA Test Car List target road load"
+    "source": "US EPA Test Car List and independent manufacturer specifications"
   }
 }

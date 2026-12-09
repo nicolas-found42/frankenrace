@@ -4,7 +4,8 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-from compile_profiles import compile_profiles, unique_keys
+from check_federal_receipts import EVIDENCE, epa, read
+from compile_profiles import check_engine, compile_profiles, unique_keys
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("vehicle_input_checks", ROOT / "scripts/verify-vehicle-inputs.py")
@@ -66,6 +67,43 @@ class CompileTests(unittest.TestCase):
             self.assertFalse(checks.same(a, b))
         original = {"road_load": [150., 1.2, 0.32]}
         self.assertTrue(checks.same(original, copy.deepcopy(original)))
+
+    def test_combined_engine_ratings_must_be_attainable(self):
+        physical = {"power_kw": 218, "power_rpm": 5500, "torque_nm": 454,
+                    "torque_rpm": 2800, "redline_rpm": 6000}
+        check_engine("example", physical)
+        for bad in ({"power_kw": 671}, {"torque_rpm": 5400}, {"redline_rpm": 5000}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check_engine("example", {**physical, **bad})
+
+    def test_federal_power_units_and_source_row_must_agree(self):
+        decisions = read(EVIDENCE / "epa/qa.json")["decisions"]
+        approved = read(EVIDENCE / "epa/accepted.json")
+        ident = next(key for key, record in approved.items() if "power_kw" in record)
+        for field in ("units", "row"):
+            modified = copy.deepcopy(approved)
+            if field == "units":
+                modified[ident]["power_kw"] *= 0.98632  # substituting metric horsepower
+            else:
+                modified[ident]["field_sources"]["power_kw"] += " from another configuration"
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                epa(modified, decisions)
+
+    def test_compiler_checks_engine_with_estimated_authored_fields(self):
+        profile = {"source": "EPA", "references": ["https://www.epa.gov/test"],
+                   "power_kw": 218, "field_sources": {"power_kw": "test vehicle"}}
+        estimated = {"torque_nm": 50, "power_rpm": 5500, "torque_rpm": 2800, "redline_rpm": 5000}
+        with self.assertRaises(ValueError):
+            self.build(("epa", {"stock": profile}), published={"stock": {"estimated": estimated}})
+
+    def test_manufacturer_values_match_receipt_value_units_and_url(self):
+        actual = read(EVIDENCE / "oem-engine/accepted.json")
+        original = next(record for record in actual.values() if record["torque_nm"] == 454)
+        for key, value in (("value", 455), ("unit", "lb-ft"), ("source_url", "https://example.com/")):
+            record = copy.deepcopy(original)
+            record["field_sources"]["torque_nm"][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.build(("oem-engine", {"stock": record}))
 
 
 if __name__ == "__main__":

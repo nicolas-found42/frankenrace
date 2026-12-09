@@ -11,14 +11,18 @@ GEOMETRY = {"length_m", "width_m", "wheelbase_m", "rear_track_m"}
 # Each adapter owns the fields and source authority that its qualification checks cover.
 ADAPTERS = {
     "canada": (GEOMETRY, {"open.canada.ca", "carsp.ca"}),
-    "epa": ({"road_load"}, {"www.epa.gov"}),
+    "epa": ({"road_load", "power_kw", "front_drive_fraction"}, {"www.epa.gov"}),
     "fuel-economy": ({"front_drive_fraction", "gear_count"}, {"www.fueleconomy.gov"}),
     "nissan": (GEOMETRY, {"www.nissan-global.com", "www2.nissan-global.com"}),
+    "oem-engine": ({"power_rpm", "torque_nm", "torque_rpm", "redline_rpm", "front_drive_fraction"},
+                   {"static.nhtsa.gov", "news.chevrolet.com"}),
     "registry": (GEOMETRY, {"opendata.astra.admin.ch"}),
 }
 # These broad envelopes for the garage catch mm-as-m or axle/unit mix-ups.
 METRE_LIMITS = {"length_m": (0.5, 25), "width_m": (0.25, 5),
                 "wheelbase_m": (0.5, 20), "rear_track_m": (0.25, 5)}
+OEM_UNITS = {"power_rpm": "rpm", "torque_rpm": "rpm", "redline_rpm": "rpm",
+             "torque_nm": "N·m", "front_drive_fraction": "fraction"}
 
 
 def unique_keys(pairs):
@@ -50,8 +54,28 @@ def valid_value(field, value):
         return False
     if field == "front_drive_fraction":
         return 0 <= value <= 1
+    if field == "power_kw":
+        return 0 < value < 5000
+    if field in ("power_rpm", "torque_rpm", "redline_rpm"):
+        return 0 < value < 30000
+    if field == "torque_nm":
+        return 0 < value < 10000
     minimum, maximum = METRE_LIMITS[field]
     return minimum <= value <= maximum
+
+
+def check_engine(ident, fields):
+    # The two peaks bound one another even when there is no measured torque curve.
+    # Allow one percent for the separately rounded published torque, power and RPM.
+    if all(key in fields for key in ("power_kw", "power_rpm", "torque_nm", "torque_rpm")):
+        power_w = fields["power_kw"] * 1000
+        torque = fields["torque_nm"]
+        omega_power = fields["power_rpm"] * math.tau / 60
+        omega_torque = fields["torque_rpm"] * math.tau / 60
+        if power_w > torque * omega_power * 1.01 or torque * omega_torque > power_w * 1.01:
+            raise ValueError(f"{ident}: engine power and torque peak measurements disagree")
+    if "redline_rpm" in fields and max(fields.get("power_rpm", 0), fields.get("torque_rpm", 0)) > fields["redline_rpm"]:
+        raise ValueError(f"{ident}: rated engine speed above the published engine limit")
 
 
 def compile_profiles(catalog, published, adapters):
@@ -78,8 +102,14 @@ def compile_profiles(catalog, published, adapters):
             entry = result.setdefault(ident, {"field_sources": {}, "references": []})
             for field in sorted(fields):
                 value = row[field]
-                if not valid_value(field, value) or not row["field_sources"][field]:
+                receipt = row["field_sources"][field]
+                if not valid_value(field, value) or not receipt:
                     raise ValueError(f"{adapter}/{ident}: invalid {field} or missing field locator")
+                if adapter == "oem-engine" and (
+                    not isinstance(receipt, dict) or receipt.get("value") != value
+                    or receipt.get("unit") != OEM_UNITS[field] or receipt.get("source_url") not in references
+                ):
+                    raise ValueError(f"{adapter}/{ident}: {field} differs from the OEM receipt")
                 # An editor may subsequently qualify this field from a more specific source.
                 # Never let an obsolete generated assertion silently conflict with it.
                 prior = published.get(ident, {})
@@ -88,13 +118,16 @@ def compile_profiles(catalog, published, adapters):
                 if field in entry and entry[field] != value:
                     raise ValueError(f"{adapter}/{ident}: sources disagree on {field}")
                 entry[field] = value
-                entry["field_sources"].setdefault(field, {})[adapter] = row["field_sources"][field]
+                entry["field_sources"].setdefault(field, {})[adapter] = receipt
             entry["references"] = sorted(set(entry["references"]) | set(references))
             sources = entry.setdefault("sources", [])
             if row["source"] not in sources:
                 sources.append(row["source"])
-    for entry in result.values():
+    for ident, entry in result.items():
         entry["source"] = " + ".join(sorted(entry.pop("sources")))
+        if {"power_kw", "power_rpm", "torque_nm", "torque_rpm", "redline_rpm"}.intersection(entry):
+            authored = published.get(ident, {})
+            check_engine(ident, {**entry, **authored.get("estimated", {}), **authored})
     return result
 
 

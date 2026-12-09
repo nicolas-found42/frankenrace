@@ -27,12 +27,33 @@
       "loose_name_matches": 16,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 1,
+          "binary_front_drive_fraction": 1.0,
+          "donor_front_drive_fraction": 1.0,
+          "epa_drive_code": "F",
+          "status": "authored_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 170,
+          "authored_power_kw": 126.769,
+          "donor_power_kw": 126.768978,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 126.76897816898594,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "F",
           "engine_code": "2AK2SZ0507A",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "02tstcar.csv, line 215, vehicle 2AK2-2.0-F-971, test 1041119",
+          "rated_hp": 170,
           "source": "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
           "target_original_abc": [
             "30.090",
@@ -41,10 +62,12 @@
           ]
         },
         {
+          "drive": "F",
           "engine_code": "2AK2SZ0507A",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "02tstcar.csv, line 216, vehicle 2AK2-2.0-F-971, test 1041118",
+          "rated_hp": 170,
           "source": "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
           "target_original_abc": [
             "30.090",
@@ -59,12 +82,33 @@
       "loose_name_matches": 12,
       "matching_configuration_count": 1,
       "status": "missing_target_coefficients_in_configuration",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 1,
+          "binary_front_drive_fraction": 1.0,
+          "donor_front_drive_fraction": 1.0,
+          "epa_drive_code": "F",
+          "status": "authored_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 195,
+          "authored_power_kw": 145.411,
+          "donor_power_kw": 145.628752,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 145.4114749585427,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "unverified_existing_curve_retained"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "F",
           "engine_code": "1731M1",
           "equivalent_test_weight_lb": 2875,
           "gearbox": "M5",
           "locator": "01tstcar.csv, line 1179, vehicle E00XA4, test 1022688",
+          "rated_hp": 195,
           "source": "https://www.epa.gov/sites/default/files/2016-07/01tstcar.csv",
           "target_original_abc": [
             "",
@@ -73,10 +117,12 @@
           ]
         },
         {
+          "drive": "F",
           "engine_code": "1731M1",
           "equivalent_test_weight_lb": 2875,
           "gearbox": "M5",
           "locator": "01tstcar.csv, line 1180, vehicle E00XA4, test 1022687",
+          "rated_hp": 195,
           "source": "https://www.epa.gov/sites/default/files/2016-07/01tstcar.csv",
           "target_original_abc": [
             "",
@@ -91,12 +137,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "missing_target_coefficients_in_configuration",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 1,
+          "binary_front_drive_fraction": 1.0,
+          "donor_front_drive_fraction": 1.0,
+          "epa_drive_code": "F",
+          "status": "authored_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 260,
+          "authored_power_kw": 193.882,
+          "donor_power_kw": 194.17167,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 193.88196661139025,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "F",
           "engine_code": "3GE1M1",
           "equivalent_test_weight_lb": 3750,
           "gearbox": "M6",
           "locator": "03tstcar.csv, line 1333, vehicle E3GE1M, test 1040543",
+          "rated_hp": 260,
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "",
@@ -105,10 +172,12 @@
           ]
         },
         {
+          "drive": "F",
           "engine_code": "3GE1M1",
           "equivalent_test_weight_lb": 3750,
           "gearbox": "M6",
           "locator": "03tstcar.csv, line 1334, vehicle E3GE1M, test 1040542",
+          "rated_hp": 260,
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "",
@@ -123,12 +192,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": 1.0,
+          "donor_front_drive_fraction": 1.0,
+          "epa_drive_code": "F",
+          "status": "corroborated_donor_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 200,
+          "authored_power_kw": null,
+          "donor_power_kw": 149.306246,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 149.13997431645404,
+          "status": "corroborated_donor_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "F",
           "engine_code": "4RB1M1",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 1176, vehicle E2RB1M, test 1045019",
+          "rated_hp": 200,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "25.830",
@@ -137,10 +227,12 @@
           ]
         },
         {
+          "drive": "F",
           "engine_code": "4RB1M1",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 1177, vehicle E2RB1M, test 1045018",
+          "rated_hp": 200,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "25.830",
@@ -155,12 +247,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": 0.0,
+          "epa_drive_code": "R",
+          "status": "corroborated_donor_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 290,
+          "authored_power_kw": null,
+          "donor_power_kw": 216.236632,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 216.25296275885836,
+          "status": "corroborated_donor_rating_retained",
+          "torque_curve_compatibility": "unverified_existing_curve_retained"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "4BY1M1",
           "equivalent_test_weight_lb": 3500,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 1218, vehicle E00AA2, test 1052543",
+          "rated_hp": 290,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "47.920",
@@ -169,10 +282,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "4BY1M1",
           "equivalent_test_weight_lb": 3500,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 1219, vehicle E00AA2, test 1052542",
+          "rated_hp": 290,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "47.920",
@@ -187,6 +302,25 @@
       "loose_name_matches": 4,
       "matching_configuration_count": 0,
       "status": "no_exact_epa_configuration",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": 0.0,
+          "epa_drive_code": "R",
+          "status": "no_exact_epa_configuration",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 215,
+          "authored_power_kw": null,
+          "donor_power_kw": 160.338728,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 160.3254723901881,
+          "status": "no_exact_epa_configuration",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": []
     },
     "gran-turismo-4/gt4_pont0002": {
@@ -194,12 +328,33 @@
       "loose_name_matches": 15,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": 1.0,
+          "donor_front_drive_fraction": 1.0,
+          "epa_drive_code": "F",
+          "status": "corroborated_donor_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 180,
+          "authored_power_kw": null,
+          "donor_power_kw": 134.596271,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 134.22597688480863,
+          "status": "corroborated_donor_rating_retained",
+          "torque_curve_compatibility": "unverified_existing_curve_retained"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "F",
           "engine_code": "2",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "03tstcar.csv, line 2213, vehicle N03-ZE4, test 1039289",
+          "rated_hp": 180,
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "23.107",
@@ -208,10 +363,12 @@
           ]
         },
         {
+          "drive": "F",
           "engine_code": "2",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "03tstcar.csv, line 2214, vehicle N03-ZE4, test 1039297",
+          "rated_hp": 180,
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "23.107",
@@ -226,12 +383,33 @@
       "loose_name_matches": 4,
       "matching_configuration_count": 1,
       "status": "native_or_test_grade_unresolved",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 0,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "R",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 287,
+          "authored_power_kw": 214.02,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 214.01586314411156,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "AV35DAM5",
           "equivalent_test_weight_lb": 3625,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 1488, vehicle FE015, test 1043446",
+          "rated_hp": 287,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "43.570",
@@ -240,10 +418,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AV35DAM5",
           "equivalent_test_weight_lb": 3625,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 1489, vehicle FE015, test 1043445",
+          "rated_hp": 287,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "43.570",
@@ -258,12 +438,33 @@
       "loose_name_matches": 2,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "no_binary_driven_axle",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 292,
+          "authored_power_kw": null,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 217.7443625020229,
+          "status": "candidate",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "4",
           "engine_code": "M113-50",
           "equivalent_test_weight_lb": 5500,
           "gearbox": "L5",
           "locator": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916",
+          "rated_hp": 292,
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "57.124",
@@ -272,10 +473,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "M113-50",
           "equivalent_test_weight_lb": 5500,
           "gearbox": "L5",
           "locator": "03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882",
+          "rated_hp": 292,
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "57.124",
@@ -290,12 +493,33 @@
       "loose_name_matches": 5,
       "matching_configuration_count": 2,
       "status": "native_or_test_grade_unresolved",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "R",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 300,
+          "authored_power_kw": null,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 223.70996147468108,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L5",
           "locator": "04tstcar.csv, line 1976, vehicle 03-UZ1, test 9002797",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "49.548",
@@ -304,10 +528,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L5",
           "locator": "04tstcar.csv, line 1977, vehicle 03-UZ1, test 9002796",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "49.548",
@@ -316,10 +542,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L5",
           "locator": "04tstcar.csv, line 1978, vehicle 03-UZ1, test 9002808",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "49.548",
@@ -328,10 +556,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L5",
           "locator": "04tstcar.csv, line 1979, vehicle 03-UZ1, test 1042826",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "49.548",
@@ -340,10 +570,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L5",
           "locator": "04tstcar.csv, line 1980, vehicle 03-UZ1, test 1042823",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "49.548",
@@ -358,12 +590,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "no_binary_driven_axle",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 345,
+          "authored_power_kw": null,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 257.2664556958832,
+          "status": "candidate",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "4",
           "engine_code": "38A",
           "equivalent_test_weight_lb": 5500,
           "gearbox": "L4",
           "locator": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462",
+          "rated_hp": 345,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "42.350",
@@ -372,10 +625,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "38A",
           "equivalent_test_weight_lb": 5500,
           "gearbox": "L4",
           "locator": "04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461",
+          "rated_hp": 345,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "42.350",
@@ -390,12 +645,33 @@
       "loose_name_matches": 2,
       "matching_configuration_count": 3,
       "status": "native_or_test_grade_unresolved",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 0,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "R",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 380,
+          "authored_power_kw": 283,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 283.3659512012627,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "AM05/",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "M6",
           "locator": "07tstcar.csv, line 1048, vehicle FEU08, test 1074869",
+          "rated_hp": 380,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "45.780",
@@ -404,10 +680,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AM05/",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "M6",
           "locator": "07tstcar.csv, line 1049, vehicle FEU08, test 1074868",
+          "rated_hp": 380,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "45.780",
@@ -416,10 +694,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AM05/",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "S6",
           "locator": "07tstcar.csv, line 1050, vehicle CP202, test 1074875",
+          "rated_hp": 380,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "45.780",
@@ -428,10 +708,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AM05/",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "S6",
           "locator": "07tstcar.csv, line 1051, vehicle CP202, test 1074874",
+          "rated_hp": 380,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "45.780",
@@ -440,10 +722,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AM05/",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "S6",
           "locator": "07tstcar.csv, line 1052, vehicle CP202, test 9006720",
+          "rated_hp": 380,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "45.780",
@@ -452,10 +736,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AM05/",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "S6",
           "locator": "07tstcar.csv, line 1053, vehicle CP202, test 9006719",
+          "rated_hp": 380,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "45.780",
@@ -470,12 +756,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 2,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "no_binary_driven_axle",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 420,
+          "authored_power_kw": 309,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 313.1939460645535,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "4",
           "engine_code": "BYH",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2827, vehicle 8375-RAQ, test 1076716",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "43.610",
@@ -484,10 +791,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BYH",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2828, vehicle 8375-RAQ, test 1076715",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "43.610",
@@ -496,10 +805,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BYH",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2829, vehicle 8375-RAQ, test 1076717",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "43.610",
@@ -508,10 +819,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BYH",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2830, vehicle 8375-RMQ, test 1076714",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "43.610",
@@ -520,10 +833,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BYH",
           "equivalent_test_weight_lb": 4000,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2831, vehicle 8375-RMQ, test 1076713",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "43.610",
@@ -538,12 +853,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 2,
       "status": "conflicting_target_coefficients",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 420,
+          "authored_power_kw": 309,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 313.1939460645535,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "4",
           "engine_code": "BNS",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2832, vehicle 7375-BMQ, test 1068103",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "44.060",
@@ -552,10 +888,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BNS",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2833, vehicle 7375-BMQ, test 1068235",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "44.060",
@@ -564,10 +902,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BNS",
           "equivalent_test_weight_lb": 4500,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2834, vehicle 8375-BMQ, test 1078990",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "48.780",
@@ -576,10 +916,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "BNS",
           "equivalent_test_weight_lb": 4500,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2835, vehicle 8375-BMQ, test 1078989",
+          "rated_hp": 420,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "48.780",
@@ -594,12 +936,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "existing_overlay",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 0,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "R",
+          "status": "authored_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 505,
+          "authored_power_kw": 376.6,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 376.57843514904647,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "unverified_existing_curve_retained"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 3500,
           "gearbox": "M6",
           "locator": "07tstcar.csv, line 664, vehicle 7016YN1020, test 1067115",
+          "rated_hp": 505,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "30.360",
@@ -608,10 +971,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "1",
           "equivalent_test_weight_lb": 3500,
           "gearbox": "M6",
           "locator": "07tstcar.csv, line 665, vehicle 7016YN1020, test 1067114",
+          "rated_hp": 505,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "30.360",
@@ -626,12 +991,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 0,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "R",
+          "status": "authored_fraction_retained",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 425,
+          "authored_power_kw": 317,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 316.9224454224648,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "AA-100",
           "equivalent_test_weight_lb": 4500,
           "gearbox": "L5",
           "locator": "07tstcar.csv, line 92, vehicle TXH834, test 1062057",
+          "rated_hp": 425,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "46.340",
@@ -640,10 +1026,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AA-100",
           "equivalent_test_weight_lb": 4500,
           "gearbox": "L5",
           "locator": "07tstcar.csv, line 93, vehicle TXH834, test 1062056",
+          "rated_hp": 425,
           "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
           "target_original_abc": [
             "46.340",
@@ -658,12 +1046,33 @@
       "loose_name_matches": 30,
       "matching_configuration_count": 1,
       "status": "native_or_test_grade_unresolved",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 1,
+          "binary_front_drive_fraction": 1.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "F",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 170,
+          "authored_power_kw": 126.769,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 126.76897816898594,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "F",
           "engine_code": "4AK2SZ0500A",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 213, vehicle 2AK2-2.0-H-972, test 1051853",
+          "rated_hp": 170,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "30.090",
@@ -672,10 +1081,12 @@
           ]
         },
         {
+          "drive": "F",
           "engine_code": "4AK2SZ0500A",
           "equivalent_test_weight_lb": 3125,
           "gearbox": "M6",
           "locator": "04tstcar.csv, line 214, vehicle 2AK2-2.0-H-972, test 1051852",
+          "rated_hp": 170,
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "30.090",
@@ -690,12 +1101,33 @@
       "loose_name_matches": 16,
       "matching_configuration_count": 2,
       "status": "native_or_test_grade_unresolved",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": 0.0,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "R",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 300,
+          "authored_power_kw": null,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 223.70996147468108,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "R",
           "engine_code": "AV35DAM4",
           "equivalent_test_weight_lb": 3875,
           "gearbox": "M6",
           "locator": "06tstcar.csv, line 1622, vehicle FE461, test 1065104",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
           "target_original_abc": [
             "47.810",
@@ -704,10 +1136,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AV35DAM4",
           "equivalent_test_weight_lb": 3875,
           "gearbox": "M6",
           "locator": "06tstcar.csv, line 1623, vehicle FE461, test 1065103",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
           "target_original_abc": [
             "47.810",
@@ -716,10 +1150,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AV35DAM4",
           "equivalent_test_weight_lb": 3875,
           "gearbox": "M6",
           "locator": "06tstcar.csv, line 1624, vehicle FE461, test 1065110",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
           "target_original_abc": [
             "47.810",
@@ -728,10 +1164,12 @@
           ]
         },
         {
+          "drive": "R",
           "engine_code": "AV35DAM4",
           "equivalent_test_weight_lb": 3875,
           "gearbox": "M6",
           "locator": "06tstcar.csv, line 1625, vehicle FE461, test 1065109",
+          "rated_hp": 300,
           "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
           "target_original_abc": [
             "47.810",
@@ -746,12 +1184,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 1,
       "status": "candidate",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "no_binary_driven_axle",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 250,
+          "authored_power_kw": 186.42,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 186.42496789556756,
+          "status": "authored_rating_retained",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "4",
           "engine_code": "CBRA",
           "equivalent_test_weight_lb": 3875,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2617, vehicle VW 350 8-0137/08, test 1075975",
+          "rated_hp": 250,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "41.000",
@@ -760,10 +1219,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "CBRA",
           "equivalent_test_weight_lb": 3875,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2618, vehicle VW 350 8-0137/08, test 1075974",
+          "rated_hp": 250,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "41.000",
@@ -778,12 +1239,33 @@
       "loose_name_matches": 0,
       "matching_configuration_count": 2,
       "status": "conflicting_target_coefficients",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": null,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "native_or_test_grade_unresolved",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 354,
+          "authored_power_kw": 263.9777,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 263.97775454012367,
+          "status": "native_or_test_grade_unresolved",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
       "strict_rows": [
         {
+          "drive": "4",
           "engine_code": "CAU",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2856, vehicle 8365-BAQ, test 1082203",
+          "rated_hp": 354,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "46.090",
@@ -792,10 +1274,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "CAU",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "L6",
           "locator": "08tstcar.csv, line 2857, vehicle 8365-BAQ, test 1082202",
+          "rated_hp": 354,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "46.090",
@@ -804,10 +1288,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "CAU",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2858, vehicle 8365-BMQ, test 1078774",
+          "rated_hp": 354,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "39.000",
@@ -816,10 +1302,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "CAU",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2859, vehicle 8365-BMQ, test 1078772",
+          "rated_hp": 354,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "39.000",
@@ -828,10 +1316,12 @@
           ]
         },
         {
+          "drive": "4",
           "engine_code": "CAU",
           "equivalent_test_weight_lb": 4250,
           "gearbox": "M6",
           "locator": "08tstcar.csv, line 2860, vehicle 8365-BMQ, test 1078773",
+          "rated_hp": 354,
           "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
           "target_original_abc": [
             "39.000",
@@ -893,6 +1383,11 @@
     }
   },
   "identity_input_digests": {
+    "additional_stock": {
+      "bytes": 39681,
+      "name": "additional_stock.json",
+      "sha256": "a07a9f250b089d60649a6e2083085d8750fff3cd3620cb911e698d95d0b9aa2c"
+    },
     "anchors": {
       "bytes": 12968,
       "name": "anchors.json",
@@ -902,6 +1397,11 @@
       "bytes": 586878,
       "name": "catalog.json",
       "sha256": "cfdb22e12559bd2d2b07270513be65ef30fc2c3147145d2d16a17d00bb84c605"
+    },
+    "gt_stock": {
+      "bytes": 740218,
+      "name": "gt_stock.json",
+      "sha256": "cb330a6330bad7db48af2af5038eeaf768aa92b0480ed06b0db524018836f8ec"
     },
     "known_overlays": {
       "bytes": 442,
@@ -919,6 +1419,31 @@
     "epa_1998_1999_csv": 5490,
     "epa_2000_2009_csv": 26611,
     "epa_2009_late_csv": 247
+  },
+  "stock_field_qualification": {
+    "front_drive_fraction": {
+      "accepted_ids": [],
+      "status_counts": {
+        "authored_fraction_retained": 5,
+        "corroborated_donor_fraction_retained": 3,
+        "native_or_test_grade_unresolved": 7,
+        "no_binary_driven_axle": 4,
+        "no_exact_epa_configuration": 1
+      }
+    },
+    "power_kw": {
+      "accepted_ids": [
+        "midnight-club-3-remix/mc3_vp_g500_03",
+        "midnight-club-3-remix/mc3_vp_silverado_ss_04"
+      ],
+      "status_counts": {
+        "authored_rating_retained": 7,
+        "candidate": 2,
+        "corroborated_donor_rating_retained": 3,
+        "native_or_test_grade_unresolved": 7,
+        "no_exact_epa_configuration": 1
+      }
+    }
   },
   "year_target_counts": {
     "1998": 28,
