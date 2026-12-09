@@ -1,6 +1,6 @@
 {
   "gran-turismo-4/gt4_chev0013": {
-    "source": "Chevrolet Corvette manufacturer geometry and curb axle weights",
+    "source": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
     "length_m": 4.50596,
     "width_m": 1.85928,
     "wheelbase_m": 2.44348,
@@ -11,7 +11,10 @@
     "references": [
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
       "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199",
-      "https://www.corvsport.com/wp-content/uploads/2018/02/1990-Chevrolet-Corvette-ZR1-brochure.pdf#page=17"
+      "https://www.corvsport.com/wp-content/uploads/2018/02/1990-Chevrolet-Corvette-ZR1-brochure.pdf#page=17",
+      "https://www.canadawideparts.com/downloads/catalogs/zf_S6-40_SpareParts.pdf#page=5",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=178",
+      "https://www.corvsport.com/wp-content/uploads/2018/02/1990-Chevrolet-Corvette-ZR1-brochure.pdf#page=15"
     ],
     "evidence": {
       "variant": "US model-year 1990 Chevrolet Corvette ZR-1 coupe (1YZ07), LT5 5.7 L, ML9 six-speed manual",
@@ -22,7 +25,10 @@
         "front_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
         "rear_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
         "mass_kg": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199",
-        "front_weight": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199"
+        "front_weight": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=199",
+        "gears": "https://www.canadawideparts.com/downloads/catalogs/zf_S6-40_SpareParts.pdf#page=5",
+        "gear_count": "https://www.canadawideparts.com/downloads/catalogs/zf_S6-40_SpareParts.pdf#page=5",
+        "reverse_ratio": "https://www.canadawideparts.com/downloads/catalogs/zf_S6-40_SpareParts.pdf#page=5"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -31,11 +37,25 @@
         "front_track_m": "manufacturer_document",
         "rear_track_m": "manufacturer_document",
         "mass_kg": "manufacturer_document",
-        "front_weight": "manufacturer_document"
+        "front_weight": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "gear_count": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document"
       },
       "geometry_basis": "Grade-specific Chevrolet body diagram and exterior dimensions. Vehicle body width is 73.2 in in the diagram; the separately published 74.0 in exterior width lacks a mirror convention.",
-      "mass_basis": "MVMA September 1989 revision: 1578 kg calculated standard-equipment curb mass with fuel and fluids to capacity, no occupants or cargo. Front 793.8 kg / total 1578 kg."
-    }
+      "mass_basis": "MVMA September 1989 revision: 1578 kg calculated standard-equipment curb mass with fuel and fluids to capacity, no occupants or cargo. Front 793.8 kg / total 1578 kg.",
+      "gearbox_basis": "ZF Industries S6-40 parts catalog LT5 row identifies 1989–1990 ZF 1052 000 031 and six forward plus 2.50 reverse. The LT5-specific 1990 Chevrolet MVMA table corroborates 1.29 third; a Chevrolet sales table prints 1.31. Ratios describe the transmission before the separate 3.45 axle, already present."
+    },
+    "gears": [
+      2.68,
+      1.8,
+      1.29,
+      1.0,
+      0.75,
+      0.5
+    ],
+    "gear_count": 6,
+    "reverse_ratio": 2.5
   },
   "gran-turismo-4/gt4_chev0006": {
     "source": "Chevrolet Corvette manufacturer geometry",
@@ -11342,6 +11362,96 @@
     "variant": "2005 Magnum RT 5.7 HEMI, RWD five-speed automatic reference",
     "wheelbase_m": 3.048,
     "width_m": 1.881
+  },
+  "midnight-club-3-remix/mc3_vp_d_scion_tc_05": {
+    "source": "Toyota 2005 Scion tC 5MT factory specifications",
+    "length_m": 4.42,
+    "width_m": 1.755,
+    "wheelbase_m": 2.7,
+    "front_track_m": 1.505,
+    "rear_track_m": 1.505,
+    "mass_kg": 1317.685835,
+    "front_weight": 0.61,
+    "front_drive_fraction": 1,
+    "power_kw": 119.311979,
+    "power_rpm": 5700,
+    "torque_nm": 220.998326,
+    "torque_rpm": 4000,
+    "gear_count": 5,
+    "gears": [
+      3.538,
+      2.045,
+      1.333,
+      0.972,
+      0.775
+    ],
+    "reverse_ratio": 3.583,
+    "final_drive": 4.235,
+    "references": [
+      "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf#page=242",
+      "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+      "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+      "https://www.toyota.com/content/dam/tusa/environmentreport/downloads/2005_Toyota_NAER.pdf#page=22",
+      "https://www.theautochannel.com/news/2004/01/05/175844.html"
+    ],
+    "evidence": {
+      "variant": "U.S. model-year 2005 Scion tC ANT10 liftback, naturally aspirated 2AZ-FE 2.4 L and E350 five-speed manual. The selection is donor-informed: native MC3 has five forward gears and front drive; Toyota's 2005 U.S. production alternatives are the five-speed manual and four-speed automatic.",
+      "field_sources": {
+        "length_m": "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf#page=242",
+        "width_m": "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf#page=242",
+        "wheelbase_m": "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf#page=242",
+        "front_track_m": "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf#page=242",
+        "rear_track_m": "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf#page=242",
+        "power_kw": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+        "power_rpm": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+        "torque_nm": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+        "torque_rpm": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+        "mass_kg": {
+          "source_url": "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+          "identity_basis": "donor_gearset"
+        },
+        "front_weight": "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+        "front_drive_fraction": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+        "gears": {
+          "source_url": "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+          "identity_basis": "donor_gearset"
+        },
+        "reverse_ratio": {
+          "source_url": "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+          "identity_basis": "donor_gearset"
+        },
+        "final_drive": {
+          "source_url": "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+          "identity_basis": "donor_gearset"
+        },
+        "gear_count": {
+          "source_url": "https://www.toyota.com/content/dam/tusa/environmentreport/downloads/2005_Toyota_NAER.pdf#page=22",
+          "identity_basis": "donor_gearset"
+        }
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "front_weight": "manufacturer_document",
+        "front_drive_fraction": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document",
+        "final_drive": "manufacturer_document",
+        "gear_count": "manufacturer_document"
+      },
+      "mass_basis": "Toyota's manual-transmission curb weight is 2905 lb and its automatic-transmission curb weight is 2970 lb (training manual p. 6). NHTSA test C55100 measured 1315 kg unloaded and 1789 kg loaded. Neither measured mass supplies the catalog curb input.",
+      "weight_distribution_basis": "University of Toyota 2005 tC Product Introduction p. 6 lists 61% front / 39% rear beside the curb weights.",
+      "power_basis": "The 2005 U.S. manufacturer brochure and Toyota training manual p. 13 agree on 160 hp at 5700 rpm and 163 lb-ft at 4000 rpm. The later accessory supercharger configuration is excluded.",
+      "gearbox_basis": "University of Toyota Product Introduction pp. 16–17 lists the distinct manual and automatic configurations and their ratios, including reverse and final drive."
+    }
   },
   "midnight-club-3-remix/mc3_vp_d_ssr_05": {
     "final_drive": 3.73,

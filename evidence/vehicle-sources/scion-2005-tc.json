@@ -1,0 +1,73 @@
+{
+  "source_market": "US",
+  "identity": {
+    "catalog_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+    "catalog_year": "2005",
+    "native_gear_count": 5,
+    "native_driven_axles": "front",
+    "native_mass_kg": 1120.0,
+    "name_candidates": [
+      "midnight-club-3-remix/mc3_vp_d_scion_tc_05"
+    ],
+    "xb_candidates": []
+  },
+  "sources": {
+    "tc-owner.pdf": {
+      "url": "https://assets.sia.toyota.com/publications/en/om-s/OM21014U/pdf/OM21014U.pdf",
+      "sha256": "268de42e5d78009035df121cac88a12e815277b83b5a77986a402bbbe98b3854"
+    },
+    "tc-brochure.pdf": {
+      "url": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf",
+      "sha256": "112d9e60816c7adb53e8fa85ec0f42378d96c925eb531ea8624c9dbe7332eadc"
+    },
+    "naer05.pdf": {
+      "url": "https://www.toyota.com/content/dam/tusa/environmentreport/downloads/2005_Toyota_NAER.pdf",
+      "sha256": "52b63fd1d89febe2f3bec82367027dfbfa52b66e5cf7547a1ac992bba691565a"
+    },
+    "training": {
+      "url": "https://www.scribd.com/document/400357173/2005tC-tech-pdf",
+      "normalized_page_sha256": {
+        "6": "9a086374e3728377b8a452cc7fed15d958f324fba73455e51cb7200ff4fc5303",
+        "13": "ee41df5d8f418daadeb79dd4e2ac010907ee00bdefc7039efd44139951912405",
+        "16": "6ac31f0e311a344ffbd2a737be121e792c3c11787ca6ad128dec82f14360938d",
+        "17": "9c3938aa321c11c6cb470e0f76b83101f506131ea00e972cb9316f43fb69afce"
+      }
+    }
+  },
+  "controls": {
+    "manual_curb_lb": 2905,
+    "automatic_curb_lb": 2970,
+    "automatic_gears": [
+      3.943,
+      2.197,
+      1.413,
+      1.02
+    ],
+    "automatic_reverse": 3.145,
+    "automatic_final_drive": 2.74
+  },
+  "fields": {
+    "length_m": 4.42,
+    "width_m": 1.755,
+    "wheelbase_m": 2.7,
+    "front_track_m": 1.505,
+    "rear_track_m": 1.505,
+    "mass_kg": 1317.685835,
+    "front_weight": 0.61,
+    "front_drive_fraction": 1,
+    "power_kw": 119.311979,
+    "power_rpm": 5700,
+    "torque_nm": 220.998326,
+    "torque_rpm": 4000,
+    "gear_count": 5,
+    "gears": [
+      3.538,
+      2.045,
+      1.333,
+      0.972,
+      0.775
+    ],
+    "reverse_ratio": 3.583,
+    "final_drive": 4.235
+  }
+}

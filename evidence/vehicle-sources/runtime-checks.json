@@ -1,16 +1,16 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 24286,
+  "field_checks": 24292,
   "checks_by_input_layer": {
-    "MC3": 368,
-    "MC3 drivetrain": 45,
+    "MC3": 364,
+    "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 18173,
+    "donor": 18167,
     "donor estimate": 233,
-    "external": 3584,
+    "external": 3604,
     "external estimate": 89,
     "hybrid chart": 2,
-    "mesh": 458,
+    "mesh": 455,
     "motorcycle constraint": 19,
     "qualified bulk": 53
   },
@@ -21,12 +21,12 @@
     "cvt": 5,
     "drag_area_m2": 12,
     "electric_drive": 1,
-    "final_drive": 1148,
+    "final_drive": 1149,
     "front_drive_fraction": 1228,
     "front_track_m": 1202,
-    "front_weight": 751,
+    "front_weight": 752,
     "gear_count": 1234,
-    "gears": 1143,
+    "gears": 1144,
     "gearset_reduction": 25,
     "governed_speed_mps": 16,
     "hybrid": 2,
@@ -41,15 +41,15 @@
     "power_rpm": 1168,
     "rear_track_m": 1209,
     "redline_rpm": 1028,
-    "reverse_ratio": 1090,
+    "reverse_ratio": 1091,
     "road_load": 19,
     "service_brake_mu": 2,
     "steering_lock_rad": 4,
     "tire_mu": 1,
     "tire_radius_m": 752,
     "torque_curve": 541,
-    "torque_nm": 1106,
-    "torque_rpm": 1056,
+    "torque_nm": 1107,
+    "torque_rpm": 1057,
     "visible_width_m": 1262,
     "wheelbase_m": 1262,
     "width_m": 1262
@@ -77,35 +77,35 @@
     },
     "final_drive": {
       "donor": 1052,
-      "external": 94,
+      "external": 95,
       "external estimate": 2
     },
     "front_drive_fraction": {
-      "MC3 drivetrain": 45,
+      "MC3 drivetrain": 44,
       "donor": 739,
       "donor estimate": 233,
-      "external": 171,
+      "external": 172,
       "external estimate": 34,
       "qualified bulk": 6
     },
     "front_track_m": {
-      "donor": 1147,
-      "external": 55
+      "donor": 1146,
+      "external": 56
     },
     "front_weight": {
       "donor": 725,
-      "external": 23,
+      "external": 24,
       "external estimate": 3
     },
     "gear_count": {
-      "MC3": 70,
-      "donor": 964,
-      "external": 197,
+      "MC3": 69,
+      "donor": 963,
+      "external": 199,
       "external estimate": 3
     },
     "gears": {
-      "donor": 1044,
-      "external": 94,
+      "donor": 1043,
+      "external": 96,
       "external estimate": 5
     },
     "gearset_reduction": {
@@ -126,8 +126,8 @@
     },
     "length_m": {
       "donor": 666,
-      "external": 334,
-      "mesh": 258,
+      "external": 335,
+      "mesh": 257,
       "qualified bulk": 4
     },
     "lift_area_m2": {
@@ -135,9 +135,9 @@
       "external estimate": 2
     },
     "mass_kg": {
-      "MC3": 76,
+      "MC3": 75,
       "donor": 967,
-      "external": 205,
+      "external": 206,
       "external estimate": 2,
       "qualified bulk": 4
     },
@@ -148,22 +148,22 @@
       "external estimate": 4
     },
     "power_kw": {
-      "MC3": 66,
+      "MC3": 65,
       "donor": 823,
-      "external": 345,
+      "external": 346,
       "external estimate": 3,
       "qualified bulk": 2
     },
     "power_rpm": {
-      "MC3": 72,
+      "MC3": 71,
       "donor": 801,
-      "external": 290,
+      "external": 291,
       "external estimate": 3,
       "qualified bulk": 2
     },
     "rear_track_m": {
-      "donor": 1142,
-      "external": 66,
+      "donor": 1141,
+      "external": 67,
       "qualified bulk": 1
     },
     "redline_rpm": {
@@ -174,8 +174,8 @@
       "qualified bulk": 1
     },
     "reverse_ratio": {
-      "donor": 1016,
-      "external": 50,
+      "donor": 1015,
+      "external": 52,
       "external estimate": 2,
       "motorcycle constraint": 19,
       "qualified bulk": 3
@@ -206,31 +206,31 @@
     },
     "torque_nm": {
       "donor": 800,
-      "external": 302,
+      "external": 303,
       "external estimate": 2,
       "qualified bulk": 2
     },
     "torque_rpm": {
       "donor": 778,
-      "external": 274,
+      "external": 275,
       "external estimate": 2,
       "qualified bulk": 2
     },
     "visible_width_m": {
       "donor": 827,
-      "external": 331,
-      "mesh": 100,
+      "external": 332,
+      "mesh": 99,
       "qualified bulk": 4
     },
     "wheelbase_m": {
-      "donor": 933,
-      "external": 325,
+      "donor": 932,
+      "external": 326,
       "qualified bulk": 4
     },
     "width_m": {
       "donor": 827,
-      "external": 330,
-      "mesh": 100,
+      "external": 331,
+      "mesh": 99,
       "qualified bulk": 5
     }
   },

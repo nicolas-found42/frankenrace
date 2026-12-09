@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RECEIPT = ROOT / "evidence/vehicle-sources/c4-corvette/receipt.json"
+GEARBOX_RECEIPT = RECEIPT.with_name("zr1-zf-receipt.json")
 
 
 def read_json(path):
@@ -78,23 +79,57 @@ def check(receipt, cars, authored, effective):
     return field_count
 
 
+def check_gearbox(receipt, geometry, authored, native, effective):
+    car_id = receipt["id"]
+    if geometry["accepted"][car_id]["variant"] != receipt["variant"]:
+        raise ValueError(f"{car_id}: gearbox variant differs from admitted production vehicle")
+    profile = authored[car_id]
+    runtime = effective[car_id]
+    overlay = receipt["overlay"]
+    count = overlay["gear_count"]
+    if not 1 <= count <= 8 or len(overlay["gears"]) != count:
+        raise ValueError(f"{car_id}: malformed forward ratios")
+    if runtime["gears"][count:] != [0.0] * (len(runtime["gears"]) - count):
+        raise ValueError(f"{car_id}: effective gearbox contains extra ratios")
+    for field, value in receipt["before"].items():
+        if native[car_id][field] != value:
+            raise ValueError(f"{car_id}: donor {field} differs from receipt")
+    for field, value in overlay.items():
+        observed = runtime[field][:count] if field == "gears" else runtime[field]
+        if profile[field] != value or observed != value:
+            raise ValueError(f"{car_id}: authored or effective {field} differs from receipt")
+        if (profile["evidence"]["field_sources"][field] != receipt["references"][0]
+                or profile["evidence"]["field_source_types"][field] != "manufacturer_document"):
+            raise ValueError(f"{car_id}: missing gearbox provenance for {field}")
+    if runtime["final_drive"] != receipt["before"]["final_drive"]:
+        raise ValueError(f"{car_id}: gearbox overlay changed the separate axle ratio")
+    for other_id in (geometry["accepted"].keys() | geometry["excluded_controls"].keys()) - {car_id}:
+        field_sources = authored.get(other_id, {}).get("evidence", {}).get("field_sources", {})
+        if receipt["references"][0] in field_sources.values():
+            raise ValueError(f"{other_id}: ZR-1-specific gearbox source leaked to another profile")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--effective", required=True, type=Path, help="JSON from Rust vehicle_inputs")
     parser.add_argument("--source-dir", type=Path, help="Optional directory with the three original PDFs")
     args = parser.parse_args()
     receipt = read_json(RECEIPT)
+    gearbox = read_json(GEARBOX_RECEIPT)
     if args.source_dir:
-        for source, digest in receipt["source_sha256"].items():
+        source_hashes = receipt["source_sha256"] | gearbox["source_sha256"]
+        for source, digest in source_hashes.items():
             with (args.source_dir / source).open("rb") as stream:
                 actual = hashlib.file_digest(stream, "sha256").hexdigest()
             if actual != digest:
                 raise ValueError(f"{source}: source hash differs")
     cars = read_json(ROOT / "assets/cars/catalog.json")["cars"]
     authored = read_json(ROOT / "assets/vehicle_specs.json")
-    field_count = check(receipt, cars, authored, read_json(args.effective))
+    effective = read_json(args.effective)
+    field_count = check(receipt, cars, authored, effective)
+    check_gearbox(gearbox, receipt, authored, read_json(ROOT / "assets/gt_stock.json"), effective)
     print(f"{len(receipt['accepted'])} exact C4 profiles, {field_count} verified fields, "
-          f"{len(receipt['excluded_controls'])} excluded roster controls")
+          f"{len(receipt['excluded_controls'])} excluded roster controls, ZR-1 ZF 6+R verified")
 
 
 if __name__ == "__main__":
