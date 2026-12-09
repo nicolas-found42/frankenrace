@@ -50,6 +50,7 @@ class MeasuredErrorsTest(unittest.TestCase):
         catalog = {"total_cars": 1, "cars": [{"id": "a"}]}
         for changes in [
             {"added_payload_kg": 111},
+            {"test_load": {"total_mass_kg": 1741.793, "applied_front_fraction": 0.48}},
             {"lateral_mu_override": 1.4},
             {"skidpad_start": "tangent"},
         ]:

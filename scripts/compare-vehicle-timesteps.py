@@ -83,7 +83,7 @@ def compare(catalog, coarse, fine, coarse_hz, fine_hz):
                 f"{identity}: skidpad start differs")
         for field in (
             "physical_profile", "steering_lock_rad", "rpm_source", "protocol",
-            "added_payload_kg", "operating_mass_kg", "longitudinal_mu", "lateral_mu",
+            "added_payload_kg", "test_load", "operating_mass_kg", "longitudinal_mu", "lateral_mu",
             "cvt_forward_ratio",
         ):
             require(a.get(field) == b.get(field), f"{identity}: {field} differs")

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 35,
-  "catalog_ids_without_references": 1227,
-  "sources": 45,
-  "published_observations": 171,
+  "catalog_ids_with_references": 37,
+  "catalog_ids_without_references": 1225,
+  "sources": 50,
+  "published_observations": 187,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -18,21 +18,21 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 8
+      "with_reference": 11
     },
     "0–60 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 27
+      "with_reference": 29
     },
     "0–100 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1230,
       "unavailable": 32,
-      "with_reference": 16
+      "with_reference": 17
     },
     "0–100 km/h": {
       "unit": "s",
@@ -46,7 +46,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 21
+      "with_reference": 24
     },
     "quarter-mile exit speed": {
       "unit": "mph",
@@ -60,14 +60,14 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 17
+      "with_reference": 18
     },
     "60–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 9
+      "with_reference": 12
     },
     "70–0 mph": {
       "unit": "ft",
@@ -95,7 +95,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 16
+      "with_reference": 17
     },
     "0–60 mph (3-mph rollout)": {
       "unit": "s",
@@ -163,18 +163,18 @@
   },
   "reference_kinds": {
     "electronic governor setting": {
-      "catalog_ids": 2,
-      "sources": 2,
-      "published_observations": 2,
-      "comparisons": 2,
-      "scored_comparisons": 2
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 3,
+      "comparisons": 3,
+      "scored_comparisons": 3
     },
     "instrumented": {
-      "catalog_ids": 28,
-      "sources": 34,
-      "published_observations": 152,
-      "comparisons": 167,
-      "scored_comparisons": 167
+      "catalog_ids": 30,
+      "sources": 39,
+      "published_observations": 167,
+      "comparisons": 182,
+      "scored_comparisons": 182
     },
     "manufacturer claim": {
       "catalog_ids": 6,
@@ -207,11 +207,11 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 29,
-      "sources": 37,
-      "published_observations": 143,
-      "comparisons": 160,
-      "scored_comparisons": 160
+      "catalog_ids": 31,
+      "sources": 42,
+      "published_observations": 158,
+      "comparisons": 175,
+      "scored_comparisons": 175
     },
     "model_selection_control": {
       "catalog_ids": 3,
@@ -235,20 +235,20 @@
       "scored_comparisons": 1
     },
     "shared_model_input": {
-      "catalog_ids": 2,
-      "sources": 2,
-      "published_observations": 2,
-      "comparisons": 2,
-      "scored_comparisons": 2
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 3,
+      "comparisons": 3,
+      "scored_comparisons": 3
     }
   },
   "match_scopes": {
     "market_proxy": {
       "catalog_ids": 3,
-      "sources": 3,
-      "published_observations": 7,
-      "comparisons": 7,
-      "scored_comparisons": 7
+      "sources": 4,
+      "published_observations": 8,
+      "comparisons": 8,
+      "scored_comparisons": 8
     },
     "model_year_proxy": {
       "catalog_ids": 2,
@@ -272,11 +272,11 @@
       "scored_comparisons": 41
     },
     "same_configuration": {
-      "catalog_ids": 10,
-      "sources": 16,
-      "published_observations": 50,
-      "comparisons": 55,
-      "scored_comparisons": 55
+      "catalog_ids": 11,
+      "sources": 17,
+      "published_observations": 57,
+      "comparisons": 62,
+      "scored_comparisons": 62
     },
     "same_road_model_donor_inputs": {
       "catalog_ids": 8,
@@ -286,11 +286,11 @@
       "scored_comparisons": 47
     },
     "year_and_market_proxy": {
-      "catalog_ids": 2,
-      "sources": 3,
-      "published_observations": 8,
-      "comparisons": 8,
-      "scored_comparisons": 8
+      "catalog_ids": 4,
+      "sources": 6,
+      "published_observations": 16,
+      "comparisons": 16,
+      "scored_comparisons": 16
     }
   },
   "independent_errors_by_match_scope": {
@@ -303,6 +303,15 @@
         "mean_signed_error": -1.7342956142293868,
         "mean_absolute_error": 1.7342956142293868,
         "largest_asset_absolute_error": 1.7342956142293868
+      },
+      "60–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -36.571352829930944,
+        "mean_absolute_error": 36.571352829930944,
+        "largest_asset_absolute_error": 36.571352829930944
       }
     },
     "model_year_proxy": {
@@ -376,26 +385,26 @@
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.165064877241206,
-        "mean_absolute_error": 1.165064877241206,
-        "largest_asset_absolute_error": 1.5349488362129247
+        "mean_signed_error": -1.1929708262132266,
+        "mean_absolute_error": 1.1929708262132266,
+        "largest_asset_absolute_error": 1.5907607341569658
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.5331073793867205,
-        "mean_absolute_error": 0.5331073793867205,
-        "largest_asset_absolute_error": 0.5331073793867205
+        "mean_signed_error": 0.5122811895408197,
+        "mean_absolute_error": 0.5122811895408197,
+        "largest_asset_absolute_error": 0.5122811895408197
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 0.6664121534989147,
-        "mean_absolute_error": 0.6664121534989147,
+        "mean_signed_error": 0.6384993463966082,
+        "mean_absolute_error": 0.6384993463966082,
         "largest_asset_absolute_error": 1.0577322657213957
       },
       "200-ft skidpad": {
@@ -403,18 +412,18 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.08500877242152183,
-        "mean_absolute_error": 0.08500877242152183,
-        "largest_asset_absolute_error": 0.08500877242152183
+        "mean_signed_error": 0.08274742313401662,
+        "mean_absolute_error": 0.08274742313401662,
+        "largest_asset_absolute_error": 0.08274742313401662
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.0704085219022258,
-        "mean_absolute_error": 0.0704085219022258,
-        "largest_asset_absolute_error": 0.0704085219022258
+        "mean_signed_error": 0.07077645108813979,
+        "mean_absolute_error": 0.07077645108813979,
+        "largest_asset_absolute_error": 0.07077645108813979
       },
       "60–0 mph": {
         "unit": "ft",
@@ -439,8 +448,8 @@
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 0.3674398923990623,
-        "mean_absolute_error": 0.4039296593363346,
+        "mean_signed_error": 0.3480500144759846,
+        "mean_absolute_error": 0.4233195372594123,
         "largest_asset_absolute_error": 0.7713695517353969
       },
       "quarter-mile final 66-ft average": {
@@ -448,9 +457,9 @@
         "published_observations": 3,
         "catalog_ids": 2,
         "asset_comparisons": 3,
-        "mean_signed_error": 5.923757479992133,
-        "mean_absolute_error": 5.923757479992133,
-        "largest_asset_absolute_error": 7.2050019595017005
+        "mean_signed_error": 5.97625388431329,
+        "mean_absolute_error": 5.97625388431329,
+        "largest_asset_absolute_error": 7.283746565983435
       }
     },
     "representative_configuration": {
@@ -557,29 +566,29 @@
     "same_configuration": {
       "0–100 mph": {
         "unit": "s",
-        "published_observations": 6,
-        "catalog_ids": 7,
-        "asset_comparisons": 7,
-        "mean_signed_error": -0.15542296214518356,
-        "mean_absolute_error": 0.47348133914508067,
-        "largest_asset_absolute_error": 1.4889951908788976
+        "published_observations": 7,
+        "catalog_ids": 8,
+        "asset_comparisons": 8,
+        "mean_signed_error": -0.5376201891141623,
+        "mean_absolute_error": 0.7832450951099797,
+        "largest_asset_absolute_error": 1.6485397238523039
       },
       "0–30 mph": {
         "unit": "s",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": 0.6632111067366977,
-        "mean_absolute_error": 0.6632111067366977,
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.6335502704965141,
+        "mean_absolute_error": 0.6335502704965141,
         "largest_asset_absolute_error": 0.6632111067366977
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 8,
-        "catalog_ids": 7,
-        "asset_comparisons": 9,
-        "mean_signed_error": 0.602008867397575,
-        "mean_absolute_error": 0.7196917203818747,
+        "published_observations": 9,
+        "catalog_ids": 8,
+        "asset_comparisons": 10,
+        "mean_signed_error": 0.54264134887624,
+        "mean_absolute_error": 0.6472483293067287,
         "largest_asset_absolute_error": 1.181828624453824
       },
       "100–0 mph": {
@@ -596,26 +605,26 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.08544898221164954,
-        "mean_absolute_error": 0.08544898221164954,
-        "largest_asset_absolute_error": 0.08544898221164954
+        "mean_signed_error": 0.08515392293663848,
+        "mean_absolute_error": 0.08515392293663848,
+        "largest_asset_absolute_error": 0.08515392293663848
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 6,
         "catalog_ids": 6,
         "asset_comparisons": 7,
-        "mean_signed_error": 0.0037697205256226143,
-        "mean_absolute_error": 0.0465855980433181,
-        "largest_asset_absolute_error": 0.08037258296436789
+        "mean_signed_error": 0.0037701931178317403,
+        "mean_absolute_error": 0.04658607063552722,
+        "largest_asset_absolute_error": 0.08037541851762264
       },
       "60–0 mph": {
         "unit": "ft",
-        "published_observations": 4,
-        "catalog_ids": 4,
-        "asset_comparisons": 4,
-        "mean_signed_error": 1.1533589318089916,
-        "mean_absolute_error": 6.4825435791115815,
+        "published_observations": 5,
+        "catalog_ids": 5,
+        "asset_comparisons": 5,
+        "mean_signed_error": 0.14030639101414977,
+        "mean_absolute_error": 5.968415617722309,
         "largest_asset_absolute_error": 11.508157457321957
       },
       "70–0 mph": {
@@ -623,27 +632,27 @@
         "published_observations": 4,
         "catalog_ids": 5,
         "asset_comparisons": 5,
-        "mean_signed_error": -11.258711683114672,
-        "mean_absolute_error": 13.262343230644635,
-        "largest_asset_absolute_error": 22.08095844375245
+        "mean_signed_error": -11.442275077262881,
+        "mean_absolute_error": 13.445906624792844,
+        "largest_asset_absolute_error": 22.815212020345285
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 7,
-        "catalog_ids": 7,
-        "asset_comparisons": 8,
-        "mean_signed_error": 0.4472802641383504,
-        "mean_absolute_error": 0.4472802641383504,
+        "published_observations": 8,
+        "catalog_ids": 8,
+        "asset_comparisons": 9,
+        "mean_signed_error": 0.3723374912503582,
+        "mean_absolute_error": 0.3723374912503582,
         "largest_asset_absolute_error": 0.7649135481688116
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
-        "published_observations": 4,
-        "catalog_ids": 3,
-        "asset_comparisons": 4,
-        "mean_signed_error": 3.7354845406128874,
-        "mean_absolute_error": 3.7354845406128874,
-        "largest_asset_absolute_error": 5.271683291852042
+        "published_observations": 5,
+        "catalog_ids": 4,
+        "asset_comparisons": 5,
+        "mean_signed_error": 4.344252032328882,
+        "mean_absolute_error": 4.344252032328882,
+        "largest_asset_absolute_error": 6.7793219991928595
       },
       "top speed": {
         "unit": "mph",
@@ -661,9 +670,9 @@
         "published_observations": 3,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": 0.513615028676267,
-        "mean_absolute_error": 0.9209923889310918,
-        "largest_asset_absolute_error": 1.2256108415678497
+        "mean_signed_error": 0.4021479938742664,
+        "mean_absolute_error": 0.8095253541290912,
+        "largest_asset_absolute_error": 0.9263002848431885
       },
       "0–100 mph (1-ft rollout)": {
         "unit": "s",
@@ -688,9 +697,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -2.128931837272404,
-        "mean_absolute_error": 2.128931837272404,
-        "largest_asset_absolute_error": 2.128931837272404
+        "mean_signed_error": -1.6034648581302005,
+        "mean_absolute_error": 1.6034648581302005,
+        "largest_asset_absolute_error": 1.6034648581302005
       },
       "0–30 mph": {
         "unit": "s",
@@ -706,9 +715,9 @@
         "published_observations": 5,
         "catalog_ids": 5,
         "asset_comparisons": 6,
-        "mean_signed_error": 1.1659125741455263,
-        "mean_absolute_error": 1.1659125741455263,
-        "largest_asset_absolute_error": 2.1714808293202257
+        "mean_signed_error": 1.1126350626465922,
+        "mean_absolute_error": 1.1126350626465922,
+        "largest_asset_absolute_error": 1.9050932718255558
       },
       "0–60 mph (1-ft rollout)": {
         "unit": "s",
@@ -742,17 +751,17 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.719939232070713,
-        "mean_absolute_error": 0.719939232070713,
-        "largest_asset_absolute_error": 0.719939232070713
+        "mean_signed_error": 0.7282232527846348,
+        "mean_absolute_error": 0.7282232527846348,
+        "largest_asset_absolute_error": 0.7282232527846348
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 5,
         "catalog_ids": 6,
         "asset_comparisons": 6,
-        "mean_signed_error": 0.07454909484219155,
-        "mean_absolute_error": 0.07454909484219155,
+        "mean_signed_error": 0.07463156406231763,
+        "mean_absolute_error": 0.07463156406231763,
         "largest_asset_absolute_error": 0.10052517947929007
       },
       "60–0 mph": {
@@ -769,8 +778,8 @@
         "published_observations": 5,
         "catalog_ids": 6,
         "asset_comparisons": 6,
-        "mean_signed_error": -14.864155732172168,
-        "mean_absolute_error": 14.864155732172168,
+        "mean_signed_error": -14.86972221238887,
+        "mean_absolute_error": 14.86972221238887,
         "largest_asset_absolute_error": 25.64468756708743
       },
       "quarter-mile elapsed": {
@@ -778,9 +787,9 @@
         "published_observations": 5,
         "catalog_ids": 5,
         "asset_comparisons": 6,
-        "mean_signed_error": 0.7646030194207679,
-        "mean_absolute_error": 0.7646030194207679,
-        "largest_asset_absolute_error": 1.7574931429143046
+        "mean_signed_error": 0.7241948355947638,
+        "mean_absolute_error": 0.7241948355947638,
+        "largest_asset_absolute_error": 1.5554522237842843
       },
       "quarter-mile elapsed (1-ft rollout)": {
         "unit": "s",
@@ -805,8 +814,8 @@
         "published_observations": 5,
         "catalog_ids": 5,
         "asset_comparisons": 6,
-        "mean_signed_error": 2.146318873853892,
-        "mean_absolute_error": 3.4483955970483464,
+        "mean_signed_error": 2.3120027553904463,
+        "mean_absolute_error": 3.614079478584901,
         "largest_asset_absolute_error": 7.072130465422362
       },
       "top speed": {
@@ -814,8 +823,8 @@
         "published_observations": 2,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.8120686908688128,
-        "mean_absolute_error": 8.244472506040125,
+        "mean_signed_error": -0.7863498797541268,
+        "mean_absolute_error": 8.270191317154811,
         "largest_asset_absolute_error": 9.056541196908938
       }
     },
@@ -840,30 +849,39 @@
       },
       "0–30 mph": {
         "unit": "s",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": 0.29580503379398126,
-        "mean_absolute_error": 0.29580503379398126,
-        "largest_asset_absolute_error": 0.49801811710191624
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": -0.0618040940588479,
+        "mean_absolute_error": 0.35760912785282917,
+        "largest_asset_absolute_error": 0.7092239371319229
       },
       "0–60 mph": {
         "unit": "s",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": -0.4978062447141993,
-        "mean_absolute_error": 0.4978062447141993,
-        "largest_asset_absolute_error": 0.672890757409526
+        "published_observations": 5,
+        "catalog_ids": 4,
+        "asset_comparisons": 5,
+        "mean_signed_error": -1.4561578210108033,
+        "mean_absolute_error": 1.4561578210108033,
+        "largest_asset_absolute_error": 2.9128907574095244
       },
-      "quarter-mile elapsed": {
-        "unit": "s",
+      "60–0 mph": {
+        "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.37108544450978265,
-        "mean_absolute_error": 0.37108544450978265,
-        "largest_asset_absolute_error": 0.37108544450978265
+        "mean_signed_error": -20.49302852781014,
+        "mean_absolute_error": 20.49302852781014,
+        "largest_asset_absolute_error": 20.49302852781014
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 3,
+        "catalog_ids": 3,
+        "asset_comparisons": 3,
+        "mean_signed_error": -0.6868724578793325,
+        "mean_absolute_error": 0.6868724578793325,
+        "largest_asset_absolute_error": 1.2201349938719908
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
@@ -877,7 +895,7 @@
     }
   },
   "simulation_protocols": [
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds mass to the modeled vehicle body at its existing center of gravity.\nThe default is 0 kg. Positive loads are sensitivity runs with the original road-load coefficients.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds distributed body mass with the existing static front weight fraction.\nThe default is 0 kg. Yaw inertia scales with total mass and the original body dimensions.\nTest mass sets total operating mass, including modeled occupants and fluids. An optional\nstatic front weight fraction sets the longitudinal CG for that condition. The existing\nCG height, inertia model, axle hardware, tires and road-load coefficients still apply.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
   ],
   "observations": [
     {
@@ -1143,8 +1161,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.571068162727595,
-          "delta": -2.128931837272404
+          "simulated_value": 15.096535141869799,
+          "delta": -1.6034648581302005
         }
       ]
     },
@@ -1165,8 +1183,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.419939232070713,
-          "delta": 0.719939232070713
+          "simulated_value": 5.428223252784635,
+          "delta": 0.7282232527846348
         }
       ]
     },
@@ -1182,13 +1200,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.771480829320225,
-          "delta": 2.1714808293202257
+          "simulated_value": 6.505093271825555,
+          "delta": 1.9050932718255558
         }
       ]
     },
@@ -1204,13 +1222,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.82561084156785,
-          "delta": 1.2256108415678497
+          "simulated_value": 11.491209737161848,
+          "delta": 0.8912097371618479
         }
       ]
     },
@@ -1226,13 +1244,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.657493142914305,
-          "delta": 1.7574931429143046
+          "simulated_value": 14.455452223784285,
+          "delta": 1.5554522237842843
         }
       ]
     },
@@ -1249,13 +1267,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 112.64964128597273,
-          "delta": 1.6496412859727343
+          "simulated_value": 113.47806069365551,
+          "delta": 2.4780606936555074
         }
       ]
     },
@@ -1271,13 +1289,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.40068378123553,
-          "delta": -2.5993162187644714
+          "simulated_value": 159.372851380152,
+          "delta": -2.6271486198479863
         }
       ]
     },
@@ -1293,13 +1311,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9604463772403156,
-          "delta": 0.09044637724031557
+          "simulated_value": 0.960858723340946,
+          "delta": 0.09085872334094602
         }
       ]
     },
@@ -1316,13 +1334,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo-4/gt4_chev0013",
-          "physical_profile": "GT4 stock game data + calibrated donor torque shape",
+          "physical_profile": "Chevrolet Corvette manufacturer geometry and curb axle weights",
           "simulation_protocol": 0,
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 183.4324038151713,
-          "delta": 7.4324038151713125
+          "simulated_value": 183.48384143740068,
+          "delta": 7.4838414374006845
         }
       ]
     },
@@ -2255,6 +2273,72 @@
       ]
     },
     {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.2,
+      "configuration": "2001 US Honda Insight ZE1, 1.0 L IMA and five-speed manual",
+      "published": "Southern California Edison and INEEL, 2000 tests, Tables 5–6",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/hondainsightfinal.pdf#page=17",
+      "reference_protocol": "Published standing-start means. Six 0–60 mph runs and three quarter-mile runs. Certified scale weight 1790 lb. Occupied weight, launch SOC and rollout unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0012",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 4.070397493308569,
+          "delta": -0.12960250669143125
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.65,
+      "configuration": "2001 US Honda Insight ZE1, 1.0 L IMA and five-speed manual",
+      "published": "Southern California Edison and INEEL, 2000 tests, Tables 5–6",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/hondainsightfinal.pdf#page=17",
+      "reference_protocol": "Published standing-start means. Six 0–60 mph runs and three quarter-mile runs. Certified scale weight 1790 lb. Occupied weight, launch SOC and rollout unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0012",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.412009756013294,
+          "delta": -1.2379902439867063
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 19.13,
+      "configuration": "2001 US Honda Insight ZE1, 1.0 L IMA and five-speed manual",
+      "published": "Southern California Edison and INEEL, 2000 tests, Tables 5–6",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/hondainsightfinal.pdf#page=17",
+      "reference_protocol": "Published standing-start means. Six 0–60 mph runs and three quarter-mile runs. Certified scale weight 1790 lb. Occupied weight, launch SOC and rollout unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0012",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 18.660603064743775,
+          "delta": -0.46939693525622417
+        }
+      ]
+    },
+    {
       "metric": "0–100 km/h",
       "unit": "s",
       "reference_kind": "manufacturer claim",
@@ -2477,6 +2561,28 @@
       ]
     },
     {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.5,
+      "configuration": "US early first-generation Toyota Prius NHW11; model year unspecified",
+      "published": "Southern California Edison and INEEL, 2001 tests, Tables 5–6",
+      "source": "https://inldigitallibrary.inl.gov/sites/sti/sti/3025017.pdf#page=16",
+      "reference_protocol": "Published means of four standing-start runs. Certified scale weight 2770 lb. Occupied weight, launch SOC and rollout unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0010",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 3.790776062868077,
+          "delta": -0.7092239371319229
+        }
+      ]
+    },
+    {
       "metric": "0–60 mph",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -2495,6 +2601,72 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 10.965704385770612,
           "delta": -1.7342956142293868
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.1,
+      "configuration": "US early first-generation Toyota Prius NHW11; model year unspecified",
+      "published": "Southern California Edison and INEEL, 2001 tests, Tables 5–6",
+      "source": "https://inldigitallibrary.inl.gov/sites/sti/sti/3025017.pdf#page=16",
+      "reference_protocol": "Published means of four standing-start runs. Certified scale weight 2770 lb. Occupied weight, launch SOC and rollout unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0010",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 10.965704385770612,
+          "delta": -2.134295614229387
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 19.4,
+      "configuration": "US early first-generation Toyota Prius NHW11; model year unspecified",
+      "published": "Southern California Edison and INEEL, 2001 tests, Tables 5–6",
+      "source": "https://inldigitallibrary.inl.gov/sites/sti/sti/3025017.pdf#page=16",
+      "reference_protocol": "Published means of four standing-start runs. Certified scale weight 2770 lb. Occupied weight, launch SOC and rollout unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0010",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 18.179865006128008,
+          "delta": -1.2201349938719908
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 153.6,
+      "configuration": "2002 US Toyota Prius NHW11; Bridgestone Potenza P175/65R14, 35/33 psi",
+      "published": "DOE HEV America, 2002 Toyota Prius baseline fact sheet",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/toyotaprius2002.pdf#page=1",
+      "reference_protocol": "Controlled dry stop. Delivered curb weight 2790 lb. Occupied test weight unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0010",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation and model year, US test of a Japanese-market asset",
+          "match_scope": "market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.02864717006905,
+          "delta": -36.571352829930944
         }
       ]
     },
@@ -2543,6 +2715,50 @@
       ]
     },
     {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.04,
+      "configuration": "2004 US Toyota Prius NHW20; Goodyear Integrity P185/65R15, 35/33 psi",
+      "published": "DOE HEV America, 2004 Toyota Prius baseline fact sheet",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/prius2004hevamerica.pdf#page=1",
+      "reference_protocol": "Acceleration at source-labeled 100% SOC and separately reported controlled dry stop. Delivered curb weight 2936 lb. Occupied weight and launch clock unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0008",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 9.127109242590475,
+          "delta": -2.9128907574095244
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 137.6,
+      "configuration": "2004 US Toyota Prius NHW20; Goodyear Integrity P185/65R15, 35/33 psi",
+      "published": "DOE HEV America, 2004 Toyota Prius baseline fact sheet",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/prius2004hevamerica.pdf#page=1",
+      "reference_protocol": "Acceleration at source-labeled 100% SOC and separately reported controlled dry stop. Delivered curb weight 2936 lb. Occupied weight and launch clock unpublished.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_toyt0008",
+          "physical_profile": "Toyota Prius power-split system + estimates",
+          "simulation_protocol": 0,
+          "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
+          "match_scope": "year_and_market_proxy",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.10697147218985,
+          "delta": -20.49302852781014
+        }
+      ]
+    },
+    {
       "metric": "0–30 mph",
       "unit": "s",
       "reference_kind": "instrumented",
@@ -2554,13 +2770,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.7331073793867207,
-          "delta": 0.5331073793867205
+          "simulated_value": 2.71228118954082,
+          "delta": 0.5122811895408197
         }
       ]
     },
@@ -2576,13 +2792,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 5.475092041276434,
-          "delta": 0.37509204127643425,
+          "simulated_value": 5.419266427071821,
+          "delta": 0.3192664270718213,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -2599,13 +2815,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.475092041276434,
-          "delta": 0.2750920412764337
+          "simulated_value": 5.419266427071821,
+          "delta": 0.21926642707182076
         }
       ]
     },
@@ -2621,13 +2837,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 10.865051163787076,
-          "delta": -1.8349488362129236,
+          "simulated_value": 10.809239265843035,
+          "delta": -1.8907607341569648,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -2644,13 +2860,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 10.865051163787076,
-          "delta": -1.5349488362129247
+          "simulated_value": 10.809239265843035,
+          "delta": -1.5907607341569658
         }
       ]
     },
@@ -2666,13 +2882,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 13.663510233062727,
-          "delta": -0.03648976693727235,
+          "simulated_value": 13.624730477216572,
+          "delta": -0.07526952278342769,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -2689,13 +2905,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.663510233062727,
-          "delta": -0.03648976693727235
+          "simulated_value": 13.624730477216572,
+          "delta": -0.07526952278342769
         }
       ]
     },
@@ -2712,13 +2928,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 111.2050019595017,
-          "delta": 7.2050019595017005
+          "simulated_value": 111.28374656598344,
+          "delta": 7.283746565983435
         }
       ]
     },
@@ -2735,13 +2951,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 111.2050019595017,
-          "delta": 6.105001959501706
+          "simulated_value": 111.28374656598344,
+          "delta": 6.183746565983441
         }
       ]
     },
@@ -2757,7 +2973,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
@@ -2779,7 +2995,7 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
@@ -2801,13 +3017,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9650087724215218,
-          "delta": 0.08500877242152183
+          "simulated_value": 0.9627474231340166,
+          "delta": 0.08274742313401662
         }
       ]
     },
@@ -2823,13 +3039,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9604085219022258,
-          "delta": 0.0704085219022258
+          "simulated_value": 0.9607764510881398,
+          "delta": 0.07077645108813979
         }
       ]
     },
@@ -2846,13 +3062,13 @@
       "comparisons": [
         {
           "car_id": "gran-turismo/gt_simulation_ccrvn",
-          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "physical_profile": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
           "simulation_protocol": 0,
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 174.1767357709955,
-          "delta": 6.176735770995492,
+          "simulated_value": 174.17699234601366,
+          "delta": 6.176992346013662,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3690,6 +3906,139 @@
       ]
     },
     {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.0,
+      "configuration": "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+      "published": "MotorTrend, April 2004 issue",
+      "source": "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+      "reference_protocol": "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_ctsv_04",
+          "physical_profile": "2004 Cadillac CTS-V order guide and GM Media specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.6038894342563306,
+          "delta": 0.6038894342563306
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.1,
+      "configuration": "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+      "published": "MotorTrend, April 2004 issue",
+      "source": "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+      "reference_protocol": "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_ctsv_04",
+          "physical_profile": "2004 Cadillac CTS-V order guide and GM Media specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.436393122111539,
+          "delta": 0.3363931221115397
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.3,
+      "configuration": "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+      "published": "MotorTrend, April 2004 issue",
+      "source": "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+      "reference_protocol": "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_ctsv_04",
+          "physical_profile": "2004 Cadillac CTS-V order guide and GM Media specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 11.2122241329386,
+          "delta": -1.087775867061401
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.48,
+      "configuration": "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+      "published": "MotorTrend, April 2004 issue",
+      "source": "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+      "reference_protocol": "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_ctsv_04",
+          "physical_profile": "2004 Cadillac CTS-V order guide and GM Media specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.667039265487634,
+          "delta": 0.18703926548763405
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 105.33,
+      "configuration": "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+      "published": "MotorTrend, April 2004 issue",
+      "source": "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+      "reference_protocol": "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_ctsv_04",
+          "physical_profile": "2004 Cadillac CTS-V order guide and GM Media specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 112.10932199919286,
+          "delta": 6.7793219991928595
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 121.0,
+      "configuration": "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+      "published": "MotorTrend, April 2004 issue",
+      "source": "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+      "reference_protocol": "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_ctsv_04",
+          "physical_profile": "2004 Cadillac CTS-V order guide and GM Media specifications",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.56497927161035,
+          "delta": -3.4350207283896452
+        }
+      ]
+    },
+    {
       "metric": "0–60 mph",
       "unit": "s",
       "reference_kind": "manufacturer claim",
@@ -3923,13 +4272,13 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.16244506482347,
-          "delta": 0.3624450648234703
+          "simulated_value": 5.8937531434174915,
+          "delta": 0.09375314341749164
         }
       ]
     },
@@ -3945,13 +4294,13 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.09448796001433,
-          "delta": 0.09448796001433024
+          "simulated_value": 12.351460276147696,
+          "delta": -1.6485397238523039
         }
       ]
     },
@@ -3967,13 +4316,13 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.574822500448716,
-          "delta": 0.3748225004487171
+          "simulated_value": 14.235521315995495,
+          "delta": 0.035521315995495684
         }
       ]
     },
@@ -3989,13 +4338,13 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.78213420526804,
-          "delta": -4.2178657947319635
+          "simulated_value": 117.30525116149246,
+          "delta": -4.694748838507536
         }
       ]
     },
@@ -4011,13 +4360,13 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.91904155624755,
-          "delta": -22.08095844375245
+          "simulated_value": 159.18478797965471,
+          "delta": -22.815212020345285
         }
       ]
     },
@@ -4033,13 +4382,13 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9654489822116495,
-          "delta": 0.08544898221164954
+          "simulated_value": 0.9651539229366385,
+          "delta": 0.08515392293663848
         }
       ]
     },
@@ -4055,13 +4404,36 @@
       "comparisons": [
         {
           "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
-          "physical_profile": "EPA stock reference + game estimates",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9603725829643679,
-          "delta": 0.08037258296436789
+          "simulated_value": 0.9603754185176226,
+          "delta": 0.08037541851762264
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "electronic governor setting",
+      "published_value": 155.0,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Road & Track identifies 155 mph as the electronic limit. The simulation uses the same setting as a governing input, so agreement checks implementation of that setting.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "2004 Cadillac XLR factory specifications + EPA road load",
+          "simulation_protocol": 0,
+          "model_match": "same US model year, Northstar 4.6 L and five-speed automatic",
+          "match_scope": "same_configuration",
+          "comparison_role": "shared_model_input",
+          "simulated_value": 154.9979326767414,
+          "delta": -0.0020673232585863843,
+          "simulated_governor_mph": 155.0
         }
       ]
     },

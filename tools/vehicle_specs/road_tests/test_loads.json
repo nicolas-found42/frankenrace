@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "rt-c4-grand-sport",
+      "car_id": "gran-turismo/gt_simulation_ccrvn",
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "source_locator": "General Data: estimated curb and test weights and estimated f/r distribution with driver.",
+      "source_artifact": "publisher_archive_html",
+      "mass_definition": "estimated_total",
+      "reported_total_lb": 3530,
+      "separate_curb_lb": 3350,
+      "front_fraction": 0.5,
+      "front_fraction_kind": "estimated",
+      "confounds": "R&T General Data labels test/curb weights and with-driver axle split estimates. Z51, Goodyear tires, calm, 75°F, 990 ft. Timing and trap window unresolved.",
+      "metrics": {
+        "0–30 mph": {
+          "value": 2.2,
+          "unit": "s"
+        },
+        "0–60 mph": {
+          "value": 5.2,
+          "unit": "s"
+        },
+        "0–100 mph": {
+          "value": 12.4,
+          "unit": "s"
+        },
+        "quarter-mile elapsed": {
+          "value": 13.7,
+          "unit": "s"
+        },
+        "quarter-mile final 66-ft average": {
+          "value": 105.1,
+          "unit": "mph"
+        },
+        "60–0 mph": {
+          "value": 121.0,
+          "unit": "ft"
+        },
+        "200-ft skidpad": {
+          "value": 0.88,
+          "unit": "g"
+        }
+      },
+      "source_sha256": "ae5051737a36d1ac5165f64455d36598cccafd31d62aa2b10613820b80995d72"
+    },
+    {
+      "id": "rt-viper-srt10",
+      "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "source": "https://www.derekspratt.com/PDFs/Automotive/Other/Road%20%26%20Track%20-%200-100-0%20Comparo%20-%20August%202003.pdf#page=4",
+      "source_locator": "PDF p. 4, Dodge Viper SRT-10 column, separate Curb weight and Test weight rows.",
+      "source_artifact": "original_magazine_pdf",
+      "mass_definition": "reported_total",
+      "reported_total_lb": 3600,
+      "separate_curb_lb": 3410,
+      "front_fraction": null,
+      "front_fraction_kind": null,
+      "confounds": "R&T August 2003 p. 4 Dodge column. Test weight alongside 3410 lb curb. All eight published test-minus-curb deltas in this comparison are 180–190 lb; scale acquisition, fuel and instrumentation split unreported. 100–0 is one segment of 0–100–0, after a separately timed transition.",
+      "metrics": {
+        "100–0 mph": {
+          "value": 290.0,
+          "unit": "ft"
+        }
+      },
+      "source_sha256": "18bd05211de6601e80e79aaeb358a76c51191a022fa48da3aa5f1d2e0875b69d"
+    },
+    {
+      "id": "rt-cadillac-xlr",
+      "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "source_locator": "PDF p. 1, original July 2003 R&T p. 73, General Data lists curb and test weights and f/r distribution with driver.",
+      "source_artifact": "indexed_original_magazine_facsimile",
+      "mass_definition": "reported_total",
+      "reported_total_lb": 3840,
+      "separate_curb_lb": 3660,
+      "front_fraction": 0.48,
+      "front_fraction_kind": "reported",
+      "confounds": "R&T July 2003 p. 73 General Data distinguishes 3660 lb curb, 3840 lb test, 48/52 axle split with driver. Scale acquisition and fuel state unresolved. Heavy wind, Michelin Pilot HX MXM4 ZP run-flats; only the two enrolled endpoints from this panel.",
+      "metrics": {
+        "60–0 mph": {
+          "value": 122.0,
+          "unit": "ft"
+        },
+        "200-ft skidpad": {
+          "value": 0.88,
+          "unit": "g"
+        }
+      }
+    }
+  ]
+}

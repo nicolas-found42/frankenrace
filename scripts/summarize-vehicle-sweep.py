@@ -81,6 +81,7 @@ MODEL_SCOPES = {
     "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7":
         "representative_configuration",
     "exact model year, trim and transmission": "same_configuration",
+    "same US model year, Northstar 4.6 L and five-speed automatic": "same_configuration",
     "same model year, LS7 Z06 trim and six-speed manual": "same_configuration",
     "same US model year and powertrain configuration": "same_configuration",
     "exact road-car model with donor-game physical inputs": "same_road_model_donor_inputs",
@@ -96,6 +97,9 @@ MODEL_SCOPES = {
     "same model year and supercharged grade, UK claim for North American profile": "market_proxy",
     "US AP1 launch model proxy for the 1999 Japanese S2000": "year_and_market_proxy",
     "same generation, US model year 2004 proxy for Japanese-market 2003 Touring": "year_and_market_proxy",
+    "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G":
+        "year_and_market_proxy",
+    "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight": "year_and_market_proxy",
     "earlier model-year proxy for 2004 Vanquish": "model_year_proxy",
     "June 2002 European CVT launch specification for the same grade with a 2001 game label":
         "model_year_proxy",
@@ -124,7 +128,7 @@ def sweep_rows(catalog, reports):
 
     for car, report in zip(cars, reports):
         car_id = car["id"]
-        if report.get("added_payload_kg", 0.0) != 0.0:
+        if report.get("added_payload_kg", 0.0) != 0.0 or report.get("test_load") is not None:
             raise ValueError(f"{car_id}: canonical fleet export requires the catalog operating mass")
         if report.get("lateral_mu_override") is not None:
             raise ValueError(f"{car_id}: canonical fleet export requires the catalog tire grip")

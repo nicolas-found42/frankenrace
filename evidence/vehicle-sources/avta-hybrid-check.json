@@ -1,0 +1,83 @@
+{
+  "observation_role": "independent cross-market comparison; no calibrated inputs",
+  "sources": [
+    {
+      "vehicle_id": "gran-turismo-4/gt4_toyt0010",
+      "test_market": "US",
+      "roster_market": "JP",
+      "test_model_year": 2002,
+      "generation": "NHW11",
+      "test_transmission": "power_split",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/toyotaprius2002.pdf#page=1",
+      "locator": "PDF page 1, Performance Statistics",
+      "verification": "indexed original PDF page (direct binary HTTP 403)",
+      "published_mass_lb": 2790,
+      "published_mass_definition": "delivered curb weight",
+      "occupied_mass_lb": null,
+      "source_acceleration_soc_label": "100%",
+      "endpoints": {
+        "60–0 mph": 153.6
+      }
+    },
+    {
+      "vehicle_id": "gran-turismo-4/gt4_toyt0008",
+      "test_market": "US",
+      "roster_market": "JP",
+      "test_model_year": 2004,
+      "generation": "NHW20",
+      "test_transmission": "power_split",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/prius2004hevamerica.pdf#page=1",
+      "locator": "PDF page 1, Performance Statistics",
+      "verification": "indexed original PDF page (direct binary HTTP 403)",
+      "published_mass_lb": 2936,
+      "published_mass_definition": "delivered curb weight",
+      "occupied_mass_lb": null,
+      "source_acceleration_soc_label": "100%",
+      "endpoints": {
+        "0–60 mph": 12.04,
+        "60–0 mph": 137.6
+      }
+    },
+    {
+      "vehicle_id": "gran-turismo-4/gt4_toyt0010",
+      "test_market": "US",
+      "roster_market": "JP",
+      "test_model_year": null,
+      "generation": "NHW11",
+      "test_transmission": "power_split",
+      "source": "https://inldigitallibrary.inl.gov/sites/sti/sti/3025017.pdf#page=16",
+      "locator": "INEEL/EXT-01-01522, Tables 5–6; reported rounded means",
+      "verification": "downloaded original PDF",
+      "published_mass_lb": 2770,
+      "published_mass_definition": "certified scale weight",
+      "occupied_mass_lb": null,
+      "source_acceleration_soc_label": null,
+      "endpoints": {
+        "0–30 mph": 4.5,
+        "0–60 mph": 13.1,
+        "quarter-mile elapsed": 19.4
+      },
+      "sha256": "72b0ee549ea8b87781444ce4340a0c1fbb35dee0aab47e9dfea33790e087ed8d"
+    },
+    {
+      "vehicle_id": "gran-turismo-4/gt4_hond0012",
+      "test_market": "US",
+      "roster_market": "JP",
+      "test_model_year": 2001,
+      "generation": "ZE1",
+      "test_transmission": "5MT",
+      "source": "https://avt.inl.gov/sites/default/files/pdf/hev/hondainsightfinal.pdf#page=17",
+      "locator": "INEEL/EXT-02-00102, Tables 5–6; reported means",
+      "verification": "indexed original PDF page (direct binary HTTP 403)",
+      "published_mass_lb": 1790,
+      "published_mass_definition": "certified scale weight",
+      "occupied_mass_lb": null,
+      "source_acceleration_soc_label": null,
+      "endpoints": {
+        "0–30 mph": 4.2,
+        "0–60 mph": 12.65,
+        "quarter-mile elapsed": 19.13
+      }
+    }
+  ]
+}

@@ -33,12 +33,15 @@ const TERMINAL_MAX_BLOCKS: u32 = 18;
 const TERMINAL_MAX_SPAN_MPH: f64 = 1.0;
 const TERMINAL_MAX_MEAN_CHANGE_MPH: f64 = 0.10;
 const USAGE: &str =
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]
 Defaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.
 Summary JSON goes to stdout. Unreached speed and distance targets are null.
 Controls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.
-Payload adds mass to the modeled vehicle body at its existing center of gravity.
-The default is 0 kg. Positive loads are sensitivity runs with the original road-load coefficients.
+Payload adds distributed body mass with the existing static front weight fraction.
+The default is 0 kg. Yaw inertia scales with total mass and the original body dimensions.
+Test mass sets total operating mass, including modeled occupants and fluids. An optional
+static front weight fraction sets the longitudinal CG for that condition. The existing
+CG height, inertia model, axle hardware, tires and road-load coefficients still apply.
 Launch: full throttle from rest using native shifts, timed from the first command
 with zero rollout. The runner interpolates quarter-mile exit speed and speed-trap
 line crossings. It reports time to travel 1 ft and the average speed over the final
@@ -252,6 +255,8 @@ struct Report<'a> {
     dt_s: f64,
     added_payload_kg: f64,
     operating_mass_kg: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    test_load: Option<TestLoadReport>,
     physical_profile: &'static str,
     steering_lock_rad: f64,
     rpm_source: &'static str,
@@ -282,15 +287,22 @@ fn rising_crossing(previous: f64, current: f64, threshold: f64) -> Option<f64> {
         .then(|| (threshold - previous) / (current - previous))
 }
 
+struct VehicleTrace<'a> {
+    writer: &'a mut BufWriter<File>,
+    operating_mass_kg: f64,
+    front_fraction: f64,
+}
+
 fn trace_row(
-    trace: &mut Option<BufWriter<File>>,
+    trace: &mut Option<VehicleTrace<'_>>,
     id: &str,
     section: &str,
     target_speed: f64,
     t: f64,
     car: &CarState,
 ) -> std::io::Result<()> {
-    if let Some(writer) = trace {
+    if let Some(trace) = trace {
+        let writer = &mut trace.writer;
         let state = State::read(car);
         let d = &car.dynamics;
         write!(
@@ -337,8 +349,11 @@ fn trace_row(
         }
         writeln!(
             writer,
-            ",{:.6},{:.6}",
-            d.front_axle.aero_load_n, d.rear_axle.aero_load_n
+            ",{:.6},{:.6},{:.6},{:.6}",
+            d.front_axle.aero_load_n,
+            d.rear_axle.aero_load_n,
+            trace.operating_mass_kg,
+            trace.front_fraction
         )?;
     }
     Ok(())
@@ -364,10 +379,21 @@ fn metric(id: &str, name: &'static str, unit: &'static str, value: Option<f64>) 
     }
 }
 
+#[derive(Serialize)]
+struct TestLoadReport {
+    catalog_operating_mass_kg: f64,
+    total_mass_kg: f64,
+    catalog_front_fraction: f64,
+    applied_front_fraction: f64,
+    specified_front_fraction: Option<f64>,
+}
+
 #[derive(Clone, Copy)]
 struct RunOptions {
     dt: f64,
-    added_payload_kg: f64,
+    added_payload_kg: Option<f64>,
+    test_mass_kg: Option<f64>,
+    test_front_fraction: Option<f64>,
     lateral_mu_override: Option<f64>,
     measure_top_speed: bool,
     skidpad_start: SkidpadStart,
@@ -377,7 +403,9 @@ impl Default for RunOptions {
     fn default() -> Self {
         Self {
             dt: 1.0 / 120.0,
-            added_payload_kg: 0.0,
+            added_payload_kg: None,
+            test_mass_kg: None,
+            test_front_fraction: None,
             lateral_mu_override: None,
             measure_top_speed: false,
             skidpad_start: SkidpadStart::Chained,
@@ -394,6 +422,8 @@ fn run(
     let RunOptions {
         dt,
         added_payload_kg,
+        test_mass_kg,
+        test_front_fraction,
         lateral_mu_override,
         measure_top_speed,
         skidpad_start,
@@ -403,10 +433,46 @@ fn run(
         .ok_or_else(|| format!("unknown car asset ID {id}"))?;
     let id = spec.id.as_str();
     let mut gear = spec.running_gear();
-    gear.mass_kg += added_payload_kg;
+    let test_load = if let Some(total_mass_kg) = test_mass_kg {
+        if added_payload_kg.is_some() {
+            return Err("--payload-kg and --test-mass-kg are mutually exclusive".into());
+        }
+        let catalog_operating_mass_kg = gear.operating_mass_kg();
+        let body_mass_kg = total_mass_kg - (catalog_operating_mass_kg - gear.mass_kg);
+        if !body_mass_kg.is_finite() || body_mass_kg <= 0.0 {
+            return Err(format!("{id}: test mass must leave a positive vehicle body mass").into());
+        }
+        let catalog_front_fraction = gear.front_weight;
+        gear.mass_kg = body_mass_kg;
+        if let Some(front) = test_front_fraction {
+            if !(front > 0.0 && front < 1.0) {
+                return Err("--test-front-fraction must be strictly between 0 and 1".into());
+            }
+            gear.front_weight = front;
+        }
+        Some(TestLoadReport {
+            catalog_operating_mass_kg,
+            total_mass_kg,
+            catalog_front_fraction,
+            applied_front_fraction: gear.front_weight,
+            specified_front_fraction: test_front_fraction,
+        })
+    } else {
+        if test_front_fraction.is_some() {
+            return Err("--test-front-fraction requires --test-mass-kg".into());
+        }
+        gear.mass_kg += added_payload_kg.unwrap_or(0.0);
+        None
+    };
     if let Some(mu) = lateral_mu_override {
         gear.lateral_mu = Some(mu);
     }
+    let mut vehicle_trace = trace.as_mut().map(|writer| VehicleTrace {
+        writer,
+        operating_mass_kg: gear.operating_mass_kg(),
+        front_fraction: gear.front_weight,
+    });
+    let trace = &mut vehicle_trace;
     let integrate =
         |car: &mut CarState, dt| advance(car, &gear, 1.0, false, 0.0, f64::INFINITY, dt);
     let step = |car: &mut CarState| integrate(car, dt);
@@ -638,8 +704,9 @@ fn run(
     Ok(Report {
         car_id: id,
         dt_s: dt,
-        added_payload_kg,
+        added_payload_kg: added_payload_kg.unwrap_or(0.0),
         operating_mass_kg: gear.operating_mass_kg(),
+        test_load,
         physical_profile: gear.source,
         steering_lock_rad: gear.steering_lock_rad,
         rpm_source: if gear.hybrid.is_some() {
@@ -670,7 +737,7 @@ fn terminal_run(
     step: impl Fn(&mut CarState),
     dt: f64,
     vehicle_governor_mph: Option<f64>,
-    trace: &mut Option<BufWriter<File>>,
+    trace: &mut Option<VehicleTrace<'_>>,
 ) -> std::io::Result<TerminalRun> {
     let mut car = initial.clone();
     car.throttle = 1.0;
@@ -729,7 +796,7 @@ fn skidpad(
     initial: &CarState,
     step: impl Fn(&mut CarState),
     dt: f64,
-    trace: &mut Option<BufWriter<File>>,
+    trace: &mut Option<VehicleTrace<'_>>,
     pad: Skidpad,
 ) -> std::io::Result<Option<CircleLap>> {
     let mut best = None;
@@ -870,7 +937,18 @@ fn main() -> Result<(), Box<dyn Error>> {
                 if !added_payload_kg.is_finite() || added_payload_kg < 0.0 {
                     return Err("--payload-kg must be finite and nonnegative".into());
                 }
-                options.added_payload_kg = added_payload_kg;
+                options.added_payload_kg = Some(added_payload_kg);
+            }
+            "--test-mass-kg" => {
+                options.test_mass_kg =
+                    Some(args.next().ok_or("--test-mass-kg requires kg")?.parse()?);
+            }
+            "--test-front-fraction" => {
+                options.test_front_fraction = Some(
+                    args.next()
+                        .ok_or("--test-front-fraction requires a fraction")?
+                        .parse()?,
+                );
             }
             "--lateral-mu" => {
                 let coefficient = args
@@ -887,7 +965,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 let mut writer = BufWriter::new(File::create(path)?);
                 writeln!(
                     writer,
-                    "car_id,scenario,target_speed_mps,time_s,x_m,y_m,speed_mps,v_fwd_mps,v_lat_mps,heading_rad,yaw_rate_rad_s,steer,road_wheel_angle_rad,throttle,brake,rpm,gear,ax_mps2,ay_mps2,front_slip_rad,rear_slip_rad,model_front_axle_load_n,model_front_axle_longitudinal_force_n,model_front_axle_lateral_force_n,model_rear_axle_load_n,model_rear_axle_longitudinal_force_n,model_rear_axle_lateral_force_n,model_drive_request_n,cvt_input_output_ratio,selected_overall_ratio,wheel_implied_input_rpm,model_front_aero_load_n,model_rear_aero_load_n"
+                    "car_id,scenario,target_speed_mps,time_s,x_m,y_m,speed_mps,v_fwd_mps,v_lat_mps,heading_rad,yaw_rate_rad_s,steer,road_wheel_angle_rad,throttle,brake,rpm,gear,ax_mps2,ay_mps2,front_slip_rad,rear_slip_rad,model_front_axle_load_n,model_front_axle_longitudinal_force_n,model_front_axle_lateral_force_n,model_rear_axle_load_n,model_rear_axle_longitudinal_force_n,model_rear_axle_lateral_force_n,model_drive_request_n,cvt_input_output_ratio,selected_overall_ratio,wheel_implied_input_rpm,model_front_aero_load_n,model_rear_aero_load_n,operating_mass_kg,static_front_fraction"
                 )?;
                 trace = Some(writer);
             }
@@ -935,6 +1013,97 @@ mod tests {
         let mut runtimes = Runtimes::new(None).expect("load default track");
         let track = runtimes.build_track();
         create_car(&track, CAR_DEFS[3], 0)
+    }
+
+    #[test]
+    fn absolute_test_load_preserves_catalog_and_optional_axle_share() {
+        let initial = initial_car();
+        let spec = car_catalog().by_id(NISSAN).unwrap().running_gear();
+        let base = spec.operating_mass_kg();
+        for (change, specified_front) in [(-50.0, None), (0.0, None), (75.0, Some(0.48))] {
+            let options = RunOptions {
+                test_mass_kg: Some(base + change),
+                test_front_fraction: specified_front,
+                ..RunOptions::default()
+            };
+            let report = run(NISSAN, &initial, options, &mut None).unwrap();
+            let load = report.test_load.unwrap();
+            assert_eq!(report.operating_mass_kg, base + change);
+            assert_eq!(load.total_mass_kg, report.operating_mass_kg);
+            assert_eq!(load.catalog_operating_mass_kg, base);
+            assert_eq!(load.catalog_front_fraction, spec.front_weight);
+            assert_eq!(load.specified_front_fraction, specified_front);
+            assert_eq!(
+                load.applied_front_fraction,
+                specified_front.unwrap_or(spec.front_weight)
+            );
+        }
+        let options = RunOptions {
+            added_payload_kg: Some(75.0),
+            ..RunOptions::default()
+        };
+        let legacy = run(NISSAN, &initial, options, &mut None).unwrap();
+        assert!(legacy.test_load.is_none());
+        assert_eq!(legacy.operating_mass_kg, base + 75.0);
+    }
+
+    #[test]
+    fn absolute_test_load_includes_motorcycle_rider_and_fluids_once() {
+        let bike = "midnight-club-3-remix/mc3_vp_aprilia_mille_04";
+        let gear = car_catalog().by_id(bike).unwrap().running_gear();
+        let nonbody = gear.operating_mass_kg() - gear.mass_kg;
+        assert!(nonbody > 0.0);
+        let initial = initial_car();
+        let options = |total| RunOptions {
+            test_mass_kg: Some(total),
+            ..RunOptions::default()
+        };
+        assert!(run(bike, &initial, options(nonbody), &mut None).is_err());
+        let total = gear.operating_mass_kg() + 18.0;
+        let loaded = run(bike, &initial, options(total), &mut None).unwrap();
+        assert!((loaded.operating_mass_kg - total).abs() < 1e-9);
+    }
+
+    #[test]
+    fn rejects_invalid_or_conflicting_test_conditions() {
+        let initial = initial_car();
+        let baseline = RunOptions::default();
+        let with_mass = RunOptions {
+            test_mass_kg: Some(1600.0),
+            ..baseline
+        };
+        for options in [
+            RunOptions {
+                test_front_fraction: Some(0.5),
+                ..baseline
+            },
+            RunOptions {
+                added_payload_kg: Some(0.0),
+                ..with_mass
+            },
+            RunOptions {
+                test_mass_kg: Some(f64::NAN),
+                ..baseline
+            },
+            RunOptions {
+                test_mass_kg: Some(-10.0),
+                ..baseline
+            },
+            RunOptions {
+                test_front_fraction: Some(0.0),
+                ..with_mass
+            },
+            RunOptions {
+                test_front_fraction: Some(1.0),
+                ..with_mass
+            },
+            RunOptions {
+                test_front_fraction: Some(f64::NAN),
+                ..with_mass
+            },
+        ] {
+            assert!(run(NISSAN, &initial, options, &mut None).is_err());
+        }
     }
 
     #[test]

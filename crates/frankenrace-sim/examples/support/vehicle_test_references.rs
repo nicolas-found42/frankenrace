@@ -91,6 +91,54 @@ const PRIUS_THS_II_TEST: RoadTest = RoadTest {
     endpoints: &[("0–30 mph", 3.1), ("0–60 mph", 9.8)],
 };
 
+const PRIUS_THS_MATCH: &str = "same generation and model year, US test of a Japanese-market asset";
+const PRIUS_THS_II_MATCH: &str =
+    "same generation, US model year 2004 proxy for Japanese-market 2003 Touring";
+const PRIUS_SCE_MATCH: &str =
+    "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G";
+const INSIGHT_SCE_MATCH: &str =
+    "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight";
+
+const PRIUS_THS_AVTA: RoadTest = RoadTest {
+    configuration: "2002 US Toyota Prius NHW11; Bridgestone Potenza P175/65R14, 35/33 psi",
+    published: "DOE HEV America, 2002 Toyota Prius baseline fact sheet",
+    source: "https://avt.inl.gov/sites/default/files/pdf/hev/toyotaprius2002.pdf#page=1",
+    protocol: "Controlled dry stop. Delivered curb weight 2790 lb. Occupied test weight unpublished.",
+    endpoints: &[("60–0 mph", 153.6)],
+};
+
+const PRIUS_THS_II_AVTA: RoadTest = RoadTest {
+    configuration: "2004 US Toyota Prius NHW20; Goodyear Integrity P185/65R15, 35/33 psi",
+    published: "DOE HEV America, 2004 Toyota Prius baseline fact sheet",
+    source: "https://avt.inl.gov/sites/default/files/pdf/hev/prius2004hevamerica.pdf#page=1",
+    protocol: "Acceleration at source-labeled 100% SOC and separately reported controlled dry stop. Delivered curb weight 2936 lb. Occupied weight and launch clock unpublished.",
+    endpoints: &[("0–60 mph", 12.04), ("60–0 mph", 137.6)],
+};
+
+const PRIUS_THS_SCE: RoadTest = RoadTest {
+    configuration: "US early first-generation Toyota Prius NHW11; model year unspecified",
+    published: "Southern California Edison and INEEL, 2001 tests, Tables 5–6",
+    source: "https://inldigitallibrary.inl.gov/sites/sti/sti/3025017.pdf#page=16",
+    protocol: "Published means of four standing-start runs. Certified scale weight 2770 lb. Occupied weight, launch SOC and rollout unpublished.",
+    endpoints: &[
+        ("0–30 mph", 4.5),
+        ("0–60 mph", 13.1),
+        ("quarter-mile elapsed", 19.4),
+    ],
+};
+
+const INSIGHT_SCE: RoadTest = RoadTest {
+    configuration: "2001 US Honda Insight ZE1, 1.0 L IMA and five-speed manual",
+    published: "Southern California Edison and INEEL, 2000 tests, Tables 5–6",
+    source: "https://avt.inl.gov/sites/default/files/pdf/hev/hondainsightfinal.pdf#page=17",
+    protocol: "Published standing-start means. Six 0–60 mph runs and three quarter-mile runs. Certified scale weight 1790 lb. Occupied weight, launch SOC and rollout unpublished.",
+    endpoints: &[
+        ("0–30 mph", 4.20),
+        ("0–60 mph", 12.65),
+        ("quarter-mile elapsed", 19.130),
+    ],
+};
+
 const CUBE_CVT_TEST: RoadTest = RoadTest {
     configuration: "October 2002 Nissan Cube 1.4 L with JATCO CVT; precise trim unspecified",
     published: "JATCO Technical Review No. 4, Fig. 13",
@@ -440,6 +488,21 @@ const CADILLAC_XLR_RT_TEST: RoadTest = RoadTest {
     endpoints: &[("60–0 mph", 122.0), ("200-ft skidpad", 0.88)],
 };
 
+const CADILLAC_CTS_V_TEST: RoadTest = RoadTest {
+    configuration: "2004 US Cadillac CTS-V sedan, 5.7 L LS6, Tremec 6MT, Goodyear Eagle F1",
+    published: "MotorTrend, April 2004 issue",
+    source: "https://www.motortrend.com/reviews/comparison-2004-cadillac-cts-v-vs-jaguar-s-type-r-archive",
+    protocol: "Instrumented standing-start acceleration, quarter mile and 60–0 mph test. The specification table quotes 3850 lb curb weight. Occupied test mass, rollout and trap timing window are unspecified.",
+    endpoints: &[
+        ("0–30 mph", 2.0),
+        ("0–60 mph", 5.1),
+        ("0–100 mph", 12.3),
+        ("quarter-mile elapsed", 13.48),
+        ("quarter-mile final 66-ft average", 105.33),
+        ("60–0 mph", 121.0),
+    ],
+};
+
 const GOLF_R32_TEST: RoadTest = RoadTest {
     configuration: "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
     published: "Car and Driver, March 2008 issue",
@@ -644,16 +707,23 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             "manufacturer claim",
             "same US model year and powertrain configuration",
         ),
-        "gran-turismo-4/gt4_toyt0010" => (
-            &PRIUS_THS_TEST,
-            "instrumented",
-            "same generation and model year, US test of a Japanese-market asset",
-        ),
+        "gran-turismo-4/gt4_toyt0010" => match metric {
+            "60–0 mph" => (&PRIUS_THS_AVTA, "instrumented", PRIUS_THS_MATCH),
+            "0–30 mph" | "quarter-mile elapsed" => {
+                (&PRIUS_THS_SCE, "instrumented", PRIUS_SCE_MATCH)
+            }
+            _ => (&PRIUS_THS_TEST, "instrumented", PRIUS_THS_MATCH),
+        },
         "gran-turismo-4/gt4_toyt0008" => (
-            &PRIUS_THS_II_TEST,
+            if metric == "60–0 mph" {
+                &PRIUS_THS_II_AVTA
+            } else {
+                &PRIUS_THS_II_TEST
+            },
             "instrumented",
-            "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
+            PRIUS_THS_II_MATCH,
         ),
+        "gran-turismo-4/gt4_hond0012" => (&INSIGHT_SCE, "instrumented", INSIGHT_SCE_MATCH),
         "gran-turismo-4/gt4_niss0019" => (
             &CUBE_CVT_TEST,
             "manufacturer test",
@@ -727,6 +797,11 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
                 "exact model year, trim and transmission",
             )
         }
+        "midnight-club-3-remix/mc3_vp_ctsv_04" => (
+            &CADILLAC_CTS_V_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
         "midnight-club-los-angeles/mcla_vp_vw_golf_07" => (
             &GOLF_R32_TEST,
             "instrumented",
@@ -744,6 +819,8 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
 
 pub(super) fn additional_reference(id: &str, metric: &str) -> Option<Reference> {
     let (test, model_match) = match (id, metric) {
+        ("gran-turismo-4/gt4_toyt0010", "0–60 mph") => (&PRIUS_THS_SCE, PRIUS_SCE_MATCH),
+        ("gran-turismo-4/gt4_toyt0008", "0–60 mph") => (&PRIUS_THS_II_AVTA, PRIUS_THS_II_MATCH),
         (
             "gran-turismo/gt_simulation_ccrvn",
             "0–60 mph" | "0–100 mph" | "quarter-mile elapsed" | "quarter-mile final 66-ft average",
@@ -843,6 +920,16 @@ fn test_reference(
 
 fn terminal_reference(id: &str) -> Option<Reference> {
     Some(match id {
+        "midnight-club-3-remix/mc3_vp_d_xlr_04" => Reference {
+            value: 155.0,
+            kind: "electronic governor setting",
+            model_match: "same US model year, Northstar 4.6 L and five-speed automatic",
+            configuration: CADILLAC_XLR_RT_TEST.configuration,
+            published: CADILLAC_XLR_RT_TEST.published,
+            source: CADILLAC_XLR_RT_TEST.source,
+            protocol: "Road & Track identifies 155 mph as the electronic limit. The simulation uses the same setting as a governing input, so agreement checks implementation of that setting.",
+            note: None,
+        },
         "gran-turismo-4/gt4_chev0013" => Reference {
             value: 176.0,
             kind: "instrumented",
@@ -940,6 +1027,63 @@ fn terminal_reference(id: &str) -> Option<Reference> {
 #[cfg(test)]
 mod tests {
     use super::{KMH_PER_MPH, additional_reference, reference};
+
+    #[test]
+    fn avta_hybrid_references_scope_market_and_metric() {
+        let receipt: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../evidence/vehicle-sources/avta-hybrid-check.json"
+        ))
+        .unwrap();
+        for panel in receipt["sources"].as_array().unwrap() {
+            let id = panel["vehicle_id"].as_str().unwrap();
+            let source = panel["source"].as_str().unwrap();
+            assert_eq!(panel["test_market"], "US");
+            assert_eq!(panel["roster_market"], "JP");
+            for (metric, value) in panel["endpoints"].as_object().unwrap() {
+                let comparisons: Vec<_> = [reference(id, metric), additional_reference(id, metric)]
+                    .into_iter()
+                    .flatten()
+                    .filter(|entry| entry.source == source)
+                    .collect();
+                assert_eq!(comparisons.len(), 1, "{id} {metric} {source}");
+                let comparison = &comparisons[0];
+                assert_eq!(comparison.value, value.as_f64().unwrap());
+                assert_eq!(comparison.kind, "instrumented");
+                assert!(comparison.model_match.contains("US"));
+                assert!(comparison.model_match.contains("Japanese-market"));
+            }
+        }
+        let gen1 = "gran-turismo-4/gt4_toyt0010";
+        let gen2 = "gran-turismo-4/gt4_toyt0008";
+        let insight = "gran-turismo-4/gt4_hond0012";
+        for (id, magazine_time) in [(gen1, 12.7), (gen2, 9.8)] {
+            let primary = reference(id, "0–60 mph").unwrap();
+            let repeat = additional_reference(id, "0–60 mph").unwrap();
+            let stop = reference(id, "60–0 mph").unwrap();
+            assert_eq!(primary.value, magazine_time);
+            assert_ne!(primary.source, repeat.source);
+            assert!(
+                stop.protocol
+                    .to_ascii_lowercase()
+                    .contains("controlled dry")
+            );
+            assert!(additional_reference(id, "60–0 mph").is_none());
+        }
+        let manual = reference(insight, "0–60 mph").unwrap();
+        assert!(manual.configuration.contains("five-speed manual"));
+        assert!(reference(insight, "60–0 mph").is_none());
+        for id in [gen1, gen2, insight] {
+            for metric in [
+                "0–50 mph",
+                "25–0 mph",
+                "quarter-mile final 66-ft average",
+                "top speed",
+            ] {
+                assert!(reference(id, metric).is_none());
+                assert!(additional_reference(id, metric).is_none());
+            }
+        }
+    }
 
     #[test]
     fn gt1_period_tests_scope_their_variants_and_protocols() {
