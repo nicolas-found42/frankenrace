@@ -7,20 +7,22 @@ pub mod theme;
 
 use std::time::Duration;
 
-use frankenrace_render::render_race_canvas;
+use frankenrace_render::render_hud_overlay;
 use masonry::imaging::record::Scene;
 use masonry::kurbo::Size;
-use masonry::layout::UnitPoint;
+use masonry::layout::{AsUnit, UnitPoint};
+use masonry::properties::Padding;
 use masonry::properties::types::CrossAxisAlignment;
 use xilem::core::fork;
 use xilem::style::Style as _;
 use xilem::tokio::time;
-use xilem::view::{FlexExt as _, ZStackExt as _, canvas, flex_row, task, zstack};
+use xilem::view::{
+    FlexExt as _, ZStackExt as _, canvas, flex_row, sized_box, task, text_button, zstack,
+};
 use xilem::WidgetView;
 
 use crate::overlays::{grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay};
 use crate::pit_wall::pit_wall_rail;
-use crate::theme::BG_ROOT;
 
 pub use state::{AppState, KeyCommand, PitTab, SharedControl};
 
@@ -28,12 +30,23 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
     let grid = grid_sheet_overlay(state);
     let result = result_sheet_overlay(state);
     let replay_bar = replay_controls_overlay(state);
+    let pit_wall_open = state.pit_wall_open;
+
+    let drawer_pill = (!pit_wall_open).then(|| {
+        sized_box(
+            text_button("Pit Wall [Tab]", |state: &mut AppState| {
+                state.pit_wall_open = true;
+            }),
+        )
+        .padding(Padding::all(14.px()))
+        .alignment(UnitPoint::TOP_RIGHT)
+    });
 
     let race_stage = zstack((
         canvas(|state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
             state.viewport = (size.width, size.height);
             let (font_cx, layout_cx) = ctx.text_contexts();
-            render_race_canvas(
+            render_hud_overlay(
                 &mut state.sim,
                 &mut state.resources,
                 font_cx,
@@ -42,17 +55,19 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
                 size,
             );
         })
-        .alt_text("Frankenrace live circuit canvas"),
+        .alt_text("Frankenrace 3D Metal viewport & Vello HUD"),
+        drawer_pill,
         grid,
         result,
         replay_bar.map(|bar| bar.alignment(UnitPoint::BOTTOM)),
     ));
 
-    let rail = pit_wall_rail(state);
+    let rail = pit_wall_open.then(|| pit_wall_rail(state));
 
+    // NOTE: No opaque `.background_color(BG_ROOT)` here so the full-bleed Metal 3D scene
+    // renders cleanly behind the transparent Vello HUD while `pit_wall_rail` stays opaque!
     let layout = flex_row((race_stage.flex(1.0), rail))
-        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .background_color(BG_ROOT);
+        .cross_axis_alignment(CrossAxisAlignment::Stretch);
 
     fork(
         layout,

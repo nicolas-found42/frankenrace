@@ -16,6 +16,7 @@ frankenrace-runtimes = { path = "../frankenrace-runtimes" }
 frankenrace-audio = { path = "../frankenrace-audio" }
 frankenrace-sim = { path = "../frankenrace-sim" }
 frankenrace-render = { path = "../frankenrace-render" }
+frankenrace-render3d = { path = "../frankenrace-render3d" }
 frankenrace-ui = { path = "../frankenrace-ui" }
 masonry.workspace = true
 imaging.workspace = true

@@ -5,6 +5,7 @@ members = [
     "crates/frankenrace-audio",
     "crates/frankenrace-sim",
     "crates/frankenrace-render",
+    "crates/frankenrace-render3d",
     "crates/frankenrace-ui",
     "crates/frankenrace-app",
 ]
@@ -24,7 +25,11 @@ masonry = "0.5.0"
 masonry_winit = "0.5.0"
 imaging = "0.0.2"
 imaging_vello = "0.0.3"
+imaging_wgpu = "0.0.3"
 wgpu = { version = "30.0.1", features = ["glsl"] }
+glam = "0.29"
+bytemuck = { version = "1.25", features = ["derive"] }
+memmap2 = "0.9"
 winit = "0.30.13"
 pollster = "0.4.0"
 cpal = "0.18"

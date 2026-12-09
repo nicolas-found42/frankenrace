@@ -8,6 +8,7 @@ license.workspace = true
 frankenrace-runtimes = { path = "../frankenrace-runtimes" }
 frankenrace-sim = { path = "../frankenrace-sim" }
 frankenrace-render = { path = "../frankenrace-render" }
+frankenrace-render3d = { path = "../frankenrace-render3d" }
 xilem.workspace = true
 xilem_core.workspace = true
 masonry.workspace = true

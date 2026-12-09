@@ -2,6 +2,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use frankenrace_render::RenderResources;
+use frankenrace_render3d::{Visual3dTracker, shared_stage_3d};
 use frankenrace_runtimes::load_source_text;
 use frankenrace_sim::{CityFilter, GameFilter, InputState, WeekendSim};
 
@@ -11,6 +12,8 @@ pub enum KeyCommand {
     CallPit,
     Restart,
     StartGrid,
+    TogglePitWall,
+    CycleCamera,
 }
 
 #[derive(Debug, Default)]
@@ -30,10 +33,14 @@ pub enum PitTab {
 pub struct AppState {
     pub sim: WeekendSim,
     pub resources: RenderResources,
+    pub visual3d: Visual3dTracker,
+    pub pit_wall_open: bool,
     pub control: Arc<Mutex<SharedControl>>,
     pub input: InputState,
     pub viewport: (f64, f64),
+    pub window_width: f64,
     pub active_tab: PitTab,
+    last_wet_invocations: u64,
     pub track_city_filter: CityFilter,
     pub garage_slot: usize,
     pub garage_filter: GameFilter,
@@ -57,13 +64,22 @@ impl AppState {
         if let Ok(mut guard) = control.lock() {
             guard.ui_capturing_keys = !sim.started || sim.ended || sim.replay_open;
         }
+        let mut visual3d = Visual3dTracker::new();
+        let initial_snap = visual3d.build_snapshot(&sim, 0.0, [0.0, 0.74], None);
+        if let Ok(mut bridge) = shared_stage_3d().lock() {
+            bridge.latest = initial_snap;
+        }
         Ok(Self {
             sim,
             resources: RenderResources::new(),
+            visual3d,
+            pit_wall_open: true,
             control,
             input: InputState::default(),
             viewport: (1000.0, 680.0),
+            window_width: 1360.0,
             active_tab: PitTab::Timing,
+            last_wet_invocations: 0,
             track_city_filter: CityFilter::All,
             garage_slot: 0,
             garage_filter: GameFilter::All,
@@ -120,6 +136,12 @@ impl AppState {
                         self.sim.start_from_grid();
                     }
                 }
+                KeyCommand::TogglePitWall => {
+                    self.pit_wall_open = !self.pit_wall_open;
+                }
+                KeyCommand::CycleCamera => {
+                    self.visual3d.camera_mode = self.visual3d.camera_mode.next_driving();
+                }
             }
         }
 
@@ -127,6 +149,34 @@ impl AppState {
         let previous_time = self.sim.race_time;
         self.sim.step(dt, self.input, vw.max(320.0), vh.max(240.0));
         self.frame_counter = self.frame_counter.wrapping_add(1);
+
+        // Publish immutable 3D render snapshot for shared-device `FrankenraceRenderer`
+        let stage_frac = if self.pit_wall_open {
+            let total = (vw + 348.0).max(640.0);
+            [0.0, (vw / total).clamp(0.4, 0.92) as f32]
+        } else {
+            [0.0, 1.0]
+        };
+        let showroom_slot = if self.pit_wall_open && self.active_tab == PitTab::Garage {
+            Some(self.garage_slot)
+        } else {
+            None
+        };
+        let snap3d = self
+            .visual3d
+            .build_snapshot(&self.sim, dt as f32, stage_frac, showroom_slot);
+        if let Ok(mut bridge) = shared_stage_3d().lock() {
+            bridge.latest = snap3d;
+            let delta = bridge
+                .wet_shader_invocations
+                .saturating_sub(self.last_wet_invocations);
+            if delta > 0 {
+                for _ in 0..delta {
+                    self.sim.rt.count("GLSL ES");
+                }
+                self.last_wet_invocations = bridge.wet_shader_invocations;
+            }
+        }
         if self.sim.race_time > previous_time
             && let Some(recorder) = &mut self.recorder
             && let Err(e) = recorder.frame(self.frame_counter, &self.sim)

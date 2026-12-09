@@ -682,6 +682,29 @@ pub fn render_race_canvas(
     let _ = physics::MAX_PARTICLES;
 }
 
+/// Renders ONLY the transparent Vello HUD overlay (no opaque 2D world background)
+/// for compositing directly over the native Metal 3D viewport.
+pub fn render_hud_overlay(
+    sim: &mut WeekendSim,
+    resources: &mut RenderResources,
+    font_cx: &mut FontContext,
+    layout_cx: &mut LayoutContext<BrushIndex>,
+    scene: &mut Scene,
+    size: Size,
+) {
+    resources.ensure_fonts(font_cx);
+    let vw = size.width.max(1.0);
+    let vh = size.height.max(1.0);
+    if !sim.show_hud {
+        return;
+    }
+    let clip = Rect::new(0.0, 0.0, vw, vh);
+    let mut painter = Painter::new(scene);
+    painter.with_fill_clip(clip, |painter| {
+        draw_hud(painter, font_cx, layout_cx, sim, vw, vh);
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -194,7 +194,7 @@ impl RouteSpec {
     }
 
     /// Source-game elevation and signed grade at a fractional track station.
-    pub(crate) fn elevation_and_grade_at(&self, station: f64) -> Option<(f64, f64)> {
+    pub fn elevation_and_grade_at(&self, station: f64) -> Option<(f64, f64)> {
         if self.elevation_m.len() != TRACK_N
             || self.pts_x_m.len() != TRACK_N || self.pts_z_m.len() != TRACK_N
             || !station.is_finite()

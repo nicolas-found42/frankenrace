@@ -1,0 +1,649 @@
+//! Procedural 3D circuit environment builder (Dijon-Prenois primary 3D circuit + fallback
+//! ribbon for any route whose baked MC3/GT4 `.fr3d` world isn't on disk yet).
+
+use frankenrace_runtimes::ffi::{TrackData, c_build_track};
+use frankenrace_sim::{RouteSpec, TRACK_N, WORLD_UNITS_PER_METER};
+use glam::Vec3;
+
+use crate::asset_format::{
+    BakedWorld3d, CollisionTriangle, StreetlampPoint, WorldDrawGroup, WorldVertex,
+};
+
+const BUCKET_OPAQUE: u32 = 0;
+const BUCKET_ROAD: u32 = 1;
+const BUCKET_NEON: u32 = 3;
+
+struct WorldBuilder {
+    verts: Vec<WorldVertex>,
+    indices: Vec<u32>,
+    groups: Vec<WorldDrawGroup>,
+    lamps: Vec<StreetlampPoint>,
+    collision: Vec<CollisionTriangle>,
+}
+
+impl WorldBuilder {
+    fn new() -> Self {
+        Self {
+            verts: Vec::with_capacity(32_768),
+            indices: Vec::with_capacity(65_536),
+            groups: Vec::new(),
+            lamps: Vec::new(),
+            collision: Vec::new(),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn push_quad(
+        &mut self,
+        p0: Vec3,
+        p1: Vec3,
+        p2: Vec3,
+        p3: Vec3,
+        uv0: [f32; 2],
+        uv1: [f32; 2],
+        uv2: [f32; 2],
+        uv3: [f32; 2],
+        color: [u8; 4],
+        flags: u32,
+        record_collision_surface: Option<u32>,
+    ) {
+        let n = (p1 - p0).cross(p2 - p0).normalize_or_zero();
+        let base = self.verts.len() as u32;
+        for (p, uv) in [(p0, uv0), (p1, uv1), (p2, uv2), (p3, uv3)] {
+            self.verts.push(WorldVertex {
+                pos: p.to_array(),
+                normal: n.to_array(),
+                uv,
+                color,
+                tex_idx: u32::MAX,
+                flags,
+            });
+        }
+        self.indices
+            .extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+
+        if let Some(surface_id) = record_collision_surface {
+            self.collision.push(CollisionTriangle {
+                v0: p0.to_array(),
+                v1: p1.to_array(),
+                v2: p2.to_array(),
+                normal: n.to_array(),
+                surface_id,
+            });
+            self.collision.push(CollisionTriangle {
+                v0: p0.to_array(),
+                v1: p2.to_array(),
+                v2: p3.to_array(),
+                normal: n.to_array(),
+                surface_id,
+            });
+        }
+    }
+
+    fn push_box(&mut self, min: Vec3, max: Vec3, color: [u8; 4], flags: u32) {
+        let (x0, y0, z0) = (min.x, min.y, min.z);
+        let (x1, y1, z1) = (max.x, max.y, max.z);
+        let uv = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        self.push_quad(
+            Vec3::new(x1, y0, z0),
+            Vec3::new(x1, y1, z0),
+            Vec3::new(x1, y1, z1),
+            Vec3::new(x1, y0, z1),
+            uv[0],
+            uv[1],
+            uv[2],
+            uv[3],
+            color,
+            flags,
+            None,
+        );
+        self.push_quad(
+            Vec3::new(x0, y0, z1),
+            Vec3::new(x0, y1, z1),
+            Vec3::new(x0, y1, z0),
+            Vec3::new(x0, y0, z0),
+            uv[0],
+            uv[1],
+            uv[2],
+            uv[3],
+            color,
+            flags,
+            None,
+        );
+        self.push_quad(
+            Vec3::new(x0, y1, z0),
+            Vec3::new(x0, y1, z1),
+            Vec3::new(x1, y1, z1),
+            Vec3::new(x1, y1, z0),
+            uv[0],
+            uv[1],
+            uv[2],
+            uv[3],
+            color,
+            flags,
+            None,
+        );
+        self.push_quad(
+            Vec3::new(x0, y0, z1),
+            Vec3::new(x1, y0, z1),
+            Vec3::new(x1, y1, z1),
+            Vec3::new(x0, y1, z1),
+            uv[0],
+            uv[1],
+            uv[2],
+            uv[3],
+            color,
+            flags,
+            None,
+        );
+        self.push_quad(
+            Vec3::new(x1, y0, z0),
+            Vec3::new(x0, y0, z0),
+            Vec3::new(x0, y1, z0),
+            Vec3::new(x1, y1, z0),
+            uv[0],
+            uv[1],
+            uv[2],
+            uv[3],
+            color,
+            flags,
+            None,
+        );
+    }
+
+    fn finish_group(&mut self, bucket: u32, start_index: u32) {
+        let count = self.indices.len() as u32 - start_index;
+        if count > 0 {
+            self.groups.push(WorldDrawGroup {
+                bucket,
+                first_index: start_index,
+                index_count: count,
+                tex_idx: u32::MAX,
+                sphere: [0.0, 0.0, 0.0, 10000.0],
+            });
+        }
+    }
+}
+
+/// Generates a full 3D circuit mesh (roadbed, white track edges, red/white kerbs, gravel traps,
+/// rolling grass hills, Armco barriers, pit buildings, start gantry, and trackside floodlights)
+/// directly from `RouteSpec` (and C-built Dijon `TrackData` when on Dijon-Prenois).
+pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d {
+    let mut wb = WorldBuilder::new();
+    let scale = WORLD_UNITS_PER_METER as f32;
+    let n = TRACK_N;
+
+    let dijon_track: Option<TrackData> = is_dijon.then(c_build_track);
+
+    // Precompute centerline samples in meters `(x_m, elev_m, z_m)` + right vector + heading.
+    let mut centers = Vec::with_capacity(n);
+    let mut rights = Vec::with_capacity(n);
+    let mut angles = Vec::with_capacity(n);
+    let mut half_widths = Vec::with_capacity(n);
+    let mut cum_dist = vec![0.0f32; n + 1];
+
+    for i in 0..n {
+        let (x_m, z_m, hw) = if let Some(t) = &dijon_track {
+            (
+                t.pts_x[i] as f32 / scale,
+                t.pts_y[i] as f32 / scale,
+                (frankenrace_sim::ROAD_HALF_W as f32 / scale).max(5.5),
+            )
+        } else {
+            (
+                route.pts_x_m[i] as f32,
+                route.pts_z_m[i] as f32,
+                (route.half_w_m[i] as f32).max(5.5),
+            )
+        };
+        let (elev, _) = route.elevation_and_grade_at(i as f64).unwrap_or((0.0, 0.0));
+        centers.push(Vec3::new(x_m, elev as f32, z_m));
+        half_widths.push(hw);
+    }
+
+    for i in 0..n {
+        let prev = (i + n - 1) % n;
+        let next = (i + 1) % n;
+        let dx = centers[next].x - centers[prev].x;
+        let dz = centers[next].z - centers[prev].z;
+        let a = dz.atan2(dx);
+        angles.push(a);
+        rights.push(Vec3::new(-a.sin(), 0.0, a.cos()));
+        if i > 0 {
+            cum_dist[i] = cum_dist[i - 1] + (centers[i] - centers[i - 1]).length();
+        }
+    }
+    cum_dist[n] = cum_dist[n - 1] + (centers[0] - centers[n - 1]).length();
+
+    // ---- Group 1: Main asphalt roadbed (BUCKET_ROAD = 1 -> wet.frag + micro-grain asphalt!) ----
+    let road_start = wb.indices.len() as u32;
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let c0 = centers[i];
+        let c1 = centers[j];
+        let r0 = rights[i];
+        let r1 = rights[j];
+        let hw0 = half_widths[i];
+        let hw1 = half_widths[j];
+        let v0 = cum_dist[i] * 0.12;
+        let v1 = cum_dist[i + 1] * 0.12;
+
+        // Main asphalt ribbon (slightly cambered at center for drainage realism)
+        let l0 = c0 - r0 * hw0;
+        let r_0 = c0 + r0 * hw0;
+        let l1 = c1 - r1 * hw1;
+        let r_1 = c1 + r1 * hw1;
+        // Upward normal (+Y): l0 -> l1 -> r_1 -> r_0
+        wb.push_quad(
+            l0,
+            l1,
+            r_1,
+            r_0,
+            [0.0, v0],
+            [0.0, v1],
+            [1.0, v1],
+            [1.0, v0],
+            [56, 59, 64, 255],
+            BUCKET_ROAD,
+            Some(1), // road asphalt surface
+        );
+
+        // Crisp painted white track edge lines
+        for side in [-1.0f32, 1.0f32] {
+            let e_in0 = c0 + r0 * (side * (hw0 - 0.36)) + Vec3::Y * 0.015;
+            let e_out0 = c0 + r0 * (side * (hw0 - 0.08)) + Vec3::Y * 0.015;
+            let e_in1 = c1 + r1 * (side * (hw1 - 0.36)) + Vec3::Y * 0.015;
+            let e_out1 = c1 + r1 * (side * (hw1 - 0.08)) + Vec3::Y * 0.015;
+            if side > 0.0 {
+                wb.push_quad(
+                    e_in0,
+                    e_in1,
+                    e_out1,
+                    e_out0,
+                    [0.0, v0],
+                    [0.0, v1],
+                    [1.0, v1],
+                    [1.0, v0],
+                    [236, 238, 240, 255],
+                    BUCKET_ROAD,
+                    None,
+                );
+            } else {
+                wb.push_quad(
+                    e_out0,
+                    e_out1,
+                    e_in1,
+                    e_in0,
+                    [0.0, v0],
+                    [0.0, v1],
+                    [1.0, v1],
+                    [1.0, v0],
+                    [236, 238, 240, 255],
+                    BUCKET_ROAD,
+                    None,
+                );
+            }
+        }
+    }
+    // Checkered start/finish line across S=0
+    {
+        let c = centers[0];
+        let r = rights[0];
+        let a = angles[0];
+        let fwd = Vec3::new(a.cos(), 0.0, a.sin());
+        let hw = half_widths[0] - 0.4;
+        let squares = 12;
+        for row in 0..2 {
+            let x0 = (row as f32 - 1.0) * 1.1;
+            let x1 = x0 + 1.1;
+            for sq in 0..squares {
+                let t0 = -1.0 + 2.0 * (sq as f32 / squares as f32);
+                let t1 = -1.0 + 2.0 * ((sq + 1) as f32 / squares as f32);
+                let col = if (row + sq) % 2 == 0 {
+                    [245, 246, 248, 255]
+                } else {
+                    [22, 24, 28, 255]
+                };
+                wb.push_quad(
+                    c + fwd * x0 + r * (hw * t0) + Vec3::Y * 0.022,
+                    c + fwd * x1 + r * (hw * t0) + Vec3::Y * 0.022,
+                    c + fwd * x1 + r * (hw * t1) + Vec3::Y * 0.022,
+                    c + fwd * x0 + r * (hw * t1) + Vec3::Y * 0.022,
+                    [0.0, 0.0],
+                    [1.0, 0.0],
+                    [1.0, 1.0],
+                    [0.0, 1.0],
+                    col,
+                    BUCKET_ROAD,
+                    None,
+                );
+            }
+        }
+    }
+    wb.finish_group(BUCKET_ROAD, road_start);
+
+    // ---- Group 2: Kerbs, gravel runoff, rolling grass hills, Armco barriers, grandstand & gantry ----
+    let env_start = wb.indices.len() as u32;
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let c0 = centers[i];
+        let c1 = centers[j];
+        let r0 = rights[i];
+        let r1 = rights[j];
+        let hw0 = half_widths[i];
+        let hw1 = half_widths[j];
+
+        // Corner curvature check for FIA red/white kerbs
+        let da = (angles[j] - angles[i])
+            .sin()
+            .atan2((angles[j] - angles[i]).cos())
+            .abs();
+        let has_kerb = is_dijon && (da > 0.015 || i % 7 == 0);
+        let kerb_col = if i % 2 == 0 {
+            [218, 34, 38, 255]
+        } else {
+            [242, 242, 244, 255]
+        };
+
+        for side in [-1.0f32, 1.0f32] {
+            let k_w = 1.45;
+            let k_h = 0.035;
+            let k_col = if has_kerb {
+                kerb_col
+            } else {
+                [86, 90, 82, 255]
+            };
+            let k_in0 = c0 + r0 * (side * hw0);
+            let k_out0 = c0 + r0 * (side * (hw0 + k_w)) + Vec3::Y * k_h;
+            let k_in1 = c1 + r1 * (side * hw1);
+            let k_out1 = c1 + r1 * (side * (hw1 + k_w)) + Vec3::Y * k_h;
+
+            // Kerb / shoulder
+            if side > 0.0 {
+                wb.push_quad(
+                    k_in0,
+                    k_in1,
+                    k_out1,
+                    k_out0,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    k_col,
+                    BUCKET_OPAQUE,
+                    Some(2), // curb/shoulder
+                );
+            } else {
+                wb.push_quad(
+                    k_out0,
+                    k_out1,
+                    k_in1,
+                    k_in0,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    k_col,
+                    BUCKET_OPAQUE,
+                    Some(2),
+                );
+            }
+
+            // Grass/gravel runoff verge -> barrier wall -> outer hillside
+            let verge_w = if is_dijon { 9.5 } else { 6.5 };
+            let hill_w = 48.0;
+            let hill_y0 = if is_dijon {
+                ((i as f32 * 0.11).sin() * 2.4 + 2.8) * if side > 0.0 { 1.0 } else { 0.65 }
+            } else {
+                0.0
+            };
+            let hill_y1 = if is_dijon {
+                ((j as f32 * 0.11).sin() * 2.4 + 2.8) * if side > 0.0 { 1.0 } else { 0.65 }
+            } else {
+                0.0
+            };
+            let v_out0 = c0 + r0 * (side * (hw0 + k_w + verge_w)) - Vec3::Y * 0.04;
+            let v_out1 = c1 + r1 * (side * (hw1 + k_w + verge_w)) - Vec3::Y * 0.04;
+            let h_out0 = c0 + r0 * (side * (hw0 + k_w + verge_w + hill_w)) + Vec3::Y * hill_y0;
+            let h_out1 = c1 + r1 * (side * (hw1 + k_w + verge_w + hill_w)) + Vec3::Y * hill_y1;
+
+            let verge_col = if is_dijon && da > 0.032 {
+                [172, 158, 134, 255] // gravel trap outside sharp bends
+            } else if is_dijon {
+                [56, 98, 46, 255] // Burgundy grass
+            } else {
+                [76, 80, 86, 255] // urban sidewalk concrete
+            };
+            let hill_col = if is_dijon {
+                [46, 86, 39, 255]
+            } else {
+                [48, 52, 58, 255]
+            };
+
+            if side > 0.0 {
+                wb.push_quad(
+                    k_out0,
+                    k_out1,
+                    v_out1,
+                    v_out0,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    verge_col,
+                    BUCKET_OPAQUE,
+                    Some(3),
+                );
+                wb.push_quad(
+                    v_out0,
+                    v_out1,
+                    h_out1,
+                    h_out0,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    hill_col,
+                    BUCKET_OPAQUE,
+                    None,
+                );
+            } else {
+                wb.push_quad(
+                    v_out0,
+                    v_out1,
+                    k_out1,
+                    k_out0,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    verge_col,
+                    BUCKET_OPAQUE,
+                    Some(3),
+                );
+                wb.push_quad(
+                    h_out0,
+                    h_out1,
+                    v_out1,
+                    v_out0,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    hill_col,
+                    BUCKET_OPAQUE,
+                    None,
+                );
+            }
+
+            // Armco / FIA barrier wall along the outside of the verge
+            let b_h = 1.05;
+            let b_col = if i % 4 == 0 {
+                [196, 202, 210, 255]
+            } else {
+                [168, 174, 182, 255]
+            };
+            let b0_bot = v_out0;
+            let b1_bot = v_out1;
+            let b0_top = v_out0 + Vec3::Y * b_h;
+            let b1_top = v_out1 + Vec3::Y * b_h;
+            if side > 0.0 {
+                wb.push_quad(
+                    b0_bot,
+                    b0_top,
+                    b1_top,
+                    b1_bot,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    b_col,
+                    BUCKET_OPAQUE,
+                    Some(10),
+                );
+            } else {
+                wb.push_quad(
+                    b1_bot,
+                    b1_top,
+                    b0_top,
+                    b0_bot,
+                    [0.0, 0.0],
+                    [0.0, 1.0],
+                    [1.0, 1.0],
+                    [1.0, 0.0],
+                    b_col,
+                    BUCKET_OPAQUE,
+                    Some(10),
+                );
+            }
+        }
+
+        // Trackside stadium floodlight poles + warm streetlamp points every 10 segments
+        if i % 10 == 0 {
+            let side = if (i / 10) % 2 == 0 { 1.0 } else { -1.0 };
+            let base_p = c0 + r0 * (side * (hw0 + 11.2));
+            wb.push_box(
+                base_p + Vec3::new(-0.18, 0.0, -0.18),
+                base_p + Vec3::new(0.18, 9.5, 0.18),
+                [110, 116, 126, 255],
+                BUCKET_OPAQUE,
+            );
+            wb.lamps.push(StreetlampPoint {
+                pos: (base_p + Vec3::Y * 9.2 - r0 * (side * 2.2)).to_array(),
+                radius_m: 34.0,
+                color: [1.0, 0.86, 0.66],
+                intensity: 1.5,
+            });
+        }
+    }
+
+    // Start/Finish overhead race gantry + pit complex near S=0
+    {
+        let c = centers[0];
+        let r = rights[0];
+        let a = angles[0];
+        let fwd = Vec3::new(a.cos(), 0.0, a.sin());
+        let span = half_widths[0] + 3.2;
+
+        // Left & right gantry towers + bridge beam (axis-aligned approximation along track frame via quads)
+        for side in [-1.0f32, 1.0f32] {
+            let p = c + r * (side * span);
+            wb.push_box(
+                p + Vec3::new(-0.7, 0.0, -0.7),
+                p + Vec3::new(0.7, 7.6, 0.7),
+                [215, 220, 226, 255],
+                BUCKET_OPAQUE,
+            );
+        }
+        // Overhead bridge beam spanning left to right
+        let g_l = c - r * span + Vec3::Y * 6.2;
+        let g_r = c + r * span + Vec3::Y * 6.2;
+        let thick = fwd * 1.1;
+        let h_vec = Vec3::Y * 1.4;
+        wb.push_quad(
+            g_l - thick,
+            g_l - thick + h_vec,
+            g_r - thick + h_vec,
+            g_r - thick,
+            [0.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 0.0],
+            [24, 28, 38, 255],
+            BUCKET_OPAQUE,
+            None,
+        );
+        wb.push_quad(
+            g_r + thick,
+            g_r + thick + h_vec,
+            g_l + thick + h_vec,
+            g_l + thick,
+            [0.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 0.0],
+            [24, 28, 38, 255],
+            BUCKET_OPAQUE,
+            None,
+        );
+        wb.push_quad(
+            g_l - thick + h_vec,
+            g_l + thick + h_vec,
+            g_r + thick + h_vec,
+            g_r - thick + h_vec,
+            [0.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 0.0],
+            [218, 34, 42, 255],
+            BUCKET_OPAQUE,
+            None,
+        );
+
+        // Pit building & main grandstand along the front straight
+        for k in -2..=3 {
+            let p_pit = c + fwd * (k as f32 * 22.0) + r * (half_widths[0] + 22.0);
+            wb.push_box(
+                p_pit + Vec3::new(-9.0, 0.0, -7.0),
+                p_pit + Vec3::new(9.0, 6.8, 7.0),
+                [214, 218, 224, 255],
+                BUCKET_OPAQUE,
+            );
+            let p_stand = c + fwd * (k as f32 * 24.0) - r * (half_widths[0] + 24.0);
+            wb.push_box(
+                p_stand + Vec3::new(-10.0, 0.0, -8.0),
+                p_stand + Vec3::new(10.0, 9.5, 8.0),
+                [54, 62, 76, 255],
+                BUCKET_OPAQUE,
+            );
+        }
+    }
+    wb.finish_group(BUCKET_OPAQUE, env_start);
+
+    // ---- Group 3: Floodlight glowing heads (BUCKET_NEON = 3 -> HDR bloom!) ----
+    let neon_start = wb.indices.len() as u32;
+    for lamp in &wb.lamps.clone() {
+        let p = Vec3::from_array(lamp.pos);
+        wb.push_box(
+            p - Vec3::splat(0.35),
+            p + Vec3::splat(0.35),
+            [255, 232, 184, 255],
+            BUCKET_NEON,
+        );
+    }
+    wb.finish_group(BUCKET_NEON, neon_start);
+
+    BakedWorld3d {
+        vertices: wb.verts,
+        indices: wb.indices,
+        groups: wb.groups,
+        textures: Vec::new(),
+        streetlamps: wb.lamps,
+        collision_tris: wb.collision,
+        lighting_anchors: [
+            [0.955, 0.756, 0.416],
+            [0.930, 0.381, 0.242],
+            [0.480, 0.522, 0.650],
+        ],
+    }
+}

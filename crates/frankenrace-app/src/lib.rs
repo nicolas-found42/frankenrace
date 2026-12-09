@@ -6,11 +6,11 @@ mod macos_wheel;
 mod desktop {
     use std::sync::{Arc, Mutex};
 
+    use frankenrace_render3d::FrankenraceRenderer;
     use frankenrace_ui::{AppState, KeyCommand, SharedControl, app_view};
-    use imaging_vello::VelloRenderer;
     use masonry::dpi::LogicalSize;
     use masonry::theme::default_property_set;
-    use masonry_winit::app::{AppDriver, MasonryState, MasonryUserEvent};
+    use masonry_winit::app::{AppDriver, MasonryState, MasonryUserEvent, WgpuLimits};
     use winit::application::ApplicationHandler;
     use winit::error::EventLoopError;
     use winit::event::{ElementState, WindowEvent};
@@ -76,6 +76,14 @@ mod desktop {
                 }
                 KeyCode::KeyR if pressed && !repeat => {
                     ctrl.commands.push(KeyCommand::Restart);
+                    true
+                }
+                KeyCode::Tab if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::TogglePitWall);
+                    true
+                }
+                KeyCode::KeyC if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::CycleCamera);
                     true
                 }
                 _ => false,
@@ -231,11 +239,16 @@ mod desktop {
         let proxy = event_loop.create_proxy();
         let (driver, windows) =
             xilem.into_driver_and_windows(move |ev| proxy.send_event(ev).map_err(|err| err.0));
-        let masonry_state = MasonryState::new::<VelloRenderer>(
+        let mut masonry_state = MasonryState::new::<FrankenraceRenderer>(
             event_loop.create_proxy(),
             event_loop.owned_display_handle(),
             windows,
             default_property_set(),
+        );
+        masonry_state.set_wgpu_device_options(
+            wgpu::Features::TEXTURE_BINDING_ARRAY
+                | wgpu::Features::SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING,
+            WgpuLimits::Adapter,
         );
 
         let mut app = FrankenraceApp {

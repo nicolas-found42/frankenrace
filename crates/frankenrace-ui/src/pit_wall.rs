@@ -149,8 +149,17 @@ fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> 
 }
 
 fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
-    let cam_lbl = format!("Cam: {}", state.sim.camera.label());
-    let light_lbl = format!("Light: {}", state.sim.light.label());
+    let cam_lbl = format!("3D Cam [C]: {}", state.visual3d.camera_mode.label());
+    let tod_h = state.visual3d.time_of_day_hours;
+    let tod_hr = tod_h.floor() as u32 % 24;
+    let tod_min = ((tod_h.fract()) * 60.0).floor() as u32 % 60;
+    let tod_lbl = format!(
+        "Time of Day: {:02}:{:02} ({})",
+        tod_hr,
+        tod_min,
+        state.sim.light.label()
+    );
+    let auto_tod = state.visual3d.auto_time_cycle;
     let wx_lbl = format!("Weather: {}", state.sim.weather_mode.label());
     let show_labels = state.sim.show_labels;
     let show_hud = state.sim.show_hud;
@@ -158,14 +167,26 @@ fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
 
     card_box(
         flex_col((
-            section_heading("TRACK VIEW & CONTROLS"),
+            section_heading("3D CAMERA, TIME OF DAY & WEATHER"),
             text_button(cam_lbl, |state: &mut AppState| {
-                state.sim.camera = state.sim.camera.next();
-                state.sim.pursuit_angle = None;
+                state.visual3d.camera_mode = state.visual3d.camera_mode.next_driving();
             }),
-            text_button(light_lbl, |state: &mut AppState| {
-                state.sim.light = state.sim.light.next();
+            mono_text(tod_lbl, ACCENT_GOLD),
+            slider(0.0, 23.95, f64::from(tod_h), |state: &mut AppState, v| {
+                state.visual3d.time_of_day_hours = v as f32;
+                state.visual3d.auto_time_cycle = false;
             }),
+            flex_row((
+                text_button("Preset", |state: &mut AppState| {
+                    state.sim.light = state.sim.light.next();
+                    state.visual3d.sync_light_preset(state.sim.light);
+                })
+                .flex(1.0),
+                checkbox("Auto Clock", auto_tod, |state: &mut AppState, v| {
+                    state.visual3d.auto_time_cycle = v;
+                }),
+            ))
+            .gap(8.px()),
             text_button(wx_lbl, |state: &mut AppState| {
                 let next = state.sim.weather_mode.next();
                 state.sim.set_weather_mode(next);
@@ -1167,14 +1188,21 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
         flex_col((
             // Header
             flex_row((
-                label("FRANKENRACE")
-                    .text_size(16.0)
+                label("FRANKENRACE 3D")
+                    .text_size(15.0)
                     .weight(FontWeight::BLACK)
                     .color(TEXT_PRIMARY),
-                label(session_name)
-                    .text_size(11.0)
-                    .weight(FontWeight::BOLD)
-                    .color(ACCENT_GOLD),
+                flex_row((
+                    label(session_name)
+                        .text_size(11.0)
+                        .weight(FontWeight::BOLD)
+                        .color(ACCENT_GOLD),
+                    text_button("Hide", |state: &mut AppState| {
+                        state.pit_wall_open = false;
+                    }),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(6.px()),
             ))
             .main_axis_alignment(MainAxisAlignment::SpaceBetween)
             .cross_axis_alignment(CrossAxisAlignment::Center),
