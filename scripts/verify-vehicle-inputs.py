@@ -5,6 +5,7 @@ import copy
 import csv
 import json
 import math
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -13,6 +14,18 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 OVERHANG = "front_overhang_fraction"
 OVERHANG_SOURCE = "front_overhang_source"
 BODY_OFFSET = "body_center_offset_m"
+GT4_OVERHANG_SOURCE = "GT4 original render body LOD0 and native wheel layout"
+GT4_OVERHANG_PINS = {
+    "disc_sha256": "efcb2ac8428be5f4c67f3d5e97f941f4c267015ab92ea0cc1c624d75cb830ef5",
+    "core_sha256": "2ea1fbe2f4d0c9041a3d4659935edfbdb9f73f25de626e4ffe137524c3826b7b",
+    "native_index_sha256": "d6483838ea99983fde8223588475aef1c74ca1b2b1ce66319a7611709a3381c3",
+    "showroom_index_sha256": "ac0feaed914c0940ac501787bc01c5369d483351f2fbc20914c58131422f10a8",
+}
+MC3_OVERHANG_SOURCE = "MC3 original stock high-LOD body and native PCK wheel anchors"
+MC3_OVERHANG_PINS = {
+    "native_index_sha256": "4d35bc1b59b3661786d5390f1e48ba5ba9746806e052b67d85b1378e5f8d6fa7",
+    "preview_index_sha256": "648784ffca2cc15b8b235eaccec0e91e80d32068f05b3c7f14c00b8b23b8ac95",
+}
 DIRECT = {
     "length_m", "width_m", "wheelbase_m", "front_track_m", "rear_track_m",
     "steering_lock_rad", "mass_kg", "front_weight", "motorcycle_fuel_l",
@@ -186,12 +199,12 @@ def check_body_placement(ident, expected, actual):
     return method, errors
 
 
-def challenge_original_overhang_orientation():
-    directory = ASSETS.parent / "evidence/vehicle-sources/gt1-overhang"
+def challenge_original_overhang_orientation(assets=ASSETS):
+    directory = assets.parent / "evidence/vehicle-sources/gt1-overhang"
     controls = read(directory / "oem-controls.json")["valid"]
     comparison = read(directory / "comparison.json")
     panel = comparison["panel"]["valid"]
-    stock = read(ASSETS / "gt_stock.json")
+    stock = read(assets / "gt_stock.json")
     for code in comparison["production_gate_rejections_mm"]:
         ident = "gran-turismo/gt_simulation_" + code.replace("-", "_")
         if OVERHANG in stock[ident] or OVERHANG_SOURCE in stock[ident]:
@@ -227,6 +240,317 @@ def challenge_original_overhang_orientation():
         raise ValueError("missing original front-biased and rear-biased overhang controls")
 
 
+def gt4_native_overhang(row, runtime_row):
+    """Independently reconstruct the GT4 split and dimension gate from receipt units."""
+    if row["layout"] != [0, 0]:
+        return None, "nonstandard native layout"
+    if row.get("decode_error"):
+        return None, "geometry decode failure"
+    spans = [row.get(key) for key in ("race_z_mm", "showroom_z_mm", "variation_z_mm")]
+    if row["variation_sets"] != 1:
+        return None, "ambiguous factory paint geometry"
+    if any(span is None for span in spans):
+        return None, "missing signed endpoint corroboration"
+    if any(not isinstance(span, list) or len(span) != 2
+           or any(type(endpoint) not in (int, float) or not math.isfinite(endpoint) for endpoint in span)
+           or not span[0] < 0 < span[1] for span in spans):
+        return None, "invalid signed endpoints"
+    if any(max(values) - min(values) > 10 for values in zip(*spans, strict=True)):
+        return None, "signed endpoint disagreement"
+    native_wheelbase = row["stock_wheelbase_mm"]
+    if type(native_wheelbase) not in (int, float) or not math.isfinite(native_wheelbase) or native_wheelbase <= 0:
+        return None, "invalid native wheelbase"
+    nose_z, tail_z = spans[0]
+    front = -nose_z - native_wheelbase / 2
+    rear = tail_z - native_wheelbase / 2
+    if min(front, rear) <= 0:
+        return None, "native axle outside body"
+    length = 1000 * runtime_row["length_m"]
+    wheelbase = 1000 * runtime_row["wheelbase_m"]
+    residuals = (length - (tail_z - nose_z), wheelbase - native_wheelbase,
+                 length - wheelbase - (front + rear))
+    if runtime_row["is_motorcycle"] or not 0 < wheelbase < length or any(abs(diff) > 50 for diff in residuals):
+        return None, "active dimensions disagree"
+    return round(front / (front + rear), 8), "qualified"
+
+
+def check_gt4_overhang_row(car, row, runtime_row, donor):
+    code = row["code"]
+    normalized_id = "gran-turismo-4/gt4_" + re.sub(r"_+", "_", code)
+    if "GT4_" + code.upper() != car["code"] or normalized_id != car["id"]:
+        raise ValueError(f"{car['id']}: GT4 overhang receipt has a different native identity")
+    if not isinstance(row["spec_label"], str) or not row["spec_label"]:
+        raise ValueError(f"{car['id']}: GT4 overhang receipt omits the native spec label")
+    if not same(1000 * donor["wheelbase_m"], row["stock_wheelbase_mm"]):
+        raise ValueError(f"{car['id']}: GT4 donor wheelbase disagrees with the original CHASSIS record")
+    fraction, reason = gt4_native_overhang(row, runtime_row)
+    if fraction is None:
+        if OVERHANG in donor or OVERHANG_SOURCE in donor:
+            raise ValueError(f"{car['id']}: unsupported GT4 donor overhang ({reason})")
+    else:
+        hashes = ("race_sha256", "race_stored_sha256", "showroom_source_sha256", "showroom_glb_sha256")
+        if not all(re.fullmatch(r"[0-9a-f]{64}", row.get(key) or "") for key in hashes):
+            raise ValueError(f"{car['id']}: GT4 original body asset digest is missing")
+        if not same(fraction, donor.get(OVERHANG)) or donor.get(OVERHANG_SOURCE) != GT4_OVERHANG_SOURCE:
+            raise ValueError(f"{car['id']}: GT4 overhang value or source differs from gated endpoints")
+    return fraction, reason
+
+
+def check_gt4_overhang_receipt(runtime, assets=ASSETS, mutate=False):
+    path = assets.parent / "evidence/vehicle-sources/gt4-overhang/body-geometry.json"
+    stock = read(assets / "gt_stock.json")
+    if not path.is_file():
+        if any(OVERHANG in row or OVERHANG_SOURCE in row for ident, row in stock.items()
+               if ident.startswith("gran-turismo-4/")):
+            raise ValueError("GT4 donor overhang has no independent geometry receipt")
+        return None
+    receipt = read(path)
+    catalog = {row["id"]: row for row in read(assets / "cars/catalog.json")["cars"]
+               if row["game"] == "gran-turismo-4"}
+    rows = receipt["cars"]
+    if (receipt["schema"] != 1 or rows.keys() != catalog.keys()
+            or any(receipt.get(key) != value for key, value in GT4_OVERHANG_PINS.items())):
+        raise ValueError("GT4 geometry receipt must cover each exact GT4 catalog ID")
+    dispositions = Counter()
+    layout_failures = decode_failures = overlapping_failures = 0
+    orientation = {}
+    rejected = {}
+    for ident, row in rows.items():
+        nonstandard = row["layout"] != [0, 0]
+        decode_error = bool(row.get("decode_error"))
+        layout_failures += nonstandard
+        decode_failures += decode_error
+        overlapping_failures += nonstandard and decode_error
+        fraction, reason = check_gt4_overhang_row(catalog[ident], row, runtime[ident], stock[ident])
+        dispositions[reason] += 1
+        if fraction is None:
+            rejected.setdefault(reason, ident)
+        elif not same(fraction, 0.5):
+            orientation.setdefault(fraction > 0.5, ident)
+    if mutate:
+        if orientation.keys() != {False, True} or "nonstandard native layout" not in rejected:
+            raise ValueError("missing GT4 signed geometry or variant mutation controls")
+        for sign in (False, True):
+            ident = orientation[sign]
+            swapped = stock[ident] | {OVERHANG: 1 - stock[ident][OVERHANG]}
+            expect_gt4_overhang_rejection(catalog[ident], rows[ident], runtime[ident], swapped,
+                                          "differs from gated endpoints")
+        ident = rejected["nonstandard native layout"]
+        forged = stock[ident] | {OVERHANG: 0.6, OVERHANG_SOURCE: GT4_OVERHANG_SOURCE}
+        expect_gt4_overhang_rejection(catalog[ident], rows[ident], runtime[ident], forged,
+                                      "unsupported GT4 donor overhang")
+        first, second = (orientation[sign] for sign in (False, True))
+        expect_gt4_overhang_rejection(catalog[first], rows[second], runtime[first], stock[first],
+                                      "different native identity")
+    return {"catalog_ids": len(rows), "gate_outcomes_layout_before_decode": dict(sorted(dispositions.items())),
+            "wheel_layout_and_decode_predicates": {"nonstandard_native_layout": layout_failures,
+                                                 "geometry_decode_failure": decode_failures,
+                                                 "both": overlapping_failures}}
+
+
+def expect_gt4_overhang_rejection(car, row, runtime_row, donor, message):
+    expect_overhang_rejection(check_gt4_overhang_row, (car, row, runtime_row, donor), message)
+
+
+def expect_overhang_rejection(check, args, message):
+    try:
+        check(*args)
+    except ValueError as error:
+        if message not in str(error):
+            raise
+    else:
+        raise ValueError(f"overhang mutation was not rejected ({message})")
+
+
+def gt4_oem_oriented_extent(row):
+    if row["source_type"] == "regulatory_type_approval":
+        # The source checker verifies that every qualified approval gives the same envelope.
+        approval = row["approvals"][0]["projection_mm"]
+        rear = approval["rearOverhangMinimum"]
+        total = approval["lengthMinimum"] - approval["axleSpacingMinimum12"]
+        front = approval["chFrontOverhangMinimum"]
+        return (total - rear if front is None else front), rear
+    dimensions = row["dimensions"]
+    unit_mm = {"mm": 1.0, "in": 25.4}[dimensions["unit"]]
+    return dimensions["front"] * unit_mm, dimensions["rear"] * unit_mm
+
+
+def check_gt4_oem_overhang_inventory(assets=ASSETS, mutate=False):
+    path = assets.parent / "evidence/vehicle-sources/gt4-overhang/oem-controls.json"
+    authored = {ident: row for ident, row in read(assets / "vehicle_specs.json").items()
+                if ident.startswith("gran-turismo-4/") and OVERHANG in row}
+    if not path.is_file():
+        if authored:
+            raise ValueError("GT4 authored overhang has no manufacturer or regulatory receipt")
+        return None
+    receipt = read(path)
+    if receipt["schema"] != 1:
+        raise ValueError("unsupported GT4 OEM overhang receipt")
+    records = receipt["records"]
+    approved = {ident: row for ident, row in records.items() if row["review"] in {"fraction", "fraction_and_length"}}
+    if authored.keys() != approved.keys() or authored.keys() & receipt["exclusions"].keys():
+        raise ValueError("authored GT4 overhang enrollment differs from the approved OEM identities")
+    catalog = {row["id"]: row for row in read(assets / "cars/catalog.json")["cars"]}
+    stock = read(assets / "gt_stock.json")
+    source_types = Counter()
+    front_methods = Counter()
+    approval_keys = set()
+    signed_controls = set()
+    for ident, row in approved.items():
+        car = catalog[ident]
+        if car["game"] != "gran-turismo-4" or (car["name"], car["year"]) != (row["label"], row["year"]):
+            raise ValueError(f"{ident}: GT4 OEM overhang model or model year differs")
+        source_type = authored[ident]["evidence"]["field_source_types"].get(OVERHANG)
+        if source_type != row["source_type"]:
+            raise ValueError(f"{ident}: GT4 OEM overhang provenance class differs")
+        source_types[source_type] += 1
+        front_methods[row["front_basis"]] += 1
+        approval_keys.update(approval["key"] for approval in row.get("approvals", []))
+        native = stock[ident].get(OVERHANG)
+        if mutate and native is not None:
+            front, rear = gt4_oem_oriented_extent(row)
+            total = front + rear
+            correct = abs(native * total - front)
+            reversed_axis = abs((1 - native) * total - front)
+            if correct < reversed_axis:
+                signed_controls.add(native > 0.5)
+    if mutate and signed_controls != {False, True}:
+        raise ValueError("GT4 native placement lacks independent manufacturer controls for both orientations")
+    return {"reviewed_ids": len(records), "approved_ids": len(approved),
+            "reviewed_exclusions": len(receipt["exclusions"]), "distinct_approval_revisions": len(approval_keys),
+            "source_types": dict(sorted(source_types.items())),
+            "front_endpoint_basis": dict(sorted(front_methods.items()))}
+
+
+def check_mc3_overhang_row(car, row, runtime_row, donor):
+    ident = car["id"]
+    code = row["native_vehicle_code"]
+    if (car["game"] != "midnight-club-3-remix" or "MC3_" + code.upper() != car["code"]
+            or ident != "midnight-club-3-remix/mc3_" + code
+            or "_cop_" in code or "_dub" in code or runtime_row["is_motorcycle"]
+            or row["stock_variant"] != "mc3-ps2-static-preview-v1"):
+        raise ValueError(f"{ident}: unsupported MC3 geometry identity")
+    if not all(re.fullmatch(r"[0-9a-f]{64}", row[key]) for key in ("native_main_pck_sha256", "preview_sha256")):
+        raise ValueError(f"{ident}: original MC3 body asset digest is missing")
+    nodes = row["body_endpoint_nodes"]
+    if len(nodes) != 2 or any(not isinstance(node, str) or not node for node in nodes):
+        raise ValueError(f"{ident}: missing MC3 native endpoint node")
+    nose, tail = row["body_endpoint_z_m"]
+    front_axle, rear_axle = row["axle_z_m"]
+    if (not all(type(z) in (int, float) and math.isfinite(z) for z in (nose, front_axle, rear_axle, tail))
+            or not nose < front_axle < 0 < rear_axle < tail):
+        raise ValueError(f"{ident}: invalid signed MC3 geometry ordering")
+    length, wheelbase = runtime_row["length_m"], runtime_row["wheelbase_m"]
+    if not same(length, row["active_length_m"]) or not same(wheelbase, row["active_wheelbase_m"]):
+        raise ValueError(f"{ident}: active MC3 dimensions disagree with the geometry receipt")
+    front, rear = front_axle - nose, tail - rear_axle
+    residuals = length - (tail - nose), wheelbase - (rear_axle - front_axle), length - wheelbase - (front + rear)
+    if not 0 < wheelbase < length or any(abs(error) > 0.05 for error in residuals):
+        raise ValueError(f"{ident}: MC3 geometry is outside the dimension gate")
+    fraction = round(front / (front + rear), 8)
+    if not same(fraction, donor.get(OVERHANG)) or donor.get(OVERHANG_SOURCE) != MC3_OVERHANG_SOURCE:
+        raise ValueError(f"{ident}: MC3 overhang value or source differs from signed endpoints")
+    return fraction
+
+
+def check_midnight_oem_overhang_row(car, admission, control, runtime_row, authored):
+    ident = car["id"]
+    evidence = authored["evidence"]
+    if (ident not in control["ids"] or car["name"] != admission["identity"]
+            or car["year"] != admission["catalog_year"] or admission["declared_edition"] != control["family"]
+            or runtime_row["is_motorcycle"]):
+        raise ValueError(f"{ident}: Midnight Club factory overhang identity differs")
+    if (admission["source"] != control["source"]
+            or evidence["field_sources"].get(OVERHANG) != control["source"]
+            or evidence["field_source_types"].get(OVERHANG) != "manufacturer_document"
+            or not authored.get(OVERHANG_SOURCE)):
+        raise ValueError(f"{ident}: Midnight Club factory overhang provenance differs")
+    unit_m = {"in": 0.0254, "mm": 0.001}[control["unit"]]
+    length, wheelbase, front, rear = (unit_m * control[key] for key in ("length", "wheelbase", "front", "rear"))
+    if min(front, rear, wheelbase) <= 0 or abs(length - wheelbase - front - rear) > 0.0026:
+        raise ValueError(f"{ident}: Midnight Club factory endpoints do not close")
+    for key, value in (("length_m", length), ("wheelbase_m", wheelbase)):
+        if (not same(value, admission["factory_dimensions_m"][key])
+                or not same(runtime_row[key], admission["active_dimensions_m"][key])
+                or abs(value - runtime_row[key]) > 0.003):
+            raise ValueError(f"{ident}: Midnight Club factory dimension differs ({key})")
+    fraction = front / (front + rear)
+    if not same(fraction, authored.get(OVERHANG)):
+        raise ValueError(f"{ident}: Midnight Club factory overhang differs from front/rear distances")
+    total = runtime_row["length_m"] - runtime_row["wheelbase_m"]
+    errors = [1000 * (total * fraction - front), 1000 * (total * (1 - fraction) - rear)]
+    if any(abs(actual - recorded) > 1e-6 for actual, recorded in zip(
+            errors, admission["active_front_rear_projection_error_mm"], strict=True)):
+        raise ValueError(f"{ident}: Midnight Club factory overhang projected residual differs")
+    return max(map(abs, errors))
+
+
+def check_midnight_overhang_receipts(runtime, assets=ASSETS, mutate=False):
+    directory = assets.parent / "evidence/vehicle-sources/midnight-overhang"
+    games = {"midnight-club-3-remix", "midnight-club-los-angeles"}
+    cars = {row["id"]: row for row in read(assets / "cars/catalog.json")["cars"] if row["game"] in games}
+
+    def overhang_profiles(filename):
+        return {ident: row for ident, row in read(assets / filename).items()
+                if ident in cars and (OVERHANG in row or OVERHANG_SOURCE in row)}
+
+    donor = overhang_profiles("additional_stock.json")
+    authored = overhang_profiles("vehicle_specs.json")
+    if not directory.is_dir() and not donor and not authored:
+        return None
+    projection = read(directory / "mc3-projection.json")
+    rows = projection["admitted_geometry"]
+    fractions = projection["donor_fractions"]
+    if (not all(projection.get(key) == value for key, value in MC3_OVERHANG_PINS.items())
+            or donor.keys() != rows.keys() or donor.keys() != fractions.keys()):
+        raise ValueError("Midnight Club donor enrollment differs from the exact original MC3 projection")
+    orientation = {}
+    for ident, row in rows.items():
+        fraction = check_mc3_overhang_row(cars[ident], row, runtime[ident], donor[ident])
+        if not same(fraction, fractions[ident]):
+            raise ValueError(f"{ident}: inconsistent signed MC3 projection")
+        if not same(fraction, 0.5):
+            orientation.setdefault(fraction > 0.5, ident)
+
+    oem = read(directory / "oem-admission.json")
+    reviews = read(directory / "oem-controls.json")
+    admissions = oem["factory_cases"]
+    controls = {ident: control for control in reviews["independent_factory"] for ident in control["ids"]}
+    negatives = {row["id"] for row in reviews["identity_negatives"]}
+    if (authored.keys() != admissions.keys() or authored.keys() & negatives
+            or donor.keys() & negatives or not authored.keys() <= controls.keys()
+            or not all(re.fullmatch(r"[0-9a-f]{64}", h) for h in oem["original_pdf_hashes"].values())):
+        raise ValueError("Midnight Club factory overhang enrollment differs from exact reviewed editions")
+    residuals = {ident: check_midnight_oem_overhang_row(cars[ident], admission, controls[ident], runtime[ident],
+                                                       authored[ident]) for ident, admission in admissions.items()}
+    if mutate:
+        if orientation.keys() != {False, True}:
+            raise ValueError("missing MC3 native geometry orientation controls")
+        for ident in orientation.values():
+            args = (cars[ident], rows[ident], runtime[ident])
+            swapped = donor[ident] | {OVERHANG: 1 - donor[ident][OVERHANG]}
+            expect_overhang_rejection(check_mc3_overhang_row, (*args, swapped), "differs from signed endpoints")
+        first, second = orientation.values()
+        expect_overhang_rejection(check_mc3_overhang_row, (cars[first], rows[second], runtime[first], donor[first]),
+                                  "unsupported MC3 geometry identity")
+        resized = runtime[first] | {"length_m": runtime[first]["length_m"] + 0.1}
+        expect_overhang_rejection(check_mc3_overhang_row, (cars[first], rows[first], resized, donor[first]),
+                                  "active MC3 dimensions disagree with the geometry receipt")
+        standard = next(ident for ident in authored if cars[ident]["game"] == "midnight-club-los-angeles")
+        dub = next(ident for ident in negatives if ident == standard + "_dub")
+        args = (cars[standard], admissions[standard], controls[standard], runtime[standard])
+        swapped = authored[standard] | {OVERHANG: 1 - authored[standard][OVERHANG]}
+        expect_overhang_rejection(check_midnight_oem_overhang_row, (*args, swapped), "differs from front/rear distances")
+        expect_overhang_rejection(check_midnight_oem_overhang_row,
+                                  (cars[dub], admissions[standard], controls[standard], runtime[dub], authored[standard]),
+                                  "factory overhang identity differs")
+    return {"native_mc3_ids": len(donor),
+            "native_mc3_ids_overridden_by_factory": len(donor.keys() & authored.keys()),
+            "factory_ids_by_game": dict(sorted(Counter(cars[ident]["game"] for ident in authored).items())),
+            "factory_projection_max_abs_error_mm": round(max(residuals.values()), 6),
+            "excluded_identity_controls": len(negatives)}
+
+
 def compare(runtime, assets=ASSETS, field_rows=None):
     cars = read(assets / "cars/catalog.json")["cars"]
     ids = {car["id"] for car in cars}
@@ -250,6 +574,7 @@ def compare(runtime, assets=ASSETS, field_rows=None):
     body_methods = Counter()
     body_sources = Counter()
     body_weight_sources = Counter()
+    body_methods_by_game = defaultdict(Counter)
     errors = []
     for car in cars:
         ident = car["id"]
@@ -262,6 +587,7 @@ def compare(runtime, assets=ASSETS, field_rows=None):
             expected.pop(OVERHANG_SOURCE, None)
         body_method, body_errors = check_body_placement(ident, expected, actual)
         body_methods[body_method] += 1
+        body_methods_by_game[car["game"]][body_method] += 1
         if OVERHANG in expected:
             body_sources[expected[OVERHANG_SOURCE][0] or "Unspecified overhang provenance"] += 1
             body_weight_sources[expected.get("front_weight", (None, "model fallback"))[1]] += 1
@@ -300,12 +626,15 @@ def compare(runtime, assets=ASSETS, field_rows=None):
             "model_body_center_checks_by_method": dict(sorted(body_methods.items())),
             "active_front_overhang_sources": dict(sorted(body_sources.items())),
             "model_body_center_front_weight_sources": dict(sorted(body_weight_sources.items())),
+            "model_body_center_checks_by_game": {
+                game: dict(sorted(methods.items())) for game, methods in sorted(body_methods_by_game.items())
+            },
             "mismatches": errors}
 
 
-def challenge(runtime):
+def challenge(runtime, assets=ASSETS):
     """Demonstrate detection on real selected fields without editing any source asset."""
-    challenge_original_overhang_orientation()
+    challenge_original_overhang_orientation(assets)
     mutated = copy.deepcopy(runtime)
     expected = set()
     challenge_fields = ("wheelbase_m", "road_load", "torque_curve", "hybrid", "cvt",
@@ -353,19 +682,19 @@ def challenge(runtime):
     expected.update({(fallback_body, OVERHANG), (fallback_body, BODY_OFFSET)})
     reverse_ids = {
         ident for path in ("gt_stock.json", "bulk_vehicle_specs.json", "vehicle_specs.json")
-        for ident, profile in read(ASSETS / path).items() if "reverse_ratio" in profile
+        for ident, profile in read(assets / path).items() if "reverse_ratio" in profile
     }
     for ident in reverse_ids:
         row = mutated[ident]
         if row["reverse_ratio"] != row["gears"][0]:
             row["reverse_ratio"] = row["gears"][0]
             expected.add((ident, "reverse_ratio"))
-    found = {(error["vehicle"], error["field"]) for error in compare(mutated)["mismatches"]}
+    found = {(error["vehicle"], error["field"]) for error in compare(mutated, assets)["mismatches"]}
     if found != expected:
         raise ValueError(f"runtime mutation checks failed: expected {expected}, observed {found}")
     mutated.pop(next(iter(mutated)))
     try:
-        compare(mutated)
+        compare(mutated, assets)
     except ValueError as exc:
         if "runtime IDs differ" not in str(exc):
             raise
@@ -383,6 +712,16 @@ def main():
     runtime = read(args.runtime_json)
     field_rows = [] if args.field_report else None
     result = compare(runtime, field_rows=field_rows)
+    if not result["mismatches"]:
+        gt4_gate = check_gt4_overhang_receipt(runtime, mutate=args.challenge)
+        if gt4_gate is not None:
+            result["gt4_native_overhang_gate"] = gt4_gate
+        gt4_oem = check_gt4_oem_overhang_inventory(mutate=args.challenge)
+        if gt4_oem is not None:
+            result["gt4_oem_overhang_receipt"] = gt4_oem
+        midnight = check_midnight_overhang_receipts(runtime, mutate=args.challenge)
+        if midnight is not None:
+            result["midnight_overhang_receipts"] = midnight
     if args.challenge and not result["mismatches"]:
         challenge(runtime)
     if field_rows is not None:

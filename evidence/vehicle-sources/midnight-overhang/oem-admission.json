@@ -1,0 +1,132 @@
+{
+  "factory_cases": {
+    "midnight-club-3-remix/mc3_vp_belair_57": {
+      "active_dimensions_m": {
+        "length_m": 5.08,
+        "wheelbase_m": 2.921
+      },
+      "active_front_rear_projection_error_mm": [
+        -0.194189602,
+        -0.313810398
+      ],
+      "catalog_year": "1957",
+      "declared_edition": "1957 Chevrolet passenger Bel Air",
+      "factory_dimensions_m": {
+        "length_m": 5.08,
+        "wheelbase_m": 2.921
+      },
+      "identity": "Belair '57",
+      "native_production_conflicts_are_out_of_scope": true,
+      "role": "factory chassis geometry",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1957-Chevrolet.pdf#page=16"
+    },
+    "midnight-club-3-remix/mc3_vp_corvette_68": {
+      "active_dimensions_m": {
+        "length_m": 4.62534,
+        "wheelbase_m": 2.4892
+      },
+      "active_front_rear_projection_error_mm": [
+        -0.0,
+        0.0
+      ],
+      "catalog_year": "1968",
+      "declared_edition": "1968 Corvette C3",
+      "factory_dimensions_m": {
+        "length_m": 4.62534,
+        "wheelbase_m": 2.4892
+      },
+      "identity": "Corvette '68",
+      "native_production_conflicts_are_out_of_scope": true,
+      "role": "factory chassis geometry",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1968-Chevrolet-Corvette.pdf#page=20"
+    },
+    "midnight-club-3-remix/mc3_vp_d_chevelle_70": {
+      "active_dimensions_m": {
+        "length_m": 5.00888,
+        "wheelbase_m": 2.8448
+      },
+      "active_front_rear_projection_error_mm": [
+        0.0,
+        0.0
+      ],
+      "catalog_year": "1970",
+      "declared_edition": "1970 Chevrolet Chevelle Sport Coupe",
+      "factory_dimensions_m": {
+        "length_m": 5.0088799999999996,
+        "wheelbase_m": 2.8447999999999998
+      },
+      "identity": "Chevelle '70",
+      "native_production_conflicts_are_out_of_scope": true,
+      "role": "factory chassis geometry",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=42"
+    },
+    "midnight-club-3-remix/mc3_vp_impala_64": {
+      "active_dimensions_m": {
+        "length_m": 5.33146,
+        "wheelbase_m": 3.0226
+      },
+      "active_front_rear_projection_error_mm": [
+        0.0,
+        0.0
+      ],
+      "catalog_year": "1964",
+      "declared_edition": "1964 Chevrolet Impala non-wagon",
+      "factory_dimensions_m": {
+        "length_m": 5.33146,
+        "wheelbase_m": 3.0225999999999997
+      },
+      "identity": "Impala '64",
+      "native_production_conflicts_are_out_of_scope": true,
+      "role": "factory chassis geometry",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1964-Chevrolet.pdf#page=17"
+    },
+    "midnight-club-3-remix/mc3_vp_impalass_96": {
+      "active_dimensions_m": {
+        "length_m": 5.439,
+        "wheelbase_m": 2.945
+      },
+      "active_front_rear_projection_error_mm": [
+        0.0,
+        0.0
+      ],
+      "catalog_year": "1996",
+      "declared_edition": "1996 Chevrolet Impala SS WX3",
+      "factory_dimensions_m": {
+        "length_m": 5.439,
+        "wheelbase_m": 2.945
+      },
+      "identity": "Impalass '96",
+      "native_production_conflicts_are_out_of_scope": true,
+      "role": "factory chassis geometry",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=39"
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_s600_07": {
+      "active_dimensions_m": {
+        "length_m": 5.207,
+        "wheelbase_m": 3.165
+      },
+      "active_front_rear_projection_error_mm": [
+        -1.150434783,
+        -1.549565217
+      ],
+      "catalog_year": "",
+      "declared_edition": "2007 Mercedes-Benz S600 US W221 long-wheelbase",
+      "factory_dimensions_m": {
+        "length_m": 5.207,
+        "wheelbase_m": 3.16484
+      },
+      "identity": "2006 S600",
+      "native_production_conflicts_are_out_of_scope": true,
+      "role": "factory chassis geometry",
+      "source": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=43"
+    }
+  },
+  "original_pdf_hashes": {
+    "1957-Chevrolet.pdf": "89a935b4e439c483f30d7d45cb127ba70cdf3a30b273f75206db6682370ea600",
+    "1964-Chevrolet.pdf": "4611feeb8cdf8983fea6910abd184d439db6b851335e15bb7ef52c459a807ca0",
+    "1968-Chevrolet-Corvette.pdf": "1d9c80702b58a04027f528ff24329803bba18489ec1b5873e251141f1be93fc4",
+    "1970-Chevrolet-Chevelle.pdf": "fab55a1b75a32ba0e24924629ad3b01db73a5373fab57b7cad6327f135b04610",
+    "1996-Chevrolet-Impala.pdf": "f357fc7b7b2a048aa58285a18b56a418f2759956a39203d019528845e76adbd7",
+    "S-Class-US-2007.pdf": "8cd8fc12cccdb2bc72c9615d825abe64e2fd25e02557701aec82c792d4867c60"
+  }
+}

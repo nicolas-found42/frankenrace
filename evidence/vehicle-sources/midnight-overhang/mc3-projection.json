@@ -1,0 +1,1121 @@
+{
+  "admitted_geometry": {
+    "midnight-club-3-remix/mc3_vp_350z_04": {
+      "active_length_m": 4.309,
+      "active_wheelbase_m": 2.649,
+      "axle_z_m": [
+        -1.315412998199463,
+        1.315412998199463
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_bone_bumpf_stk_350z_bumpf_stk_350z_geo.mesh",
+        "vroot_bumr_bone_bumr_stk_350z_bumr_stk_350z_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.1356201171875,
+        2.1995849609375
+      ],
+      "native_main_pck_sha256": "7666859dd8bba326c8c75e9879b1bc4ee2b12dafc4d9d3a50f21a34be02fd346",
+      "native_vehicle_code": "vp_350z_04",
+      "preview_sha256": "8a1b7ba44d38815c6c491d3caf9e3b139dbf51c9d74d4c9546b2ee3164d48383",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_belair_57": {
+      "active_length_m": 5.08,
+      "active_wheelbase_m": 2.921,
+      "axle_z_m": [
+        -1.4520000219345093,
+        1.4520000219345093
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_mbumf_stk_rkstrsd_bel57_mbumf_stk_rkstrsd_bel57_geo.mesh",
+        "vroot_r_bumpers_mbumr_stk_rkstrsd_bel57_mbumr_stk_rkstrsd_bel57_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3048095703125,
+        2.7685546875
+      ],
+      "native_main_pck_sha256": "99da8fff4046519ac932d21e4352a4f8505d9a4737da144dc07824f31eaceee0",
+      "native_vehicle_code": "vp_belair_57",
+      "preview_sha256": "72749e42cbf9bd664ed90856e6e5ef03b2616333111fdc1f3aaa3d4a29a03631",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_chrysler300c_05": {
+      "active_length_m": 4.999,
+      "active_wheelbase_m": 3.048,
+      "axle_z_m": [
+        -1.524304986000061,
+        1.524304986000061
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_300c_lbumf_stk_300c_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_300c_lbumr_stk_300c_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3944091796875,
+        2.602783203125
+      ],
+      "native_main_pck_sha256": "725d2afe7cccc64b6856ea9fb8dc30687f38aa186cd4bb0a706496c8b76e07ed",
+      "native_vehicle_code": "vp_chrysler300c_05",
+      "preview_sha256": "784681b0ccfd93282055197f98d50a219f1fef126ef49a23cb8fd618f378a947",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_cien_02": {
+      "active_length_m": 4.478,
+      "active_wheelbase_m": 2.823514,
+      "axle_z_m": [
+        -1.411756992340088,
+        1.411756992340088
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_HLOD_shell_h.mesh",
+        "vroot_shell_LOD_HLOD_shell_h.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3096923828125,
+        2.155517578125
+      ],
+      "native_main_pck_sha256": "7309ea8b9a59ebbcea96b74fb93edfa9d7adb8bec84899d568f607a6094be83f",
+      "native_vehicle_code": "vp_cien_02",
+      "preview_sha256": "7db6cca310d9a25b001b09636fde033902a7ecaac98ce8b61e0c62de828732f4",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_cl500_04": {
+      "active_length_m": 5.071,
+      "active_wheelbase_m": 3.14955,
+      "axle_z_m": [
+        -1.574774980545044,
+        1.574774980545044
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_cl5_bumf_stk_cl5_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_cl5_lbumr_stk_cl5_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3875732421875,
+        2.6829833984375
+      ],
+      "native_main_pck_sha256": "ba86200077185022916ee49b0f01f01e17be37644877421107b63d7fa8e68b25",
+      "native_vehicle_code": "vp_cl500_04",
+      "preview_sha256": "81f689a2d6ee2629908c672234197c1d423cbad09e31f71ff59c6f1193941b9b",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_cl55_amg_04": {
+      "active_length_m": 5.067,
+      "active_wheelbase_m": 3.14955,
+      "axle_z_m": [
+        -1.574774980545044,
+        1.574774980545044
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_cl55_lbumf_stk_cl55_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_cl55_lbumr_stk_cl55_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3841552734375,
+        2.6829833984375
+      ],
+      "native_main_pck_sha256": "e79eb76a5a1c10678793ae3b5ced1606d044f588aab1d831c0ac4635ffd8ba69",
+      "native_vehicle_code": "vp_cl55_amg_04",
+      "preview_sha256": "bd52ee65aa0d83b451073fabe63375da5c3ad04e515f2343b076fdc8f436c798",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_clk_gtr_03": {
+      "active_length_m": 4.829,
+      "active_wheelbase_m": 2.674,
+      "axle_z_m": [
+        -1.3431999683380127,
+        1.33079993724823
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_lod_shellgroup_h_shell_h.mesh",
+        "vroot_shell_lod_shellgroup_h_shell_h.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.412353515625,
+        2.4171142578125
+      ],
+      "native_main_pck_sha256": "92c690933b4484fca6a43896d306d649db44b7e422cb6da81f6b1d207860e952",
+      "native_vehicle_code": "vp_clk_gtr_03",
+      "preview_sha256": "74700b94b4c06446e3f417bdd21367910b00727796b35381bba7f6f3301ce4c3",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_corvette_68": {
+      "active_length_m": 4.62534,
+      "active_wheelbase_m": 2.4892,
+      "axle_z_m": [
+        -1.2603999376296997,
+        1.2558000087738037
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bumpf_mbumf_stk_vet68_mbumf_stk_vet68_geo.mesh",
+        "vroot_bumpr_mbumr_stk_vet68_bumpr.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.259033203125,
+        2.3446044921875
+      ],
+      "native_main_pck_sha256": "0484bd8fe9cdb9bb5ffca265e6f0ae0d1e17268fec7529e30874ca8e39f97e24",
+      "native_vehicle_code": "vp_corvette_68",
+      "preview_sha256": "79fa32357f7f8e3c235b74f5cc0899042a7eff5761c69496821708bb61f874c3",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_charger_06": {
+      "active_length_m": 5.074,
+      "active_wheelbase_m": 3.04861,
+      "axle_z_m": [
+        -1.524304986000061,
+        1.524304986000061
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_charger_lbumf_stk_charger_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_charger_lbumr_stk_charger_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.462158203125,
+        2.6123046875
+      ],
+      "native_main_pck_sha256": "0c69f6de1d5f45155bb0d477e962e8bc35563b3ec4315000c19aeb78904cdce5",
+      "native_vehicle_code": "vp_d_charger_06",
+      "preview_sha256": "819b283793ca672cf8be5b853f1f0ff6cc1899afb35da1c93a59cbffdb0f24ed",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_chevelle_70": {
+      "active_length_m": 5.00888,
+      "active_wheelbase_m": 2.8448,
+      "axle_z_m": [
+        -1.4142190217971802,
+        1.430400013923645
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_mbumf_stk_chvll70_mbumf_stk_chvll70_geo.mesh",
+        "vroot_bmpr_mbumr_stk_chvll70_mbumr_stk_chvll70.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.34228515625,
+        2.640869140625
+      ],
+      "native_main_pck_sha256": "53d64ca57e70327a2f0ba4f4b352b2caec992b66d2461558c30ebe5970f69da1",
+      "native_vehicle_code": "vp_d_chevelle_70",
+      "preview_sha256": "341760e0826151894f1d5bfd76dd0595961946ab4c0e4155d7455f510fedde3f",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_cls55_05": {
+      "active_length_m": 4.811,
+      "active_wheelbase_m": 2.817238,
+      "axle_z_m": [
+        -1.4086190462112427,
+        1.4086190462112427
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_cls_lbumf_stk_cls_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_cls_lbumr_stk_cls_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.255615234375,
+        2.5556640625
+      ],
+      "native_main_pck_sha256": "1981c74195c58ec4f81f776b2248db6901910ffbe10e1839e6104b78e0785c59",
+      "native_vehicle_code": "vp_d_cls55_05",
+      "preview_sha256": "9263a18e14d0604f5106d59bb9b3c387e6da3177b60fddbe3c86ea69e77ed059",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_cobalt_05": {
+      "active_length_m": 4.58,
+      "active_wheelbase_m": 2.624,
+      "axle_z_m": [
+        -1.3129390478134155,
+        1.3107179403305054
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_bmpf_stk_cob_bmpf_stk_cob_geo.mesh",
+        "vroot_r_bumpers_bumr_stk_cob_bumr_stk_cob_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2628173828125,
+        2.3192138671875
+      ],
+      "native_main_pck_sha256": "416945515fedfdf96710ac29a0c6703b76c7fb0c167349b606b3aa9f7d6bc87d",
+      "native_vehicle_code": "vp_d_cobalt_05",
+      "preview_sha256": "d9796c81243a4ab0b65ea03783f4dec360d7c520bf66053608026e15305b8417",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_diablo_98": {
+      "active_length_m": 4.434,
+      "active_wheelbase_m": 2.729692,
+      "axle_z_m": [
+        -1.3648459911346436,
+        1.3648459911346436
+      ],
+      "body_endpoint_nodes": [
+        "vroot_body_lod_body_hlod_group_body_h.mesh",
+        "vroot_body_lod_body_hlod_group_body_h.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2720947265625,
+        2.162353515625
+      ],
+      "native_main_pck_sha256": "f766c8bcb38cb8f4ab49908e9061a22bd6e0dd36b25fc4b98b3e68bdf9837e2d",
+      "native_vehicle_code": "vp_d_diablo_98",
+      "preview_sha256": "3dd6f81ddfa7cb699f08532022eeb82565312ad009eb76b33f7ab86f6118fe84",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_eldorado_70": {
+      "active_length_m": 5.571,
+      "active_wheelbase_m": 3.118012,
+      "axle_z_m": [
+        -1.5592149496078491,
+        1.558797001838684
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_mbumf_stk_rkstrsd_eldo70_mbumf_stk_rkstrsd_eldo70_geo.mesh",
+        "vroot_bmpr_mbumr_stk_rkstrsd_eldo70_mbumr_stk_rkstrsd_eldo70_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.59423828125,
+        2.9771728515625
+      ],
+      "native_main_pck_sha256": "323857ef6015d1af26b52f1a842b466483a7863435fe536c9b0e75c4b1952cb5",
+      "native_vehicle_code": "vp_d_eldorado_70",
+      "preview_sha256": "f159e091b5d3824bf87dd95894554ebb18ebf1c91668517efa8f108fc259185a",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_f355_98": {
+      "active_length_m": 4.234,
+      "active_wheelbase_m": 2.435866,
+      "axle_z_m": [
+        -1.2179330587387085,
+        1.2179330587387085
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_shell_HLOD_shell_HLOD.mesh",
+        "vroot_shell_LOD_shell_HLOD_shell_HLOD.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2799072265625,
+        1.9542236328125
+      ],
+      "native_main_pck_sha256": "7e456b711ca54130534e97153dcf9d195d088bd943d237188840a832c41d6db9",
+      "native_vehicle_code": "vp_d_f355_98",
+      "preview_sha256": "d26caa89257d08ea3451c44dfa0bf864f90704ecf68ac0bda242d1b8d643dfae",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_fx45_05": {
+      "active_length_m": 4.892,
+      "active_wheelbase_m": 2.971868,
+      "axle_z_m": [
+        -1.4859340190887451,
+        1.4859340190887451
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_sbmpf_stk_fx45_sbmpf_stk_fx45_geo.mesh",
+        "vroot_bmpr_sbmpr_stk_fx45_sbmpr_stk_fx45_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4552001953125,
+        2.4368896484375
+      ],
+      "native_main_pck_sha256": "7a6356d5bdf01e147b3fd0eeb81ae10ecc6873bc8cc089cfbc4a113ded426722",
+      "native_vehicle_code": "vp_d_fx45_05",
+      "preview_sha256": "253f7a51e105d3d86ec0e3fc7c7b38d0213092608912172347f3e42576141d5b",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_g35_05": {
+      "active_length_m": 4.62788,
+      "active_wheelbase_m": 2.84988,
+      "axle_z_m": [
+        -1.4250000715255737,
+        1.4250000715255737
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_lbumf_stk_g35_lbumf_stk_g35_geo.mesh",
+        "vroot_bmpr_lbumr_stk_g35_lbumr_stk_g35_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.23876953125,
+        2.386962890625
+      ],
+      "native_main_pck_sha256": "b1ee9138a8eef208c228139cc3d3b8376f7daaae6513b105abb0657773d5b1fa",
+      "native_vehicle_code": "vp_d_g35_05",
+      "preview_sha256": "5291bd35fd0c490ddb52fa0bd2e5c99d6745cafc75dcf06595f2ad44c2e25acc",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_gt750_04": {
+      "active_length_m": 4.774,
+      "active_wheelbase_m": 2.901428,
+      "axle_z_m": [
+        -1.4507139921188354,
+        1.4507139921188354
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_hlod_group_shell_h.mesh",
+        "vroot_shell_LOD_hlod_group_shell_h.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3592529296875,
+        2.41455078125
+      ],
+      "native_main_pck_sha256": "7ec939616d14fa6830bfebb2dd38ad7ae7d2a290c0654606a909ab9576870a8c",
+      "native_vehicle_code": "vp_d_gt750_04",
+      "preview_sha256": "fed12a75bb1b1042bd17dd4d78587994cea0f19eb9671fcbe329eb4795f0f84b",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_h3t_05": {
+      "active_length_m": 4.532,
+      "active_wheelbase_m": 3.058671,
+      "axle_z_m": [
+        -1.5293354988098145,
+        1.5293354988098145
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_lod_hlod_group_bumf_h.mesh",
+        "vroot_shell_lod_hlod_group_shell_h.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2613525390625,
+        2.27099609375
+      ],
+      "native_main_pck_sha256": "ceb0eb6d6ae2b4522c61f7812900a60a8754953d24a42b50078bfd29cb689564",
+      "native_vehicle_code": "vp_d_h3t_05",
+      "preview_sha256": "986217b4b1fb01e754e3ad2724182879e852fcc5aca825b08da30b5b3d84045d",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_magnum_05": {
+      "active_length_m": 5.021,
+      "active_wheelbase_m": 3.048,
+      "axle_z_m": [
+        -1.524304986000061,
+        1.524304986000061
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_mag_lbumf_stk_mag_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_mag_lbumr_stk_mag_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4017333984375,
+        2.602783203125
+      ],
+      "native_main_pck_sha256": "3318a83982737129de3577e548d87cb17c02d9808b78b86b4c8a594c8624577c",
+      "native_vehicle_code": "vp_d_magnum_05",
+      "preview_sha256": "3d86729304d19ea97deb996e8b2788ab256d7df1ff181f36e6dd6ff932e3f281",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_scion_tc_05": {
+      "active_length_m": 4.42,
+      "active_wheelbase_m": 2.7,
+      "axle_z_m": [
+        -1.3601659536361694,
+        1.3601659536361694
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_bumf_stk_tc_bumf_stk_tc_geo.mesh",
+        "vroot_r_bumper_bumr_stk_tc_bumr_stk_tc_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2442626953125,
+        2.1890869140625
+      ],
+      "native_main_pck_sha256": "c72ffb1873e392ac1f3d89dd92baea5eaec28f346cdc6b6152cac0fbe68ca7a0",
+      "native_vehicle_code": "vp_d_scion_tc_05",
+      "preview_sha256": "59db8f710382e4d5d0c3a83ba345031488aa936ddfdf925a84c444adfa4daae2",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_sportconcept_05": {
+      "active_length_m": 4.316,
+      "active_wheelbase_m": 2.698074,
+      "axle_z_m": [
+        -1.3490370512008667,
+        1.3490370512008667
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_bumf_stk_sc_bumf_stk_sc_geo.mesh",
+        "vroot_r_bumpers_bumr_stk_sc_bumr_stk_sc_geo_Plate.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.1717529296875,
+        2.14453125
+      ],
+      "native_main_pck_sha256": "e79dc8342d0bba4aae958e65230f8fdb3a1547218ea3e3b72a6ced48e43ddaed",
+      "native_vehicle_code": "vp_d_sportconcept_05",
+      "preview_sha256": "6253c282ac9189b82c7305bf9f390c60e8a36ea5c61469eb82eb3842d7be9a02",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_superhemi_01": {
+      "active_length_m": 4.599,
+      "active_wheelbase_m": 2.981065,
+      "axle_z_m": [
+        -1.4905340671539307,
+        1.4905310273170471
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_hlod_group_body_h.mesh",
+        "vroot_shell_LOD_hlod_group_glow_lights.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.290771484375,
+        2.308349609375
+      ],
+      "native_main_pck_sha256": "4446ea81c764d6d5a0766a86a819abb7cf4f7d0eb5c6ba433fb443bea8b182e3",
+      "native_vehicle_code": "vp_d_superhemi_01",
+      "preview_sha256": "11f061974fc9f34a1355448098cca74bf141daa0037a8c91bd08d0318c46bce8",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_xlr_04": {
+      "active_length_m": 4.513,
+      "active_wheelbase_m": 2.685,
+      "axle_z_m": [
+        -1.3275989294052124,
+        1.3275989294052124
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_lbumf_stk_xlk_lbumf_stk_xlk_geo.mesh",
+        "vroot_bmpr_lbumr_stk_xlk_lbumr_stk_xlk_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.1968994140625,
+        2.2940673828125
+      ],
+      "native_main_pck_sha256": "6940e242c53b10327662932d0a6f2686f93dbd368c9ea03751138664a91d4ed1",
+      "native_vehicle_code": "vp_d_xlr_04",
+      "preview_sha256": "bc612e541da15b91076b979f4e4a95e012099eb0c766c9441bb04e9e679fedee",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_yukon_05": {
+      "active_length_m": 5.128,
+      "active_wheelbase_m": 3.043412,
+      "axle_z_m": [
+        -1.521705985069275,
+        1.521705985069275
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_sbumf_stk_yuk_sbumf_stk_yuk_geo.mesh",
+        "vroot_r_bumpers_sbumr_stk_yuk_sbumr_stk_yuk_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4320068359375,
+        2.6962890625
+      ],
+      "native_main_pck_sha256": "54c414bdee850f0bfa9956f720192625cb0d5bd59a363dcf6949aba6e7f7771a",
+      "native_vehicle_code": "vp_d_yukon_05",
+      "preview_sha256": "44d54ca3c88af7c49b65ebc97507bd31252863e0534b113cff0b45f84d2b492c",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_d_zonda_04": {
+      "active_length_m": 4.418,
+      "active_wheelbase_m": 2.841,
+      "axle_z_m": [
+        -1.4789999723434448,
+        1.3619999885559082
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_hlod_group_hlod.mesh",
+        "vroot_shell_LOD_hlod_group_hlod.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.33837890625,
+        2.0799560546875
+      ],
+      "native_main_pck_sha256": "6e455b4e3bc6f5bba4237c670b8605d63b025d18c2c1004623bdf788544b56ca",
+      "native_vehicle_code": "vp_d_zonda_04",
+      "preview_sha256": "da7f7d8a5151d93f3b4e7a07c628ff81021c0bd19e497cf34dc3eb831fc47775",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_elcamino_70": {
+      "active_length_m": 5.297,
+      "active_wheelbase_m": 3.005984,
+      "axle_z_m": [
+        -1.502992033958435,
+        1.502992033958435
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_mbumf_stk_el70_mbumf_stk_el70_geo.mesh",
+        "vroot_bmpr_mbumr_stk_el70_mbumr_stk_el70_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4434814453125,
+        2.853271484375
+      ],
+      "native_main_pck_sha256": "5b797c53db62edb10db9d0d72a293bdd8e0ff2630311113b3ff3c41d22c6a597",
+      "native_vehicle_code": "vp_elcamino_70",
+      "preview_sha256": "54458c2c58cd7daba64cfc902a4a05f4cb5d775c3643e4303aafae77b2b9482a",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_elise_04": {
+      "active_length_m": 3.742,
+      "active_wheelbase_m": 2.295248,
+      "axle_z_m": [
+        -1.1468000411987305,
+        1.1484479904174805
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_lod_shellgroup_h_hlod.mesh",
+        "vroot_shell_lod_shellgroup_h_hlod.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -1.90985107421875,
+        1.83245849609375
+      ],
+      "native_main_pck_sha256": "8ff1583d26c96525404c956e8d2c7bd387e31daadaec0dfc33003c7ccb68d337",
+      "native_vehicle_code": "vp_elise_04",
+      "preview_sha256": "53c57df1674250da6eb2917e58a52465ac42993e495ebcbcf4fe8452f97bd03e",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_escalade_03": {
+      "active_length_m": 5.062,
+      "active_wheelbase_m": 2.9899,
+      "axle_z_m": [
+        -1.4979000091552734,
+        1.4919999837875366
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_sbumf_stk_esc_sbumf_stk_esc_geo.mesh",
+        "vroot_r_bumpers_sbumr_stk_esc_sbumr_stk_esc_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4293212890625,
+        2.6324462890625
+      ],
+      "native_main_pck_sha256": "5fcc12dc0aac5e36bee7469be2244d398edfefbfbe2c73a1f583a97a0f0e22e8",
+      "native_vehicle_code": "vp_escalade_03",
+      "preview_sha256": "8ba1e1a2448e8081f641664e0120bee8391f91cef7dc4d20d0c221045dbbf10a",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_ext_03": {
+      "active_length_m": 5.62356,
+      "active_wheelbase_m": 3.3356,
+      "axle_z_m": [
+        -1.6634000539779663,
+        1.6721999645233154
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bumf_sbumf_stk_ext_sbumf_stk_ext_geo.mesh",
+        "vroot_bumr_sbumr_stk_ext_sbumr_stk_ext_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.5914306640625,
+        3.0467529296875
+      ],
+      "native_main_pck_sha256": "b1d785e3a7cb0f1c581247a00fd6708c65c76d0e2f6f9b4045ba86b55340ed62",
+      "native_vehicle_code": "vp_ext_03",
+      "preview_sha256": "858a8e715c7b3e0fc1120a0a540dd9d812ea155663df66b2ca83c8600f1f4ae0",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_fleetline_49": {
+      "active_length_m": 5.226,
+      "active_wheelbase_m": 3.43996,
+      "axle_z_m": [
+        -1.719980001449585,
+        1.719980001449585
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_mbumf_stk_fleet_mbumf_stk_fleet_geo.mesh",
+        "vroot_r_bumpers_mbumr_stk_fleet_mbumr_stk_fleet_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4271240234375,
+        2.798583984375
+      ],
+      "native_main_pck_sha256": "b98ccea23d1e7428171c0687f4b05184bf35526bcf54d408e8782fd270478e8b",
+      "native_vehicle_code": "vp_fleetline_49",
+      "preview_sha256": "8084216433024b2e8f7c56adadeb0de64bc97eb7ce0d8f37b0f7129c4d44dc1c",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_gallardo_04": {
+      "active_length_m": 4.283,
+      "active_wheelbase_m": 2.55431,
+      "axle_z_m": [
+        -1.2771550416946411,
+        1.2771550416946411
+      ],
+      "body_endpoint_nodes": [
+        "vroot_body_LOD_HLOD_HLOD.mesh",
+        "vroot_body_LOD_HLOD_HLOD.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.267822265625,
+        2.0150146484375
+      ],
+      "native_main_pck_sha256": "0eb8d186d9fb56b244db3af9d3735dd772f3f55a39fc77a399d9f262b9799fb6",
+      "native_vehicle_code": "vp_gallardo_04",
+      "preview_sha256": "945cd416a139bd96929b579828fdaddcd50f256ae63ebf7b66fee4e91fe6dbe1",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_golfr32_04": {
+      "active_length_m": 4.134,
+      "active_wheelbase_m": 2.62004,
+      "axle_z_m": [
+        -1.3100199699401855,
+        1.3100199699401855
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_bone_bumpf_stk_r32_bumpf_stk_r32_geo.mesh",
+        "vroot_bumr_bone_bumr_stk_r32_bumr_stk_r32_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.0909423828125,
+        2.0430908203125
+      ],
+      "native_main_pck_sha256": "6b48915f61aa020ca9eadfc62b05d05c80c0189dd578743a7db28e7fa654e9ea",
+      "native_vehicle_code": "vp_golfr32_04",
+      "preview_sha256": "d903faedd25703aa717ee32cb9dc1a8e66f40218b0bede8d4b173c2f35a40721",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_gs430_04": {
+      "active_length_m": 4.794,
+      "active_wheelbase_m": 2.733522,
+      "axle_z_m": [
+        -1.3667609691619873,
+        1.3667609691619873
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_gs430_lbumf_stk_gs430_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_gs430_lbumr_stk_gs430_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2823486328125,
+        2.5118408203125
+      ],
+      "native_main_pck_sha256": "ab4d7d96b4206ffbc7931632fce36d6801e4bb53f9dd652b80d2e73c62b403cc",
+      "native_vehicle_code": "vp_gs430_04",
+      "preview_sha256": "31dbc61055de9d83f3f117a8289d6aa8c68a4c9a2162003a8b3b9f5531d64cd1",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_gto_68": {
+      "active_length_m": 5.29,
+      "active_wheelbase_m": 3.018,
+      "axle_z_m": [
+        -1.5089999437332153,
+        1.5089999437332153
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_mbumf_stk_gto68_mbumf_stk_gto68_geo.mesh",
+        "vroot_bmpr_mbumr_stk_gto68_mbumr_stk_gto68_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4697265625,
+        2.8203125
+      ],
+      "native_main_pck_sha256": "5eee944e4d0d5f32fe0d8eb5aa2ccbb63126af3841ef3d85b687ff0433433a28",
+      "native_vehicle_code": "vp_gto_68",
+      "preview_sha256": "4fef6256120c3e6567585e161ce854820e03071a5948ab5db481b1d3ac28b98f",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_is300_04": {
+      "active_length_m": 4.5,
+      "active_wheelbase_m": 2.800398,
+      "axle_z_m": [
+        -1.4027889370918274,
+        1.397608995437622
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_bone_bumpf_stk_is300_bmpf_stk_is300_geo.mesh",
+        "vroot_bumr_bone_bumr_stk_is300_bmpr_stk_is300_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.1357421875,
+        2.3641357421875
+      ],
+      "native_main_pck_sha256": "db3491f000b945b6a29dbd3cabe939461b556213a64ecb86ac705ed49ed59b9a",
+      "native_vehicle_code": "vp_is300_04",
+      "preview_sha256": "c65a121eb716bcb716efdbc7fa0a039d3faa9c9bd89b86f75c261ff7e2884bfd",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_jetta_03": {
+      "active_length_m": 4.365,
+      "active_wheelbase_m": 2.657534,
+      "axle_z_m": [
+        -1.3356289863586426,
+        1.3219050168991089
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_bumpf_stk_jetta_bumpf_stk_jetta_geo.mesh",
+        "vroot_r_bumpers_bumr_stk_jetta_bumr_stk_jetta_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.1275634765625,
+        2.2379150390625
+      ],
+      "native_main_pck_sha256": "7fa60e941145fc334258f3a9907e6524032ceff22b1fe6b61d0555f096059678",
+      "native_vehicle_code": "vp_jetta_03",
+      "preview_sha256": "673745b358e90fae112d136c3ebcb7260e5d7f962003256a93c07c0acd89ac98",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_lancer_04": {
+      "active_length_m": 4.625,
+      "active_wheelbase_m": 2.769598,
+      "axle_z_m": [
+        -1.385259985923767,
+        1.3843380212783813
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_bone_bumf_stk_lncr_bumpf_stk_geom.mesh",
+        "vroot_bumr_bone_bumr_stk_lncr_bumr_stk_geom.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2904052734375,
+        2.3345947265625
+      ],
+      "native_main_pck_sha256": "332d054805ba429b2411c39918c2eab34696c39342e84f5b3737b9fbb583245a",
+      "native_vehicle_code": "vp_lancer_04",
+      "preview_sha256": "67b2b99ee1a8fd30b91d5fea2de0226277649093ab79051ec51b81f2043b8ef4",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_mclaren_f1_95": {
+      "active_length_m": 4.323,
+      "active_wheelbase_m": 2.71513,
+      "axle_z_m": [
+        -1.3575650453567505,
+        1.3575650453567505
+      ],
+      "body_endpoint_nodes": [
+        "vroot_lod_group_hlod_grp_body_h.mesh",
+        "vroot_lod_group_hlod_grp_body_h.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.334228515625,
+        1.988525390625
+      ],
+      "native_main_pck_sha256": "a351ae3c81ffc4e97817da581fd486e6e6642d29cc81ded860099c7dc2ba3eb7",
+      "native_vehicle_code": "vp_mclaren_f1_95",
+      "preview_sha256": "e40761465265df9ef9a7bb4e42215a6c066d88003093a82b38ca45edf7d40911",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_me412_04": {
+      "active_length_m": 4.521,
+      "active_wheelbase_m": 2.800029,
+      "axle_z_m": [
+        -1.4126369953155518,
+        1.3873920440673828
+      ],
+      "body_endpoint_nodes": [
+        "vroot_body_LOD_HLOD_HLOD.mesh",
+        "vroot_body_LOD_HLOD_HLOD.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.38623046875,
+        2.1346435546875
+      ],
+      "native_main_pck_sha256": "50dca0b0804149f241b74d7d51b09a37ded5bc337f5ff56d80f248113aa3295a",
+      "native_vehicle_code": "vp_me412_04",
+      "preview_sha256": "b96c7336b92a8314e3caa8e4cabd5fe64ecbc72dcd543dd343c87ff6d3b7e925",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_murcielago_04": {
+      "active_length_m": 4.603,
+      "active_wheelbase_m": 2.664,
+      "axle_z_m": [
+        -1.3320000171661377,
+        1.3320000171661377
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_HLOD_bumf.mesh",
+        "vroot_shell_LOD_HLOD_bumr.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3529052734375,
+        2.2496337890625
+      ],
+      "native_main_pck_sha256": "4bd64f8a098a3d2ffbe113b7d68ab5ed87652438db5a4a47c11dd3fd9ffda49c",
+      "native_vehicle_code": "vp_murcielago_04",
+      "preview_sha256": "e8055ddc01d5fb1e8c6eada1b17515050aa5b63d0a1462ce81dac43b94a347e9",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_phaeton_04": {
+      "active_length_m": 5.181,
+      "active_wheelbase_m": 2.967434,
+      "axle_z_m": [
+        -1.4837170839309692,
+        1.4837170839309692
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bumf_lbumf_stk_phat04_lbumf_stk_phat04_geo.mesh",
+        "vroot_bumr_lbumr_stk_phat04_lbumr_stk_phat04_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.554931640625,
+        2.6260986328125
+      ],
+      "native_main_pck_sha256": "24afc27ebbd45a70186b65dc8296165b73cae437d4ebb2f18a286246694091bf",
+      "native_vehicle_code": "vp_phaeton_04",
+      "preview_sha256": "0d28e8d445e3e308a816c5f535204776a57b79d302437f230952465059f92c05",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_saleens7_04": {
+      "active_length_m": 4.789,
+      "active_wheelbase_m": 2.833344,
+      "axle_z_m": [
+        -1.4213470220565796,
+        1.4119969606399536
+      ],
+      "body_endpoint_nodes": [
+        "vroot_lodGroup1_hlod_group_shell_h.mesh",
+        "vroot_trunkbone_lodGroup2_trunk_splr.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3399658203125,
+        2.44860577583313
+      ],
+      "native_main_pck_sha256": "f3827c11f60b860512aad83617f43a3e042f4ea598407040d35e0dd375f8a32f",
+      "native_vehicle_code": "vp_saleens7_04",
+      "preview_sha256": "135f9e0c6ed781d51231556de66b27cdc860f82e72cfff0cc77fabe4f7bedadb",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_sc430_04": {
+      "active_length_m": 4.49,
+      "active_wheelbase_m": 2.603858,
+      "axle_z_m": [
+        -1.301928997039795,
+        1.301928997039795
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_lbumf_stk_sc430_bumpf_stock.mesh",
+        "vroot_bmpr_lbumr_stk_sc430_bumpr_stock.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.1964111328125,
+        2.293701171875
+      ],
+      "native_main_pck_sha256": "07c7a7b5b7dd38d67485b8d1c39b1f1b873c8c8a28c9dea4fe8e16e8f9f2c263",
+      "native_vehicle_code": "vp_sc430_04",
+      "preview_sha256": "dcee918f057c566b978e7d1ef3b4f78dd35d425c02c1c784e5eadf845adf8d07",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
+      "active_length_m": 5.196,
+      "active_wheelbase_m": 3.385568,
+      "axle_z_m": [
+        -1.6927839517593384,
+        1.6927839517593384
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_mbumf_stk_silv_mbumf_stk_silv_geo.mesh",
+        "vroot_shell_LOD_hlod_Decal_H.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.5576171875,
+        2.637939453125
+      ],
+      "native_main_pck_sha256": "ad0510dd5c89fe3491e8fce2b4cfb2e85aebbd6bda9c41777997f3b3acbd270b",
+      "native_vehicle_code": "vp_silverado_ss_04",
+      "preview_sha256": "1d4022280a7ba939d3569490eebad9a3e79412cbcd14a5a07263882a230e8651",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_skyline_02": {
+      "active_length_m": 4.588,
+      "active_wheelbase_m": 2.662092,
+      "axle_z_m": [
+        -1.3310459852218628,
+        1.3310459852218628
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bumf_bumf_stk_sky02_bumf_stk_sky02_geo.mesh",
+        "vroot_bumr_bumr_stk_sky02_bumr.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.25341796875,
+        2.3343505859375
+      ],
+      "native_main_pck_sha256": "18796e04b35174313ab4d6452de18b044218d280bc68209796b88e57a69ef5c1",
+      "native_vehicle_code": "vp_skyline_02",
+      "preview_sha256": "ce3cad62d9815795172ea5c9aab46c88df486672b4dd07c44d1e7d31ea784202",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_sl500_04": {
+      "active_length_m": 4.516,
+      "active_wheelbase_m": 2.569639,
+      "axle_z_m": [
+        -1.2915929555892944,
+        1.278045892715454
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_sl5_lbumf_stk_sl5_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_sl5_lbumr_stk_sl5_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2225341796875,
+        2.29345703125
+      ],
+      "native_main_pck_sha256": "a10b03bbb065b7941415db8a4bf496d3a693af0a09e6ce58a8cb3bbe672a1a0b",
+      "native_vehicle_code": "vp_sl500_04",
+      "preview_sha256": "45232cf0bfd52caba7dcf60bc44d53b58e7263fa029608e038a3a3e126566bdd",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_sl55_amg_04": {
+      "active_length_m": 4.516,
+      "active_wheelbase_m": 2.569639,
+      "axle_z_m": [
+        -1.2915929555892944,
+        1.278045892715454
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_lbumf_stk_sl55_lbumf_stk_sl55_geo.mesh",
+        "vroot_r_bumpers_lbumr_stk_sl55_lbumr_stk_sl55_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2225341796875,
+        2.29345703125
+      ],
+      "native_main_pck_sha256": "3ab98b46d40e8e17cec1c1928c087ce36c0abbc363800fae939cc633d7c2d477",
+      "native_vehicle_code": "vp_sl55_amg_04",
+      "preview_sha256": "85cf93139efce6f29cc4a8f98fe0c9752580de07675dbc52b02a50754224632c",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_slr_mclaren_04": {
+      "active_length_m": 4.656,
+      "active_wheelbase_m": 2.72,
+      "axle_z_m": [
+        -1.3600000143051147,
+        1.3600000143051147
+      ],
+      "body_endpoint_nodes": [
+        "vroot_shell_LOD_HLOD_shell_lod.mesh",
+        "vroot_shell_LOD_HLOD_shell_lod.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.323974609375,
+        2.33154296875
+      ],
+      "native_main_pck_sha256": "714406fc80174ed1c1508f126f1959c862bce671c7d3b8a4e5afcd11671a303c",
+      "native_vehicle_code": "vp_slr_mclaren_04",
+      "preview_sha256": "d87afdbde4f04b6541bc3a5f6da3ecb25ab44b0fc11db749e1d82380b1c455ba",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_srt4_04": {
+      "active_length_m": 4.458,
+      "active_wheelbase_m": 2.741084,
+      "axle_z_m": [
+        -1.3641159534454346,
+        1.3769680261611938
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_bone_bumpf_stk_srt4_bumpf_stk_srt4_geo.mesh",
+        "vroot_bumr_bone_bumr_stk_srt4_bumr_stk_srt4_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2373046875,
+        2.220947265625
+      ],
+      "native_main_pck_sha256": "5d0a3c8b0fb5d4be2874957dd0330a25d178d89dbf1e2bb43c19b69e781b5036",
+      "native_vehicle_code": "vp_srt4_04",
+      "preview_sha256": "1602b2125db0457c9a0c96f936266c8f81130f614983d1d1f1eb00bce53e4323",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_supra_98": {
+      "active_length_m": 4.497,
+      "active_wheelbase_m": 2.534928,
+      "axle_z_m": [
+        -1.2674640417099,
+        1.2674640417099
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_bumpf_stk_sup_bumpf_stk_sup_geo.mesh",
+        "vroot_r_bumpers_bumr_stk_sup_bumr_stk_sup_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.2108154296875,
+        2.286376953125
+      ],
+      "native_main_pck_sha256": "486969a8db9a10f0540f920d34c10d408adc25d626c2f8f102d629e0ce457f30",
+      "native_vehicle_code": "vp_supra_98",
+      "preview_sha256": "269f83886d6a20ff3f26feb2010af5d3b1618ce53dbdcf56bfad84f74fae97a2",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_z28_69": {
+      "active_length_m": 4.876,
+      "active_wheelbase_m": 2.885666,
+      "axle_z_m": [
+        -1.4428330659866333,
+        1.4428330659866333
+      ],
+      "body_endpoint_nodes": [
+        "vroot_f_bumpers_mbumf_stk_z69_mbumf_stk_z69_geo.mesh",
+        "vroot_r_bumpers_mbumr_stk_z69_mbumr_stk_z69_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.3636474609375,
+        2.5128173828125
+      ],
+      "native_main_pck_sha256": "b776b87d2d3879e80c76b6d5ab5fac49a28f438067942bc1860728e8fb8cf0e4",
+      "native_vehicle_code": "vp_z28_69",
+      "preview_sha256": "f6b95dce64f19390ab64e26e1ab5c7a87d122480ab9259ad769d24a408a40611",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    },
+    "midnight-club-3-remix/mc3_vp_z28_81": {
+      "active_length_m": 4.911,
+      "active_wheelbase_m": 2.883008,
+      "axle_z_m": [
+        -1.4344485998153687,
+        1.4485589265823364
+      ],
+      "body_endpoint_nodes": [
+        "vroot_bmpf_mbumf_stk_z81_bumf_stk_z81_geo.mesh",
+        "vroot_bmpr_mbumr_stk_z81_bumr_stk_z81_geo.mesh"
+      ],
+      "body_endpoint_z_m": [
+        -2.4051513671875,
+        2.505615234375
+      ],
+      "native_main_pck_sha256": "7f57ab093112773e8dbf311cde3d14e6b611756b2f6dd61b68868fd619ecc8b2",
+      "native_vehicle_code": "vp_z28_81",
+      "preview_sha256": "2a0c49903022f71d6ede2373186f60ab5bb418fae0996d9b91ed57b0535737a9",
+      "stock_variant": "mc3-ps2-static-preview-v1"
+    }
+  },
+  "donor_fractions": {
+    "midnight-club-3-remix/mc3_vp_350z_04": 0.48123515,
+    "midnight-club-3-remix/mc3_vp_belair_57": 0.39311497,
+    "midnight-club-3-remix/mc3_vp_chrysler300c_05": 0.44653189,
+    "midnight-club-3-remix/mc3_vp_cien_02": 0.54695595,
+    "midnight-club-3-remix/mc3_vp_cl500_04": 0.42311059,
+    "midnight-club-3-remix/mc3_vp_cl55_amg_04": 0.42208232,
+    "midnight-club-3-remix/mc3_vp_clk_gtr_03": 0.49601925,
+    "midnight-club-3-remix/mc3_vp_corvette_68": 0.47840146,
+    "midnight-club-3-remix/mc3_vp_d_charger_06": 0.4629424,
+    "midnight-club-3-remix/mc3_vp_d_chevelle_70": 0.4339728,
+    "midnight-club-3-remix/mc3_vp_d_cls55_05": 0.42476363,
+    "midnight-club-3-remix/mc3_vp_d_cobalt_05": 0.48503412,
+    "midnight-club-3-remix/mc3_vp_d_diablo_98": 0.53218677,
+    "midnight-club-3-remix/mc3_vp_d_eldorado_70": 0.42187319,
+    "midnight-club-3-remix/mc3_vp_d_f355_98": 0.59055496,
+    "midnight-club-3-remix/mc3_vp_d_fx45_05": 0.50476782,
+    "midnight-club-3-remix/mc3_vp_d_g35_05": 0.45827261,
+    "midnight-club-3-remix/mc3_vp_d_gt750_04": 0.48523324,
+    "midnight-club-3-remix/mc3_vp_d_h3t_05": 0.49672807,
+    "midnight-club-3-remix/mc3_vp_d_magnum_05": 0.44860445,
+    "midnight-club-3-remix/mc3_vp_d_scion_tc_05": 0.51610485,
+    "midnight-club-3-remix/mc3_vp_d_sportconcept_05": 0.50841105,
+    "midnight-club-3-remix/mc3_vp_d_superhemi_01": 0.4945672,
+    "midnight-club-3-remix/mc3_vp_d_xlr_04": 0.4735348,
+    "midnight-club-3-remix/mc3_vp_d_yukon_05": 0.43661944,
+    "midnight-club-3-remix/mc3_vp_d_zonda_04": 0.54482969,
+    "midnight-club-3-remix/mc3_vp_elcamino_70": 0.41055622,
+    "midnight-club-3-remix/mc3_vp_elise_04": 0.5273107,
+    "midnight-club-3-remix/mc3_vp_escalade_03": 0.44955637,
+    "midnight-club-3-remix/mc3_vp_ext_03": 0.40303884,
+    "midnight-club-3-remix/mc3_vp_fleetline_49": 0.39599317,
+    "midnight-club-3-remix/mc3_vp_gallardo_04": 0.57312806,
+    "midnight-club-3-remix/mc3_vp_golfr32_04": 0.5158031,
+    "midnight-club-3-remix/mc3_vp_gs430_04": 0.44431606,
+    "midnight-club-3-remix/mc3_vp_gto_68": 0.42284773,
+    "midnight-club-3-remix/mc3_vp_is300_04": 0.43128089,
+    "midnight-club-3-remix/mc3_vp_jetta_03": 0.46367694,
+    "midnight-club-3-remix/mc3_vp_lancer_04": 0.48784322,
+    "midnight-club-3-remix/mc3_vp_mclaren_f1_95": 0.60751991,
+    "midnight-club-3-remix/mc3_vp_me412_04": 0.56576477,
+    "midnight-club-3-remix/mc3_vp_murcielago_04": 0.52663642,
+    "midnight-club-3-remix/mc3_vp_phaeton_04": 0.48392503,
+    "midnight-club-3-remix/mc3_vp_saleens7_04": 0.46982704,
+    "midnight-club-3-remix/mc3_vp_sc430_04": 0.47421078,
+    "midnight-club-3-remix/mc3_vp_silverado_ss_04": 0.47781139,
+    "midnight-club-3-remix/mc3_vp_skyline_02": 0.47898593,
+    "midnight-club-3-remix/mc3_vp_sl500_04": 0.47830046,
+    "midnight-club-3-remix/mc3_vp_sl55_amg_04": 0.47830046,
+    "midnight-club-3-remix/mc3_vp_slr_mclaren_04": 0.49804487,
+    "midnight-club-3-remix/mc3_vp_srt4_04": 0.50850514,
+    "midnight-club-3-remix/mc3_vp_supra_98": 0.48074634,
+    "midnight-club-3-remix/mc3_vp_z28_69": 0.46253516,
+    "midnight-club-3-remix/mc3_vp_z28_81": 0.47870715
+  },
+  "native_index_sha256": "4d35bc1b59b3661786d5390f1e48ba5ba9746806e052b67d85b1378e5f8d6fa7",
+  "preview_index_sha256": "648784ffca2cc15b8b235eaccec0e91e80d32068f05b3c7f14c00b8b23b8ac95"
+}

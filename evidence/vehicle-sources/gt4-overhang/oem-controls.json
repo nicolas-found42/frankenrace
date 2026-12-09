@@ -1,0 +1,687 @@
+{
+  "donor_panel": {
+    "metrics": {
+      "equal_oem_total_mm": {
+        "distinct_body_groups": 15,
+        "max_absolute_error_mm": 168.91000000000008,
+        "mean_absolute_error_mm": 76.30799999999999,
+        "qualifying_ids": 17
+      },
+      "reversed_scaled_native_oem_total_mm": {
+        "distinct_body_groups": 15,
+        "max_absolute_error_mm": 315.3428644987023,
+        "mean_absolute_error_mm": 154.78017084200766,
+        "qualifying_ids": 17
+      },
+      "scaled_native_mm": {
+        "distinct_body_groups": 15,
+        "max_absolute_error_mm": 46.557297463416944,
+        "mean_absolute_error_mm": 15.385430371443427,
+        "qualifying_ids": 17
+      },
+      "scaled_native_oem_total_mm": {
+        "distinct_body_groups": 15,
+        "max_absolute_error_mm": 35.14568858378243,
+        "mean_absolute_error_mm": 11.46363457522665,
+        "qualifying_ids": 17
+      },
+      "variation_proxy_mm": {
+        "distinct_body_groups": 15,
+        "max_absolute_error_mm": 46.61072265999974,
+        "mean_absolute_error_mm": 14.710478027999992,
+        "qualifying_ids": 17
+      },
+      "variation_proxy_oem_total_mm": {
+        "distinct_body_groups": 15,
+        "max_absolute_error_mm": 38.21316042167109,
+        "mean_absolute_error_mm": 10.780050588518614,
+        "qualifying_ids": 17
+      }
+    },
+    "native_sha256": "be6df27e8e330e5db54dae50ba3174cad3d3fc1c3e9756221bae874fd665d8b7"
+  },
+  "exclusions": {
+    "gran-turismo-4/gt4_chev0006": {
+      "label": "Chevrolet Corvette GRAND SPORT (C4) '96",
+      "reason": "1996 Z16 Grand Sport coupe is not the base 1996 C4 factory trim receipt",
+      "year": "1996"
+    },
+    "gran-turismo-4/gt4_chev0009": {
+      "label": "Chevrolet Camaro SS '00",
+      "prior_active_length_mm": 4910.0,
+      "prior_active_wheelbase_mm": 2565.0,
+      "reason": "Camaro facelift plus different trim, valid independent geometry if sourced for 2000",
+      "reject_source_from": "gran-turismo-4/gt4_chev0005",
+      "year": "2000"
+    },
+    "gran-turismo-4/gt4_chev0012": {
+      "label": "Chevrolet Corvette Z06 (C2) Race Car '63",
+      "prior_active_length_mm": 4453.0,
+      "prior_active_wheelbase_mm": 2489.0,
+      "reason": "same-model-year C2 race body, separate competitor preparation and bumper visual extent",
+      "reject_source_from": "gran-turismo-4/gt4_chev0011",
+      "year": "1963"
+    },
+    "gran-turismo-4/gt4_chev0013": {
+      "label": "Chevrolet Corvette ZR-1 (C4) '90",
+      "reason": "exact 1990 ZR-1 length/wheelbase known; retrieved factory independent bumper distances for base L98 coupe, not widened/lengthened exact ZR-1",
+      "year": "1990"
+    },
+    "gran-turismo-4/gt4_chev0016": {
+      "label": "Chevrolet Camaro LM Race Car '01",
+      "prior_active_length_mm": 4915.0,
+      "prior_active_wheelbase_mm": 2568.0,
+      "reason": "race body referenced to street as a false alias stress control",
+      "reject_source_from": "gran-turismo-4/gt4_chev0005",
+      "year": "2001"
+    },
+    "gran-turismo-4/gt4_dodg0002": {
+      "label": "Dodge VIPER GTS '99",
+      "reason": "1999 GTS differs in year from 1996 GTS homologation. Await 1999-specific published confirmation of overhang, reshaping or body revision.",
+      "year": "1999"
+    },
+    "gran-turismo-4/gt4_mits0015": {
+      "label": "Mitsubishi Lancer Evolution IV Rally Car '97",
+      "prior_active_length_mm": 4330.0,
+      "prior_active_wheelbase_mm": 2510.0,
+      "reason": "competition body, not production GSR",
+      "reject_source_from": "gran-turismo-4/gt4_mits0017",
+      "year": "1997"
+    },
+    "gran-turismo-4/gt4_niss0032": {
+      "label": "Nissan 350Z Roadster (Z33) '03",
+      "prior_active_length_mm": 4310.0,
+      "prior_active_wheelbase_mm": 2650.0,
+      "reason": "different roof/body despite same model family and year",
+      "reject_source_from": "gran-turismo-4/gt4_niss0004",
+      "year": "2003"
+    },
+    "gran-turismo-4/gt4_niss0078": {
+      "label": "Nissan SKYLINE GT-R (R32) '91",
+      "prior_active_length_mm": 4545.0,
+      "prior_active_wheelbase_mm": 2615.0,
+      "reason": "same model family but later model year, held as identity control irrespective of similarity",
+      "reject_source_from": "gran-turismo-4/gt4_niss0077",
+      "year": "1991"
+    },
+    "gran-turismo-4/gt4_niss0079": {
+      "label": "Nissan SKYLINE GT-R N1 (R32) '91",
+      "prior_active_length_mm": 4545.0,
+      "prior_active_wheelbase_mm": 2615.0,
+      "reason": "later stripped homologation grade",
+      "reject_source_from": "gran-turismo-4/gt4_niss0077",
+      "year": "1991"
+    },
+    "gran-turismo-4/gt4_niss0083": {
+      "label": "Nissan SKYLINE GTS-t Type M (R32) '89",
+      "prior_active_length_mm": 4530.0,
+      "prior_active_wheelbase_mm": 2615.0,
+      "reason": "same model year and chassis family, different production grade and body dimensions",
+      "reject_source_from": "gran-turismo-4/gt4_niss0077",
+      "year": "1989"
+    },
+    "gran-turismo-4/gt4_subr0004": {
+      "label": "Subaru IMPREZA Sedan WRX STi (GC) '94",
+      "reason": "GC8 1994 JDM STi differs in trim from pinned standard 1994 WRX sedan",
+      "year": "1994"
+    },
+    "gran-turismo-4/gt4_toyt0003": {
+      "label": "Toyota CELICA GT-FOUR (ST205) '98",
+      "reason": "1998 Toyota Celica GT-FOUR production dimensions differ from A-5521 homologation body",
+      "year": "1998"
+    },
+    "gran-turismo-4/gt4_toyt0006": {
+      "label": "Toyota SUPRA RZ '97",
+      "reason": "1997 JDM Supra RZ vs 1993 GB Supra export pack has 5 mm different overall length and unqualified bumper split",
+      "year": "1997"
+    },
+    "gran-turismo-4/gt4_toyt0069": {
+      "label": "Toyota MR2 G-Limited '97",
+      "reason": "1997 JDM MR2 G-Limited vs 1992 Toyota GB press pack has 10 mm different overall length; no transplant",
+      "year": "1997"
+    }
+  },
+  "records": {
+    "gran-turismo-4/gt4_bmw_0002": {
+      "approvals": [
+        {
+          "key": "1BB269:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2660,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4227,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 830
+          },
+          "same_version_rows": 2,
+          "sha256": "03179f9b70ceea6c9cf29679a49032a7150135dd0b0596249311d688ddfddc39",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB269.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "astra-bmw-1",
+      "label": "BMW 120i '04",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "BMW 120i '04",
+      "year": "2004"
+    },
+    "gran-turismo-4/gt4_bmw_0006": {
+      "approvals": [
+        {
+          "key": "1BB268:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2660,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4227,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 830
+          },
+          "same_version_rows": 2,
+          "sha256": "c0f1637c0bbdcfb4d839d6feb70eccab8273031bccf898690f1312e80b83f286",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB268.json"
+        },
+        {
+          "key": "1BB270:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2660,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4227,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 830
+          },
+          "same_version_rows": 2,
+          "sha256": "57b9c1e038da20f9b528c6354ab58d2aa74412ef32a59d44e73eef83c7ae9018",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB270.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "astra-bmw-1",
+      "label": "BMW 120d '04",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "BMW 120d '04",
+      "year": "2004"
+    },
+    "gran-turismo-4/gt4_bmw_0010": {
+      "approvals": [
+        {
+          "key": "1BA997:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2731,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4492,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 987
+          },
+          "same_version_rows": 2,
+          "sha256": "5ad40d2c4314cd41b36fbdca5d321c077016783eafe77a219e5de19c63401197",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BA997.json"
+        },
+        {
+          "key": "1BB122:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2731,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4492,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 987
+          },
+          "same_version_rows": 2,
+          "sha256": "a7989bdfe251cd99862abb84f7aef455535513d7e36e0cc78c55858bfe94e101",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB122.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_bmw_0010",
+      "label": "BMW M3 '04",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "BMW M3 '04",
+      "year": "2004"
+    },
+    "gran-turismo-4/gt4_bmw_0014": {
+      "approvals": [
+        {
+          "key": "1BB271:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2888,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4855,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 1109
+          },
+          "same_version_rows": 2,
+          "sha256": "5995cd8e6afc4624d8b16e4220285cbf87d59c06d752791f35fcbf39e75c9d31",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB271.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_bmw_0014",
+      "label": "BMW M5 '05",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "BMW M5 '05",
+      "year": "2005"
+    },
+    "gran-turismo-4/gt4_chev0001": {
+      "dimensions": {
+        "front": 37.1,
+        "length": 186.0,
+        "rear": 40.9,
+        "unit": "in",
+        "wheelbase": 108.0
+      },
+      "front_basis": "reported",
+      "geometry_basis": "US 2-Door Coupe with Z-28 option, exact AMA dated November 1968. L101/L103/L104/L105. Standard bumper envelope.",
+      "identity_references": [],
+      "independent_body_group": "camaro-1969",
+      "label": "Chevrolet Camaro Z28 302 '69",
+      "market": "US",
+      "review": "fraction",
+      "sha256": "1ea9721722e294883fdece275ed65588add5f2887a74c2c536d1ca8478ee0e79",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=90",
+      "source_type": "manufacturer_document",
+      "variant": "Chevrolet Camaro Z28 302 '69",
+      "year": "1969"
+    },
+    "gran-turismo-4/gt4_chev0002": {
+      "dimensions": {
+        "front": 40.6,
+        "length": 182.5,
+        "rear": 43.9,
+        "unit": "in",
+        "wheelbase": 98.0
+      },
+      "front_basis": "reported",
+      "geometry_basis": "US 2-Door Sport Coupe, Chevrolet AMA from October 1968. Horizontal L dimensions are common to the coupe and convertible, with L46 engine option separately listed.",
+      "identity_references": [
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Corvette.pdf#page=142"
+      ],
+      "independent_body_group": "gran-turismo-4/gt4_chev0002",
+      "label": "Chevrolet Corvette Stingray L46 350 (C3) '69",
+      "market": "US",
+      "review": "fraction",
+      "sha256": "f43493c6f47f09af8b818f6b988612b7d23f46f7ac502efbf85df470f4d8ec7a",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Corvette.pdf#page=143",
+      "source_type": "manufacturer_document",
+      "variant": "Chevrolet Corvette Stingray L46 350 (C3) '69",
+      "year": "1969"
+    },
+    "gran-turismo-4/gt4_chev0003": {
+      "dimensions": {
+        "front": 37.5,
+        "length": 197.2,
+        "rear": 47.7,
+        "unit": "in",
+        "wheelbase": 112.0
+      },
+      "front_basis": "reported",
+      "geometry_basis": "US 13637 two-door LS6 Sport Coupe cover p126 and exact SS 454 table p153. L103/L104/L105 use nominal design values for the car without optional equipment, including optional front/rear bumper guards listed on p93.",
+      "hold_reason": "Stock donor total above base Chevrolet dimensions. Optional guards alter the envelope, and the donor's guard fit is unresolved.",
+      "identity_references": [
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=93",
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=126",
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=153"
+      ],
+      "independent_body_group": "gran-turismo-4/gt4_chev0003",
+      "label": "Chevrolet Chevelle SS 454 '70",
+      "market": "US",
+      "prior_stock_length_m": 5.029,
+      "review": "metric_holdout",
+      "sha256": "fab55a1b75a32ba0e24924629ad3b01db73a5373fab57b7cad6327f135b04610",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=128",
+      "source_type": "manufacturer_document",
+      "variant": "Chevrolet Chevelle SS 454 '70",
+      "year": "1970"
+    },
+    "gran-turismo-4/gt4_chev0005": {
+      "dimensions": {
+        "front": 1150,
+        "length": 4908,
+        "rear": 1192,
+        "unit": "mm",
+        "wheelbase": 2566
+      },
+      "front_basis": "reported",
+      "geometry_basis": "GM AAMA exact MY1997 uses common Z28 production coupe exterior dimensions. The 30th package identifies the GT1 variant, its colors and equipment are not transferred.",
+      "identity_references": [],
+      "independent_body_group": "gran-turismo-4/gt4_chev0005",
+      "label": "Chevrolet Camaro Z28 Coupe '97",
+      "market": "US",
+      "review": "fraction",
+      "sha256": "4f1b14d007beda1b79aab036322b13eb9f537e3b7fe4f8a8ae43ca387ac848f1",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1997-Chevrolet-Camaro.pdf#page=67",
+      "source_type": "manufacturer_document",
+      "variant": "Chevrolet MY1997 Camaro Z28 30th Anniversary coupe",
+      "year": "1997"
+    },
+    "gran-turismo-4/gt4_chev0011": {
+      "dimensions": {
+        "front": 32.0,
+        "length": 175.3,
+        "rear": 45.3,
+        "unit": "in",
+        "wheelbase": 98.0
+      },
+      "front_basis": "reported",
+      "geometry_basis": "US 0837 coupe in the October 1962 Chevrolet AMA sheet. L103 closure and a separate body view on p57 corroborate nominal length. Definition on p52 includes standard bumper guards when fitted.",
+      "identity_references": [
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=52",
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=57"
+      ],
+      "independent_body_group": "gran-turismo-4/gt4_chev0011",
+      "label": "Chevrolet Corvette Coupe (C2) '63",
+      "market": "US",
+      "prior_stock_length_m": 4.448,
+      "review": "fraction_and_length",
+      "sha256": "8dc1430e551cf50766b39c3d29a240f2036f47e8a16fc6c8677e9a5f881e225e",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=40",
+      "source_type": "manufacturer_document",
+      "variant": "Chevrolet Corvette Coupe (C2) '63",
+      "year": "1963"
+    },
+    "gran-turismo-4/gt4_chev0014": {
+      "dimensions": {
+        "front": 37.1,
+        "length": 186.0,
+        "rear": 40.9,
+        "unit": "in",
+        "wheelbase": 108.0
+      },
+      "front_basis": "reported",
+      "geometry_basis": "US 2-Door Camaro SS coupe. Chevrolet AMA production coupe uses a common bumper envelope with engine variants. The OEM Camaro options list documents the SS option on this shell. Standard bumper envelope.",
+      "identity_references": [
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=158",
+        "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=160"
+      ],
+      "independent_body_group": "camaro-1969",
+      "label": "Chevrolet Camaro SS '69",
+      "market": "US",
+      "review": "fraction",
+      "sha256": "1ea9721722e294883fdece275ed65588add5f2887a74c2c536d1ca8478ee0e79",
+      "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=59",
+      "source_type": "manufacturer_document",
+      "variant": "Chevrolet Camaro SS '69",
+      "year": "1969"
+    },
+    "gran-turismo-4/gt4_fdeu0005": {
+      "approvals": [
+        {
+          "key": "1FH263:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2615,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4182,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 696
+          },
+          "same_version_rows": 2,
+          "sha256": "fed8f5bb5c4cd0e1c95ccd63828ff53065dca7ea396d3f056eeb4cafa27dd793",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_fdeu0005",
+      "label": "Ford FOCUS RS '02",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "Ford FOCUS RS '02",
+      "year": "2002"
+    },
+    "gran-turismo-4/gt4_fdeu0007": {
+      "approvals": [
+        {
+          "key": "1FH231:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2615,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4174,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 701
+          },
+          "same_version_rows": 2,
+          "sha256": "09b39e6a01aa99b71a06f6c2de01e041931c30a3c3a884e86e9192505d35f650",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json"
+        },
+        {
+          "key": "1FH232:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2615,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4174,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 701
+          },
+          "same_version_rows": 2,
+          "sha256": "3ed3678272eb123e0247ab244ddbb96cc748a02ad499618335094a382a104945",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_fdeu0007",
+      "label": "Ford FOCUS ST170 '03",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "Ford FOCUS ST170 '03",
+      "year": "2003"
+    },
+    "gran-turismo-4/gt4_mbnz0007": {
+      "approvals": [
+        {
+          "key": "1MC689:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2885,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": 922,
+            "lengthMaximum": null,
+            "lengthMinimum": 4993,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 1186
+          },
+          "same_version_rows": 2,
+          "sha256": "8b29c19fad53ada78014c0d0f39c89a0c16cd0218103c75e9d12697f41660075",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC689.json"
+        },
+        {
+          "key": "1MC785:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2885,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": 922,
+            "lengthMaximum": null,
+            "lengthMinimum": 4993,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 1186
+          },
+          "same_version_rows": 2,
+          "sha256": "24b29ad39ecd48fc29465499e585aad086d8910ce6f2943893db21fe3c6089a0",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC785.json"
+        }
+      ],
+      "front_basis": "reported",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_mbnz0007",
+      "label": "Mercedes-Benz CL 600 '00",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "Mercedes-Benz CL 600 '00",
+      "year": "2000"
+    },
+    "gran-turismo-4/gt4_mbnz0008": {
+      "approvals": [
+        {
+          "key": "1MC685:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2690,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": 860,
+            "lengthMaximum": null,
+            "lengthMinimum": 4567,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 1017
+          },
+          "same_version_rows": 2,
+          "sha256": "fa048e254e8478c5f495487edaf5a4f0918761df9c03b53dc5057b01a2ffef8f",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC685.json"
+        },
+        {
+          "key": "1MC726:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2690,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": 860,
+            "lengthMaximum": null,
+            "lengthMinimum": 4567,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 1017
+          },
+          "same_version_rows": 2,
+          "sha256": "894d89bd32641a46a70e25170807103d686a49b44fc7e10ecb85c1446c181705",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC726.json"
+        }
+      ],
+      "front_basis": "reported",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_mbnz0008",
+      "label": "Mercedes-Benz CLK 55 AMG '00",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "Mercedes-Benz CLK 55 AMG '00",
+      "year": "2000"
+    },
+    "gran-turismo-4/gt4_mits0017": {
+      "dimensions": {
+        "front": 870,
+        "length": 4330,
+        "rear": 950,
+        "unit": "mm",
+        "wheelbase": 2510
+      },
+      "front_basis": "reported",
+      "geometry_basis": "same CN9A GSR JDM production body launched 1996, January 1997 FIA date concerns approval validity",
+      "identity_references": [
+        "https://www.mitsubishi-motors.com/en/company/history/car/?year=1960s"
+      ],
+      "independent_body_group": "gran-turismo-4/gt4_mits0017",
+      "label": "Mitsubishi Lancer Evolution IV GSR '96",
+      "market": "Japan",
+      "review": "fraction",
+      "source": "https://historicdb.fia.com/sites/default/files/car_attachment/1601046301/homologation_form_number_5559_group_a.pdf#page=2",
+      "source_type": "manufacturer_document",
+      "variant": "Mitsubishi Lancer Evolution IV GSR CN9A Japanese road body",
+      "year": "1996"
+    },
+    "gran-turismo-4/gt4_niss0004": {
+      "approvals": [
+        {
+          "key": "1NA259:0",
+          "projection_mm": {
+            "axleSpacingMaximum12": null,
+            "axleSpacingMinimum12": 2650,
+            "chFrontOverhangMaximum": null,
+            "chFrontOverhangMinimum": null,
+            "lengthMaximum": null,
+            "lengthMinimum": 4310,
+            "numberOfAxles": 2,
+            "rearOverhangMaximum": null,
+            "rearOverhangMinimum": 855
+          },
+          "same_version_rows": 2,
+          "sha256": "43f8db0d387b97f527220af628afe13200bf7b5c62815992d2bbfbbda1932d2f",
+          "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json"
+        }
+      ],
+      "front_basis": "length_minus_wheelbase_minus_rear",
+      "geometry_basis": "ASTRA two-axle approval",
+      "independent_body_group": "gran-turismo-4/gt4_niss0004",
+      "label": "Nissan 350Z (Z33) '03",
+      "market": "Swiss/EU",
+      "review": "fraction",
+      "source_type": "regulatory_type_approval",
+      "variant": "Nissan 350Z (Z33) '03",
+      "year": "2003"
+    },
+    "gran-turismo-4/gt4_niss0077": {
+      "dimensions": {
+        "front": 950,
+        "length": 4545,
+        "rear": 980,
+        "unit": "mm",
+        "wheelbase": 2615
+      },
+      "front_basis": "reported",
+      "geometry_basis": "same launch BNR32 production GT-R body and model year, no N1, V-spec or Nismo transfer",
+      "identity_references": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      ],
+      "independent_body_group": "gran-turismo-4/gt4_niss0077",
+      "label": "Nissan SKYLINE GT-R (R32) '89",
+      "market": "Japan",
+      "review": "fraction",
+      "source": "https://historicdb.fia.com/sites/default/files/car_attachment/1618236001/homologation_form_number_5405_group_a.pdf#page=2",
+      "source_type": "manufacturer_document",
+      "variant": "Nissan 1989 BNR32 Skyline GT-R Japanese road homologation base",
+      "year": "1989"
+    }
+  },
+  "schema": 1
+}

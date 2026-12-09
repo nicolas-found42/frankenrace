@@ -5,15 +5,17 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import struct
 import sys
+from pathlib import Path
 
 if __package__:
     from .check_mcla_stock import RECEIPT, compile_masses
+    from .mc3_overhang import add_mc3_overhangs, projection
 else:
     from check_mcla_stock import RECEIPT, compile_masses
+    from mc3_overhang import add_mc3_overhangs, projection
 
 REPO = Path(__file__).resolve().parents[2]
 FR2 = "ford-racing-2"
@@ -449,10 +451,12 @@ def main():
     parser.add_argument("--published", type=Path, default=REPO / "assets/vehicle_specs.json")
     parser.add_argument("--bulk", type=Path, default=REPO / "assets/bulk_vehicle_specs.json")
     parser.add_argument("--mcla-mass-receipt", type=Path, default=RECEIPT)
+    parser.add_argument("--mc3-overhang-receipt", type=Path)
     args = parser.parse_args()
     cars = json.loads(args.catalog.read_text())["cars"]
     profiles = fr2_profiles(args.carmodels, [car for car in cars if car["game"] == FR2])
     published = json.loads(args.published.read_text())
+    bulk = json.loads(args.bulk.read_text())
     mcla_cars = [car for car in cars if car["game"] == MCLA]
     profiles.update(mcla_profiles(args.carmodels, mcla_cars, published))
     add_mcla_mass(
@@ -460,9 +464,16 @@ def main():
         json.loads(args.mcla_mass_receipt.read_text()),
         mcla_cars,
         published,
-        json.loads(args.bulk.read_text()),
+        bulk,
     )
-    profiles.update(mc3_profiles(args.carmodels, [car for car in cars if car["game"] == MC3], published))
+    mc3_cars = [car for car in cars if car["game"] == MC3]
+    profiles.update(mc3_profiles(args.carmodels, mc3_cars, published))
+    admitted_overhangs = add_mc3_overhangs(
+        args.carmodels, mc3_cars, profiles, bulk, published, mc3_native_wheel_slots
+    )
+    if args.mc3_overhang_receipt:
+        receipt = projection(profiles) | {"admitted_geometry": admitted_overhangs}
+        args.mc3_overhang_receipt.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]
     args.output.write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 

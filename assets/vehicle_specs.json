@@ -1,4 +1,107 @@
 {
+  "gran-turismo-4/gt4_chev0014": {
+    "source": "Chevrolet 1969 AMA/AAMA exterior dimensions",
+    "front_overhang_fraction": 0.4756410256410257,
+    "front_overhang_source": "Chevrolet 1969 AMA/AAMA exterior dimensions",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=59",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=158",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=160"
+    ],
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=59"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      },
+      "overhang_basis": "US 2-Door Camaro SS coupe. Chevrolet AMA production coupe uses a common bumper envelope with engine variants. The OEM Camaro options list documents the SS option on this shell. Standard bumper envelope.",
+      "overhang_front_basis": "reported",
+      "variant": "Chevrolet Camaro SS '69"
+    }
+  },
+  "gran-turismo-4/gt4_chev0011": {
+    "source": "Chevrolet 1963 AMA/AAMA exterior dimensions",
+    "front_overhang_fraction": 0.4139715394566624,
+    "front_overhang_source": "Chevrolet 1963 AMA/AAMA exterior dimensions",
+    "length_m": 4.45262,
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=40",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=52",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=57"
+    ],
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=40",
+        "length_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1963-Chevrolet-Corvette.pdf#page=40"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document",
+        "length_m": "manufacturer_document"
+      },
+      "overhang_basis": "US 0837 coupe in the October 1962 Chevrolet AMA sheet. L103 closure and a separate body view on p57 corroborate nominal length. Definition on p52 includes standard bumper guards when fitted.",
+      "overhang_front_basis": "reported",
+      "variant": "Chevrolet Corvette Coupe (C2) '63"
+    }
+  },
+  "gran-turismo-4/gt4_chev0005": {
+    "source": "Chevrolet 1997 AMA/AAMA exterior dimensions",
+    "front_overhang_fraction": 0.4910333048676345,
+    "front_overhang_source": "Chevrolet 1997 AMA/AAMA exterior dimensions",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1997-Chevrolet-Camaro.pdf#page=67"
+    ],
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1997-Chevrolet-Camaro.pdf#page=67"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      },
+      "overhang_basis": "GM AAMA exact MY1997 uses common Z28 production coupe exterior dimensions. The 30th package identifies the GT1 variant, its colors and equipment are not transferred.",
+      "overhang_front_basis": "reported",
+      "variant": "Chevrolet MY1997 Camaro Z28 30th Anniversary coupe"
+    }
+  },
+  "gran-turismo-4/gt4_chev0002": {
+    "source": "Chevrolet 1969 AMA/AAMA exterior dimensions",
+    "front_overhang_fraction": 0.48047337278106506,
+    "front_overhang_source": "Chevrolet 1969 AMA/AAMA exterior dimensions",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Corvette.pdf#page=143",
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Corvette.pdf#page=142"
+    ],
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Corvette.pdf#page=143"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      },
+      "overhang_basis": "US 2-Door Sport Coupe, Chevrolet AMA from October 1968. Horizontal L dimensions are common to the coupe and convertible, with L46 engine option separately listed.",
+      "overhang_front_basis": "reported",
+      "variant": "Chevrolet Corvette Stingray L46 350 (C3) '69"
+    }
+  },
+  "gran-turismo-4/gt4_chev0001": {
+    "source": "Chevrolet 1969 AMA/AAMA exterior dimensions",
+    "front_overhang_fraction": 0.4756410256410257,
+    "front_overhang_source": "Chevrolet 1969 AMA/AAMA exterior dimensions",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=90"
+    ],
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1969-Chevrolet-Camaro.pdf#page=90"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      },
+      "overhang_basis": "US 2-Door Coupe with Z-28 option, exact AMA dated November 1968. L101/L103/L104/L105. Standard bumper envelope.",
+      "overhang_front_basis": "reported",
+      "variant": "Chevrolet Camaro Z28 302 '69"
+    }
+  },
   "gran-turismo/gt_simulation_cc67n": {
     "source": "GT1 stock game data + Chevrolet 1967 Corvette engineering exterior dimensions",
     "front_overhang_fraction": 0.4137483787289235,
@@ -3759,7 +3862,8 @@
     "references": [
       "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
       "https://www.press.bmwgroup.com/italy/article/detail/T0017296IT/dal-18-settembre-2004-il-piacere-di-guidare-entra-anche-nel-segmento-delle-compatte-definiti-equipaggiamenti-e-prezzi-della-nuova-bmw-serie-1?language=it",
-      "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+      "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB269.json"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3774,7 +3878,8 @@
         "power_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
         "torque_nm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
         "torque_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=1",
-        "driven_wheels": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+        "driven_wheels": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB269.json"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -3785,12 +3890,17 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "front_overhang_fraction": "regulatory_type_approval"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "BMW DIN road-trim weight, derived from the explicitly defined EU value of 1,335 kg minus 75 kg."
+      "mass_basis": "BMW DIN road-trim weight, derived from the explicitly defined EU value of 1,335 kg minus 75 kg.",
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "front_overhang_fraction": 0.47032546266751757,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_bmw_0003": {
     "power_kw": 330,
@@ -3866,7 +3976,9 @@
     "references": [
       "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
       "https://www.press.bmwgroup.com/italy/article/detail/T0017296IT/dal-18-settembre-2004-il-piacere-di-guidare-entra-anche-nel-segmento-delle-compatte-definiti-equipaggiamenti-e-prezzi-della-nuova-bmw-serie-1?language=it",
-      "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+      "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB268.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB270.json"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3881,7 +3993,8 @@
         "power_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
         "torque_nm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
         "torque_rpm": "https://www.press.bmwgroup.com/japan/article/attachment/T0015362JA/31726#page=2",
-        "driven_wheels": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show"
+        "driven_wheels": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0020695EN_GB/bmw-at-the-2004-paris-motor-show",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB268.json"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -3892,12 +4005,17 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "front_overhang_fraction": "regulatory_type_approval"
       },
       "source_type": "manufacturer_document",
-      "mass_basis": "BMW DIN road-trim weight, derived from the explicitly defined EU value of 1,415 kg minus 75 kg."
+      "mass_basis": "BMW DIN road-trim weight, derived from the explicitly defined EU value of 1,415 kg minus 75 kg.",
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "front_overhang_fraction": 0.47032546266751757,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_bmw_0008": {
     "power_kw": 236,
@@ -3982,7 +4100,9 @@
       "https://xr793.com/wp-content/uploads/2022/12/2004-BMW-M3-Coupe-UK.pdf#page=4",
       "https://www.press.bmwgroup.com/usa/article/attachment/T0022127EN_US/41382#page=11",
       "https://www.roadandtrack.com/news/a42355312/e46-m3-pushes-past-its-top-speed-on-the-autobahn/",
-      "https://www.press.bmwgroup.com/belux/article/attachment/T0032927FR/53363#page=6"
+      "https://www.press.bmwgroup.com/belux/article/attachment/T0032927FR/53363#page=6",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BA997.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB122.json"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -3997,7 +4117,8 @@
         "torque_nm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
         "torque_rpm": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
         "driven_wheels": "https://www.bimmerfile.com/wp-content/uploads/2010/09/25yM3TecSpe_eng.pdf#page=10",
-        "drag_area_m2": "https://www.press.bmwgroup.com/belux/article/attachment/T0032927FR/53363#page=6"
+        "drag_area_m2": "https://www.press.bmwgroup.com/belux/article/attachment/T0032927FR/53363#page=6",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BA997.json"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -4008,15 +4129,20 @@
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document",
-        "drag_area_m2": "manufacturer_document"
+        "drag_area_m2": "manufacturer_document",
+        "front_overhang_fraction": "regulatory_type_approval"
       },
       "source_type": "manufacturer_document",
       "speed_governor": "The MY2004 UK brochure lists 155 mph for the matched 343 PS configuration. BMW’s E46 US engineering press kit specifies electronic limiting, and Road & Track identifies the 250 km/h factory limiter when discussing the European-market E46.",
-      "aerodynamics": "BMW Belgium’s official AM 04 E46 Coupe table reports Cd 0.33, projected frontal area 2.0 m², and CdA 0.66 m² for the 252 kW S54 M3 with the six-speed manual and 3.62 final drive. The column also matches the stock 225/45ZR18 front and 255/40ZR18 rear tire sizes."
+      "aerodynamics": "BMW Belgium’s official AM 04 E46 Coupe table reports Cd 0.33, projected frontal area 2.0 m², and CdA 0.66 m² for the 252 kW S54 M3 with the six-speed manual and 3.62 final drive. The column also matches the stock 225/45ZR18 front and 255/40ZR18 rear tire sizes.",
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
     },
     "front_drive_fraction": 0,
     "governed_speed_mps": 69.44444444444444,
-    "drag_area_m2": 0.66
+    "drag_area_m2": 0.66,
+    "front_overhang_fraction": 0.4395229982964225,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_bmw_0011": {
     "length_m": 4.492,
@@ -4148,7 +4274,8 @@
       "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
       "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18",
       "https://bmwgroupclassic-downloads.com/Events/2017/The%20M5%20Story/Media%20ENG/EN_The_BMW_M5_Story_LV.pdf#page=7",
-      "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1"
+      "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB271.json"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -4164,7 +4291,8 @@
         "torque_rpm": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
         "driven_wheels": "https://www.press.bmwgroup.com/usa/article/attachment/T0018520EN_US/36431#page=47",
         "mass_kg": "https://www.press.bmwgroup.com/canada/article/attachment/T0179464EN/265053#page=18",
-        "drag_area_m2": "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1"
+        "drag_area_m2": "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB271.json"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -4176,16 +4304,21 @@
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
         "driven_wheels": "manufacturer_document",
-        "drag_area_m2": "manufacturer_document"
+        "drag_area_m2": "manufacturer_document",
+        "front_overhang_fraction": "regulatory_type_approval"
       },
       "source_type": "manufacturer_document",
       "mass_basis": "BMW historical technical table, 2005 E60 sedan DIN unladen mass.",
       "speed_governor": "BMW Group Classic identifies the 250 km/h electronic limit and the separate 305 km/h M Driver’s Package configuration. Use the standard calibration for this profile.",
-      "aerodynamics": "BMW Presse’s July 2004 technical sheet, effective September 2004, lists cX × A = 0.701 m² for the 373 kW E60 M5 sedan with seven-speed SMG. The September launch press kit gives the same area."
+      "aerodynamics": "BMW Presse’s July 2004 technical sheet, effective September 2004, lists cX × A = 0.701 m² for the 373 kW E60 M5 sedan with seven-speed SMG. The September launch press kit gives the same area.",
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
     },
     "front_drive_fraction": 0,
     "governed_speed_mps": 69.44444444444444,
-    "drag_area_m2": 0.701
+    "drag_area_m2": 0.701,
+    "front_overhang_fraction": 0.4361972547025928,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_bmw_0015": {
     "power_kw": 125.035,
@@ -4363,7 +4496,9 @@
     "torque_nm": 530.0,
     "torque_rpm": 4250,
     "references": [
-      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510"
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC689.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC785.json"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -4378,7 +4513,8 @@
         "power_rpm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510",
         "torque_nm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510",
         "torque_rpm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510",
-        "driven_wheels": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510"
+        "driven_wheels": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CL-600--C-215-E-58-2000---2002.xhtml?oid=4510",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC689.json"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -4389,14 +4525,19 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "front_overhang_fraction": "regulatory_type_approval"
       },
       "source_type": "manufacturer_document",
       "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
-      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant.",
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "reported"
     },
     "front_drive_fraction": 0,
-    "governed_speed_mps": 69.44444444444444
+    "governed_speed_mps": 69.44444444444444,
+    "front_overhang_fraction": 0.43738140417457305,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (both overhangs published)"
   },
   "gran-turismo-4/gt4_mbnz0008": {
     "length_m": 4.567,
@@ -4407,7 +4548,9 @@
     "power_rpm": 5500,
     "torque_nm": 510.0,
     "references": [
-      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570"
+      "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC685.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC726.json"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -4426,7 +4569,8 @@
         "power_rpm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570",
         "torque_nm": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570",
         "torque_rpm_range": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570",
-        "driven_wheels": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570"
+        "driven_wheels": "https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/CLK-55-AMG--C-208-E-55-1999---2002.xhtml?oid=4570",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC685.json"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -4437,14 +4581,19 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm_range": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "front_overhang_fraction": "regulatory_type_approval"
       },
       "source_type": "manufacturer_document",
       "mass_basis": "Mercedes EC 92/21 kerb figure minus the explicitly included 68 kg driver and 7 kg baggage. Published tank fill 90%.",
-      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant."
+      "speed_governor": "Mercedes-Benz Public Archive specifies an electronic 250 km/h governor on the matched standard road variant.",
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "reported"
     },
     "front_drive_fraction": 0,
-    "governed_speed_mps": 69.44444444444444
+    "governed_speed_mps": 69.44444444444444,
+    "front_overhang_fraction": 0.4581779435269046,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (both overhangs published)"
   },
   "gran-turismo-4/gt4_mbnz0009": {
     "length_m": 4.535,
@@ -4858,7 +5007,8 @@
     "references": [
       "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
       "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
-      "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661"
+      "https://caraudio.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=661",
+      "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=43"
     ],
     "source": "German manufacturer reference + estimates",
     "evidence": {
@@ -4880,7 +5030,8 @@
         "power_rpm": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
         "torque_nm": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
         "torque_rpm_range": "https://powertool.manualsonline.com/manuals/mfg/mercedesbenz/2007_s_class.html?p=655",
-        "driven_wheels": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40"
+        "driven_wheels": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
+        "front_overhang_fraction": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=43"
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
@@ -4894,12 +5045,15 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm_range": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "front_overhang_fraction": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "mass_basis": "Manufacturer U.S. curb mass 4,960 lb, converted with 0.45359237 kg/lb and rounded to 2,250 kg."
     },
-    "front_drive_fraction": 0
+    "front_drive_fraction": 0,
+    "front_overhang_fraction": 0.4260869565217391,
+    "front_overhang_source": "Mercedes-Benz US 2007 S-Class exterior dimensions"
   },
   "midnight-club-los-angeles/mcla_vp_mbz_sl65_07": {
     "length_m": 4.535,
@@ -5544,7 +5698,9 @@
     "references": [
       "https://toyota.jp/ucar/catalog/brand-MITSUBISHI/car-LANCER/199608/4005454/",
       "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=4",
-      "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=5"
+      "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=5",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601046301/homologation_form_number_5559_group_a.pdf#page=2",
+      "https://www.mitsubishi-motors.com/en/company/history/car/?year=1960s"
     ],
     "source": "Published grade data + estimates",
     "evidence": {
@@ -5559,7 +5715,8 @@
         "power_rpm": "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=5",
         "torque_nm": "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=5",
         "torque_rpm": "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=5",
-        "driven_wheels": "https://toyota.jp/ucar/catalog/brand-MITSUBISHI/car-LANCER/199608/4005454/"
+        "driven_wheels": "https://toyota.jp/ucar/catalog/brand-MITSUBISHI/car-LANCER/199608/4005454/",
+        "front_overhang_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1601046301/homologation_form_number_5559_group_a.pdf#page=2"
       },
       "field_source_types": {
         "wheelbase_m": "manufacturer_document",
@@ -5570,7 +5727,8 @@
         "power_rpm": "manufacturer_document",
         "torque_nm": "manufacturer_document",
         "torque_rpm": "manufacturer_document",
-        "driven_wheels": "hosted_catalog_secondary"
+        "driven_wheels": "hosted_catalog_secondary",
+        "front_overhang_fraction": "manufacturer_document"
       },
       "source_type": "mixed",
       "source_grades": [
@@ -5589,8 +5747,12 @@
         {
           "url": "https://kurumacatalog.com/wp-content/uploads/2023/12/2001_Mitsubishi_Lancer-Evolution-VII_catalog.pdf#page=5"
         }
-      ]
-    }
+      ],
+      "overhang_basis": "same CN9A GSR JDM production body launched 1996, January 1997 FIA date concerns approval validity",
+      "overhang_front_basis": "reported"
+    },
+    "front_overhang_fraction": 0.47802197802197804,
+    "front_overhang_source": "Mitsubishi manufacturer FIA road-base homologation dimensions"
   },
   "gran-turismo-4/gt4_mits0019": {
     "length_m": 4.35,
@@ -8018,17 +8180,48 @@
     "front_track_m": 1.48,
     "rear_track_m": 1.48,
     "references": [
-      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1618236001/homologation_form_number_5405_group_a.pdf#page=2"
     ],
     "source": "Nissan reference + estimates",
     "evidence": {
       "reference_variant": "Nissan Skyline GT-R (1989: BNR32)",
       "match": "same_year_and_grade",
-      "engine": "RB26DETT (6-cyl. in line, DOHC), 2,568cc"
+      "engine": "RB26DETT (6-cyl. in line, DOHC), 2,568cc",
+      "field_sources": {
+        "length_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "width_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "wheelbase_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "front_track_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "rear_track_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "mass_kg": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "power_kw": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "power_rpm": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "torque_nm": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "torque_rpm": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "front_overhang_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1618236001/homologation_form_number_5405_group_a.pdf#page=2"
+      },
+      "field_source_types": {
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "front_overhang_fraction": "manufacturer_document"
+      },
+      "overhang_basis": "same launch BNR32 production GT-R body and model year, no N1, V-spec or Nismo transfer",
+      "overhang_front_basis": "reported"
     },
     "estimated": {
       "front_drive_fraction": 0.5
-    }
+    },
+    "front_overhang_fraction": 0.49222797927461137,
+    "front_overhang_source": "Nissan manufacturer FIA road-base homologation dimensions"
   },
   "gran-turismo/gt_simulation_nr02n": {
     "mass_kg": 1430,
@@ -11339,7 +11532,17 @@
     "source": "Chevrolet 1957 passenger-car restoration kit",
     "variant": "1957 Chevrolet Bel Air, passenger-car exterior dimensions",
     "wheelbase_m": 2.921,
-    "width_m": 1.87604
+    "width_m": 1.87604,
+    "front_overhang_fraction": 0.38226299694189597,
+    "front_overhang_source": "Chevrolet 1957 passenger-car engineering exterior dimensions",
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1957-Chevrolet.pdf#page=16"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
   },
   "midnight-club-3-remix/mc3_vp_charger_69": {
     "front_drive_fraction": 0,
@@ -11415,7 +11618,17 @@
     "source": "Chevrolet 1968 Corvette restoration kit",
     "variant": "1968 Corvette C3, shared coupe and convertible exterior dimensions",
     "wheelbase_m": 2.4892,
-    "width_m": 1.75768
+    "width_m": 1.75768,
+    "front_overhang_fraction": 0.47800237812128415,
+    "front_overhang_source": "Chevrolet 1968 Corvette engineering exterior dimensions",
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1968-Chevrolet-Corvette.pdf#page=20"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
   },
   "midnight-club-3-remix/mc3_vp_d_chevelle_70": {
     "front_drive_fraction": 0,
@@ -11427,7 +11640,17 @@
     "source": "Chevrolet 1970 Chevelle restoration kit",
     "variant": "1970 Chevrolet Chevelle two-door Sport Coupe",
     "wheelbase_m": 2.8448,
-    "width_m": 1.91516
+    "width_m": 1.91516,
+    "front_overhang_fraction": 0.4401408450704225,
+    "front_overhang_source": "Chevrolet 1970 Chevelle Sport Coupe exterior dimensions",
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=42"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
   },
   "midnight-club-3-remix/mc3_vp_d_cobalt_05": {
     "final_drive": 4.05,
@@ -11691,7 +11914,17 @@
     "source": "Chevrolet 1964 passenger-car restoration kit",
     "variant": "1964 Chevrolet Impala full-size non-wagon body dimensions",
     "wheelbase_m": 3.0226,
-    "width_m": 1.98374
+    "width_m": 1.98374,
+    "front_overhang_fraction": 0.36633663366336633,
+    "front_overhang_source": "Chevrolet 1964 Impala non-wagon engineering exterior dimensions",
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1964-Chevrolet.pdf#page=17"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
   },
   "midnight-club-3-remix/mc3_vp_impalass_96": {
     "final_drive": 3.08,
@@ -11724,7 +11957,17 @@
     "variant": "1996 Chevrolet Impala SS WX3, LT1 5.7 V8, rear drive and M30 4L60E",
     "wheelbase_m": 2.945,
     "width_m": 1.968,
-    "width_with_mirrors_m": 2.114
+    "width_with_mirrors_m": 2.114,
+    "front_overhang_fraction": 0.42461908580593427,
+    "front_overhang_source": "Chevrolet 1996 Impala SS AAMA exterior dimensions",
+    "evidence": {
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=39"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
   },
   "midnight-club-3-remix/mc3_vp_montecarlo_78": {
     "front_drive_fraction": 0,
@@ -12306,7 +12549,8 @@
     "references": [
       "https://uk.nissannews.com/en-GB/releases/z-start",
       "https://xr793.com/wp-content/uploads/2022/10/2003-Nissan-350Z-UK.pdf#page=3",
-      "https://uk.nissannews.com/en-GB/releases/nissan-dunehawk-paves-the-way-for-suv-future-in-europe"
+      "https://uk.nissannews.com/en-GB/releases/nissan-dunehawk-paves-the-way-for-suv-future-in-europe",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json"
     ],
     "source": "2003 UK/European Nissan 350Z Z33 coupe reference",
     "power_kw": 206,
@@ -12315,8 +12559,18 @@
     "torque_rpm": 4800,
     "governed_speed_mps": 69.44444444444444,
     "evidence": {
-      "speed_governor": "Nissan GB specifies an electronic limit of 250 km/h for the European launch calibration. This European release covers the European donor match."
-    }
+      "speed_governor": "Nissan GB specifies an electronic limit of 250 km/h for the European launch calibration. This European release covers the European donor match.",
+      "field_sources": {
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "regulatory_type_approval"
+      },
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
+    },
+    "front_overhang_fraction": 0.48493975903614456,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_niss0019": {
     "name": "Nissan CUBE EX (FF/CVT) '02",
@@ -15066,7 +15320,8 @@
       "https://www.theautochannel.com/news/2002/09/26/148071.html",
       "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
       "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=11",
-      "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html"
+      "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json"
     ],
     "notes": [
       "Ford owner supplement explicitly gives 1998 mm including mirrors. The supplemental curb entry is German Leergewicht and no subtraction for driver or fluids is inferred. Body-only width is withheld."
@@ -15084,7 +15339,8 @@
         "torque_nm": "https://www.theautochannel.com/news/2002/09/26/148071.html",
         "torque_rpm": "https://www.theautochannel.com/news/2002/09/26/148071.html",
         "front_drive_fraction": "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=11",
-        "gear_count": "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html"
+        "gear_count": "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json"
       },
       "field_source_types": {
         "length_m": "primary",
@@ -15097,8 +15353,11 @@
         "torque_nm": "primary",
         "torque_rpm": "primary",
         "front_drive_fraction": "primary",
-        "gear_count": "primary"
-      }
+        "gear_count": "primary",
+        "front_overhang_fraction": "regulatory_type_approval"
+      },
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
     },
     "length_m": 4.182,
     "width_with_mirrors_m": 1.998,
@@ -15110,13 +15369,17 @@
     "torque_nm": 310,
     "torque_rpm": 3500,
     "front_drive_fraction": 1,
-    "gear_count": 5
+    "gear_count": 5,
+    "front_overhang_fraction": 0.5558391831525208,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_fdeu0007": {
     "source": "Ford Focus ST170 technical brochure",
     "variant": "European Focus ST170 2.0 hatchback six-speed",
     "references": [
-      "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13"
+      "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json"
     ],
     "notes": [
       "Ford quotes output for the European 173 PS Duratec-ST. The 2002 publication covers stock 3-door and 5-door hatchbacks and estate. No trim-specific curb or USA Focus SVT dimensions are inherited."
@@ -15129,7 +15392,8 @@
         "torque_nm": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
         "torque_rpm": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
         "front_drive_fraction": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
-        "gear_count": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13"
+        "gear_count": "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13",
+        "front_overhang_fraction": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json"
       },
       "field_source_types": {
         "power_kw": "primary",
@@ -15137,15 +15401,20 @@
         "torque_nm": "primary",
         "torque_rpm": "primary",
         "front_drive_fraction": "primary",
-        "gear_count": "primary"
-      }
+        "gear_count": "primary",
+        "front_overhang_fraction": "regulatory_type_approval"
+      },
+      "overhang_basis": "ASTRA two-axle approval",
+      "overhang_front_basis": "length_minus_wheelbase_minus_rear"
     },
     "power_kw": 127,
     "power_rpm": 7000,
     "torque_nm": 196,
     "torque_rpm": 5500,
     "front_drive_fraction": 1,
-    "gear_count": 6
+    "gear_count": 6,
+    "front_overhang_fraction": 0.5503527902501604,
+    "front_overhang_source": "Swiss ASTRA homologated exterior dimensions (front derived from length, wheelbase and rear)"
   },
   "gran-turismo-4/gt4_fdeu0003": {
     "source": "FIA RS200 road car record",

@@ -2,10 +2,10 @@
   "roster_size": 1262,
   "rankable_publisher_articles": 15268,
   "hashes": {
-    "additional_stock": "33223d5d2736b4feff323aba66db7269a5a164da6f9da92f2f3b6817b74be3da",
+    "additional_stock": "2f0c3233b1bf9a79c670b5fab3ba6e0227d86c64a148c58e7f94630132b1473e",
     "catalog": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
-    "gt_stock": "225b7f6eff692d0a1e7fc2b34eb2336b61de080ad320b27021c3f565e65527f4",
-    "published_profiles": "2e0f2102cdec7568f8f1c71178140d3b39a6ce781307b84b67d49ad41d63958d",
+    "gt_stock": "b51ab147649e6581dc5cd8b45a58aadc9b5947154219f7c460d2a137ae08fb29",
+    "published_profiles": "60c2d3aa891b88b8e6bd612b268c17dbfe9cbfa90ba1ab0ffb47774396574989",
     "shards": {
       "caranddriver-content.2016-12-19T16:57:48.xml.gz": "ac928e52f46a14653b0758b9ecd891bf914f5b9c6304b91901d987938bbfa931",
       "motortrend-content.2025-08-13T17:24:04.xml.gz": "ceba59cfa43d34e210e82670a0e7158b0c5227df76ecc00da59f06db1cc19c25",

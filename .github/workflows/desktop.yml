@@ -54,6 +54,7 @@ jobs:
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
           python3 -m unittest discover -s tools/carmodels
+          python3 -m unittest discover -s tools/vehicle_specs -p test_gt4_oem_overhangs.py
           python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py
           python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py
           python3 -m unittest discover -s tools/vehicle_specs/road_tests
@@ -67,6 +68,7 @@ jobs:
           cargo run --quiet -p frankenrace-sim --example vehicle_inputs > "$RUNNER_TEMP/vehicle-inputs.json"
           python3 tools/vehicle_specs/check_c4_corvette.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
           python3 tools/vehicle_specs/check_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 tools/vehicle_specs/check_gt4_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json" --donor-panel
           python3 scripts/verify-vehicle-inputs.py --challenge "$RUNNER_TEMP/vehicle-inputs.json" > "$RUNNER_TEMP/vehicle-checks.json"
           diff -u evidence/vehicle-sources/runtime-checks.json "$RUNNER_TEMP/vehicle-checks.json"
       - name: Run Clippy lints

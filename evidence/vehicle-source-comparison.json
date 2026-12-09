@@ -122,7 +122,7 @@
     "exact_donor_id": {
       "driven_axles": 1102,
       "final_drive": 1102,
-      "front_track_m": 1195,
+      "front_track_m": 1192,
       "front_weight": 730,
       "gear_count": 1193,
       "gears": 1099,
@@ -130,18 +130,18 @@
       "mass_kg": 1233,
       "power_kw": 1155,
       "power_rpm": 986,
-      "rear_track_m": 1196,
+      "rear_track_m": 1193,
       "redline_rpm": 1015,
       "reverse_ratio": 1056,
       "torque_nm": 997,
       "torque_rpm": 943,
-      "wheelbase_m": 1181,
+      "wheelbase_m": 1178,
       "width_m": 1067
     },
     "held_out_name_neighbor": {
       "driven_axles": 165,
       "final_drive": 156,
-      "front_track_m": 234,
+      "front_track_m": 233,
       "front_weight": 89,
       "gear_count": 223,
       "gears": 156,
@@ -149,12 +149,12 @@
       "mass_kg": 225,
       "power_kw": 200,
       "power_rpm": 136,
-      "rear_track_m": 230,
+      "rear_track_m": 229,
       "redline_rpm": 171,
       "reverse_ratio": 147,
       "torque_nm": 128,
       "torque_rpm": 128,
-      "wheelbase_m": 203,
+      "wheelbase_m": 202,
       "width_m": 144
     }
   },
@@ -171,7 +171,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.5350000000000001,
@@ -321,7 +321,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.5350000000000001,
@@ -359,7 +359,7 @@
       "largest_numeric_error": {
         "class_fallback": {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 1,
@@ -396,7 +396,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 1,
@@ -617,7 +617,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 1,
@@ -771,7 +771,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "shape_mismatch": true
@@ -857,7 +857,7 @@
         },
         "exact_donor_id": {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 40.61416499999996,
@@ -1098,7 +1098,7 @@
       "sample": [
         {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 40.61416499999996,
@@ -1812,7 +1812,7 @@
         },
         {
           "class_group": "CULTURE",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.08300000000000018,
@@ -2167,11 +2167,11 @@
     }
   },
   "input_sha256": {
-    "assets/additional_stock.json": "33223d5d2736b4feff323aba66db7269a5a164da6f9da92f2f3b6817b74be3da",
+    "assets/additional_stock.json": "2f0c3233b1bf9a79c670b5fab3ba6e0227d86c64a148c58e7f94630132b1473e",
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
-    "assets/gt_stock.json": "225b7f6eff692d0a1e7fc2b34eb2336b61de080ad320b27021c3f565e65527f4",
+    "assets/gt_stock.json": "b51ab147649e6581dc5cd8b45a58aadc9b5947154219f7c460d2a137ae08fb29",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",
-    "assets/vehicle_specs.json": "2e0f2102cdec7568f8f1c71178140d3b39a6ce781307b84b67d49ad41d63958d"
+    "assets/vehicle_specs.json": "60c2d3aa891b88b8e6bd612b268c17dbfe9cbfa90ba1ab0ffb47774396574989"
   },
   "lower_bound_checks": [
     {
@@ -3521,7 +3521,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0,
@@ -4646,7 +4646,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.77,
@@ -5043,41 +5043,37 @@
             "absolute_hit_rate_all": {
               "0.005": 0.0,
               "0.02": 0.0,
-              "0.05": 0.666667
+              "0.05": 0.0
             },
             "absolute_hits": {
               "0.005": 0,
               "0.02": 0,
-              "0.05": 2
+              "0.05": 0
             },
             "absolute_precision_predicted": {
-              "0.005": 0.0,
-              "0.02": 0.0,
-              "0.05": 0.666667
+              "0.005": null,
+              "0.02": null,
+              "0.05": null
             },
-            "abstain": 0,
+            "abstain": 3,
             "cluster_weighted_absolute_rate_all": {
               "0.005": 0.0,
               "0.02": 0.0,
-              "0.05": 0.666667
+              "0.05": 0.0
             },
-            "coverage": 1.0,
+            "coverage": 0.0,
             "distinct_reference_and_prediction_pairs": 3,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 0.073372,
-            "median_abs": 0.032,
             "n": 3,
-            "p90_abs": 0.1594,
-            "predicted": 3,
+            "predicted": 0,
             "reference_clusters": 3,
-            "relative_error_eligible": 3,
+            "relative_error_eligible": 0,
             "relative_hits": {
               "0.01": 0,
-              "0.03": 2,
-              "0.1": 2
+              "0.03": 0,
+              "0.1": 0
             },
-            "shape_mismatch": 0,
-            "signed_bias": -0.073372
+            "shape_mismatch": 0
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -5124,48 +5120,52 @@
       "common_support_all_methods": {},
       "largest_numeric_error": {
         "exact_donor_id": {
-          "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "class_group": "PERFORMANCE",
+          "donor_source": "GT4 stock game data + calibrated donor torque shape",
           "errors": {
             "class_fallback": null,
             "exact_donor_id": {
-              "absolute": 0.1594,
-              "relative": 0.10270618556701029,
-              "signed": -0.1594
+              "absolute": 0.047840000000000105,
+              "relative": 0.03160175447867681,
+              "signed": -0.047840000000000105
             },
-            "held_out_name_neighbor": null
+            "held_out_name_neighbor": {
+              "absolute": 0.04683999999999999,
+              "relative": 0.030941182687734495,
+              "signed": -0.04683999999999999
+            }
           },
           "family": [
-            "unknown",
-            "ctsv"
+            "chevrolet",
+            "corvette"
           ],
-          "game": "midnight-club-3-remix",
-          "id": "midnight-club-3-remix/mc3_vp_ctsv_04",
-          "name": "Ctsv '04",
-          "nearest_ids": [],
-          "nearest_names": [],
-          "nearest_score_or_status": "no_cross_game_cross_family_name_candidate",
+          "game": "gran-turismo-4",
+          "id": "gran-turismo-4/gt4_chev0013",
+          "name": "Chevrolet Corvette ZR-1 (C4) '90",
+          "nearest_ids": [
+            "midnight-club-3-remix/mc3_vp_corvettez06_03"
+          ],
+          "nearest_names": [
+            "Corvettez06 '03"
+          ],
+          "nearest_score_or_status": "0.415385",
           "predictions": {
             "class_fallback": null,
-            "exact_donor_id": 1.3926,
-            "held_out_name_neighbor": null
+            "exact_donor_id": 1.466,
+            "held_out_name_neighbor": 1.467
           },
           "provenance": "manufacturer_document",
-          "reference": 1.552,
+          "reference": 1.51384,
           "urls": [
-            "https://www.cadillacvnet.com/tech-center/cts-v/2004/2004_cadillac_cts-v_specifications.html"
+            "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
           ]
         },
         "held_out_name_neighbor": {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": null,
-            "exact_donor_id": {
-              "absolute": 0.03200000000000003,
-              "relative": 0.020253164556962043,
-              "signed": -0.03200000000000003
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": {
               "absolute": 0.06957999999999998,
               "relative": 0.044037974683544284,
@@ -5188,7 +5188,7 @@
           "nearest_score_or_status": "0.514286",
           "predictions": {
             "class_fallback": null,
-            "exact_donor_id": 1.548,
+            "exact_donor_id": null,
             "held_out_name_neighbor": 1.51042
           },
           "provenance": "manufacturer_document",
@@ -5239,41 +5239,41 @@
           "absolute_hit_rate_all": {
             "0.005": 0.807692,
             "0.02": 0.846154,
-            "0.05": 0.961538
+            "0.05": 0.884615
           },
           "absolute_hits": {
             "0.005": 21,
             "0.02": 22,
-            "0.05": 25
+            "0.05": 23
           },
           "absolute_precision_predicted": {
-            "0.005": 0.807692,
-            "0.02": 0.846154,
-            "0.05": 0.961538
+            "0.005": 0.913043,
+            "0.02": 0.956522,
+            "0.05": 1.0
           },
-          "abstain": 0,
+          "abstain": 3,
           "cluster_weighted_absolute_rate_all": {
             "0.005": 0.791667,
             "0.02": 0.833333,
-            "0.05": 0.958333
+            "0.05": 0.875
           },
-          "coverage": 1.0,
+          "coverage": 0.884615,
           "distinct_reference_and_prediction_pairs": 24,
           "duplicate_reference_prediction_rows": 2,
-          "mae": 0.01103677,
+          "mae": 0.00290609,
           "median_abs": 0.0,
           "n": 26,
-          "p90_abs": 0.032,
-          "predicted": 26,
+          "p90_abs": 0.005,
+          "predicted": 23,
           "reference_clusters": 24,
-          "relative_error_eligible": 26,
+          "relative_error_eligible": 23,
           "relative_hits": {
             "0.01": 22,
-            "0.03": 24,
-            "0.1": 25
+            "0.03": 22,
+            "0.1": 23
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.00995985
+          "signed_bias": -0.0016887
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -5320,14 +5320,10 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": null,
-            "exact_donor_id": {
-              "absolute": 0.03200000000000003,
-              "relative": 0.020253164556962043,
-              "signed": -0.03200000000000003
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": {
               "absolute": 0.06957999999999998,
               "relative": 0.044037974683544284,
@@ -5350,7 +5346,7 @@
           "nearest_score_or_status": "0.514286",
           "predictions": {
             "class_fallback": null,
-            "exact_donor_id": 1.548,
+            "exact_donor_id": null,
             "held_out_name_neighbor": 1.51042
           },
           "provenance": "manufacturer_document",
@@ -6408,7 +6404,7 @@
         },
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 stock game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.020000000000000018,
@@ -7380,7 +7376,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0,
@@ -8564,7 +8560,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.21004549249358728,
@@ -8973,89 +8969,89 @@
         "gran-turismo-4": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "0.005": 0.268817,
-              "0.02": 0.698925,
-              "0.05": 0.935484
+              "0.005": 0.26738,
+              "0.02": 0.695187,
+              "0.05": 0.935829
             },
             "absolute_hits": {
               "0.005": 50,
               "0.02": 130,
-              "0.05": 174
+              "0.05": 175
             },
             "absolute_precision_predicted": {
-              "0.005": 0.268817,
-              "0.02": 0.698925,
-              "0.05": 0.935484
+              "0.005": 0.26738,
+              "0.02": 0.695187,
+              "0.05": 0.935829
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.267857,
-              "0.02": 0.705357,
-              "0.05": 0.928571
+              "0.005": 0.266272,
+              "0.02": 0.701183,
+              "0.05": 0.928994
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 174,
+            "distinct_reference_and_prediction_pairs": 175,
             "duplicate_reference_prediction_rows": 12,
-            "mae": 0.01841935,
+            "mae": 0.01855412,
             "median_abs": 0.01,
-            "n": 186,
+            "n": 187,
             "p90_abs": 0.043,
-            "predicted": 186,
-            "reference_clusters": 168,
-            "relative_error_eligible": 186,
+            "predicted": 187,
+            "reference_clusters": 169,
+            "relative_error_eligible": 187,
             "relative_hits": {
-              "0.01": 170,
-              "0.03": 184,
-              "0.1": 186
+              "0.01": 171,
+              "0.03": 185,
+              "0.1": 187
             },
             "shape_mismatch": 0,
-            "signed_bias": -0.00465333
+            "signed_bias": -0.00486171
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "0.005": 0.94086,
-              "0.02": 0.967742,
-              "0.05": 0.983871
+              "0.005": 0.941176,
+              "0.02": 0.967914,
+              "0.05": 0.983957
             },
             "absolute_hits": {
-              "0.005": 175,
-              "0.02": 180,
-              "0.05": 183
+              "0.005": 176,
+              "0.02": 181,
+              "0.05": 184
             },
             "absolute_precision_predicted": {
-              "0.005": 0.94086,
-              "0.02": 0.967742,
-              "0.05": 0.983871
+              "0.005": 0.941176,
+              "0.02": 0.967914,
+              "0.05": 0.983957
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.934524,
-              "0.02": 0.964286,
-              "0.05": 0.982143
+              "0.005": 0.934911,
+              "0.02": 0.964497,
+              "0.05": 0.982249
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 168,
+            "distinct_reference_and_prediction_pairs": 169,
             "duplicate_reference_prediction_rows": 18,
-            "mae": 0.00334409,
+            "mae": 0.00335091,
             "median_abs": 0.0,
-            "n": 186,
-            "p90_abs": 0.001,
-            "predicted": 186,
-            "reference_clusters": 168,
-            "relative_error_eligible": 186,
+            "n": 187,
+            "p90_abs": 0.002,
+            "predicted": 187,
+            "reference_clusters": 169,
+            "relative_error_eligible": 187,
             "relative_hits": {
-              "0.01": 183,
-              "0.03": 185,
-              "0.1": 186
+              "0.01": 184,
+              "0.03": 186,
+              "0.1": 187
             },
             "shape_mismatch": 0,
-            "signed_bias": -0.00185763
+            "signed_bias": -0.00187241
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
-              "0.005": 0.005376,
-              "0.02": 0.010753,
-              "0.05": 0.016129
+              "0.005": 0.005348,
+              "0.02": 0.010695,
+              "0.05": 0.016043
             },
             "absolute_hits": {
               "0.005": 1,
@@ -9067,21 +9063,21 @@
               "0.02": 0.25,
               "0.05": 0.375
             },
-            "abstain": 178,
+            "abstain": 179,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.005952,
-              "0.02": 0.011905,
-              "0.05": 0.017857
+              "0.005": 0.005917,
+              "0.02": 0.011834,
+              "0.05": 0.017751
             },
-            "coverage": 0.043011,
-            "distinct_reference_and_prediction_pairs": 168,
+            "coverage": 0.042781,
+            "distinct_reference_and_prediction_pairs": 169,
             "duplicate_reference_prediction_rows": 18,
             "mae": 0.109375,
             "median_abs": 0.0925,
-            "n": 186,
+            "n": 187,
             "p90_abs": 0.345,
             "predicted": 8,
-            "reference_clusters": 168,
+            "reference_clusters": 169,
             "relative_error_eligible": 8,
             "relative_hits": {
               "0.01": 3,
@@ -9567,89 +9563,89 @@
       "metrics": {
         "class_fallback": {
           "absolute_hit_rate_all": {
-            "0.005": 0.25431,
-            "0.02": 0.650862,
-            "0.05": 0.892241
+            "0.005": 0.253219,
+            "0.02": 0.648069,
+            "0.05": 0.892704
           },
           "absolute_hits": {
             "0.005": 59,
             "0.02": 151,
-            "0.05": 207
+            "0.05": 208
           },
           "absolute_precision_predicted": {
-            "0.005": 0.25431,
-            "0.02": 0.650862,
-            "0.05": 0.892241
+            "0.005": 0.253219,
+            "0.02": 0.648069,
+            "0.05": 0.892704
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.248804,
-            "0.02": 0.650718,
-            "0.05": 0.88756
+            "0.005": 0.247619,
+            "0.02": 0.647619,
+            "0.05": 0.888095
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 219,
+          "distinct_reference_and_prediction_pairs": 220,
           "duplicate_reference_prediction_rows": 13,
-          "mae": 0.02742681,
+          "mae": 0.02749631,
           "median_abs": 0.012,
-          "n": 232,
+          "n": 233,
           "p90_abs": 0.053,
-          "predicted": 232,
-          "reference_clusters": 209,
-          "relative_error_eligible": 232,
+          "predicted": 233,
+          "reference_clusters": 210,
+          "relative_error_eligible": 233,
           "relative_hits": {
-            "0.01": 202,
-            "0.03": 226,
-            "0.1": 232
+            "0.01": 203,
+            "0.03": 227,
+            "0.1": 233
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.00212181
+          "signed_bias": -0.00229991
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "0.005": 0.767241,
-            "0.02": 0.788793,
-            "0.05": 0.810345
+            "0.005": 0.76824,
+            "0.02": 0.7897,
+            "0.05": 0.811159
           },
           "absolute_hits": {
-            "0.005": 178,
-            "0.02": 183,
-            "0.05": 188
+            "0.005": 179,
+            "0.02": 184,
+            "0.05": 189
           },
           "absolute_precision_predicted": {
-            "0.005": 0.931937,
-            "0.02": 0.958115,
-            "0.05": 0.984293
+            "0.005": 0.932292,
+            "0.02": 0.958333,
+            "0.05": 0.984375
           },
           "abstain": 41,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.751196,
-            "0.02": 0.77512,
-            "0.05": 0.796651
+            "0.005": 0.752381,
+            "0.02": 0.77619,
+            "0.05": 0.797619
           },
-          "coverage": 0.823276,
-          "distinct_reference_and_prediction_pairs": 211,
+          "coverage": 0.824034,
+          "distinct_reference_and_prediction_pairs": 212,
           "duplicate_reference_prediction_rows": 21,
-          "mae": 0.00356597,
+          "mae": 0.00357146,
           "median_abs": 0.0,
-          "n": 232,
-          "p90_abs": 0.002,
-          "predicted": 191,
-          "reference_clusters": 209,
-          "relative_error_eligible": 191,
+          "n": 233,
+          "p90_abs": 0.003,
+          "predicted": 192,
+          "reference_clusters": 210,
+          "relative_error_eligible": 192,
           "relative_hits": {
-            "0.01": 188,
-            "0.03": 190,
-            "0.1": 191
+            "0.01": 189,
+            "0.03": 191,
+            "0.1": 192
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.00149958
+          "signed_bias": -0.00151583
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
-            "0.005": 0.008621,
-            "0.02": 0.012931,
-            "0.05": 0.017241
+            "0.005": 0.008584,
+            "0.02": 0.012876,
+            "0.05": 0.017167
           },
           "absolute_hits": {
             "0.005": 2,
@@ -9661,21 +9657,21 @@
             "0.02": 0.176471,
             "0.05": 0.235294
           },
-          "abstain": 215,
+          "abstain": 216,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.009569,
-            "0.02": 0.014354,
-            "0.05": 0.019139
+            "0.005": 0.009524,
+            "0.02": 0.014286,
+            "0.05": 0.019048
           },
-          "coverage": 0.073276,
-          "distinct_reference_and_prediction_pairs": 210,
+          "coverage": 0.072961,
+          "distinct_reference_and_prediction_pairs": 211,
           "duplicate_reference_prediction_rows": 22,
           "mae": 0.19185647,
           "median_abs": 0.095,
-          "n": 232,
+          "n": 233,
           "p90_abs": 0.705,
           "predicted": 17,
-          "reference_clusters": 209,
+          "reference_clusters": 210,
           "relative_error_eligible": 17,
           "relative_hits": {
             "0.01": 4,
@@ -9690,83 +9686,83 @@
         "exact_donor_id": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "0.005": 0.277487,
-              "0.02": 0.706806,
-              "0.05": 0.937173
+              "0.005": 0.276042,
+              "0.02": 0.703125,
+              "0.05": 0.9375
             },
             "absolute_hits": {
               "0.005": 53,
               "0.02": 135,
-              "0.05": 179
+              "0.05": 180
             },
             "absolute_precision_predicted": {
-              "0.005": 0.277487,
-              "0.02": 0.706806,
-              "0.05": 0.937173
+              "0.005": 0.276042,
+              "0.02": 0.703125,
+              "0.05": 0.9375
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.273529,
-              "0.02": 0.711765,
-              "0.05": 0.932353
+              "0.005": 0.27193,
+              "0.02": 0.707602,
+              "0.05": 0.932749
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 179,
+            "distinct_reference_and_prediction_pairs": 180,
             "duplicate_reference_prediction_rows": 12,
-            "mae": 0.01803717,
+            "mae": 0.01817042,
             "median_abs": 0.01,
-            "n": 191,
-            "p90_abs": 0.042,
-            "predicted": 191,
-            "reference_clusters": 170,
-            "relative_error_eligible": 191,
+            "n": 192,
+            "p90_abs": 0.043,
+            "predicted": 192,
+            "reference_clusters": 171,
+            "relative_error_eligible": 192,
             "relative_hits": {
-              "0.01": 175,
-              "0.03": 189,
-              "0.1": 191
+              "0.01": 176,
+              "0.03": 190,
+              "0.1": 192
             },
             "shape_mismatch": 0,
-            "signed_bias": -0.00453623
+            "signed_bias": -0.00473979
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "0.005": 0.931937,
-              "0.02": 0.958115,
-              "0.05": 0.984293
+              "0.005": 0.932292,
+              "0.02": 0.958333,
+              "0.05": 0.984375
             },
             "absolute_hits": {
-              "0.005": 178,
-              "0.02": 183,
-              "0.05": 188
+              "0.005": 179,
+              "0.02": 184,
+              "0.05": 189
             },
             "absolute_precision_predicted": {
-              "0.005": 0.931937,
-              "0.02": 0.958115,
-              "0.05": 0.984293
+              "0.005": 0.932292,
+              "0.02": 0.958333,
+              "0.05": 0.984375
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.926471,
-              "0.02": 0.955882,
-              "0.05": 0.982353
+              "0.005": 0.926901,
+              "0.02": 0.95614,
+              "0.05": 0.982456
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 171,
+            "distinct_reference_and_prediction_pairs": 172,
             "duplicate_reference_prediction_rows": 20,
-            "mae": 0.00356597,
+            "mae": 0.00357146,
             "median_abs": 0.0,
-            "n": 191,
-            "p90_abs": 0.002,
-            "predicted": 191,
-            "reference_clusters": 170,
-            "relative_error_eligible": 191,
+            "n": 192,
+            "p90_abs": 0.003,
+            "predicted": 192,
+            "reference_clusters": 171,
+            "relative_error_eligible": 192,
             "relative_hits": {
-              "0.01": 188,
-              "0.03": 190,
-              "0.1": 191
+              "0.01": 189,
+              "0.03": 191,
+              "0.1": 192
             },
             "shape_mismatch": 0,
-            "signed_bias": -0.00149958
+            "signed_bias": -0.00151583
           }
         },
         "held_out_name_neighbor": {
@@ -9855,7 +9851,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.02200000000000024,
@@ -10741,7 +10737,7 @@
         },
         "exact_donor_id": {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 stock game handling",
           "errors": {
             "class_fallback": {
               "absolute": 329.8000000000002,
@@ -11113,7 +11109,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 375.20000000000005,
@@ -12383,7 +12379,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 412.99000618537593,
@@ -13635,7 +13631,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 967,
@@ -14155,41 +14151,37 @@
             "absolute_hit_rate_all": {
               "0.005": 0.0,
               "0.02": 0.0,
-              "0.05": 1.0
+              "0.05": 0.0
             },
             "absolute_hits": {
               "0.005": 0,
               "0.02": 0,
-              "0.05": 3
+              "0.05": 0
             },
             "absolute_precision_predicted": {
-              "0.005": 0.0,
-              "0.02": 0.0,
-              "0.05": 1.0
+              "0.005": null,
+              "0.02": null,
+              "0.05": null
             },
-            "abstain": 0,
+            "abstain": 3,
             "cluster_weighted_absolute_rate_all": {
               "0.005": 0.0,
               "0.02": 0.0,
-              "0.05": 1.0
+              "0.05": 0.0
             },
-            "coverage": 1.0,
+            "coverage": 0.0,
             "distinct_reference_and_prediction_pairs": 3,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 0.03274867,
-            "median_abs": 0.032246,
             "n": 3,
-            "p90_abs": 0.037,
-            "predicted": 3,
+            "predicted": 0,
             "reference_clusters": 3,
-            "relative_error_eligible": 3,
+            "relative_error_eligible": 0,
             "relative_hits": {
               "0.01": 0,
-              "0.03": 3,
-              "0.1": 3
+              "0.03": 0,
+              "0.1": 0
             },
-            "shape_mismatch": 0,
-            "signed_bias": -0.03274867
+            "shape_mismatch": 0
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -14237,8 +14229,8 @@
         "class_fallback": {
           "absolute_hit_rate_all": {
             "0.005": 0.0,
-            "0.02": 0.2,
-            "0.05": 0.2
+            "0.02": 0.25,
+            "0.05": 0.25
           },
           "absolute_hits": {
             "0.005": 0,
@@ -14247,78 +14239,78 @@
           },
           "absolute_precision_predicted": {
             "0.005": 0.0,
-            "0.02": 0.2,
-            "0.05": 0.2
+            "0.02": 0.25,
+            "0.05": 0.25
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
             "0.005": 0.0,
-            "0.02": 0.25,
-            "0.05": 0.25
+            "0.02": 0.333333,
+            "0.05": 0.333333
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 5,
+          "distinct_reference_and_prediction_pairs": 4,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 0.103808,
-          "median_abs": 0.09874,
-          "n": 5,
+          "mae": 0.094975,
+          "median_abs": 0.09455,
+          "n": 4,
           "p90_abs": 0.17722,
-          "predicted": 5,
-          "reference_clusters": 4,
-          "relative_error_eligible": 5,
+          "predicted": 4,
+          "reference_clusters": 3,
+          "relative_error_eligible": 4,
           "relative_hits": {
             "0.01": 1,
             "0.03": 1,
-            "0.1": 4
+            "0.1": 3
           },
           "shape_mismatch": 0,
-          "signed_bias": 0.103808
+          "signed_bias": 0.094975
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "0.005": 0.4,
-            "0.02": 0.6,
-            "0.05": 0.8
+            "0.005": 0.5,
+            "0.02": 0.75,
+            "0.05": 0.75
           },
           "absolute_hits": {
             "0.005": 2,
             "0.02": 3,
-            "0.05": 4
+            "0.05": 3
           },
           "absolute_precision_predicted": {
-            "0.005": 0.4,
-            "0.02": 0.6,
-            "0.05": 0.8
+            "0.005": 0.5,
+            "0.02": 0.75,
+            "0.05": 0.75
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.25,
-            "0.02": 0.5,
-            "0.05": 0.75
+            "0.005": 0.333333,
+            "0.02": 0.666667,
+            "0.05": 0.666667
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 4,
+          "distinct_reference_and_prediction_pairs": 3,
           "duplicate_reference_prediction_rows": 1,
-          "mae": 0.0247012,
-          "median_abs": 0.02,
-          "n": 5,
+          "mae": 0.022815,
+          "median_abs": 0.01,
+          "n": 4,
           "p90_abs": 0.07126,
-          "predicted": 5,
-          "reference_clusters": 4,
-          "relative_error_eligible": 5,
+          "predicted": 4,
+          "reference_clusters": 3,
+          "relative_error_eligible": 4,
           "relative_hits": {
             "0.01": 2,
-            "0.03": 4,
-            "0.1": 5
+            "0.03": 3,
+            "0.1": 4
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.0167012
+          "signed_bias": -0.012815
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
-            "0.005": 0.2,
-            "0.02": 0.4,
-            "0.05": 0.6
+            "0.005": 0.25,
+            "0.02": 0.5,
+            "0.05": 0.75
           },
           "absolute_hits": {
             "0.005": 1,
@@ -14326,33 +14318,33 @@
             "0.05": 3
           },
           "absolute_precision_predicted": {
-            "0.005": 0.2,
-            "0.02": 0.4,
-            "0.05": 0.6
+            "0.005": 0.25,
+            "0.02": 0.5,
+            "0.05": 0.75
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.125,
-            "0.02": 0.25,
-            "0.05": 0.5
+            "0.005": 0.166667,
+            "0.02": 0.333333,
+            "0.05": 0.666667
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 5,
+          "distinct_reference_and_prediction_pairs": 4,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 0.044368,
-          "median_abs": 0.033,
-          "n": 5,
+          "mae": 0.038065,
+          "median_abs": 0.0215,
+          "n": 4,
           "p90_abs": 0.10526,
-          "predicted": 5,
-          "reference_clusters": 4,
-          "relative_error_eligible": 5,
+          "predicted": 4,
+          "reference_clusters": 3,
+          "relative_error_eligible": 4,
           "relative_hits": {
             "0.01": 2,
             "0.03": 3,
-            "0.1": 5
+            "0.1": 4
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.038768
+          "signed_bias": -0.031065
         }
       },
       "largest_numeric_error": {
@@ -14529,41 +14521,41 @@
           "absolute_hit_rate_all": {
             "0.005": 0.648649,
             "0.02": 0.702703,
-            "0.05": 0.810811
+            "0.05": 0.72973
           },
           "absolute_hits": {
             "0.005": 24,
             "0.02": 26,
-            "0.05": 30
+            "0.05": 27
           },
           "absolute_precision_predicted": {
-            "0.005": 0.774194,
-            "0.02": 0.83871,
-            "0.05": 0.967742
+            "0.005": 0.857143,
+            "0.02": 0.928571,
+            "0.05": 0.964286
           },
-          "abstain": 6,
+          "abstain": 9,
           "cluster_weighted_absolute_rate_all": {
             "0.005": 0.632353,
             "0.02": 0.691176,
-            "0.05": 0.808824
+            "0.05": 0.720588
           },
-          "coverage": 0.837838,
+          "coverage": 0.756757,
           "distinct_reference_and_prediction_pairs": 35,
           "duplicate_reference_prediction_rows": 2,
-          "mae": 0.00752665,
+          "mae": 0.00482429,
           "median_abs": 0.0,
           "n": 37,
-          "p90_abs": 0.029,
-          "predicted": 31,
+          "p90_abs": 0.02,
+          "predicted": 28,
           "reference_clusters": 34,
-          "relative_error_eligible": 31,
+          "relative_error_eligible": 28,
           "relative_hits": {
             "0.01": 24,
-            "0.03": 30,
-            "0.1": 31
+            "0.03": 27,
+            "0.1": 28
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.00508665
+          "signed_bias": -0.00212286
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -14611,82 +14603,82 @@
           "class_fallback": {
             "absolute_hit_rate_all": {
               "0.005": 0.0,
-              "0.02": 0.032258,
-              "0.05": 0.064516
+              "0.02": 0.035714,
+              "0.05": 0.035714
             },
             "absolute_hits": {
               "0.005": 0,
               "0.02": 1,
-              "0.05": 2
+              "0.05": 1
             },
             "absolute_precision_predicted": {
               "0.005": 0.0,
-              "0.02": 0.032258,
-              "0.05": 0.064516
+              "0.02": 0.035714,
+              "0.05": 0.035714
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "0.005": 0.0,
-              "0.02": 0.034483,
-              "0.05": 0.068966
+              "0.02": 0.038462,
+              "0.05": 0.038462
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 31,
+            "distinct_reference_and_prediction_pairs": 28,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 0.14066968,
-            "median_abs": 0.13914,
-            "n": 31,
-            "p90_abs": 0.21168,
-            "predicted": 31,
-            "reference_clusters": 29,
-            "relative_error_eligible": 31,
+            "mae": 0.14539071,
+            "median_abs": 0.14947,
+            "n": 28,
+            "p90_abs": 0.22578,
+            "predicted": 28,
+            "reference_clusters": 26,
+            "relative_error_eligible": 28,
             "relative_hits": {
               "0.01": 1,
-              "0.03": 2,
-              "0.1": 16
+              "0.03": 1,
+              "0.1": 13
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.14066968
+            "signed_bias": 0.14539071
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "0.005": 0.774194,
-              "0.02": 0.83871,
-              "0.05": 0.967742
+              "0.005": 0.857143,
+              "0.02": 0.928571,
+              "0.05": 0.964286
             },
             "absolute_hits": {
               "0.005": 24,
               "0.02": 26,
-              "0.05": 30
+              "0.05": 27
             },
             "absolute_precision_predicted": {
-              "0.005": 0.774194,
-              "0.02": 0.83871,
-              "0.05": 0.967742
+              "0.005": 0.857143,
+              "0.02": 0.928571,
+              "0.05": 0.964286
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.758621,
-              "0.02": 0.827586,
-              "0.05": 0.965517
+              "0.005": 0.846154,
+              "0.02": 0.923077,
+              "0.05": 0.961538
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 29,
+            "distinct_reference_and_prediction_pairs": 26,
             "duplicate_reference_prediction_rows": 2,
-            "mae": 0.00752665,
+            "mae": 0.00482429,
             "median_abs": 0.0,
-            "n": 31,
-            "p90_abs": 0.029,
-            "predicted": 31,
-            "reference_clusters": 29,
-            "relative_error_eligible": 31,
+            "n": 28,
+            "p90_abs": 0.02,
+            "predicted": 28,
+            "reference_clusters": 26,
+            "relative_error_eligible": 28,
             "relative_hits": {
               "0.01": 24,
-              "0.03": 30,
-              "0.1": 31
+              "0.03": 27,
+              "0.1": 28
             },
             "shape_mismatch": 0,
-            "signed_bias": -0.00508665
+            "signed_bias": -0.00212286
           }
         },
         "held_out_name_neighbor": {
@@ -14775,18 +14767,14 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.13914000000000004,
               "relative": 0.08806329113924052,
               "signed": 0.13914000000000004
             },
-            "exact_donor_id": {
-              "absolute": 0.032246,
-              "relative": 0.020408860759493667,
-              "signed": -0.032246
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": {
               "absolute": 0.06957999999999998,
               "relative": 0.044037974683544284,
@@ -14809,7 +14797,7 @@
           "nearest_score_or_status": "0.514286",
           "predictions": {
             "class_fallback": 1.7191400000000001,
-            "exact_donor_id": 1.547754,
+            "exact_donor_id": null,
             "held_out_name_neighbor": 1.51042
           },
           "provenance": "manufacturer_document",
@@ -16804,7 +16792,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.48,
@@ -18042,7 +18030,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 863.4845302112442,
@@ -19294,7 +19282,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 488.24000000000024,
@@ -19818,41 +19806,37 @@
             "absolute_hit_rate_all": {
               "0.005": 0.0,
               "0.02": 0.0,
-              "0.05": 0.153846
+              "0.05": 0.0
             },
             "absolute_hits": {
               "0.005": 0,
               "0.02": 0,
-              "0.05": 2
+              "0.05": 0
             },
             "absolute_precision_predicted": {
-              "0.005": 0.0,
-              "0.02": 0.0,
-              "0.05": 0.666667
+              "0.005": null,
+              "0.02": null,
+              "0.05": null
             },
-            "abstain": 10,
+            "abstain": 13,
             "cluster_weighted_absolute_rate_all": {
               "0.005": 0.0,
               "0.02": 0.0,
-              "0.05": 0.153846
+              "0.05": 0.0
             },
-            "coverage": 0.230769,
+            "coverage": 0.0,
             "distinct_reference_and_prediction_pairs": 13,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 0.059978,
-            "median_abs": 0.029802,
             "n": 13,
-            "p90_abs": 0.1298,
-            "predicted": 3,
+            "predicted": 0,
             "reference_clusters": 13,
-            "relative_error_eligible": 3,
+            "relative_error_eligible": 0,
             "relative_hits": {
-              "0.01": 1,
-              "0.03": 2,
-              "0.1": 3
+              "0.01": 0,
+              "0.03": 0,
+              "0.1": 0
             },
-            "shape_mismatch": 0,
-            "signed_bias": 0.04011
+            "shape_mismatch": 0
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
@@ -20018,122 +20002,122 @@
         "class_fallback": {
           "absolute_hit_rate_all": {
             "0.005": 0.0,
-            "0.02": 0.12,
-            "0.05": 0.28
+            "0.02": 0.083333,
+            "0.05": 0.25
           },
           "absolute_hits": {
             "0.005": 0,
-            "0.02": 3,
-            "0.05": 7
+            "0.02": 2,
+            "0.05": 6
           },
           "absolute_precision_predicted": {
             "0.005": 0.0,
-            "0.02": 0.12,
-            "0.05": 0.28
+            "0.02": 0.083333,
+            "0.05": 0.25
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
             "0.005": 0.0,
-            "0.02": 0.125,
-            "0.05": 0.291667
+            "0.02": 0.086957,
+            "0.05": 0.26087
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 25,
+          "distinct_reference_and_prediction_pairs": 24,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 0.1171584,
+          "mae": 0.12164,
           "median_abs": 0.1088,
-          "n": 25,
+          "n": 24,
           "p90_abs": 0.18098,
-          "predicted": 25,
-          "reference_clusters": 24,
-          "relative_error_eligible": 25,
+          "predicted": 24,
+          "reference_clusters": 23,
+          "relative_error_eligible": 24,
           "relative_hits": {
-            "0.01": 3,
-            "0.03": 9,
-            "0.1": 23
+            "0.01": 2,
+            "0.03": 8,
+            "0.1": 22
           },
           "shape_mismatch": 0,
-          "signed_bias": 0.1024864
+          "signed_bias": 0.10635667
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "0.005": 0.84,
-            "0.02": 0.88,
-            "0.05": 0.96
+            "0.005": 0.875,
+            "0.02": 0.916667,
+            "0.05": 0.958333
           },
           "absolute_hits": {
             "0.005": 21,
             "0.02": 22,
-            "0.05": 24
+            "0.05": 23
           },
           "absolute_precision_predicted": {
-            "0.005": 0.84,
-            "0.02": 0.88,
-            "0.05": 0.96
+            "0.005": 0.875,
+            "0.02": 0.916667,
+            "0.05": 0.958333
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.833333,
-            "0.02": 0.875,
-            "0.05": 0.958333
+            "0.005": 0.869565,
+            "0.02": 0.913043,
+            "0.05": 0.956522
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 24,
+          "distinct_reference_and_prediction_pairs": 23,
           "duplicate_reference_prediction_rows": 1,
-          "mae": 0.00753608,
+          "mae": 0.00660833,
           "median_abs": 0.0,
-          "n": 25,
-          "p90_abs": 0.029802,
-          "predicted": 25,
-          "reference_clusters": 24,
-          "relative_error_eligible": 25,
+          "n": 24,
+          "p90_abs": 0.01698,
+          "predicted": 24,
+          "reference_clusters": 23,
+          "relative_error_eligible": 24,
           "relative_hits": {
             "0.01": 22,
-            "0.03": 24,
-            "0.1": 25
+            "0.03": 23,
+            "0.1": 24
           },
           "shape_mismatch": 0,
-          "signed_bias": -0.00609768
+          "signed_bias": -0.00511
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
-            "0.005": 0.4,
-            "0.02": 0.52,
-            "0.05": 0.6
+            "0.005": 0.375,
+            "0.02": 0.5,
+            "0.05": 0.583333
           },
           "absolute_hits": {
-            "0.005": 10,
-            "0.02": 13,
-            "0.05": 15
+            "0.005": 9,
+            "0.02": 12,
+            "0.05": 14
           },
           "absolute_precision_predicted": {
-            "0.005": 0.4,
-            "0.02": 0.52,
-            "0.05": 0.6
+            "0.005": 0.375,
+            "0.02": 0.5,
+            "0.05": 0.583333
           },
           "abstain": 0,
           "cluster_weighted_absolute_rate_all": {
-            "0.005": 0.416667,
-            "0.02": 0.541667,
-            "0.05": 0.583333
+            "0.005": 0.391304,
+            "0.02": 0.521739,
+            "0.05": 0.565217
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 25,
+          "distinct_reference_and_prediction_pairs": 24,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 0.11283188,
-          "median_abs": 0.01698,
-          "n": 25,
+          "mae": 0.11748663,
+          "median_abs": 0.02599,
+          "n": 24,
           "p90_abs": 0.275,
-          "predicted": 25,
-          "reference_clusters": 24,
-          "relative_error_eligible": 25,
+          "predicted": 24,
+          "reference_clusters": 23,
+          "relative_error_eligible": 24,
           "relative_hits": {
-            "0.01": 13,
-            "0.03": 15,
-            "0.1": 21
+            "0.01": 12,
+            "0.03": 14,
+            "0.1": 20
           },
           "shape_mismatch": 0,
-          "signed_bias": 0.05276148
+          "signed_bias": 0.05491329
         }
       },
       "largest_numeric_error": {
@@ -20312,41 +20296,41 @@
           "absolute_hit_rate_all": {
             "0.005": 0.782222,
             "0.02": 0.813333,
-            "0.05": 0.831111
+            "0.05": 0.822222
           },
           "absolute_hits": {
             "0.005": 176,
             "0.02": 183,
-            "0.05": 187
+            "0.05": 185
           },
           "absolute_precision_predicted": {
-            "0.005": 0.888889,
-            "0.02": 0.924242,
-            "0.05": 0.944444
+            "0.005": 0.902564,
+            "0.02": 0.938462,
+            "0.05": 0.948718
           },
-          "abstain": 27,
+          "abstain": 30,
           "cluster_weighted_absolute_rate_all": {
             "0.005": 0.7675,
             "0.02": 0.8025,
-            "0.05": 0.8225
+            "0.05": 0.8125
           },
-          "coverage": 0.88,
+          "coverage": 0.866667,
           "distinct_reference_and_prediction_pairs": 202,
           "duplicate_reference_prediction_rows": 23,
-          "mae": 0.00884229,
+          "mae": 0.00805559,
           "median_abs": 0.0,
           "n": 225,
-          "p90_abs": 0.0156,
-          "predicted": 198,
+          "p90_abs": 0.005,
+          "predicted": 195,
           "reference_clusters": 200,
-          "relative_error_eligible": 198,
+          "relative_error_eligible": 195,
           "relative_hits": {
-            "0.01": 184,
-            "0.03": 188,
-            "0.1": 198
+            "0.01": 183,
+            "0.03": 186,
+            "0.1": 195
           },
           "shape_mismatch": 0,
-          "signed_bias": 0.002535
+          "signed_bias": 0.00195692
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
@@ -20393,83 +20377,83 @@
         "exact_donor_id": {
           "class_fallback": {
             "absolute_hit_rate_all": {
-              "0.005": 0.005051,
-              "0.02": 0.035354,
-              "0.05": 0.141414
+              "0.005": 0.005128,
+              "0.02": 0.030769,
+              "0.05": 0.128205
             },
             "absolute_hits": {
               "0.005": 1,
-              "0.02": 7,
-              "0.05": 28
+              "0.02": 6,
+              "0.05": 25
             },
             "absolute_precision_predicted": {
-              "0.005": 0.005051,
-              "0.02": 0.035354,
-              "0.05": 0.141414
+              "0.005": 0.005128,
+              "0.02": 0.030769,
+              "0.05": 0.128205
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.00578,
-              "0.02": 0.040462,
-              "0.05": 0.16185
+              "0.005": 0.005882,
+              "0.02": 0.035294,
+              "0.05": 0.147059
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 186,
+            "distinct_reference_and_prediction_pairs": 183,
             "duplicate_reference_prediction_rows": 12,
-            "mae": 0.12544949,
-            "median_abs": 0.1129,
-            "n": 198,
+            "mae": 0.12694872,
+            "median_abs": 0.1136,
+            "n": 195,
             "p90_abs": 0.2302,
-            "predicted": 198,
-            "reference_clusters": 173,
-            "relative_error_eligible": 198,
+            "predicted": 195,
+            "reference_clusters": 170,
+            "relative_error_eligible": 195,
             "relative_hits": {
-              "0.01": 10,
-              "0.03": 55,
-              "0.1": 183
+              "0.01": 9,
+              "0.03": 52,
+              "0.1": 180
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.07508384
+            "signed_bias": 0.07622051
           },
           "exact_donor_id": {
             "absolute_hit_rate_all": {
-              "0.005": 0.888889,
-              "0.02": 0.924242,
-              "0.05": 0.944444
+              "0.005": 0.902564,
+              "0.02": 0.938462,
+              "0.05": 0.948718
             },
             "absolute_hits": {
               "0.005": 176,
               "0.02": 183,
-              "0.05": 187
+              "0.05": 185
             },
             "absolute_precision_predicted": {
-              "0.005": 0.888889,
-              "0.02": 0.924242,
-              "0.05": 0.944444
+              "0.005": 0.902564,
+              "0.02": 0.938462,
+              "0.05": 0.948718
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
-              "0.005": 0.887283,
-              "0.02": 0.927746,
-              "0.05": 0.950867
+              "0.005": 0.902941,
+              "0.02": 0.944118,
+              "0.05": 0.955882
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 175,
+            "distinct_reference_and_prediction_pairs": 172,
             "duplicate_reference_prediction_rows": 23,
-            "mae": 0.00884229,
+            "mae": 0.00805559,
             "median_abs": 0.0,
-            "n": 198,
-            "p90_abs": 0.0156,
-            "predicted": 198,
-            "reference_clusters": 173,
-            "relative_error_eligible": 198,
+            "n": 195,
+            "p90_abs": 0.005,
+            "predicted": 195,
+            "reference_clusters": 170,
+            "relative_error_eligible": 195,
             "relative_hits": {
-              "0.01": 184,
-              "0.03": 188,
-              "0.1": 198
+              "0.01": 183,
+              "0.03": 186,
+              "0.1": 195
             },
             "shape_mismatch": 0,
-            "signed_bias": 0.002535
+            "signed_bias": 0.00195692
           }
         },
         "held_out_name_neighbor": {
@@ -20558,18 +20542,14 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.009599999999999831,
               "relative": 0.003575418994413345,
               "signed": 0.009599999999999831
             },
-            "exact_donor_id": {
-              "absolute": 0.029802000000000106,
-              "relative": 0.011099441340782163,
-              "signed": -0.029802000000000106
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": {
               "absolute": 0.0011179999999999524,
               "relative": 0.00041638733705771035,
@@ -20592,7 +20572,7 @@
           "nearest_score_or_status": "0.514286",
           "predictions": {
             "class_fallback": 2.6946,
-            "exact_donor_id": 2.655198,
+            "exact_donor_id": null,
             "held_out_name_neighbor": 2.686118
           },
           "provenance": "manufacturer_document",
@@ -21816,7 +21796,7 @@
       "sample": [
         {
           "class_group": "LUXURY",
-          "donor_source": "MC3 render wheelbase + game handling",
+          "donor_source": "MC3 native render geometry + game handling",
           "errors": {
             "class_fallback": {
               "absolute": 0.16300000000000003,
@@ -22481,18 +22461,18 @@
   "primary_field_provenance_counts": {
     "epa_reported_rated_power": 6,
     "legacy_chevrolet_restoration_dimension": 39,
-    "legacy_exact_nissan_heritage": 175,
+    "legacy_exact_nissan_heritage": 165,
     "legacy_unmixed_factory_reference": 156,
-    "manufacturer_document": 871,
+    "manufacturer_document": 882,
     "primary": 710
   },
-  "primary_point_pairs": 1957,
-  "primary_point_vehicle_ids": 313,
-  "published_profile_entries": 441,
+  "primary_point_pairs": 1958,
+  "primary_point_vehicle_ids": 314,
+  "published_profile_entries": 446,
   "reference_field_filter_counts": {
     "adjacent_or_representative_identity": 6,
     "donor_informed_identity": 9,
-    "primary_point": 1957,
+    "primary_point": 1958,
     "profile_specific_estimates_excluded": 29,
     "published_operating_interval": 4,
     "secondary": 4,
@@ -22507,7 +22487,7 @@
   "test_vehicles_by_game": {
     "ford-racing-2": 16,
     "gran-turismo": 7,
-    "gran-turismo-4": 250,
+    "gran-turismo-4": 251,
     "midnight-club-3-remix": 17,
     "midnight-club-los-angeles": 23
   }

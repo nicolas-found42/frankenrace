@@ -1443,9 +1443,9 @@
   },
   "identity_input_digests": {
     "additional_stock": {
-      "bytes": 61856,
+      "bytes": 67884,
       "name": "additional_stock.json",
-      "sha256": "33223d5d2736b4feff323aba66db7269a5a164da6f9da92f2f3b6817b74be3da"
+      "sha256": "2f0c3233b1bf9a79c670b5fab3ba6e0227d86c64a148c58e7f94630132b1473e"
     },
     "anchors": {
       "bytes": 14015,
@@ -1458,9 +1458,9 @@
       "sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0"
     },
     "gt_stock": {
-      "bytes": 1072824,
+      "bytes": 1139437,
       "name": "gt_stock.json",
-      "sha256": "225b7f6eff692d0a1e7fc2b34eb2336b61de080ad320b27021c3f565e65527f4"
+      "sha256": "b51ab147649e6581dc5cd8b45a58aadc9b5947154219f7c460d2a137ae08fb29"
     },
     "known_overlays": {
       "bytes": 442,
@@ -1468,9 +1468,9 @@
       "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
     },
     "vehicle_specs": {
-      "bytes": 727770,
+      "bytes": 745539,
       "name": "vehicle_specs.json",
-      "sha256": "2e0f2102cdec7568f8f1c71178140d3b39a6ce781307b84b67d49ad41d63958d"
+      "sha256": "60c2d3aa891b88b8e6bd612b268c17dbfe9cbfa90ba1ab0ffb47774396574989"
     }
   },
   "inputs_by_schema": {

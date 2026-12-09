@@ -26,6 +26,7 @@ from gt1_overhang import add_overhangs
 from gt1_race_body import read_default_reverse_ratios, read_race_bodies
 from gt1_race_powertrain import read_race_powertrain
 from gt4_generated_gears import stock_gear_fields
+from gt4_overhang import RECEIPT as GT4_OVERHANG_RECEIPT, add_gt4_overhangs, read_receipt
 
 REPO = Path(__file__).resolve().parents[2]
 GT1 = "gran-turismo"
@@ -514,7 +515,9 @@ def main():
             if car["id"] in profiles:
                 raise ValueError(f"Duplicate catalog ID: {car['id']}")
             profiles[car["id"]] = profile
-    receipt = add_overhangs(args.carmodels, catalog, profiles, json.loads(args.bulk.read_text()), published)
+    bulk = json.loads(args.bulk.read_text())
+    receipt = add_overhangs(args.carmodels, catalog, profiles, bulk, published)
+    add_gt4_overhangs(catalog, profiles, bulk, published, read_receipt(GT4_OVERHANG_RECEIPT))
     if args.gt1_overhang_receipt:
         args.gt1_overhang_receipt.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
     rows = [f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(profiles.items())]

@@ -1,0 +1,980 @@
+{
+  "fleet": {
+    "midnight-club-3-remix": {
+      "all_native_endpoint_checks": 156,
+      "all_stock_exclusions": {
+        "midnight-club-3-remix/mc3_vp_d_tokyo_cop_01": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-3-remix/mc3_vp_g500_03": [
+          "appendage materially defines bumper extent"
+        ],
+        "midnight-club-3-remix/mc3_vp_g55_amg_03": [
+          "appendage materially defines bumper extent"
+        ],
+        "midnight-club-3-remix/mc3_vp_impalass_cop_a_96": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-3-remix/mc3_vp_impalass_cop_d_96": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-3-remix/mc3_vp_impalass_cop_s_96": [
+          "special configured package without ordinary road baseline"
+        ]
+      },
+      "both_active_fields_non_donor": 24,
+      "full_control_mae_by_end_mm": {
+        "current_cg_center_active": {
+          "front": 262.8451,
+          "rear": 262.9466
+        },
+        "equal_factory_total": {
+          "front": 185.428,
+          "rear": 185.5296
+        },
+        "normalized_active_total": {
+          "front": 20.3776,
+          "rear": 20.4792
+        },
+        "normalized_factory_total": {
+          "front": 20.3776,
+          "rear": 20.4792
+        },
+        "raw_donor": {
+          "front": 46.141,
+          "rear": 24.2227
+        }
+      },
+      "full_control_mae_mm": {
+        "current_cg_center_active": 262.8958,
+        "equal_factory_total": 185.4788,
+        "normalized_active_total": 20.4284,
+        "normalized_factory_total": 20.4284,
+        "raw_donor": 35.1819
+      },
+      "full_control_rows": 5,
+      "measured_native_source_strength": {
+        "native PCK wheel anchors and pinned preview body nodes": 78
+      },
+      "median_abs_closure_mm": [
+        0.461914,
+        9.3e-05,
+        0.461945
+      ],
+      "native_endpoint_checks_within_1um": 156,
+      "status": {
+        "measured": 78,
+        "staggered axle": 1,
+        "two-wheel model": 15
+      },
+      "thresholds": {
+        "25": {
+          "controlled": 1,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 312.42,
+              "rear": 312.928
+            },
+            "equal_factory_total": {
+              "front": 254.0,
+              "rear": 254.508
+            },
+            "normalized_active_total": {
+              "front": 23.2352,
+              "rear": 23.7432
+            },
+            "normalized_factory_total": {
+              "front": 23.2352,
+              "rear": 23.7432
+            },
+            "raw_donor": {
+              "front": 27.3095,
+              "rear": 17.4533
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 312.674,
+            "equal_factory_total": 254.254,
+            "normalized_active_total": 23.4892,
+            "normalized_factory_total": 23.4892,
+            "raw_donor": 22.3814
+          },
+          "exclusion_adjusted": 49,
+          "geometric": 52
+        },
+        "50": {
+          "controlled": 3,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 198.5433,
+              "rear": 198.7127
+            },
+            "equal_factory_total": {
+              "front": 143.51,
+              "rear": 143.6793
+            },
+            "normalized_active_total": {
+              "front": 12.4786,
+              "rear": 12.648
+            },
+            "normalized_factory_total": {
+              "front": 12.4786,
+              "rear": 12.648
+            },
+            "raw_donor": {
+              "front": 24.73,
+              "rear": 14.9399
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 198.628,
+            "equal_factory_total": 143.5947,
+            "normalized_active_total": 12.5633,
+            "normalized_factory_total": 12.5633,
+            "raw_donor": 19.835
+          },
+          "exclusion_adjusted": 53,
+          "geometric": 56
+        },
+        "75": {
+          "controlled": 3,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 198.5433,
+              "rear": 198.7127
+            },
+            "equal_factory_total": {
+              "front": 143.51,
+              "rear": 143.6793
+            },
+            "normalized_active_total": {
+              "front": 12.4786,
+              "rear": 12.648
+            },
+            "normalized_factory_total": {
+              "front": 12.4786,
+              "rear": 12.648
+            },
+            "raw_donor": {
+              "front": 24.73,
+              "rear": 14.9399
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 198.628,
+            "equal_factory_total": 143.5947,
+            "normalized_active_total": 12.5633,
+            "normalized_factory_total": 12.5633,
+            "raw_donor": 19.835
+          },
+          "exclusion_adjusted": 56,
+          "geometric": 59
+        },
+        "100": {
+          "controlled": 3,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 198.5433,
+              "rear": 198.7127
+            },
+            "equal_factory_total": {
+              "front": 143.51,
+              "rear": 143.6793
+            },
+            "normalized_active_total": {
+              "front": 12.4786,
+              "rear": 12.648
+            },
+            "normalized_factory_total": {
+              "front": 12.4786,
+              "rear": 12.648
+            },
+            "raw_donor": {
+              "front": 24.73,
+              "rear": 14.9399
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 198.628,
+            "equal_factory_total": 143.5947,
+            "normalized_active_total": 12.5633,
+            "normalized_factory_total": 12.5633,
+            "raw_donor": 19.835
+          },
+          "exclusion_adjusted": 60,
+          "geometric": 63
+        }
+      }
+    },
+    "midnight-club-los-angeles": {
+      "all_native_endpoint_checks": 120,
+      "all_stock_exclusions": {
+        "midnight-club-los-angeles/mcla_vp_chv_camaro_06_dub": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-los-angeles/mcla_vp_dge_challenger_06_dub": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-los-angeles/mcla_vp_lam_murcielago_06_dub": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-los-angeles/mcla_vp_mbz_s600_07_dub": [
+          "special configured package without ordinary road baseline"
+        ],
+        "midnight-club-los-angeles/mcla_vp_sln_s7_06": [
+          "static preview includes explicit geometry repair"
+        ],
+        "midnight-club-los-angeles/mcla_vpd_chv_belair_55": [
+          "appendage materially defines bumper extent"
+        ]
+      },
+      "both_active_fields_non_donor": 45,
+      "full_control_mae_by_end_mm": {
+        "current_cg_center_active": {
+          "front": 256.1927,
+          "rear": 257.0927
+        },
+        "equal_factory_total": {
+          "front": 196.0033,
+          "rear": 196.85
+        },
+        "normalized_active_total": {
+          "front": 23.1156,
+          "rear": 22.7629
+        },
+        "normalized_factory_total": {
+          "front": 23.0929,
+          "rear": 22.7323
+        },
+        "raw_donor": {
+          "front": 19.0013,
+          "rear": 82.998
+        }
+      },
+      "full_control_mae_mm": {
+        "current_cg_center_active": 256.6427,
+        "equal_factory_total": 196.4267,
+        "normalized_active_total": 22.9393,
+        "normalized_factory_total": 22.9126,
+        "raw_donor": 50.9997
+      },
+      "full_control_rows": 3,
+      "measured_native_source_strength": {
+        "native XRSC wheel anchors with pinned preview body nodes": 60
+      },
+      "median_abs_closure_mm": [
+        8.950371,
+        4.153495,
+        10.723817
+      ],
+      "native_endpoint_checks_within_1um": 120,
+      "status": {
+        "measured": 60,
+        "two-wheel model": 4
+      },
+      "thresholds": {
+        "25": {
+          "controlled": 1,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 213.08,
+              "rear": 215.78
+            },
+            "equal_factory_total": {
+              "front": 149.86,
+              "rear": 152.4
+            },
+            "normalized_active_total": {
+              "front": 1.879,
+              "rear": 0.821
+            },
+            "normalized_factory_total": {
+              "front": 1.8109,
+              "rear": 0.7291
+            },
+            "raw_donor": {
+              "front": 3.6564,
+              "rear": 3.2185
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 214.43,
+            "equal_factory_total": 151.13,
+            "normalized_active_total": 1.35,
+            "normalized_factory_total": 1.27,
+            "raw_donor": 3.4374
+          },
+          "exclusion_adjusted": 30,
+          "geometric": 35
+        },
+        "50": {
+          "controlled": 1,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 213.08,
+              "rear": 215.78
+            },
+            "equal_factory_total": {
+              "front": 149.86,
+              "rear": 152.4
+            },
+            "normalized_active_total": {
+              "front": 1.879,
+              "rear": 0.821
+            },
+            "normalized_factory_total": {
+              "front": 1.8109,
+              "rear": 0.7291
+            },
+            "raw_donor": {
+              "front": 3.6564,
+              "rear": 3.2185
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 214.43,
+            "equal_factory_total": 151.13,
+            "normalized_active_total": 1.35,
+            "normalized_factory_total": 1.27,
+            "raw_donor": 3.4374
+          },
+          "exclusion_adjusted": 43,
+          "geometric": 48
+        },
+        "75": {
+          "controlled": 1,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 213.08,
+              "rear": 215.78
+            },
+            "equal_factory_total": {
+              "front": 149.86,
+              "rear": 152.4
+            },
+            "normalized_active_total": {
+              "front": 1.879,
+              "rear": 0.821
+            },
+            "normalized_factory_total": {
+              "front": 1.8109,
+              "rear": 0.7291
+            },
+            "raw_donor": {
+              "front": 3.6564,
+              "rear": 3.2185
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 214.43,
+            "equal_factory_total": 151.13,
+            "normalized_active_total": 1.35,
+            "normalized_factory_total": 1.27,
+            "raw_donor": 3.4374
+          },
+          "exclusion_adjusted": 48,
+          "geometric": 54
+        },
+        "100": {
+          "controlled": 1,
+          "controlled_mae_by_end_mm": {
+            "current_cg_center_active": {
+              "front": 213.08,
+              "rear": 215.78
+            },
+            "equal_factory_total": {
+              "front": 149.86,
+              "rear": 152.4
+            },
+            "normalized_active_total": {
+              "front": 1.879,
+              "rear": 0.821
+            },
+            "normalized_factory_total": {
+              "front": 1.8109,
+              "rear": 0.7291
+            },
+            "raw_donor": {
+              "front": 3.6564,
+              "rear": 3.2185
+            }
+          },
+          "controlled_mae_mm": {
+            "current_cg_center_active": 214.43,
+            "equal_factory_total": 151.13,
+            "normalized_active_total": 1.35,
+            "normalized_factory_total": 1.27,
+            "raw_donor": 3.4374
+          },
+          "exclusion_adjusted": 51,
+          "geometric": 57
+        }
+      }
+    }
+  },
+  "negatives": {
+    "midnight-club-3-remix/mc3_vp_impalass_cop_a_96": {
+      "alias_front_shift_mm": 70.370174,
+      "excluded": true,
+      "id": "midnight-club-3-remix/mc3_vp_impalass_cop_a_96",
+      "reason": "Exact native COP body is distinct and does not carry the same stock body.",
+      "reference_family": "1996 Chevrolet Impala SS WX3",
+      "would_pass_geometry_mm": []
+    },
+    "midnight-club-3-remix/mc3_vp_impalass_cop_d_96": {
+      "alias_front_shift_mm": 70.370174,
+      "excluded": true,
+      "id": "midnight-club-3-remix/mc3_vp_impalass_cop_d_96",
+      "reason": "Exact native COP body is distinct and does not carry the same stock body.",
+      "reference_family": "1996 Chevrolet Impala SS WX3",
+      "would_pass_geometry_mm": []
+    },
+    "midnight-club-3-remix/mc3_vp_impalass_cop_s_96": {
+      "alias_front_shift_mm": 70.370174,
+      "excluded": true,
+      "id": "midnight-club-3-remix/mc3_vp_impalass_cop_s_96",
+      "reason": "Exact native COP body is distinct and does not carry the same stock body.",
+      "reference_family": "1996 Chevrolet Impala SS WX3",
+      "would_pass_geometry_mm": []
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_s600_07_dub": {
+      "alias_front_shift_mm": -23.219952,
+      "excluded": true,
+      "id": "midnight-club-los-angeles/mcla_vp_mbz_s600_07_dub",
+      "reason": "DUB front and rear kit. Standard brochure overhang must not transfer despite close active closure.",
+      "reference_family": "2007 Mercedes-Benz S600 US W221 long-wheelbase",
+      "would_pass_geometry_mm": [
+        25,
+        50,
+        75,
+        100
+      ]
+    }
+  },
+  "panels": {
+    "conditional_transfers": [
+      {
+        "closure_mm": [
+          -0.4628906250001563,
+          2.799987797175163e-05,
+          -0.46291862487812807
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            149.6672,
+            -157.2772
+          ],
+          "equal_factory_total": [
+            93.0,
+            -92.0
+          ],
+          "normalized_active_total": [
+            13.638912,
+            -21.248912
+          ],
+          "normalized_factory_total": [
+            17.624847,
+            -16.624847
+          ],
+          "raw_donor": [
+            13.853217,
+            -21.000299
+          ]
+        },
+        "factory_family": "2006 Dodge Charger factory police-body reference",
+        "factory_mm": {
+          "front": 924,
+          "length": 5082,
+          "rear": 1109,
+          "wheelbase": 3048
+        },
+        "geometric_pass_thresholds_mm": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-3-remix/mc3_vp_d_charger_06",
+        "source": "https://legalteklx.com/old/graphics/mod_guides/charger_magnum2006.pdf#page=5",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          7.549983978271335,
+          -0.6099720001220277,
+          8.159955978393363
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            214.92,
+            -213.92
+          ],
+          "equal_factory_total": [
+            93.0,
+            -92.0
+          ],
+          "normalized_active_total": [
+            25.155228,
+            -24.155228
+          ],
+          "normalized_factory_total": [
+            25.155228,
+            -24.155228
+          ],
+          "raw_donor": [
+            21.347428,
+            -28.507384
+          ]
+        },
+        "factory_family": "2006 Dodge Charger factory police-body reference",
+        "factory_mm": {
+          "front": 924,
+          "length": 5082,
+          "rear": 1109,
+          "wheelbase": 3048
+        },
+        "geometric_pass_thresholds_mm": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+        "source": "https://legalteklx.com/old/graphics/mod_guides/charger_magnum2006.pdf#page=5",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          -26.205078124999837,
+          18.17400360107424,
+          -44.37908172607408
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            104.47,
+            -104.47
+          ],
+          "equal_factory_total": [
+            25.0,
+            -25.0
+          ],
+          "normalized_active_total": [
+            -6.149655,
+            6.149655
+          ],
+          "normalized_factory_total": [
+            -6.149655,
+            6.149655
+          ],
+          "raw_donor": [
+            15.207119,
+            29.171963
+          ]
+        },
+        "factory_family": "European Nissan Z33 350Z A/A01",
+        "factory_mm": {
+          "front": 805,
+          "length": 4310,
+          "rear": 855,
+          "wheelbase": 2650
+        },
+        "geometric_pass_thresholds_mm": [
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-3-remix/mc3_vp_350z_04",
+        "source": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          -22.42363548278803,
+          19.17400360107413,
+          -41.59763908386216
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            80.0,
+            -76.0
+          ],
+          "equal_factory_total": [
+            25.0,
+            -25.0
+          ],
+          "normalized_active_total": [
+            -5.000004,
+            9.000004
+          ],
+          "normalized_factory_total": [
+            -6.923081,
+            6.923081
+          ],
+          "raw_donor": [
+            14.99886,
+            30.598779
+          ]
+        },
+        "factory_family": "European Nissan Z33 350Z A/A01",
+        "factory_mm": {
+          "front": 805,
+          "length": 4310,
+          "rear": 855,
+          "wheelbase": 2650
+        },
+        "geometric_pass_thresholds_mm": [
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_nsn_350z_06",
+        "source": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json",
+        "source_exclusions": []
+      }
+    ],
+    "independent_factory": [
+      {
+        "closure_mm": [
+          6.635742187500071,
+          16.999956130981264,
+          -10.364213943481193
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            312.42,
+            -312.928
+          ],
+          "equal_factory_total": [
+            254.0,
+            -254.508
+          ],
+          "normalized_active_total": [
+            23.235221,
+            -23.743221
+          ],
+          "normalized_factory_total": [
+            23.235221,
+            -23.743221
+          ],
+          "raw_donor": [
+            27.309548,
+            -17.453334
+          ]
+        },
+        "factory_family": "1957 Chevrolet passenger Bel Air",
+        "factory_mm": {
+          "front": 825.5,
+          "length": 5080.0,
+          "rear": 1334.008,
+          "wheelbase": 2921.0
+        },
+        "geometric_pass_thresholds_mm": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-3-remix/mc3_vp_belair_57",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1957-Chevrolet.pdf#page=16",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          21.702304687499563,
+          -26.99994640350356,
+          48.70225109100312
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            96.774,
+            -96.774
+          ],
+          "equal_factory_total": [
+            46.99,
+            -46.99
+          ],
+          "normalized_active_total": [
+            0.852493,
+            -0.852493
+          ],
+          "normalized_factory_total": [
+            0.852493,
+            -0.852493
+          ],
+          "raw_donor": [
+            -22.446735,
+            -26.255517
+          ]
+        },
+        "factory_family": "1968 Corvette C3",
+        "factory_mm": {
+          "front": 1021.08,
+          "length": 4625.339999999999,
+          "rear": 1115.06,
+          "wheelbase": 2489.2
+        },
+        "geometric_pass_thresholds_mm": [
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-3-remix/mc3_vp_corvette_68",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1968-Chevrolet-Corvette.pdf#page=20",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          25.725703125000443,
+          0.1809642791750221,
+          25.54473884582542
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            186.436,
+            -186.436
+          ],
+          "equal_factory_total": [
+            129.54,
+            -129.54
+          ],
+          "normalized_active_total": [
+            -13.348144,
+            13.348144
+          ],
+          "normalized_factory_total": [
+            -13.348144,
+            13.348144
+          ],
+          "raw_donor": [
+            -24.433866,
+            -1.110873
+          ]
+        },
+        "factory_family": "1970 Chevrolet Chevelle Sport Coupe",
+        "factory_mm": {
+          "front": 952.5,
+          "length": 5008.879999999999,
+          "rear": 1211.58,
+          "wheelbase": 2844.7999999999997
+        },
+        "geometric_pass_thresholds_mm": [
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-3-remix/mc3_vp_d_chevelle_70",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=42",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          167.380194549561,
+          95.70789794921896,
+          71.67229660034202
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            186.436,
+            -186.436
+          ],
+          "equal_factory_total": [
+            129.54,
+            -129.54
+          ],
+          "normalized_active_total": [
+            10.709828,
+            -10.709828
+          ],
+          "normalized_factory_total": [
+            10.709828,
+            -10.709828
+          ],
+          "raw_donor": [
+            -21.190777,
+            -50.48152
+          ]
+        },
+        "factory_family": "1970 Chevrolet Chevelle Sport Coupe",
+        "factory_mm": {
+          "front": 952.5,
+          "length": 5008.879999999999,
+          "rear": 1211.58,
+          "wheelbase": 2844.7999999999997
+        },
+        "geometric_pass_thresholds_mm": [],
+        "id": "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Chevelle.pdf#page=42",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          148.23246093749987,
+          77.80349740982074,
+          70.42896352767913
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            369.062,
+            -369.062
+          ],
+          "equal_factory_total": [
+            308.61,
+            -308.61
+          ],
+          "normalized_active_total": [
+            -43.605918,
+            43.605918
+          ],
+          "normalized_factory_total": [
+            -43.605918,
+            43.605918
+          ],
+          "raw_donor": [
+            -68.076482,
+            -2.352482
+          ]
+        },
+        "factory_family": "1964 Chevrolet Impala non-wagon",
+        "factory_mm": {
+          "front": 845.8199999999999,
+          "length": 5331.46,
+          "rear": 1463.04,
+          "wheelbase": 3022.6
+        },
+        "geometric_pass_thresholds_mm": [],
+        "id": "midnight-club-3-remix/mc3_vp_impala_64",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1964-Chevrolet.pdf#page=17",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          447.7047929382323,
+          220.2540088653566,
+          227.45078407287568
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            369.062,
+            -369.062
+          ],
+          "equal_factory_total": [
+            308.61,
+            -308.61
+          ],
+          "normalized_active_total": [
+            56.758036,
+            -56.758036
+          ],
+          "normalized_factory_total": [
+            56.758036,
+            -56.758036
+          ],
+          "raw_donor": [
+            -32.156875,
+            -195.293909
+          ]
+        },
+        "factory_family": "1964 Chevrolet Impala non-wagon",
+        "factory_mm": {
+          "front": 845.8199999999999,
+          "length": 5331.46,
+          "rear": 1463.04,
+          "wheelbase": 3022.6
+        },
+        "geometric_pass_thresholds_mm": [],
+        "id": "midnight-club-los-angeles/mcla_vpd_chv_impala_64",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1964-Chevrolet.pdf#page=17",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          25.914062500000057,
+          -136.46595954895037,
+          162.38002204895042
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            349.53325,
+            -349.53325
+          ],
+          "equal_factory_total": [
+            188.0,
+            -188.0
+          ],
+          "normalized_active_total": [
+            -20.846092,
+            20.846092
+          ],
+          "normalized_factory_total": [
+            -20.846092,
+            20.846092
+          ],
+          "raw_donor": [
+            -88.438496,
+            -73.941526
+          ]
+        },
+        "factory_family": "1996 Chevrolet Impala SS WX3",
+        "factory_mm": {
+          "front": 1059,
+          "length": 5439,
+          "rear": 1435,
+          "wheelbase": 2945
+        },
+        "geometric_pass_thresholds_mm": [],
+        "id": "midnight-club-3-remix/mc3_vp_impalass_96",
+        "source": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Impala.pdf#page=39",
+        "source_exclusions": []
+      },
+      {
+        "closure_mm": [
+          20.566923141479343,
+          16.39203071594242,
+          4.174892425536925
+        ],
+        "errors_mm": {
+          "current_cg_center_active": [
+            213.08,
+            -215.78
+          ],
+          "equal_factory_total": [
+            149.86,
+            -152.4
+          ],
+          "normalized_active_total": [
+            -1.879017,
+            -0.820983
+          ],
+          "normalized_factory_total": [
+            -1.8109,
+            -0.7291
+          ],
+          "raw_donor": [
+            -3.656395,
+            -3.218498
+          ]
+        },
+        "factory_family": "2007 Mercedes-Benz S600 US W221 long-wheelbase",
+        "factory_mm": {
+          "front": 871.2199999999999,
+          "length": 5207.0,
+          "rear": 1173.48,
+          "wheelbase": 3164.8399999999997
+        },
+        "geometric_pass_thresholds_mm": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "id": "midnight-club-los-angeles/mcla_vp_mbz_s600_07",
+        "source": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=43",
+        "source_exclusions": []
+      }
+    ]
+  },
+  "source_sha256": {
+    "model_receipt": "49584419a9dd1286f63858ac7b518240124e6d2723a167693410133d097d3d94",
+    "oem_controls": "e454154a64231572d220c1ac6bbcabc512a9e16327444d1121ed1f6788345f92"
+  }
+}
