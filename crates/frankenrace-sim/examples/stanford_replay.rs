@@ -61,6 +61,8 @@ impl Chassis {
             width_m: 1.8,
             visible_width_m: 1.8,
             wheelbase_m: self.wheelbase,
+            front_overhang_fraction: None,
+            front_overhang_source: None,
             front_track_m: self.track_front,
             rear_track_m: self.track_rear,
             steering_lock_rad: STEER_LIMIT_RAD,

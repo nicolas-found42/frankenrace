@@ -1,13 +1,13 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 24292,
+  "field_checks": 24616,
   "checks_by_input_layer": {
     "MC3": 364,
     "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 18167,
+    "donor": 18483,
     "donor estimate": 233,
-    "external": 3604,
+    "external": 3612,
     "external estimate": 89,
     "hybrid chart": 2,
     "mesh": 455,
@@ -23,8 +23,9 @@
     "electric_drive": 1,
     "final_drive": 1149,
     "front_drive_fraction": 1228,
+    "front_overhang_fraction": 323,
     "front_track_m": 1202,
-    "front_weight": 752,
+    "front_weight": 753,
     "gear_count": 1234,
     "gears": 1144,
     "gearset_reduction": 25,
@@ -88,13 +89,17 @@
       "external estimate": 34,
       "qualified bulk": 6
     },
+    "front_overhang_fraction": {
+      "donor": 316,
+      "external": 7
+    },
     "front_track_m": {
       "donor": 1146,
       "external": 56
     },
     "front_weight": {
       "donor": 725,
-      "external": 24,
+      "external": 25,
       "external estimate": 3
     },
     "gear_count": {
@@ -233,6 +238,25 @@
       "mesh": 99,
       "qualified bulk": 5
     }
+  },
+  "model_body_center_checks_by_method": {
+    "CG-centered model fallback": 939,
+    "model derived from donor": 316,
+    "model derived from external": 7
+  },
+  "active_front_overhang_sources": {
+    "Chevrolet 1967 Corvette engineering exterior dimensions": 1,
+    "Chevrolet 1996 Corvette AAMA exterior dimensions": 1,
+    "Chevrolet 1997 Camaro AAMA exterior dimensions": 1,
+    "Chrysler Viper GTS FIA GT2-005 body dimensions": 1,
+    "Fuji GC8 FIA A-5480 body dimensions": 1,
+    "GT1 original render body LOD0 and CAR wheel anchors": 316,
+    "Mitsubishi CN9A FIA A-5559 body dimensions": 1,
+    "Nissan BNR32 FIA A-5405 body dimensions": 1
+  },
+  "model_body_center_front_weight_sources": {
+    "external": 1,
+    "model fallback": 322
   },
   "mismatches": []
 }

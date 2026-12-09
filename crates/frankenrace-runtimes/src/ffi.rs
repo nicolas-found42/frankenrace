@@ -88,6 +88,8 @@ pub struct CarCollisionBody {
     /// Half extents in world units.
     pub half_length: f64,
     pub half_width: f64,
+    /// Signed distance forward from the CG to the box center, in world units.
+    pub center_offset: f64,
     pub mass_kg: f64,
     pub pit_phase: i32,
     pub is_player: i32,
@@ -431,6 +433,68 @@ mod collision_tests {
         assert!((actual - expected).abs() < 1e-8, "{actual} != {expected}");
     }
 
+    fn documented_c4(x: f64, y: f64, offset: f64) -> CarCollisionBody {
+        // Chevrolet L101/L104/L105, with the project's 0.52 modeled front fraction.
+        CarCollisionBody {
+            x, y, mass_kg: 1460.0, half_length: 4.535 / 2.0,
+            half_width: 1.796 / 2.0, center_offset: offset,
+            ..CarCollisionBody::default()
+        }
+    }
+
+    #[test]
+    fn offset_box_bumper_front_rear_and_portable_agreement() {
+        let c = (0.5 - 0.52) * 2.444 + (1.056 - 1.035) / 2.0;
+        let (front, rear) = ((1.0 - 0.52) * 2.444 + 1.056, 0.52 * 2.444 + 1.035);
+        close(front, 4.535 / 2.0 + c);
+        close(rear, 4.535 / 2.0 - c);
+        for (facing, gap, offset, expected) in [
+            (0.0, 4.50, 0.0, true),
+            (0.0, 4.50, c, false),
+            (0.0, 2.0 * front - 0.01, c, true),
+            (std::f64::consts::PI, 4.58, 0.0, false),
+            (std::f64::consts::PI, 4.58, c, true),
+            (std::f64::consts::PI, 2.0 * rear + 0.01, c, false),
+        ] {
+            let mut cars = [documented_c4(0.0, 0.0, offset), documented_c4(gap, 0.0, offset)];
+            cars[0].angle = facing;
+            cars[1].angle = facing + std::f64::consts::PI;
+            cars[0].vx = 2.0;
+            solve_with_parity(&mut cars);
+            assert_eq!(cars[1].vx > 0.0, expected);
+            close(cars[0].vx + cars[1].vx, 2.0);
+            close(cars[0].ang_vel, 0.0);
+            close(cars[1].ang_vel, 0.0);
+        }
+
+        // Same model and direction: its front and the other's rear sum to L.
+        let mut cars = [documented_c4(0.0, 0.0, c), documented_c4(4.52, 0.0, c)];
+        cars[0].vx = 2.0;
+        solve_with_parity(&mut cars);
+        assert!(cars[1].vx > 0.0);
+    }
+
+    #[test]
+    fn offset_boxes_do_not_spin_in_a_symmetric_side_impact() {
+        let c = (0.5 - 0.52) * 2.444 + (1.056 - 1.035) / 2.0;
+        let m = 1460.0;
+        let inertia = m * (4.535_f64.powi(2) + 1.796_f64.powi(2)) / 12.0;
+        let j = (1.0 + 0.45) * 2.0 / (2.0 / m);
+        for side in [-1.0, 1.0] {
+            let mut cars = [documented_c4(0.0, 0.0, c), documented_c4(0.0, side * 1.78, c)];
+            cars[0].vy = side * 2.0;
+            solve_with_parity(&mut cars);
+            close(cars[0].ang_vel, 0.0);
+            close(cars[1].ang_vel, 0.0);
+            close(cars[1].vy, side * j / m);
+            close(cars[0].vy + cars[1].vy, side * 2.0);
+            close(cars[0].ang_vel + cars[1].ang_vel, 0.0);
+            let energy: f64 = cars.iter().map(|car| 0.5 * (m * (car.vx.powi(2) + car.vy.powi(2))
+                + inertia * car.ang_vel.powi(2))).sum();
+            assert!(energy <= 0.5 * m * 4.0);
+        }
+    }
+
     fn solve_with_parity(cars: &mut [CarCollisionBody]) -> Vec<CollisionSparkEvent> {
         let mut portable_cars = cars.to_vec();
         let portable_events = wasm_fallbacks::resolve_car_collisions(&mut portable_cars);
@@ -522,10 +586,16 @@ mod collision_tests {
         assert!(final_energy < energy);
         assert!(pair.iter().all(|car| car.ang_vel > 0.0));
         assert_eq!(events.len(), 1);
-        close(events[0].hit_y, 4.0);
-        let contact_speed_after =
-            pair[1].vx - pair[0].vx + 4.0 * (pair[0].ang_vel + pair[1].ang_vel);
-        close(contact_speed_after, 45.0);
+        // Both faces rebound at the same rate, so both cars have the same
+        // yaw rate. Equal torque/I fixes the resultant point across the face.
+        close(pair[0].ang_vel, pair[1].ang_vel);
+        close(events[0].hit_y, b.y * a.mass_kg / (a.mass_kg + b.mass_kg));
+        for endpoint_y in [-2.0, 10.0] {
+            let separation = pair[1].vx - pair[0].vx
+                - pair[1].ang_vel * (endpoint_y - b.y)
+                + pair[0].ang_vel * (endpoint_y - a.y);
+            close(separation, 45.0);
+        }
 
         let mut reversed = [b, a];
         solve_with_parity(&mut reversed);
@@ -548,7 +618,7 @@ mod collision_tests {
         let mut pair = [a, b];
         let events = solve_with_parity(&mut pair);
         assert_eq!(events.len(), 1);
-        close(events[0].strength, 40.0 / 280.0);
+        close(events[0].strength, 100.0 / 280.0);
         assert!(pair[0].vx < 0.0 && pair[1].vx > 0.0);
         let (px, py, angular, energy) = momentum_and_energy(&pair);
         close(px, 0.0);
@@ -558,10 +628,61 @@ mod collision_tests {
     }
 
     #[test]
+    fn approaching_end_resolves_when_offset_face_midpoint_is_separating() {
+        let mut a = CarCollisionBody {
+            mass_kg: 1460.0,
+            half_length: 2.15,
+            half_width: 0.9,
+            center_offset: -0.20,
+            ang_vel: 1.0,
+            ..CarCollisionBody::default()
+        };
+        let b = CarCollisionBody {
+            y: 1.77,
+            vy: -0.06,
+            mass_kg: 1500.0,
+            half_length: 2.20,
+            center_offset: -0.16,
+            ang_vel: 0.0,
+            ..a
+        };
+        // Shared side face spans x=-2.35 to 1.95 m and midpoint x=-0.20.
+        close(b.vy - a.vy + a.ang_vel * 0.20, 0.14);
+        close(b.vy - a.vy - a.ang_vel * 1.95, -2.01);
+        let (px, py, angular, energy) = momentum_and_energy(&[a, b]);
+        let mut pair = [a, b];
+        solve_with_parity(&mut pair);
+        assert!(pair[0].ang_vel < a.ang_vel);
+        assert!(pair[1].vy > b.vy);
+        for x in [-2.35, 1.95] {
+            let separation = pair[1].vy - pair[0].vy
+                + x * (pair[1].ang_vel - pair[0].ang_vel);
+            assert!(separation >= -1e-12);
+        }
+        let (after_px, after_py, after_angular, after_energy) = momentum_and_energy(&pair);
+        close(after_px, px);
+        close(after_py, py);
+        close(after_angular, angular);
+        assert!(after_energy < energy);
+
+        a.center_offset = 0.0;
+        let mut centered_pair = [
+            a,
+            CarCollisionBody {
+                center_offset: 0.0,
+                ..b
+            },
+        ];
+        solve_with_parity(&mut centered_pair);
+        assert!(centered_pair[1].vy > b.vy);
+    }
+
+    #[test]
     fn world_unit_contact_yields_si_angular_impulse() {
         let scale = 10.11;
-        // Parallel 5 m by 2 m bodies overlap by 0.2 m in x. The normal
-        // impulse acts at the midpoint of their faces' y overlap.
+        // Parallel 5 m by 2 m bodies overlap by 0.2 m in x. Simultaneous
+        // rebound at both ends makes the yaw rates equal, placing the
+        // resultant normal impulse at the inertia-weighted lateral point.
         let mut a = body(-2.4 * scale, 0.0, 1000.0);
         let mut b = body(2.4 * scale, 0.8 * scale, 2100.0);
         for body in [&mut a, &mut b] {
@@ -576,7 +697,9 @@ mod collision_tests {
         let mut total_spin_impulse = 0.0;
         for (index, (after, before)) in pair.iter().zip([a, b]).enumerate() {
             let momentum_change_x_ns = before.mass_kg * (after.vx - before.vx) / scale;
-            let contact_arm_y_m = if index == 0 { 0.4 } else { -0.4 };
+            let center_of_pressure_y_m = 0.8 * a.mass_kg / (a.mass_kg + b.mass_kg);
+            let car_y_m = if index == 0 { 0.0 } else { 0.8 };
+            let contact_arm_y_m = center_of_pressure_y_m - car_y_m;
             let torque_impulse_nms = -contact_arm_y_m * momentum_change_x_ns;
             let inertia_kg_m2 = before.mass_kg * (25.0 + 4.0) / 12.0;
             let spin_impulse_nms = inertia_kg_m2 * (after.ang_vel - before.ang_vel);

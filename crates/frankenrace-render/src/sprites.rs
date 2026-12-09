@@ -486,7 +486,11 @@ pub fn draw_car_model<S: PaintSink + ?Sized>(
     roof_signal: i32,
 ) {
     let base_xf = cam_xf * Affine::translate((car_x, car_y)) * Affine::rotate(car_angle);
-    let car_xf = base_xf * susp_xf;
+    let body_shift = Affine::translate((
+        spec.running_gear().body_center_offset_m() * frankenrace_sim::WORLD_UNITS_PER_METER,
+        0.0,
+    ));
+    let car_xf = base_xf * susp_xf * body_shift;
 
     let Some(sprite_set) = sprites.get_car(spec) else {
         draw_car_vector(
@@ -596,6 +600,7 @@ pub fn draw_car_model<S: PaintSink + ?Sized>(
         let cast_xf = cam_xf
             * Affine::translate((car_x + sun_dx, car_y + sun_dy))
             * Affine::rotate(car_angle)
+            * body_shift
             * Affine::scale_non_uniform(sh_sx * 1.03, sh_sy * 1.03)
             * Affine::translate((
                 -(sprite_set.shadow.width as f64) * 0.5,
@@ -614,7 +619,7 @@ pub fn draw_car_model<S: PaintSink + ?Sized>(
         LightMode::Dusk => 0.64f32,
         LightMode::Night => 0.80f32,
     };
-    let ao_xf = base_xf
+    let ao_xf = base_xf * body_shift
         * Affine::scale_non_uniform(sh_sx * 1.04, sh_sy * 1.04)
         * Affine::translate((
             -(sprite_set.shadow.width as f64) * 0.5,

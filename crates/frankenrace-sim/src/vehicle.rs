@@ -34,6 +34,9 @@ pub struct RunningGear {
     pub width_m: f64,
     pub visible_width_m: f64,
     pub wheelbase_m: f64,
+    /// Front bumper-to-axle share of the total front and rear overhang.
+    pub front_overhang_fraction: Option<f64>,
+    pub front_overhang_source: Option<&'static str>,
     /// Nominal front wheel-center spacing. Absent when the selected sources omit it.
     pub front_track_m: Option<f64>,
     pub rear_track_m: f64,
@@ -94,6 +97,8 @@ struct Fields {
     width_m: Option<f64>,
     width_with_mirrors_m: Option<f64>,
     wheelbase_m: Option<f64>,
+    front_overhang_fraction: Option<f64>,
+    front_overhang_source: Option<String>,
     front_track_m: Option<f64>,
     rear_track_m: Option<f64>,
     steering_lock_rad: Option<f64>,
@@ -200,6 +205,8 @@ impl RunningGear {
             motorcycle_fuel_l: 0.0,
             motorcycle_fluids_and_battery_kg: 0.0,
             wheelbase_m: car.length_m * 0.60,
+            front_overhang_fraction: None,
+            front_overhang_source: None,
             front_track_m: None,
             rear_track_m: 0.0,
             steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
@@ -253,6 +260,10 @@ impl RunningGear {
             {
                 v.torque_curve = curve;
             }
+        }
+        if v.is_motorcycle || v.length_m <= v.wheelbase_m {
+            v.front_overhang_fraction = None;
+            v.front_overhang_source = None;
         }
         if v.redline_rpm <= 0.0 {
             v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
@@ -328,6 +339,29 @@ impl RunningGear {
     /// Planar rectangular chassis inertia, also used by the contact solver.
     pub fn yaw_inertia_kg_m2(&self) -> f64 {
         self.operating_mass_kg() * (self.length_m.powi(2) + self.width_m.powi(2)) / 12.0
+    }
+
+    /// Signed forward distance from the center of mass to the rectangular body midpoint.
+    pub fn body_center_offset_m(&self) -> f64 {
+        let Some(front_share) = self.front_overhang_fraction else {
+            return 0.0;
+        };
+        let total_overhang = self.length_m - self.wheelbase_m;
+        if self.is_motorcycle || total_overhang <= 0.0 || !(front_share > 0.0 && front_share < 1.0) {
+            return 0.0;
+        }
+        // The rear axle lies front_weight * wheelbase behind the CG, and the
+        // bumpers extend past each axle according to the measured overhang share.
+        (0.5 - self.front_weight) * self.wheelbase_m + (front_share - 0.5) * total_overhang
+    }
+
+    pub fn body_center_m(&self, cg_m: [f64; 2], heading_rad: f64) -> [f64; 2] {
+        let offset = self.body_center_offset_m();
+        if offset == 0.0 {
+            return cg_m;
+        }
+        let (sin, cos) = heading_rad.sin_cos();
+        [cg_m[0] + offset * cos, cg_m[1] + offset * sin]
     }
 
     /// Nominal front wheel centers in the ground plane, positive then negative body-lateral offset.
@@ -459,6 +493,13 @@ impl RunningGear {
         if let Some(load) = f.road_load {
             self.road_load = Some(load);
         }
+        if let Some(front_share) = f.front_overhang_fraction {
+            self.front_overhang_fraction =
+                (front_share > 0.0 && front_share < 1.0).then_some(front_share);
+            self.front_overhang_source = self
+                .front_overhang_fraction
+                .and(f.front_overhang_source.as_deref());
+        }
         if let Some(track) = f.front_track_m.filter(|value| value.is_finite() && *value > 0.0) {
             self.front_track_m = Some(track);
         }
@@ -533,6 +574,58 @@ impl RunningGear {
 mod tests {
     use super::*;
     use crate::car_catalog;
+
+    #[test]
+    fn sourced_body_reach_is_measured_from_the_same_cg_as_wheel_and_steering_geometry() {
+        let mut gear = car_catalog()
+            .by_id("gran-turismo/gt_simulation_ccrcn")
+            .unwrap()
+            .running_gear();
+        gear.front_overhang_fraction = None;
+        gear.length_m = 4.535;
+        gear.wheelbase_m = 2.444;
+        gear.front_weight = 0.52;
+        let cg = [12.0, -3.0];
+        assert_eq!(gear.body_center_m(cg, 0.4), cg);
+        let before = gear.front_wheel_centers_m(cg, std::f64::consts::FRAC_PI_2);
+        let steer_before = gear.ideal_front_steer_angles_rad(0.3);
+
+        // Chevrolet L104 and L105, with the existing modeled axle load.
+        gear.front_overhang_fraction = Some(1.056 / (1.056 + 1.035));
+        let offset = gear.body_center_offset_m();
+        let front = (1.0 - gear.front_weight) * gear.wheelbase_m + 1.056;
+        let rear = gear.front_weight * gear.wheelbase_m + 1.035;
+        assert!((offset + gear.length_m * 0.5 - front).abs() < 1e-12);
+        assert!((gear.length_m * 0.5 - offset - rear).abs() < 1e-12);
+        let body = gear.body_center_m(cg, std::f64::consts::FRAC_PI_2);
+        assert!((body[0] - cg[0]).abs() < 1e-12);
+        assert!((body[1] - cg[1] - offset).abs() < 1e-12);
+        assert_eq!(gear.front_wheel_centers_m(cg, std::f64::consts::FRAC_PI_2), before);
+        assert_eq!(gear.ideal_front_steer_angles_rad(0.3), steer_before);
+        assert_eq!(gear.ideal_front_steer_angles_rad(-0.3), steer_before.map(|x| [-x[1], -x[0]]));
+
+        let track = frankenrace_runtimes::ffi::c_build_track();
+        let mut centered = crate::physics::create_car(&track, crate::CAR_DEFS[0], 0);
+        centered.throttle = 0.8;
+        centered.steer = 0.2;
+        let mut shifted = centered.clone();
+        let mut legacy = gear;
+        legacy.front_overhang_fraction = None;
+        for _ in 0..120 {
+            crate::dynamics::advance(&mut centered, &legacy, 1.0, false, 0.0, f64::INFINITY, 1.0 / 120.0);
+            crate::dynamics::advance(&mut shifted, &gear, 1.0, false, 0.0, f64::INFINITY, 1.0 / 120.0);
+        }
+        assert_eq!((centered.x, centered.y, centered.angle, centered.vx, centered.vy, centered.wheel_angle),
+                   (shifted.x, shifted.y, shifted.angle, shifted.vx, shifted.vy, shifted.wheel_angle));
+
+        gear.front_overhang_fraction = Some(0.5);
+        assert!((gear.body_center_offset_m() - (0.5 - gear.front_weight) * gear.wheelbase_m).abs() < 1e-12);
+        gear.front_overhang_fraction = Some(1.0);
+        assert_eq!(gear.body_center_offset_m(), 0.0);
+        gear.front_overhang_fraction = Some(0.5);
+        gear.length_m = gear.wheelbase_m;
+        assert_eq!(gear.body_center_offset_m(), 0.0);
+    }
 
     #[test]
     fn sourced_front_track_resolves_both_wheels_and_mirrored_steer() {

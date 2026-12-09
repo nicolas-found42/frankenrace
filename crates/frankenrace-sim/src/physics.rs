@@ -250,7 +250,8 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         stall_index: grid_index as i32,
         ai_ticks: 0,
         ai_orders: 0,
-        ai_reverse_started_s: None,
+        ai_blocked_since_s: None,
+        ai_reverse_until_s: None,
         body_roll: 0.0,
         heave: 0.0,
         impact_at: -10.0,
@@ -424,6 +425,10 @@ pub fn resolve_barrier_collision(
         basis.nfx * tx + basis.nfy * ty,
         gear.length_m,
         gear.width_m,
+    ).with_center_offset(
+        basis.nfx * nx + basis.nfy * ny,
+        basis.nfx * tx + basis.nfy * ty,
+        gear.body_center_offset_m(),
     );
     let scale = WORLD_UNITS_PER_METER;
     let penetration = if let Some(wall) = wall {

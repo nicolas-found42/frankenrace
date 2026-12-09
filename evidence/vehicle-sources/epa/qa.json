@@ -1458,9 +1458,9 @@
       "sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0"
     },
     "gt_stock": {
-      "bytes": 1034571,
+      "bytes": 1072824,
       "name": "gt_stock.json",
-      "sha256": "819dbe31506bca64aa9c9dace7ef7537896a74ecf06b7433493f4760829d2d0c"
+      "sha256": "225b7f6eff692d0a1e7fc2b34eb2336b61de080ad320b27021c3f565e65527f4"
     },
     "known_overlays": {
       "bytes": 442,
@@ -1468,9 +1468,9 @@
       "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
     },
     "vehicle_specs": {
-      "bytes": 719156,
+      "bytes": 727770,
       "name": "vehicle_specs.json",
-      "sha256": "dbb8827abc1ef6a531899ee4ae9941d0e85d3e2aa2ca0faa200c609dd5c098ef"
+      "sha256": "2e0f2102cdec7568f8f1c71178140d3b39a6ce781307b84b67d49ad41d63958d"
     }
   },
   "inputs_by_schema": {

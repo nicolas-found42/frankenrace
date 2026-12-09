@@ -58,6 +58,9 @@ fn run(hz: u32) -> serde_json::Value {
     gear.length_m = TEST_LENGTH_M;
     gear.width_m = TEST_WIDTH_M;
     gear.mass_kg = TEST_MASS_KG;
+    // The test report supplies body dimensions but no axle-to-bumper split.
+    gear.front_overhang_fraction = None;
+    gear.front_overhang_source = None;
 
     let angle = IMPACT_ANGLE_DEG.to_radians();
     let (sin, cos) = angle.sin_cos();

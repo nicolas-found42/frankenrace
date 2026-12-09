@@ -603,7 +603,13 @@ pub fn render_race_canvas(
             );
 
             if show_labels {
-                let sp = cam_xf * masonry::kurbo::Point::new(car.x, car.y);
+                let body_offset =
+                    spec.running_gear().body_center_offset_m() * WORLD_UNITS_PER_METER;
+                let (sin, cos) = car.angle.sin_cos();
+                let sp = cam_xf * masonry::kurbo::Point::new(
+                    car.x + cos * body_offset,
+                    car.y + sin * body_offset,
+                );
                 let label = if car.is_player {
                     format!("P{} YOU", car.rank)
                 } else {

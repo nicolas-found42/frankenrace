@@ -40,6 +40,8 @@ impl RaceRecorder {
             let vy = car.vy / WORLD_UNITS_PER_METER;
             let road_profile = d.road_station.and_then(|s| route.elevation_and_grade_at(s));
             let cg_m = [car.x / WORLD_UNITS_PER_METER, car.y / WORLD_UNITS_PER_METER];
+            let offset = gear.body_center_offset_m();
+            let body_m = gear.body_center_m(cg_m, car.angle);
             let mut sample = json!({
                 "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
                 "route": sim.active_route_id, "driver": car.name,
@@ -53,7 +55,7 @@ impl RaceRecorder {
                          "gravity_body_long_mps2": d.gravity_body_long_mps2},
                 "controls": {"steer": car.steer, "throttle": car.throttle, "brake": car.brake,
                              "handbrake": car.handbrake, "reverse": d.reverse_selected},
-                "pose": {"x_m": cg_m[0], "y_m": cg_m[1],
+                "pose": {"x_m": cg_m[0], "y_m": cg_m[1], "body_center_m": body_m,
                          "front_wheel_centers_m": gear.front_wheel_centers_m(cg_m, car.angle),
                          "heading_rad": car.angle, "yaw_rate_rad_s": car.ang_vel,
                          "vx_world_mps": vx, "vy_world_mps": vy},
@@ -76,6 +78,7 @@ impl RaceRecorder {
                 sample["model_inputs"] = json!({
                     "running_gear": gear,
                     "operating_mass_kg": mass,
+                    "body_center_offset_m": offset,
                     "operating_cg_height_m": gear.operating_cg_height_m(),
                     "yaw_inertia_kg_m2": yaw_inertia_kg_m2
                 });

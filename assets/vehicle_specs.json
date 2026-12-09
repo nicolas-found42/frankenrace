@@ -1,4 +1,95 @@
 {
+  "gran-turismo/gt_simulation_cc67n": {
+    "source": "GT1 stock game data + Chevrolet 1967 Corvette engineering exterior dimensions",
+    "front_overhang_fraction": 0.4137483787289235,
+    "front_overhang_source": "Chevrolet 1967 Corvette engineering exterior dimensions",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1967-Chevrolet-Corvette.pdf#page=14"
+    ],
+    "evidence": {
+      "variant": "Chevrolet MY1967 C2 19437 427 coupe exterior",
+      "overhang_basis": "Chevrolet September 1966 exterior dimensions and weights-3. Same bumper geometry table across coupe and 19467 convertible; 427 powertrain variant needs no load substitution for static horizontal extents.",
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1967-Chevrolet-Corvette.pdf#page=14"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
+  },
+  "gran-turismo/gt_simulation_c_30n": {
+    "source": "GT1 stock game data + Chevrolet 1997 Camaro AAMA exterior dimensions",
+    "front_overhang_fraction": 0.4910333048676345,
+    "front_overhang_source": "Chevrolet 1997 Camaro AAMA exterior dimensions",
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1997-Chevrolet-Camaro.pdf#page=67"
+    ],
+    "evidence": {
+      "variant": "Chevrolet MY1997 Camaro Z28 30th Anniversary coupe",
+      "overhang_basis": "30th Anniversary anchors MY1997 despite blank catalog year. AAMA-97 'COUPE & ALL' horizontal dimensions; EPA-loaded definition for height and ground clearance only.",
+      "field_sources": {
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1997-Chevrolet-Camaro.pdf#page=67"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
+  },
+  "gran-turismo/gt_simulation_mlnnn": {
+    "source": "GT1 stock game data + Mitsubishi CN9A FIA A-5559 body dimensions",
+    "front_overhang_fraction": 0.47802197802197804,
+    "front_overhang_source": "Mitsubishi CN9A FIA A-5559 body dimensions",
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601046301/homologation_form_number_5559_group_a.pdf#page=2",
+      "https://www.mitsubishi-motors.com/en/company/history/car/?year=1960s"
+    ],
+    "evidence": {
+      "variant": "Mitsubishi Lancer Evolution IV GSR CN9A Japanese road body",
+      "overhang_basis": "Original Mitsubishi/JAF CN9A geometry ±1%, not variant extensions. Manufacturer GSR and RS share base body dimensions; trim mass is not borrowed.",
+      "field_sources": {
+        "front_overhang_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1601046301/homologation_form_number_5559_group_a.pdf#page=2"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
+  },
+  "gran-turismo/gt_simulation_sipzn": {
+    "source": "GT1 stock game data + Fuji GC8 FIA A-5480 body dimensions",
+    "front_overhang_fraction": 0.4807692307692308,
+    "front_overhang_source": "Fuji GC8 FIA A-5480 body dimensions",
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1601049001/homologation_form_number_5480_group_a.pdf#page=2"
+    ],
+    "evidence": {
+      "variant": "Fuji Subaru WRX Sedan 2.0 4WD Turbo GC8",
+      "overhang_basis": "Original Fuji/JAF A5480 form p1 commercial designation explicitly includes WRX Sedan 2.0 4WD Turbo GC8. P2 road-base dimensions ±1%; superseding option, facelift or wagon variants excluded.",
+      "field_sources": {
+        "front_overhang_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1601049001/homologation_form_number_5480_group_a.pdf#page=2"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
+  },
+  "gran-turismo/gt_simulation_dvpgn": {
+    "source": "GT1 stock game data + Chrysler Viper GTS FIA GT2-005 body dimensions",
+    "front_overhang_fraction": 0.437866927592955,
+    "front_overhang_source": "Chrysler Viper GTS FIA GT2-005 body dimensions",
+    "references": [
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=2"
+    ],
+    "evidence": {
+      "variant": "Chrysler Dodge MY1996 Viper GTS US production-based coupe",
+      "overhang_basis": "Chrysler 1996 FIA GT2-005 base homologation, road-production photo and dimensions, ±1%. Bodywork option extensions and GTS-R excluded.",
+      "field_sources": {
+        "front_overhang_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1600877701/homologation_form_number_5_group_gt2.pdf#page=2"
+      },
+      "field_source_types": {
+        "front_overhang_fraction": "manufacturer_document"
+      }
+    }
+  },
   "gran-turismo-4/gt4_chev0013": {
     "source": "Chevrolet Corvette manufacturer geometry, curb axle weights and ZF gearing",
     "length_m": 4.50596,
@@ -95,7 +186,8 @@
         "width_with_mirrors_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
         "wheelbase_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
         "front_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
-        "rear_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
+        "rear_track_m": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144",
+        "front_overhang_fraction": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=144"
       },
       "field_source_types": {
         "redline_rpm": "manufacturer_document",
@@ -104,17 +196,21 @@
         "width_with_mirrors_m": "manufacturer_document",
         "wheelbase_m": "manufacturer_document",
         "front_track_m": "manufacturer_document",
-        "rear_track_m": "manufacturer_document"
+        "rear_track_m": "manufacturer_document",
+        "front_overhang_fraction": "manufacturer_document"
       },
       "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade.",
-      "geometry_basis": "Base coupe body-only width W103 and outside-mirror width W410. Track is J1100 W101/W102 wheel-center tread. The matched manual LT4 is outside the LT1 automatic curb mass row."
+      "geometry_basis": "Base coupe body-only width W103 and outside-mirror width W410. Track is J1100 W101/W102 wheel-center tread. The matched manual LT4 is outside the LT1 automatic curb mass row.",
+      "overhang_basis": "AAMA 1996 L101/L103/L104/L105. No loading assumption beyond factory nominal. EPA-loaded footnote applies to height and ground clearance."
     },
     "length_m": 4.535,
     "width_m": 1.796,
     "width_with_mirrors_m": 1.865,
     "wheelbase_m": 2.444,
     "front_track_m": 1.466,
-    "rear_track_m": 1.5
+    "rear_track_m": 1.5,
+    "front_overhang_fraction": 0.5050215208034433,
+    "front_overhang_source": "Chevrolet 1996 Corvette AAMA exterior dimensions"
   },
   "gran-turismo/gt_simulation_ccrvn": {
     "source": "1996 Chevrolet Corvette manufacturer geometry and existing redline",
@@ -162,7 +258,8 @@
     }
   },
   "gran-turismo/gt_simulation_hinsn": {
-    "source": "US Acura Integra GS-R manufacturer redline",
+    "source": "US Acura Integra GS-R manufacturer redline and curb axle distribution",
+    "front_weight": 0.64,
     "redline_rpm": 8000,
     "references": [
       "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications",
@@ -172,11 +269,14 @@
     "evidence": {
       "variant": "US Acura Integra GS-R B18C1 five-speed coupe",
       "field_sources": {
+        "front_weight": "https://acuranews.com/en-US/releases/release-bb9bc17e55dea0697a6de8004c34ca1f-1994-acura-integra-specifications",
         "redline_rpm": "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications"
       },
       "field_source_types": {
+        "front_weight": "manufacturer_document",
         "redline_rpm": "manufacturer_document"
       },
+      "front_weight_basis": "Acura publishes 64/36 front/rear for the US GS-R coupe alongside its 1210 kg curb weight in the 1994, 1996 and 1997 specifications. The original US Rev 1 GT1 specification matches the coupe's 4380 mm length, 2570 mm wheelbase, 1210 kg mass, five manual ratios and 4.400 final drive. The 1994 GS-R sedan uses 4525 mm, 2620 mm, 1254 kg and 62/38 and is a separate configuration. The game's model year is unspecified.",
       "redline_basis": "Game grade, 170 SAE hp at 7600 rpm, 128 lb-ft at 6200 rpm, five forward ratios and 4.400 axle identify the US GS-R. The game omits model year. Acura publishes 8000 rpm redline and 8100 rpm fuel cutoff across 1994–1998 and 2000 releases for this grade. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
     }
   },
@@ -7942,17 +8042,48 @@
     "front_track_m": 1.48,
     "rear_track_m": 1.48,
     "references": [
-      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+      "https://historicdb.fia.com/sites/default/files/car_attachment/1618236001/homologation_form_number_5405_group_a.pdf#page=2"
     ],
     "source": "Nissan reference + estimates",
     "evidence": {
       "reference_variant": "Nissan Skyline GT-R (1989: BNR32)",
       "match": "same_year_and_grade",
-      "engine": "RB26DETT (6-cyl. in line, DOHC), 2,568cc"
+      "engine": "RB26DETT (6-cyl. in line, DOHC), 2,568cc",
+      "variant": "Nissan 1989 BNR32 Skyline GT-R Japanese road homologation base",
+      "overhang_basis": "Manufacturer/JAF original road-base form, articles 202/206/209. Nominal values ±1%, FIA entry effective March 1990 covers 1989 model.",
+      "field_sources": {
+        "mass_kg": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "power_kw": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "power_rpm": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "torque_nm": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "torque_rpm": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "length_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "width_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "wheelbase_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "front_track_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "rear_track_m": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "front_overhang_fraction": "https://historicdb.fia.com/sites/default/files/car_attachment/1618236001/homologation_form_number_5405_group_a.pdf#page=2"
+      },
+      "field_source_types": {
+        "mass_kg": "manufacturer_document",
+        "power_kw": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "length_m": "manufacturer_document",
+        "width_m": "manufacturer_document",
+        "wheelbase_m": "manufacturer_document",
+        "front_track_m": "manufacturer_document",
+        "rear_track_m": "manufacturer_document",
+        "front_overhang_fraction": "manufacturer_document"
+      }
     },
     "estimated": {
       "front_drive_fraction": 0.5
-    }
+    },
+    "front_overhang_fraction": 0.49222797927461137,
+    "front_overhang_source": "Nissan BNR32 FIA A-5405 body dimensions"
   },
   "gran-turismo-4/gt4_niss0076": {
     "mass_kg": 1540,

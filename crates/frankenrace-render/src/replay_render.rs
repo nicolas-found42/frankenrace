@@ -65,7 +65,7 @@ pub fn render_replay_film<S: PaintSink + ?Sized>(
         .cars
         .iter()
         .take(4)
-        .map(|c| sim.car_model_for(c.name))
+        .map(|c| sim.replay_model_for(c.name))
         .collect();
     for (i, c) in sim.cars.iter().take(4).enumerate() {
         let k = 3 + i * 4;

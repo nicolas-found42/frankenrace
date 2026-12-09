@@ -247,7 +247,7 @@ fn clip_face(v0: f64, v1: f64, limit: f64, lo: &mut f64, hi: &mut f64) -> bool {
     *lo <= *hi
 }
 
-// Match the midpoint of the clipped contact face in track.c.
+// Return the clipped midpoint and vector from midpoint to one endpoint.
 fn contact_offset(
     reference: &CarCollisionBody,
     ref_forward: [f64; 2],
@@ -255,7 +255,7 @@ fn contact_offset(
     inc_forward: [f64; 2],
     delta: [f64; 2],
     normal: [f64; 2],
-) -> [f64; 2] {
+) -> ([f64; 2], [f64; 2]) {
     let tangent = perpendicular_axis(normal);
     let inc_side = perpendicular_axis(inc_forward);
     let f_dot = dot_axis(inc_forward, normal);
@@ -289,36 +289,87 @@ fn contact_offset(
     let center_t = dot_axis(center, tangent);
     let edge_t = edge_half * dot_axis(edge, tangent);
     let (mut lo, mut hi) = (0.0, 1.0);
-    let (hit_n, hit_t) = if clip_face(center_t - edge_t, center_t + edge_t, side, &mut lo, &mut hi)
-        && clip_face(
-            -center_t + edge_t,
-            -center_t - edge_t,
-            side,
-            &mut lo,
-            &mut hi,
-        )
-        && clip_face(
-            center_n - edge_n,
-            center_n + edge_n,
-            front,
-            &mut lo,
-            &mut hi,
-        ) {
-        let u = lo + hi - 1.0;
-        (0.5 * (front + center_n + u * edge_n), center_t + u * edge_t)
+    let (hit_n, hit_t, dn, dt) =
+        if clip_face(center_t - edge_t, center_t + edge_t, side, &mut lo, &mut hi)
+            && clip_face(
+                -center_t + edge_t,
+                -center_t - edge_t,
+                side,
+                &mut lo,
+                &mut hi,
+            )
+            && clip_face(
+                center_n - edge_n,
+                center_n + edge_n,
+                front,
+                &mut lo,
+                &mut hi,
+            )
+        {
+            let u = lo + hi - 1.0;
+            (
+                0.5 * (front + center_n + u * edge_n),
+                center_t + u * edge_t,
+                (hi - lo) * 0.5 * edge_n,
+                (hi - lo) * edge_t,
+            )
+        } else {
+            let t = dot_axis(delta, tangent);
+            let span = projected_radius(incident, inc_forward, tangent);
+            (
+                0.5 * (front + dot_axis(delta, normal)
+                    - projected_radius(incident, inc_forward, normal)),
+                0.5 * ((-side).max(t - span) + side.min(t + span)),
+                0.0,
+                0.0,
+            )
+        };
+    (
+        [
+            hit_n * normal[0] + hit_t * tangent[0],
+            hit_n * normal[1] + hit_t * tangent[1],
+        ],
+        [
+            dn * normal[0] + dt * tangent[0],
+            dn * normal[1] + dt * tangent[1],
+        ],
+    )
+}
+
+const CAR_RESTITUTION: f64 = 0.45;
+
+fn normal_pair(u0: f64, u1: f64, k00: f64, k01: f64, k11: f64) -> Option<[f64; 2]> {
+    let det = k00 * k11 - k01 * k01;
+    // A nearly point-sized manifold lacks independent endpoint constraints.
+    if det <= 1e-6 * k00 * k11 {
+        return None;
+    }
+    if u0 >= 0.0 && u1 >= 0.0 {
+        return Some([0.0, 0.0]);
+    }
+    let single0 = -u0 / k00;
+    let single1 = -u1 / k11;
+    let (j0, j1) = if single0 > 0.0 && u1 + k01 * single0 >= 0.0 {
+        (single0, 0.0)
+    } else if single1 > 0.0 && u0 + k01 * single1 >= 0.0 {
+        (0.0, single1)
     } else {
-        let t = dot_axis(delta, tangent);
-        let span = projected_radius(incident, inc_forward, tangent);
         (
-            0.5 * (front + dot_axis(delta, normal)
-                - projected_radius(incident, inc_forward, normal)),
-            0.5 * ((-side).max(t - span) + side.min(t + span)),
+            ((k01 * u1 - k11 * u0) / det).max(0.0),
+            ((k01 * u0 - k00 * u1) / det).max(0.0),
         )
     };
-    [
-        hit_n * normal[0] + hit_t * tangent[0],
-        hit_n * normal[1] + hit_t * tangent[1],
-    ]
+    let du0 = k00 * j0 + k01 * j1;
+    let du1 = k01 * j0 + k11 * j1;
+    // Compression is dissipative. Expansion cannot make either endpoint close.
+    let mut expansion = 1.0 + CAR_RESTITUTION;
+    if du0 < 0.0 {
+        expansion = expansion.min((u0 / -du0).max(1.0));
+    }
+    if du1 < 0.0 {
+        expansion = expansion.min((u1 / -du1).max(1.0));
+    }
+    Some([j0 * expansion, j1 * expansion])
 }
 
 fn inverse_inertia(body: &CarCollisionBody, inv_mass: f64) -> f64 {
@@ -346,13 +397,20 @@ pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSpa
             if !collidable(b) {
                 continue;
             }
-            let delta = [b.x - a.x, b.y - a.y];
+            let bf = [b.angle.cos(), b.angle.sin()];
+            let ao = af.map(|v| v * a.center_offset);
+            let bo = bf.map(|v| v * b.center_offset);
+            let cg_delta = [b.x - a.x, b.y - a.y];
+            let delta = if a.center_offset == 0.0 && b.center_offset == 0.0 {
+                cg_delta
+            } else {
+                [cg_delta[0] + bo[0] - ao[0], cg_delta[1] + bo[1] - ao[1]]
+            };
             let reach = a.half_length + a.half_width + b.half_length + b.half_width;
             if delta[0].abs() >= reach || delta[1].abs() >= reach {
                 continue;
             }
 
-            let bf = [b.angle.cos(), b.angle.sin()];
             let axes = [af, perpendicular_axis(af), bf, perpendicular_axis(bf)];
             let mut normal = af;
             let rel_v = [b.vx - a.vx, b.vy - a.vy];
@@ -385,21 +443,50 @@ pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSpa
             let b_inv_mass = 1.0 / b.mass_kg;
             let inv_mass_sum = a_inv_mass + b_inv_mass;
             let [nx, ny] = normal;
-            let r_a = if reference_a {
+            let (r_a, half_segment) = if reference_a {
                 contact_offset(a, af, b, bf, delta, normal)
             } else {
-                let r = contact_offset(b, bf, a, af, [-delta[0], -delta[1]], [-nx, -ny]);
-                [delta[0] + r[0], delta[1] + r[1]]
+                let (r, half_segment) =
+                    contact_offset(b, bf, a, af, [-delta[0], -delta[1]], [-nx, -ny]);
+                ([delta[0] + r[0], delta[1] + r[1]], half_segment)
             };
-            let r_b = [r_a[0] - delta[0], r_a[1] - delta[1]];
+            let r_a = if a.center_offset == 0.0 {
+                r_a
+            } else {
+                [r_a[0] + ao[0], r_a[1] + ao[1]]
+            };
+            let r_b = [r_a[0] - cg_delta[0], r_a[1] - cg_delta[1]];
             let lever_a = dot_axis(perpendicular_axis(r_a), normal);
             let lever_b = dot_axis(perpendicular_axis(r_b), normal);
             let rel_vn = dot_axis(rel_v, normal) + b.ang_vel * lever_b - a.ang_vel * lever_a;
-            let strength = (-rel_vn / 280.0).clamp(0.0, 1.0);
+            let a_inv_inertia = inverse_inertia(a, a_inv_mass);
+            let b_inv_inertia = inverse_inertia(b, b_inv_mass);
+            let dl = dot_axis(perpendicular_axis(half_segment), normal);
+            let va0 = lever_a - dl;
+            let va1 = lever_a + dl;
+            let vb0 = lever_b - dl;
+            let vb1 = lever_b + dl;
+            let dv = (b.ang_vel - a.ang_vel) * dl;
+            let u0 = rel_vn - dv;
+            let u1 = rel_vn + dv;
+            let k00 = inv_mass_sum + va0 * va0 * a_inv_inertia + vb0 * vb0 * b_inv_inertia;
+            let k11 = inv_mass_sum + va1 * va1 * a_inv_inertia + vb1 * vb1 * b_inv_inertia;
+            let k01 = inv_mass_sum + va0 * va1 * a_inv_inertia + vb0 * vb1 * b_inv_inertia;
+            let pair = normal_pair(u0, u1, k00, k01, k11);
+            let (cop, speed_n) = if let Some([j0, j1]) = pair {
+                let total = j0 + j1;
+                (
+                    if total > 0.0 { (j1 - j0) / total } else { 0.0 },
+                    u0.min(u1),
+                )
+            } else {
+                (0.0, rel_vn)
+            };
+            let strength = (-speed_n / 280.0).clamp(0.0, 1.0);
             if strength > 0.12 && out.len() < MAX_COLLISION_EVENTS {
                 out.push(CollisionSparkEvent {
-                    hit_x: a.x + r_a[0],
-                    hit_y: a.y + r_a[1],
+                    hit_x: a.x + r_a[0] + cop * half_segment[0],
+                    hit_y: a.y + r_a[1] + cop * half_segment[1],
                     strength,
                     involves_player: i32::from(a.is_player != 0 || b.is_player != 0),
                 });
@@ -411,17 +498,28 @@ pub fn resolve_car_collisions(cars: &mut [CarCollisionBody]) -> Vec<CollisionSpa
             b.x += nx * (correction * b_inv_mass);
             b.y += ny * (correction * b_inv_mass);
 
-            if rel_vn >= 0.0 {
+            let (j0, j1, va0, vb0) = if let Some([j0, j1]) = pair {
+                (j0, j1, va0, vb0)
+            } else {
+                if rel_vn >= 0.0 {
+                    continue;
+                }
+                let kn = inv_mass_sum
+                    + lever_a.powi(2) * a_inv_inertia
+                    + lever_b.powi(2) * b_inv_inertia;
+                (
+                    -(1.0 + CAR_RESTITUTION) * rel_vn / kn,
+                    0.0,
+                    lever_a,
+                    lever_b,
+                )
+            };
+            let impulse = j0 + j1;
+            if impulse == 0.0 {
                 continue;
             }
-            const RESTITUTION: f64 = 0.45;
-            let a_inv_inertia = inverse_inertia(a, a_inv_mass);
-            let b_inv_inertia = inverse_inertia(b, b_inv_mass);
-            let inv_effective_mass =
-                inv_mass_sum + lever_a.powi(2) * a_inv_inertia + lever_b.powi(2) * b_inv_inertia;
-            let impulse = -(1.0 + RESTITUTION) * rel_vn / inv_effective_mass;
-            a.ang_vel -= impulse * lever_a * a_inv_inertia;
-            b.ang_vel += impulse * lever_b * b_inv_inertia;
+            a.ang_vel -= (j0 * va0 + j1 * va1) * a_inv_inertia;
+            b.ang_vel += (j0 * vb0 + j1 * vb1) * b_inv_inertia;
             a.vx -= nx * (impulse * a_inv_mass);
             a.vy -= ny * (impulse * a_inv_mass);
             b.vx += nx * (impulse * b_inv_mass);

@@ -1,0 +1,93 @@
+{
+  "id": "gran-turismo/gt_simulation_hinsn",
+  "original_region": "US Rev 1",
+  "body": "US Acura Integra GS-R B18C1 five-speed coupe",
+  "donor_model_year": "unspecified",
+  "forward_ratios_x1000": [
+    3230,
+    1900,
+    1360,
+    1034,
+    787
+  ],
+  "final_drive_x1000": 4400,
+  "accepted_front_weight": 0.64,
+  "manufacturer_observations": [
+    {
+      "year": 1994,
+      "source": "https://acuranews.com/en-US/releases/release-bb9bc17e55dea0697a6de8004c34ca1f-1994-acura-integra-specifications",
+      "locator": "Exterior Dimensions, Curb Weight and Weight Distribution (GS-R manual coupe/sedan)",
+      "cached_text_sha256": "c99ee850aefc954219cb39f9e12940157a56b7ee2fdc7576803b15f1de37331a",
+      "weight_basis": "manufacturer curb specification",
+      "coupe": {
+        "length_mm": 4380,
+        "wheelbase_mm": 2570,
+        "curb_mass_kg": 1210,
+        "front_percent": 64
+      },
+      "sedan": {
+        "length_mm": 4525,
+        "wheelbase_mm": 2620,
+        "curb_mass_kg": 1254,
+        "front_percent": 62
+      }
+    },
+    {
+      "year": 1996,
+      "source": "https://acuranews.com/en-US/releases/release-6b63042ee0312d5959491b004c34c9e9-1996-acura-integra-specifications",
+      "locator": "Exterior Dimensions, Curb Weight and Weight Distribution (GS-R manual coupe/sedan)",
+      "cached_text_sha256": "6f6b2d3b7d339395371821b237d5dcfcc6ace631066f5b2b5dbc5ff7de715545",
+      "weight_basis": "manufacturer curb specification",
+      "coupe": {
+        "length_mm": 4380,
+        "wheelbase_mm": 2570,
+        "curb_mass_kg": 1210,
+        "front_percent": 64
+      },
+      "sedan": {
+        "length_mm": 4525,
+        "wheelbase_mm": 2620,
+        "curb_mass_kg": 1254,
+        "front_percent": 64
+      }
+    },
+    {
+      "year": 1997,
+      "source": "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications",
+      "locator": "Exterior Dimensions, Curb Weight and Weight Distribution (GS-R manual coupe/sedan)",
+      "cached_text_sha256": "ac335a7706ef58ccaf2ff80b464f98c81794dbc9b0ca19e5c722fcaab9d25b32",
+      "weight_basis": "manufacturer curb specification",
+      "coupe": {
+        "length_mm": 4380,
+        "wheelbase_mm": 2570,
+        "curb_mass_kg": 1210,
+        "front_percent": 64
+      },
+      "sedan": {
+        "length_mm": 4525,
+        "wheelbase_mm": 2620,
+        "curb_mass_kg": 1254,
+        "front_percent": 64
+      }
+    },
+    {
+      "year": 1998,
+      "source": "https://acuranews.com/en-US/releases/release-25be7a7ab7e8ff73a28066004c34c967-1998-acura-integra-specifications",
+      "locator": "Exterior Dimensions, Curb Weight and Weight Distribution (GS-R manual coupe/sedan)",
+      "cached_text_sha256": "58f2b7aa1b3518669d32e3185fff3726571d5d843874ff8b145597f33e54ef76",
+      "weight_basis": "manufacturer curb specification",
+      "coupe": {
+        "length_mm": 4380,
+        "wheelbase_mm": 2570,
+        "curb_mass_kg": 1210,
+        "front_percent": 64
+      },
+      "sedan": {
+        "length_mm": 4525,
+        "wheelbase_mm": 2620,
+        "curb_mass_kg": 1254,
+        "front_percent": 64
+      }
+    }
+  ]
+}

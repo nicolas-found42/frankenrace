@@ -19,6 +19,7 @@ pub(crate) struct WallContact {
     pub extent_m: f64,
     tangent_m: f64,
     face_half_span_m: f64,
+    offset_face_midpoint: bool,
 }
 
 pub(crate) struct Impact {
@@ -36,6 +37,7 @@ impl WallContact {
             extent_m: 0.0,
             tangent_m: 0.0,
             face_half_span_m: 0.0,
+            offset_face_midpoint: false,
         };
         for (n, t, half_extent) in [
             (forward_n, forward_t, 0.5 * length_m),
@@ -51,8 +53,23 @@ impl WallContact {
         contact
     }
 
+    pub fn with_center_offset(mut self, forward_n: f64, forward_t: f64, offset_m: f64) -> Self {
+        if offset_m != 0.0 {
+            self.extent_m -= offset_m * forward_n;
+            let tangent_shift = offset_m * forward_t;
+            self.tangent_m += tangent_shift;
+            self.offset_face_midpoint = tangent_shift != 0.0;
+        }
+        self
+    }
+
     pub fn resolve(&self, vn: f64, vt: f64, yaw: f64, mass: f64, inertia: f64) -> Option<Impact> {
         let span = self.face_half_span_m;
+        if span != 0.0 && self.offset_face_midpoint {
+            return self.offset_face_impact(vn, vt, yaw, mass, inertia);
+        }
+        // Use the symmetric constraints when the face endpoints are equally
+        // spaced around the CG. Offset sides need their actual lever arms.
         let arm = self.tangent_m + span * yaw.signum();
         let incoming = vn - yaw * arm;
         if incoming >= 0.0 {
@@ -112,6 +129,72 @@ impl WallContact {
         })
     }
 
+    fn offset_face_impact(
+        &self,
+        vn: f64,
+        vt: f64,
+        yaw: f64,
+        mass: f64,
+        inertia: f64,
+    ) -> Option<Impact> {
+        let span = self.face_half_span_m;
+        let lo = self.tangent_m - span;
+        let hi = self.tangent_m + span;
+        let v_lo = vn - yaw * lo;
+        let v_hi = vn - yaw * hi;
+        if v_lo.min(v_hi) >= 0.0 {
+            return None;
+        }
+
+        let target_lo = -RESTITUTION * v_lo.min(0.0);
+        let target_hi = -RESTITUTION * v_hi.min(0.0);
+        for (arm, other, vin, other_v, target, other_target) in [
+            (lo, hi, v_lo, v_hi, target_lo, target_hi),
+            (hi, lo, v_hi, v_lo, target_hi, target_lo),
+        ] {
+            if vin >= 0.0 {
+                continue;
+            }
+            let jn = (target - vin) / (1.0 / mass + arm * arm / inertia);
+            if other_v + jn * (1.0 / mass + arm * other / inertia) < other_target {
+                continue;
+            }
+            let mut hit = self.corner_impact(arm, vin, vt, yaw, mass, inertia);
+            let other_after = other_v + hit.delta_normal_mps - other * hit.delta_yaw_rad_s;
+            if other_after < other_target {
+                let base_n = jn / mass;
+                let base_w = -arm * jn / inertia;
+                let base_other = other_v + base_n - other * base_w;
+                let alpha = (base_other - other_target) / (base_other - other_after);
+                hit.delta_normal_mps = base_n + alpha * (hit.delta_normal_mps - base_n);
+                hit.delta_yaw_rad_s = base_w + alpha * (hit.delta_yaw_rad_s - base_w);
+                hit.delta_tangent_mps *= alpha;
+            }
+            return Some(hit);
+        }
+
+        // Both endpoints reach their rebound velocities. Keep the normal
+        // resultant inside the actual, offset face after choosing friction.
+        let out_yaw = (target_lo - target_hi) / (2.0 * span);
+        let out_vn = target_lo + lo * out_yaw;
+        let jn = mass * (out_vn - vn);
+        let jz = inertia * (out_yaw - yaw);
+        let rn = -self.extent_m;
+        let min_jt = ((jz + hi * jn) / rn).max(-FRICTION * jn).min(0.0);
+        let max_jt = ((jz + lo * jn) / rn).min(FRICTION * jn).max(0.0);
+        let stop_at_center = -mass * vt;
+        let jt = (stop_at_center - mass * out_yaw * rn)
+            .clamp(stop_at_center.min(0.0), stop_at_center.max(0.0))
+            .clamp(min_jt, max_jt);
+        Some(Impact {
+            delta_normal_mps: out_vn - vn,
+            delta_tangent_mps: jt / mass,
+            delta_yaw_rad_s: out_yaw - yaw,
+            approaching_mps: -v_lo.min(v_hi),
+            contact_tangent_m: (rn * jt - jz) / jn,
+        })
+    }
+
     fn corner_impact(
         &self,
         tangent_arm: f64,
@@ -147,6 +230,96 @@ impl WallContact {
             delta_yaw_rad_s: (normal_arm * jt - tangent_arm * normal_impulse) / inertia,
             approaching_mps: -normal_speed,
             contact_tangent_m: tangent_arm,
+        }
+    }
+}
+
+#[cfg(test)]
+mod offset_wall_tests {
+    use super::*;
+
+    #[test]
+    fn offset_wall_axial_reach_and_symmetric_controls() {
+        let c = (0.5 - 0.52) * 2.444 + (1.056 - 1.035) / 2.0;
+        let front = WallContact::new(-1.0, 0.0, 4.535, 1.796).with_center_offset(-1.0, 0.0, c);
+        let rear = WallContact::new(1.0, 0.0, 4.535, 1.796).with_center_offset(1.0, 0.0, c);
+        assert!((front.extent_m - (0.48 * 2.444 + 1.056)).abs() < 1e-12);
+        assert!((rear.extent_m - (0.52 * 2.444 + 1.035)).abs() < 1e-12);
+        for hit in [front, rear] {
+            let result = hit.resolve(-3.0, 0.0, 0.0, 1460.0, 2800.0).unwrap();
+            assert!(result.delta_yaw_rad_s.abs() < 1e-12);
+            assert!((result.delta_normal_mps - 3.0 * (1.0 + RESTITUTION)).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn centered_equal_approach_rebounds_at_both_ends_during_slip() {
+        let face = WallContact::new(0.0, 1.0, 4.535, 1.796);
+        for yaw in [0.0, -0.0] {
+            for vt in [-2.0, 2.0] {
+                let hit = face.resolve(-2.0, vt, yaw, 1460.0, 2800.0).unwrap();
+                assert!((hit.delta_normal_mps - 2.0 * (1.0 + RESTITUTION)).abs() < 1e-12);
+                assert!(hit.delta_yaw_rad_s.abs() < 1e-12);
+                assert!((vt + hit.delta_tangent_mps).abs() < vt.abs());
+                assert!(hit.contact_tangent_m.abs() <= face.face_half_span_m);
+            }
+        }
+    }
+
+    #[test]
+    fn offset_wall_oblique_corner_preserves_energy_and_mirrored_response() {
+        let vn = -5.0_f64;
+        let (mass, inertia) = (1578.0, 3200.0);
+        for offset in [-0.142296, -0.03838, 0.12] {
+            for forward_n in [-0.6, 0.6] {
+                let right = WallContact::new(forward_n, 0.8, 4.535, 1.796)
+                    .with_center_offset(forward_n, 0.8, offset);
+                let left = WallContact::new(forward_n, -0.8, 4.535, 1.796)
+                    .with_center_offset(forward_n, -0.8, offset);
+                assert_eq!(right.face_half_span_m, 0.0);
+                assert!((right.extent_m - left.extent_m).abs() < 1e-12);
+                for (vt, yaw) in [(0.0_f64, 0.0_f64), (2.0, 0.3), (-1.75, -0.6)] {
+                    let a = right.resolve(vn, vt, yaw, mass, inertia).unwrap();
+                    let b = left.resolve(vn, -vt, -yaw, mass, inertia).unwrap();
+                    assert!((a.delta_normal_mps - b.delta_normal_mps).abs() < 1e-12);
+                    assert!((a.delta_tangent_mps + b.delta_tangent_mps).abs() < 1e-12);
+                    assert!((a.delta_yaw_rad_s + b.delta_yaw_rad_s).abs() < 1e-12);
+                    assert!((a.contact_tangent_m + b.contact_tangent_m).abs() < 1e-12);
+                    let vn_out = vn + a.delta_normal_mps;
+                    let vt_out = vt + a.delta_tangent_mps;
+                    let yaw_out = yaw + a.delta_yaw_rad_s;
+                    let energy_in = mass * (vn.powi(2) + vt.powi(2)) + inertia * yaw.powi(2);
+                    let energy_out =
+                        mass * (vn_out.powi(2) + vt_out.powi(2)) + inertia * yaw_out.powi(2);
+                    assert!(energy_out <= energy_in);
+                    let normal_out = vn_out - yaw_out * a.contact_tangent_m;
+                    assert!((normal_out - RESTITUTION * a.approaching_mps).abs() < 1e-10);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn offset_wall_both_endpoints_rebound_and_mirror() {
+        let c = -0.142296;
+        for direction in [-1.0, 1.0] {
+            let hit = WallContact::new(0.0, direction, 4.52628, 1.81762)
+                .with_center_offset(0.0, direction, c);
+            for yaw in [0.0, 0.3, 1.8, 4.0] {
+                let (vn, vt, w, mass, inertia) = (-3.0_f64, 1.0_f64 * direction, yaw * direction, 1550.0, 2800.0);
+                let result = hit.resolve(vn, vt, w, mass, inertia).unwrap();
+                let wf = w + result.delta_yaw_rad_s;
+                let vnf = vn + result.delta_normal_mps;
+                let vtf = vt + result.delta_tangent_mps;
+                let old_ke = 0.5 * (mass*(vn*vn+vt*vt) + inertia*w*w);
+                let new_ke = 0.5 * (mass*(vnf*vnf+vtf*vtf) + inertia*wf*wf);
+                assert!(new_ke <= old_ke);
+                for arm in [hit.tangent_m-hit.face_half_span_m, hit.tangent_m+hit.face_half_span_m] {
+                    let target = -RESTITUTION * (vn - w * arm).min(0.0);
+                    assert!(vnf - wf * arm >= target - 1e-9, "yaw {yaw} arm {arm} new {} target {target}", vnf-wf*arm);
+                }
+                assert!((result.contact_tangent_m - hit.tangent_m).abs() < hit.face_half_span_m + 1e-9);
+            }
         }
     }
 }
