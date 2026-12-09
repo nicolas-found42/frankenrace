@@ -177,8 +177,7 @@ pub struct InputState {
 
 impl InputState {
     pub(crate) fn active_gamepad(self) -> Option<GamepadInput> {
-        if self.reverse || self.left || self.right || self.throttle || self.brake || self.handbrake
-        {
+        if self.left || self.right || self.throttle || self.brake || self.handbrake {
             return None;
         }
         self.gamepad
@@ -269,9 +268,11 @@ mod gamepad_tests {
     fn held_digital_input_takes_priority_until_released() {
         let mut input = InputState {
             gamepad: Some(GamepadInput::from_standard_axes(0.5, 0.4, 0.6)),
-            handbrake: true,
+            reverse: true,
             ..Default::default()
         };
+        assert_eq!(input.active_gamepad(), input.gamepad);
+        input.handbrake = true;
         assert!(input.active_gamepad().is_none());
         input.handbrake = false;
         assert_eq!(input.active_gamepad(), input.gamepad);

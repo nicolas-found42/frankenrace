@@ -2654,6 +2654,38 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn manual_reverse_preserves_analog_steering_and_pedals() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let reverse_drive = InputState {
+            reverse: true,
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(-0.5, 0.4, 0.0)),
+            ..InputState::default()
+        };
+        for _ in 0..30 {
+            sim.step(1.0 / 60.0, reverse_drive, 1000.0, 640.0);
+        }
+        assert!(sim.player().dynamics.reverse_selected);
+        assert!((sim.player().steer + 0.5).abs() < 1e-9);
+        assert!((sim.player().throttle - 0.4).abs() < 1e-9);
+        assert_eq!(sim.player().brake, 0.0);
+        assert!(sim.player().v_fwd < -0.5, "expected reverse motion, got {}", sim.player().v_fwd);
+
+        let reverse_brake = InputState {
+            reverse: true,
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(0.25, 0.0, 0.6)),
+            ..InputState::default()
+        };
+        sim.step(1.0 / 60.0, reverse_brake, 1000.0, 640.0);
+        assert!(sim.player().dynamics.reverse_selected);
+        assert_eq!(sim.player().throttle, 0.0);
+        assert!((sim.player().brake - 0.6).abs() < 1e-9);
+    }
+
+    #[test]
     fn manual_reverse_respects_each_historical_transmission() {
         let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut sim = WeekendSim::new(true).expect("init weekend sim");
