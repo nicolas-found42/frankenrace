@@ -182,18 +182,18 @@ pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
 }
 
 pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState {
-    // Keep Dijon-Prenois exact (seg_len ~= 20.12 -> step 2.4 stations), and keep physical ~48u
-    // car spacing on longer MC3 open-world city circuits.
+    // Keep physical ~7.2m longitudinal stagger between grid slots across both Dijon and
+    // longer MC3/GT4 circuits so cars never launch nose-to-tail or clip on staggered starts.
     let scale = if track.seg_len > 25.0 {
-        (20.12 / track.seg_len).clamp(0.22, 1.0)
+        (20.12 / track.seg_len).clamp(0.18, 1.0)
     } else {
         1.0
     };
-    let grid_s = TRACK_N as f64 - 4.2 * scale - grid_index as f64 * 2.4 * scale;
+    let grid_s = TRACK_N as f64 - 4.5 * scale - grid_index as f64 * 3.6 * scale;
     let grid_lane = if grid_index.is_multiple_of(2) {
-        -26.0
+        -24.0
     } else {
-        26.0
+        24.0
     };
     let (x, y, angle) = ffi::track_sample_at_s(track, grid_s, grid_lane);
     let info = ffi::track_query(track, x, y, grid_s.floor() as i32);
@@ -477,7 +477,8 @@ pub fn emit_tire_effects(
                     );
                 }
             }
-            if w.on_grass && car.speed > 45.0 && rng.next_f64() < 0.55 {
+            let paved_city = car.surface_name == "sidewalk" || car.surface_name == "concrete";
+            if w.on_grass && !paved_city && car.speed > 45.0 && rng.next_f64() < 0.55 {
                 let col = if rng.next_f64() < 0.55 {
                     COL_TURF_GREEN
                 } else {

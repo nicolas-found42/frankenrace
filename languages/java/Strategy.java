@@ -28,10 +28,10 @@ public final class Strategy {
     ) {
         double lane = clamp(offset * 0.35, -28.0, 28.0);
         int side = 0;
-        if (gapAhead > 0 && gapAhead < 16.0 && Math.abs(rivalOffset - lane) < 32.0) {
+        if (gapAhead > 0 && gapAhead < 20.0 && Math.abs(rivalOffset - lane) < 40.0) {
             side = rivalOffset > lane ? 1 : 2;
-            double passingLane = clamp(rivalOffset + (side == 1 ? -24.0 : 24.0), -42.0, 42.0);
-            lane += (passingLane - lane) * clamp((16.0 - gapAhead) / 12.0, 0.0, 1.0);
+            double passingLane = clamp(rivalOffset + (side == 1 ? -34.0 : 34.0), -48.0, 48.0);
+            lane += (passingLane - lane) * clamp((20.0 - gapAhead) / 14.0, 0.0, 1.0);
         }
         double dx = targetDx + normalX * lane;
         double dy = targetDy + normalY * lane;
