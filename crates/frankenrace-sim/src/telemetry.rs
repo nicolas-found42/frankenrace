@@ -71,10 +71,15 @@ impl RaceRecorder {
                             "wheel_implied_input_rpm": d.wheel_implied_input_rpm,
                             "cvt_input_output_ratio": d.cvt_ratio,
                             "ax_mps2": d.ax_mps2, "ay_mps2": d.ay_mps2, "lean_rad": d.lean_rad,
+                            "attitude": d.attitude,
+                            "turbo_boost": d.turbo_boost,
+                            "active_front_drive_fraction": d.active_front_drive_fraction,
+                            "lsd_transfer_nm": d.lsd_transfer_nm,
                             "drive_request_n": d.drive_request_n,
                             "front_slip_angle_rad": d.front_slip_rad,
                             "rear_slip_angle_rad": d.rear_slip_rad,
-                            "front_axle": d.front_axle, "rear_axle": d.rear_axle}
+                            "front_axle": d.front_axle, "rear_axle": d.rear_axle,
+                            "wheels": d.wheels}
             });
             if !self.recorded_models.contains(model.id.as_str()) {
                 sample["model_inputs"] = json!({
