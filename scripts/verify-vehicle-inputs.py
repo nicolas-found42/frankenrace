@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Compare authored, donor and bulk inputs with every configuration used by the race."""
+import argparse
+import copy
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+DIRECT = {
+    "length_m", "width_m", "wheelbase_m", "rear_track_m",
+    "steering_lock_rad", "mass_kg", "front_weight", "motorcycle_fuel_l",
+    "motorcycle_fluids_and_battery_kg", "cg_height_m", "front_drive_fraction", "electric_drive",
+    "power_kw", "power_rpm", "torque_nm", "torque_rpm",
+    "redline_rpm", "final_drive", "reverse_ratio", "lift_area_m2",
+    "tire_radius_m", "drag_area_m2", "tire_mu", "lateral_mu",
+    "cvt", "road_load", "governed_speed_mps", "gears",
+    "gear_count", "torque_curve",
+}
+RATINGS = {"power_kw", "power_rpm", "torque_nm", "torque_rpm"}
+
+
+def unique_object(pairs):
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        record[key] = value
+    return record
+
+
+def read(path):
+    return json.loads(path.read_text(), object_pairs_hook=unique_object)
+
+
+def same(expected, actual):
+    if isinstance(expected, bool):
+        return type(actual) is bool and expected == actual
+    if isinstance(expected, (float, int)):
+        return type(actual) in (int, float) and math.isclose(expected, actual, rel_tol=1e-12, abs_tol=1e-12)
+    if isinstance(expected, list):
+        return isinstance(actual, list) and len(expected) == len(actual) and all(
+            same(a, b) for a, b in zip(expected, actual)
+        )
+    if isinstance(expected, dict):
+        return isinstance(actual, dict) and expected.keys() == actual.keys() and all(
+            same(value, actual[key]) for key, value in expected.items()
+        )
+    return expected == actual
+
+
+def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid):
+    # Compare values supplied by evidence. Leave solver-derived quantities outside
+    # the denominator rather than validating the implementation against itself.
+    fields = {
+        "length_m": (car["length_m"], "mesh"), "width_m": (car["width_m"], "mesh"),
+        "visible_width_m": (car["width_m"], "mesh"),
+        "is_motorcycle": (car["class"] in ("bike", "copbike", "chopper"), "catalog"),
+    }
+    if handling:
+        fields.update({
+            "mass_kg": (handling["mass_kg"], "MC3"),
+            "power_kw": (handling["hp_base"] * 0.745699872, "MC3"),
+            "power_rpm": (max(1500.0, handling["opt_rpm"]), "MC3"),
+            "redline_rpm": (handling["max_rpm"], "MC3"),
+            "gear_count": (handling["num_gears"], "MC3"),
+        })
+    if "front_drive_fraction" in mc3_drivetrain:
+        fields["front_drive_fraction"] = (mc3_drivetrain["front_drive_fraction"], "MC3 drivetrain")
+    for record, origin in [(stock, "donor"), (bulk, "qualified bulk"), (published, "external")]:
+        for layer, label in [(record.get("estimated", {}), origin + " estimate"), (record, origin)]:
+            if RATINGS.intersection(layer) and "torque_curve" not in layer:
+                fields.pop("torque_curve", None)
+            if "gear_count" in layer and fields.get("gear_count", (None,))[0] != layer["gear_count"]:
+                fields.pop("gears", None)
+            for key in DIRECT.intersection(layer):
+                fields[key] = (layer[key], label)
+            if "gears" in layer:
+                fields["gear_count"] = (len(layer["gears"]), label)
+            if "width_with_mirrors_m" in layer or "width_m" in layer:
+                width = layer.get("width_with_mirrors_m", layer.get("width_m"))
+                fields["visible_width_m"] = (width, label)
+        # A chart with independent ratings in the same profile is retained.
+        if "torque_curve" in record.get("estimated", {}) and "torque_curve" not in record:
+            fields["torque_curve"] = (record["estimated"]["torque_curve"], origin + " estimate")
+    if hybrid:
+        reverse_inputs = {key: value for key, value in hybrid["reverse"].items() if key not in ("basis", "references")}
+        fields["hybrid"] = ({"samples": hybrid["samples"], "reverse": reverse_inputs}, "hybrid chart")
+    if fields["is_motorcycle"][0]:
+        fields["reverse_ratio"] = (0.0, "motorcycle constraint")
+    if "cvt" in fields:
+        cvt, label = fields["cvt"]
+        fields["gears"] = ([cvt["max_ratio"]], label)
+        fields["gear_count"] = (1, label)
+    # A donor limit below the published rated-power RPM is deliberately replaced.
+    if ("redline_rpm" in fields and "power_rpm" in published
+            and fields["redline_rpm"][1] in ("donor", "MC3")
+            and fields["redline_rpm"][0] < published["power_rpm"]):
+        del fields["redline_rpm"]
+    return fields
+
+
+def compare(runtime, assets=ASSETS):
+    cars = read(assets / "cars/catalog.json")["cars"]
+    ids = {car["id"] for car in cars}
+    if len(ids) != len(cars) or runtime.keys() != ids:
+        raise ValueError("runtime IDs differ from the unique complete garage roster")
+    gt = read(assets / "gt_stock.json")
+    additional = read(assets / "additional_stock.json")
+    bulk = read(assets / "bulk_vehicle_specs.json")
+    published = read(assets / "vehicle_specs.json")
+    hybrids = read(assets / "prius_hybrid.json")
+    drives = read(assets / "mc3_drivetrain.json")
+    if gt.keys() & additional.keys() or (gt.keys() | additional.keys() | bulk.keys() | published.keys() | hybrids.keys()) - ids:
+        raise ValueError("duplicate donor map or input outside the garage roster")
+    stock = {**gt, **additional}
+    mc3_rows = read(assets / "mc3_handling.json")["vehicles"]
+    mc3 = {x["code"]: x for x in mc3_rows}
+    if len(mc3) != len(mc3_rows) or drives.keys() != {c["id"] for c in cars if c["game"] == "midnight-club-3-remix"}:
+        raise ValueError("MC3 handling codes repeat or drivetrain release does not cover MC3")
+    checks = Counter()
+    by_field = Counter()
+    errors = []
+    for car in cars:
+        ident = car["id"]
+        handling = mc3[car["code"].lower().removeprefix("mc3_")] if car["game"] == "midnight-club-3-remix" else {}
+        expected = source_fields(car, handling, drives.get(ident, {}), stock.get(ident, {}),
+                                 bulk.get(ident, {}), published.get(ident, {}), hybrids.get(ident))
+        actual = runtime[ident]
+        for key, (value, source) in expected.items():
+            observed = actual.get(key)
+            if key == "gears" and isinstance(observed, list):
+                observed = observed[:actual["gear_count"]]
+            if key not in actual or not same(value, observed):
+                errors.append({"vehicle": ident, "field": key, "source": source,
+                               "expected": value, "actual": observed})
+            checks[source] += 1
+            by_field[key] += 1
+    return {"catalog_ids": len(cars), "field_checks": sum(checks.values()),
+            "checks_by_input_layer": dict(sorted(checks.items())),
+            "checks_by_field": dict(sorted(by_field.items())), "mismatches": errors}
+
+
+def challenge(runtime):
+    """Demonstrate detection on real selected fields without editing any source asset."""
+    mutated = copy.deepcopy(runtime)
+    expected = set()
+    for field in ("wheelbase_m", "road_load", "torque_curve", "hybrid"):
+        for ident, row in mutated.items():
+            value = row[field]
+            if not value:
+                continue
+            if field == "hybrid":
+                value["samples"][0][1] += 100.0
+            elif field == "torque_curve":
+                value[0][1] += 100.0
+            elif field == "road_load":
+                value[0] += 100.0
+            else:
+                row[field] += 1.0
+            expected.add((ident, field))
+            break
+    found = {(error["vehicle"], error["field"]) for error in compare(mutated)["mismatches"]}
+    if len(expected) != 4 or found != expected:
+        raise ValueError(f"runtime mutation checks failed: expected {expected}, observed {found}")
+    mutated.pop(next(iter(mutated)))
+    try:
+        compare(mutated)
+    except ValueError as exc:
+        if "runtime IDs differ" not in str(exc):
+            raise
+    else:
+        raise ValueError("missing catalog ID passed the runtime checks")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runtime_json", type=Path, help="output from the vehicle_inputs Rust example")
+    parser.add_argument("--challenge", action="store_true", help="also verify known corruptions are detected")
+    args = parser.parse_args()
+    runtime = read(args.runtime_json)
+    result = compare(runtime)
+    if args.challenge and not result["mismatches"]:
+        challenge(runtime)
+    print(json.dumps(result, indent=2))
+    return bool(result["mismatches"])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

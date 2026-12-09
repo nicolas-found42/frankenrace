@@ -1,0 +1,2280 @@
+{
+  "gran-turismo-4/gt4_nism0001": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2003",
+    "name": "NISMO Fairlady Z Z-tune (Z33) '03",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z33"
+    ]
+  },
+  "gran-turismo-4/gt4_nism0002": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1996",
+    "name": "NISMO 400R '96",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_nism0003": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2000",
+    "name": "NISMO Skyline GT-R S-tune (R32) '00",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_nism0004": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "NISMO Skyline GT-R R-tune (R34) '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_nism0005": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1994",
+    "name": "NISMO 270R '94",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_nism0006": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1995",
+    "name": "NISMO GT-R LM Road Going Version '95",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_nism0007": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "NISMO Fairlady Z S-tune concept by GRANTURISMO (Z33) '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0003": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan 300ZX 2seater (Z32) '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0004": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2003",
+    "name": "Nissan 350Z (Z33) '03",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0005": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "275": "year_mismatch"
+    },
+    "game_year": "1988",
+    "name": "Nissan SILVIA K's (S13) '88",
+    "name_only_choice": "275",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0007": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "280": "year_mismatch"
+    },
+    "game_year": "1994",
+    "name": "Nissan SKYLINE GT-R Vspec II (R32) '94",
+    "name_only_choice": "280",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0008": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Nissan Fairlady Z Concept LM Race Car '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0010": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Nissan GT-R Concept LM Race Car '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0012": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1985",
+    "name": "Nissan 240RS Rally Car '85",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0013": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1969",
+    "name": "Nissan BLUEBIRD Rally Car (510) '69",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "510"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0016": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "255": "year_mismatch"
+    },
+    "game_year": "1987",
+    "name": "Nissan SKYLINE GTS-R (R31) '87",
+    "name_only_choice": "255",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R31"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0017": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan R390 GT1 Race Car '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0018": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1969",
+    "name": "Nissan BLUEBIRD 1600 Deluxe (510) '69",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "510"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0019": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Nissan CUBE EX (FF/CVT) '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0020": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "Nissan March G# '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0021": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Nissan SKYLINE GT-R V-spec II Nur (R34) '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0022": {
+    "candidates": {
+      "497": "exact"
+    },
+    "collection_id": "497",
+    "game_year": "2003",
+    "geometry_pass": true,
+    "name": "Nissan SKYLINE COUPE 350GT '03",
+    "name_only_choice": "497",
+    "name_year_only_choice": "497",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "front_track_mm": 0.0,
+        "length_mm": 0.0,
+        "mass_kg": 0.0,
+        "power_kw": 0.06035,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "front_track_mm": true,
+        "length_mm": true,
+        "mass_kg": true,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0024": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2003",
+    "name": "Nissan XANAVI NISMO GT-R (JGTC) '03",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0026": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan PENNZOIL ZEXEL GT-R (JGTC) '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0027": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan C-WEST RAZO SILVIA (JGTC) '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0028": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan mm-R Cup Car '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0029": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan GRAN TURISMO SKYLINE GT-R '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0030": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1996",
+    "name": "Nissan 200SX (S14) '96",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0031": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1971",
+    "name": "Nissan 240ZG (HS30) '71",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "HS30"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0032": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2003",
+    "name": "Nissan 350Z Roadster (Z33) '03",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0033": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2003",
+    "name": "Nissan MICRA '03",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0034": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan CUBE X '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0035": {
+    "abstention": "multiple_exact_candidates",
+    "candidates": {
+      "112": "exact",
+      "155": "exact"
+    },
+    "game_year": "1987",
+    "geometry_consensus_ids": [
+      "112",
+      "155"
+    ],
+    "geometry_consensus_native_control": {
+      "residuals_oem_minus_game": {
+        "length_mm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "length_mm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "name": "Nissan Be-1 '87",
+    "name_only_choice": "112",
+    "name_year_only_choice": "112",
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0036": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1989",
+    "name": "Nissan R89C Race Car '89",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0037": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "275": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "Nissan SILVIA K's (S13) '91",
+    "name_only_choice": "275",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0038": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "301": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "Nissan SKYLINE GTS-t Type M (R32) '91",
+    "name_only_choice": "301",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0040": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1984",
+    "name": "Nissan SKYLINE Hard Top 2000 RS-X Turbo C (R30) '84",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R30"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0041": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1983",
+    "name": "Nissan SKYLINE Hard Top 2000 Turbo RS (R30) '83",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R30"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0042": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1988",
+    "name": "Nissan EXA CANOPY L.A.Version Type S (N13) '88",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "N13"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0044": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2004",
+    "name": "Nissan FALKEN☆GT-R Race Car '04",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0045": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "competition_status_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1999",
+    "name": "Nissan SKYLINE GT-R (R34) '99",
+    "name_only_choice": "126",
+    "name_year_only_choice": "180",
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0046": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "1999",
+    "name": "Nissan SKYLINE GT-R V-spec (R34) '99",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0047": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "Nissan SKYLINE GT-R V-spec N1 (R34) '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0048": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "Nissan SKYLINE GT-R Special Color Midnight Purple II (R34) '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0049": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2000",
+    "name": "Nissan SKYLINE GT-R Special Color Midnight Purple III (R34) '00",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0050": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "2000",
+    "name": "Nissan SKYLINE GT-R (R34) '00",
+    "name_only_choice": "126",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0051": {
+    "candidates": {
+      "280": "exact"
+    },
+    "collection_id": "280",
+    "game_year": "2000",
+    "geometry_pass": true,
+    "name": "Nissan SKYLINE GT-R V-spec II (R34) '00",
+    "name_only_choice": "280",
+    "name_year_only_choice": "280",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "front_track_mm": 0.0,
+        "length_mm": 0.0,
+        "mass_kg": 0.0,
+        "power_kw": 0.06035,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "torque_nm": -0.266,
+        "torque_rpm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": -5.0
+      },
+      "within_tolerance": {
+        "front_track_mm": true,
+        "length_mm": true,
+        "mass_kg": true,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "torque_nm": true,
+        "torque_rpm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0052": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2000",
+    "name": "Nissan SKYLINE GT-R V-spec II N1 (R34) '00",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0053": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan SKYLINE GT-R M-spec (R34) '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0054": {
+    "abstention": "source_identity_conflict",
+    "candidates": {
+      "306": "source_identity_conflict"
+    },
+    "game_year": "2002",
+    "name": "Nissan SKYLINE GT-R M-spec Nur (R34) '02",
+    "name_only_choice": "306",
+    "name_year_only_choice": "306",
+    "type_constraints": [
+      "R34"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0055": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1968",
+    "name": "Nissan Fairlady 2000 (SR311) '68",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "SR311"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0056": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "Nissan SILVIA Spec R AERO (S15) '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S15"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0057": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "Nissan SILVIA Spec S AERO (S15) '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S15"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0058": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "494": "year_mismatch"
+    },
+    "game_year": "2000",
+    "name": "Nissan SILVIA Varietta (S15) '00",
+    "name_only_choice": "494",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S15"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0059": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1978",
+    "name": "Nissan Fairlady Z 280Z-L 2seater (S130) '78",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S130"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0060": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1962",
+    "name": "Nissan SKYLINE Sport Coupe (BLRA-3) '62",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0061": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1963",
+    "name": "Nissan SKYLINE 1500Deluxe (S50D-1) '63",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0062": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1967",
+    "name": "Nissan SKYLINE 2000GT-B (S54A) '67",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S54A"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0063": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Nissan Fairlady Z Version ST (Z33) Option Wheel '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0064": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1983",
+    "name": "Nissan SILVIA 240RS (S100) '83",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S100"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0065": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "150": "year_mismatch",
+      "369": "year_mismatch",
+      "41": "year_mismatch",
+      "93": "year_mismatch"
+    },
+    "game_year": "1965",
+    "name": "Nissan SILVIA (CSP311) '65",
+    "name_only_choice": "41",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "CSP311"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0066": {
+    "candidates": {
+      "128": "exact"
+    },
+    "collection_id": "128",
+    "game_year": "1989",
+    "geometry_pass": true,
+    "name": "Nissan PAO '89",
+    "name_only_choice": "128",
+    "name_year_only_choice": "128",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "front_track_mm": 0.0,
+        "length_mm": 0.0,
+        "mass_kg": 30.0,
+        "power_kw": -0.245935,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "torque_nm": 0.46946,
+        "torque_rpm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "front_track_mm": true,
+        "length_mm": true,
+        "mass_kg": false,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "torque_nm": true,
+        "torque_rpm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0067": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1992",
+    "name": "Nissan R92CP Race Car '92",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0068": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "401": "year_mismatch"
+    },
+    "game_year": "1970",
+    "name": "Nissan SKYLINE Hard Top 2000GT-R (KPGC10) '70",
+    "name_only_choice": "401",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "KPGC10"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0069": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1995",
+    "name": "Nissan SKYLINE GT-R (R33) '95",
+    "name_only_choice": "126",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0070": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "1995",
+    "name": "Nissan SKYLINE GT-R Vspec (R33) '95",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0071": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1995",
+    "name": "Nissan SKYLINE GT-R N1 (R33) '95",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0072": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1996",
+    "name": "Nissan SKYLINE GT-R (R33) '96",
+    "name_only_choice": "126",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0073": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "1996",
+    "name": "Nissan SKYLINE GT-R Vspec (R33) '96",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0074": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1996",
+    "name": "Nissan SKYLINE GT-R Vspec LM Limited (R33) '96",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0075": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1997",
+    "name": "Nissan SKYLINE GT-R (R33) '97",
+    "name_only_choice": "126",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0076": {
+    "candidates": {
+      "211": "exact"
+    },
+    "collection_id": "211",
+    "game_year": "1997",
+    "geometry_pass": true,
+    "name": "Nissan SKYLINE GT-R Vspec (R33) '97",
+    "name_only_choice": "211",
+    "name_year_only_choice": "211",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "front_track_mm": 0.0,
+        "length_mm": 0.0,
+        "mass_kg": 0.0,
+        "power_kw": 0.06035,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "torque_nm": 0.250625,
+        "torque_rpm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "front_track_mm": true,
+        "length_mm": true,
+        "mass_kg": true,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "torque_nm": true,
+        "torque_rpm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0077": {
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "exact",
+      "239": "year_mismatch"
+    },
+    "collection_id": "210",
+    "game_year": "1989",
+    "geometry_pass": true,
+    "name": "Nissan SKYLINE GT-R (R32) '89",
+    "name_only_choice": "126",
+    "name_year_only_choice": "210",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "front_track_mm": 0.0,
+        "length_mm": 0.0,
+        "mass_kg": 0.0,
+        "power_kw": 0.06035,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "torque_nm": -0.0394,
+        "torque_rpm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "front_track_mm": true,
+        "length_mm": true,
+        "mass_kg": true,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "torque_nm": true,
+        "torque_rpm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0078": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "competition_status_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "Nissan SKYLINE GT-R (R32) '91",
+    "name_only_choice": "126",
+    "name_year_only_choice": "126",
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0079": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1991",
+    "name": "Nissan SKYLINE GT-R N1 (R32) '91",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0080": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "1993",
+    "name": "Nissan SKYLINE GT-R Vspec (R32) '93",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0081": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1993",
+    "name": "Nissan SKYLINE GT-R Vspec N1 (R32) '93",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0082": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1993",
+    "name": "Nissan CALSONIC SKYLINE GT-R Race Car '93",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0083": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "301": "year_mismatch"
+    },
+    "game_year": "1989",
+    "name": "Nissan SKYLINE GTS-t Type M (R32) '89",
+    "name_only_choice": "301",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0084": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1991",
+    "name": "Nissan SKYLINE GTS25 Type S (R32) '91",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0085": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan PRIMERA 20V '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0086": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan SKYLINE SEDAN 300GT '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0087": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Nissan SKYLINE SEDAN 350GT-8 '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0088": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan GRAN TURISMO SKYLINE GT-R (PaceCar) '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0089": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan GT-R Concept (TokyoShow) '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0090": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan STAGEA 25t RS FOUR S '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0091": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan STAGEA 260RS AutechVersion '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0092": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1979",
+    "name": "Nissan BLUEBIRD Hardtop 1800SSS (910) '79",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "910"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0093": {
+    "abstention": "source_identity_conflict",
+    "candidates": {
+      "100": "source_identity_conflict",
+      "146": "year_mismatch",
+      "216": "year_mismatch"
+    },
+    "game_year": "1983",
+    "name": "Nissan Fairlady Z 300ZX (Z31) '83",
+    "name_only_choice": "100",
+    "name_year_only_choice": "100",
+    "type_constraints": [
+      "Z31"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0095": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1989",
+    "name": "Nissan 300ZX 2seater (Z32) '89",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0098": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan 300ZX 2by2 (Z32) '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z32"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0099": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2004",
+    "name": "Nissan OPTION Stream Z '04",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0100": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2004",
+    "name": "Nissan MOTUL PITWORK Z (JGTC) '04",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0101": {
+    "candidates": {
+      "115": "exact"
+    },
+    "collection_id": "115",
+    "game_year": "1988",
+    "geometry_pass": true,
+    "name": "Nissan SILVIA Q's (S13) '88",
+    "name_only_choice": "115",
+    "name_year_only_choice": "115",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "front_track_mm": 0.0,
+        "length_mm": 0.0,
+        "mass_kg": 20.0,
+        "power_kw": -0.292331,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "torque_nm": 0.13227,
+        "torque_rpm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "front_track_mm": true,
+        "length_mm": true,
+        "mass_kg": false,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "torque_nm": true,
+        "torque_rpm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0102": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "115": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "Nissan SILVIA Q's (S13) '91",
+    "name_only_choice": "115",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0104": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1996",
+    "name": "Nissan 200SX '96",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0105": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1993",
+    "name": "Nissan SILVIA Q's AERO (S14) '93",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0106": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1993",
+    "name": "Nissan SILVIA K's AERO (S14) '93",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0107": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1996",
+    "name": "Nissan SILVIA Q's AERO (S14) '96",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0109": {
+    "abstention": "multiple_exact_candidates",
+    "candidates": {
+      "423": "year_mismatch",
+      "52": "year_mismatch",
+      "67": "year_mismatch",
+      "68": "exact",
+      "69": "exact"
+    },
+    "game_year": "1973",
+    "geometry_consensus_ids": [
+      "68",
+      "69"
+    ],
+    "geometry_consensus_native_control": {
+      "residuals_oem_minus_game": {
+        "length_mm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "length_mm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "name": "Nissan SKYLINE 2000GT-R (KPGC110) '73",
+    "name_only_choice": "52",
+    "name_year_only_choice": "68",
+    "type_constraints": [
+      "KPGC110"
+    ]
+  },
+  "gran-turismo-4/gt4_niss0110": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1999",
+    "name": "Nissan PENNZOIL Nismo GT-R (JGTC) '99",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0111": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2000",
+    "name": "Nissan LOCTITE ZEXEL GT-R (JGTC) '00",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0112": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2000",
+    "name": "Nissan CALSONIC SKYLINE (JGTC) '00",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0113": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2001",
+    "name": "Nissan XANAVI HIROTO GT-R (JGTC) '01",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0114": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1998",
+    "name": "Nissan R390 GT1 Road Car '98",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0116": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1990",
+    "name": "Nissan PRIMERA 2.0Te (J) '90",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo-4/gt4_niss0122": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2005",
+    "name": "Nissan 350Z Gran Turismo 4 Limited Edition (Z33) '05",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "Z33"
+    ]
+  },
+  "gran-turismo/gt_simulation_n180n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1994",
+    "name": "180SX '94 TypeX",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n180r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n180r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n18nn": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "180SX TypeX",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n18nr": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n18nr",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n18sn": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "180SX TypeS",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n18sr": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n18sr",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n432n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "R32SKYLINE GTS4",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_n432r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n432r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_00n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "NISMO 400R",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_00r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n-00r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_13n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "S13 SILVIA Q's 1800cc",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo/gt_simulation_n_13r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n-13r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_15r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "S14 SILVIA LM Edition",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo/gt_simulation_n_18n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "SILEIGHTY",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_18r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n-18r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_32n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "competition_status_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "R32SKYLINE '91 GT-R",
+    "name_only_choice": "126",
+    "name_year_only_choice": "126",
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_n_32r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n-32r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_33n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "NISMO GT-R LM",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_n_33r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_n-33r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nl33r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "NISMO GT-R LM",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nm32n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "R32SKYLINE GTS25 TypeS",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nm32r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nm32r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nn32n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "R32SKYLINE GT-R NISMO",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nn32r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nn32r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nplon": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "127": "competition_status_mismatch",
+      "192": "year_mismatch",
+      "420": "year_mismatch",
+      "519": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "PULSAR '91 GTi-R",
+    "name_only_choice": "127",
+    "name_year_only_choice": "127",
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nplor": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nplor",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nprin": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1995",
+    "name": "PRIMERA '95 2.0Te",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nprir": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nprir",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_npron": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1990",
+    "name": "PRIMERA '90 2.0Te",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_npror": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_npror",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nq13n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1988",
+    "name": "S13 SILVIA '88 Q's 1800cc",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo/gt_simulation_nq13r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nq13r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nq14n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "115": "year_mismatch"
+    },
+    "game_year": "1995",
+    "name": "S14 SILVIA '95 Q's",
+    "name_only_choice": "115",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo/gt_simulation_nq14r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nq14r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nq15n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "115": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "S14 SILVIA Q's",
+    "name_only_choice": "115",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo/gt_simulation_nq15r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nq15r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nq23n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1991",
+    "name": "S13 SILVIA '91 Q's 2000cc",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo/gt_simulation_nq23r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nq23r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nr02n": {
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "exact",
+      "239": "year_mismatch"
+    },
+    "collection_id": "210",
+    "game_year": "1989",
+    "geometry_pass": true,
+    "name": "R32SKYLINE '89 GT-R",
+    "name_only_choice": "126",
+    "name_year_only_choice": "210",
+    "native_control": {
+      "residuals_oem_minus_game": {
+        "length_mm": 0.0,
+        "mass_kg": 0.0,
+        "power_kw": 0.06035,
+        "power_rpm": 0.0,
+        "rear_track_mm": 0.0,
+        "torque_nm": -0.0394,
+        "torque_rpm": 0.0,
+        "wheelbase_mm": 0.0,
+        "width_mm": 0.0
+      },
+      "within_tolerance": {
+        "length_mm": true,
+        "mass_kg": true,
+        "power_kw": true,
+        "power_rpm": true,
+        "rear_track_mm": true,
+        "torque_nm": true,
+        "torque_rpm": true,
+        "wheelbase_mm": true,
+        "width_mm": true
+      }
+    },
+    "physical_candidate_fields": [
+      "length_mm",
+      "width_mm",
+      "wheelbase_mm"
+    ],
+    "production_geometry_candidate": true,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nr02r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nr02r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nr32n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "competition_status_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1991",
+    "name": "R32SKYLINE '91 GT-R",
+    "name_only_choice": "126",
+    "name_year_only_choice": "126",
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nr32r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nr32r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nr33n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "1995",
+    "name": "R33SKYLINE '95 GT-R",
+    "name_only_choice": "126",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo/gt_simulation_nr33r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nr33r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nr34n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "126": "year_mismatch",
+      "157": "year_mismatch",
+      "180": "year_mismatch",
+      "190": "year_mismatch",
+      "210": "year_mismatch",
+      "239": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "R33SKYLINE GT-R",
+    "name_only_choice": "126",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo/gt_simulation_nr34r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nr34r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_ns13n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1988",
+    "name": "S13 SILVIA '88 K's 1800cc",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo/gt_simulation_ns13r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_ns13r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_ns14n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "275": "year_mismatch"
+    },
+    "game_year": "1995",
+    "name": "S14 SILVIA '95 K's",
+    "name_only_choice": "275",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo/gt_simulation_ns14r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_ns14r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_ns15n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "275": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "S14 SILVIA K's",
+    "name_only_choice": "275",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S14"
+    ]
+  },
+  "gran-turismo/gt_simulation_ns15r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_ns15r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_ns23n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "1991",
+    "name": "S13 SILVIA '91 K's 2000cc",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "S13"
+    ]
+  },
+  "gran-turismo/gt_simulation_ns23r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_ns23r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nt32n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "301": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "R32SKYLINE GTS-t TypeM",
+    "name_only_choice": "301",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nt32r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nt32r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nt33n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "426": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "R33SKYLINE GTS25t TypeM",
+    "name_only_choice": "426",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo/gt_simulation_nt33r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nt33r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nv12n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "R32SKYLINE GT-R Vspec",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nv12r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nv12r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nv22n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "280": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "R32SKYLINE GT-R Vspec II",
+    "name_only_choice": "280",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R32"
+    ]
+  },
+  "gran-turismo/gt_simulation_nv22r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nv22r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nv33n": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "1995",
+    "name": "R33SKYLINE '95 GT-R Vspec",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo/gt_simulation_nv33r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nv33r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nv34n": {
+    "abstention": "game_year_missing",
+    "candidates": {
+      "211": "year_mismatch"
+    },
+    "game_year": "",
+    "name": "R33SKYLINE GT-R Vspec",
+    "name_only_choice": "211",
+    "name_year_only_choice": null,
+    "type_constraints": [
+      "R33"
+    ]
+  },
+  "gran-turismo/gt_simulation_nv34r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nv34r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzx2n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "FAIRLADY Z Version S TwinTurbo 2by2",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzx2r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nzx2r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzx3n": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "FAIRLADY Z Version S 2seater",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzx3r": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nzx3r",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzxsn": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "FAIRLADY Z Version S TwinTurbo 2seater",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzxsr": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nzxsr",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzxvn": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "FAIRLADY Z Version S 2by2",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "gran-turismo/gt_simulation_nzxvr": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "_nzxvr",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "midnight-club-3-remix/mc3_vp_350z_04": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2004",
+    "name": "350Z '04",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "midnight-club-3-remix/mc3_vp_skyline_02": {
+    "abstention": "no_exact_candidate",
+    "candidates": {},
+    "game_year": "2002",
+    "name": "Skyline '02",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "2006 350Z ROADSTER",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_gtr_08": {
+    "abstention": "no_exact_candidate",
+    "candidates": {
+      "418": "year_mismatch"
+    },
+    "game_year": "2008",
+    "name": "Nissan GTR '08",
+    "name_only_choice": "418",
+    "name_year_only_choice": null,
+    "type_constraints": []
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_skyline_99": {
+    "abstention": "game_year_missing",
+    "candidates": {},
+    "game_year": "",
+    "name": "1999 SKYLINE GT-R V-SPEC",
+    "name_only_choice": null,
+    "name_year_only_choice": null,
+    "type_constraints": []
+  }
+}

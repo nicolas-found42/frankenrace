@@ -1,0 +1,937 @@
+{
+  "counts": {
+    "anchored_catalog_rows": 20,
+    "candidate": 9,
+    "catalog_rows": 1262,
+    "conflicting_target_coefficients": 2,
+    "epa_rows_with_target_abc": 21007,
+    "epa_test_rows": 52865,
+    "existing_overlay": 1,
+    "full_discovery_catalog_rows_with_abc_hits": 166,
+    "full_discovery_catalog_rows_with_hits": 357,
+    "full_discovery_exact_year_rows_with_abc_hits": 124,
+    "full_discovery_exact_year_rows_with_hits": 294,
+    "full_discovery_rows_with_native_only_groups": 3,
+    "loose_catalog_matches": 196,
+    "loose_catalog_matches_with_abc": 83,
+    "missing_target_coefficients_in_configuration": 2,
+    "native_or_test_grade_unresolved": 5,
+    "no_exact_epa_configuration": 1,
+    "strict_identity_candidates": 19,
+    "year_unavailable": 136,
+    "year_unknown": 292
+  },
+  "decisions": {
+    "ford-racing-2/focus_svt": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 16,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "2AK2SZ0507A",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "02tstcar.csv, line 215, vehicle 2AK2-2.0-F-971, test 1041119",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
+          "target_original_abc": [
+            "30.090",
+            "0.42470",
+            "0.017650"
+          ]
+        },
+        {
+          "engine_code": "2AK2SZ0507A",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "02tstcar.csv, line 216, vehicle 2AK2-2.0-F-971, test 1041118",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
+          "target_original_abc": [
+            "30.090",
+            "0.42470",
+            "0.017650"
+          ]
+        }
+      ]
+    },
+    "gran-turismo-4/gt4_acra0002": {
+      "all_discovered_family_rows_status": "observed_family_target_incomplete",
+      "loose_name_matches": 12,
+      "matching_configuration_count": 1,
+      "status": "missing_target_coefficients_in_configuration",
+      "strict_rows": [
+        {
+          "engine_code": "1731M1",
+          "equivalent_test_weight_lb": 2875,
+          "gearbox": "M5",
+          "locator": "01tstcar.csv, line 1179, vehicle E00XA4, test 1022688",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/01tstcar.csv",
+          "target_original_abc": [
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "engine_code": "1731M1",
+          "equivalent_test_weight_lb": 2875,
+          "gearbox": "M5",
+          "locator": "01tstcar.csv, line 1180, vehicle E00XA4, test 1022687",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/01tstcar.csv",
+          "target_original_abc": [
+            "",
+            "",
+            ""
+          ]
+        }
+      ]
+    },
+    "gran-turismo-4/gt4_acra0009": {
+      "all_discovered_family_rows_status": "no_explicit_make_family_lead",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "missing_target_coefficients_in_configuration",
+      "strict_rows": [
+        {
+          "engine_code": "3GE1M1",
+          "equivalent_test_weight_lb": 3750,
+          "gearbox": "M6",
+          "locator": "03tstcar.csv, line 1333, vehicle E3GE1M, test 1040543",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+          "target_original_abc": [
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "engine_code": "3GE1M1",
+          "equivalent_test_weight_lb": 3750,
+          "gearbox": "M6",
+          "locator": "03tstcar.csv, line 1334, vehicle E3GE1M, test 1040542",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+          "target_original_abc": [
+            "",
+            "",
+            ""
+          ]
+        }
+      ]
+    },
+    "gran-turismo-4/gt4_acra0012": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "4RB1M1",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 1176, vehicle E2RB1M, test 1045019",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "25.830",
+            "0.43140",
+            "0.016970"
+          ]
+        },
+        {
+          "engine_code": "4RB1M1",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 1177, vehicle E2RB1M, test 1045018",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "25.830",
+            "0.43140",
+            "0.016970"
+          ]
+        }
+      ]
+    },
+    "gran-turismo-4/gt4_acra0014": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "4BY1M1",
+          "equivalent_test_weight_lb": 3500,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 1218, vehicle E00AA2, test 1052543",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "47.920",
+            "0.25250",
+            "0.016820"
+          ]
+        },
+        {
+          "engine_code": "4BY1M1",
+          "equivalent_test_weight_lb": 3500,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 1219, vehicle E00AA2, test 1052542",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "47.920",
+            "0.25250",
+            "0.016820"
+          ]
+        }
+      ]
+    },
+    "gran-turismo-4/gt4_chry0002": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 4,
+      "matching_configuration_count": 0,
+      "status": "no_exact_epa_configuration",
+      "strict_rows": []
+    },
+    "gran-turismo-4/gt4_pont0002": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 15,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "2",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "03tstcar.csv, line 2213, vehicle N03-ZE4, test 1039289",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+          "target_original_abc": [
+            "23.107",
+            "0.24353",
+            "0.022714"
+          ]
+        },
+        {
+          "engine_code": "2",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "03tstcar.csv, line 2214, vehicle N03-ZE4, test 1039297",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+          "target_original_abc": [
+            "23.107",
+            "0.24353",
+            "0.022714"
+          ]
+        }
+      ]
+    },
+    "midnight-club-3-remix/mc3_vp_350z_04": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 4,
+      "matching_configuration_count": 1,
+      "status": "native_or_test_grade_unresolved",
+      "strict_rows": [
+        {
+          "engine_code": "AV35DAM5",
+          "equivalent_test_weight_lb": 3625,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 1488, vehicle FE015, test 1043446",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "43.570",
+            "0",
+            "0.023320"
+          ]
+        },
+        {
+          "engine_code": "AV35DAM5",
+          "equivalent_test_weight_lb": 3625,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 1489, vehicle FE015, test 1043445",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "43.570",
+            "0",
+            "0.023320"
+          ]
+        }
+      ]
+    },
+    "midnight-club-3-remix/mc3_vp_g500_03": {
+      "all_discovered_family_rows_status": "observed_family_consensus_unproven_coverage",
+      "loose_name_matches": 2,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "M113-50",
+          "equivalent_test_weight_lb": 5500,
+          "gearbox": "L5",
+          "locator": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+          "target_original_abc": [
+            "57.124",
+            "0.87703",
+            "0.040991"
+          ]
+        },
+        {
+          "engine_code": "M113-50",
+          "equivalent_test_weight_lb": 5500,
+          "gearbox": "L5",
+          "locator": "03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+          "target_original_abc": [
+            "57.124",
+            "0.87703",
+            "0.040991"
+          ]
+        }
+      ]
+    },
+    "midnight-club-3-remix/mc3_vp_sc430_04": {
+      "all_discovered_family_rows_status": "no_explicit_make_family_lead",
+      "loose_name_matches": 5,
+      "matching_configuration_count": 2,
+      "status": "native_or_test_grade_unresolved",
+      "strict_rows": [
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L5",
+          "locator": "04tstcar.csv, line 1976, vehicle 03-UZ1, test 9002797",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "49.548",
+            "0.31558",
+            "0.018128"
+          ]
+        },
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L5",
+          "locator": "04tstcar.csv, line 1977, vehicle 03-UZ1, test 9002796",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "49.548",
+            "0.31558",
+            "0.018128"
+          ]
+        },
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L5",
+          "locator": "04tstcar.csv, line 1978, vehicle 03-UZ1, test 9002808",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "49.548",
+            "0.31558",
+            "0.018128"
+          ]
+        },
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L5",
+          "locator": "04tstcar.csv, line 1979, vehicle 03-UZ1, test 1042826",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "49.548",
+            "0.31558",
+            "0.018128"
+          ]
+        },
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L5",
+          "locator": "04tstcar.csv, line 1980, vehicle 03-UZ1, test 1042823",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "49.548",
+            "0.31558",
+            "0.018128"
+          ]
+        }
+      ]
+    },
+    "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "38A",
+          "equivalent_test_weight_lb": 5500,
+          "gearbox": "L4",
+          "locator": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "42.350",
+            "1.81940",
+            "0.022660"
+          ]
+        },
+        {
+          "engine_code": "38A",
+          "equivalent_test_weight_lb": 5500,
+          "gearbox": "L4",
+          "locator": "04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "42.350",
+            "1.81940",
+            "0.022660"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_am_vantage_07": {
+      "all_discovered_family_rows_status": "observed_family_consensus_unproven_coverage",
+      "loose_name_matches": 2,
+      "matching_configuration_count": 3,
+      "status": "native_or_test_grade_unresolved",
+      "strict_rows": [
+        {
+          "engine_code": "AM05/",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "M6",
+          "locator": "07tstcar.csv, line 1048, vehicle FEU08, test 1074869",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "45.780",
+            "0.00080",
+            "0.021700"
+          ]
+        },
+        {
+          "engine_code": "AM05/",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "M6",
+          "locator": "07tstcar.csv, line 1049, vehicle FEU08, test 1074868",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "45.780",
+            "0.00080",
+            "0.021700"
+          ]
+        },
+        {
+          "engine_code": "AM05/",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "S6",
+          "locator": "07tstcar.csv, line 1050, vehicle CP202, test 1074875",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "45.780",
+            "0.00080",
+            "0.021700"
+          ]
+        },
+        {
+          "engine_code": "AM05/",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "S6",
+          "locator": "07tstcar.csv, line 1051, vehicle CP202, test 1074874",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "45.780",
+            "0.00080",
+            "0.021700"
+          ]
+        },
+        {
+          "engine_code": "AM05/",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "S6",
+          "locator": "07tstcar.csv, line 1052, vehicle CP202, test 9006720",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "45.780",
+            "0.00080",
+            "0.021700"
+          ]
+        },
+        {
+          "engine_code": "AM05/",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "S6",
+          "locator": "07tstcar.csv, line 1053, vehicle CP202, test 9006719",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "45.780",
+            "0.00080",
+            "0.021700"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
+      "all_discovered_family_rows_status": "observed_family_consensus_unproven_coverage",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 2,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "BYH",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2827, vehicle 8375-RAQ, test 1076716",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "43.610",
+            "0.32600",
+            "0.013500"
+          ]
+        },
+        {
+          "engine_code": "BYH",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2828, vehicle 8375-RAQ, test 1076715",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "43.610",
+            "0.32600",
+            "0.013500"
+          ]
+        },
+        {
+          "engine_code": "BYH",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2829, vehicle 8375-RAQ, test 1076717",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "43.610",
+            "0.32600",
+            "0.013500"
+          ]
+        },
+        {
+          "engine_code": "BYH",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2830, vehicle 8375-RMQ, test 1076714",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "43.610",
+            "0.32600",
+            "0.013500"
+          ]
+        },
+        {
+          "engine_code": "BYH",
+          "equivalent_test_weight_lb": 4000,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2831, vehicle 8375-RMQ, test 1076713",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "43.610",
+            "0.32600",
+            "0.013500"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_aud_rs4_07": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 2,
+      "status": "conflicting_target_coefficients",
+      "strict_rows": [
+        {
+          "engine_code": "BNS",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2832, vehicle 7375-BMQ, test 1068103",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "44.060",
+            "0.28900",
+            "0.017900"
+          ]
+        },
+        {
+          "engine_code": "BNS",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2833, vehicle 7375-BMQ, test 1068235",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "44.060",
+            "0.28900",
+            "0.017900"
+          ]
+        },
+        {
+          "engine_code": "BNS",
+          "equivalent_test_weight_lb": 4500,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2834, vehicle 8375-BMQ, test 1078990",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "48.780",
+            "0.28900",
+            "0.018510"
+          ]
+        },
+        {
+          "engine_code": "BNS",
+          "equivalent_test_weight_lb": 4500,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2835, vehicle 8375-BMQ, test 1078989",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "48.780",
+            "0.28900",
+            "0.018510"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07": {
+      "all_discovered_family_rows_status": "no_explicit_make_family_lead",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "existing_overlay",
+      "strict_rows": [
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 3500,
+          "gearbox": "M6",
+          "locator": "07tstcar.csv, line 664, vehicle 7016YN1020, test 1067115",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "30.360",
+            "0.51000",
+            "0.01530"
+          ]
+        },
+        {
+          "engine_code": "1",
+          "equivalent_test_weight_lb": 3500,
+          "gearbox": "M6",
+          "locator": "07tstcar.csv, line 665, vehicle 7016YN1020, test 1067114",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "30.360",
+            "0.51000",
+            "0.01530"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "AA-100",
+          "equivalent_test_weight_lb": 4500,
+          "gearbox": "L5",
+          "locator": "07tstcar.csv, line 92, vehicle TXH834, test 1062057",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "46.340",
+            "0.54770",
+            "0.01801"
+          ]
+        },
+        {
+          "engine_code": "AA-100",
+          "equivalent_test_weight_lb": 4500,
+          "gearbox": "L5",
+          "locator": "07tstcar.csv, line 93, vehicle TXH834, test 1062056",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv",
+          "target_original_abc": [
+            "46.340",
+            "0.54770",
+            "0.01801"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_frd_focus_04": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 30,
+      "matching_configuration_count": 1,
+      "status": "native_or_test_grade_unresolved",
+      "strict_rows": [
+        {
+          "engine_code": "4AK2SZ0500A",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 213, vehicle 2AK2-2.0-H-972, test 1051853",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "30.090",
+            "0.42470",
+            "0.017650"
+          ]
+        },
+        {
+          "engine_code": "4AK2SZ0500A",
+          "equivalent_test_weight_lb": 3125,
+          "gearbox": "M6",
+          "locator": "04tstcar.csv, line 214, vehicle 2AK2-2.0-H-972, test 1051852",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+          "target_original_abc": [
+            "30.090",
+            "0.42470",
+            "0.017650"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 16,
+      "matching_configuration_count": 2,
+      "status": "native_or_test_grade_unresolved",
+      "strict_rows": [
+        {
+          "engine_code": "AV35DAM4",
+          "equivalent_test_weight_lb": 3875,
+          "gearbox": "M6",
+          "locator": "06tstcar.csv, line 1622, vehicle FE461, test 1065104",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
+          "target_original_abc": [
+            "47.810",
+            "0",
+            "0.023760"
+          ]
+        },
+        {
+          "engine_code": "AV35DAM4",
+          "equivalent_test_weight_lb": 3875,
+          "gearbox": "M6",
+          "locator": "06tstcar.csv, line 1623, vehicle FE461, test 1065103",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
+          "target_original_abc": [
+            "47.810",
+            "0",
+            "0.023760"
+          ]
+        },
+        {
+          "engine_code": "AV35DAM4",
+          "equivalent_test_weight_lb": 3875,
+          "gearbox": "M6",
+          "locator": "06tstcar.csv, line 1624, vehicle FE461, test 1065110",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
+          "target_original_abc": [
+            "47.810",
+            "0",
+            "0.023760"
+          ]
+        },
+        {
+          "engine_code": "AV35DAM4",
+          "equivalent_test_weight_lb": 3875,
+          "gearbox": "M6",
+          "locator": "06tstcar.csv, line 1625, vehicle FE461, test 1065109",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/06tstcar.csv",
+          "target_original_abc": [
+            "47.810",
+            "0",
+            "0.023760"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
+      "all_discovered_family_rows_status": "observed_family_consensus_unproven_coverage",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "status": "candidate",
+      "strict_rows": [
+        {
+          "engine_code": "CBRA",
+          "equivalent_test_weight_lb": 3875,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2617, vehicle VW 350 8-0137/08, test 1075975",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "41.000",
+            "0.58000",
+            "0.016200"
+          ]
+        },
+        {
+          "engine_code": "CBRA",
+          "equivalent_test_weight_lb": 3875,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2618, vehicle VW 350 8-0137/08, test 1075974",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "41.000",
+            "0.58000",
+            "0.016200"
+          ]
+        }
+      ]
+    },
+    "midnight-club-los-angeles/mcla_vpd_aud_s5_08": {
+      "all_discovered_family_rows_status": "observed_family_targets_conflict",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 2,
+      "status": "conflicting_target_coefficients",
+      "strict_rows": [
+        {
+          "engine_code": "CAU",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2856, vehicle 8365-BAQ, test 1082203",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "46.090",
+            "0.47000",
+            "0.017750"
+          ]
+        },
+        {
+          "engine_code": "CAU",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "L6",
+          "locator": "08tstcar.csv, line 2857, vehicle 8365-BAQ, test 1082202",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "46.090",
+            "0.47000",
+            "0.017750"
+          ]
+        },
+        {
+          "engine_code": "CAU",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2858, vehicle 8365-BMQ, test 1078774",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "39.000",
+            "0.32000",
+            "0.017700"
+          ]
+        },
+        {
+          "engine_code": "CAU",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2859, vehicle 8365-BMQ, test 1078772",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "39.000",
+            "0.32000",
+            "0.017700"
+          ]
+        },
+        {
+          "engine_code": "CAU",
+          "equivalent_test_weight_lb": 4250,
+          "gearbox": "M6",
+          "locator": "08tstcar.csv, line 2860, vehicle 8365-BMQ, test 1078773",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+          "target_original_abc": [
+            "39.000",
+            "0.32000",
+            "0.017700"
+          ]
+        }
+      ]
+    }
+  },
+  "existing_asset_family_bounds": {
+    "eligible_without_complete_family_proof": 0,
+    "observed_consensus_ids": [],
+    "status_counts": {
+      "missing_existing_oem_profile": 69,
+      "missing_unambiguous_us_market_label": 40,
+      "no_explicit_make_family_lead": 3,
+      "observed_family_target_incomplete": 1,
+      "observed_family_targets_conflict": 11
+    }
+  },
+  "existing_asset_qualification": {
+    "also_has_reviewed_anchor": [
+      "ford-racing-2/focus_svt",
+      "gran-turismo-4/gt4_acra0012",
+      "gran-turismo-4/gt4_acra0014",
+      "gran-turismo-4/gt4_chry0002",
+      "gran-turismo-4/gt4_pont0002",
+      "midnight-club-3-remix/mc3_vp_350z_04",
+      "midnight-club-3-remix/mc3_vp_g500_03",
+      "midnight-club-3-remix/mc3_vp_silverado_ss_04",
+      "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+      "midnight-club-los-angeles/mcla_vp_aud_r8_08",
+      "midnight-club-los-angeles/mcla_vp_aud_rs4_07",
+      "midnight-club-los-angeles/mcla_vp_cry_300c_06",
+      "midnight-club-los-angeles/mcla_vp_frd_focus_04",
+      "midnight-club-los-angeles/mcla_vp_nsn_350z_06",
+      "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "midnight-club-los-angeles/mcla_vpd_aud_s5_08"
+    ],
+    "automatically_accepted": [],
+    "manually_accepted": [
+      "ford-racing-2/focus_svt",
+      "gran-turismo-4/gt4_acra0012",
+      "gran-turismo-4/gt4_acra0014",
+      "gran-turismo-4/gt4_pont0002",
+      "midnight-club-3-remix/mc3_vp_g500_03",
+      "midnight-club-3-remix/mc3_vp_silverado_ss_04",
+      "midnight-club-los-angeles/mcla_vp_aud_r8_08",
+      "midnight-club-los-angeles/mcla_vp_cry_300c_06",
+      "midnight-club-los-angeles/mcla_vp_vw_golf_07"
+    ],
+    "reviewed_exact_year_target_leads": 124,
+    "status_counts": {
+      "missing_exact_quoted_model_year": 5,
+      "missing_existing_oem_profile": 62,
+      "missing_quoted_displacement_power_gearbox_or_drive": 10,
+      "missing_unambiguous_us_market_label": 47
+    }
+  },
+  "identity_input_digests": {
+    "anchors": {
+      "bytes": 12968,
+      "name": "anchors.json",
+      "sha256": "6f66c656b407ba3698eb04d5fe4910e12c45621fd8e21a885ce834e0dc80d17a"
+    },
+    "catalog": {
+      "bytes": 586878,
+      "name": "catalog.json",
+      "sha256": "cfdb22e12559bd2d2b07270513be65ef30fc2c3147145d2d16a17d00bb84c605"
+    },
+    "known_overlays": {
+      "bytes": 442,
+      "name": "known-road-load.json",
+      "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
+    },
+    "vehicle_specs": {
+      "bytes": 667524,
+      "name": "vehicle_specs.json",
+      "sha256": "a795c9b697c5c9ce18ec7f21bf32624b60e87d5beeeecc491341ab7c19f4919d"
+    }
+  },
+  "inputs_by_schema": {
+    "epa_1984_1997_fixed": 20517,
+    "epa_1998_1999_csv": 5490,
+    "epa_2000_2009_csv": 26611,
+    "epa_2009_late_csv": 247
+  },
+  "year_target_counts": {
+    "1998": 28,
+    "1999": 18,
+    "2000": 138,
+    "2001": 562,
+    "2002": 1335,
+    "2003": 2170,
+    "2004": 2464,
+    "2005": 2652,
+    "2006": 2689,
+    "2007": 2845,
+    "2008": 3011,
+    "2009": 3095
+  }
+}

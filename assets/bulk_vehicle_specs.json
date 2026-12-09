@@ -1,0 +1,358 @@
+{
+  "ford-racing-2/focus_svt": {
+    "field_sources": {
+      "road_load": {
+        "epa": "02tstcar.csv, line 215, vehicle 2AK2-2.0-F-971, test 1041119; 02tstcar.csv, line 216, vehicle 2AK2-2.0-F-971, test 1041118"
+      }
+    },
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
+      "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8"
+    ],
+    "road_load": [
+      133.84698840318845,
+      4.22592993915787,
+      0.39286049271830314
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "gran-turismo-4/gt4_acra0012": {
+    "field_sources": {
+      "road_load": {
+        "epa": "04tstcar.csv, line 1176, vehicle E2RB1M, test 1045019; 04tstcar.csv, line 1177, vehicle E2RB1M, test 1045018"
+      }
+    },
+    "references": [
+      "https://acuranews.com/en-US/releases/release-34d72a086b54bdfac70ff4004c34c4e5-2004-acura-rsx-specifications",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+    ],
+    "road_load": [
+      114.89756432217871,
+      4.292597541211927,
+      0.3777247910158416
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "gran-turismo-4/gt4_acra0014": {
+    "field_sources": {
+      "road_load": {
+        "epa": "04tstcar.csv, line 1218, vehicle E00AA2, test 1052543; 04tstcar.csv, line 1219, vehicle E00AA2, test 1052542"
+      }
+    },
+    "references": [
+      "https://acuranews.com/en-US/releases/release-35789c3d81fd041786af99004c34c504-2004-acura-nsx-features",
+      "https://acuranews.com/en-US/releases/release-5ab0b6e2fc73d22d481d6b004c34c4fb-2004-acura-nsx-introduction",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+    ],
+    "road_load": [
+      213.15877980328315,
+      2.5124730624849594,
+      0.3743860332873574
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "gran-turismo-4/gt4_fdeu0005": {
+    "field_sources": {
+      "width_m": {
+        "registry": "1FH263:0"
+      }
+    },
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json"
+    ],
+    "source": "Swiss FEDRO type approval",
+    "width_m": 1.762
+  },
+  "gran-turismo-4/gt4_fdeu0007": {
+    "field_sources": {
+      "length_m": {
+        "registry": "1FH231:0, 1FH232:0"
+      },
+      "wheelbase_m": {
+        "registry": "1FH231:0, 1FH232:0"
+      },
+      "width_m": {
+        "registry": "1FH231:0, 1FH232:0"
+      }
+    },
+    "length_m": 4.174,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json"
+    ],
+    "source": "Swiss FEDRO type approval",
+    "wheelbase_m": 2.615,
+    "width_m": 1.702
+  },
+  "gran-turismo-4/gt4_lotu0014": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "fuel-economy": {
+          "catalog_market_reference": "2002 Lotus Esprit V8, 25th anniversary US specification",
+          "configuration_values": {
+            "29212": "Rear-Wheel Drive"
+          },
+          "family": [
+            "2002",
+            "Lotus",
+            "Esprit"
+          ],
+          "match_method": "exact_label",
+          "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+          "source_column": "drive",
+          "vehicle_ids": [
+            29212
+          ]
+        }
+      }
+    },
+    "front_drive_fraction": 0.0,
+    "references": [
+      "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml",
+      "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102"
+    ],
+    "source": "US federal fuel economy model-year family"
+  },
+  "gran-turismo-4/gt4_niss0004": {
+    "field_sources": {
+      "length_m": {
+        "registry": "1NA259:0"
+      },
+      "wheelbase_m": {
+        "registry": "1NA259:0"
+      },
+      "width_m": {
+        "registry": "1NA259:0"
+      }
+    },
+    "length_m": 4.31,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json"
+    ],
+    "source": "Swiss FEDRO type approval",
+    "wheelbase_m": 2.65,
+    "width_m": 1.815
+  },
+  "gran-turismo-4/gt4_pont0002": {
+    "field_sources": {
+      "road_load": {
+        "epa": "03tstcar.csv, line 2213, vehicle N03-ZE4, test 1039289; 03tstcar.csv, line 2214, vehicle N03-ZE4, test 1039297"
+      }
+    },
+    "references": [
+      "https://vpic.nhtsa.dot.gov/mid/home/displayfile/0AB6027D-666D-4CA2-8D79-03C0305702B9#page=9",
+      "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+      "https://xr793.com/wp-content/uploads/2023/07/2003-Pontiac-Vibe-Spec-Sheet-v2.pdf#page=2"
+    ],
+    "road_load": [
+      102.78505686382438,
+      2.423218078839454,
+      0.5055769536319284
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "midnight-club-3-remix/mc3_vp_g500_03": {
+    "field_sources": {
+      "road_load": {
+        "epa": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882"
+      }
+    },
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7",
+      "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+      "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+      "https://www.scribd.com/document/18233692/217-HO-01-Intro-ICC-OP-TF-2-17-03"
+    ],
+    "road_load": [
+      254.1002115501408,
+      8.726789108875977,
+      0.9123934536552953
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
+    "field_sources": {
+      "road_load": {
+        "epa": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461"
+      }
+    },
+    "references": [
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=17",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+      "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2"
+    ],
+    "road_load": [
+      188.38218540628216,
+      18.103736593604495,
+      0.5043750008496741
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
+    "field_sources": {
+      "road_load": {
+        "epa": "08tstcar.csv, line 2827, vehicle 8375-RAQ, test 1076716; 08tstcar.csv, line 2828, vehicle 8375-RAQ, test 1076715; 08tstcar.csv, line 2829, vehicle 8375-RAQ, test 1076717; 08tstcar.csv, line 2830, vehicle 8375-RMQ, test 1076714; 08tstcar.csv, line 2831, vehicle 8375-RMQ, test 1076713"
+      }
+    },
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10544.pdf",
+      "https://www.auto-brochures.com/makes/Audi/Audi_US%20Full%20Line_2008.pdf#page=17",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+    ],
+    "road_load": [
+      193.9869446415104,
+      3.243826607406324,
+      0.30048819556357464
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
+    "field_sources": {
+      "road_load": {
+        "epa": "07tstcar.csv, line 92, vehicle TXH834, test 1062057; 07tstcar.csv, line 93, vehicle TXH834, test 1062056"
+      }
+    },
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2007Chrysler300CSRT8FASpecifications.pdf#page=3",
+      "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv"
+    ],
+    "road_load": [
+      206.13058965117156,
+      5.449827708209949,
+      0.4008735112666651
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
+    "field_sources": {
+      "road_load": {
+        "epa": "08tstcar.csv, line 2617, vehicle VW 350 8-0137/08, test 1075975; 08tstcar.csv, line 2618, vehicle VW 350 8-0137/08, test 1075974"
+      }
+    },
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
+      "https://volkswagenorderguides.com/wp-content/uploads/2023/10/2008_Volkswagen_R32_Order_Guide.pdf#page=1",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+    ],
+    "road_load": [
+      182.3770862256805,
+      5.771225252440699,
+      0.3605858346762896
+    ],
+    "source": "US EPA Test Car List target road load"
+  },
+  "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "fuel-economy": {
+          "catalog_market_reference": "US 2008 Cadillac XLR-V 4.4L supercharged V8 6-speed automatic",
+          "configuration_values": {
+            "24170": "Rear-Wheel Drive"
+          },
+          "family": [
+            "2008",
+            "Cadillac",
+            "XLR-V"
+          ],
+          "match_method": "exact_label",
+          "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+          "source_column": "drive",
+          "vehicle_ids": [
+            24170
+          ]
+        }
+      }
+    },
+    "front_drive_fraction": 0.0,
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml"
+    ],
+    "source": "US federal fuel economy model-year family"
+  },
+  "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "fuel-economy": {
+          "catalog_market_reference": "US 2008 Mercedes-Benz CL65 AMG 6.0L twin-turbo V12 5-speed automatic",
+          "configuration_values": {
+            "24017": "Rear-Wheel Drive",
+            "24297": "Rear-Wheel Drive",
+            "24298": "Rear-Wheel Drive",
+            "24299": "Rear-Wheel Drive"
+          },
+          "family": [
+            "2008",
+            "Mercedes-Benz",
+            "CL-Class"
+          ],
+          "match_method": "exact_label",
+          "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+          "source_column": "drive",
+          "vehicle_ids": [
+            24017,
+            24297,
+            24298,
+            24299
+          ]
+        }
+      }
+    },
+    "front_drive_fraction": 0.0,
+    "references": [
+      "https://mybenzguy.com/DOG/2008/CL-Class_my08.pdf#page=7",
+      "https://www.carmanualsonline.info/mercedes-benz-cl65amg-2008-c216-owner-s-manual/55",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml"
+    ],
+    "source": "US federal fuel economy model-year family"
+  },
+  "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "fuel-economy": {
+          "catalog_market_reference": "US 2009 Eclipse, Mitsubishi brochure. Coupe and Spyder across GS and GT share these dimensions.",
+          "configuration_values": {
+            "25216": "Front-Wheel Drive",
+            "25217": "Front-Wheel Drive",
+            "25218": "Front-Wheel Drive",
+            "25219": "Front-Wheel Drive",
+            "25226": "Front-Wheel Drive",
+            "25227": "Front-Wheel Drive",
+            "25228": "Front-Wheel Drive",
+            "25229": "Front-Wheel Drive"
+          },
+          "family": [
+            "2009",
+            "Mitsubishi",
+            "Eclipse"
+          ],
+          "match_method": "exact_label",
+          "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+          "source_column": "drive",
+          "vehicle_ids": [
+            25216,
+            25217,
+            25218,
+            25219,
+            25226,
+            25227,
+            25228,
+            25229
+          ]
+        }
+      }
+    },
+    "front_drive_fraction": 1.0,
+    "references": [
+      "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml"
+    ],
+    "source": "US federal fuel economy model-year family"
+  }
+}

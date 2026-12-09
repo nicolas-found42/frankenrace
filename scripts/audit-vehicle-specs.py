@@ -29,7 +29,7 @@ def check_published(identifier, record):
 
 
 def field_sources(car, game, published, game_sources):
-    fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight",
+    fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight", "front_drive_fraction",
               "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load",
               "governed_speed_mps", "redline_rpm", "rear_track_m", "electric_drive", "cvt", "steering_lock_rad")
     source = {}
@@ -74,10 +74,12 @@ def main():
     cars = load("cars/catalog.json")["cars"]
     stock = {**load("gt_stock.json"), **load("additional_stock.json")}
     mc3 = {r["code"]: r for r in load("mc3_handling.json")["vehicles"]}
+    mc3_drive = load("mc3_drivetrain.json")
+    bulk = load("bulk_vehicle_specs.json")
     published = load("vehicle_specs.json")
     hybrid = load("prius_hybrid.json")
     ids = {c["id"] for c in cars}
-    if len(ids) != len(cars) or (stock.keys() | published.keys() | hybrid.keys()) - ids:
+    if len(ids) != len(cars) or (stock.keys() | mc3_drive.keys() | bulk.keys() | published.keys() | hybrid.keys()) - ids:
         raise ValueError("Unmatched or duplicate catalog ID")
     for identifier, record in published.items():
         check_published(identifier, record)
@@ -86,6 +88,7 @@ def main():
     coverage = collections.Counter()
     supplemental_fields = collections.Counter()
     published_fields = collections.Counter()
+    bulk_fields = collections.Counter()
     missing_inputs = collections.Counter(dict.fromkeys(("wheelbase_m", "mass_kg", "power_kw", "gears"), 0))
     listings = {}
     for car in cars:
@@ -97,6 +100,11 @@ def main():
         donor = {**handling, **model}
         game_sources = {key: "MC3 game data" for key in handling}
         game_sources.update({key: model["source"] for key in model})
+        drivetrain = mc3_drive.get(identifier, {})
+        if "front_drive_fraction" in drivetrain:
+            donor.setdefault("front_drive_fraction", drivetrain["front_drive_fraction"])
+            game_sources.setdefault("front_drive_fraction", "MC3 native DrivetrainType")
+        imported = bulk.get(identifier, {})
         records = published.get(identifier)
         base = "MC3 game data" if handling else model.get("source", "Class estimate")
         coverage[base] += 1
@@ -104,6 +112,10 @@ def main():
         if handling and model:
             layers.append(model["source"])
             supplemental_fields.update(key for key in model if key != "source")
+        if imported:
+            layers.append(imported["source"])
+            coverage["with bulk inputs"] += 1
+            bulk_fields.update(imported["field_sources"].keys())
         if records:
             layers.append(records["source"])
             coverage["with published inputs"] += 1
@@ -111,10 +123,11 @@ def main():
                       "torque_nm", "gears", "road_load", "torque_curve", "governed_speed_mps"):
                 if k in records:
                     published_fields[k] += 1
-        if not records and not donor:
+        if not records and not donor and not imported:
             coverage["class estimate only"] += 1
         # MC3 provides base horsepower and mass but only a count of forward gears.
-        game_fields = donor or {}
+        game_fields = {**donor, **{key: imported[key] for key in imported.get("field_sources", {})}}
+        game_sources.update({key: imported["source"] for key in imported.get("field_sources", {})})
         external_fields = records or {}
         for k in missing_inputs:
             game_value = "hp_base" if k == "power_kw" and "hp_base" in game_fields else k
@@ -124,13 +137,14 @@ def main():
             listings[identifier] = layers
         if identifier == args.car:
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
-                              "published_record": records, "hybrid_wheel_force_record": hybrid.get(identifier),
+                              "published_record": records, "bulk_record": imported,
+                              "mc3_drivetrain": drivetrain, "hybrid_wheel_force_record": hybrid.get(identifier),
                               "layers": layers,
                               "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))
             return
     result = {"catalog_entries": len(cars), "by_game": dict(collections.Counter(c["game"] for c in cars)),
-              "coverage": dict(coverage), "published_fields": dict(published_fields),
+              "coverage": dict(coverage), "published_fields": dict(published_fields), "bulk_fields": dict(bulk_fields),
               "additional_fields_over_mc3_handling": dict(supplemental_fields),
               "without_published_or_donor_field": dict(missing_inputs)}
     if args.list:

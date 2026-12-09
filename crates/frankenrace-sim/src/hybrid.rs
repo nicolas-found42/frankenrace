@@ -4,7 +4,7 @@
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 pub struct HybridEnvelope {
     // Samples are [road speed in km/h, combined gross tractive force in N,
     // maximum available engine crankshaft speed in rpm].
@@ -12,7 +12,7 @@ pub struct HybridEnvelope {
     reverse: ReverseDrive,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 struct ReverseDrive {
     mg2_peak_torque_nm: f64,
     mg2_to_wheel_ratio: f64,

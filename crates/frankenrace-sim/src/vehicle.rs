@@ -13,7 +13,7 @@ pub struct CvtRange {
     pub max_ratio: f64,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize)]
 pub struct RunningGear {
     pub source: &'static str,
     pub length_m: f64,
@@ -116,6 +116,22 @@ fn published() -> &'static Profiles {
     })
 }
 
+fn bulk_profiles() -> &'static Profiles {
+    static PROFILES: OnceLock<Profiles> = OnceLock::new();
+    PROFILES.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../assets/bulk_vehicle_specs.json"))
+            .expect("qualified bulk vehicle specifications")
+    })
+}
+
+fn mc3_drivetrains() -> &'static HashMap<String, Fields> {
+    static DRIVETRAINS: OnceLock<HashMap<String, Fields>> = OnceLock::new();
+    DRIVETRAINS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../assets/mc3_drivetrain.json"))
+            .expect("MC3 native drivetrain types")
+    })
+}
+
 fn donor() -> &'static Profiles {
     static PROFILES: OnceLock<Profiles> = OnceLock::new();
     PROFILES.get_or_init(|| {
@@ -153,7 +169,10 @@ impl RunningGear {
             steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
             front_weight: 0.52,
             cg_height_m: 0.50,
-            front_drive_fraction: 0.0,
+            front_drive_fraction: mc3_drivetrains()
+                .get(&car.id)
+                .and_then(|config| config.front_drive_fraction)
+                .unwrap_or(0.0),
             electric_drive: false,
             cvt: None,
             hybrid: crate::hybrid::for_catalog_id(&car.id),
@@ -179,9 +198,9 @@ impl RunningGear {
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         };
-        for row in [donor().get(&car.id), published().get(&car.id)]
+        for row in [donor(), bulk_profiles(), published()]
             .into_iter()
-            .flatten()
+            .filter_map(|profiles| profiles.get(&car.id))
         {
             v.source = &row.source;
             v.overlay(&row.estimated);
@@ -375,7 +394,12 @@ mod tests {
     #[test]
     fn every_profile_resolves_to_a_driveable_catalog_entry() {
         let catalog = car_catalog();
-        for id in donor().keys().chain(published().keys()) {
+        for id in donor()
+            .keys()
+            .chain(bulk_profiles().keys())
+            .chain(published().keys())
+            .chain(mc3_drivetrains().keys())
+        {
             assert!(catalog.by_id(id).is_some(), "unknown catalog ID {id}");
         }
         for car in &catalog.cars {

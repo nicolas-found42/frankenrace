@@ -1,0 +1,244 @@
+{
+  "hard_negatives": {
+    "gran-turismo-4/gt4_niss0004": {
+      "description": "European 2003 350Z coupe vs Japan Fairlady Z trims",
+      "evidence_url": "https://uk.nissannews.com/en-GB/releases/z-start",
+      "prohibited_ids": [
+        "284"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0045": {
+      "description": "1999 showroom R34 vs racing R34 exhibit",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/180.html",
+      "prohibited_ids": [
+        "126",
+        "180"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0050": {
+      "description": "2000 showroom R34 vs original racing R34 exhibit",
+      "evidence_url": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_2000.html",
+      "prohibited_ids": [
+        "126",
+        "180",
+        "210"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0078": {
+      "description": "1991 showroom R32 vs Nissan Group A R32 exhibit",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/126.html",
+      "prohibited_ids": [
+        "126"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0100": {
+      "description": "2004 Motul Pitwork Z vs 2003 Motul GT-R and 2004 Xanavi Z",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/375.html",
+      "prohibited_ids": [
+        "368",
+        "375"
+      ]
+    },
+    "gran-turismo/gt_simulation_n_33n": {
+      "description": "Unqualified NISMO GT-R LM vs the homologation road display",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/181.html",
+      "prohibited_ids": [
+        "181"
+      ]
+    }
+  },
+  "known": {
+    "gran-turismo-4/gt4_niss0007": {
+      "expected_collection_ids": [
+        "211"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/211.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0016": {
+      "expected_collection_ids": [
+        "227"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_2000gts-r.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0017": {
+      "expected_collection_ids": [
+        "183"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Nissan_R390_GT1_2.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0018": {
+      "expected_collection_ids": [
+        "54"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/54.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/datsun_bluebird_1600_deluxe.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0022": {
+      "expected_collection_ids": [
+        "497"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/497_skyline_coupe_350gt.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0024": {
+      "expected_collection_ids": [
+        "325"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/325.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0036": {
+      "expected_collection_ids": [
+        "118"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Nissan_R89C.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0041": {
+      "expected_collection_ids": [
+        "379"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/379_skyline_2000_turbo_rs.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0051": {
+      "expected_collection_ids": [
+        "280"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/280.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0054": {
+      "expected_collection_ids": [
+        "306"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/306.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0059": {
+      "expected_collection_ids": [
+        "237"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/237.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/fairlady_280z_l.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0063": {
+      "expected_collection_ids": [
+        "284"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/284.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/284_fairlady_z_version_st.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0067": {
+      "expected_collection_ids": [
+        "196"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Nissan_R92CP.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0076": {
+      "expected_collection_ids": [
+        "211"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0077": {
+      "expected_collection_ids": [
+        "210"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0092": {
+      "expected_collection_ids": [
+        "86"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/86.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/datsun_bluebird_1800sss_1979.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0098": {
+      "expected_collection_ids": [
+        "216"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/216.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/fairlady_z_300zx.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0101": {
+      "expected_collection_ids": [
+        "115"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/115.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0109": {
+      "expected_collection_ids": [
+        "68"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0114": {
+      "expected_collection_ids": [
+        "182"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/nissan_r390_gt1_182.html"
+      ]
+    },
+    "gran-turismo/gt_simulation_nq13n": {
+      "expected_collection_ids": [
+        "115"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/115.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html"
+      ]
+    },
+    "gran-turismo/gt_simulation_nr02n": {
+      "expected_collection_ids": [
+        "210"
+      ],
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      ]
+    },
+    "gran-turismo/gt_simulation_nv22n": {
+      "expected_collection_ids": [
+        "211"
+      ],
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/211.html"
+      ]
+    }
+  }
+}

@@ -41,6 +41,16 @@ jobs:
           fi
       - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
         run: cargo test --workspace -- --nocapture
+      - name: Verify every garage vehicle against its selected inputs
+        run: |
+          python3 tools/vehicle_specs/compile_profiles.py --check
+          python3 tools/vehicle_specs/check_federal_receipts.py
+          python3 tools/vehicle_specs/registry/check_receipts.py
+          python3 -m unittest discover -s tools/vehicle_specs/registry -p test_check_receipts.py
+          python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
+          cargo run --quiet -p frankenrace-sim --example vehicle_inputs > "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 scripts/verify-vehicle-inputs.py --challenge "$RUNNER_TEMP/vehicle-inputs.json" > "$RUNNER_TEMP/vehicle-checks.json"
+          diff -u evidence/vehicle-sources/runtime-checks.json "$RUNNER_TEMP/vehicle-checks.json"
       - name: Run Clippy lints
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Build release native binary
