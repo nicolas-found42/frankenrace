@@ -42,7 +42,7 @@ jobs:
       - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
         run: cargo test --workspace -- --nocapture
       - name: Check the road-test measurement protocol
-        run: cargo test -p frankenrace-sim --example vehicle_test
+        run: cargo test -p frankenrace-sim --example vehicle_test --example cold_stop_replay
       - name: Verify every garage vehicle against its selected inputs
         run: |
           python3 tools/vehicle_specs/compile_profiles.py --check

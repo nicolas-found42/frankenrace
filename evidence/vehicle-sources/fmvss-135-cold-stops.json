@@ -1,0 +1,178 @@
+[
+  {
+    "catalog_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+    "match": "Same US model year and tC liftback; contractor's 5MT is consistent with five stock forward gears and distinguishes this grade from the contemporary 4AT.",
+    "source": "https://archive.org/download/SafetyComplianceTestingForFmvss1352005ScionTc/4627.pdf",
+    "sha256": "01e666ef4224d04c5b7416383c499e4c4e8dba885dc4724435b5466bfdcf31bd",
+    "test_record": "C55100",
+    "production_model_year": 2005,
+    "test_date": "2004-08-18",
+    "unloaded_mass_kg": 1315,
+    "lightly_loaded_actual_mass_kg": 1497,
+    "cold_test_actual_mass_kg": 1789,
+    "cold_test_axle_mass_kg": {
+      "front": 961,
+      "rear": 829
+    },
+    "cold_test_load_components_kg": {
+      "driver_observer": 73,
+      "instrumentation": 41,
+      "ballast": 361
+    },
+    "cold_test_ambient_f": 70,
+    "cold_test_wind_mph": 15,
+    "cold_test_wind_bearing_deg": 212,
+    "cold_tire_pressure_kpa": {
+      "front": 221,
+      "rear": 200
+    },
+    "runs": [
+      {
+        "measured_initial_kmh": 100.25,
+        "actual_distance_m": 53.2,
+        "sae_j299_corrected_distance_m": 52.9,
+        "maximum_pedal_force_n": 472.04,
+        "average_deceleration_mps2": 7.81,
+        "index": 1
+      },
+      {
+        "measured_initial_kmh": 100.46,
+        "actual_distance_m": 49.8,
+        "sae_j299_corrected_distance_m": 49.4,
+        "maximum_pedal_force_n": 477.25,
+        "average_deceleration_mps2": 8.39,
+        "index": 2
+      },
+      {
+        "measured_initial_kmh": 100.02,
+        "actual_distance_m": 48.5,
+        "sae_j299_corrected_distance_m": 48.5,
+        "maximum_pedal_force_n": 490.75,
+        "average_deceleration_mps2": 8.25,
+        "index": 3
+      },
+      {
+        "measured_initial_kmh": 99.97,
+        "actual_distance_m": 49.9,
+        "sae_j299_corrected_distance_m": 50.0,
+        "maximum_pedal_force_n": 488.77,
+        "average_deceleration_mps2": 8.39,
+        "index": 4
+      },
+      {
+        "measured_initial_kmh": 100.46,
+        "actual_distance_m": 48.9,
+        "sae_j299_corrected_distance_m": 48.4,
+        "maximum_pedal_force_n": null,
+        "average_deceleration_mps2": 8.53,
+        "index": 5
+      },
+      {
+        "measured_initial_kmh": 100.05,
+        "actual_distance_m": 49.5,
+        "sae_j299_corrected_distance_m": 49.4,
+        "maximum_pedal_force_n": 451.27,
+        "average_deceleration_mps2": 8.3,
+        "index": 6
+      }
+    ],
+    "weight_pdf_page": 9,
+    "cold_test_pdf_page": 13,
+    "transmission_pdf_page": 6,
+    "nominal_cold_start_kmh": 100,
+    "gear_state": "neutral",
+    "source_type": "original contractor report through archival mirror",
+    "program": "NHTSA FMVSS 135, Transportation Research Center Inc.",
+    "raw_speed_time_series_available": false,
+    "match_scope": "same_us_model_year_and_transmission_stock_donor",
+    "comparison_role": "independent_same_production_configuration"
+  },
+  {
+    "catalog_id": "gran-turismo-4/gt4_toyt0008",
+    "match": "US 2004 Prius HSD THS-II liftback is a generation and powertrain proxy for the Japanese 2003 G Touring Selection; tire and market equipment differences prevent exact transfer.",
+    "source": "https://www.carsandracingstuff.com/library/reports/4598.pdf",
+    "sha256": "339f13be17f40acb2ae3504176484fb51750ec4e5054595d3b43f95c7e753ac8",
+    "test_record": "C45107",
+    "production_model_year": 2004,
+    "test_date": "2004-06-30",
+    "unloaded_mass_kg": 1344,
+    "lightly_loaded_actual_mass_kg": 1527,
+    "cold_test_actual_mass_kg": 1721,
+    "cold_test_axle_mass_kg": {
+      "front": 889,
+      "rear": 832
+    },
+    "cold_test_load_components_kg": {
+      "driver_observer": 73,
+      "instrumentation": 41,
+      "ballast": 262
+    },
+    "cold_test_ambient_f": 73,
+    "cold_test_wind_mph": 3,
+    "cold_test_wind_bearing_deg": 251,
+    "cold_tire_pressure_kpa": {
+      "front": 241,
+      "rear": 228
+    },
+    "runs": [
+      {
+        "measured_initial_kmh": 99.35,
+        "actual_distance_m": 49.7,
+        "sae_j299_corrected_distance_m": 50.3,
+        "maximum_pedal_force_n": 423.85,
+        "average_deceleration_mps2": 7.36,
+        "index": 1
+      },
+      {
+        "measured_initial_kmh": 99.88,
+        "actual_distance_m": 50.3,
+        "sae_j299_corrected_distance_m": 50.4,
+        "maximum_pedal_force_n": 431.7,
+        "average_deceleration_mps2": 7.14,
+        "index": 2
+      },
+      {
+        "measured_initial_kmh": 99.12,
+        "actual_distance_m": 50.8,
+        "sae_j299_corrected_distance_m": 51.7,
+        "maximum_pedal_force_n": 523.34,
+        "average_deceleration_mps2": 7.32,
+        "index": 3
+      },
+      {
+        "measured_initial_kmh": 99.57,
+        "actual_distance_m": 50.4,
+        "sae_j299_corrected_distance_m": 50.8,
+        "maximum_pedal_force_n": 444.55,
+        "average_deceleration_mps2": 6.95,
+        "index": 4
+      },
+      {
+        "measured_initial_kmh": 100.25,
+        "actual_distance_m": 49.4,
+        "sae_j299_corrected_distance_m": 49.2,
+        "maximum_pedal_force_n": 490.76,
+        "average_deceleration_mps2": 7.51,
+        "index": 5
+      },
+      {
+        "measured_initial_kmh": 100.74,
+        "actual_distance_m": 49.2,
+        "sae_j299_corrected_distance_m": 48.4,
+        "maximum_pedal_force_n": 459.61,
+        "average_deceleration_mps2": 6.92,
+        "index": 6
+      }
+    ],
+    "weight_pdf_page": 9,
+    "cold_test_pdf_page": 13,
+    "transmission_pdf_page": 6,
+    "nominal_cold_start_kmh": 100,
+    "gear_state": "neutral",
+    "source_type": "original contractor report through archival mirror",
+    "program": "NHTSA FMVSS 135, Transportation Research Center Inc.",
+    "raw_speed_time_series_available": false,
+    "match_scope": "generation_and_powertrain_proxy",
+    "comparison_role": "independent_proxy_measurement"
+  }
+]
