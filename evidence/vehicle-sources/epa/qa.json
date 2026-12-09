@@ -1,6 +1,6 @@
 {
   "counts": {
-    "anchored_catalog_rows": 21,
+    "anchored_catalog_rows": 22,
     "candidate": 10,
     "catalog_rows": 1262,
     "conflicting_target_coefficients": 2,
@@ -14,10 +14,10 @@
     "full_discovery_rows_with_native_only_groups": 3,
     "loose_catalog_matches": 198,
     "loose_catalog_matches_with_abc": 85,
-    "missing_target_coefficients_in_configuration": 2,
+    "missing_target_coefficients_in_configuration": 3,
     "native_or_test_grade_unresolved": 5,
     "no_exact_epa_configuration": 1,
-    "strict_identity_candidates": 20,
+    "strict_identity_candidates": 21,
     "year_unavailable": 136,
     "year_unknown": 294
   },
@@ -465,6 +465,7 @@
           "gearbox": "L5",
           "locator": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916",
           "rated_hp": 292,
+          "rated_hp_schema": "epa_2000_2009_csv",
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "57.124",
@@ -479,6 +480,7 @@
           "gearbox": "L5",
           "locator": "03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882",
           "rated_hp": 292,
+          "rated_hp_schema": "epa_2000_2009_csv",
           "source": "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
           "target_original_abc": [
             "57.124",
@@ -617,6 +619,7 @@
           "gearbox": "L4",
           "locator": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462",
           "rated_hp": 345,
+          "rated_hp_schema": "epa_2000_2009_csv",
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "42.350",
@@ -631,6 +634,7 @@
           "gearbox": "L4",
           "locator": "04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461",
           "rated_hp": 345,
+          "rated_hp_schema": "epa_2000_2009_csv",
           "source": "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
           "target_original_abc": [
             "42.350",
@@ -1096,6 +1100,175 @@
         }
       ]
     },
+    "midnight-club-los-angeles/mcla_vp_mit_eclipse_99": {
+      "all_discovered_family_rows_status": "observed_family_target_incomplete",
+      "loose_name_matches": 0,
+      "matching_configuration_count": 1,
+      "rejected_power_configurations": [
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1074, vehicle EB5-S571, test 167602",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 140,
+          "test_id": "167602",
+          "transmission": "L4",
+          "vehicle_id": "EB5-S571"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1075, vehicle EB5-S571, test 167601",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 140,
+          "test_id": "167601",
+          "transmission": "L4",
+          "vehicle_id": "EB5-S571"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1076, vehicle EB5-S570, test 165156",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 140,
+          "test_id": "165156",
+          "transmission": "M5",
+          "vehicle_id": "EB5-S570"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1077, vehicle EB5-S570, test 165155",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 140,
+          "test_id": "165155",
+          "transmission": "M5",
+          "vehicle_id": "EB5-S570"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1078, vehicle EB5-S693, test 168295",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 205,
+          "test_id": "168295",
+          "transmission": "L4",
+          "vehicle_id": "EB5-S693"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1079, vehicle EB5-S693, test 168294",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 205,
+          "test_id": "168294",
+          "transmission": "L4",
+          "vehicle_id": "EB5-S693"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1080, vehicle EB5-S692, test 163307",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 210,
+          "test_id": "163307",
+          "transmission": "M5",
+          "vehicle_id": "EB5-S692"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "F",
+          "locator": "99tstcar.csv, line 1081, vehicle EB5-S692, test 163306",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 210,
+          "test_id": "163306",
+          "transmission": "M5",
+          "vehicle_id": "EB5-S692"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "4",
+          "locator": "99tstcar.csv, line 1082, vehicle EB7-S697, test 183938",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 205,
+          "test_id": "183938",
+          "transmission": "L4",
+          "vehicle_id": "EB7-S697"
+        },
+        {
+          "cubic_inches": 122,
+          "drive": "4",
+          "locator": "99tstcar.csv, line 1083, vehicle EB7-S697, test 183937",
+          "maker": "Mitsubishi Motors North America",
+          "model": "MITSUBISHI ECLIPSE",
+          "rated_hp": 205,
+          "test_id": "183937",
+          "transmission": "L4",
+          "vehicle_id": "EB7-S697"
+        }
+      ],
+      "status": "missing_target_coefficients_in_configuration",
+      "stock_field_assessment": {
+        "front_drive_fraction": {
+          "authored_front_drive_fraction": 0.5,
+          "binary_front_drive_fraction": null,
+          "donor_front_drive_fraction": null,
+          "epa_drive_code": "4",
+          "status": "no_binary_driven_axle",
+          "tracked_fallback_front_drive_fraction": null
+        },
+        "power_kw": {
+          "anchor_rated_hp": 210,
+          "authored_power_kw": null,
+          "donor_power_kw": null,
+          "mechanical_hp_kw": "0.74569987158227022",
+          "rated_kw": 156.59697303227674,
+          "status": "candidate",
+          "torque_curve_compatibility": "no_curve"
+        }
+      },
+      "strict_rows": [
+        {
+          "drive": "4",
+          "engine_code": "ABM-F",
+          "equivalent_test_weight_lb": 3625,
+          "gearbox": "M5",
+          "locator": "99tstcar.csv, line 1084, vehicle EB5-S694, test 940746",
+          "rated_hp": 210,
+          "rated_hp_schema": "epa_1998_1999_csv",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/99tstcar.zip",
+          "target_original_abc": [
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "drive": "4",
+          "engine_code": "ABM-F",
+          "equivalent_test_weight_lb": 3625,
+          "gearbox": "M5",
+          "locator": "99tstcar.csv, line 1085, vehicle EB5-S694, test 940745",
+          "rated_hp": 210,
+          "rated_hp_schema": "epa_1998_1999_csv",
+          "source": "https://www.epa.gov/sites/default/files/2016-07/99tstcar.zip",
+          "target_original_abc": [
+            "",
+            "",
+            ""
+          ]
+        }
+      ]
+    },
     "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
       "all_discovered_family_rows_status": "observed_family_targets_conflict",
       "loose_name_matches": 16,
@@ -1448,9 +1621,9 @@
       "sha256": "2f0c3233b1bf9a79c670b5fab3ba6e0227d86c64a148c58e7f94630132b1473e"
     },
     "anchors": {
-      "bytes": 14015,
+      "bytes": 14985,
       "name": "anchors.json",
-      "sha256": "860f7c87b4badd909836d423190568202f68645c21db1a052461af6f8ed01128"
+      "sha256": "ab0491ff61a0ecfb8594a85c6d1060521ca7017d56f2c93fda336edc8897ccdd"
     },
     "catalog": {
       "bytes": 586924,
@@ -1468,9 +1641,9 @@
       "sha256": "69aca96a18cf5af8837d119a523fe33fb4f62c73806f43ffd0b635c353d29c91"
     },
     "vehicle_specs": {
-      "bytes": 756938,
+      "bytes": 760248,
       "name": "vehicle_specs.json",
-      "sha256": "95999e6ed5a4e0c5f251247700e1325d30fa17949fad0f8899a39caa5d12238d"
+      "sha256": "8a38d3369ec5d0641544533176548426137b999479920339033705f627f6c789"
     }
   },
   "inputs_by_schema": {
@@ -1486,18 +1659,19 @@
         "authored_fraction_retained": 5,
         "corroborated_donor_fraction_retained": 3,
         "native_or_test_grade_unresolved": 7,
-        "no_binary_driven_axle": 5,
+        "no_binary_driven_axle": 6,
         "no_exact_epa_configuration": 1
       }
     },
     "power_kw": {
       "accepted_ids": [
         "midnight-club-3-remix/mc3_vp_g500_03",
-        "midnight-club-3-remix/mc3_vp_silverado_ss_04"
+        "midnight-club-3-remix/mc3_vp_silverado_ss_04",
+        "midnight-club-los-angeles/mcla_vp_mit_eclipse_99"
       ],
       "status_counts": {
         "authored_rating_retained": 8,
-        "candidate": 2,
+        "candidate": 3,
         "corroborated_donor_rating_retained": 3,
         "native_or_test_grade_unresolved": 7,
         "no_exact_epa_configuration": 1

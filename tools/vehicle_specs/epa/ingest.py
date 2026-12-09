@@ -667,14 +667,28 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
+def rated_hp_column(schema):
+    return {
+        "epa_1984_1997_fixed": "RATED-HP",
+        "epa_1998_1999_csv": HISTORIC_CSV["rated_hp"],
+        "epa_2000_2009_csv": MODERN["rated_hp"],
+        "epa_2009_late_csv": LATE["rated_hp"],
+    }[schema]
+
+
 def accepted_profile(profile):
     rows = profile["evidence"]["epa_records"]
     locations = "; ".join(locator(row) for row in rows)
     field_locations = {
         "road_load": locations,
-        "power_kw": f"VC_RTD_HP_MSR, {profile['evidence']['anchor']['rated_hp']} mechanical hp; {locations}",
         "front_drive_fraction": f"DRV_SYS_CD, {profile['evidence']['anchor']['drive']}; {locations}",
     }
+    if "power_kw" in profile:
+        columns = {rated_hp_column(row["schema"]) for row in rows}
+        if len(columns) != 1:
+            raise ValueError("EPA power source rows do not share one rated horsepower column")
+        column, = columns
+        field_locations["power_kw"] = f"{column}, {profile['evidence']['anchor']['rated_hp']} mechanical hp; {locations}"
     fields = {field: profile[field] for field in ("road_load", *RATED_FIELDS) if field in profile}
     return {
         "source": "US EPA Test Car List and independent manufacturer specifications",
@@ -758,9 +772,17 @@ def main():
                             "rated_hp": row["rated_hp"], "drive": row["drive"],
                             "target_original_abc": row["target_original_abc"],
                             "equivalent_test_weight_lb": row.get("equivalent_weight_lb"),
+                            **({"rated_hp_schema": row["schema"]}
+                               if decision["stock_field_assessment"]["power_kw"]["status"] == "candidate" else {}),
                         }
                         for row in decision["strict_rows"]
                     ],
+                    **({"rejected_power_configurations": [
+                        {k: row[k] for k in ("maker", "model", "cubic_inches", "rated_hp",
+                                             "drive", "transmission", "vehicle_id", "test_id")}
+                        | {"locator": locator(row)}
+                        for row in decision["same_model_other_engine_or_transmission"]
+                    ]} if ident in accepted and set(accepted[ident]["field_sources"]) == {"power_kw"} else {}),
                 }
                 for ident, decision in audit["decisions"].items()
             }

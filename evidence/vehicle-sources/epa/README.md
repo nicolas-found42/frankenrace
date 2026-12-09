@@ -10,10 +10,10 @@ The adapter scanned all 1,262 catalog IDs against 52,865 EPA test records from U
 | Model-family leads with any A/B/C | 166 |
 | Model-family leads with A/B/C and an explicit catalog model year | 124 |
 | Existing asset data sufficient for automatic qualification | 0 |
-| Independently reviewed configurations | 21 |
-| At least one exact EPA test-configuration join | 20 |
-| Newly accepted after independent review | 10 |
-| Independently corroborated manufacturer power additions | 2 |
+| Independently reviewed configurations | 22 |
+| At least one exact EPA test-configuration join | 21 |
+| Newly accepted road-load profiles after independent review | 10 |
+| Independently corroborated manufacturer power additions | 3 |
 
 The full-roster pass uses catalog strings and codes. It strips generic labels and ignores opaque donor codes as model names. Exact-year leads come from documented catalog model years. Code suffixes can suggest a year for search. For models with no year, the audit can show cross-year leads. Search alone establishes neither grade nor U.S. identity.
 
@@ -43,14 +43,17 @@ Target road load uses (F(v)=A+Bv+Cv^2). EPA publishes target coefficients in lbf
 
 ## Engine power and driven axle
 
-The EPA test vehicle rated horsepower field `VC_RTD_HP_MSR` corroborates the U.S. manufacturer's engine rating. One mechanical hp equals 0.74569987158227022 kW. The dynamometer horsepower field represents a separate test setup value. Rated-field eligibility requires traceable records and a reviewed configuration match across eligible gearboxes. It runs independently of road-load agreement and retains authored direct and estimated power. A donor rating is corroborated if it is within both 1% and 1 kW of the manufacturer figure. The adapter flags retained torque curves whose compatibility is unverified. A conflicting donor power rating with an unverified curve requires further review before applying new power. [EPA rated horsepower field definition](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-for-model-years-2000-2009_1.pdf#page=3)
+The EPA test vehicle rated horsepower field corroborates the U.S. manufacturer's engine rating. It is `VC_RTD_HP_MSR` in the regular 2000–2009 tables and `rhp` in the 1998–1999 archive. One mechanical hp equals 0.74569987158227022 kW. The dynamometer horsepower field represents a separate test setup value. Rated-field eligibility requires traceable records and a reviewed configuration match across eligible gearboxes. It runs independently of road-load agreement and retains authored direct and estimated power. A donor rating is corroborated if it is within both 1% and 1 kW of the manufacturer figure. The adapter flags retained torque curves whose compatibility is unverified. A conflicting donor power rating with an unverified curve requires further review before applying new power. [EPA 2000–2009 field definitions](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-for-model-years-2000-2009_1.pdf#page=3) · [EPA 1999 and earlier field definitions](https://www.epa.gov/system/files/documents/2026-08/fuel-economy-test-car-list-field-definitions-model-years-1999-and-earlier.pdf)
 
 | Tested configuration | Original rating | Published overlay | EPA test numbers |
 | --- | ---: | ---: | --- |
 | 2003 Mercedes-Benz G500 5.0 AWD | 292 hp | 217.744 kW | 1044916, 1044882 |
 | 2004 Chevrolet Silverado SS 6.0 AWD | 345 hp | 257.266 kW | 1050462, 1050461 |
+| 1999 Mitsubishi Eclipse GSX AWD five-speed manual | 210 hp | 156.597 kW | 940745, 940746 |
 
-The pre-import runtime had selected 671.130 kW and 745.700 kW, respectively. The program reviewed all 21 existing anchors and retained eight authored ratings and three corroborated donor ratings. Seven controls have unresolved configurations, and one has no exact EPA test row. Both power additions already qualified for road load. [Mercedes-Benz model-year certification letter](https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7) · [Chevrolet model-year specification](https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2)
+The pre-import runtime selected 671.130 kW for the G500, 745.700 kW for the Silverado SS, and 462.334 kW for the Eclipse GSX. The G500 and Silverado profiles qualify for road load. The Eclipse contributes only its rated power through the EPA adapter, since both strict rows have blank target coefficients. The archived tests put the four-speed AWD automatic at 205 hp and also list a five-speed FWD car at 210 hp. Both configurations are held in the rejected source rows. [Mercedes-Benz model-year certification letter](https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7) · [Chevrolet model-year specification](https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2) · [Retained EPA decisions](qa.json)
+
+The game’s exact 1999 GSX tune selects AWD mode 3 and five forward gears. Mitsubishi’s US brochure gives 210 hp at 6,000 rpm and 214 lb-ft at 3,000 rpm for the manual GSX, along with 3,270 lb curb weight and 50.5 in nominal height. The model-year 1999 service specification names its W5M33-2-MUZT. Its five forward ratios are 3.083, 1.684, 1.115, 0.833 and 0.666, with 3.166 reverse. The solver’s single final reduction uses the front path of 1.275 primary times 3.800 differential, giving 4.845. The 1.074 transfer reduction belongs to the rear branch. The brochure and service table provide no fuel cutoff or tachometer redline, and the fixed front axle share remains an estimate. At this source precision the stock GSX data support two engine peaks, with the running torque curve still modeled between them. [Mitsubishi US brochure](https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg) · [Mitsubishi MY1999 service table](https://charm.li/images/IMP21Q313/asian590/1164646759/) · [Original game gearbox receipt](../mcla-drivetrain/receipt.json)
 
 No driven-axle fractions qualified. The EPA four-wheel-drive code supplies no torque split. A new front- or rear-drive fraction requires independent configuration corroboration, no authored or donor axle value, and a materially different estimated fraction in the tracked original donor input. The importer reads only pre-overlay tracked assets for the comparison, so a compiled runtime result cannot change eligibility or QA.
 

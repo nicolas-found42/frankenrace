@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from compile_profiles import read
+from epa.ingest import rated_hp_column
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "evidence/vehicle-sources"
 
@@ -38,7 +39,8 @@ def epa(approved, decisions):
                 # A mechanical horsepower is 550 foot-pounds-force per second.
                 hp = row["rated_hp"]
                 watts = Decimal(hp) * 550 * Decimal("0.3048") * Decimal("4.4482216152605")
-                locator = f"VC_RTD_HP_MSR, {hp} mechanical hp; {locators}"
+                column = rated_hp_column(row["rated_hp_schema"])
+                locator = f"{column}, {hp} mechanical hp; {locators}"
                 if float(watts / 1000) != record["power_kw"] or locator != record["field_sources"]["power_kw"]:
                     raise ValueError(f"{ident}: EPA rated horsepower or row locators differ")
             if "front_drive_fraction" in selected[ident]:

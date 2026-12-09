@@ -399,6 +399,26 @@
     ],
     "year": 2008
   },
+  "midnight-club-los-angeles/mcla_vp_mit_eclipse_99": {
+    "cubic_inches": 122,
+    "drive": "4",
+    "maker": "Mitsubishi Motors North America",
+    "market": "United States",
+    "models": [
+      "MITSUBISHI ECLIPSE"
+    ],
+    "note": "The MCLA stock model is labeled 1999 Eclipse GSX. The exact base and modified native tunes register all-wheel mode 3 and seven total gearbox slots, including reverse and neutral. Mitsubishi's US MY1999 brochure identifies the GSX turbo coupe, five-speed manual with 210 hp, and four-speed automatic with 205 hp. It separates the AWD GSX from the same-engine FWD GS-T.",
+    "rated_hp": 210,
+    "references": [
+      "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+      "https://xr793.com/wp-content/uploads/2020/02/1999-Mitsubishi-Full-Line.pdf#page=6"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M5"
+    ],
+    "year": 1999
+  },
   "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
     "cubic_inches": 256,
     "drive": "4",

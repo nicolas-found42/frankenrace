@@ -36,7 +36,7 @@ class EpaAuditTest(unittest.TestCase):
         self.assertEqual(len(self.rows), 52865)
         self.assertEqual(sum(target_tuple(row) is not None for row in self.rows), 21007)
         self.assertTrue(all(target_tuple(row) is None for row in self.rows if row["year"] < 1998))
-        self.assertEqual(len(self.accepted), 10)
+        self.assertEqual(len(self.accepted), 11)
         self.assertEqual(self.audit["existing_asset_qualification"]["automatically_accepted"], [])
         self.assertEqual(self.audit["existing_asset_qualification"]["reviewed_exact_year_target_leads"], 124)
 
@@ -135,15 +135,17 @@ class EpaAuditTest(unittest.TestCase):
         self.assertEqual(existing_asset_check(car, automatic, grouped, grouped)["status"],
                          "no_printed_attribute_join")
 
-    def test_two_stock_power_corrections_have_traceable_raw_ratings(self):
+    def test_stock_power_corrections_have_traceable_raw_ratings(self):
         power = self.audit["stock_field_qualification"]["power_kw"]
         self.assertEqual(power["accepted_ids"], [
             "midnight-club-3-remix/mc3_vp_g500_03", "midnight-club-3-remix/mc3_vp_silverado_ss_04",
+            "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
         ])
         self.assertEqual(self.audit["stock_field_qualification"]["front_drive_fraction"]["accepted_ids"], [])
         for ident, hp, kw, tests in (
             (power["accepted_ids"][0], 292, 217.7443625020229, {"1044916", "1044882"}),
             (power["accepted_ids"][1], 345, 257.2664556958832, {"1050462", "1050461"}),
+            (power["accepted_ids"][2], 210, 156.59697303227674, {"940745", "940746"}),
         ):
             profile = accepted_profile(self.accepted[ident])
             self.assertAlmostEqual(profile["power_kw"], kw)
@@ -154,6 +156,19 @@ class EpaAuditTest(unittest.TestCase):
             self.assertEqual({row["drive"] for row in rows}, {"4"})
             self.assertNotIn("mass_kg", profile)
             self.assertNotIn("front_drive_fraction", profile)
+
+    def test_gsx_uses_only_manual_awd_rating_and_no_road_load(self):
+        ident = "midnight-club-los-angeles/mcla_vp_mit_eclipse_99"
+        row = self.decisions[ident]
+        self.assertEqual(row["status"], "missing_target_coefficients_in_configuration")
+        self.assertEqual({(r["drive"], r["transmission"]) for r in row["strict_rows"]}, {("4", "M5")})
+        rejected = {(r["drive"], r["transmission"], r["rated_hp"])
+                    for r in row["same_model_other_engine_or_transmission"]}
+        self.assertIn(("4", "L4", 205), rejected)
+        self.assertIn(("F", "M5", 210), rejected)
+        profile = accepted_profile(self.accepted[ident])
+        self.assertEqual(set(profile["field_sources"]), {"power_kw"})
+        self.assertTrue(profile["field_sources"]["power_kw"].startswith("rhp, 210 mechanical hp; "))
 
     def test_rated_fields_are_independent_of_coastdown_consensus(self):
         ident = "gran-turismo-4/gt4_acra0012"

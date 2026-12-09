@@ -1159,6 +1159,20 @@
     ],
     "source": "Mercedes-Benz period brochure overall height"
   },
+  "midnight-club-los-angeles/mcla_vp_mit_eclipse_99": {
+    "field_sources": {
+      "power_kw": {
+        "epa": "rhp, 210 mechanical hp; 99tstcar.csv, line 1084, vehicle EB5-S694, test 940746; 99tstcar.csv, line 1085, vehicle EB5-S694, test 940745"
+      }
+    },
+    "power_kw": 156.59697303227674,
+    "references": [
+      "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+      "https://www.epa.gov/sites/default/files/2016-07/99tstcar.zip",
+      "https://xr793.com/wp-content/uploads/2020/02/1999-Mitsubishi-Full-Line.pdf#page=6"
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
   "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
     "field_sources": {
       "road_load": {

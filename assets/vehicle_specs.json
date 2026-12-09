@@ -6886,25 +6886,80 @@
     "length_m": 4.379,
     "width_m": 1.7399,
     "wheelbase_m": 2.5095,
+    "height_m": 1.2827,
+    "height_source": "Mitsubishi US MY1999 Eclipse GSX nominal overall height",
+    "mass_kg": 1483.24705,
+    "power_rpm": 6000,
+    "torque_nm": 290.145041,
+    "torque_rpm": 3000,
+    "gear_count": 5,
+    "gears": [3.083, 1.684, 1.115, 0.833, 0.666],
+    "final_drive": 4.845,
+    "reverse_ratio": 3.166,
     "references": [
       "https://importarchive.com/brochure/mitsubishieclipse1999_01#page16",
-      "https://xr793.com/wp-content/uploads/2020/02/1999-Mitsubishi-Full-Line.pdf#page=6"
+      "https://xr793.com/wp-content/uploads/2020/02/1999-Mitsubishi-Full-Line.pdf#page=6",
+      "https://charm.li/Mitsubishi/1999/Eclipse%20GSX%20AWD%20L4-1997cc%202.0L%20DOHC%20Turbo%20MFI/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Manual%20Transmission%2FTransaxle/System%20Specifications/M%2FT%20Technical%20Data/"
     ],
-    "source": "Published grade data + estimates",
+    "source": "Mitsubishi US MY1999 Eclipse GSX brochure and service specifications",
+    "variant": "US MY1999 Eclipse GSX 4G63 turbo AWD, W5M33-2-MUZT five-speed manual",
+    "notes": "Stock native mode 3 and seven total transmission slots agree with AWD and five forwards. The brochure gives a 3270 lb manual curb weight and 50.5 inch GSX height with no loading stated for height. Its GSX manual peak torque is 214 lb-ft at 3000 rpm and rated power occurs at 6000 rpm. The separate EPA rating overlay supplies 210 hp. The solver final drive uses the common 1.275 primary times the 3.800 front axle reduction, with the rear transfer case outside that front path.",
     "evidence": {
       "name": "1999 ECLIPSE GSX",
-      "identity_note": "US 1999 Eclipse GSX. Mitsubishi specification table distinguishes manual and automatic engine output.",
+      "identity_note": "US 1999 Eclipse GSX. Mitsubishi specification table distinguishes manual and automatic engine output. The exact native body label, AWD mode and five forward slots bind the manual GSX.",
       "field_sources": {
         "length_m": "https://importarchive.com/brochure/mitsubishieclipse1999_01#page16",
         "width_m": "https://importarchive.com/brochure/mitsubishieclipse1999_01#page16",
         "wheelbase_m": "https://importarchive.com/brochure/mitsubishieclipse1999_01#page16",
-        "driven_wheels": "https://importarchive.com/brochure/mitsubishieclipse1999_01#page16"
+        "driven_wheels": "https://importarchive.com/brochure/mitsubishieclipse1999_01#page16",
+        "height_m": "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+        "mass_kg": {
+          "source_url": "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+          "identity_basis": "donor_gearset"
+        },
+        "power_rpm": {
+          "source_url": "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+          "identity_basis": "donor_gearset"
+        },
+        "torque_nm": {
+          "source_url": "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+          "identity_basis": "donor_gearset"
+        },
+        "torque_rpm": {
+          "source_url": "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+          "identity_basis": "donor_gearset"
+        },
+        "gear_count": {
+          "source_url": "https://charm.li/images/IMP21Q313/asian590/1164646759/",
+          "identity_basis": "donor_gearset"
+        },
+        "gears": {
+          "source_url": "https://charm.li/images/IMP21Q313/asian590/1164646759/",
+          "identity_basis": "donor_gearset"
+        },
+        "final_drive": {
+          "source_url": "https://charm.li/images/IMP21Q313/asian590/1164646759/",
+          "identity_basis": "donor_gearset"
+        },
+        "reverse_ratio": {
+          "source_url": "https://charm.li/images/IMP21Q313/asian590/1164646759/",
+          "identity_basis": "donor_gearset"
+        }
       },
       "field_source_types": {
         "length_m": "manufacturer_document",
         "width_m": "manufacturer_document",
         "wheelbase_m": "manufacturer_document",
-        "driven_wheels": "manufacturer_document"
+        "driven_wheels": "manufacturer_document",
+        "height_m": "manufacturer_document",
+        "mass_kg": "manufacturer_document",
+        "power_rpm": "manufacturer_document",
+        "torque_nm": "manufacturer_document",
+        "torque_rpm": "manufacturer_document",
+        "gear_count": "manufacturer_document",
+        "gears": "manufacturer_document",
+        "final_drive": "manufacturer_document",
+        "reverse_ratio": "manufacturer_document"
       },
       "source_type": "manufacturer_document",
       "source_grades": [
