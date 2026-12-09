@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "manual/controls.html"
+        ],
+        "createdAt": "2026-12-09T10:19:17.981Z",
+        "reason": "Rendered header children clear the bottom rule by 20px at desktop width and 15px at phone width through padding-block."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "manual/controls.html"
+        ],
+        "createdAt": "2026-12-09T10:19:23.942Z",
+        "reason": "The pit manual pairs its shared --paper token with racing-green ink and condensed programme headings."
+      }
+    ]
+  }
+}
