@@ -32,6 +32,8 @@ pub struct RunningGear {
     pub electric_drive: bool,
     /// An explicitly configured continuously variable forward Drive range.
     pub cvt: Option<CvtRange>,
+    /// Combined forward tractive limit for a Toyota power-split driveline.
+    pub hybrid: Option<&'static crate::hybrid::HybridEnvelope>,
     pub power_kw: f64,
     pub power_rpm: f64,
     pub torque_nm: f64,
@@ -150,6 +152,7 @@ impl RunningGear {
             front_drive_fraction: 0.0,
             electric_drive: false,
             cvt: None,
+            hybrid: crate::hybrid::for_catalog_id(&car.id),
             power_kw: donor_handling.hp_base * 0.745699872,
             power_rpm: donor_handling.opt_rpm.max(1500.),
             torque_nm: 0.0,

@@ -763,11 +763,8 @@ impl WeekendSim {
                 .unwrap_or(0);
             let parked_gas = (pedal & 1) != 0
                 || (!self.auto_drive && gamepad.is_some_and(|pad| pad.throttle > 0.0));
-            if self
-                .car_model_for(self.player().name)
-                .running_gear()
-                .electric_drive
-            {
+            let powertrain = self.car_model_for(self.player().name).running_gear();
+            if powertrain.electric_drive || powertrain.hybrid.is_some() {
                 self.audio.silence_engine();
             } else {
                 self.audio
@@ -801,7 +798,7 @@ impl WeekendSim {
             } else {
                 0.0
             };
-            if powertrain.electric_drive {
+            if powertrain.electric_drive || (powertrain.hybrid.is_some() && p.dynamics.rpm == 0.0) {
                 self.audio.set_tires_only(slip_sound);
             } else {
                 let rpm_norm = (p.dynamics.rpm / powertrain.redline_rpm).clamp(0.0, 1.0) as f32;
@@ -1255,9 +1252,12 @@ impl WeekendSim {
             .dynamics
             .cvt_ratio
             .unwrap_or(gear.gears[car.dynamics.gear.saturating_sub(1)]);
-        let peak_drive_accel =
-            gear.torque_nm * gear_ratio * gear.final_drive * gear.drive_efficiency
-                / (gear.operating_mass_kg() * gear.tire_radius_m);
+        let peak_drive_force = if let Some(hybrid) = gear.hybrid {
+            hybrid.drive(car.speed / SCALE, 1.0).0
+        } else {
+            gear.torque_nm * gear_ratio * gear.final_drive * gear.drive_efficiency / gear.tire_radius_m
+        };
+        let peak_drive_accel = peak_drive_force / gear.operating_mass_kg();
         let front_share = gear.front_weight / gear.front_drive_fraction.max(1e-6);
         let rear_share = (1.0 - gear.front_weight) / (1.0 - gear.front_drive_fraction).max(1e-6);
         let driven_grip = (longitudinal_tire_accel / SCALE) * front_share.min(rear_share);

@@ -2461,9 +2461,11 @@
     "references": [
       "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/",
       "https://global.toyota/jp/prius20th/evolution/2nd/",
-      "https://global.toyota/en/detail/217527/"
+      "https://global.toyota/en/detail/217527/",
+      "https://global.toyota/pages/global_toyota/mobility/technology/toyota-technical-review/TTR_Vol54-1_E.pdf#page=25",
+      "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5"
     ],
-    "source": "Published grade data + estimates",
+    "source": "Toyota Prius power-split system + estimates",
     "evidence": {
       "name": "Toyota PRIUS G Touring Selection (J) '03",
       "identity_note": "2003 Japanese Prius G Touring Selection, power and torque are combustion engine only Toyota confirms the 2003 G Touring grade at launch and gives shared design dimensions, combustion engine figures, and separately measured hybrid system output.",
@@ -2538,8 +2540,39 @@
         {
           "url": "https://global.toyota/en/detail/217527/"
         }
-      ]
-    }
+      ],
+      "hybrid_components": {
+        "name": "Toyota PRIUS G Touring Selection (J) '03",
+        "classification": "power_split_hybrid",
+        "drive_axle": "front",
+        "traction_motor": {
+          "name": "3CM / MG2",
+          "peak_torque_nm": 400,
+          "peak_torque_rpm_range": [
+            0,
+            1200
+          ],
+          "peak_power_kw": 50,
+          "peak_power_rpm_range": [
+            1200,
+            1540
+          ],
+          "max_rpm": 6400
+        },
+        "notes": "Japanese launch G Touring Selection, NHW20, THS II. The quoted rpm bands use Toyota's customer-facing retrospective. Maximum RPM comes from the separate motor specifications in the development comparison. MG2 shares a wheel-side mechanical path while the combustion engine and MG1 connect through the power-split device. The published bands cannot stand in for the complete hybrid torque envelope or hard-code a base-speed calibration. The same engineering table reports peak torque through 1000 rpm, while the customer-facing table reports 1200 rpm. Both agree on 400 Nm.",
+        "references": [
+          "https://global.toyota/en/detail/217527/",
+          "https://global.toyota/jp/prius20th/evolution/2nd/",
+          "https://global.toyota/pages/global_toyota/mobility/technology/toyota-technical-review/TTR_Vol54-1_E.pdf#page=25",
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+        ],
+        "mass_kg": 1290,
+        "vehicle_final_drive_ratio": 4.113
+      }
+    },
+    "mass_kg": 1290,
+    "final_drive": 4.113,
+    "front_drive_fraction": 1.0
   },
   "gran-turismo-4/gt4_toyt0012": {
     "length_m": 4.66,
@@ -14986,5 +15019,47 @@
         }
       ]
     }
+  },
+  "gran-turismo-4/gt4_toyt0010": {
+    "source": "Toyota Prius power-split system + estimates",
+    "mass_kg": 1220,
+    "final_drive": 3.905,
+    "front_drive_fraction": 1.0,
+    "evidence": {
+      "hybrid_components": {
+        "name": "Toyota PRIUS G (J) '02",
+        "classification": "power_split_hybrid",
+        "drive_axle": "front",
+        "traction_motor": {
+          "name": "2CM / MG2",
+          "peak_torque_nm": 350,
+          "peak_torque_rpm_range": [
+            0,
+            400
+          ],
+          "peak_power_kw": 33,
+          "peak_power_rpm_range": [
+            1040,
+            5600
+          ]
+        },
+        "notes": "Japanese Prius G, late first generation NHW11 with THS. Toyota introduced the 2CM ratings with the 2000 model change and documents G in the 2002 release. The 5600 rpm figure is the upper end of the published peak-power rating range.",
+        "references": [
+          "https://global.toyota/en/detail/1928692",
+          "https://global.toyota/jp/detail/12891739",
+          "https://global.toyota/jp/prius20th/evolution/2nd/",
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200208/1011312/"
+        ],
+        "mass_kg": 1220,
+        "vehicle_final_drive_ratio": 3.905
+      }
+    },
+    "references": [
+      "https://global.toyota/en/detail/1928692",
+      "https://global.toyota/jp/detail/12891739",
+      "https://global.toyota/jp/prius20th/evolution/2nd/",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200208/1011312/",
+      "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5"
+    ]
   }
 }

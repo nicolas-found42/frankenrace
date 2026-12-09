@@ -75,8 +75,9 @@ def main():
     stock = {**load("gt_stock.json"), **load("additional_stock.json")}
     mc3 = {r["code"]: r for r in load("mc3_handling.json")["vehicles"]}
     published = load("vehicle_specs.json")
+    hybrid = load("prius_hybrid.json")
     ids = {c["id"] for c in cars}
-    if len(ids) != len(cars) or (stock.keys() | published.keys()) - ids:
+    if len(ids) != len(cars) or (stock.keys() | published.keys() | hybrid.keys()) - ids:
         raise ValueError("Unmatched or duplicate catalog ID")
     for identifier, record in published.items():
         check_published(identifier, record)
@@ -123,7 +124,8 @@ def main():
             listings[identifier] = layers
         if identifier == args.car:
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
-                              "published_record": records, "layers": layers,
+                              "published_record": records, "hybrid_wheel_force_record": hybrid.get(identifier),
+                              "layers": layers,
                               "input_sources": field_sources(car, game_fields, external_fields, game_sources)},
                              indent=2, ensure_ascii=False))
             return

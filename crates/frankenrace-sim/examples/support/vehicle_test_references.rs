@@ -53,6 +53,22 @@ const NISSAN_TEST: RoadTest = RoadTest {
     ],
 };
 
+const PRIUS_THS_TEST: RoadTest = RoadTest {
+    configuration: "2002 US Toyota Prius sedan, first-generation THS",
+    published: "MotorTrend, High-Mileage Hybrids",
+    source: "https://www.motortrend.com/reviews/high-mileage-hybrids",
+    protocol: "Instrumented US car. Battery charge, launch conditions and exact rollout unspecified.",
+    endpoints: &[("0–60 mph", 12.7)],
+};
+
+const PRIUS_THS_II_TEST: RoadTest = RoadTest {
+    configuration: "2004 US Toyota Prius liftback, second-generation THS II",
+    published: "MotorTrend, 2004 Car of the Year",
+    source: "https://www.motortrend.com/reviews/04-coy-win",
+    protocol: "Instrumented US car. Battery charge, launch conditions and exact rollout unspecified.",
+    endpoints: &[("0–30 mph", 3.1), ("0–60 mph", 9.8)],
+};
+
 const CUBE_CVT_TEST: RoadTest = RoadTest {
     configuration: "October 2002 Nissan Cube 1.4 L with JATCO CVT; precise trim unspecified",
     published: "JATCO Technical Review No. 4, Fig. 13",
@@ -153,6 +169,16 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             &NISSAN_TEST,
             "instrumented",
             "representative trim for asset",
+        ),
+        "gran-turismo-4/gt4_toyt0010" => (
+            &PRIUS_THS_TEST,
+            "instrumented",
+            "same generation and model year, US test of a Japanese-market asset",
+        ),
+        "gran-turismo-4/gt4_toyt0008" => (
+            &PRIUS_THS_II_TEST,
+            "instrumented",
+            "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
         ),
         "gran-turismo-4/gt4_niss0019" => (
             &CUBE_CVT_TEST,

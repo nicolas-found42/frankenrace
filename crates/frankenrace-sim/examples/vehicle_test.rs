@@ -484,7 +484,9 @@ fn run(
         car_id: id,
         dt_s: dt,
         physical_profile: gear.source,
-        rpm_source: if gear.electric_drive {
+        rpm_source: if gear.hybrid.is_some() {
+            "estimated engine rpm from Toyota power-split envelope"
+        } else if gear.electric_drive {
             "wheel-coupled motor RPM"
         } else {
             "modeled engine RPM"

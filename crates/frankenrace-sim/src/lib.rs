@@ -1,5 +1,6 @@
 pub mod car_catalog;
 pub mod dynamics;
+pub mod hybrid;
 pub mod mc3_handling;
 mod motorcycle;
 pub mod physics;

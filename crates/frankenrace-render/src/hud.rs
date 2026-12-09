@@ -410,7 +410,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             "km/h · {} · {:.0} rpm",
             if player.dynamics.reverse_selected {
                 "R".into()
-            } else if player_gear.cvt.is_some() {
+            } else if player_gear.cvt.is_some() || player_gear.hybrid.is_some() {
                 "D".into()
             } else {
                 player.dynamics.gear.max(1).to_string()

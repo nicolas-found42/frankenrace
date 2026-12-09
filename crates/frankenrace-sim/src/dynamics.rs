@@ -341,6 +341,23 @@ fn drive_force(
     dt: f64,
     forward_road_speed_mps: f64,
 ) -> f64 {
+    if let Some(hybrid) = spec.hybrid {
+        state.gear = 1;
+        state.shift_remaining_s = 0.0;
+        state.shift_cooldown_s = 0.0;
+        state.cvt_ratio = None;
+        if state.reverse_selected {
+            state.rpm = 0.0;
+            return hybrid.reverse_force(speed, throttle, spec.tire_radius_m, spec.drive_efficiency);
+        }
+        let (force, rpm) = hybrid.drive(speed, throttle);
+        state.rpm = rpm;
+        let governed = spec
+            .governed_speed_mps
+            .is_some_and(|limit| forward_road_speed_mps >= limit);
+        return if governed { 0.0 } else { force };
+    }
+
     let gear_count = spec.gear_count.clamp(1, spec.gears.len());
     state.gear = state.gear.clamp(1, gear_count);
     state.shift_remaining_s = (state.shift_remaining_s - dt).max(0.0);
@@ -586,6 +603,7 @@ mod tests {
             front_drive_fraction: 0.0,
             electric_drive: false,
             cvt: None,
+            hybrid: None,
             power_kw: 190.0,
             power_rpm: 6200.0,
             torque_nm: 335.0,

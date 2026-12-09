@@ -688,10 +688,16 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
     } else {
         format!("{:.0} kg", running_gear.mass_kg)
     };
-    let handling_line = format!(
-        "{mass_label} · {:.0} kW · {} gears",
-        running_gear.power_kw, running_gear.gear_count,
-    );
+    let drivetrain = if running_gear.hybrid.is_some() {
+        "kW engine · power-split hybrid".to_owned()
+    } else if running_gear.cvt.is_some() {
+        "kW · CVT".to_owned()
+    } else if running_gear.gear_count == 1 {
+        "kW · single speed".to_owned()
+    } else {
+        format!("kW · {} gears", running_gear.gear_count)
+    };
+    let handling_line = format!("{mass_label} · {:.0} {drivetrain}", running_gear.power_kw);
     let source_line = if running_gear.is_motorcycle {
         format!(
             "{:.0} kg with rider · {}",
