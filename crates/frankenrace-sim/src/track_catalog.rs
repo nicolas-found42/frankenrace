@@ -243,6 +243,8 @@ impl RouteSpec {
     pub fn source_badge(&self) -> &'static str {
         if self.source == "aib-grid" || self.source == "grid" {
             "AIB GRID"
+        } else if self.source == "gt4-iso" {
+            "GT4 ISO"
         } else if self.source.ends_with(".rac") || self.source == "iso" {
             "MC3 ISO"
         } else {
@@ -256,6 +258,7 @@ impl RouteSpec {
             "atlanta" => "ATL",
             "detroit" => "DET",
             "tokyo" => "TKY",
+            "gt4" => "GT4",
             _ => "DIJ",
         };
         let km = self.length_m / 1000.0;
@@ -565,7 +568,11 @@ mod tests {
         assert!(cat.route_by_id(DIJON_ROUTE_ID).is_some());
         assert!(cat.route_by_id(&cat.default_route_id).is_some());
 
-        let mc3_routes: Vec<_> = cat.routes.iter().filter(|r| !r.is_dijon()).collect();
+        let mc3_routes: Vec<_> = cat
+            .routes
+            .iter()
+            .filter(|r| !r.is_dijon() && r.city_id != "gt4")
+            .collect();
         assert!(
             mc3_routes.len() >= 16,
             "expected >= 16 MC3 street circuits, got {}",
@@ -578,6 +585,21 @@ mod tests {
             assert_eq!(rt.half_w_m.len(), TRACK_N);
             assert!(rt.length_m >= 1000.0 && rt.length_m <= 7500.0, "bad length on {}", rt.id);
             assert!(rt.sky_clear >= 0.70, "too obscured: {} ({})", rt.id, rt.sky_clear);
+        }
+
+        let gt4_routes: Vec<_> = cat.routes.iter().filter(|r| r.city_id == "gt4").collect();
+        assert_eq!(gt4_routes.len(), 6, "expected 6 flagship GT4 3D circuits");
+        for rt in gt4_routes {
+            assert_eq!(rt.pts_x_m.len(), TRACK_N);
+            assert_eq!(rt.pts_z_m.len(), TRACK_N);
+            assert_eq!(rt.elevation_m.len(), TRACK_N);
+            assert_eq!(rt.half_w_m.len(), TRACK_N);
+            assert!(
+                rt.length_m >= 1500.0 && rt.length_m <= 25000.0,
+                "bad GT4 circuit length on {} ({:.1} m)",
+                rt.id,
+                rt.length_m
+            );
         }
     }
 

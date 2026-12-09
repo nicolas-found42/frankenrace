@@ -2,7 +2,7 @@
 
 A rain front is crossing the circuit. You have three laps, four cars and a decision to make on slicks. Stay out for one more lap, or take the long way through the pits?
 
-Frankenrace is a **native Rust + Vello desktop motorsport simulator** powered by **30 programming languages** with **zero JavaScript and zero TypeScript**. Rust drives the Vello vector renderer and experimental Xilem/Masonry pit wall UI, Zig synthesizes real-time engine and race audio, Python brings the rain, Java drives the field, C# runs the pit crew, and COBOL signs the official results sheet.
+Frankenrace is a **native Rust + Metal 3D + Vello desktop motorsport simulator** powered by **30 programming languages** with **zero JavaScript and zero TypeScript**. A custom `wgpu` Native Metal HDR PBR 3D renderer (`frankenrace-render3d`) renders all 4 *Midnight Club 3* 3D open-world cities (San Diego, Atlanta, Detroit, Tokyo) with 3D collision & Free Roam, 6 flagship *Gran Turismo 4* 3D circuits (Tsukuba, Laguna Seca, Nürburgring Nordschleife, Special Stage Route 5, Tokyo R246, Côte d'Azur), 4 GT4 Photo Travel 3D showrooms, and 1,262 articulated 3D vehicles — sharing the GPU device directly with Vello for a crisp HUD and collapsible Xilem/Masonry Pit Wall drawer (`Tab`). Zig synthesizes real-time engine and race audio, Python brings the rain, Java drives the field, C# runs the pit crew, and COBOL signs the official results sheet.
 
 [Build the native desktop app](https://nicolas-found42.github.io/frankenrace/manual/start.html#offline) · [Open the pit manual](https://nicolas-found42.github.io/frankenrace/manual/start.html) · [Meet all 30 languages](https://nicolas-found42.github.io/frankenrace/manual/languages.html)
 
@@ -36,6 +36,8 @@ Ready to drive? Clear **AI drives my car** in the Pit Wall. The other cars keep 
 | Handbrake | Space |
 | Call for your selected tyres | P while driving manually |
 | Mute Zig DSP synthesizer | M |
+| Cycle 3D camera (Chase / Far / Bonnet / Bumper / Orbit / TV) | C |
+| Toggle collapsible Pit Wall & Garage Showroom drawer | Tab |
 | Restart session | R |
 
 ## Watch the pit wall work
