@@ -9,22 +9,14 @@ pub mod lua_rt;
 pub mod sql;
 pub mod workers;
 
-#[cfg(not(target_arch = "wasm32"))]
 use cil::{CallTarget, CilEvaluator};
-#[cfg(not(target_arch = "wasm32"))]
-use interpreters::GantrySim;
-use interpreters::{MatlabSuspension, PietVm, PrologSteward};
-#[cfg(not(target_arch = "wasm32"))]
+use interpreters::{GantrySim, MatlabSuspension, PietVm, PrologSteward};
 use jvm::{JvmVal, JvmVm};
 use lua_rt::LuaMarshal;
 use serde::{Deserialize, Serialize};
 use sql::TimingDb;
-use std::collections::BTreeMap;
-#[cfg(not(target_arch = "wasm32"))]
-use std::collections::HashMap;
-use std::path::Path;
-#[cfg(not(target_arch = "wasm32"))]
-use std::path::PathBuf;
+use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
 use workers::{DartComparison, DrillPreset, NativeWorkers, WeatherSample};
 
 pub const MANIFEST_JSON: &str = include_str!("../../../languages/manifest.json");
@@ -37,7 +29,6 @@ pub const ROCKSTAR_SOURCE: &str = include_str!("../../../languages/rockstar/podi
 pub const MATLAB_SOURCE: &str = include_str!("../../../languages/matlab/suspension.m");
 pub const PIET_PNG: &[u8] = include_bytes!("../../../languages/piet/nova.png");
 
-#[cfg(not(target_arch = "wasm32"))]
 const VB_POINTS_TOKEN: u32 = 0x0600_0001;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -92,16 +83,10 @@ pub struct Runtimes {
     pub metrics: BTreeMap<String, u64>,
     pub db: TimingDb,
     lua: LuaMarshal,
-    #[cfg(not(target_arch = "wasm32"))]
     pit_cil: CilEvaluator,
-    #[cfg(not(target_arch = "wasm32"))]
     vb_cil: CilEvaluator,
-    #[cfg(not(target_arch = "wasm32"))]
     jvm: JvmVm,
-    #[cfg(not(target_arch = "wasm32"))]
     gantry: GantrySim,
-    #[cfg(target_arch = "wasm32")]
-    gantry_state: u8,
     prolog: PrologSteward,
     piet: PietVm,
     matlab: MatlabSuspension,
@@ -119,66 +104,48 @@ impl Runtimes {
         let piet = PietVm::from_png_bytes(PIET_PNG)?;
         let matlab = MatlabSuspension::parse(MATLAB_SOURCE)?;
 
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let root_dir = PathBuf::from(env!("FRANKEN_ROOT_DIR"));
-            let out_dir = PathBuf::from(env!("FRANKEN_OUT_DIR"));
-            let cil_dir = out_dir.join("cil");
-            let pit_bytes = read_cil(&cil_dir, "pit.il")?;
-            let pit_cil = CilEvaluator::new(
-                HashMap::from([("advance".into(), pit_bytes)]),
-                HashMap::new(),
-            );
-            let vb_cil = CilEvaluator::new(
-                HashMap::from([
-                    ("Points".into(), read_cil(&cil_dir, "Points.il")?),
-                    ("OrderKey".into(), read_cil(&cil_dir, "OrderKey.il")?),
-                    ("Compare".into(), read_cil(&cil_dir, "Compare.il")?),
-                ]),
-                HashMap::from([(
-                    VB_POINTS_TOKEN,
-                    CallTarget {
-                        name: "Points".into(),
-                        arity: 1,
-                    },
-                )]),
-            );
+        let root_dir = PathBuf::from(env!("FRANKEN_ROOT_DIR"));
+        let out_dir = PathBuf::from(env!("FRANKEN_OUT_DIR"));
+        let cil_dir = out_dir.join("cil");
+        let pit_bytes = read_cil(&cil_dir, "pit.il")?;
+        let pit_cil = CilEvaluator::new(
+            HashMap::from([("advance".into(), pit_bytes)]),
+            HashMap::new(),
+        );
+        let vb_cil = CilEvaluator::new(
+            HashMap::from([
+                ("Points".into(), read_cil(&cil_dir, "Points.il")?),
+                ("OrderKey".into(), read_cil(&cil_dir, "OrderKey.il")?),
+                ("Compare".into(), read_cil(&cil_dir, "Compare.il")?),
+            ]),
+            HashMap::from([(
+                VB_POINTS_TOKEN,
+                CallTarget {
+                    name: "Points".into(),
+                    arity: 1,
+                },
+            )]),
+        );
 
-            let jvm = JvmVm::load_dir(&out_dir.join("jvm"))?;
-            let netlist_json = std::fs::read_to_string(out_dir.join("gantry-netlist.json"))
-                .map_err(|e| format!("Missing gantry-netlist.json: {e}"))?;
-            let gantry = GantrySim::from_yosys_json(&netlist_json)?;
-            let workers = NativeWorkers::new(root_dir, out_dir)?;
+        let jvm = JvmVm::load_dir(&out_dir.join("jvm"))?;
+        let netlist_json = std::fs::read_to_string(out_dir.join("gantry-netlist.json"))
+            .map_err(|e| format!("Missing gantry-netlist.json: {e}"))?;
+        let gantry = GantrySim::from_yosys_json(&netlist_json)?;
+        let workers = NativeWorkers::new(root_dir, out_dir)?;
 
-            Ok(Self {
-                metrics: BTreeMap::new(),
-                db,
-                lua,
-                pit_cil,
-                vb_cil,
-                jvm,
-                gantry,
-                prolog,
-                piet,
-                matlab,
-                workers,
-            })
-        }
-
-        #[cfg(target_arch = "wasm32")]
-        {
-            let workers = NativeWorkers::new(std::path::PathBuf::new(), std::path::PathBuf::new())?;
-            Ok(Self {
-                metrics: BTreeMap::new(),
-                db,
-                lua,
-                gantry_state: 0,
-                prolog,
-                piet,
-                matlab,
-                workers,
-            })
-        }
+        Ok(Self {
+            metrics: BTreeMap::new(),
+            db,
+            lua,
+            pit_cil,
+            vb_cil,
+            jvm,
+            gantry,
+            prolog,
+            piet,
+            matlab,
+            workers,
+        })
     }
 
     pub fn count(&mut self, lang: &str) {
@@ -206,26 +173,7 @@ impl Runtimes {
 
     pub fn pulse_gantry(&mut self, reset: bool) -> (i32, bool) {
         self.count("Verilog");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.gantry.clock(reset)
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            if reset {
-                self.gantry_state = 0;
-            } else if self.gantry_state < 4 {
-                self.gantry_state += 1;
-            }
-            let (red, green) = match self.gantry_state {
-                0 => (0, false),
-                1 => (1, false),
-                2 => (3, false),
-                3 => (7, false),
-                _ => (0, true),
-            };
-            (red, green)
-        }
+        self.gantry.clock(reset)
     }
 
     pub fn pack_gantry(&mut self, red_mask: i32, green: bool) -> (i32, bool) {
@@ -278,18 +226,17 @@ impl Runtimes {
         ffi::swift_service_offset(s, slot)
     }
 
-    pub fn java_look_ahead(&mut self, speed: f64) -> Result<f64, String> {
+    /// Pursuit look-ahead distance in metres for a speed in metres per second.
+    pub fn java_look_ahead(&mut self, speed_mps: f64) -> Result<f64, String> {
         self.count("Java");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.jvm
-                .invoke_static("race/Strategy", "lookAhead", None, vec![JvmVal::Double(speed)])?
-                .as_double()
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            Ok((4.2 + speed * 5.2 / 600.0).clamp(4.0, 9.8))
-        }
+        self.jvm
+            .invoke_static(
+                "race/Strategy",
+                "lookAhead",
+                None,
+                vec![JvmVal::Double(speed_mps)],
+            )?
+            .as_double()
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -305,9 +252,9 @@ impl Runtimes {
         gap_ahead: f64,
         rival_offset: f64,
         corner_speed: f64,
-        grip: f64,
+        wheelbase: f64,
         limit: f64,
-        time: f64,
+        steering_limit: f64,
         water: f64,
         forecast: f64,
         remaining: f64,
@@ -317,133 +264,64 @@ impl Runtimes {
         finished: i32,
     ) -> Result<i32, String> {
         self.count("Java");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.jvm
-                .invoke_static(
-                    "race/Strategy",
-                    "drive",
-                    None,
-                    vec![
-                        JvmVal::Double(target_dx),
-                        JvmVal::Double(target_dy),
-                        JvmVal::Double(normal_x),
-                        JvmVal::Double(normal_y),
-                        JvmVal::Double(angle),
-                        JvmVal::Double(speed),
-                        JvmVal::Double(offset),
-                        JvmVal::Double(gap_ahead),
-                        JvmVal::Double(rival_offset),
-                        JvmVal::Double(corner_speed),
-                        JvmVal::Double(grip),
-                        JvmVal::Double(limit),
-                        JvmVal::Double(time),
-                        JvmVal::Double(water),
-                        JvmVal::Double(forecast),
-                        JvmVal::Double(remaining),
-                        JvmVal::Double(wear),
-                        JvmVal::Int(tire),
-                        JvmVal::Int(may_pit),
-                        JvmVal::Int(finished),
-                    ],
-                )?
-                .as_int()
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            let mut lane = (offset * 0.52).clamp(-28.0, 28.0);
-            let mut side = 0;
-            if gap_ahead > 0.0 && gap_ahead < 8.5 && (rival_offset - lane).abs() < 32.0 {
-                side = if rival_offset > 0.0 { 1 } else { 2 };
-                lane = (rival_offset + if side == 1 { -43.0 } else { 43.0 }).clamp(-60.0, 60.0);
-            }
-            let aim = (target_dy + normal_y * lane).atan2(target_dx + normal_x * lane) - angle;
-            let error = aim.sin().atan2(aim.cos());
-            let mut steer = (error * 2.5).clamp(-1.0, 1.0);
-            let target = limit.min(corner_speed * 0.93 * grip);
-            let mut pedal = if speed > target + 38.0 {
-                -((speed - target) / 140.0).clamp(0.25, 0.9)
-            } else if speed < target - 12.0 {
-                1.0
-            } else {
-                0.65
-            };
-            let mut handbrake = error.abs() > 0.72 && speed > 260.0;
-            if speed < 25.0 && offset.abs() > 95.0 && time > 1.5 {
-                steer = if offset > 0.0 { -1.0 } else { 1.0 };
-                pedal = 1.0;
-                handbrake = false;
-            }
-            if finished != 0 {
-                pedal = pedal.min(0.35);
-                handbrake = false;
-            }
-            let order = if may_pit != 0 && finished == 0 {
-                let predicted = 0.35 * water + 0.65 * forecast;
-                let slick_loss = remaining * (5.5 * predicted + 0.6 * wear);
-                let wet_loss = remaining * (1.45 * (1.0 - predicted) + 0.45);
-                if tire == 0 && slick_loss - wet_loss > 2.95 {
-                    2
-                } else if tire == 1 && wet_loss - slick_loss > 2.95 {
-                    1
-                } else {
-                    0
-                }
-            } else {
-                0
-            };
-            Ok((((steer + 1.0) * 500.0).round() as i32)
-                | ((((pedal + 1.0) * 1000.0).round() as i32) << 10)
-                | (i32::from(handbrake) << 21)
-                | (order << 22)
-                | (side << 24))
-        }
+        self.jvm
+            .invoke_static(
+                "race/Strategy",
+                "drive",
+                None,
+                vec![
+                    JvmVal::Double(target_dx),
+                    JvmVal::Double(target_dy),
+                    JvmVal::Double(normal_x),
+                    JvmVal::Double(normal_y),
+                    JvmVal::Double(angle),
+                    JvmVal::Double(speed),
+                    JvmVal::Double(offset),
+                    JvmVal::Double(gap_ahead),
+                    JvmVal::Double(rival_offset),
+                    JvmVal::Double(corner_speed),
+                    JvmVal::Double(wheelbase),
+                    JvmVal::Double(limit),
+                    JvmVal::Double(steering_limit),
+                    JvmVal::Double(water),
+                    JvmVal::Double(forecast),
+                    JvmVal::Double(remaining),
+                    JvmVal::Double(wear),
+                    JvmVal::Int(tire),
+                    JvmVal::Int(may_pit),
+                    JvmVal::Int(finished),
+                ],
+            )?
+            .as_int()
     }
 
     pub fn kotlin_steering(&mut self, left: f64, right: f64, old: f64, dt: f64) -> Result<f64, String> {
         self.count("Kotlin");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.jvm
-                .invoke_static(
-                    "race/ControlsKt",
-                    "steering",
-                    None,
-                    vec![
-                        JvmVal::Double(left),
-                        JvmVal::Double(right),
-                        JvmVal::Double(old),
-                        JvmVal::Double(dt),
-                    ],
-                )?
-                .as_double()
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            let target = (right - left).clamp(-1.0, 1.0);
-            let limit = (if target == 0.0 { 22.0 } else { 18.0 }) * dt;
-            let diff = (target - old).clamp(-limit, limit);
-            Ok(old + diff)
-        }
+        self.jvm
+            .invoke_static(
+                "race/ControlsKt",
+                "steering",
+                None,
+                vec![
+                    JvmVal::Double(left),
+                    JvmVal::Double(right),
+                    JvmVal::Double(old),
+                    JvmVal::Double(dt),
+                ],
+            )?
+            .as_double()
     }
 
     pub fn kotlin_pedals(&mut self, touches: i32, keyboard: i32) -> Result<i32, String> {
         self.count("Kotlin");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.jvm
-                .invoke_static(
-                    "race/ControlsKt",
-                    "pedals",
-                    None,
-                    vec![JvmVal::Int(touches), JvmVal::Int(keyboard)],
-                )?
-                .as_int()
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            Ok((touches | keyboard) & 7)
-        }
+        self.jvm
+            .invoke_static(
+                "race/ControlsKt",
+                "pedals",
+                None,
+                vec![JvmVal::Int(touches), JvmVal::Int(keyboard)],
+            )?
+            .as_int()
     }
 
     pub fn scala_pick_highlight(
@@ -453,49 +331,7 @@ impl Runtimes {
         duration: f64,
     ) -> Result<[f64; 3], String> {
         self.count("Scala");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.jvm.invoke_director_highlight(times, notes, duration)
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            let mut best = -1i32;
-            let mut best_score = -1i32;
-            for i in 0..notes.len() {
-                let note = &notes[i];
-                let t = times[i];
-                let mut holds_lead = true;
-                for j in (i + 1)..notes.len() {
-                    if notes[j].contains("takes the lead") {
-                        holds_lead = (times[j] - t) >= 3000.0;
-                        break;
-                    }
-                }
-                let after_stop = (0..i)
-                    .any(|k| notes[k].contains("Rejoined") && (t - times[k]) < 4500.0);
-                let score = if note.contains("takes the lead") && holds_lead {
-                    80 + if after_stop { 20 } else { 0 }
-                } else if note.contains("Rejoined") {
-                    60
-                } else if note.contains("Wets fitted") {
-                    45
-                } else if note.contains("Finish") {
-                    30
-                } else {
-                    0
-                };
-                if score > best_score {
-                    best = i as i32;
-                    best_score = score;
-                }
-            }
-            if best < 0 {
-                Ok([0.0, duration.min(7000.0), -1.0])
-            } else {
-                let bt = times[best as usize];
-                Ok([(bt - 3500.0).max(0.0), (bt + 3000.0).min(duration), f64::from(best)])
-            }
-        }
+        self.jvm.invoke_director_highlight(times, notes, duration)
     }
 
     pub fn csharp_advance_pit(
@@ -506,56 +342,17 @@ impl Runtimes {
         millis: i32,
     ) -> Result<i32, String> {
         self.count("C#");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.pit_cil.invoke("advance", &[state, request, in_entry, millis])
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            Ok(match state {
-                0 => if request != 0 { 1 } else { 0 },
-                1 => if in_entry != 0 { 2 } else { 1 },
-                2 => if millis >= 500 { 3 } else { 2 },
-                3 => if millis >= 2000 { 4 } else { 3 },
-                _ => if millis >= 600 { 0 } else { 4 },
-            })
-        }
+        self.pit_cil.invoke("advance", &[state, request, in_entry, millis])
     }
 
     pub fn vb_order_key(&mut self, rank: i32, level: i32) -> Result<i32, String> {
         self.count("Visual Basic .NET");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.vb_cil.invoke("OrderKey", &[rank, level])
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            if level == 0 {
-                Ok(match rank {
-                    1 => 25,
-                    2 => 18,
-                    3 => 15,
-                    4 => 12,
-                    _ => 0,
-                })
-            } else if rank == level {
-                Ok(1)
-            } else {
-                Ok(0)
-            }
-        }
+        self.vb_cil.invoke("OrderKey", &[rank, level])
     }
 
     pub fn vb_compare(&mut self, a: i32, b: i32) -> Result<i32, String> {
         self.count("Visual Basic .NET");
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.vb_cil.invoke("Compare", &[a, b])
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            Ok(a - b)
-        }
+        self.vb_cil.invoke("Compare", &[a, b])
     }
 
     pub fn lua_marshal(&mut self, water: f64, blocked: bool, prev: i32) -> Result<i32, String> {
@@ -683,7 +480,6 @@ impl Runtimes {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn read_cil(dir: &Path, file: &str) -> Result<Vec<u8>, String> {
     std::fs::read(dir.join(file)).map_err(|e| format!("Failed reading CIL {file}: {e}"))
 }
@@ -749,7 +545,10 @@ mod tests {
         // 8. Java + 9. Kotlin + 10. Scala (JVM .class bytecode VM)
         assert!((rt.java_look_ahead(0.0).unwrap() - 4.2).abs() < 1e-6);
         let cmd = rt
-            .java_drive(100.0, 0.0, 0.0, 1.0, 0.0, 300.0, 0.0, 20.0, 0.0, 550.0, 1.0, 999.0, 5.0, 0.0, 0.0, 2.5, 0.0, 0, 1, 0)
+            .java_drive(
+                100.0, 0.0, 0.0, 1.0, 0.0, 300.0, 0.0, 20.0, 0.0, 550.0, 25.0, 999.0, 0.46, 0.0,
+                0.0, 2.5, 0.0, 0, 1, 0,
+            )
             .unwrap();
         assert!(cmd > 0);
         assert!(rt.kotlin_steering(0.0, 1.0, 0.0, 0.016).unwrap() > 0.0);

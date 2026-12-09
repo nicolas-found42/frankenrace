@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "type": "real",
+      "reason": "US factory 2.4L MY2005, tested 5MT",
+      "expected": true,
+      "name_only": true,
+      "strict": true
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+      "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+      "type": "real",
+      "reason": "US base 4.6L MY2004, 5AT",
+      "expected": true,
+      "name_only": true,
+      "strict": true
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "source": "https://motorweek.org/road_tests/2011_scion_tc/",
+      "type": "real",
+      "reason": "MY2011, 2.5L and six-speed automatic drive",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "source": "https://motorweek.org/road_tests/2014_scion_tc/",
+      "type": "real",
+      "reason": "MY2014 changed generation and transmission options",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_hond0052",
+      "source": "https://motorweek.org/road_tests/2000_honda_s2000program_1904/",
+      "type": "real",
+      "reason": "Title MY2000 but US 240-hp base grade vs 184-kW JDM Type V",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    },
+    {
+      "car_id": "ford-racing-2/crown_victoria",
+      "source": "https://motorweek.org/road_tests/2002_kenny_brown_p2_panther_program_2111/",
+      "type": "real",
+      "reason": "Kenny Brown modified P2 Panther vs Ford production Crown Victoria",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "type": "counterfactual config",
+      "reason": "Offer-based mistaken assignment to 4AT",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "type": "counterfactual config",
+      "reason": "Accessory-based mistaken assignment to supercharged 200-hp tC",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+      "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+      "type": "counterfactual config",
+      "reason": "Mistake automatic manual mode for 5MT",
+      "expected": false,
+      "name_only": true,
+      "strict": false
+    }
+  ],
+  "complete_panel_coverage": {
+    "0": 2,
+    "1": 5,
+    "2": 4,
+    "3": 15
+  }
+}

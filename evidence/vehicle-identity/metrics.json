@@ -1,0 +1,490 @@
+{
+  "cases": 46,
+  "fixture_inputs_sha256": "0f90f87585c99db3294d5850de4bfc9d264120321c9978ec3f8daa2df1adadda",
+  "gold_labels_sha256": "8084a83863ee15729f214917fa621f3519ab24956df4d4276e38d28852e14c92",
+  "gold_total": {
+    "exact": 10,
+    "contradicted": 26,
+    "insufficient": 10
+  },
+  "methods": {
+    "normalized_name": {
+      "confusion_actual_by_predicted": {
+        "exact": {
+          "exact": 5,
+          "contradicted": 0,
+          "insufficient": 5
+        },
+        "contradicted": {
+          "exact": 7,
+          "contradicted": 0,
+          "insufficient": 19
+        },
+        "insufficient": {
+          "exact": 5,
+          "contradicted": 0,
+          "insufficient": 5
+        }
+      },
+      "accuracy": 0.21739130434782608,
+      "exact_precision": 0.29411764705882354,
+      "exact_recall": 0.5,
+      "exact_selected": 17,
+      "false_exact": 12,
+      "contradicted_selected_exact": 7,
+      "insufficient_selected_exact": 5,
+      "abstained": 29
+    },
+    "strict_controls": {
+      "confusion_actual_by_predicted": {
+        "exact": {
+          "exact": 8,
+          "contradicted": 0,
+          "insufficient": 2
+        },
+        "contradicted": {
+          "exact": 0,
+          "contradicted": 26,
+          "insufficient": 0
+        },
+        "insufficient": {
+          "exact": 0,
+          "contradicted": 0,
+          "insufficient": 10
+        }
+      },
+      "accuracy": 0.9565217391304348,
+      "exact_precision": 1.0,
+      "exact_recall": 0.8,
+      "exact_selected": 8,
+      "false_exact": 0,
+      "contradicted_selected_exact": 0,
+      "insufficient_selected_exact": 0,
+      "abstained": 12
+    },
+    "jev": {
+      "confusion_actual_by_predicted": {
+        "exact": {
+          "exact": 6,
+          "contradicted": 0,
+          "insufficient": 4
+        },
+        "contradicted": {
+          "exact": 0,
+          "contradicted": 14,
+          "insufficient": 12
+        },
+        "insufficient": {
+          "exact": 0,
+          "contradicted": 0,
+          "insufficient": 10
+        }
+      },
+      "accuracy": 0.6521739130434783,
+      "exact_precision": 1.0,
+      "exact_recall": 0.6,
+      "exact_selected": 6,
+      "false_exact": 0,
+      "contradicted_selected_exact": 0,
+      "insufficient_selected_exact": 0,
+      "abstained": 26
+    },
+    "strict_then_jev": {
+      "confusion_actual_by_predicted": {
+        "exact": {
+          "exact": 8,
+          "contradicted": 0,
+          "insufficient": 2
+        },
+        "contradicted": {
+          "exact": 0,
+          "contradicted": 26,
+          "insufficient": 0
+        },
+        "insufficient": {
+          "exact": 0,
+          "contradicted": 0,
+          "insufficient": 10
+        }
+      },
+      "accuracy": 0.9565217391304348,
+      "exact_precision": 1.0,
+      "exact_recall": 0.8,
+      "exact_selected": 8,
+      "false_exact": 0,
+      "contradicted_selected_exact": 0,
+      "insufficient_selected_exact": 0,
+      "abstained": 12
+    }
+  },
+  "cases_by_id": {
+    "pair_01": {
+      "expected": "contradicted",
+      "category": "market-and-year",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_02": {
+      "expected": "insufficient",
+      "category": "body-and-gearbox-omitted",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_03": {
+      "expected": "contradicted",
+      "category": "near-year",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_04": {
+      "expected": "contradicted",
+      "category": "near-trim",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_05": {
+      "expected": "insufficient",
+      "category": "body-omitted",
+      "normalized_name": "exact",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_06": {
+      "expected": "contradicted",
+      "category": "near-year",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_07": {
+      "expected": "insufficient",
+      "category": "gearbox-omitted",
+      "normalized_name": "exact",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_08": {
+      "expected": "contradicted",
+      "category": "gearbox",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_09": {
+      "expected": "contradicted",
+      "category": "market-and-gearbox",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_10": {
+      "expected": "contradicted",
+      "category": "model",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_11": {
+      "expected": "contradicted",
+      "category": "model",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_12": {
+      "expected": "insufficient",
+      "category": "gearbox-omitted",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_13": {
+      "expected": "contradicted",
+      "category": "near-year",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_14": {
+      "expected": "contradicted",
+      "category": "engine",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_15": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "exact",
+      "strict_controls": "exact",
+      "jev": "exact",
+      "strict_then_jev": "exact"
+    },
+    "pair_16": {
+      "expected": "insufficient",
+      "category": "gearbox-omitted",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_17": {
+      "expected": "contradicted",
+      "category": "market-and-year",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_18": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "insufficient",
+      "strict_controls": "exact",
+      "jev": "insufficient",
+      "strict_then_jev": "exact"
+    },
+    "pair_19": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "insufficient",
+      "strict_controls": "exact",
+      "jev": "exact",
+      "strict_then_jev": "exact"
+    },
+    "pair_20": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "exact",
+      "strict_controls": "exact",
+      "jev": "exact",
+      "strict_then_jev": "exact"
+    },
+    "pair_21": {
+      "expected": "insufficient",
+      "category": "trim-and-gearbox-omitted",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_22": {
+      "expected": "contradicted",
+      "category": "gearbox",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_23": {
+      "expected": "contradicted",
+      "category": "concept",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_24": {
+      "expected": "contradicted",
+      "category": "near-trim",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_25": {
+      "expected": "contradicted",
+      "category": "near-year",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_26": {
+      "expected": "exact",
+      "category": "engine-discriminator",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_27": {
+      "expected": "insufficient",
+      "category": "trim-omitted",
+      "normalized_name": "exact",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_28": {
+      "expected": "contradicted",
+      "category": "gearbox",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_29": {
+      "expected": "contradicted",
+      "category": "engine",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_30": {
+      "expected": "contradicted",
+      "category": "body",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_31": {
+      "expected": "contradicted",
+      "category": "market",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_32": {
+      "expected": "exact",
+      "category": "named-model",
+      "normalized_name": "exact",
+      "strict_controls": "exact",
+      "jev": "insufficient",
+      "strict_then_jev": "exact"
+    },
+    "pair_33": {
+      "expected": "contradicted",
+      "category": "market-and-year",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "insufficient",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_34": {
+      "expected": "contradicted",
+      "category": "race-vs-road",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_35": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "exact",
+      "strict_controls": "exact",
+      "jev": "exact",
+      "strict_then_jev": "exact"
+    },
+    "pair_36": {
+      "expected": "contradicted",
+      "category": "concept",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_37": {
+      "expected": "contradicted",
+      "category": "near-trim",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_38": {
+      "expected": "insufficient",
+      "category": "trim-and-gearbox-omitted",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_39": {
+      "expected": "contradicted",
+      "category": "body",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_40": {
+      "expected": "insufficient",
+      "category": "trim-omitted",
+      "normalized_name": "exact",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_41": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "insufficient",
+      "strict_controls": "exact",
+      "jev": "exact",
+      "strict_then_jev": "exact"
+    },
+    "pair_42": {
+      "expected": "exact",
+      "category": "engine-discriminator",
+      "normalized_name": "insufficient",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_43": {
+      "expected": "insufficient",
+      "category": "gearbox-omitted",
+      "normalized_name": "exact",
+      "strict_controls": "insufficient",
+      "jev": "insufficient",
+      "strict_then_jev": "insufficient"
+    },
+    "pair_44": {
+      "expected": "contradicted",
+      "category": "generation",
+      "normalized_name": "exact",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    },
+    "pair_45": {
+      "expected": "exact",
+      "category": "named-trim",
+      "normalized_name": "exact",
+      "strict_controls": "exact",
+      "jev": "exact",
+      "strict_then_jev": "exact"
+    },
+    "pair_46": {
+      "expected": "contradicted",
+      "category": "race-vs-road",
+      "normalized_name": "insufficient",
+      "strict_controls": "contradicted",
+      "jev": "contradicted",
+      "strict_then_jev": "contradicted"
+    }
+  }
+}

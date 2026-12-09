@@ -1,0 +1,43 @@
+{
+  "reviewed": [
+    {
+      "selector": "car_and_driver_panel",
+      "cross_check_embedded": true,
+      "car_id": "gran-turismo-4/gt4_chev0013",
+      "scope": "same_road_model_donor_inputs",
+      "configuration": "1990 US Chevrolet Corvette ZR-1 C4, 5.7 L LT5, 6MT",
+      "source": "https://www.caranddriver.com/reviews/a64928177/1990-chevrolet-corvette-zr-1-archive-test/",
+      "vehicle": "1990 Chevrolet Corvette ZR-1",
+      "node_id": "46",
+      "sha256": "b15202ee88c6541b5238169941415e21d74dcfd2e529d8f45742a2d977111962",
+      "values": {
+        "0–60 mph": 4.6,
+        "0–100 mph": 10.6,
+        "quarter-mile elapsed": 12.9,
+        "quarter-mile final 66-ft average": 111.0,
+        "70–0 mph": 162,
+        "300-ft skidpad": 0.87,
+        "top speed": 176.0
+      }
+    },
+    {
+      "selector": "car_and_driver_panel",
+      "cross_check_embedded": true,
+      "car_id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+      "scope": "same_configuration",
+      "configuration": "2007 US Chevrolet Corvette Z06 C6, LS7, 6MT, Goodyear Eagle F1 Supercar EMT, 3198 lb",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389566/2008-dodge-viper-srt10-vs-2007-chevrolet-corvette-z06-comparison-test/",
+      "vehicle": "2007 Chevrolet Corvette Z06",
+      "node_id": "34",
+      "sha256": "43e5b879c680eea28e430c4672fbd97d9d90898029267e4ada2e5798e232e4b2",
+      "values": {
+        "0–60 mph": 3.7,
+        "quarter-mile elapsed": 11.7,
+        "quarter-mile final 66-ft average": 125.0,
+        "70–0 mph": 149,
+        "300-ft skidpad": 0.99
+      },
+      "withheld": "The Z06's HTML and embedded table both show 17.7 s to 100 mph, slower than the same panel's 17.5 s to 150 mph. The top speed row is a manufacturer claim."
+    }
+  ]
+}

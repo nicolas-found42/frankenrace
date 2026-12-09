@@ -1,4 +1,4 @@
-name: Check handbook and publish GitHub Pages (Rust + Vello Wasm)
+name: Check handbook and publish GitHub Pages
 on:
   pull_request:
     branches: [main]
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  wasm-and-docs:
-    timeout-minutes: 20
+  docs:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,22 +25,13 @@ jobs:
             echo "$JS_TS"
             exit 1
           fi
-      - name: Install Rust toolchain with wasm32-unknown-unknown target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-      - name: Install Trunk
-        uses: jetli/trunk-action@v0.4.0
-      - name: Build Rust + Vello WebGPU bundle for GitHub Pages
-        run: trunk build --release
       - name: Validate handbook, language manifest, and retained routes
         run: python3 -O scripts/check-docs.py
-      - name: Stage GitHub Pages site
+      - name: Stage GitHub Pages handbook
         if: github.event_name != 'pull_request'
         run: |
-          mkdir -p _site/web
+          mkdir -p _site
           cp -R index.html manual styles media evidence _site/
-          cp -R target/trunk-dist/* _site/web/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
@@ -48,7 +39,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/gh-pages')
-    needs: wasm-and-docs
+    needs: docs
     runs-on: ubuntu-latest
     permissions:
       pages: write

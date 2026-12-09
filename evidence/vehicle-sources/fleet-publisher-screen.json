@@ -1,0 +1,697 @@
+{
+  "roster_size": 1262,
+  "rankable_publisher_articles": 15268,
+  "hashes": {
+    "additional_stock": "dd980644b15e8f2fa09ab3d2d953df3eb6fdd7b1b5d530a0e86a1036dd5f222d",
+    "catalog": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
+    "gt_stock": "8a089cce8b371ed0b7a0848e6f2875acd648a1ad5ffc1e6f0dc4965cbf76d240",
+    "published_profiles": "718785da391d4f45b3d97a84fe47ac6f3793a7df75ca17597c6a017f00c8320b",
+    "shards": {
+      "caranddriver-content.2016-12-19T16:57:48.xml.gz": "ac928e52f46a14653b0758b9ecd891bf914f5b9c6304b91901d987938bbfa931",
+      "motortrend-content.2025-08-13T17:24:04.xml.gz": "ceba59cfa43d34e210e82670a0e7158b0c5227df76ecc00da59f06db1cc19c25",
+      "motortrend-content.2025-09-18T08:05:12.xml.gz": "a4f4c08daa7ea780f642b385343ce47ac4c58b9b435d44ec2713ac9c91453c6b"
+    }
+  },
+  "coverage": {
+    "ford-racing-2": {
+      "catalog_ids": 35,
+      "recognizable_make": 35,
+      "known_year": 35,
+      "excluded_from_conservative": 12,
+      "has_conservative_candidate": 21,
+      "has_strong_title_candidate": 1,
+      "has_naive_candidate": 35
+    },
+    "gran-turismo-4": {
+      "catalog_ids": 730,
+      "recognizable_make": 688,
+      "known_year": 730,
+      "excluded_from_conservative": 125,
+      "has_conservative_candidate": 372,
+      "has_strong_title_candidate": 16,
+      "has_naive_candidate": 714
+    },
+    "gran-turismo": {
+      "catalog_ids": 339,
+      "recognizable_make": 106,
+      "known_year": 56,
+      "excluded_from_conservative": 161,
+      "has_conservative_candidate": 106,
+      "has_strong_title_candidate": 3,
+      "has_naive_candidate": 180
+    },
+    "midnight-club-3-remix": {
+      "catalog_ids": 94,
+      "recognizable_make": 49,
+      "known_year": 94,
+      "excluded_from_conservative": 9,
+      "has_conservative_candidate": 55,
+      "has_strong_title_candidate": 6,
+      "has_naive_candidate": 66
+    },
+    "midnight-club-los-angeles": {
+      "catalog_ids": 64,
+      "recognizable_make": 56,
+      "known_year": 61,
+      "excluded_from_conservative": 8,
+      "has_conservative_candidate": 44,
+      "has_strong_title_candidate": 4,
+      "has_naive_candidate": 60
+    }
+  },
+  "labeled_pairs": 33,
+  "exact_labeled_pairs": 13,
+  "known_controls_outside_sitemap": 11,
+  "methods": {
+    "naive@5": {
+      "candidate_pairs": 4861,
+      "candidate_assets": 1055,
+      "distinct_candidate_urls": 1621,
+      "unlabeled_candidate_pairs": 4851,
+      "all_known_controls": {
+        "pairs": {
+          "tp": 4,
+          "fp": 6,
+          "fn": 9,
+          "tn": 14,
+          "precision": 0.4,
+          "recall": 0.3076923076923077
+        },
+        "observations": {
+          "tp": 4,
+          "fp": 6,
+          "fn": 7,
+          "tn": 13,
+          "precision": 0.4,
+          "recall": 0.36363636363636365
+        }
+      },
+      "family_folds": [
+        {
+          "families": [
+            "mitsubishi-eclipse",
+            "ford-mustang",
+            "mitsubishi-evox",
+            "chrysler-300c",
+            "unknown-cobalt"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "tn": 4,
+            "precision": 0.5,
+            "recall": 0.3333333333333333
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "tn": 4,
+            "precision": 0.5,
+            "recall": 0.5
+          }
+        },
+        {
+          "families": [
+            "pontiac-gto",
+            "honda-honda",
+            "volkswagen-golf",
+            "cadillac-xlr",
+            "audi-s5"
+          ],
+          "pairs": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.4,
+            "recall": 0.6666666666666666
+          },
+          "observations": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.4,
+            "recall": 0.6666666666666666
+          }
+        },
+        {
+          "families": [
+            "dodge-viper",
+            "buick-gnx",
+            "audi-r8",
+            "unknown-v8",
+            "unknown-gallardo"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 4,
+            "precision": 0.5,
+            "recall": 1.0
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 4,
+            "precision": 0.5,
+            "recall": 1.0
+          }
+        },
+        {
+          "families": [
+            "ford-gt",
+            "mercedes benz-clk63amg",
+            "chevrolet-corvette",
+            "dodge-neon",
+            "mercedes benz-cl65amg"
+          ],
+          "pairs": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 6,
+            "tn": 5,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          "observations": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 5,
+            "tn": 4,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        }
+      ]
+    },
+    "naive@8": {
+      "candidate_pairs": 7312,
+      "candidate_assets": 1055,
+      "distinct_candidate_urls": 2201,
+      "unlabeled_candidate_pairs": 7299,
+      "all_known_controls": {
+        "pairs": {
+          "tp": 5,
+          "fp": 8,
+          "fn": 8,
+          "tn": 12,
+          "precision": 0.38461538461538464,
+          "recall": 0.38461538461538464
+        },
+        "observations": {
+          "tp": 5,
+          "fp": 8,
+          "fn": 6,
+          "tn": 11,
+          "precision": 0.38461538461538464,
+          "recall": 0.45454545454545453
+        }
+      },
+      "family_folds": [
+        {
+          "families": [
+            "mitsubishi-eclipse",
+            "ford-mustang",
+            "mitsubishi-evox",
+            "chrysler-300c",
+            "unknown-cobalt"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 2,
+            "tn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 0.3333333333333333
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 1,
+            "tn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 0.5
+          }
+        },
+        {
+          "families": [
+            "pontiac-gto",
+            "honda-honda",
+            "volkswagen-golf",
+            "cadillac-xlr",
+            "audi-s5"
+          ],
+          "pairs": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.4,
+            "recall": 0.6666666666666666
+          },
+          "observations": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.4,
+            "recall": 0.6666666666666666
+          }
+        },
+        {
+          "families": [
+            "dodge-viper",
+            "buick-gnx",
+            "audi-r8",
+            "unknown-v8",
+            "unknown-gallardo"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "tn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 1.0
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "tn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 1.0
+          }
+        },
+        {
+          "families": [
+            "ford-gt",
+            "mercedes benz-clk63amg",
+            "chevrolet-corvette",
+            "dodge-neon",
+            "mercedes benz-cl65amg"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 5,
+            "tn": 5,
+            "precision": 0.5,
+            "recall": 0.16666666666666666
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 4,
+            "tn": 4,
+            "precision": 0.5,
+            "recall": 0.2
+          }
+        }
+      ]
+    },
+    "conservative@5": {
+      "candidate_pairs": 2216,
+      "candidate_assets": 598,
+      "distinct_candidate_urls": 783,
+      "unlabeled_candidate_pairs": 2193,
+      "all_known_controls": {
+        "pairs": {
+          "tp": 11,
+          "fp": 12,
+          "fn": 2,
+          "tn": 8,
+          "precision": 0.4782608695652174,
+          "recall": 0.8461538461538461
+        },
+        "observations": {
+          "tp": 9,
+          "fp": 11,
+          "fn": 2,
+          "tn": 8,
+          "precision": 0.45,
+          "recall": 0.8181818181818182
+        }
+      },
+      "family_folds": [
+        {
+          "families": [
+            "mitsubishi-eclipse",
+            "ford-mustang",
+            "mitsubishi-evox",
+            "chrysler-300c",
+            "unknown-cobalt"
+          ],
+          "pairs": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 0,
+            "tn": 2,
+            "precision": 0.5,
+            "recall": 1.0
+          },
+          "observations": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 0,
+            "tn": 2,
+            "precision": 0.4,
+            "recall": 1.0
+          }
+        },
+        {
+          "families": [
+            "pontiac-gto",
+            "honda-honda",
+            "volkswagen-golf",
+            "cadillac-xlr",
+            "audi-s5"
+          ],
+          "pairs": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1,
+            "tn": 2,
+            "precision": 0.5,
+            "recall": 0.6666666666666666
+          },
+          "observations": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1,
+            "tn": 2,
+            "precision": 0.5,
+            "recall": 0.6666666666666666
+          }
+        },
+        {
+          "families": [
+            "dodge-viper",
+            "buick-gnx",
+            "audi-r8",
+            "unknown-v8",
+            "unknown-gallardo"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "tn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 1.0
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "tn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 1.0
+          }
+        },
+        {
+          "families": [
+            "ford-gt",
+            "mercedes benz-clk63amg",
+            "chevrolet-corvette",
+            "dodge-neon",
+            "mercedes benz-cl65amg"
+          ],
+          "pairs": {
+            "tp": 5,
+            "fp": 5,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.5,
+            "recall": 0.8333333333333334
+          },
+          "observations": {
+            "tp": 4,
+            "fp": 4,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.5,
+            "recall": 0.8
+          }
+        }
+      ]
+    },
+    "conservative@12": {
+      "candidate_pairs": 3667,
+      "candidate_assets": 598,
+      "distinct_candidate_urls": 1139,
+      "unlabeled_candidate_pairs": 3642,
+      "all_known_controls": {
+        "pairs": {
+          "tp": 11,
+          "fp": 14,
+          "fn": 2,
+          "tn": 6,
+          "precision": 0.44,
+          "recall": 0.8461538461538461
+        },
+        "observations": {
+          "tp": 9,
+          "fp": 13,
+          "fn": 2,
+          "tn": 6,
+          "precision": 0.4090909090909091,
+          "recall": 0.8181818181818182
+        }
+      },
+      "family_folds": [
+        {
+          "families": [
+            "mitsubishi-eclipse",
+            "ford-mustang",
+            "mitsubishi-evox",
+            "chrysler-300c",
+            "unknown-cobalt"
+          ],
+          "pairs": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 0,
+            "tn": 2,
+            "precision": 0.5,
+            "recall": 1.0
+          },
+          "observations": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 0,
+            "tn": 2,
+            "precision": 0.4,
+            "recall": 1.0
+          }
+        },
+        {
+          "families": [
+            "pontiac-gto",
+            "honda-honda",
+            "volkswagen-golf",
+            "cadillac-xlr",
+            "audi-s5"
+          ],
+          "pairs": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1,
+            "tn": 2,
+            "precision": 0.5,
+            "recall": 0.6666666666666666
+          },
+          "observations": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1,
+            "tn": 2,
+            "precision": 0.5,
+            "recall": 0.6666666666666666
+          }
+        },
+        {
+          "families": [
+            "dodge-viper",
+            "buick-gnx",
+            "audi-r8",
+            "unknown-v8",
+            "unknown-gallardo"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 0,
+            "tn": 1,
+            "precision": 0.2,
+            "recall": 1.0
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 0,
+            "tn": 1,
+            "precision": 0.2,
+            "recall": 1.0
+          }
+        },
+        {
+          "families": [
+            "ford-gt",
+            "mercedes benz-clk63amg",
+            "chevrolet-corvette",
+            "dodge-neon",
+            "mercedes benz-cl65amg"
+          ],
+          "pairs": {
+            "tp": 5,
+            "fp": 5,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.5,
+            "recall": 0.8333333333333334
+          },
+          "observations": {
+            "tp": 4,
+            "fp": 4,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.5,
+            "recall": 0.8
+          }
+        }
+      ]
+    },
+    "strong": {
+      "candidate_pairs": 39,
+      "candidate_assets": 30,
+      "distinct_candidate_urls": 36,
+      "unlabeled_candidate_pairs": 35,
+      "all_known_controls": {
+        "pairs": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 11,
+          "tn": 18,
+          "precision": 0.5,
+          "recall": 0.15384615384615385
+        },
+        "observations": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 9,
+          "tn": 17,
+          "precision": 0.5,
+          "recall": 0.18181818181818182
+        }
+      },
+      "family_folds": [
+        {
+          "families": [
+            "mitsubishi-eclipse",
+            "ford-mustang",
+            "mitsubishi-evox",
+            "chrysler-300c",
+            "unknown-cobalt"
+          ],
+          "pairs": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "tn": 5,
+            "precision": null,
+            "recall": 0.0
+          },
+          "observations": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 5,
+            "precision": null,
+            "recall": 0.0
+          }
+        },
+        {
+          "families": [
+            "pontiac-gto",
+            "honda-honda",
+            "volkswagen-golf",
+            "cadillac-xlr",
+            "audi-s5"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 2,
+            "tn": 2,
+            "precision": 0.3333333333333333,
+            "recall": 0.3333333333333333
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 2,
+            "tn": 2,
+            "precision": 0.3333333333333333,
+            "recall": 0.3333333333333333
+          }
+        },
+        {
+          "families": [
+            "dodge-viper",
+            "buick-gnx",
+            "audi-r8",
+            "unknown-v8",
+            "unknown-gallardo"
+          ],
+          "pairs": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 5,
+            "precision": null,
+            "recall": 0.0
+          },
+          "observations": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 5,
+            "precision": null,
+            "recall": 0.0
+          }
+        },
+        {
+          "families": [
+            "ford-gt",
+            "mercedes benz-clk63amg",
+            "chevrolet-corvette",
+            "dodge-neon",
+            "mercedes benz-cl65amg"
+          ],
+          "pairs": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 5,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 0.16666666666666666
+          },
+          "observations": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 4,
+            "tn": 5,
+            "precision": 1.0,
+            "recall": 0.2
+          }
+        }
+      ]
+    }
+  }
+}

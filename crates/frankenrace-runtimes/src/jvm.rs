@@ -577,6 +577,7 @@ impl JvmVm {
     ) -> Result<JvmVal, String> {
         match (cls, mname) {
             ("java/lang/Math", "abs") => Ok(JvmVal::Double(args[0].as_double()?.abs())),
+            ("java/lang/Math", "sqrt") => Ok(JvmVal::Double(args[0].as_double()?.sqrt())),
             ("java/lang/Math", "atan2") => Ok(JvmVal::Double(
                 args[0].as_double()?.atan2(args[1].as_double()?),
             )),

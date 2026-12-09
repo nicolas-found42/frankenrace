@@ -1,0 +1,65 @@
+{
+  "searched_catalog_rows": 1262,
+  "reviewed_nsx_candidates": 32,
+  "mutation_rejections": 12,
+  "outcomes": {
+    "gran-turismo-4/gt4_acra0014": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_acra0003": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_acra0004": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0026": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0024": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0027": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0028": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0087": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0073": "tuple corroborated",
+    "gran-turismo-4/gt4_hond0074": "tuple corroborated",
+    "gran-turismo-4/gt4_hond0075": "tuple corroborated",
+    "gran-turismo-4/gt4_hond0076": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0077": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0031": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0037": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0088": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0078": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0079": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0004": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0080": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0060": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0005": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0061": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0025": "outside early standard Honda coupe badge/year",
+    "gran-turismo-4/gt4_hond0023": "outside early standard Honda coupe badge/year",
+    "gran-turismo/gt_simulation_hnsxr": "outside early standard Honda coupe badge/year",
+    "gran-turismo/gt_simulation_hnsbn": "outside early standard Honda coupe badge/year",
+    "gran-turismo/gt_simulation_hnsxn": "JDM transmission but different rated engine",
+    "gran-turismo/gt_simulation_hnsrn": "JDM transmission but different rated engine",
+    "gran-turismo/gt_simulation_hnssn": "outside early standard Honda coupe badge/year",
+    "gran-turismo/gt_simulation_hnsnn": "outside early standard Honda coupe badge/year",
+    "gran-turismo/gt_simulation_hnslr": "outside early standard Honda coupe badge/year"
+  },
+  "accepted_corroboration": {
+    "gran-turismo-4/gt4_hond0073": {
+      "identity_source": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-036.html",
+      "source_scope": "direct model-year",
+      "qualified_drag_area": {
+        "value_m2": 0.57,
+        "source": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-031.html",
+        "source_type": "manufacturer_document"
+      },
+      "separate_tach_reference": {
+        "value": 8000,
+        "source": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-013.html",
+        "numeric_real_fuel_cutoff": null
+      }
+    },
+    "gran-turismo-4/gt4_hond0074": {
+      "identity_source": "https://www.honda.co.jp/factbook/auto/NSX/19950308/ns95-002.html",
+      "source_scope": "engine/driveline corroborated by both bounding years",
+      "qualified_drag_area": null
+    },
+    "gran-turismo-4/gt4_hond0075": {
+      "identity_source": "https://www.honda.co.jp/factbook/auto/NSX/19950308/ns95-009.html",
+      "source_scope": "direct model-year",
+      "qualified_drag_area": null
+    }
+  }
+}

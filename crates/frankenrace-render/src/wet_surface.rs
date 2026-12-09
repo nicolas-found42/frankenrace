@@ -1,4 +1,3 @@
-#[cfg(not(target_arch = "wasm32"))]
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -10,12 +9,9 @@ use crate::assets::SURFACE_MAP_PNG;
 
 pub const WET_FRAG_GLSL: &str = include_str!("../../../languages/glsl/wet.frag");
 
-#[cfg(not(target_arch = "wasm32"))]
 const WET_WIDTH: u32 = 1400;
-#[cfg(not(target_arch = "wasm32"))]
 const WET_HEIGHT: u32 = 1134;
 
-#[cfg(not(target_arch = "wasm32"))]
 const WET_VERT_GLSL: &str = r#"#version 450
 layout(location = 0) out vec2 uv;
 void main() {
@@ -28,7 +24,6 @@ void main() {
 }
 "#;
 
-#[cfg(not(target_arch = "wasm32"))]
 struct GpuWetPipeline {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -43,7 +38,6 @@ struct GpuWetPipeline {
     padded_bytes_per_row: u32,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 impl GpuWetPipeline {
     fn try_new() -> Option<Self> {
         if wgpu::Instance::enabled_backend_features().is_empty() {
@@ -410,7 +404,6 @@ impl GpuWetPipeline {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn bytemuck_f32_8(v: [f32; 8]) -> [u8; 32] {
     let mut out = [0u8; 32];
     for (i, f) in v.iter().enumerate() {
@@ -419,8 +412,7 @@ fn bytemuck_f32_8(v: [f32; 8]) -> [u8; 32] {
     out
 }
 
-/// CPU fallback evaluating the exact `wet.frag` math (used on `wasm32` where
-/// synchronous GPU readback is unavailable, or if a headless CI runner lacks a GPU).
+/// CPU fallback evaluating the exact `wet.frag` math if a headless CI runner lacks a GPU.
 struct CpuWetFallback {
     mask_rgba: Vec<u8>,
     mask_w: u32,
@@ -555,7 +547,6 @@ impl CpuWetFallback {
 }
 
 pub struct WetSurface {
-    #[cfg(not(target_arch = "wasm32"))]
     gpu: Option<GpuWetPipeline>,
     cpu_fallback: Option<CpuWetFallback>,
     active_surface_id: String,
@@ -572,19 +563,14 @@ impl Default for WetSurface {
 
 impl WetSurface {
     pub fn new() -> Self {
-        #[cfg(not(target_arch = "wasm32"))]
         let gpu = GpuWetPipeline::try_new();
-        #[cfg(not(target_arch = "wasm32"))]
         let cpu_fallback = if gpu.is_none() {
             Some(CpuWetFallback::new())
         } else {
             None
         };
-        #[cfg(target_arch = "wasm32")]
-        let cpu_fallback = Some(CpuWetFallback::new());
 
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
             gpu,
             cpu_fallback,
             active_surface_id: "dijon-prenois".to_string(),
@@ -605,7 +591,6 @@ impl WetSurface {
             return true;
         }
         let mut ok = false;
-        #[cfg(not(target_arch = "wasm32"))]
         if let Some(gpu) = &mut self.gpu {
             ok = gpu.set_surface_png(png_bytes);
         }
@@ -621,14 +606,7 @@ impl WetSurface {
     }
 
     pub fn is_gpu_accelerated(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.gpu.is_some()
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            false
-        }
+        self.gpu.is_some()
     }
 
     pub fn reset(&mut self) {
@@ -661,23 +639,12 @@ impl WetSurface {
         let key = (light, levels);
         if self.cache_key != Some(key) {
             self.cache_key = Some(key);
-            let image = {
-                #[cfg(not(target_arch = "wasm32"))]
-                {
-                    if let Some(gpu) = &self.gpu {
-                        gpu.render(&levels, light)
-                    } else {
-                        self.cpu_fallback
-                            .get_or_insert_with(CpuWetFallback::new)
-                            .render(&levels, light)
-                    }
-                }
-                #[cfg(target_arch = "wasm32")]
-                {
-                    self.cpu_fallback
-                        .get_or_insert_with(CpuWetFallback::new)
-                        .render(&levels, light)
-                }
+            let image = if let Some(gpu) = &self.gpu {
+                gpu.render(&levels, light)
+            } else {
+                self.cpu_fallback
+                    .get_or_insert_with(CpuWetFallback::new)
+                    .render(&levels, light)
             };
             self.cached_image = Some(image);
             rt.count("GLSL ES");

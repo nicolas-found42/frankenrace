@@ -1,0 +1,247 @@
+[
+  {
+    "id": "ford-racing-2/thunderbird",
+    "glb": "public/ford-racing-2/THUNDERBIRD.glb",
+    "glb_sha256": "a72f73f6d5aad9ce9a91fe0d1f5886dabc4655bee2b37e8bb941f349fb36efb6",
+    "scene": 6,
+    "sprite_sha256": "fb065ad516327db5af3b5b2dbd3fd3bd6c064ee583b56941928e7cbeeb234a54"
+  },
+  {
+    "id": "ford-racing-2/f100_1956",
+    "glb": "public/ford-racing-2/F100_1956.glb",
+    "glb_sha256": "e9021aafa1f52119f41cb27dcbdd50e9274ebac19ac748556bc7d7ded1db9f63",
+    "scene": 6,
+    "sprite_sha256": "f5a036f39369223579b73f45141d71c6559c36cc8da3d85b50c905cd4f109315"
+  },
+  {
+    "id": "ford-racing-2/f100_1965",
+    "glb": "public/ford-racing-2/F100_1965.glb",
+    "glb_sha256": "0f91b62b6aa674512b557d927d27c4746c6bb1c76501c0ae819119012b31da2c",
+    "scene": 6,
+    "sprite_sha256": "9b871fcfb637a4727ca9f1001d0c8c29a640e78d7e4cc5d5737ff5adeed52320"
+  },
+  {
+    "id": "ford-racing-2/mustang_68",
+    "glb": "public/ford-racing-2/MUSTANG_68.glb",
+    "glb_sha256": "1ca8813104fc56d8f90b9ad45fc17c511da5fd2cde18311086320fa15aa4e613",
+    "scene": 6,
+    "sprite_sha256": "44739b07ead23f4e72d9e1263e0eccc88fb52ce80dd5ded54f225cb900a4f98a"
+  },
+  {
+    "id": "ford-racing-2/mustang_68b",
+    "glb": "public/ford-racing-2/MUSTANG_68B.glb",
+    "glb_sha256": "fc74b12f915fc5523f07755383cc89597171171b265d7fc22d73bd061574271e",
+    "scene": 6,
+    "sprite_sha256": "124c4be04659a2c7bf0812d6498a4fced444e37a77d8902b0d6c67a5c116cac4"
+  },
+  {
+    "id": "ford-racing-2/mach1_agent",
+    "glb": "public/ford-racing-2/MACH1_AGENT.glb",
+    "glb_sha256": "25f9c575c3001610bd8339e775f813166babf829de387815e3e28cd53268b3b8",
+    "scene": 6,
+    "sprite_sha256": "25fc051b6c00a604821411bf8e34449cc2b214333566b575634f319f96dfc9d0"
+  },
+  {
+    "id": "ford-racing-2/mach1_sixty",
+    "glb": "public/ford-racing-2/MACH1_SIXTY.glb",
+    "glb_sha256": "0f1ae9c4ed637eac967e00377afe4989eff21c55ddfabdfc2f0804c552a9d85f",
+    "scene": 6,
+    "sprite_sha256": "bcd33c354c0ff620302c993d0b66667de832a301c84a5270fdac538f31e263be"
+  },
+  {
+    "id": "ford-racing-2/gran_torino",
+    "glb": "public/ford-racing-2/GRAN_TORINO.glb",
+    "glb_sha256": "d01fc358428c244cc2a60399d0b19bc03e20f9b6f3e9a841ce1f8709c280afab",
+    "scene": 6,
+    "sprite_sha256": "4a7a5618c7b21200fa51349bb3bf73a8f5db0f348df4d0b3af26247273290170"
+  },
+  {
+    "id": "ford-racing-2/focus_wrc",
+    "glb": "public/ford-racing-2/FOCUS_WRC.glb",
+    "glb_sha256": "693d0ef6d647fbe5dbc9beea08d899a0d7a987f2d95db3e800a7ffb2d3f24d0b",
+    "scene": 6,
+    "sprite_sha256": "ef13f095d9e8c8c723ab7345c2d1bbcc50bde68aeb8ce2bdda8df182e8189874"
+  },
+  {
+    "id": "ford-racing-2/thunderbird_movie",
+    "glb": "public/ford-racing-2/THUNDERBIRD_MOVIE.glb",
+    "glb_sha256": "628d4b95c42f61e74372e2ce3bd591752f7cf245440c66fbfe441e7010906a93",
+    "scene": 6,
+    "sprite_sha256": "03cac58adfe62e02f7adc15094f507f810dc9a9bda4aca956ec1f50cdf5fad89"
+  },
+  {
+    "id": "ford-racing-2/crown_victoria",
+    "glb": "public/ford-racing-2/CROWN_VICTORIA.glb",
+    "glb_sha256": "8c75eb171e2dd67f01eaf128969faae1d61de42af91691181f043e36ee7b02d8",
+    "scene": 6,
+    "sprite_sha256": "723fc8a4a2689f21c3e3edd63c2c80635b94eba36ef1236ac210400831863003"
+  },
+  {
+    "id": "ford-racing-2/ex",
+    "glb": "public/ford-racing-2/EX.glb",
+    "glb_sha256": "595ce6fa25161b534a29509b168521880653fd78e379fb5b84b8a4d7ef5ea923",
+    "scene": 6,
+    "sprite_sha256": "a67e0a1847fbf8d27efd4e20f9f073684f4ae94ab9ae098988723161f7236605"
+  },
+  {
+    "id": "ford-racing-2/explorer",
+    "glb": "public/ford-racing-2/EXPLORER.glb",
+    "glb_sha256": "36389aea8bb8a511c790e48915ce4f0085279d775172ef921707cf2ebc3abfd8",
+    "scene": 6,
+    "sprite_sha256": "2a1aa778d15b5c1ee79d79b9ac6dce2956ad9542bb997b92f461ea1f6ca6bff7"
+  },
+  {
+    "id": "ford-racing-2/f150",
+    "glb": "public/ford-racing-2/F150.glb",
+    "glb_sha256": "1cd44268e1a9aebfc33e810a7556044ef6c2d18e9eb00bf22413abadbb3a0d04",
+    "scene": 6,
+    "sprite_sha256": "9dc311bbc01d467d77a3a4807dcfd68ee94bb89acb91d926ce7c5c98a0e05e9c"
+  },
+  {
+    "id": "ford-racing-2/f150_2004",
+    "glb": "public/ford-racing-2/F150_2004.glb",
+    "glb_sha256": "2c84f47e78ceb88d0ea5dfb282a899bc57b5ea3d4d94fc79722083b070584887",
+    "scene": 6,
+    "sprite_sha256": "649386fa8765edce0eb77c512cb14a2032bf47ebb1ffb48bbf65a8fb4ee84af6"
+  },
+  {
+    "id": "ford-racing-2/f350",
+    "glb": "public/ford-racing-2/F350.glb",
+    "glb_sha256": "d403f1e16fcff34e1b2d83ffb6eb412662926bd5479adb45a2e1dba146e21dbe",
+    "scene": 6,
+    "sprite_sha256": "aefedfb12b3b5f3e4b27695d7de486932c19472e1b16be4bbff9caefcccc4a10"
+  },
+  {
+    "id": "ford-racing-2/focus_fr200",
+    "glb": "public/ford-racing-2/FOCUS_FR200.glb",
+    "glb_sha256": "486858f600f8c2bcbe11a861e829e21d7a5d6e496b73a22d3e754346748f80ee",
+    "scene": 6,
+    "sprite_sha256": "b8d81ed11eb723d2bd85ecb16e88ce44d11b262c0b3397f02f99407b66b2f8ce"
+  },
+  {
+    "id": "ford-racing-2/49_coupe",
+    "glb": "public/ford-racing-2/49_COUPE.glb",
+    "glb_sha256": "3631b52e93c1f23974548e22a8dca4ee889737bbcc76d81e0e50270fc2ea2382",
+    "scene": 6,
+    "sprite_sha256": "fbcd66570f331f9eb5d3c0bd2610a34989a54bf680a9f30d51ab7a169f80415c"
+  },
+  {
+    "id": "ford-racing-2/49_coupe_movie",
+    "glb": "public/ford-racing-2/49_COUPE_MOVIE.glb",
+    "glb_sha256": "19e8e557cdb9870a613dcee928f6521e360b3157bfb28dfb042b9d5f3ee6ca29",
+    "scene": 6,
+    "sprite_sha256": "b9ace2aba8c6ffbf682f6a25301d643583510483316c5426db22b1d1fc92dee6"
+  },
+  {
+    "id": "ford-racing-2/ford_gt",
+    "glb": "public/ford-racing-2/FORD_GT.glb",
+    "glb_sha256": "0d68eb6c70ce4da8678c6da9e2ffb343f688ddcfc7e77685b10062a3c0a7553e",
+    "scene": 6,
+    "sprite_sha256": "cd92f0c8a07be05fd2153fd90a6241a9498f46c619e8b251bbfdb8983eb213bc"
+  },
+  {
+    "id": "ford-racing-2/fortynine",
+    "glb": "public/ford-racing-2/FORTYNINE.glb",
+    "glb_sha256": "d02881be45f025e2227f83841896ae8335f98cf85fa59759806adb8620a44f94",
+    "scene": 6,
+    "sprite_sha256": "485a4a0dd5ae63938ff3738003f1693468150e723371b13d6864f967020290e8"
+  },
+  {
+    "id": "ford-racing-2/gt90",
+    "glb": "public/ford-racing-2/GT90.glb",
+    "glb_sha256": "e0a45d9cbf25c4923563d19025abcaf714d5787772f01e96cd60482cc1679b7b",
+    "scene": 6,
+    "sprite_sha256": "e17bd513cd37411551ea0f289dc329a362c2c218bc5bfdac46978b5356393ddf"
+  },
+  {
+    "id": "ford-racing-2/indigo",
+    "glb": "public/ford-racing-2/INDIGO.glb",
+    "glb_sha256": "fc2615c63225bfc8c9bf309864e7e4f683d171ab8b546daccdde662b07a20af1",
+    "scene": 6,
+    "sprite_sha256": "48564c35747013675321e5e3882b14ead15c548d49e4f07885196146ee1d56cf"
+  },
+  {
+    "id": "ford-racing-2/fr500",
+    "glb": "public/ford-racing-2/FR500.glb",
+    "glb_sha256": "c601f8e9114d4cf7b21e8143b19237e57ec94a72c4e8c5890e16c45486922aa6",
+    "scene": 6,
+    "sprite_sha256": "b880118671b461f961907bf13928f895400bf6d6d0fa30dc9d89baade57c31e3"
+  },
+  {
+    "id": "ford-racing-2/mustang_concept",
+    "glb": "public/ford-racing-2/MUSTANG_CONCEPT.glb",
+    "glb_sha256": "97614169b526e0a0a20a4d2916c0e03034abe79813f147f5181aae9476e263ee",
+    "scene": 6,
+    "sprite_sha256": "7e15f1dd39951e898e8df6039a53e01ea148aef90fb66edc621f6e18650fc0c3"
+  },
+  {
+    "id": "ford-racing-2/mach3",
+    "glb": "public/ford-racing-2/MACH3.glb",
+    "glb_sha256": "75110cdbccc1e02365ef778516a406d1ac7756871e339eceeba09e1da94f8240",
+    "scene": 6,
+    "sprite_sha256": "680704e346d5823c679880249d6cf1a86975a9887b985cb51f0dee2b664b5f42"
+  },
+  {
+    "id": "ford-racing-2/powerstroke",
+    "glb": "public/ford-racing-2/POWERSTROKE.glb",
+    "glb_sha256": "784317c7bef8e46a6d3437647c7ae9213e5d9695038b53682298514538dd0e18",
+    "scene": 6,
+    "sprite_sha256": "6bacc6b9972bcaed6803c4aca3024768aee6009ba14927d5ddbe3b2753d3febc"
+  },
+  {
+    "id": "ford-racing-2/cobra",
+    "glb": "public/ford-racing-2/COBRA.glb",
+    "glb_sha256": "60bcc21ca2f4850f5ede22975c74d546af52880263813d017b5fd1c7f5a64c39",
+    "scene": 6,
+    "sprite_sha256": "e7a5129f778f7c59060f5f3ade0fbe12d8da15c376ab080be1cdda385a970391"
+  },
+  {
+    "id": "ford-racing-2/focus_svt",
+    "glb": "public/ford-racing-2/FOCUS_SVT.glb",
+    "glb_sha256": "b694708fefefa9cb85b9c8125ade226a973e9f0a87d1b05298eae3d49ffbc844",
+    "scene": 6,
+    "sprite_sha256": "724f0513a51150dc2d85a1212d9edf179b8785a6ce42eed2d984a87cff812cd0"
+  },
+  {
+    "id": "ford-racing-2/lightning_svt",
+    "glb": "public/ford-racing-2/LIGHTNING_SVT.glb",
+    "glb_sha256": "f342376a86f13bbc24e3dd7d9d477d735d867850eb155a719b0f82737a02eb04",
+    "scene": 6,
+    "sprite_sha256": "6c87ae9a3ae76834af5e0a2513a8c105f0fe61ca355b46f0fc62c1f093488adb"
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_a",
+    "glb": "public/ford-racing-2/TAURUS_STOCK_A.glb",
+    "glb_sha256": "13f97a874f19e81b7f21fc67782a1da2e7d9f744bb5b2e11d84c0faef0ee81c7",
+    "scene": 6,
+    "sprite_sha256": "885909ac816f1330d50dcca50e53afdada9acb79ca6af2685eebfc231cfbd172"
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_b",
+    "glb": "public/ford-racing-2/TAURUS_STOCK_B.glb",
+    "glb_sha256": "cd0f5f03b1b712f9705d88466fbb9c705af69266b31267cf71d3f32f8e465851",
+    "scene": 6,
+    "sprite_sha256": "d7da0f9d91c35df0946fac113c19386cafe70979150b5be359e08bfae125d7f7"
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_c",
+    "glb": "public/ford-racing-2/TAURUS_STOCK_C.glb",
+    "glb_sha256": "c6fc14a2bc7da7d11039a9a98b63f9664e4931a29c3014d5b9c2ea89f7a844f8",
+    "scene": 6,
+    "sprite_sha256": "601edbf54b770acd6dcb1e180f02df30116dea637eb0b9cf04e692b2d0c7dca6"
+  },
+  {
+    "id": "ford-racing-2/taurus_stock_d",
+    "glb": "public/ford-racing-2/TAURUS_STOCK_D.glb",
+    "glb_sha256": "9a60885b67084d17f20be5b6be6a7336d8ee1dc04dce1548dc0ffa0ab281403e",
+    "scene": 6,
+    "sprite_sha256": "8ef8ffa3ff9e54de474aee47abcc423fcf9c3adb4057a5cb8a5d27545b0856b0"
+  },
+  {
+    "id": "ford-racing-2/thunderbird_2002",
+    "glb": "public/ford-racing-2/THUNDERBIRD_2002.glb",
+    "glb_sha256": "d22cd52b5bfd4ca1308c9033dd0ca2496a8171b56dfde44260f4a9596c13fe8d",
+    "scene": 6,
+    "sprite_sha256": "dfa08d0228c571dd26a1738ecaadc0272dae7f5c6f96b2cee58b3ef178b4413c"
+  }
+]

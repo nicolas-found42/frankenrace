@@ -1,0 +1,447 @@
+{
+  "ford-racing-2/focus_svt": {
+    "cubic_inches": 121,
+    "drive": "F",
+    "maker": "Ford Motor Company",
+    "market": "United States",
+    "models": [
+      "FOCUS"
+    ],
+    "note": "US launch-grade SVT Focus is the three-door, with a 170 hp 2.0 L Zetec and six-speed manual in Ford's original MY2002 brochure.",
+    "rated_hp": 170,
+    "references": [
+      "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2002
+  },
+  "gran-turismo-4/gt4_acra0002": {
+    "cubic_inches": 110,
+    "drive": "F",
+    "maker": "Honda",
+    "market": "United States",
+    "models": [
+      "INTEGRA"
+    ],
+    "note": "Exact US Acura Integra Type R 195 hp 5MT; all matching testing records lack A/B/C.",
+    "rated_hp": 195,
+    "references": [
+      "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M5"
+    ],
+    "year": 2001
+  },
+  "gran-turismo-4/gt4_acra0009": {
+    "cubic_inches": 196,
+    "drive": "F",
+    "maker": "Honda",
+    "market": "United States",
+    "models": [
+      "3.2CL"
+    ],
+    "note": "Acura 2003 Type-S 6MT identified by six donor gear slots and official new transmission. Strict record IDs present but no A/B/C.",
+    "rated_hp": 260,
+    "references": [
+      "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2003
+  },
+  "gran-turismo-4/gt4_acra0012": {
+    "cubic_inches": 122,
+    "drive": "F",
+    "maker": "Honda",
+    "market": "United States",
+    "models": [
+      "RSX"
+    ],
+    "note": "US Acura Type-S stock, 200 hp 2.0 L coupe, only six-speed manual. Separate dealer A-Spec package sits outside the named stock grade.",
+    "rated_hp": 200,
+    "references": [
+      "https://acuranews.com/en-US/releases/release-34d72a086b54bdfac70ff4004c34c4e5-2004-acura-rsx-specifications"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2004
+  },
+  "gran-turismo-4/gt4_acra0014": {
+    "cubic_inches": 194,
+    "drive": "R",
+    "maker": "Honda",
+    "market": "United States",
+    "models": [
+      "NSX"
+    ],
+    "note": "US Acura 3.2 L manual, corroborated by native label acura_nsx_32l_04 and donor six ratios. All 2004 US cars have removable roof; automatic used a 3.0 L engine.",
+    "rated_hp": 290,
+    "references": [
+      "https://acuranews.com/en-US/releases/release-5ab0b6e2fc73d22d481d6b004c34c4fb-2004-acura-nsx-introduction",
+      "https://acuranews.com/en-US/releases/release-35789c3d81fd041786af99004c34c504-2004-acura-nsx-features"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2004
+  },
+  "gran-turismo-4/gt4_chry0002": {
+    "cubic_inches": 196,
+    "drive": "R",
+    "maker": "Chrysler LLC",
+    "market": "United States",
+    "models": [
+      "CROSSFIRE"
+    ],
+    "note": "Stock Crossfire 3.2 six-speed donor. EPA lists 168 rated hp for both Crossfire transmissions; this anchor does not silently relax the power condition.",
+    "rated_hp": 215,
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2004ChryslerCrossfireSpecifications.pdf#page=4"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2004
+  },
+  "gran-turismo-4/gt4_pont0002": {
+    "cubic_inches": 110,
+    "drive": "F",
+    "maker": "New United Motor Mfg Inc",
+    "market": "United States",
+    "models": [
+      "VIBE"
+    ],
+    "note": "2003 Pontiac Vibe GT, 1.8 L 180 hp and only six-speed manual per GM brochure. NUMMI is the EPA manufacturer label. The EPA 180 hp automatic test entries are outside this grade.",
+    "rated_hp": 180,
+    "references": [
+      "https://vpic.nhtsa.dot.gov/mid/home/displayfile/0AB6027D-666D-4CA2-8D79-03C0305702B9#page=9",
+      "https://xr793.com/wp-content/uploads/2023/07/2003-Pontiac-Vibe-Spec-Sheet-v2.pdf#page=2"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2003
+  },
+  "midnight-club-3-remix/mc3_vp_350z_04": {
+    "cubic_inches": 213,
+    "drive": "R",
+    "maker": "Nissan",
+    "market": "United States",
+    "models": [
+      "350Z"
+    ],
+    "note": "Previously selected US Track 6MT representative reference. Native catalog only names 350Z; EPA record does not identify Track spoiler or wheels. Existing overlay is not elevated to exact grade.",
+    "rated_hp": 287,
+    "references": [
+      "https://usa.nissannews.com/en-US/releases/2004-nissan-350z-press-kit"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2004
+  },
+  "midnight-club-3-remix/mc3_vp_g500_03": {
+    "cubic_inches": 303,
+    "drive": "4",
+    "maker": "Mercedes Benz",
+    "market": "United States",
+    "models": [
+      "G500"
+    ],
+    "note": "US G500 model 463.249, four-door wagon with 292 hp M113 5.0 L, five-speed adaptive automatic and permanent four-wheel drive. The owner's manual identifies this standard G500 separately from G55 AMG.",
+    "rated_hp": 292,
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7",
+      "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+      "https://www.scribd.com/document/18233692/217-HO-01-Intro-ICC-OP-TF-2-17-03"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "L5"
+    ],
+    "year": 2003
+  },
+  "midnight-club-3-remix/mc3_vp_sc430_04": {
+    "cubic_inches": 262,
+    "drive": "R",
+    "maker": "Toyota",
+    "market": "United States",
+    "models": [
+      "SC 430"
+    ],
+    "note": "One matching EPA force tuple, but Lexus offers a rear spoiler and a Pebble Beach edition with aero/tire changes. The original brochure explicitly gives a different Cd with optional spoiler.",
+    "rated_hp": 300,
+    "references": [
+      "https://www.onlymanuals.com/lexus/other_model/lexus_sc_brochure_2004_2004",
+      "https://xr793.com/wp-content/uploads/2022/01/2004-Lexus-SC-Specs.pdf#page=3"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "L5"
+    ],
+    "year": 2004
+  },
+  "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
+    "cubic_inches": 364,
+    "drive": "4",
+    "maker": "General Motors",
+    "market": "United States",
+    "models": [
+      "K1500 SILVERADO AWD"
+    ],
+    "note": "US Silverado SS Extended Cab was offered in full-time AWD with the 345 hp LQ9 V8 and four-speed automatic. The separate 345 hp EPA 2WD test records have a different target and are excluded by the MY2004 OEM AWD specification.",
+    "rated_hp": 345,
+    "references": [
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=17",
+      "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "L4"
+    ],
+    "year": 2004
+  },
+  "midnight-club-los-angeles/mcla_vp_am_vantage_07": {
+    "cubic_inches": 261,
+    "drive": "R",
+    "maker": "Aston Martin",
+    "market": "United States",
+    "models": [
+      "V8 VANTAGE",
+      "V8 VANTAGE ASM"
+    ],
+    "note": "Roadster named in the catalog. EPA carline groups by gearbox and does not establish the roadster body; equal tuples across manual and Sportshift do not prove body invariance.",
+    "rated_hp": 380,
+    "references": [
+      "https://www.astonmartin.com/en/models/past-models/v8-vantage"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "M6",
+      "S6"
+    ],
+    "year": 2007
+  },
+  "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
+    "cubic_inches": 254,
+    "drive": "4",
+    "engine_codes": [
+      "BYH"
+    ],
+    "maker": "Audi",
+    "market": "United States",
+    "models": [
+      "R8"
+    ],
+    "note": "US MY2008 R8 is the 4.2 FSI quattro coupe. Both factory six-speed manual and R tronic tests agree on the original target tuple. No curb mass or drivetrain settings inferred.",
+    "rated_hp": 420,
+    "references": [
+      "https://www.auto-brochures.com/makes/Audi/Audi_US%20Full%20Line_2008.pdf#page=17",
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10544.pdf"
+    ],
+    "scope": "proven_invariant_variants",
+    "transmissions": [
+      "L6",
+      "M6"
+    ],
+    "year": 2008
+  },
+  "midnight-club-los-angeles/mcla_vp_aud_rs4_07": {
+    "cubic_inches": 254,
+    "drive": "4",
+    "maker": "Audi",
+    "market": "United States",
+    "models": [
+      "RS4",
+      "RS4 CABRIOLET"
+    ],
+    "note": "The catalog label gives no body. US sedan and Cabriolet share the 4.2 FSI and manual, but EPA reports distinct target coefficients for their bodies.",
+    "rated_hp": 420,
+    "references": [
+      "https://www.audiworld.com/model/rs4/08/RS4_Cab_PR.pdf#page=1"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2008
+  },
+  "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07": {
+    "cubic_inches": 428,
+    "drive": "R",
+    "maker": "General Motors",
+    "market": "United States",
+    "models": [
+      "CORVETTE"
+    ],
+    "note": "US C6 Z06 exact engine output and manual gearbox. Existing solver road-load overlay.",
+    "rated_hp": 505,
+    "references": [
+      "https://www.gm.com/heritage/archive/vehicle-information-kits"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2007
+  },
+  "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
+    "cubic_inches": 372,
+    "drive": "R",
+    "maker": "Chrysler LLC",
+    "market": "United States",
+    "models": [
+      "300/SRT-8"
+    ],
+    "note": "The catalog specifies 2007, while the asset ID ends in 06. The US 300C SRT8 uses a 425 hp 6.1 L HEMI with RWD and the five-speed AutoStick; EPA groups this together with a separate 330 hp 5.7 L test vehicle.",
+    "rated_hp": 425,
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2007Chrysler300CSRT8FASpecifications.pdf#page=3"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "L5"
+    ],
+    "year": 2007
+  },
+  "midnight-club-los-angeles/mcla_vp_frd_focus_04": {
+    "cubic_inches": 121,
+    "drive": "F",
+    "maker": "Ford Motor Company",
+    "market": "United States",
+    "models": [
+      "FOCUS"
+    ],
+    "note": "2004 SVT has three- and five-door body styles; EPA carline does not expose door count. Native display has only grade, so MY2004 is held pending body identification.",
+    "rated_hp": 170,
+    "references": [
+      "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/04focsv1e.pdf#page=10",
+      "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=3"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2004
+  },
+  "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+    "cubic_inches": 213,
+    "drive": "R",
+    "maker": "Nissan",
+    "market": "United States",
+    "models": [
+      "350Z ROADSTER"
+    ],
+    "note": "The 300 hp manual roadster has one consistent A/B/C tuple. The 287 hp automatic roadster has a different tuple and the native Roadster gearbox and retail trim are unresolved.",
+    "rated_hp": 300,
+    "references": [
+      "https://usa.nissannews.com/en-US/releases/2006-nissan-350z-roadster-press-kit"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "M6"
+    ],
+    "year": 2006
+  },
+  "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
+    "cubic_inches": 195,
+    "drive": "4",
+    "engine_codes": [
+      "CBRA"
+    ],
+    "maker": "Volkswagen",
+    "market": "United States",
+    "models": [
+      "R32"
+    ],
+    "note": "North American Golf V R32 uses only six-speed DSG, EPA L6, and 4Motion. The catalog explicitly reads 2008; the native code ends in 07.",
+    "rated_hp": 250,
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
+      "https://volkswagenorderguides.com/wp-content/uploads/2023/10/2008_Volkswagen_R32_Order_Guide.pdf#page=1"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "L6"
+    ],
+    "year": 2008
+  },
+  "midnight-club-los-angeles/mcla_vpd_aud_s5_08": {
+    "cubic_inches": 254,
+    "drive": "4",
+    "maker": "Audi",
+    "market": "United States",
+    "models": [
+      "S5"
+    ],
+    "note": "The game identifies S5 with no transmission. Same engine and body have differing automatic and manual A/B/C.",
+    "rated_hp": 354,
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10544.pdf"
+    ],
+    "scope": "unresolved",
+    "transmissions": [
+      "M6",
+      "L6"
+    ],
+    "year": 2008
+  },
+  "midnight-club-los-angeles/mcla_vp_mit_eclipse_99": {
+    "cubic_inches": 122,
+    "drive": "4",
+    "maker": "Mitsubishi Motors North America",
+    "market": "United States",
+    "models": [
+      "MITSUBISHI ECLIPSE"
+    ],
+    "note": "The MCLA stock model is labeled 1999 Eclipse GSX. The exact base and modified native tunes register all-wheel mode 3 and seven total gearbox slots, including reverse and neutral. Mitsubishi's US MY1999 brochure identifies the GSX turbo coupe, five-speed manual with 210 hp, and four-speed automatic with 205 hp. It separates the AWD GSX from the same-engine FWD GS-T.",
+    "rated_hp": 210,
+    "references": [
+      "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+      "https://xr793.com/wp-content/uploads/2020/02/1999-Mitsubishi-Full-Line.pdf#page=6"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "M5"
+    ],
+    "year": 1999
+  },
+  "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+    "cubic_inches": 256,
+    "drive": "4",
+    "engine_codes": [
+      "AJ42-07A"
+    ],
+    "maker": "Land Rover",
+    "market": "United States",
+    "models": [
+      "RANGE ROVER SPORT"
+    ],
+    "note": "Rockstar calls this the MY2008 Range Rover Sport Supercharged. The exact native variant registers 390 hp, matching Land Rover's 4.2 L North American SAE rating and six-speed high-range specification. EPA list compression is 10.5:1 versus the factory's 9.1:1. The direct target road load uses the agreeing Sport 390 hp rows.",
+    "rated_hp": 390,
+    "references": [
+      "https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1",
+      "https://landrover.narod.ru/engines.pdf#page=33",
+      "https://landrover.narod.ru/engines.pdf#page=93",
+      "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=25"
+    ],
+    "scope": "single_native_configuration",
+    "transmissions": [
+      "L6"
+    ],
+    "year": 2008
+  }
+}

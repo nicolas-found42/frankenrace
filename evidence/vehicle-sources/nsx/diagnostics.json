@@ -1,0 +1,283 @@
+{
+  "maximum_terminal_difference_120_240_mph": 0.0,
+  "diagnostics_120_hz": [
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "base",
+      "speed_at_180_s_mph": 160.500163,
+      "terminal_rpm": 6796.932,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 8.259098,
+      "fixed_5th_220_240_kmh_s": 13.927216,
+      "fixed_5th_acceleration_at_265_kmh_mps2": -0.104292
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "maker_drag",
+      "speed_at_180_s_mph": 175.889807,
+      "terminal_rpm": 7448.66,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.048162,
+      "fixed_5th_220_240_kmh_s": 7.943577,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.280948
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "maker_drag_8000_tach",
+      "speed_at_180_s_mph": 175.015943,
+      "terminal_rpm": 7411.653,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.048162,
+      "fixed_5th_220_240_kmh_s": 7.943577,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.280948
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "restore_donor_curve",
+      "speed_at_180_s_mph": 176.405947,
+      "terminal_rpm": 7470.518,
+      "curve_points": 18,
+      "fixed_5th_200_220_kmh_s": 5.990975,
+      "fixed_5th_220_240_kmh_s": 7.621993,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.33168
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "export_middle_gears",
+      "speed_at_180_s_mph": 175.889833,
+      "terminal_rpm": 7448.661,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.048162,
+      "fixed_5th_220_240_kmh_s": 7.943577,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.280948
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "swiss_loaded_air",
+      "speed_at_180_s_mph": 175.120787,
+      "terminal_rpm": 7416.093,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 7.126285,
+      "fixed_5th_220_240_kmh_s": 9.326574,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.243735
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "governor_hypothesis",
+      "speed_at_180_s_mph": 111.862297,
+      "terminal_rpm": 6346.069,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": null,
+      "fixed_5th_220_240_kmh_s": null,
+      "fixed_5th_acceleration_at_265_kmh_mps2": -1.528597
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0073",
+      "case": "loaded_radius_sensitivity",
+      "speed_at_180_s_mph": 174.750932,
+      "terminal_rpm": 7660.052,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 5.70836,
+      "fixed_5th_220_240_kmh_s": 7.437957,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.322569
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "base",
+      "speed_at_180_s_mph": 162.521278,
+      "terminal_rpm": 6790.04,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 8.471883,
+      "fixed_5th_220_240_kmh_s": 13.480129,
+      "fixed_5th_acceleration_at_265_kmh_mps2": -0.049108
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "maker_drag",
+      "speed_at_180_s_mph": 174.998198,
+      "terminal_rpm": 7311.318,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.723284,
+      "fixed_5th_220_240_kmh_s": 8.950806,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.218702
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "maker_drag_8000_tach",
+      "speed_at_180_s_mph": 175.029499,
+      "terminal_rpm": 7312.626,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.723284,
+      "fixed_5th_220_240_kmh_s": 8.950806,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.218702
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "restore_donor_curve",
+      "speed_at_180_s_mph": 174.998198,
+      "terminal_rpm": 7311.318,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.723284,
+      "fixed_5th_220_240_kmh_s": 8.950806,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.218702
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "export_middle_gears",
+      "speed_at_180_s_mph": 174.998219,
+      "terminal_rpm": 7311.319,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.723284,
+      "fixed_5th_220_240_kmh_s": 8.950806,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.218702
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "swiss_loaded_air",
+      "speed_at_180_s_mph": 176.018361,
+      "terminal_rpm": 7353.94,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 7.335245,
+      "fixed_5th_220_240_kmh_s": 9.597757,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.22862
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "governor_hypothesis",
+      "speed_at_180_s_mph": 111.844917,
+      "terminal_rpm": 6261.12,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": null,
+      "fixed_5th_220_240_kmh_s": null,
+      "fixed_5th_acceleration_at_265_kmh_mps2": -1.513203
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn",
+      "case": "loaded_radius_sensitivity",
+      "speed_at_180_s_mph": 171.257987,
+      "terminal_rpm": 7506.942,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.139905,
+      "fixed_5th_220_240_kmh_s": 8.088689,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.277656
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "base",
+      "speed_at_180_s_mph": 174.004447,
+      "terminal_rpm": 7368.818,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.533569,
+      "fixed_5th_220_240_kmh_s": 8.564651,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.266952
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "maker_drag",
+      "speed_at_180_s_mph": 174.004447,
+      "terminal_rpm": 7368.818,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.533569,
+      "fixed_5th_220_240_kmh_s": 8.564651,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.266952
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "maker_drag_8000_tach",
+      "speed_at_180_s_mph": 173.146945,
+      "terminal_rpm": 7332.504,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.533569,
+      "fixed_5th_220_240_kmh_s": 8.564651,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.266952
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "restore_donor_curve",
+      "speed_at_180_s_mph": 174.494254,
+      "terminal_rpm": 7389.561,
+      "curve_points": 18,
+      "fixed_5th_200_220_kmh_s": 6.456987,
+      "fixed_5th_220_240_kmh_s": 8.15159,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.290059
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "export_middle_gears",
+      "speed_at_180_s_mph": 174.004447,
+      "terminal_rpm": 7368.818,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.533569,
+      "fixed_5th_220_240_kmh_s": 8.564651,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.266952
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "swiss_loaded_air",
+      "speed_at_180_s_mph": 174.268469,
+      "terminal_rpm": 7379.999,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 7.096705,
+      "fixed_5th_220_240_kmh_s": 9.148507,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.274333
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "governor_hypothesis",
+      "speed_at_180_s_mph": 111.862727,
+      "terminal_rpm": 7556.293,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": null,
+      "fixed_5th_220_240_kmh_s": null,
+      "fixed_5th_acceleration_at_265_kmh_mps2": -1.51039
+    },
+    {
+      "id": "gran-turismo-4/gt4_acra0003",
+      "case": "loaded_radius_sensitivity",
+      "speed_at_180_s_mph": 172.840723,
+      "terminal_rpm": 7576.32,
+      "curve_points": 0,
+      "fixed_5th_200_220_kmh_s": 6.135419,
+      "fixed_5th_220_240_kmh_s": 7.915371,
+      "fixed_5th_acceleration_at_265_kmh_mps2": 0.277615
+    }
+  ],
+  "released_launch_comparison": {
+    "120": {
+      "0\u2013100 km/h": {
+        "simulation": 5.495691107949045,
+        "maker_claim": 5.5
+      },
+      "standing 400 m": {
+        "simulation": 13.584664596102606,
+        "maker_claim": 13.6
+      },
+      "quarter-mile elapsed": {
+        "simulation": 13.63254614978954,
+        "maker_claim": null
+      },
+      "top speed": {
+        "simulation": 175.7647067149594,
+        "maker_claim": null
+      }
+    },
+    "240": {
+      "0\u2013100 km/h": {
+        "simulation": 5.495690547952795,
+        "maker_claim": 5.5
+      },
+      "standing 400 m": {
+        "simulation": 13.58466469702428,
+        "maker_claim": 13.6
+      },
+      "quarter-mile elapsed": {
+        "simulation": 13.632546209266835,
+        "maker_claim": null
+      },
+      "top speed": {
+        "simulation": 175.76468686037066,
+        "maker_claim": null
+      }
+    }
+  }
+}

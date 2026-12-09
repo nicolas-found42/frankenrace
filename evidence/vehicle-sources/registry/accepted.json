@@ -1,0 +1,41 @@
+{
+  "gran-turismo-4/gt4_fdeu0005": {
+    "source": "Swiss FEDRO type approval",
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json"
+    ],
+    "field_sources": {
+      "width_m": "1FH263:0"
+    },
+    "width_m": 1.762
+  },
+  "gran-turismo-4/gt4_fdeu0007": {
+    "source": "Swiss FEDRO type approval",
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json"
+    ],
+    "field_sources": {
+      "length_m": "1FH231:0, 1FH232:0",
+      "width_m": "1FH231:0, 1FH232:0",
+      "wheelbase_m": "1FH231:0, 1FH232:0"
+    },
+    "length_m": 4.174,
+    "width_m": 1.702,
+    "wheelbase_m": 2.615
+  },
+  "gran-turismo-4/gt4_niss0004": {
+    "source": "Swiss FEDRO type approval",
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json"
+    ],
+    "field_sources": {
+      "length_m": "1NA259:0",
+      "width_m": "1NA259:0",
+      "wheelbase_m": "1NA259:0"
+    },
+    "length_m": 4.31,
+    "width_m": 1.815,
+    "wheelbase_m": 2.65
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "catalog_count": 1262,
+  "safercar_csv": {
+    "records": 17313,
+    "distinct_columns": 128,
+    "positive_curb_weight": 6777,
+    "positive_ssf": 8181,
+    "positive_curb_weight_with_frontal_test_id_and_vin": 5558,
+    "frontal_test_ids": 1451,
+    "frontal_test_ids_reused_by_different_identity_keys": 1227,
+    "curb_weight_overlap": {
+      "source_distinct_year_make_model": 4175,
+      "catalog_year_overlap": 771,
+      "literal_year_make_model": 0,
+      "loose_year_nameplate": 3,
+      "verified_roster_profiles": 0
+    },
+    "ssf_overlap": {
+      "source_distinct_year_make_model": 5131,
+      "catalog_year_overlap": 396,
+      "literal_year_make_model": 1,
+      "loose_year_nameplate": 23,
+      "verified_roster_profiles": 0
+    }
+  },
+  "identity_controls": {
+    "exact_positive": 1,
+    "rejected_negative": 27
+  },
+  "catalog_known_year": 969,
+  "catalog_year_conflicts": 1,
+  "sae1999": {
+    "parsed_configurations": 495,
+    "abstract_count": 496,
+    "years": [
+      1971,
+      1998
+    ],
+    "present_fields": {
+      "loaded_weight_n": 493,
+      "wheelbase": 495,
+      "front_track": 495,
+      "rear_track": 495,
+      "long_cg": 492,
+      "height_cg": 435,
+      "yaw": 423,
+      "pitch": 425,
+      "roll": 410
+    },
+    "all_listed_physics_fields": 409,
+    "zero_occupants_zero_ballast_full_fuel_no_comment_complete_records": 125,
+    "literal_zero_occupant_complete_overlap": 0,
+    "with_direct_axle_load": 0,
+    "source_distinct_year_make_model": 267,
+    "catalog_year_overlap": 326,
+    "literal_year_make_model": 0,
+    "loose_year_nameplate": 6,
+    "verified_roster_profiles": 0
+  },
+  "ncap2020": {
+    "parsed_configurations": 53,
+    "by_model_year": {
+      "2019": 1,
+      "2020": 50,
+      "2021": 2
+    },
+    "matching_53_config_geometry_load_rows_and_ssf_invariants": 53,
+    "with_direct_four_wheel_loads": 53,
+    "source_distinct_year_make_model": 37,
+    "catalog_year_overlap": 0,
+    "literal_year_make_model": 0,
+    "loose_year_nameplate": 0,
+    "verified_roster_profiles": 0
+  },
+  "ncap_summary": {
+    "parsed_configurations": 2762,
+    "years": [
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013
+    ],
+    "source_distinct_year_make_model": 1975,
+    "catalog_year_overlap": 144,
+    "literal_year_make_model": 0,
+    "loose_year_nameplate": 31,
+    "verified_roster_profiles": 0
+  }
+}

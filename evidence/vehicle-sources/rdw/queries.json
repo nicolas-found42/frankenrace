@@ -1,0 +1,207 @@
+[
+  {
+    "name": "approval-38d5e0781406",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e1%2A2001%2F116%2A0297%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "285c9a3df9e194bed04943ff663e864eead12795b905d4d7af468a3c0149fc28"
+  },
+  {
+    "name": "approval-4cb45862b55d",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e13%2A98%2F14%2A0081%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "9ea739f34ba1b4ff040838562082a495d1890052753ccb7d9f906fb61fad6e35"
+  },
+  {
+    "name": "approval-7816284317fc",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e1%2A2001%2F116%2A0287%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "55f60f5c860c15d0f297f15636562b47c7fa47af9806f867f38659844944b967"
+  },
+  {
+    "name": "approval-9720498b0ddd",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e1%2A98%2F14%2A0113%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "b24cd01002c23f82657e133b8e757103bc26d686ef20f77e53ac9fe9bcd204d1"
+  },
+  {
+    "name": "approval-aa394254e28b",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e1%2A96%2F27%2A0054%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "6eb30397e26a65e6fe073115f2b0f495a002b822115aae3346314de4d136cdb9"
+  },
+  {
+    "name": "approval-c4a5f19c1960",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e1%2A98%2F14%2A0150%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "ca8c8031db8e6e9e54c75b93f14d9012de845397c1458267ea6314537971809d"
+  },
+  {
+    "name": "approval-ddb4919925f7",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e1%2A2001%2F116%2A0235%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "b914ebccea82d9bf7225ed8794007ce55b841b5ec9006a5f4bd81f65006db337"
+  },
+  {
+    "name": "approval-dddd768d6365",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e11%2A2001%2F116%2A0194%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "206c74eb78615f814b7d34d32b6012dea265e0aac3fd718b4ccf5d5276c25460"
+  },
+  {
+    "name": "approval-f8e1df282b7f",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=voertuigcategorie%3D%27M1%27+AND+typegoedkeuringsnummer+LIKE+%27e13%2A98%2F14%2A0082%2A%25%27&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering&%24limit=8000",
+    "sha256": "c0034be5fad362e4688f7406fa51df7e99f6a572668239ee88e11205639d8d5e"
+  },
+  {
+    "name": "bmw-registrations",
+    "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar%2Ccount%28%2A%29+as+registrations%2Cmin%28datum_eerste_toelating%29+as+earliest%2Cmax%28datum_eerste_toelating%29+as+latest&%24where=voertuigsoort%3D%27Personenauto%27+AND+merk%3D%27BMW%27+AND+%28handelsbenaming+LIKE+%27M3%25%27+OR+handelsbenaming+LIKE+%27Z4%25%27%29+AND+datum_eerste_toelating+between+%2719950101%27+and+%2720071231%27&%24group=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar&%24order=registrations+DESC&%24limit=8000",
+    "sha256": "e74df65de612b33d1a746d3816ac781dbe52e8fa776414b7a37f1786f40f3bca"
+  },
+  {
+    "name": "focus-rs-approvals",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=typegoedkeuringsnummer+LIKE+%27e11%2A2001%2F116%2A0194%25%27&%24limit=1000",
+    "sha256": "206c74eb78615f814b7d34d32b6012dea265e0aac3fd718b4ccf5d5276c25460"
+  },
+  {
+    "name": "focus-st170-3dr-approvals",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=typegoedkeuringsnummer+LIKE+%27e13%2A98%2F14%2A0082%25%27&%24limit=1000",
+    "sha256": "c0034be5fad362e4688f7406fa51df7e99f6a572668239ee88e11205639d8d5e"
+  },
+  {
+    "name": "focus-st170-5dr-approvals",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=typegoedkeuringsnummer+LIKE+%27e13%2A98%2F14%2A0081%25%27&%24limit=1000",
+    "sha256": "9ea739f34ba1b4ff040838562082a495d1890052753ccb7d9f906fb61fad6e35"
+  },
+  {
+    "name": "ford-registrations",
+    "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar%2Ccount%28%2A%29+as+registrations%2Cmin%28datum_eerste_toelating%29+as+earliest%2Cmax%28datum_eerste_toelating%29+as+latest&%24where=voertuigsoort%3D%27Personenauto%27+AND+merk%3D%27FORD%27+AND+handelsbenaming+LIKE+%27FOCUS%25%27+AND+datum_eerste_toelating+between+%2719950101%27+and+%2720071231%27&%24group=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar&%24order=registrations+DESC&%24limit=8000",
+    "sha256": "2aedc387e312a33db38c46b588056ebf2daf978a9ce27b4369d4f86316885cfc"
+  },
+  {
+    "name": "honda-registrations",
+    "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar%2Ccount%28%2A%29+as+registrations%2Cmin%28datum_eerste_toelating%29+as+earliest%2Cmax%28datum_eerste_toelating%29+as+latest&%24where=voertuigsoort%3D%27Personenauto%27+AND+merk%3D%27HONDA%27+AND+handelsbenaming+LIKE+%27S2000%25%27+AND+datum_eerste_toelating+between+%2719950101%27+and+%2720071231%27&%24group=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar&%24order=registrations+DESC&%24limit=8000",
+    "sha256": "b867ae934a16af0b6e50f8f278885f1e24a98e1c10028c0e62fa0afba20f9c62"
+  },
+  {
+    "name": "mazda-registrations",
+    "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar%2Ccount%28%2A%29+as+registrations%2Cmin%28datum_eerste_toelating%29+as+earliest%2Cmax%28datum_eerste_toelating%29+as+latest&%24where=voertuigsoort%3D%27Personenauto%27+AND+merk%3D%27MAZDA%27+AND+%28handelsbenaming+LIKE+%27RX-8%25%27+OR+handelsbenaming+LIKE+%27RX8%25%27%29+AND+datum_eerste_toelating+between+%2719950101%27+and+%2720071231%27&%24group=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar&%24order=registrations+DESC&%24limit=8000",
+    "sha256": "f48503191fbae57eb0b5ce5dee2429414e2dbcd6a1c182753f3302efd2d69f8b"
+  },
+  {
+    "name": "nissan-registrations",
+    "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar%2Ccount%28%2A%29+as+registrations%2Cmin%28datum_eerste_toelating%29+as+earliest%2Cmax%28datum_eerste_toelating%29+as+latest&%24where=voertuigsoort%3D%27Personenauto%27+AND+merk%3D%27NISSAN%27+AND+handelsbenaming+LIKE+%27350%25Z%25%27+AND+datum_eerste_toelating+between+%2719950101%27+and+%2720071231%27&%24group=merk%2Chandelsbenaming%2Ctypegoedkeuringsnummer%2Ctype%2Cvariant%2Cuitvoering%2Caantal_deuren%2Ccilinderinhoud%2Cvermogen_massarijklaar%2Clengte%2Cbreedte%2Cwielbasis%2Cmassa_ledig_voertuig%2Cmassa_rijklaar&%24order=registrations+DESC&%24limit=8000",
+    "sha256": "d988ec21c9a0b80896739de6f18ce386de60ef1c02cb6c8953f635c253de4d72"
+  },
+  {
+    "name": "swiss-1BA997",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BA997.json",
+    "sha256": "5ad40d2c4314cd41b36fbdca5d321c077016783eafe77a219e5de19c63401197"
+  },
+  {
+    "name": "swiss-1BB122",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB122.json",
+    "sha256": "a7989bdfe251cd99862abb84f7aef455535513d7e36e0cc78c55858bfe94e101"
+  },
+  {
+    "name": "swiss-1BB268",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB268.json",
+    "sha256": "c0f1637c0bbdcfb4d839d6feb70eccab8273031bccf898690f1312e80b83f286"
+  },
+  {
+    "name": "swiss-1BB269",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB269.json",
+    "sha256": "03179f9b70ceea6c9cf29679a49032a7150135dd0b0596249311d688ddfddc39"
+  },
+  {
+    "name": "swiss-1BB270",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB270.json",
+    "sha256": "57b9c1e038da20f9b528c6354ab58d2aa74412ef32a59d44e73eef83c7ae9018"
+  },
+  {
+    "name": "swiss-1BB271",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB271.json",
+    "sha256": "5995cd8e6afc4624d8b16e4220285cbf87d59c06d752791f35fcbf39e75c9d31"
+  },
+  {
+    "name": "swiss-1FH231",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+    "sha256": "09b39e6a01aa99b71a06f6c2de01e041931c30a3c3a884e86e9192505d35f650"
+  },
+  {
+    "name": "swiss-1FH232",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json",
+    "sha256": "3ed3678272eb123e0247ab244ddbb96cc748a02ad499618335094a382a104945"
+  },
+  {
+    "name": "swiss-1FH263",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json",
+    "sha256": "fed8f5bb5c4cd0e1c95ccd63828ff53065dca7ea396d3f056eeb4cafa27dd793"
+  },
+  {
+    "name": "swiss-1MC685",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC685.json",
+    "sha256": "fa048e254e8478c5f495487edaf5a4f0918761df9c03b53dc5057b01a2ffef8f"
+  },
+  {
+    "name": "swiss-1MC689",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC689.json",
+    "sha256": "8b29c19fad53ada78014c0d0f39c89a0c16cd0218103c75e9d12697f41660075"
+  },
+  {
+    "name": "swiss-1MC726",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC726.json",
+    "sha256": "894d89bd32641a46a70e25170807103d686a49b44fc7e10ecb85c1446c181705"
+  },
+  {
+    "name": "swiss-1MC785",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1MC785.json",
+    "sha256": "24b29ad39ecd48fc29465499e585aad086d8910ce6f2943893db21fe3c6089a0"
+  },
+  {
+    "name": "swiss-1NA259",
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json",
+    "sha256": "43f8db0d387b97f527220af628afe13200bf7b5c62815992d2bbfbbda1932d2f"
+  },
+  {
+    "name": "tgk-1ecbe3e6d82760",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E1%2A98%2F14%2A0150%2A04%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "922f80faf949dc63a2e29d1fbef2df43811ca852af88656224b554fd000a95eb"
+  },
+  {
+    "name": "tgk-2574d01d303cc3",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E13%2A97%2F27%2A0038%2A04%27%2C%27E13%2A97%2F27%2A0038%2A05%27%2C%27E13%2A97%2F27%2A0038%2A06%27%2C%27E13%2A97%2F27%2A0038%2A07%27%2C%27E13%2A97%2F27%2A0038%2A08%27%2C%27E13%2A97%2F27%2A0038%2A09%27%2C%27E13%2A97%2F27%2A0038%2A10%27%2C%27E13%2A97%2F27%2A0038%2A11%27%2C%27E13%2A97%2F27%2A0038%2A12%27%2C%27E13%2A97%2F27%2A0038%2A13%27%2C%27E13%2A97%2F27%2A0038%2A14%27%2C%27E13%2A97%2F27%2A0038%2A15%27%2C%27E13%2A97%2F27%2A0038%2A16%27%2C%27E13%2A97%2F27%2A0039%2A01%27%2C%27E13%2A97%2F27%2A0039%2A02%27%2C%27E13%2A97%2F27%2A0039%2A03%27%2C%27E13%2A97%2F27%2A0039%2A04%27%2C%27E13%2A97%2F27%2A0039%2A05%27%2C%27E13%2A97%2F27%2A0039%2A06%27%2C%27E13%2A97%2F27%2A0039%2A07%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "399fd1a18bf1712c4f98d430c08d00819ac0e5425996374d4fc39c7da270fd27"
+  },
+  {
+    "name": "tgk-279a711aa7092b",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E1%2A2001%2F116%2A0235%2A04%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "d9af31568e48c529d273a0457e1fe24950ed9eac542e62e38558491d3204c07d"
+  },
+  {
+    "name": "tgk-2da96e342b5682",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E13%2A97%2F27%2A0040%2A15%27%2C%27E13%2A97%2F27%2A0040%2A16%27%2C%27E13%2A97%2F27%2A0040%2A17%27%2C%27E13%2A98%2F14%2A0081%2A00%27%2C%27E13%2A98%2F14%2A0081%2A02%27%2C%27E13%2A98%2F14%2A0081%2A03%27%2C%27E13%2A98%2F14%2A0082%2A00%27%2C%27E13%2A98%2F14%2A0082%2A01%27%2C%27E13%2A98%2F14%2A0082%2A02%27%2C%27E13%2A98%2F14%2A0095%2A00%27%2C%27E13%2A98%2F14%2A0095%2A01%27%2C%27E13%2A98%2F14%2A0095%2A02%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "bfc8e7aea484d83bab95b76bb99f847bfde5afee5eeb35051ea17301d314f79b"
+  },
+  {
+    "name": "tgk-3b0bc28cd430da",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E13%2A97%2F27%2A0039%2A09%27%2C%27E13%2A97%2F27%2A0039%2A10%27%2C%27E13%2A97%2F27%2A0039%2A11%27%2C%27E13%2A97%2F27%2A0039%2A12%27%2C%27E13%2A97%2F27%2A0039%2A13%27%2C%27E13%2A97%2F27%2A0039%2A15%27%2C%27E13%2A97%2F27%2A0039%2A16%27%2C%27E13%2A97%2F27%2A0040%2A01%27%2C%27E13%2A97%2F27%2A0040%2A02%27%2C%27E13%2A97%2F27%2A0040%2A04%27%2C%27E13%2A97%2F27%2A0040%2A05%27%2C%27E13%2A97%2F27%2A0040%2A06%27%2C%27E13%2A97%2F27%2A0040%2A07%27%2C%27E13%2A97%2F27%2A0040%2A08%27%2C%27E13%2A97%2F27%2A0040%2A09%27%2C%27E13%2A97%2F27%2A0040%2A10%27%2C%27E13%2A97%2F27%2A0040%2A11%27%2C%27E13%2A97%2F27%2A0040%2A12%27%2C%27E13%2A97%2F27%2A0040%2A13%27%2C%27E13%2A97%2F27%2A0040%2A14%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "c9a1ccd380230cf5998dafc292b1be689f378d4ad8d73ba3fadddcd4a4ec1649"
+  },
+  {
+    "name": "tgk-b34ef948376cdd",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E13%2A97%2F27%2A0037%2A00%27%2C%27E13%2A97%2F27%2A0037%2A01%27%2C%27E13%2A97%2F27%2A0037%2A02%27%2C%27E13%2A97%2F27%2A0037%2A03%27%2C%27E13%2A97%2F27%2A0037%2A05%27%2C%27E13%2A97%2F27%2A0037%2A06%27%2C%27E13%2A97%2F27%2A0037%2A07%27%2C%27E13%2A97%2F27%2A0037%2A08%27%2C%27E13%2A97%2F27%2A0037%2A09%27%2C%27E13%2A97%2F27%2A0037%2A11%27%2C%27E13%2A97%2F27%2A0037%2A12%27%2C%27E13%2A97%2F27%2A0037%2A13%27%2C%27E13%2A97%2F27%2A0037%2A14%27%2C%27E13%2A97%2F27%2A0037%2A15%27%2C%27E13%2A97%2F27%2A0037%2A16%27%2C%27E13%2A97%2F27%2A0037%2A17%27%2C%27E13%2A97%2F27%2A0037%2A18%27%2C%27E13%2A97%2F27%2A0038%2A01%27%2C%27E13%2A97%2F27%2A0038%2A02%27%2C%27E13%2A97%2F27%2A0038%2A03%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "da7b72125a190dea4fc68da72df457e20d38f2a0064019933910f95d2d1f4dea"
+  },
+  {
+    "name": "tgk-d9c2bbab646413",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E11%2A2001%2F116%2A0194%2A00%27%2C%27E13%2A2001%2F116%2A0109%2A00%27%2C%27E13%2A2001%2F116%2A0109%2A01%27%2C%27E13%2A2001%2F116%2A0109%2A02%27%2C%27E13%2A2001%2F116%2A0109%2A03%27%2C%27E13%2A2001%2F116%2A0109%2A04%27%2C%27E13%2A2001%2F116%2A0109%2A05%27%2C%27E13%2A2001%2F116%2A0109%2A06%27%2C%27E13%2A2001%2F116%2A0109%2A07%27%2C%27E13%2A2001%2F116%2A0109%2A08%27%2C%27E13%2A2001%2F116%2A0109%2A09%27%2C%27E13%2A2001%2F116%2A0109%2A10%27%2C%27E13%2A2001%2F116%2A0109%2A11%27%2C%27E13%2A2001%2F116%2A0109%2A12%27%2C%27E13%2A2001%2F116%2A0109%2A13%27%2C%27E13%2A2001%2F116%2A0109%2A14%27%2C%27E13%2A2001%2F116%2A0109%2A15%27%2C%27E13%2A2001%2F116%2A0109%2A16%27%2C%27E13%2A2001%2F116%2A0144%2A00%27%2C%27E13%2A2001%2F116%2A0144%2A01%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "f3411a33b5f646d62141f71f992b784306f6bc6dc60fccc7c008805f980d8555"
+  },
+  {
+    "name": "tgk-e2c302ba68bcd6",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E13%2A2001%2F116%2A0144%2A02%27%2C%27E13%2A2001%2F116%2A0144%2A03%27%2C%27E13%2A2001%2F116%2A0144%2A04%27%2C%27E13%2A2001%2F116%2A0144%2A05%27%2C%27E13%2A2001%2F116%2A0144%2A06%27%2C%27E13%2A2001%2F116%2A0144%2A07%27%2C%27E13%2A2001%2F116%2A0144%2A08%27%2C%27E13%2A2001%2F116%2A0144%2A09%27%2C%27E13%2A2001%2F116%2A0144%2A10%27%2C%27E13%2A2001%2F116%2A0144%2A11%27%2C%27E13%2A2001%2F116%2A0144%2A12%27%2C%27E13%2A2001%2F116%2A0157%2A00%27%2C%27E13%2A2001%2F116%2A0157%2A01%27%2C%27E13%2A2001%2F116%2A0157%2A02%27%2C%27E13%2A2001%2F116%2A0157%2A03%27%2C%27E13%2A2001%2F116%2A0157%2A04%27%2C%27E13%2A2001%2F116%2A0157%2A05%27%2C%27E13%2A2001%2F116%2A0157%2A06%27%2C%27E13%2A2001%2F116%2A0157%2A07%27%2C%27E13%2A2001%2F116%2A0157%2A08%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "32efaacb822a67312d6428d4069f5e512228991b17450252f01f3d0af80c0e8b"
+  },
+  {
+    "name": "tgk-f4f292bf38cc4e",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24select=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk%2Cvolgnummerrevisieuitvoering%2Cbegindatumrevisieuitvoering%2Ceinddatumrevisieuitvoering%2Cvoertuigcategorie%2Ccodelinksrechtsrijdend%2Caantaldeurenondergrens%2Caantaldeurenbovengrens%2Clengteondergrens%2Clengtebovengrens%2Cbreedteondergrens%2Cbreedtebovengrens%2Cwielbasisondergrens%2Cwielbasisbovengrens%2Cmassaledigondergrens%2Cmassaledigbovengrens%2Cmassarijklaarondergrens%2Cmassarijklaarbovengrens%2Cparamrijweerstandf0ondergrens%2Cparamrijweerstandf0bovengrens%2Cparamrijweerstandf1ondergrens%2Cparamrijweerstandf1bovengrens%2Cparamrijweerstandf2ondergrens%2Cparamrijweerstandf2bovengrens&%24where=voertuigcategorie%3D%27M1%27+AND+upper%28typegoedkeuringsnummer%29+IN+%28%27E1%2A2001%2F116%2A0150%2A05%27%2C%27E1%2A2001%2F116%2A0150%2A06%27%2C%27E1%2A2001%2F116%2A0150%2A07%27%2C%27E1%2A2001%2F116%2A0219%2A00%27%2C%27E1%2A2001%2F116%2A0219%2A01%27%2C%27E1%2A2001%2F116%2A0219%2A02%27%2C%27E1%2A2001%2F116%2A0219%2A03%27%2C%27E1%2A2001%2F116%2A0219%2A05%27%2C%27E1%2A2001%2F116%2A0345%2A01%27%2C%27E1%2A2001%2F116%2A0345%2A02%27%2C%27E1%2A2001%2F116%2A0345%2A03%27%2C%27E1%2A93%2F81%2A0032%2A00%27%2C%27E1%2A93%2F81%2A0032%2A01%27%2C%27E1%2A93%2F81%2A0032%2A02%27%2C%27E1%2A93%2F81%2A0032%2A03%27%2C%27E1%2A93%2F81%2A0032%2A04%27%2C%27E1%2A98%2F14%2A0150%2A00%27%2C%27E1%2A98%2F14%2A0150%2A01%27%2C%27E1%2A98%2F14%2A0150%2A02%27%2C%27E1%2A98%2F14%2A0150%2A03%27%29&%24order=typegoedkeuringsnummer%2Ccodevarianttgk%2Ccodeuitvoeringtgk&%24limit=8000",
+    "sha256": "abad3082cc78a3263a7a448e5cfa8ebd20384771c5caf83af6bbae9b32320904"
+  },
+  {
+    "name": "z33-approvals",
+    "url": "https://opendata.rdw.nl/resource/byxc-wwua.json?%24where=typegoedkeuringsnummer+LIKE+%27e1%2A2001%2F116%2A0235%25%27&%24limit=1000",
+    "sha256": "b914ebccea82d9bf7225ed8794007ce55b841b5ec9006a5f4bd81f65006db337"
+  }
+]

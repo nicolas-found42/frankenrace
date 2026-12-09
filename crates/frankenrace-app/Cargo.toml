@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [[bin]]
 name = "frankenrace"
@@ -16,36 +16,34 @@ frankenrace-runtimes = { path = "../frankenrace-runtimes" }
 frankenrace-audio = { path = "../frankenrace-audio" }
 frankenrace-sim = { path = "../frankenrace-sim" }
 frankenrace-render = { path = "../frankenrace-render" }
+frankenrace-render3d = { path = "../frankenrace-render3d" }
+frankenrace-ui = { path = "../frankenrace-ui" }
 masonry.workspace = true
 imaging.workspace = true
 wgpu.workspace = true
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-frankenrace-ui = { path = "../frankenrace-ui" }
 xilem.workspace = true
 masonry_winit.workspace = true
 imaging_vello.workspace = true
 winit.workspace = true
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-vello = "0.12.1"
-js-sys = "0.3"
-wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
-console_error_panic_hook = "0.1"
-web-sys = { version = "0.3", features = [
-    "Document",
-    "Element",
-    "Event",
-    "EventTarget",
-    "HtmlButtonElement",
-    "HtmlCanvasElement",
-    "HtmlElement",
-    "HtmlInputElement",
-    "HtmlOptionElement",
-    "HtmlSelectElement",
-    "KeyboardEvent",
-    "Performance",
-    "Response",
-    "Window",
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-game-controller = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "GCAxisElement",
+    "GCAxisInput",
+    "GCButtonElement",
+    "GCController",
+    "GCControllerAxisInput",
+    "GCControllerButtonInput",
+    "GCControllerDirectionPad",
+    "GCControllerElement",
+    "GCExtendedGamepad",
+    "GCLinearInput",
+    "GCPhysicalInputElement",
+    "GCPhysicalInputProfile",
+    "GCPressedStateInput",
+    "GCRacingWheel",
+    "GCRacingWheelInput",
+    "GCSteeringWheelElement",
 ] }

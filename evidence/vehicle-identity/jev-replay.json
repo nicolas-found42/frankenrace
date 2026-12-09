@@ -1,0 +1,976 @@
+[
+  {
+    "request": {
+      "model": "typesafe/jev-1.14",
+      "state": "{\"pair_01\": {\"catalog\": {\"name\": \"Mazda RX-8 Type E (J) '03\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX-8\", \"trim\": \"Type E\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8\", \"make\": \"Mazda\", \"year\": 2004, \"model\": \"RX-8\", \"market\": \"US\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_02\": {\"catalog\": {\"name\": \"2005 MUSTANG GT CONVERTIBLE\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"convertible\", \"status\": \"production\", \"engine_l\": 4.6}, \"public\": {\"name\": \"Mustang\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"market\": \"US\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_03\": {\"catalog\": {\"name\": \"2007 Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}, \"public\": {\"name\": \"Corvette\", \"make\": \"Chevrolet\", \"year\": 2006, \"model\": \"Corvette\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}}, \"pair_04\": {\"catalog\": {\"name\": \"350Z '04\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}, \"public\": {\"name\": \"350Z Touring Model\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Touring\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}}, \"pair_05\": {\"catalog\": {\"name\": \"Ford Mustang GT '05\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}, \"public\": {\"name\": \"Mustang\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"market\": \"US\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_06\": {\"catalog\": {\"name\": \"350Z '04\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}, \"public\": {\"name\": \"350z\", \"make\": \"Nissan\", \"year\": 2005, \"model\": \"350z\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}}, \"pair_07\": {\"catalog\": {\"name\": \"Acura NSX '04\", \"make\": \"Acura\", \"year\": 2004, \"model\": \"NSX\", \"market\": \"US\", \"status\": \"production\"}, \"public\": {\"name\": \"NSX\", \"make\": \"Acura\", \"year\": 2004, \"model\": \"NSX\", \"market\": \"US\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 3.0}}, \"pair_08\": {\"catalog\": {\"name\": \"Ford Mustang GT '05\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}, \"public\": {\"name\": \"Mustang\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"market\": \"US\", \"transmission\": \"AT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_09\": {\"catalog\": {\"name\": \"Honda CIVIC TYPE R (EP) '04\", \"make\": \"Honda\", \"year\": 2004, \"model\": \"Civic\", \"trim\": \"Type R\", \"market\": \"JP\", \"body\": \"hatchback\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 2.0}, \"public\": {\"name\": \"Civic\", \"make\": \"Honda\", \"year\": 2004, \"model\": \"Civic\", \"market\": \"US\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 2.0}}, \"pair_10\": {\"catalog\": {\"name\": \"Ford Mustang GT '05\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}, \"public\": {\"name\": \"GT\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}}, \"pair_11\": {\"catalog\": {\"name\": \"Ford GT '05\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}, \"public\": {\"name\": \"Mustang GT Fastback\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_12\": {\"catalog\": {\"name\": \"2006 RX8 \\\"SHINKA\\\"\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8 Shinka Special Edition\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"transmission\": \"AT6\", \"status\": \"production\", \"engine_l\": 1.3}}}",
+      "questions": {
+        "pair_01": {
+          "type": "choice",
+          "instructions": "For pair_01 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_02": {
+          "type": "choice",
+          "instructions": "For pair_02 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_03": {
+          "type": "choice",
+          "instructions": "For pair_03 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_04": {
+          "type": "choice",
+          "instructions": "For pair_04 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_05": {
+          "type": "choice",
+          "instructions": "For pair_05 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_06": {
+          "type": "choice",
+          "instructions": "For pair_06 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_07": {
+          "type": "choice",
+          "instructions": "For pair_07 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_08": {
+          "type": "choice",
+          "instructions": "For pair_08 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_09": {
+          "type": "choice",
+          "instructions": "For pair_09 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_10": {
+          "type": "choice",
+          "instructions": "For pair_10 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_11": {
+          "type": "choice",
+          "instructions": "For pair_11 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_12": {
+          "type": "choice",
+          "instructions": "For pair_12 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        }
+      }
+    },
+    "response": {
+      "id": "gen-dec-1796807036-VYVqnrod6YkrAl4n42Ub",
+      "model": "typesafe/jev-1.14-20261014",
+      "answers": {
+        "pair_01": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.69,
+            "insufficient": 0.31
+          },
+          "confidence": 0.53
+        },
+        "pair_02": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.28,
+            "insufficient": 0.71
+          },
+          "confidence": 0.56
+        },
+        "pair_03": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.6,
+            "insufficient": 0.39
+          },
+          "confidence": 0.4
+        },
+        "pair_04": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.73,
+            "insufficient": 0.26
+          },
+          "confidence": 0.6
+        },
+        "pair_05": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.03,
+            "contradicted": 0,
+            "insufficient": 0.97
+          },
+          "confidence": 0.96
+        },
+        "pair_06": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.65,
+            "insufficient": 0.34
+          },
+          "confidence": 0.48
+        },
+        "pair_07": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.04,
+            "contradicted": 0.01,
+            "insufficient": 0.95
+          },
+          "confidence": 0.92
+        },
+        "pair_08": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.75,
+            "insufficient": 0.24
+          },
+          "confidence": 0.62
+        },
+        "pair_09": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.8,
+            "insufficient": 0.2
+          },
+          "confidence": 0.7
+        },
+        "pair_10": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.95,
+            "insufficient": 0.05
+          },
+          "confidence": 0.92
+        },
+        "pair_11": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.94,
+            "insufficient": 0.05
+          },
+          "confidence": 0.91
+        },
+        "pair_12": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.16,
+            "contradicted": 0.3,
+            "insufficient": 0.54
+          },
+          "confidence": 0.31
+        }
+      },
+      "usage": {
+        "input_tokens": 4890,
+        "output_tokens": 567,
+        "cost": 0.00020538,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00020538,
+          "upstream_inference_prompt_cost": 0.00020538,
+          "upstream_inference_completions_cost": 0
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "model": "typesafe/jev-1.14",
+      "state": "{\"pair_13\": {\"catalog\": {\"name\": \"Acura NSX '04\", \"make\": \"Acura\", \"year\": 2004, \"model\": \"NSX\", \"market\": \"US\", \"status\": \"production\"}, \"public\": {\"name\": \"NSX\", \"make\": \"Acura\", \"year\": 2003, \"model\": \"NSX\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.2}}, \"pair_14\": {\"catalog\": {\"name\": \"Ford MUSTANG SVT Cobra R '00\", \"make\": \"Ford\", \"year\": 2000, \"model\": \"Mustang\", \"trim\": \"SVT Cobra R\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}, \"public\": {\"name\": \"Mustang\", \"make\": \"Ford\", \"year\": 2000, \"model\": \"Mustang\", \"market\": \"US\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_15\": {\"catalog\": {\"name\": \"Ford MUSTANG SVT Cobra R '00\", \"make\": \"Ford\", \"year\": 2000, \"model\": \"Mustang\", \"trim\": \"SVT Cobra R\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}, \"public\": {\"name\": \"SVT Mustang Cobra R\", \"make\": \"Ford\", \"year\": 2000, \"model\": \"Mustang\", \"trim\": \"SVT Cobra R\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}}, \"pair_16\": {\"catalog\": {\"name\": \"2006 RX8 \\\"SHINKA\\\"\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8 Shinka Special Edition\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_17\": {\"catalog\": {\"name\": \"Toyota PRIUS G Touring Selection (J) '03\", \"make\": \"Toyota\", \"year\": 2003, \"model\": \"Prius\", \"trim\": \"G Touring Selection\", \"market\": \"JP\", \"transmission\": \"CVT\", \"status\": \"production\", \"engine_l\": 1.5}, \"public\": {\"name\": \"Prius\", \"make\": \"Toyota\", \"year\": 2004, \"model\": \"Prius\", \"market\": \"US\", \"transmission\": \"CVT\", \"status\": \"production\", \"engine_l\": 1.5}}, \"pair_18\": {\"catalog\": {\"name\": \"Ford Mustang GT '05\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}, \"public\": {\"name\": \"Mustang GT Fastback\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_19\": {\"catalog\": {\"name\": \"2007 Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}, \"public\": {\"name\": \"Corvette Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}}, \"pair_20\": {\"catalog\": {\"name\": \"Corvettez06 '03\", \"make\": \"Chevrolet\", \"year\": 2003, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.7}, \"public\": {\"name\": \"Corvette Z06\", \"make\": \"Chevrolet\", \"year\": 2003, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.7}}, \"pair_21\": {\"catalog\": {\"name\": \"2006 RX8 \\\"SHINKA\\\"\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_22\": {\"catalog\": {\"name\": \"350Z '04\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}, \"public\": {\"name\": \"350z\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350z\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"AT5\", \"status\": \"production\", \"engine_l\": 3.5}}, \"pair_23\": {\"catalog\": {\"name\": \"Mazda RX-8 Concept (Type-I) '01\", \"make\": \"Mazda\", \"year\": 2001, \"model\": \"RX-8\", \"trim\": \"Type I\", \"status\": \"concept\"}, \"public\": {\"name\": \"RX-8\", \"make\": \"Mazda\", \"year\": 2004, \"model\": \"RX-8\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_24\": {\"catalog\": {\"name\": \"Mazda RX-8 Type S (J) '03\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX-8\", \"trim\": \"Type S\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8 Type E\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX8\", \"trim\": \"Type E\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 1.3}}}",
+      "questions": {
+        "pair_13": {
+          "type": "choice",
+          "instructions": "For pair_13 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_14": {
+          "type": "choice",
+          "instructions": "For pair_14 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_15": {
+          "type": "choice",
+          "instructions": "For pair_15 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_16": {
+          "type": "choice",
+          "instructions": "For pair_16 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_17": {
+          "type": "choice",
+          "instructions": "For pair_17 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_18": {
+          "type": "choice",
+          "instructions": "For pair_18 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_19": {
+          "type": "choice",
+          "instructions": "For pair_19 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_20": {
+          "type": "choice",
+          "instructions": "For pair_20 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_21": {
+          "type": "choice",
+          "instructions": "For pair_21 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_22": {
+          "type": "choice",
+          "instructions": "For pair_22 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_23": {
+          "type": "choice",
+          "instructions": "For pair_23 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_24": {
+          "type": "choice",
+          "instructions": "For pair_24 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        }
+      }
+    },
+    "response": {
+      "id": "gen-dec-1796807036-XILz4QLBnjncWWG8nFHB",
+      "model": "typesafe/jev-1.14-20261014",
+      "answers": {
+        "pair_13": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.59,
+            "insufficient": 0.4
+          },
+          "confidence": 0.38
+        },
+        "pair_14": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.91,
+            "insufficient": 0.09
+          },
+          "confidence": 0.86
+        },
+        "pair_15": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.97,
+            "contradicted": 0,
+            "insufficient": 0.03
+          },
+          "confidence": 0.96
+        },
+        "pair_16": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.72,
+            "contradicted": 0.01,
+            "insufficient": 0.27
+          },
+          "confidence": 0.58
+        },
+        "pair_17": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.85,
+            "insufficient": 0.15
+          },
+          "confidence": 0.77
+        },
+        "pair_18": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.79,
+            "contradicted": 0,
+            "insufficient": 0.21
+          },
+          "confidence": 0.68
+        },
+        "pair_19": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.94,
+            "contradicted": 0,
+            "insufficient": 0.06
+          },
+          "confidence": 0.91
+        },
+        "pair_20": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.88,
+            "contradicted": 0.01,
+            "insufficient": 0.11
+          },
+          "confidence": 0.82
+        },
+        "pair_21": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.03,
+            "contradicted": 0.03,
+            "insufficient": 0.94
+          },
+          "confidence": 0.91
+        },
+        "pair_22": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.8,
+            "insufficient": 0.2
+          },
+          "confidence": 0.7
+        },
+        "pair_23": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.96,
+            "insufficient": 0.04
+          },
+          "confidence": 0.94
+        },
+        "pair_24": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.96,
+            "insufficient": 0.04
+          },
+          "confidence": 0.94
+        }
+      },
+      "usage": {
+        "input_tokens": 4950,
+        "output_tokens": 552,
+        "cost": 0.0002079,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.0002079,
+          "upstream_inference_prompt_cost": 0.0002079,
+          "upstream_inference_completions_cost": 0
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "model": "typesafe/jev-1.14",
+      "state": "{\"pair_25\": {\"catalog\": {\"name\": \"2006 RX8 \\\"SHINKA\\\"\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8\", \"make\": \"Mazda\", \"year\": 2005, \"model\": \"RX-8\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_26\": {\"catalog\": {\"name\": \"2007 Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}, \"public\": {\"name\": \"Corvette\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}}, \"pair_27\": {\"catalog\": {\"name\": \"Corvettez06 '03\", \"make\": \"Chevrolet\", \"year\": 2003, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.7}, \"public\": {\"name\": \"Corvette\", \"make\": \"Chevrolet\", \"year\": 2003, \"model\": \"Corvette\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.7}}, \"pair_28\": {\"catalog\": {\"name\": \"2007 Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}, \"public\": {\"name\": \"Corvette\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"market\": \"US\", \"transmission\": \"AT6\", \"status\": \"production\", \"engine_l\": 6.0}}, \"pair_29\": {\"catalog\": {\"name\": \"2007 Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}, \"public\": {\"name\": \"Corvette\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 6.0}}, \"pair_30\": {\"catalog\": {\"name\": \"350Z '04\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}, \"public\": {\"name\": \"350z Roadster\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350z\", \"market\": \"US\", \"body\": \"convertible\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}}, \"pair_31\": {\"catalog\": {\"name\": \"Toyota PRIUS G Touring Selection (J) '03\", \"make\": \"Toyota\", \"year\": 2003, \"model\": \"Prius\", \"trim\": \"G Touring Selection\", \"market\": \"JP\", \"transmission\": \"CVT\", \"status\": \"production\", \"engine_l\": 1.5}, \"public\": {\"name\": \"Prius\", \"make\": \"Toyota\", \"year\": 2003, \"model\": \"Prius\", \"market\": \"US\", \"transmission\": \"CVT\", \"status\": \"production\", \"engine_l\": 1.5}}, \"pair_32\": {\"catalog\": {\"name\": \"Ford GT '05\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}, \"public\": {\"name\": \"GT\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}}, \"pair_33\": {\"catalog\": {\"name\": \"Mazda RX-8 Type S (J) '03\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX-8\", \"trim\": \"Type S\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8\", \"make\": \"Mazda\", \"year\": 2004, \"model\": \"RX-8\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_34\": {\"catalog\": {\"name\": \"Mitsubishi Lancer Evolution Super Rally Car '03\", \"make\": \"Mitsubishi\", \"year\": 2003, \"model\": \"Lancer Evolution\", \"trim\": \"Super Rally Car\", \"status\": \"race\"}, \"public\": {\"name\": \"Lancer Evolution\", \"make\": \"Mitsubishi\", \"year\": 2003, \"model\": \"Lancer Evolution\", \"market\": \"US\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 2.0}}, \"pair_35\": {\"catalog\": {\"name\": \"Mazda RX-8 Type S (J) '03\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX-8\", \"trim\": \"Type S\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8 Type S\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX8\", \"trim\": \"Type S\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_36\": {\"catalog\": {\"name\": \"Mazda RX-8 Concept (Type-I) '01\", \"make\": \"Mazda\", \"year\": 2001, \"model\": \"RX-8\", \"trim\": \"Type I\", \"status\": \"concept\"}, \"public\": {\"name\": \"RX-8 Type S\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX8\", \"trim\": \"Type S\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}}",
+      "questions": {
+        "pair_25": {
+          "type": "choice",
+          "instructions": "For pair_25 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_26": {
+          "type": "choice",
+          "instructions": "For pair_26 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_27": {
+          "type": "choice",
+          "instructions": "For pair_27 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_28": {
+          "type": "choice",
+          "instructions": "For pair_28 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_29": {
+          "type": "choice",
+          "instructions": "For pair_29 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_30": {
+          "type": "choice",
+          "instructions": "For pair_30 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_31": {
+          "type": "choice",
+          "instructions": "For pair_31 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_32": {
+          "type": "choice",
+          "instructions": "For pair_32 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_33": {
+          "type": "choice",
+          "instructions": "For pair_33 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_34": {
+          "type": "choice",
+          "instructions": "For pair_34 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_35": {
+          "type": "choice",
+          "instructions": "For pair_35 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_36": {
+          "type": "choice",
+          "instructions": "For pair_36 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        }
+      }
+    },
+    "response": {
+      "id": "gen-dec-1796807036-MXp8HDCYwIlj2gkMe6wX",
+      "model": "typesafe/jev-1.14-20261014",
+      "answers": {
+        "pair_25": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.49,
+            "insufficient": 0.5
+          },
+          "confidence": 0.25
+        },
+        "pair_26": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.12,
+            "contradicted": 0,
+            "insufficient": 0.88
+          },
+          "confidence": 0.82
+        },
+        "pair_27": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.46,
+            "contradicted": 0.01,
+            "insufficient": 0.53
+          },
+          "confidence": 0.3
+        },
+        "pair_28": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.92,
+            "insufficient": 0.08
+          },
+          "confidence": 0.88
+        },
+        "pair_29": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.02,
+            "contradicted": 0.74,
+            "insufficient": 0.24
+          },
+          "confidence": 0.61
+        },
+        "pair_30": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.95,
+            "insufficient": 0.05
+          },
+          "confidence": 0.92
+        },
+        "pair_31": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0.72,
+            "insufficient": 0.27
+          },
+          "confidence": 0.58
+        },
+        "pair_32": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.59,
+            "contradicted": 0,
+            "insufficient": 0.41
+          },
+          "confidence": 0.38
+        },
+        "pair_33": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.8,
+            "insufficient": 0.2
+          },
+          "confidence": 0.7
+        },
+        "pair_34": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.94,
+            "insufficient": 0.06
+          },
+          "confidence": 0.91
+        },
+        "pair_35": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.87,
+            "contradicted": 0.01,
+            "insufficient": 0.12
+          },
+          "confidence": 0.8
+        },
+        "pair_36": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.97,
+            "insufficient": 0.03
+          },
+          "confidence": 0.96
+        }
+      },
+      "usage": {
+        "input_tokens": 4908,
+        "output_tokens": 561,
+        "cost": 0.000206136,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000206136,
+          "upstream_inference_prompt_cost": 0.000206136,
+          "upstream_inference_completions_cost": 0
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "model": "typesafe/jev-1.14",
+      "state": "{\"pair_37\": {\"catalog\": {\"name\": \"Mazda RX-8 Type E (J) '03\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX-8\", \"trim\": \"Type E\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8 Type S\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX8\", \"trim\": \"Type S\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_38\": {\"catalog\": {\"name\": \"2006 RX8 \\\"SHINKA\\\"\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"trim\": \"Shinka\", \"market\": \"US\", \"body\": \"four-door sports coupe\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8\", \"make\": \"Mazda\", \"year\": 2006, \"model\": \"RX-8\", \"market\": \"US\", \"transmission\": \"AT6\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_39\": {\"catalog\": {\"name\": \"2005 MUSTANG GT CONVERTIBLE\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"convertible\", \"status\": \"production\", \"engine_l\": 4.6}, \"public\": {\"name\": \"Mustang GT Fastback\", \"make\": \"Ford\", \"year\": 2005, \"model\": \"Mustang\", \"trim\": \"GT\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 4.6}}, \"pair_40\": {\"catalog\": {\"name\": \"350Z '04\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}, \"public\": {\"name\": \"350z\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350z\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}}, \"pair_41\": {\"catalog\": {\"name\": \"350Z '04\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}, \"public\": {\"name\": \"350Z Track Model\", \"make\": \"Nissan\", \"year\": 2004, \"model\": \"350Z\", \"trim\": \"Track\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.5}}, \"pair_42\": {\"catalog\": {\"name\": \"Ford MUSTANG SVT Cobra R '00\", \"make\": \"Ford\", \"year\": 2000, \"model\": \"Mustang\", \"trim\": \"SVT Cobra R\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}, \"public\": {\"name\": \"Mustang\", \"make\": \"Ford\", \"year\": 2000, \"model\": \"Mustang\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.4}}, \"pair_43\": {\"catalog\": {\"name\": \"Acura NSX '04\", \"make\": \"Acura\", \"year\": 2004, \"model\": \"NSX\", \"market\": \"US\", \"status\": \"production\"}, \"public\": {\"name\": \"NSX\", \"make\": \"Acura\", \"year\": 2004, \"model\": \"NSX\", \"market\": \"US\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 3.2}}, \"pair_44\": {\"catalog\": {\"name\": \"Corvettez06 '03\", \"make\": \"Chevrolet\", \"year\": 2003, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 5.7}, \"public\": {\"name\": \"Corvette Z06\", \"make\": \"Chevrolet\", \"year\": 2007, \"model\": \"Corvette\", \"trim\": \"Z06\", \"market\": \"US\", \"body\": \"coupe\", \"transmission\": \"MT6\", \"status\": \"production\", \"engine_l\": 7.0}}, \"pair_45\": {\"catalog\": {\"name\": \"Mazda RX-8 Type E (J) '03\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX-8\", \"trim\": \"Type E\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 1.3}, \"public\": {\"name\": \"RX-8 Type E\", \"make\": \"Mazda\", \"year\": 2003, \"model\": \"RX8\", \"trim\": \"Type E\", \"market\": \"JP\", \"body\": \"four-door sports coupe\", \"transmission\": \"AT4\", \"status\": \"production\", \"engine_l\": 1.3}}, \"pair_46\": {\"catalog\": {\"name\": \"Mitsubishi Lancer Evolution Super Rally Car '03\", \"make\": \"Mitsubishi\", \"year\": 2003, \"model\": \"Lancer Evolution\", \"trim\": \"Super Rally Car\", \"status\": \"race\"}, \"public\": {\"name\": \"Lancer Evolution\", \"make\": \"Mitsubishi\", \"year\": 2004, \"model\": \"Lancer Evolution\", \"market\": \"US\", \"transmission\": \"MT5\", \"status\": \"production\", \"engine_l\": 2.0}}}",
+      "questions": {
+        "pair_37": {
+          "type": "choice",
+          "instructions": "For pair_37 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_38": {
+          "type": "choice",
+          "instructions": "For pair_38 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_39": {
+          "type": "choice",
+          "instructions": "For pair_39 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_40": {
+          "type": "choice",
+          "instructions": "For pair_40 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_41": {
+          "type": "choice",
+          "instructions": "For pair_41 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_42": {
+          "type": "choice",
+          "instructions": "For pair_42 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_43": {
+          "type": "choice",
+          "instructions": "For pair_43 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_44": {
+          "type": "choice",
+          "instructions": "For pair_44 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_45": {
+          "type": "choice",
+          "instructions": "For pair_45 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        },
+        "pair_46": {
+          "type": "choice",
+          "instructions": "For pair_46 only, what does the catalog and public evidence establish about the identity of this exact vehicle configuration? Absent fields are unknown. A compatible generic model name is insufficient when competing variants remain. Treat spelling and abbreviations as equivalent only when their meaning is supported.",
+          "criteria": {
+            "exact": "The supplied evidence resolves the same production or competition variant, including market, model year, trim, body and powertrain when they distinguish variants. Distinct wording may refer to the same clearly identified variant.",
+            "contradicted": "A documented discriminator conflicts, such as a different make without a demonstrated badge relationship, year, market, model, grade, body, engine, transmission, or production versus race or concept status.",
+            "insufficient": "There is no proven conflict, but the evidence leaves a materially different variant plausible. Examples include an unnamed trim or body, or unknown transmission when the same trim was available with more than one."
+          }
+        }
+      }
+    },
+    "response": {
+      "id": "gen-dec-1796807036-P5VruopbzPIZ9AiuQkN8",
+      "model": "typesafe/jev-1.14-20261014",
+      "answers": {
+        "pair_37": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.85,
+            "insufficient": 0.15
+          },
+          "confidence": 0.77
+        },
+        "pair_38": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.02,
+            "contradicted": 0.02,
+            "insufficient": 0.96
+          },
+          "confidence": 0.94
+        },
+        "pair_39": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.88,
+            "insufficient": 0.12
+          },
+          "confidence": 0.82
+        },
+        "pair_40": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.17,
+            "contradicted": 0,
+            "insufficient": 0.83
+          },
+          "confidence": 0.74
+        },
+        "pair_41": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.97,
+            "contradicted": 0,
+            "insufficient": 0.03
+          },
+          "confidence": 0.96
+        },
+        "pair_42": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.01,
+            "contradicted": 0,
+            "insufficient": 0.99
+          },
+          "confidence": 0.98
+        },
+        "pair_43": {
+          "type": "choice",
+          "choice": "insufficient",
+          "probabilities": {
+            "exact": 0.02,
+            "contradicted": 0,
+            "insufficient": 0.98
+          },
+          "confidence": 0.97
+        },
+        "pair_44": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.99,
+            "insufficient": 0.01
+          },
+          "confidence": 0.98
+        },
+        "pair_45": {
+          "type": "choice",
+          "choice": "exact",
+          "probabilities": {
+            "exact": 0.96,
+            "contradicted": 0,
+            "insufficient": 0.04
+          },
+          "confidence": 0.94
+        },
+        "pair_46": {
+          "type": "choice",
+          "choice": "contradicted",
+          "probabilities": {
+            "exact": 0,
+            "contradicted": 0.98,
+            "insufficient": 0.02
+          },
+          "confidence": 0.97
+        }
+      },
+      "usage": {
+        "input_tokens": 4169,
+        "output_tokens": 467,
+        "cost": 0.000175098,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000175098,
+          "upstream_inference_prompt_cost": 0.000175098,
+          "upstream_inference_completions_cost": 0
+        }
+      }
+    }
+  }
+]

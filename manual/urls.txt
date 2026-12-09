@@ -15,6 +15,7 @@ manual/controls.html#diary-hits
 manual/controls.html#diary-q
 manual/controls.html#drill-weather
 manual/controls.html#export-season
+manual/controls.html#gamepad
 manual/controls.html#get-tools
 manual/controls.html#grid
 manual/controls.html#import-season

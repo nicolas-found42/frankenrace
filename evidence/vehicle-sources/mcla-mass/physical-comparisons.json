@@ -1,0 +1,29 @@
+{
+  "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09": {
+    "mass_kg": {
+      "status": "donor_below_all_documented_us_curb_masses",
+      "donor_base_kg": 1400.0,
+      "previous_class_estimate_kg": 1372.6,
+      "qualified_configuration": "US 2009 Mitsubishi Eclipse GT Spyder six-speed manual",
+      "manufacturer_weight_basis": "US brochure curb weight; the specifications table does not enumerate its loading components",
+      "manufacturer_candidates_lb": {
+        "GS Coupe 5MT": 3263,
+        "GS Coupe AT": 3296,
+        "GS Spyder 5MT": 3477,
+        "GS Spyder AT": 3510,
+        "GT Coupe 6MT": 3479,
+        "GT Coupe 5AT": 3545,
+        "GT Spyder 6MT": 3688,
+        "GT Spyder 5AT": 3754
+      },
+      "former_estimate_kg": 1687.817,
+      "selected_published_kg": 1672.849,
+      "method": "Native front-wheel-drive tune has six forward positions. The Mitsubishi US specifications identify six-speed manual and five-speed automatic as the two GT Spyder configurations. Convert the manual's 3688 lb curb weight at 0.45359237 kg/lb.",
+      "references": [
+        "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+        "https://www.rockstargames.com/videos/1876t5s5",
+        "https://www.xbox.com/en-US/games/store/south-central-vehicle-pack-1/BPZ7C45S92Q3"
+      ]
+    }
+  }
+}

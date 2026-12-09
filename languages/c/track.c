@@ -233,76 +233,237 @@ void c_track_sample_at_s(
     *angle = atan2(-nx, ny);
 }
 
+typedef struct {
+    double x, y;
+} ContactAxis;
+
+static double dot_axis(ContactAxis a, ContactAxis b) {
+    return a.x * b.x + a.y * b.y;
+}
+
+static ContactAxis perpendicular_axis(ContactAxis a) {
+    return (ContactAxis){-a.y, a.x};
+}
+
+static double projected_radius(const CarCollisionBody *body, ContactAxis forward, ContactAxis axis) {
+    return body->half_length * fabs(dot_axis(forward, axis))
+        + body->half_width * fabs(dot_axis(perpendicular_axis(forward), axis));
+}
+
+static int clip_face(double v0, double v1, double limit, double *lo, double *hi) {
+    if (v0 <= limit && v1 <= limit) return 1;
+    if (v0 > limit && v1 > limit) return 0;
+    double u = (limit - v0) / (v1 - v0);
+    if (v0 > limit) *lo = fmax(*lo, u);
+    else *hi = fmin(*hi, u);
+    return *lo <= *hi;
+}
+
+/* Return the clipped midpoint and the vector from midpoint to one endpoint. */
+static ContactAxis contact_offset(
+    const CarCollisionBody *reference, ContactAxis ref_forward, const CarCollisionBody *incident,
+    ContactAxis inc_forward, ContactAxis delta, ContactAxis normal, ContactAxis *half_segment
+) {
+    ContactAxis tangent = perpendicular_axis(normal);
+    ContactAxis inc_side = perpendicular_axis(inc_forward);
+    double f_dot = dot_axis(inc_forward, normal), s_dot = dot_axis(inc_side, normal);
+    int end_face = fabs(f_dot) >= fabs(s_dot);
+    ContactAxis face_axis = end_face ? inc_forward : inc_side;
+    ContactAxis edge = end_face ? inc_side : inc_forward;
+    double reach = end_face ? incident->half_length : incident->half_width;
+    double edge_half = end_face ? incident->half_width : incident->half_length;
+    if ((end_face ? f_dot : s_dot) > 0.0) reach = -reach;
+    ContactAxis center = {delta.x + reach * face_axis.x, delta.y + reach * face_axis.y};
+
+    double front = projected_radius(reference, ref_forward, normal);
+    double side = projected_radius(reference, ref_forward, tangent);
+    double center_n = dot_axis(center, normal), edge_n = edge_half * dot_axis(edge, normal);
+    double center_t = dot_axis(center, tangent), edge_t = edge_half * dot_axis(edge, tangent);
+    double lo = 0.0, hi = 1.0;
+    double hit_n, hit_t;
+    *half_segment = (ContactAxis){0.0, 0.0};
+    if (clip_face(center_t - edge_t, center_t + edge_t, side, &lo, &hi)
+        && clip_face(-center_t + edge_t, -center_t - edge_t, side, &lo, &hi)
+        && clip_face(center_n - edge_n, center_n + edge_n, front, &lo, &hi)) {
+        double u = lo + hi - 1.0;
+        hit_t = center_t + u * edge_t;
+        hit_n = 0.5 * (front + center_n + u * edge_n);
+        double dn = (hi - lo) * 0.5 * edge_n;
+        double dt = (hi - lo) * edge_t;
+        *half_segment = (ContactAxis){dn * normal.x + dt * tangent.x,
+                                     dn * normal.y + dt * tangent.y};
+    } else {
+        /* Fall back to the shared projected interval at degenerate boundaries. */
+        double t = dot_axis(delta, tangent);
+        double span = projected_radius(incident, inc_forward, tangent);
+        hit_t = 0.5 * (fmax(-side, t - span) + fmin(side, t + span));
+        hit_n = 0.5 * (front + dot_axis(delta, normal)
+            - projected_radius(incident, inc_forward, normal));
+    }
+    return (ContactAxis){hit_n * normal.x + hit_t * tangent.x,
+                         hit_n * normal.y + hit_t * tangent.y};
+}
+
+static double inverse_inertia(const CarCollisionBody *body, double inv_mass) {
+    /* I = m (length^2 + width^2) / 12, expressed with half extents. */
+    return 3.0 * inv_mass / (body->half_length * body->half_length
+                           + body->half_width * body->half_width);
+}
+
+static const double CAR_RESTITUTION = 0.45;
+
+/* Two unilateral normal constraints, with Poisson restitution limited
+   by nonnegative post-impact speed at both ends. */
+static double normal_pair(double u0, double u1, double k00, double k01, double k11,
+                          double *j0, double *j1) {
+    double det = k00 * k11 - k01 * k01;
+    /* A nearly point-sized manifold lacks independent endpoint constraints. */
+    if (det <= 1e-6 * k00 * k11) return -1.0;
+    if (u0 >= 0.0 && u1 >= 0.0) return 0.0;
+    double single0 = -u0 / k00;
+    double single1 = -u1 / k11;
+    if (single0 > 0.0 && u1 + k01 * single0 >= 0.0) {
+        *j0 = single0;
+        *j1 = 0.0;
+    } else if (single1 > 0.0 && u0 + k01 * single1 >= 0.0) {
+        *j0 = 0.0;
+        *j1 = single1;
+    } else {
+        *j0 = fmax(0.0, (k01 * u1 - k11 * u0) / det);
+        *j1 = fmax(0.0, (k01 * u0 - k00 * u1) / det);
+    }
+    double du0 = k00 * *j0 + k01 * *j1;
+    double du1 = k01 * *j0 + k11 * *j1;
+    /* Compression is dissipative. Expansion cannot make either endpoint close. */
+    double expansion = 1.0 + CAR_RESTITUTION;
+    if (du0 < 0.0) expansion = fmin(expansion, fmax(1.0, u0 / -du0));
+    if (du1 < 0.0) expansion = fmin(expansion, fmax(1.0, u1 / -du1));
+    *j0 *= expansion;
+    *j1 *= expansion;
+    return *j0 + *j1;
+}
+
+static int collidable(const CarCollisionBody *body) {
+    return body->pit_phase <= 1 && body->half_length > 0.0 && body->half_width > 0.0
+        && body->mass_kg > 0.0 && isfinite(body->mass_kg);
+}
+
 int32_t c_resolve_car_collisions(
     CarCollisionBody *cars, int32_t count,
     CollisionSparkEvent *events, int32_t max_events
 ) {
     int32_t ev_count = 0;
     for (int32_t i = 0; i < count; i++) {
+        CarCollisionBody *a = &cars[i];
+        if (!collidable(a)) continue;
+        ContactAxis af = {cos(a->angle), sin(a->angle)};
         for (int32_t j = i + 1; j < count; j++) {
-            CarCollisionBody *a = &cars[i];
             CarCollisionBody *b = &cars[j];
-            if (a->pit_phase > 1 || b->pit_phase > 1) continue;
-            if (hypot(b->x - a->x, b->y - a->y) > 52.0) continue;
+            if (!collidable(b)) continue;
+            ContactAxis bf = {cos(b->angle), sin(b->angle)};
+            ContactAxis ao = {a->center_offset * af.x, a->center_offset * af.y};
+            ContactAxis bo = {b->center_offset * bf.x, b->center_offset * bf.y};
+            ContactAxis cg_delta = {b->x - a->x, b->y - a->y};
+            /* SAT and face clipping use the geometric box centers. */
+            ContactAxis delta = cg_delta;
+            if (a->center_offset != 0.0 || b->center_offset != 0.0)
+                delta = (ContactAxis){cg_delta.x + bo.x - ao.x, cg_delta.y + bo.y - ao.y};
+            double reach = a->half_length + a->half_width + b->half_length + b->half_width;
+            if (fabs(delta.x) >= reach || fabs(delta.y) >= reach) continue;
 
-            double afx = cos(a->angle), afy = sin(a->angle);
-            double bfx = cos(b->angle), bfy = sin(b->angle);
-            double a_pts[2][2] = {
-                {a->x + afx * 11.0, a->y + afy * 11.0},
-                {a->x - afx * 11.0, a->y - afy * 11.0},
-            };
-            double b_pts[2][2] = {
-                {b->x + bfx * 11.0, b->y + bfy * 11.0},
-                {b->x - bfx * 11.0, b->y - bfy * 11.0},
-            };
-
-            double min_d = 1e9;
-            double best_nx = 1.0, best_ny = 0.0;
-            double hit_x = (a->x + b->x) * 0.5;
-            double hit_y = (a->y + b->y) * 0.5;
-            for (int p = 0; p < 2; p++) {
-                for (int q = 0; q < 2; q++) {
-                    double sx = b_pts[q][0] - a_pts[p][0];
-                    double sy = b_pts[q][1] - a_pts[p][1];
-                    double d = hypot(sx, sy);
-                    if (d < min_d) {
-                        min_d = d;
-                        if (d > 0.001) {
-                            best_nx = sx / d;
-                            best_ny = sy / d;
-                        }
-                        hit_x = (a_pts[p][0] + b_pts[q][0]) * 0.5;
-                        hit_y = (a_pts[p][1] + b_pts[q][1]) * 0.5;
-                    }
+            ContactAxis axes[4] = {af, perpendicular_axis(af), bf, perpendicular_axis(bf)};
+            ContactAxis normal = af;
+            ContactAxis rel_v = {b->vx - a->vx, b->vy - a->vy};
+            double depth = INFINITY;
+            int reference_a = 1;
+            // Each rectangle contributes two face normals. Center distance gives
+            // the translation to separate even when one projection contains the other.
+            for (int k = 0; k < 4; k++) {
+                ContactAxis axis = axes[k];
+                double d = dot_axis(delta, axis);
+                double a_radius = projected_radius(a, af, axis);
+                double b_radius = projected_radius(b, bf, axis);
+                double overlap = a_radius + b_radius - fabs(d);
+                if (overlap < depth) {
+                    depth = overlap;
+                    reference_a = k < 2;
+                    normal = d < 0.0 || (d == 0.0 && dot_axis(rel_v, axis) > 0.0)
+                        ? (ContactAxis){-axis.x, -axis.y} : axis;
                 }
+                if (depth <= 0.0) break;
             }
+            if (depth <= 0.0 || !isfinite(depth)) continue;
 
-            const double min_sep = 23.5;
-            if (min_d >= min_sep) continue;
-            double overlap = (min_sep - min_d) * 0.52;
-            a->x -= best_nx * overlap;
-            a->y -= best_ny * overlap;
-            b->x += best_nx * overlap;
-            b->y += best_ny * overlap;
-
-            double rel_vn = (b->vx - a->vx) * best_nx + (b->vy - a->vy) * best_ny;
-            if (rel_vn >= 0.0) continue;
-            double imp = -1.45 * rel_vn * 0.5;
-            a->vx -= best_nx * imp;
-            a->vy -= best_ny * imp;
-            b->vx += best_nx * imp;
-            b->vy += best_ny * imp;
-            a->speed = hypot(a->vx, a->vy);
-            b->speed = hypot(b->vx, b->vy);
-
-            double strength = clamp_d(-rel_vn / 280.0, 0.0, 1.0);
+            double a_inv_mass = 1.0 / a->mass_kg;
+            double b_inv_mass = 1.0 / b->mass_kg;
+            double inv_mass_sum = a_inv_mass + b_inv_mass;
+            ContactAxis r_a, half_segment;
+            if (reference_a) {
+                r_a = contact_offset(a, af, b, bf, delta, normal, &half_segment);
+            } else {
+                ContactAxis r = contact_offset(b, bf, a, af, (ContactAxis){-delta.x, -delta.y},
+                                               (ContactAxis){-normal.x, -normal.y}, &half_segment);
+                r_a = (ContactAxis){delta.x + r.x, delta.y + r.y};
+            }
+            /* Convert the clipped point to CG-relative impulse arms. */
+            if (a->center_offset != 0.0) {
+                r_a.x += ao.x;
+                r_a.y += ao.y;
+            }
+            ContactAxis r_b = {r_a.x - cg_delta.x, r_a.y - cg_delta.y};
+            // r cross n is both the torque lever and the yaw contribution to
+            // the contact's normal velocity.
+            double lever_a = dot_axis(perpendicular_axis(r_a), normal);
+            double lever_b = dot_axis(perpendicular_axis(r_b), normal);
+            double rel_vn = dot_axis(rel_v, normal) + b->ang_vel * lever_b - a->ang_vel * lever_a;
+            double a_inv_inertia = inverse_inertia(a, a_inv_mass);
+            double b_inv_inertia = inverse_inertia(b, b_inv_mass);
+            double dl = dot_axis(perpendicular_axis(half_segment), normal);
+            double va0 = lever_a - dl, va1 = lever_a + dl;
+            double vb0 = lever_b - dl, vb1 = lever_b + dl;
+            double dv = (b->ang_vel - a->ang_vel) * dl;
+            double u0 = rel_vn - dv, u1 = rel_vn + dv;
+            double k00 = inv_mass_sum + va0 * va0 * a_inv_inertia + vb0 * vb0 * b_inv_inertia;
+            double k11 = inv_mass_sum + va1 * va1 * a_inv_inertia + vb1 * vb1 * b_inv_inertia;
+            double k01 = inv_mass_sum + va0 * va1 * a_inv_inertia + vb0 * vb1 * b_inv_inertia;
+            double j0 = 0.0, j1 = 0.0;
+            double impulse = normal_pair(u0, u1, k00, k01, k11, &j0, &j1);
+            double cop = 0.0;
+            if (impulse > 0.0) cop = (j1 - j0) / impulse;
+            double speed_n = impulse < 0.0 ? rel_vn : fmin(u0, u1);
+            double strength = clamp_d(-speed_n / 280.0, 0.0, 1.0);
             if (strength > 0.12 && ev_count < max_events) {
-                events[ev_count].hit_x = hit_x;
-                events[ev_count].hit_y = hit_y;
+                events[ev_count].hit_x = a->x + r_a.x + cop * half_segment.x;
+                events[ev_count].hit_y = a->y + r_a.y + cop * half_segment.y;
                 events[ev_count].strength = strength;
                 events[ev_count].involves_player = (a->is_player || b->is_player) ? 1 : 0;
                 ev_count++;
             }
+
+            double correction = depth / inv_mass_sum;
+            a->x -= normal.x * (correction * a_inv_mass);
+            a->y -= normal.y * (correction * a_inv_mass);
+            b->x += normal.x * (correction * b_inv_mass);
+            b->y += normal.y * (correction * b_inv_mass);
+
+            if (impulse < 0.0) {
+                if (rel_vn >= 0.0) continue;
+                double kn = inv_mass_sum + lever_a * lever_a * a_inv_inertia
+                    + lever_b * lever_b * b_inv_inertia;
+                impulse = -(1.0 + CAR_RESTITUTION) * rel_vn / kn;
+                j0 = impulse;
+                va0 = lever_a;
+                vb0 = lever_b;
+            }
+            if (impulse == 0.0) continue;
+            a->ang_vel -= (j0 * va0 + j1 * va1) * a_inv_inertia;
+            b->ang_vel += (j0 * vb0 + j1 * vb1) * b_inv_inertia;
+            a->vx -= normal.x * (impulse * a_inv_mass);
+            a->vy -= normal.y * (impulse * a_inv_mass);
+            b->vx += normal.x * (impulse * b_inv_mass);
+            b->vy += normal.y * (impulse * b_inv_mass);
+            a->speed = hypot(a->vx, a->vy);
+            b->speed = hypot(b->vx, b->vy);
         }
     }
     return ev_count;

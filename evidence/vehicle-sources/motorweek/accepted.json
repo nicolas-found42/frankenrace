@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "panels": [
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "source_test_id": "motorweek:1662",
+      "source": "https://motorweek.org/road_tests/2005_scion_tc_program_2347/",
+      "source_region": "US",
+      "test_model_year": 2005,
+      "test_gear_count": 5,
+      "transmission": "5-speed manual",
+      "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
+      "match_scope": "same_road_model_donor_inputs",
+      "configuration": "U.S. model-year 2005 Scion tC ANT10 liftback, naturally aspirated 2AZ-FE 2.4 L and E350 five-speed manual",
+      "published": "MotorWeek, 2005 Scion tC Program #2347 (archive date 2004-07-23)",
+      "protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "timing": "unspecified",
+      "independent": true,
+      "endpoints": [
+        {
+          "metric": "0–60 mph",
+          "unit": "s",
+          "value": 7.6
+        },
+        {
+          "metric": "quarter-mile elapsed",
+          "unit": "s",
+          "value": 15.9
+        },
+        {
+          "metric": "60–0 mph",
+          "unit": "ft",
+          "value": 130.0
+        }
+      ]
+    },
+    {
+      "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+      "source_test_id": "motorweek:1602",
+      "source": "https://motorweek.org/road_tests/2004_cadillac_xlr_program_2302/",
+      "source_region": "US",
+      "test_model_year": 2004,
+      "test_gear_count": 5,
+      "transmission": "5-speed automatic",
+      "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
+      "match_scope": "same_configuration",
+      "configuration": "US model-year 2004 Cadillac XLR retractable hardtop, 4.6 L Northstar V8 VVT and rear Hydra-Matic 5L50-E five-speed automatic",
+      "published": "MotorWeek, 2004 Cadillac XLR Program #2302 (archive date 2003-09-12)",
+      "protocol": "Original measured road test. Launch clock and rollout are unspecified. The 60 mph stop distance is a measured average. Actual occupied load, tires and run conditions are unspecified.",
+      "timing": "unspecified",
+      "independent": true,
+      "endpoints": [
+        {
+          "metric": "0–60 mph",
+          "unit": "s",
+          "value": 6.5
+        },
+        {
+          "metric": "quarter-mile elapsed",
+          "unit": "s",
+          "value": 14.8
+        },
+        {
+          "metric": "60–0 mph",
+          "unit": "ft",
+          "value": 121.0
+        }
+      ]
+    }
+  ]
+}

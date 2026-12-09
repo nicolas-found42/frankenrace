@@ -42,7 +42,11 @@ typedef struct {
     double x, y;
     double vx, vy;
     double angle;
+    double ang_vel; /* radians per second */
     double speed;
+    double half_length, half_width; /* world units */
+    double center_offset; /* signed forward from CG to body center, world units */
+    double mass_kg;
     int32_t pit_phase;
     int32_t is_player;
 } CarCollisionBody;

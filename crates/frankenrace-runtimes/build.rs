@@ -68,10 +68,6 @@ fn main() {
         println!("cargo:rerun-if-changed={}", langs.join(rel).display());
     }
 
-    if target_arch == "wasm32" {
-        return;
-    }
-
     // 1. C: track geometry, collisions, rankings
     cc::Build::new()
         .file(langs.join("c/track.c"))

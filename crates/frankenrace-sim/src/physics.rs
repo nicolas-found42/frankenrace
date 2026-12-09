@@ -1,5 +1,5 @@
-use crate::mc3_handling::Mc3PhysicsParams;
 use crate::types::*;
+use crate::{WORLD_UNITS_PER_METER, vehicle::RunningGear};
 use frankenrace_runtimes::ffi::{self, Particle, SkidMark, TrackData, TrackQuery};
 use std::f64::consts::{PI, TAU};
 
@@ -47,12 +47,8 @@ impl Barriers {
     }
 
     pub fn limit(&self, station: f64, lat: f64) -> f64 {
-        if self.has_dijon_pit_bay && lat > 0.0 && (station >= 257.0 || station <= 13.0) {
-            return if (280.3..=307.8).contains(&station) {
-                105.0
-            } else {
-                259.0
-            };
+        if let Some(width) = self.pit_limit(station, lat) {
+            return width;
         }
         let floor_s = station.floor();
         let i = (floor_s as isize).rem_euclid(TRACK_N as isize) as usize;
@@ -60,6 +56,57 @@ impl Barriers {
         let u = station - floor_s;
         side[i] * (1.0 - u) + side[(i + 1) % TRACK_N] * u
     }
+
+    fn pit_limit(&self, station: f64, lat: f64) -> Option<f64> {
+        (self.has_dijon_pit_bay && lat > 0.0 && (station >= 257.0 || station <= 13.0)).then(|| {
+            if (280.3..=307.8).contains(&station) {
+                105.0
+            } else {
+                259.0
+            }
+        })
+    }
+
+    fn wall_segment(&self, track: &TrackData, at: &TrackQuery, side: f64) -> Option<WallSegment> {
+        if self.pit_limit(at.s, at.lat).is_some() {
+            return None;
+        }
+        let floor = at.s.floor();
+        let i = (floor as isize).rem_euclid(TRACK_N as isize) as usize;
+        let j = (i + 1) % TRACK_N;
+        if self.pit_limit(i as f64, at.lat).is_some() || self.pit_limit(j as f64, at.lat).is_some()
+        {
+            return None;
+        }
+        let widths = &self.sides[usize::from(at.lat > 0.0)];
+        if widths[i] == widths[j] {
+            return None;
+        }
+        // The offset endpoints are the same ones used to draw the corridor.
+        let x = track.pts_x[i] + side * widths[i] * track.norm_x[i];
+        let y = track.pts_y[i] + side * widths[i] * track.norm_y[i];
+        let dx = track.pts_x[j] + side * widths[j] * track.norm_x[j] - x;
+        let dy = track.pts_y[j] + side * widths[j] * track.norm_y[j] - y;
+        let length = dx.hypot(dy);
+        // On a tight bend a large offset can fold the wall chord back over
+        // the track. It no longer defines a forward-oriented side boundary.
+        if length <= 1e-9 || dx * at.tx + dy * at.ty <= length * 1e-6 {
+            return None;
+        }
+        Some(WallSegment {
+            x,
+            y,
+            nx: side * dy / length,
+            ny: -side * dx / length,
+        })
+    }
+}
+
+struct WallSegment {
+    x: f64,
+    y: f64,
+    nx: f64,
+    ny: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -143,7 +190,11 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         1.0
     };
     let grid_s = TRACK_N as f64 - 4.2 * scale - grid_index as f64 * 2.4 * scale;
-    let grid_lane = if grid_index.is_multiple_of(2) { -26.0 } else { 26.0 };
+    let grid_lane = if grid_index.is_multiple_of(2) {
+        -26.0
+    } else {
+        26.0
+    };
     let (x, y, angle) = ffi::track_sample_at_s(track, grid_s, grid_lane);
     let info = ffi::track_query(track, x, y, grid_s.floor() as i32);
     CarState {
@@ -168,13 +219,14 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         on_grass: false,
         grip: 1.0,
         drift_level: 0.0,
-        drift_charge: 0.0,
-        boost_timer: 0.0,
+        dynamics: Default::default(),
         prev_rl_x: 0.0,
         prev_rl_y: 0.0,
         prev_rr_x: 0.0,
         prev_rr_y: 0.0,
         has_prev_skid: false,
+        prev_wheel_pos: [[0.0; 2]; 4],
+        wheel_skidding: [false; 4],
         seg_idx: info.seg_idx,
         s: info.s,
         lat: info.lat,
@@ -200,12 +252,19 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         stall_index: grid_index as i32,
         ai_ticks: 0,
         ai_orders: 0,
+        ai_blocked_since_s: None,
+        ai_reverse_until_s: None,
         body_roll: 0.0,
         heave: 0.0,
         impact_at: -10.0,
         impact_gain: 0.0,
         on_kerb_last: false,
         roof_signal: 0,
+        elev_m: 0.0,
+        road_pitch_rad: 0.0,
+        road_roll_rad: 0.0,
+        surface_id: 17,
+        surface_name: "road",
     }
 }
 
@@ -217,161 +276,137 @@ pub struct CarBasis {
     pub abs_lat: f64,
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn step_car_dynamics(
     car: &mut CarState,
     track: &TrackData,
     barriers: &Barriers,
-    handling: &Mc3PhysicsParams,
+    gear: &RunningGear,
     slipstream: f64,
     sector_cap: f64,
     dt: f64,
-    fx: &mut Effects,
-    rng: &mut Rng,
 ) -> CarBasis {
-    car.wheel_angle = lerp(car.wheel_angle, car.steer * 0.46, (dt * 15.0).clamp(0.0, 1.0));
-    let fxv = car.angle.cos();
-    let fyv = car.angle.sin();
-    let rx = -fyv;
-    let ry = fxv;
-    let mut v_fwd = car.vx * fxv + car.vy * fyv;
-    let mut v_lat = car.vx * rx + car.vy * ry;
+    step_car_on_surface(
+        car,
+        track,
+        TrackSurface {
+            barriers,
+            route: None,
+            water: 0.0,
+        },
+        gear,
+        slipstream,
+        sector_cap,
+        dt,
+    )
+}
 
+pub(crate) struct TrackSurface<'a> {
+    pub barriers: &'a Barriers,
+    pub route: Option<&'a crate::track_catalog::RouteSpec>,
+    pub water: f64,
+}
+
+pub(crate) fn step_car_on_surface(
+    car: &mut CarState,
+    track: &TrackData,
+    surface: TrackSurface<'_>,
+    gear: &RunningGear,
+    slipstream: f64,
+    sector_cap: f64,
+    dt: f64,
+) -> CarBasis {
     let pre = ffi::track_query(track, car.x, car.y, car.seg_idx);
     car.seg_idx = pre.seg_idx;
     car.s = pre.s;
     car.lat = pre.lat;
-    car.on_grass = if barriers.is_dijon() {
+    car.on_grass = if surface.barriers.is_dijon() {
         pre.lat.abs() > ROAD_HALF_W + 6.0
     } else {
-        pre.lat.abs() > barriers.limit(pre.s, pre.lat) - 2.0
+        pre.lat.abs() > surface.barriers.limit(pre.s, pre.lat) - 2.0
     };
 
-    if car.boost_timer > 0.0 {
-        car.boost_timer -= dt;
-    }
-    let boost_add = if car.boost_timer > 0.0 {
-        handling.boost_bonus_u
-    } else {
-        0.0
-    };
-    let draft_add = slipstream.clamp(0.0, 1.0) * 28.0;
-    let max_fwd = sector_cap.min((handling.top_speed_u + boost_add + draft_add) * car.grip);
-    let accel_rate = handling.accel_rate * car.grip;
-    let brake_rate = handling.brake_rate * car.grip;
-    let max_rev = -215.0;
+    let gradient = surface
+        .route
+        .map_or([0.0; 2], |route| route.gradient_at(pre.s));
+    car.dynamics.road_station = Some(pre.s);
+    let mut road = crate::dynamics::Road::new(
+        car.grip,
+        car.on_grass,
+        slipstream,
+        sector_cap / WORLD_UNITS_PER_METER,
+        gradient,
+    )
+    .with_weather(surface.water, car.compound != 0);
 
-    car.braking_visual = false;
-    if car.throttle > 0.0 {
-        let headroom = (1.0 - (v_fwd / max_fwd.max(1.0)) * 0.82).clamp(0.14, 1.0);
-        v_fwd += car.throttle * accel_rate * headroom * dt;
-    }
-    if car.brake > 0.0 {
-        car.braking_visual = true;
-        if v_fwd > 18.0 {
-            v_fwd -= car.brake * brake_rate * dt;
-        } else {
-            v_fwd = (v_fwd - car.brake * 430.0 * dt).max(max_rev);
+    // Sample individual corner surfaces [FL, FR, RL, RR] for 4-wheel cars so two wheels
+    // on a curb or off-track grass generate authentic split-mu braking yaw and curb roll.
+    if !gear.is_motorcycle {
+        let positions = crate::chassis_suspension::wheel_body_positions(
+            gear.wheelbase_m,
+            gear.front_weight,
+            gear.effective_front_track_m(),
+            gear.rear_track_m.max(0.5),
+        );
+        let tires = gear.effective_tires();
+        let (sin_a, cos_a) = car.angle.sin_cos();
+        let speed_scale = (car.speed / 120.0).clamp(0.0, 1.5);
+        let mut corners = [crate::dynamics::CornerSurface::default(); 4];
+        for (i, [bx, by]) in positions.into_iter().enumerate() {
+            let wx = car.x + (bx * cos_a - by * sin_a) * WORLD_UNITS_PER_METER;
+            let wy = car.y + (bx * sin_a + by * cos_a) * WORLD_UNITS_PER_METER;
+            let q = ffi::track_query(track, wx, wy, car.seg_idx);
+            let abs_lat = q.lat.abs();
+            corners[i] = if surface.barriers.is_dijon() {
+                if abs_lat > ROAD_HALF_W + 6.0 {
+                    crate::dynamics::CornerSurface {
+                        on_grass: true,
+                        on_curb: false,
+                        grip_multiplier: tires.grass_grip_scale,
+                        rolling_multiplier: 3.0,
+                        curb_bump_mps2: 0.0,
+                    }
+                } else if abs_lat > ROAD_HALF_W {
+                    crate::dynamics::CornerSurface {
+                        on_grass: false,
+                        on_curb: true,
+                        grip_multiplier: 0.90,
+                        rolling_multiplier: 1.25,
+                        curb_bump_mps2: (q.s * 0.55).sin() * 2.2 * speed_scale,
+                    }
+                } else {
+                    crate::dynamics::CornerSurface::default()
+                }
+            } else {
+                let lim = surface.barriers.limit(q.s, q.lat);
+                if abs_lat > lim - 2.0 {
+                    crate::dynamics::CornerSurface {
+                        on_grass: true,
+                        on_curb: false,
+                        grip_multiplier: tires.grass_grip_scale,
+                        rolling_multiplier: 3.0,
+                        curb_bump_mps2: 0.0,
+                    }
+                } else if abs_lat > lim - 4.5 {
+                    crate::dynamics::CornerSurface {
+                        on_grass: false,
+                        on_curb: true,
+                        grip_multiplier: 0.92,
+                        rolling_multiplier: 1.20,
+                        curb_bump_mps2: (q.s * 0.45).sin() * 1.5 * speed_scale,
+                    }
+                } else {
+                    crate::dynamics::CornerSurface::default()
+                }
+            };
         }
-    }
-    if car.handbrake {
-        car.braking_visual = true;
-        v_fwd *= (-0.85 * dt).exp();
+        road = road.with_corners(corners);
     }
 
-    let total_spd = v_fwd.hypot(v_lat);
-    let low_ramp = (total_spd / 85.0).clamp(0.0, 1.0);
-    let high_taper = 1.0 - 0.26 * (total_spd / handling.top_speed_u.max(500.0)).clamp(0.0, 1.0);
-    let rev_dir = if v_fwd >= -12.0 { 1.0 } else { -1.0 };
-    let drift_boost = if car.handbrake { 1.3 } else { 1.0 };
-    let target_ang_vel =
-        car.steer * rev_dir * handling.max_ang_vel * low_ramp * high_taper * drift_boost;
-    car.ang_vel = lerp(
-        car.ang_vel,
-        target_ang_vel,
-        (dt * if car.handbrake {
-            handling.yaw_settle_hb
-        } else {
-            handling.yaw_settle
-        })
-        .clamp(0.0, 1.0),
-    );
-    car.angle = norm_angle(car.angle + car.ang_vel * dt);
-
-    let nfx = car.angle.cos();
-    let nfy = car.angle.sin();
-    let nrx = -nfy;
-    let nry = nfx;
-    if car.handbrake && car.steer.abs() > 0.1 && v_fwd > 130.0 {
-        v_lat -= car.steer * handling.hb_kick * dt;
-    }
-    let draft_cut = 1.0 - slipstream.clamp(0.0, 1.0) * handling.slipstream_drag_cut;
-    let mut fwd_drag = if car.throttle > 0.0 {
-        handling.fwd_drag_on * draft_cut
-    } else {
-        1.15
-    };
-    if car.on_grass {
-        // Scaled by MC3 physicslib/grass.physicst surface friction
-        fwd_drag += 2.65 * (1.0 / handling.grass_friction.max(0.5));
-    }
-    let lat_grip = if car.handbrake {
-        handling.lat_grip_hb
-    } else if car.on_grass {
-        4.1 * handling.grass_friction
-    } else if v_lat.abs() > 135.0 {
-        handling.lat_grip_slide
-    } else {
-        handling.lat_grip_base
-    };
-    v_fwd *= (-fwd_drag * dt).exp();
-    v_lat *= (-lat_grip * car.grip * dt).exp();
-    v_fwd = v_fwd.clamp(max_rev, max_fwd + 55.0);
-
-    let abs_lat = v_lat.abs();
-    let slip_ratio = if total_spd > 60.0 {
-        (abs_lat / 210.0).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    let target_drift = if car.handbrake && total_spd > 140.0 {
-        slip_ratio.max(0.65)
-    } else {
-        slip_ratio
-    };
-    car.drift_level = lerp(car.drift_level, target_drift, (dt * 12.0).clamp(0.0, 1.0));
-    if !car.on_grass && car.drift_level > 0.45 && v_fwd > 180.0 {
-        car.drift_charge = (car.drift_charge + dt).min(1.2);
-    } else {
-        if car.drift_charge > 0.42 && !car.handbrake && car.throttle > 0.0 && !car.on_grass {
-            car.boost_timer = handling.boost_dur_s;
-            for p in 0..6 {
-                fx.spawn_particle(
-                    car.x - nfx * 24.0,
-                    car.y - nfy * 24.0,
-                    -nfx * (120.0 + rng.next_f64() * 90.0) + (rng.next_f64() - 0.5) * 45.0,
-                    -nfy * (120.0 + rng.next_f64() * 90.0) + (rng.next_f64() - 0.5) * 45.0,
-                    4.0 + rng.next_f64() * 3.0,
-                    0.24,
-                    if p % 2 == 0 {
-                        COL_BOOST_ORANGE
-                    } else {
-                        COL_BOOST_BLUE
-                    },
-                );
-            }
-        }
-        car.drift_charge = 0.0;
-    }
-
-    car.v_fwd = v_fwd;
-    car.v_lat = v_lat;
-    car.vx = nfx * v_fwd + nrx * v_lat;
-    car.vy = nfy * v_fwd + nry * v_lat;
-    car.speed = car.vx.hypot(car.vy);
-    car.x += car.vx * dt;
-    car.y += car.vy * dt;
-
+    crate::dynamics::advance_on_road(car, gear, road, dt);
+    let (nfy, nfx) = car.angle.sin_cos();
+    let (nrx, nry) = (-nfy, nfx);
+    let abs_lat = car.v_lat.abs();
+    car.drift_level = (car.dynamics.rear_slip_rad.abs() / 0.40).clamp(0., 1.);
     CarBasis {
         nfx,
         nfy,
@@ -381,19 +416,110 @@ pub fn step_car_dynamics(
     }
 }
 
-pub fn emit_tire_effects(car: &mut CarState, basis: &CarBasis, fx: &mut Effects, rng: &mut Rng) {
-    let rear_x = car.x - basis.nfx * 15.0;
-    let rear_y = car.y - basis.nfy * 15.0;
-    let rl_x = rear_x - basis.nrx * 9.5;
-    let rl_y = rear_y - basis.nry * 9.5;
-    let rr_x = rear_x + basis.nrx * 9.5;
-    let rr_y = rear_y + basis.nry * 9.5;
+pub fn emit_tire_effects(
+    car: &mut CarState,
+    gear: &RunningGear,
+    basis: &CarBasis,
+    fx: &mut Effects,
+    rng: &mut Rng,
+) {
+    if !gear.is_motorcycle {
+        let positions = crate::chassis_suspension::wheel_body_positions(
+            gear.wheelbase_m,
+            gear.front_weight,
+            gear.effective_front_track_m(),
+            gear.rear_track_m.max(0.5),
+        );
+        let (sin_a, cos_a) = car.angle.sin_cos();
+        let mut any_skid = false;
+        for (i, [bx, by]) in positions.into_iter().enumerate() {
+            let wx = car.x + (bx * cos_a - by * sin_a) * WORLD_UNITS_PER_METER;
+            let wy = car.y + (bx * sin_a + by * cos_a) * WORLD_UNITS_PER_METER;
+            let w = car.dynamics.wheels[i];
+            let lockup = w.locked && car.speed > 25.0;
+            let wheelspin = w.slip_ratio.abs() > 0.28 && car.speed > 18.0;
+            let slide = w.slip_angle_rad.abs() > 0.24 && car.speed > 55.0;
+            let overheated_slip = w.temp_c > 112.0
+                && (w.slip_ratio.abs() > 0.14 || w.slip_angle_rad.abs() > 0.14)
+                && car.speed > 35.0;
+            let legacy_rear = i >= 2
+                && (basis.abs_lat > 78.0 || (car.handbrake && car.speed > 115.0));
+            let skidding = !w.on_grass && (lockup || wheelspin || slide || overheated_slip || legacy_rear);
+
+            if skidding {
+                any_skid = true;
+                let intensity = (if lockup { 0.95_f64 } else { 0.0_f64 })
+                    .max((w.slip_ratio.abs() - 0.18) * 1.4)
+                    .max((w.slip_angle_rad.abs() - 0.18) * 2.0)
+                    .max(car.drift_level)
+                    .clamp(0.2, 1.0);
+                if car.wheel_skidding[i] {
+                    let sk_alpha = (0.18 + intensity * 0.38).clamp(0.16, 0.56);
+                    fx.add_skid(
+                        car.prev_wheel_pos[i][0],
+                        car.prev_wheel_pos[i][1],
+                        wx,
+                        wy,
+                        sk_alpha,
+                    );
+                }
+                let heat_boost = ((w.temp_c - 95.0) / 40.0).clamp(0.0, 0.45);
+                let smoke_prob = (if lockup { 0.80 } else { 0.42 } + heat_boost).min(0.92);
+                if rng.next_f64() < smoke_prob {
+                    fx.spawn_particle(
+                        wx + (rng.next_f64() - 0.5) * 6.0,
+                        wy + (rng.next_f64() - 0.5) * 6.0,
+                        -car.vx * 0.14 + (rng.next_f64() - 0.5) * 34.0,
+                        -car.vy * 0.14 + (rng.next_f64() - 0.5) * 34.0,
+                        4.2 + intensity * 4.5 + rng.next_f64() * 3.5,
+                        0.40 + heat_boost * 0.25,
+                        COL_TIRE_SMOKE,
+                    );
+                }
+            }
+            if w.on_grass && car.speed > 45.0 && rng.next_f64() < 0.55 {
+                let col = if rng.next_f64() < 0.55 {
+                    COL_TURF_GREEN
+                } else {
+                    COL_TURF_BROWN
+                };
+                fx.spawn_particle(
+                    wx + (rng.next_f64() - 0.5) * 8.0,
+                    wy + (rng.next_f64() - 0.5) * 8.0,
+                    -car.vx * 0.25 + (rng.next_f64() - 0.5) * 65.0,
+                    -car.vy * 0.25 + (rng.next_f64() - 0.5) * 65.0,
+                    3.0 + rng.next_f64() * 3.0,
+                    0.35,
+                    col,
+                );
+            }
+            car.prev_wheel_pos[i] = [wx, wy];
+            car.wheel_skidding[i] = skidding;
+        }
+        car.prev_rl_x = car.prev_wheel_pos[2][0];
+        car.prev_rl_y = car.prev_wheel_pos[2][1];
+        car.prev_rr_x = car.prev_wheel_pos[3][0];
+        car.prev_rr_y = car.prev_wheel_pos[3][1];
+        car.has_prev_skid = any_skid;
+        return;
+    }
+
+    let rear_axle = gear.wheelbase_m * gear.front_weight * WORLD_UNITS_PER_METER;
+    let half_track = gear.rear_track_m * 0.5 * WORLD_UNITS_PER_METER;
+    let rear_x = car.x - basis.nfx * rear_axle;
+    let rear_y = car.y - basis.nfy * rear_axle;
+    let rl_x = rear_x - basis.nrx * half_track;
+    let rl_y = rear_y - basis.nry * half_track;
+    let rr_x = rear_x + basis.nrx * half_track;
+    let rr_y = rear_y + basis.nry * half_track;
     let leaving_skids =
         !car.on_grass && (basis.abs_lat > 78.0 || (car.handbrake && car.speed > 115.0));
     if leaving_skids && car.has_prev_skid {
         let sk_alpha = (0.18 + car.drift_level * 0.38).clamp(0.16, 0.52);
         fx.add_skid(car.prev_rl_x, car.prev_rl_y, rl_x, rl_y, sk_alpha);
-        fx.add_skid(car.prev_rr_x, car.prev_rr_y, rr_x, rr_y, sk_alpha);
+        if half_track > 0.0 {
+            fx.add_skid(car.prev_rr_x, car.prev_rr_y, rr_x, rr_y, sk_alpha);
+        }
         if rng.next_f64() < 0.75 {
             fx.spawn_particle(
                 rear_x + (rng.next_f64() - 0.5) * 14.0,
@@ -434,54 +560,112 @@ pub fn resolve_barrier_collision(
     car: &mut CarState,
     track: &TrackData,
     barriers: &Barriers,
+    gear: &RunningGear,
     basis: &CarBasis,
     fx: &mut Effects,
     rng: &mut Rng,
 ) -> (TrackQuery, f64) {
+    let track_query = resolve_wall_pose(car, track, barriers, gear, basis);
+    let impact = car
+        .dynamics
+        .wall_strike
+        .map_or(0.0, |strike| emit_wall_strike(strike, fx, rng));
+    (track_query, impact)
+}
+
+pub(crate) fn resolve_wall_pose(
+    car: &mut CarState,
+    track: &TrackData,
+    barriers: &Barriers,
+    gear: &RunningGear,
+    basis: &CarBasis,
+) -> TrackQuery {
+    car.dynamics.wall_strike = None;
     let tk = ffi::track_query(track, car.x, car.y, car.seg_idx);
     car.seg_idx = tk.seg_idx;
     car.s = tk.s;
     car.lat = tk.lat;
-    let ext = (basis.nfx * tk.nx + basis.nfy * tk.ny).abs() * (CAR_LEN * 0.46)
-        + (basis.nrx * tk.nx + basis.nry * tk.ny).abs() * (CAR_WID * 0.48);
-    let max_lat = barriers.limit(tk.s, tk.lat) - ext;
-    if tk.lat.abs() <= max_lat {
-        return (tk, 0.0);
+    let side = if tk.lat >= 0.0 { 1.0 } else { -1.0 };
+    let wall = barriers.wall_segment(track, &tk, side);
+    let (nx, ny) = wall
+        .as_ref()
+        .map_or((-side * tk.nx, -side * tk.ny), |wall| (wall.nx, wall.ny));
+    let (tx, ty) = (-ny, nx);
+    let contact = crate::barrier_impact::WallContact::new(
+        basis.nfx * nx + basis.nfy * ny,
+        basis.nfx * tx + basis.nfy * ty,
+        gear.length_m,
+        gear.width_m,
+    ).with_center_offset(
+        basis.nfx * nx + basis.nfy * ny,
+        basis.nfx * tx + basis.nfy * ty,
+        gear.body_center_offset_m(),
+    );
+    let scale = WORLD_UNITS_PER_METER;
+    let penetration = if let Some(wall) = wall {
+        let separation = (car.x - wall.x) * nx + (car.y - wall.y) * ny;
+        contact.extent_m * scale - separation
+    } else {
+        tk.lat.abs() - (barriers.limit(tk.s, tk.lat) - contact.extent_m * scale)
+    };
+    if penetration <= 0.0 {
+        return tk;
     }
 
-    let sign = if tk.lat >= 0.0 { 1.0 } else { -1.0 };
-    let pen = tk.lat.abs() - max_lat;
-    car.x -= tk.nx * sign * (pen + 0.5);
-    car.y -= tk.ny * sign * (pen + 0.5);
-    car.lat = sign * max_lat;
-    let vn = (car.vx * tk.nx + car.vy * tk.ny) * sign;
-    if vn <= 0.0 {
-        return (tk, 0.0);
-    }
-
-    let vt = car.vx * tk.tx + car.vy * tk.ty;
-    let bounce_vn = -(vn * 0.48).max(38.0) * sign;
-    let scraped_vt = vt * 0.84;
-    car.vx = tk.tx * scraped_vt + tk.nx * bounce_vn;
-    car.vy = tk.ty * scraped_vt + tk.ny * bounce_vn;
+    car.x += nx * penetration;
+    car.y += ny * penetration;
+    let tk = ffi::track_query(track, car.x, car.y, tk.seg_idx);
+    car.seg_idx = tk.seg_idx;
+    car.s = tk.s;
+    car.lat = tk.lat;
+    let Some(impact) = contact.resolve(
+        (car.vx * nx + car.vy * ny) / scale,
+        (car.vx * tx + car.vy * ty) / scale,
+        car.ang_vel,
+        gear.operating_mass_kg(),
+        gear.yaw_inertia_kg_m2(),
+    ) else {
+        return tk;
+    };
+    car.vx += scale * (nx * impact.delta_normal_mps + tx * impact.delta_tangent_mps);
+    car.vy += scale * (ny * impact.delta_normal_mps + ty * impact.delta_tangent_mps);
+    car.ang_vel += impact.delta_yaw_rad_s;
     car.speed = car.vx.hypot(car.vy);
-    let diff = norm_angle(tk.ty.atan2(tk.tx) - car.angle);
-    if diff.abs() < PI * 0.65 {
-        car.angle = norm_angle(car.angle + diff * 0.24);
-    }
-    let impact_norm = (vn / 320.0).clamp(0.0, 1.0);
+    car.v_fwd = car.vx * basis.nfx + car.vy * basis.nfy;
+    car.v_lat = car.vx * basis.nrx + car.vy * basis.nry;
+    let point_world_m = [
+        car.x / scale + tx * impact.contact_tangent_m - nx * contact.extent_m,
+        car.y / scale + ty * impact.contact_tangent_m - ny * contact.extent_m,
+    ];
+    car.dynamics.wall_strike = Some(crate::barrier_impact::WallStrike {
+        point_world_m,
+        inward_normal_world: [nx, ny],
+        approaching_mps: impact.approaching_mps,
+        normal_impulse_ns: gear.operating_mass_kg() * impact.delta_normal_mps,
+        tangent_impulse_ns: gear.operating_mass_kg() * impact.delta_tangent_mps,
+        angular_impulse_z_nms: gear.yaw_inertia_kg_m2() * impact.delta_yaw_rad_s,
+    });
+    tk
+}
+
+pub(crate) fn emit_wall_strike(
+    strike: crate::barrier_impact::WallStrike,
+    fx: &mut Effects,
+    rng: &mut Rng,
+) -> f64 {
+    let impact_norm = (strike.approaching_mps * WORLD_UNITS_PER_METER / 320.0).clamp(0.0, 1.0);
     if impact_norm <= 0.1 {
-        return (tk, 0.0);
+        return 0.0;
     }
 
-    let hit_x = car.x + tk.nx * sign * ext;
-    let hit_y = car.y + tk.ny * sign * ext;
+    let [hit_x, hit_y] = strike.point_world_m.map(|v| v * WORLD_UNITS_PER_METER);
+    let [nx, ny] = strike.inward_normal_world;
     for sp in 0..7 {
         fx.spawn_particle(
             hit_x,
             hit_y,
-            -tk.nx * sign * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
-            -tk.ny * sign * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
+            nx * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
+            ny * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
             2.5 + rng.next_f64() * 2.0,
             0.26,
             if sp % 2 == 0 {
@@ -491,85 +675,185 @@ pub fn resolve_barrier_collision(
             },
         );
     }
-    (tk, impact_norm)
+    impact_norm
 }
 
 #[cfg(test)]
-mod tests {
+mod barrier_tests {
     use super::*;
-    use crate::mc3_handling::mc3_handling_catalog;
+    use crate::{CAR_DEFS, car_catalog};
+
+    fn straight_track() -> TrackData {
+        let segment = 3.0 * WORLD_UNITS_PER_METER;
+        let edge = (TRACK_N / 4) as f64 * segment;
+        let mut track = TrackData {
+            seg_len: segment,
+            total_len: TRACK_N as f64 * segment,
+            max_x: edge,
+            max_y: edge,
+            ..Default::default()
+        };
+        for i in 0..TRACK_N {
+            let d = (i % (TRACK_N / 4)) as f64 * segment;
+            let (x, y, tx, ty) = match i / (TRACK_N / 4) {
+                0 => (d, 0.0, 1.0, 0.0),
+                1 => (edge, d, 0.0, 1.0),
+                2 => (edge - d, edge, -1.0, 0.0),
+                _ => (0.0, edge - d, 0.0, -1.0),
+            };
+            track.pts_x[i] = x;
+            track.pts_y[i] = y;
+            track.tan_x[i] = tx;
+            track.tan_y[i] = ty;
+            track.norm_x[i] = -ty;
+            track.norm_y[i] = tx;
+        }
+        track
+    }
 
     #[test]
-    fn mc3_physics_differentiates_hummer_charger_murcielago_and_ducati() {
-        let mut rt = frankenrace_runtimes::Runtimes::new(None).expect("Runtimes");
-        let track = rt.build_track();
-        let barriers = Barriers::load();
-        let hcat = mc3_handling_catalog();
-
-        let p_hummer = hcat
-            .by_mc3_code("vp_hummer_02")
-            .expect("hummer")
-            .to_sim_params(hcat.grass_friction);
-        let p_charger = hcat
-            .by_mc3_code("vp_charger_69")
-            .expect("charger")
-            .to_sim_params(hcat.grass_friction);
-        let p_murc = hcat
-            .by_mc3_code("vp_murcielago_04")
-            .expect("murcielago")
-            .to_sim_params(hcat.grass_friction);
-        let p_ducati = hcat
-            .by_mc3_code("vp_ducati_999r_04")
-            .expect("ducati")
-            .to_sim_params(hcat.grass_friction);
-
-        // 1. Straight-line acceleration test: 1.5s full throttle from standstill
-        let run_accel = |params: &Mc3PhysicsParams, slipstream: f64| -> f64 {
-            let mut car = create_car(&track, CAR_DEFS[3], 0);
-            car.throttle = 1.0;
-            let mut fx = Effects::default();
-            let mut rng = Rng::new(7);
-            for _ in 0..90 {
-                step_car_dynamics(&mut car, &track, &barriers, params, slipstream, CLEAR_SPEED_CAP, 1.0 / 60.0, &mut fx, &mut rng);
-            }
-            car.v_fwd
+    fn tapered_barriers_project_and_resolve_with_the_same_inward_normal() {
+        let track = straight_track();
+        let scale = WORLD_UNITS_PER_METER;
+        let mut gear = car_catalog().cars[0].running_gear();
+        gear.is_motorcycle = false;
+        gear.length_m = 4.0;
+        gear.width_m = 1.8;
+        gear.wheelbase_m = 2.5;
+        gear.front_weight = 0.5;
+        let basis = CarBasis {
+            nfx: 1.0,
+            nfy: 0.0,
+            nrx: 0.0,
+            nry: 1.0,
+            abs_lat: 0.0,
         };
-        let v_hummer = run_accel(&p_hummer, 0.0);
-        let v_murc = run_accel(&p_murc, 0.0);
-        let v_ducati = run_accel(&p_ducati, 0.0);
-        let v_murc_draft = run_accel(&p_murc, 1.0);
+
+        for slope in [-0.1_f64, 0.0, 0.1] {
+            let widths = (0..TRACK_N)
+                .map(|i| (12.0 + (3.0 * i as f64 - 120.0) * slope).clamp(5.0, 20.0) * scale)
+                .collect();
+            let barriers = Barriers::from_symmetric(widths, false);
+            for (side, front_share) in [(-1.0, 0.25), (1.0, 0.75)] {
+                gear.front_overhang_fraction = Some(front_share);
+                let mut car = create_car(&track, CAR_DEFS[0], 0);
+                car.x = 120.25 * scale;
+                car.y = side * 11.25 * scale;
+                car.angle = 0.0;
+                car.vx = 20.0 * scale;
+                car.vy = 0.0;
+                car.seg_idx = 40;
+                let start_x = car.x;
+                let (sample, _) = resolve_barrier_collision(
+                    &mut car,
+                    &track,
+                    &barriers,
+                    &gear,
+                    &basis,
+                    &mut Effects::default(),
+                    &mut Rng::new(1),
+                );
+                let expected = ffi::track_query(&track, car.x, car.y, sample.seg_idx);
+                assert_eq!(car.s, expected.s);
+                assert_eq!(sample.s, expected.s);
+                assert_eq!(sample.lat, expected.lat);
+                let hypot = slope.hypot(1.0);
+                let nx = slope / hypot;
+                let ny = -side / hypot;
+                let clearance = (car.x / scale - 120.0) * nx + (car.y / scale - side * 12.0) * ny;
+                let overhang = gear.length_m - gear.wheelbase_m;
+                let nose = 0.5 * gear.wheelbase_m + front_share * overhang;
+                let tail = nose - gear.length_m;
+                let extent = -(nose * nx).min(tail * nx) + 0.5 * gear.width_m * ny.abs();
+                assert!((clearance - extent).abs() < 1e-10, "{slope}, {side}");
+                if slope < 0.0 {
+                    assert!(car.x < start_x && car.vx < 20.0 * scale);
+                    assert!(car.vy * side < 0.0);
+                    let strike = car.dynamics.wall_strike.unwrap();
+                    assert!((strike.approaching_mps + 20.0 * nx).abs() < 1e-10);
+                } else {
+                    assert_eq!(car.vx, 20.0 * scale);
+                    assert_eq!(car.vy, 0.0);
+                    assert!(car.dynamics.wall_strike.is_none());
+                    if slope == 0.0 {
+                        assert_eq!(car.x, start_x);
+                    } else {
+                        assert!(car.x > start_x);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pit_step_and_folded_offset_keep_centerline_projection() {
+        let mut track = straight_track();
+        let mut widths = vec![200.0; TRACK_N];
+        widths[40] = 200.0;
+        widths[41] = 240.0;
+        widths[280] = 220.0;
+        widths[281] = 240.0;
+        let barriers = Barriers::from_symmetric(widths, true);
+        let pit = TrackQuery {
+            s: 280.31,
+            lat: 1.0,
+            ..Default::default()
+        };
+        assert_eq!(barriers.limit(280.29, 1.0), 259.0);
+        assert_eq!(barriers.limit(pit.s, pit.lat), 105.0);
+        assert!(barriers.wall_segment(&track, &pit, 1.0).is_none());
+        let mouth = TrackQuery { s: 13.01, ..pit };
+        assert!(barriers.wall_segment(&track, &mouth, 1.0).is_none());
+
+        track.norm_x[41] = -1.0;
+        track.norm_y[41] = 0.0;
+        let folded = TrackQuery {
+            s: 40.5,
+            lat: 1.0,
+            tx: 1.0,
+            ny: 1.0,
+            ..Default::default()
+        };
+        assert!(barriers.wall_segment(&track, &folded, 1.0).is_none());
+    }
+
+    #[test]
+    fn per_wheel_lockup_and_grass_emit_localized_skids_and_particles() {
+        let track = straight_track();
+        let mut car = create_car(&track, crate::CAR_DEFS[0], 0);
+        let gear = crate::car_catalog()
+            .by_id("gran-turismo-4/gt4_bmw_0005")
+            .unwrap()
+            .running_gear();
+        car.speed = 180.0;
+        car.vx = 180.0;
+        car.angle = 0.0;
+        car.dynamics.wheels[0].locked = true;
+        car.dynamics.wheels[0].temp_c = 122.0;
+        car.dynamics.wheels[1].on_grass = true;
+        let basis = CarBasis {
+            nfx: 1.0,
+            nfy: 0.0,
+            nrx: 0.0,
+            nry: 1.0,
+            abs_lat: 0.0,
+        };
+        let mut fx = Effects::default();
+        let mut rng = Rng::new(7);
+        for step in 0..8 {
+            car.x += 5.0 * f64::from(step > 0);
+            emit_tire_effects(&mut car, &gear, &basis, &mut fx, &mut rng);
+        }
+        assert!(car.wheel_skidding[0], "locked FL tire must leave skidmarks");
+        assert!(!car.wheel_skidding[1], "off-track FR tire must not leave tarmac skidmarks");
+        assert!(!fx.skids.is_empty(), "locked front wheel must generate skid segments");
         assert!(
-            v_ducati > v_hummer + 60.0 && v_murc > v_hummer + 55.0,
-            "expected exotic/superbike to out-accelerate Hummer: hummer={v_hummer:.1}, murc={v_murc:.1}, ducati={v_ducati:.1}"
+            fx.particles.iter().any(|p| p.color_id == COL_TIRE_SMOKE),
+            "locked hot front wheel must emit tire smoke"
         );
         assert!(
-            v_murc_draft > v_murc + 5.0,
-            "expected MC3 slipstream draft to boost speed: clean={v_murc:.1}, draft={v_murc_draft:.1}"
-        );
-
-        // 2. Handbrake drift slip test: muscle car ('69 Charger) kicks wider slip than planted AWD Murcielago
-        let run_drift = |params: &Mc3PhysicsParams| -> f64 {
-            let mut car = create_car(&track, CAR_DEFS[3], 0);
-            car.vx = car.angle.cos() * 420.0;
-            car.vy = car.angle.sin() * 420.0;
-            car.speed = 420.0;
-            car.throttle = 0.6;
-            car.steer = 1.0;
-            car.handbrake = true;
-            let mut fx = Effects::default();
-            let mut rng = Rng::new(11);
-            let mut peak_lat = 0.0f64;
-            for _ in 0..35 {
-                step_car_dynamics(&mut car, &track, &barriers, params, 0.0, CLEAR_SPEED_CAP, 1.0 / 60.0, &mut fx, &mut rng);
-                peak_lat = peak_lat.max(car.v_lat.abs());
-            }
-            peak_lat
-        };
-        let slip_charger = run_drift(&p_charger);
-        let slip_murc = run_drift(&p_murc);
-        assert!(
-            slip_charger > slip_murc + 15.0,
-            "expected loose '69 Charger to drift wider than planted Murcielago: charger={slip_charger:.1}, murc={slip_murc:.1}"
+            fx.particles.iter().any(|p| p.color_id == COL_TURF_GREEN || p.color_id == COL_TURF_BROWN),
+            "off-track right wheel must spray turf particles"
         );
     }
 }

@@ -1,0 +1,28 @@
+{
+  "same_market_period_radius_checks": [
+    {
+      "family": "Caldina",
+      "grade": "GT-FOUR",
+      "month": "200209",
+      "radius_m": 5.5,
+      "source": "https://global.toyota/en/detail/1993584",
+      "locator": "2002-09-13 original Japanese release, 車両寸法 ＧＴ－ＦＯＵＲ, 最小回転半径(m)"
+    },
+    {
+      "family": "Voltz",
+      "grade": "S",
+      "month": "200208",
+      "radius_m": 5.4,
+      "source": "https://global.toyota/en/detail/210803",
+      "locator": "2002-08-20 original Japanese-market release, VOLTZ Specifications, S 2WD (FF), Minimum turning radius(m)"
+    },
+    {
+      "family": "Prius",
+      "grade": "G Touring Selection",
+      "month": "200309",
+      "radius_m": 5.1,
+      "source": "https://global.toyota/jp/newsroom/toyota/21784409.html",
+      "locator": "2003-09-01 original Japanese launch explicitly covers G Touring Selection with 195/55R16 tires, then gives common model-range value 5.1 m under 車両寸法 等; dedicated exact trim separately reports the same 5.1 m"
+    }
+  ]
+}

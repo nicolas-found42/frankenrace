@@ -10,6 +10,7 @@ use crate::physics::{Barriers, norm_angle};
 use crate::types::{LightMode, TRACK_N};
 
 pub const MAP_CATALOG_JSON: &str = include_str!("../../../assets/maps/catalog.json");
+pub const GT4_ROUTES_JSON: &str = include_str!("../../../assets/maps/gt4_routes.json");
 pub const DIJON_ROUTE_ID: &str = "dijon-prenois";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,16 +20,18 @@ pub enum CityFilter {
     Atlanta,
     Detroit,
     Tokyo,
+    Gt4,
     Dijon,
 }
 
 impl CityFilter {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::All,
         Self::SanDiego,
         Self::Atlanta,
         Self::Detroit,
         Self::Tokyo,
+        Self::Gt4,
         Self::Dijon,
     ];
 
@@ -39,6 +42,7 @@ impl CityFilter {
             Self::Atlanta => Some("atlanta"),
             Self::Detroit => Some("detroit"),
             Self::Tokyo => Some("tokyo"),
+            Self::Gt4 => Some("gt4"),
             Self::Dijon => Some(DIJON_ROUTE_ID),
         }
     }
@@ -50,17 +54,19 @@ impl CityFilter {
             Self::Atlanta => "ATL",
             Self::Detroit => "DET",
             Self::Tokyo => "TKY",
+            Self::Gt4 => "GT4",
             Self::Dijon => "DIJ",
         }
     }
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "All cities",
+            Self::All => "All circuits",
             Self::SanDiego => "San Diego (MC3)",
             Self::Atlanta => "Atlanta (MC3)",
             Self::Detroit => "Detroit (MC3)",
             Self::Tokyo => "Tokyo (MC3)",
+            Self::Gt4 => "Gran Turismo 4 Circuits",
             Self::Dijon => "Dijon-Prenois",
         }
     }
@@ -75,6 +81,7 @@ impl CityFilter {
             "atlanta" | "atl" => Self::Atlanta,
             "detroit" | "det" => Self::Detroit,
             "tokyo" | "tky" => Self::Tokyo,
+            "gt4" => Self::Gt4,
             "dijon-prenois" | "dijon" | "dij" => Self::Dijon,
             _ => Self::All,
         }
@@ -162,6 +169,9 @@ pub struct RouteSpec {
     pub min_cos: f64,
     pub pts_x_m: Vec<f64>,
     pub pts_z_m: Vec<f64>,
+    /// Smoothed source-game AIB centerline heights at the same stations as X/Z.
+    #[serde(default)]
+    pub elevation_m: Vec<f64>,
     pub half_w_m: Vec<f64>,
 }
 
@@ -170,9 +180,71 @@ impl RouteSpec {
         self.id == DIJON_ROUTE_ID
     }
 
+    /// Signed rise per horizontal meter in the direction of increasing station.
+    pub(crate) fn grade_at(&self, station: f64) -> f64 {
+        self.elevation_and_grade_at(station).map_or(0.0, |(_, grade)| grade)
+    }
+
+    pub(crate) fn gradient_at(&self, station: f64) -> [f64; 2] {
+        let grade = self.grade_at(station);
+        if grade == 0.0 {
+            return [0.0; 2];
+        }
+        let i = station.rem_euclid(TRACK_N as f64) as usize % TRACK_N;
+        let next = (i + 1) % TRACK_N;
+        let dx = self.pts_x_m[next] - self.pts_x_m[i];
+        let dz = self.pts_z_m[next] - self.pts_z_m[i];
+        let length = dx.hypot(dz);
+        // TrackQuery.s projects onto this chord. Its smoothed steering tangent
+        // can differ and would do work along a constant-height cross-section.
+        [grade * dx / length, grade * dz / length]
+    }
+
+    /// Source-game elevation and signed grade at a fractional track station.
+    pub fn elevation_and_grade_at(&self, station: f64) -> Option<(f64, f64)> {
+        if self.elevation_m.len() != TRACK_N
+            || self.pts_x_m.len() != TRACK_N || self.pts_z_m.len() != TRACK_N
+            || !station.is_finite()
+        {
+            return None;
+        }
+        let station = station.rem_euclid(TRACK_N as f64);
+        let i = station as usize % TRACK_N;
+        let t = station.fract();
+        let prev = (i + TRACK_N - 1) % TRACK_N;
+        let next = (i + 1) % TRACK_N;
+        let after = (i + 2) % TRACK_N;
+        let distance = |a: usize, b: usize| {
+            (self.pts_x_m[b] - self.pts_x_m[a]).hypot(self.pts_z_m[b] - self.pts_z_m[a])
+        };
+        let secant = |a: usize, b: usize, distance: f64| {
+            if distance > 0.0 {
+                (self.elevation_m[b] - self.elevation_m[a]) / distance
+            } else {
+                0.0
+            }
+        };
+        let length = distance(i, next);
+        let current = secant(i, next, length);
+        let start = monotone_grade(secant(prev, i, distance(prev, i)), current);
+        let end = monotone_grade(current, secant(next, after, distance(next, after)));
+        let t2 = t * t;
+        let shape = t2 * (3.0 - 2.0 * t);
+        let elevation = self.elevation_m[i] * (1.0 - shape) + self.elevation_m[next] * shape
+            + length * (t * (1.0 - t).powi(2) * start + t2 * (t - 1.0) * end);
+        // Derivative of cubic Hermite height interpolation. Neighboring segments
+        // share station derivatives and reach zero grade at height extrema.
+        let grade = 6.0 * t * (1.0 - t) * current
+            + (1.0 - t) * (1.0 - 3.0 * t) * start
+            + t * (3.0 * t - 2.0) * end;
+        Some((elevation, grade))
+    }
+
     pub fn source_badge(&self) -> &'static str {
         if self.source == "aib-grid" || self.source == "grid" {
             "AIB GRID"
+        } else if self.source == "gt4-iso" {
+            "GT4 ISO"
         } else if self.source.ends_with(".rac") || self.source == "iso" {
             "MC3 ISO"
         } else {
@@ -186,6 +258,7 @@ impl RouteSpec {
             "atlanta" => "ATL",
             "detroit" => "DET",
             "tokyo" => "TKY",
+            "gt4" => "GT4",
             _ => "DIJ",
         };
         let km = self.length_m / 1000.0;
@@ -302,6 +375,14 @@ impl RouteSpec {
     }
 }
 
+fn monotone_grade(left: f64, right: f64) -> f64 {
+    if left * right > 0.0 {
+        2.0 * left * right / (left + right)
+    } else {
+        0.0
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct RawMapCatalog {
     default_route_id: String,
@@ -358,7 +439,46 @@ impl TrackCatalog {
         }
 
         let mut routes = raw.routes;
-        // Include classic Dijon-Prenois circuit so players can switch seamlessly between MC3 cities & Dijon
+        // Include flagship Gran Turismo 4 3D circuits decoded from `crs/*` RNW4 splines
+        #[derive(Deserialize)]
+        struct Gt4RoutesFile {
+            routes: Vec<RawGt4Route>,
+        }
+        #[derive(Deserialize)]
+        struct RawGt4Route {
+            id: String,
+            city_id: String,
+            name: String,
+            source: String,
+            length_m: f64,
+            sky_clear: f64,
+            pts_x_m: Vec<f64>,
+            pts_y_m: Vec<f64>,
+            pts_z_m: Vec<f64>,
+            half_w_m: Vec<f64>,
+        }
+        if let Ok(gt4_file) = serde_json::from_str::<Gt4RoutesFile>(GT4_ROUTES_JSON) {
+            for r in gt4_file.routes {
+                if r.pts_x_m.len() == TRACK_N && r.pts_z_m.len() == TRACK_N {
+                    routes.push(RouteSpec {
+                        id: r.id,
+                        city_id: r.city_id,
+                        name: r.name,
+                        source: r.source,
+                        difficulty: "gt4".to_string(),
+                        laps: 3,
+                        length_m: r.length_m,
+                        sky_clear: r.sky_clear,
+                        min_cos: 0.72,
+                        pts_x_m: r.pts_x_m,
+                        pts_z_m: r.pts_z_m,
+                        elevation_m: r.pts_y_m,
+                        half_w_m: r.half_w_m,
+                    });
+                }
+            }
+        }
+        // Include classic Dijon-Prenois circuit so players can switch seamlessly between MC3 cities, GT4 circuits & Dijon
         routes.push(RouteSpec {
             id: DIJON_ROUTE_ID.to_string(),
             city_id: DIJON_ROUTE_ID.to_string(),
@@ -371,6 +491,7 @@ impl TrackCatalog {
             min_cos: 0.72,
             pts_x_m: Vec::new(),
             pts_z_m: Vec::new(),
+            elevation_m: Vec::new(),
             half_w_m: Vec::new(),
         });
 
@@ -447,7 +568,11 @@ mod tests {
         assert!(cat.route_by_id(DIJON_ROUTE_ID).is_some());
         assert!(cat.route_by_id(&cat.default_route_id).is_some());
 
-        let mc3_routes: Vec<_> = cat.routes.iter().filter(|r| !r.is_dijon()).collect();
+        let mc3_routes: Vec<_> = cat
+            .routes
+            .iter()
+            .filter(|r| !r.is_dijon() && r.city_id != "gt4")
+            .collect();
         assert!(
             mc3_routes.len() >= 16,
             "expected >= 16 MC3 street circuits, got {}",
@@ -456,10 +581,73 @@ mod tests {
         for rt in mc3_routes {
             assert_eq!(rt.pts_x_m.len(), TRACK_N);
             assert_eq!(rt.pts_z_m.len(), TRACK_N);
+            assert_eq!(rt.elevation_m.len(), TRACK_N);
             assert_eq!(rt.half_w_m.len(), TRACK_N);
             assert!(rt.length_m >= 1000.0 && rt.length_m <= 7500.0, "bad length on {}", rt.id);
             assert!(rt.sky_clear >= 0.70, "too obscured: {} ({})", rt.id, rt.sky_clear);
         }
+
+        let gt4_routes: Vec<_> = cat.routes.iter().filter(|r| r.city_id == "gt4").collect();
+        assert_eq!(gt4_routes.len(), 6, "expected 6 flagship GT4 3D circuits");
+        for rt in gt4_routes {
+            assert_eq!(rt.pts_x_m.len(), TRACK_N);
+            assert_eq!(rt.pts_z_m.len(), TRACK_N);
+            assert_eq!(rt.elevation_m.len(), TRACK_N);
+            assert_eq!(rt.half_w_m.len(), TRACK_N);
+            assert!(
+                rt.length_m >= 1500.0 && rt.length_m <= 25000.0,
+                "bad GT4 circuit length on {} ({:.1} m)",
+                rt.id,
+                rt.length_m
+            );
+        }
+    }
+
+    #[test]
+    fn road_grade_is_periodic_and_recovers_each_segment_rise() {
+        let route = track_catalog().route_by_id("san-diego/sd_circuit_med_bay_race01").unwrap();
+        let elevations = &route.elevation_m;
+        let crest = (0..TRACK_N)
+            .filter(|&i| {
+                elevations[i] > elevations[(i + TRACK_N - 1) % TRACK_N]
+                    && elevations[i] > elevations[(i + 1) % TRACK_N]
+            })
+            .max_by(|&a, &b| elevations[a].total_cmp(&elevations[b]))
+            .unwrap() as f64;
+        assert_eq!(route.grade_at(crest), 0.0);
+        assert!(route.grade_at(crest - 0.5) > 0.0);
+        assert!(route.grade_at(crest + 0.5) < 0.0);
+        assert_eq!(route.grade_at(-0.5), route.grade_at(TRACK_N as f64 - 0.5));
+        assert!((route.grade_at(-1e-6) - route.grade_at(1e-6)).abs() < 1e-6);
+        for i in 0..TRACK_N {
+            let next = (i + 1) % TRACK_N;
+            let length_m = (route.pts_x_m[next] - route.pts_x_m[i])
+                .hypot(route.pts_z_m[next] - route.pts_z_m[i]);
+            let start = i as f64;
+            let accumulated_rise = length_m * (route.grade_at(start)
+                + 4.0 * route.grade_at(start + 0.5) + route.grade_at(start + 1.0)) / 6.0;
+            assert!((accumulated_rise - (elevations[next] - elevations[i])).abs() < 1e-10);
+        }
+        let dijon = track_catalog().route_by_id(DIJON_ROUTE_ID).unwrap();
+        assert_eq!(dijon.grade_at(90.5), 0.0);
+        let mut legacy = route.clone();
+        legacy.elevation_m.clear();
+        assert_eq!(legacy.grade_at(crest - 1.0), 0.0);
+    }
+
+    #[test]
+    fn road_grade_has_no_gradient_across_the_segment_chord() {
+        let route = track_catalog().route_by_id("tokyo/circuit_easy02_towercircuit_race01").unwrap();
+        let station = 98.975;
+        let i = station as usize;
+        let dx = route.pts_x_m[i + 1] - route.pts_x_m[i];
+        let dz = route.pts_z_m[i + 1] - route.pts_z_m[i];
+        let length = dx.hypot(dz);
+        let [gradient_x, gradient_z] = route.gradient_at(station);
+        assert!(dx.abs() > 0.0 && dz.abs() > 0.0);
+        assert!(route.grade_at(station).abs() > 0.01);
+        assert!((-gradient_x * dz + gradient_z * dx).abs() < 1e-12);
+        assert!(((gradient_x * dx + gradient_z * dz) / length - route.grade_at(station)).abs() < 1e-12);
     }
 
     #[test]

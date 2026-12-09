@@ -1,0 +1,838 @@
+{
+  "decrypted_image_sha256": "5a9de5cd05f32ae66d2a7fd3b09a569e18239ffa258bb1a0efb9126de1cff319",
+  "index_sha256": "a851c26638ba8f700d062886394e6c8d8d9ffb1cd579da810b7e353c8fdafbb8",
+  "records": {
+    "midnight-club-los-angeles/mcla_vp_am_vantage_07": {
+      "archive_entry": 8102,
+      "base": {
+        "offset": 20340,
+        "words_be": "43b80000447a000045dac00045f3c000458ca000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "440f4000447a000045dac00046034000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "96da19bf25d262b1b9e1f42edd035bae9468fad8aef43b38159df74387a7c109"
+    },
+    "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
+      "archive_entry": 7946,
+      "base": {
+        "offset": 20340,
+        "words_be": "43d20000447a000045fa00004604d00045960000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4428c000447a000045fa0000460ca00045a28000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "590f88d1ce2aa20806b1f755ce62642edc69c114d4ad32f6e3e10c0635c9db9e"
+    },
+    "midnight-club-los-angeles/mcla_vp_aud_rs4_07": {
+      "archive_entry": 7227,
+      "base": {
+        "offset": 20340,
+        "words_be": "43d08000447a000045fa000046054800457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44118000447a000045fa000046108800458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "75b7573f1bd9c72c95f659918852d7b539837669d987b74173bf270d212121de"
+    },
+    "midnight-club-los-angeles/mcla_vp_buk_grandnational_87": {
+      "archive_entry": 4404,
+      "base": {
+        "offset": 20340,
+        "words_be": "439f0000447a000045bb800045cb2000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43fc0000447a000045bb800045e29000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "2224b32a7d11a8fda9d74dae56abbaa102605b8963a0cd33b3205692de37fe20"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_camaro_06": {
+      "archive_entry": 5665,
+      "base": {
+        "offset": 20340,
+        "words_be": "43d70000447a000045bb800045d2f000456d8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44154000447a000045bb800045f52800457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "698ef1144a6bc6b2fd7c38c31cdbe76855254b3fc714372a857f1ea615da2eb3"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_camaro_06_dub": {
+      "archive_entry": 5824,
+      "base": {
+        "offset": 20340,
+        "words_be": "43d70000447a000045bb800045d2f000456d8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44154000447a000045bb800045f52800457a0000"
+      },
+      "qualification": "custom_dub_edition",
+      "stored_sha256": "c7145ad70dae26b032440094c1ada25a73b79861ff0fbb8160ba3d556b768058"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_camaross_69": {
+      "archive_entry": 3605,
+      "base": {
+        "offset": 20340,
+        "words_be": "43b80000447a000045b5400045c80000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4419c000447a000045b5400045d48000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "00377dfee35bc027c1720047200d8f912be35a1461e7a66029d993f450c8c665"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_cobalt_05": {
+      "archive_entry": 5252,
+      "base": {
+        "offset": 20340,
+        "words_be": "43790000447a000045cb200045e29000459c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43a90000447a000045cb200045fa0000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "475e3c2d368425b49c9fd44b29dfe448a466633d310ecb44333c7b05f032b6b2"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07": {
+      "archive_entry": 8374,
+      "base": {
+        "offset": 20340,
+        "words_be": "44010000447a000045dac00045ea6000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "442b8000447a000045dac00045fa000045834000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "a57fc7eecc42b5ea483097e1bbd12496274738f9bf6774dce6bd89fde0adcdfe"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_impala_96": {
+      "archive_entry": 4133,
+      "base": {
+        "offset": 20340,
+        "words_be": "43a00000447a000045abe00045cb2000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43ec0000447a000045abe00045ea6000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "4c99eabb5d2c8fe0f47eaee639d1f6f2602f1853ebda6f674dcb54c938e0de60"
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_police_96": {
+      "archive_entry": 9311,
+      "base": {
+        "offset": 20340,
+        "words_be": "43a00000447a000045abe00045cb2000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "442e4000447a000045abe00045fa0000453b8000"
+      },
+      "qualification": "police_configuration",
+      "stored_sha256": "dd6dc26d8c6101bd174a5bb0d24e89b0311cbb782411732c076f8037cd9bdc14"
+    },
+    "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
+      "archive_entry": 6219,
+      "base": {
+        "offset": 20340,
+        "words_be": "43d40000447a000045ccb00045d48000454e4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4403c000447a000045cb200045f3c000453b8000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "48e07aca2e8ff908afdd4a92bc142726333bf8f2272c4fc43cb81aff05084d22"
+    },
+    "midnight-club-los-angeles/mcla_vp_dge_challenger_06": {
+      "archive_entry": 6084,
+      "base": {
+        "offset": 20340,
+        "words_be": "43cf0000447a000045bb800045d48000456d8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4416c000447a000045bb800045fa000045834000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "6961f9701fd577e90a11e7461c01d10fff47943dc58c6d117d7be84ecec9db79"
+    },
+    "midnight-club-los-angeles/mcla_vp_dge_challenger_06_dub": {
+      "archive_entry": 6165,
+      "base": {
+        "offset": 20340,
+        "words_be": "43cf0000447a000045bb800045d48000456d8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4416c000447a000045bb800045fa000045834000"
+      },
+      "qualification": "custom_dub_edition",
+      "stored_sha256": "c077b76d79395b954e3a634aba1d442129f214da27c342501b147104bed1eda6"
+    },
+    "midnight-club-los-angeles/mcla_vp_dge_challenger_70": {
+      "archive_entry": 4555,
+      "base": {
+        "offset": 20340,
+        "words_be": "43eb8000447a000045dac00045c80000451c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44200000447a000045dac00045d48000453b8000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "03bd2c4c310104c2e66b7361c7215292e4658db51fe6aa4e82e526a2793d1f41"
+    },
+    "midnight-club-los-angeles/mcla_vp_dge_charger_06": {
+      "archive_entry": 5935,
+      "base": {
+        "offset": 20340,
+        "words_be": "43db0000447a000045c3500045dac000455ac000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "441ac000447a000045c3500045fa0000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "f57ea4373d22167f829bb096c2931fac09d17a78810abc0d951e749c21f3f199"
+    },
+    "midnight-club-los-angeles/mcla_vp_dsn_280z_75": {
+      "archive_entry": 3322,
+      "base": {
+        "offset": 20340,
+        "words_be": "43280000447a000045cb200045cb2000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43890000447a000045cb200045e1000045866000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "de850fcfac8dd3cc6e93a919d6e6545ce2eac7cca71fd3814c67deebeae1181c"
+    },
+    "midnight-club-los-angeles/mcla_vp_duc_999r_06": {
+      "archive_entry": 7574,
+      "base": {
+        "offset": 20340,
+        "words_be": "43210000447a0000461c4000462be000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "433d0000447a0000461c40004633b000457a0000"
+      },
+      "qualification": "motorcycle_load_unknown",
+      "stored_sha256": "686bc177c768c6d0c7ff420d2263d6c240a8e9e9706300eec7b6d9a133f4d34a"
+    },
+    "midnight-club-los-angeles/mcla_vp_duc_monster_s4r_07": {
+      "archive_entry": 5447,
+      "base": {
+        "offset": 20340,
+        "words_be": "42ec0000447a0000460ca00046241000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "430b0000447a0000460ca00046279400457a0000"
+      },
+      "qualification": "motorcycle_load_unknown",
+      "stored_sha256": "fc3c079a1641b1491b35b0d1004dee12242ed7a6af58eab581e02d5d5b89e16c"
+    },
+    "midnight-club-los-angeles/mcla_vp_frd_boss302_69": {
+      "archive_entry": 3914,
+      "base": {
+        "offset": 20340,
+        "words_be": "439c0000447a000045bb800045ce4000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43e28000447a000045bb800045dac000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "651ba06206fd8305900f339b69585af411c26c9f0cbb39b96bc4c5e9ef9b3709"
+    },
+    "midnight-club-los-angeles/mcla_vp_frd_cobra_04": {
+      "archive_entry": 8928,
+      "base": {
+        "offset": 20340,
+        "words_be": "44168000447a000045d2f00045f23000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44378000447a000045d2f0004600e800458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "4d9ce45b67dd4215285f66841f58ab41a4a47e2a72e0719b06e5190190a6db36"
+    },
+    "midnight-club-los-angeles/mcla_vp_frd_focus_04": {
+      "archive_entry": 4589,
+      "base": {
+        "offset": 20340,
+        "words_be": "433b0000447a000045dac00045f0a000456a6000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "438f8000447a000045dac000460020004584d000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "3a365ab23e07de85b2485b2df228df3a3733cee15fe8ccb3f3a931a6e9a04bce"
+    },
+    "midnight-club-los-angeles/mcla_vp_frd_gt_06": {
+      "archive_entry": 9100,
+      "base": {
+        "offset": 20340,
+        "words_be": "440d4000447a000045cb200045e29000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4444c000447a000045cb20004600e800458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "7a74253afdedf4223c2843ce40d7450317877da5599fc118028db434fcc7f19e"
+    },
+    "midnight-club-los-angeles/mcla_vp_frd_mustang_06": {
+      "archive_entry": 5602,
+      "base": {
+        "offset": 20340,
+        "words_be": "43ab0000447a000045bb800045d16000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4411c000447a000045bb800045ea6000454e4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "5bcee1897cd7e3c9253cbbefa95e01e1ec43c2e16cf5f5924d8505ea271da37a"
+    },
+    "midnight-club-los-angeles/mcla_vp_kaw_ninja_zx14_06": {
+      "archive_entry": 9278,
+      "base": {
+        "offset": 20340,
+        "words_be": "432f0000447a0000462be000463b800045c35000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43460000447a0000462be000464b200045dac000"
+      },
+      "qualification": "motorcycle_load_unknown",
+      "stored_sha256": "a15f1ace5a6e316f0e05d8989dd534ac8fe859cc62c684fe432e1f63d1e553d2"
+    },
+    "midnight-club-los-angeles/mcla_vp_lam_gallardo_06": {
+      "archive_entry": 8610,
+      "base": {
+        "offset": 20340,
+        "words_be": "44020000447a000045fa0000460ca00045960000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44328000447a000045fa00004616000045a28000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "a08626bf3abcea38e7bd258305cb4ccaeca70503565fc4a1fe50aa08b48e6490"
+    },
+    "midnight-club-los-angeles/mcla_vp_lam_miura_71": {
+      "archive_entry": 7878,
+      "base": {
+        "offset": 20340,
+        "words_be": "43c00000447a000045ea60004600e800455ac000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43f08000447a000045ea600046091c00457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "efd20692df856470153c7cf5b598f5a1f2e4aa718c5f2019378c5aec9ee0da64"
+    },
+    "midnight-club-los-angeles/mcla_vp_lam_murcielago_06": {
+      "archive_entry": 8732,
+      "base": {
+        "offset": 20340,
+        "words_be": "44110000447a000045ed80004600e800458ca000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "443e0000447a000045ed80004608b800459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "410edda33e5adb5c66eb716c5e8596650ff8ef502b1769fa152f8a264ab6cca9"
+    },
+    "midnight-club-los-angeles/mcla_vp_lam_murcielago_06_dub": {
+      "archive_entry": 8846,
+      "base": {
+        "offset": 20340,
+        "words_be": "44110000447a000045ed80004600e800458ca000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "443e0000447a000045ed80004608b800459c4000"
+      },
+      "qualification": "custom_dub_edition",
+      "stored_sha256": "6f95bcfe347b3ec1ba4635a255e264569831e2b6bb49d98faf983a405e122aa6"
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_s600_07": {
+      "archive_entry": 7708,
+      "base": {
+        "offset": 20340,
+        "words_be": "440a0000447a000045b3b00045cb2000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4436c000447a000045b3b00045ea6000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "0fb491b34a9e8758aeac47e0dd69bf83cd053bbcd714ccc955cfdc635bd004da"
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_s600_07_dub": {
+      "archive_entry": 7745,
+      "base": {
+        "offset": 20340,
+        "words_be": "440a0000447a000045b3b00045cb2000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4436c000447a000045b3b00045ea6000457a0000"
+      },
+      "qualification": "custom_dub_edition",
+      "stored_sha256": "02167da55a4e48b729608c766ae6a85af98098255df703450564c05caea0cc3c"
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_sl65_07": {
+      "archive_entry": 8238,
+      "base": {
+        "offset": 20340,
+        "words_be": "4420c000447a000045bb800045c4e000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44528000447a000045bb800045e42000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "e9a14415bc74be10a8c6f287c8e8e6382e7f93bfb7029cbe55c0f63bb8059593"
+    },
+    "midnight-club-los-angeles/mcla_vp_mit_3000gt_99": {
+      "archive_entry": 6820,
+      "base": {
+        "offset": 20340,
+        "words_be": "43898000447a000045dac00045ea6000458ca000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43d50000447a000045dac0004601b000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "b05c06a1959ac236ed991abfd32f78693d1df7581630c4cea8af7c48b03560fe"
+    },
+    "midnight-club-los-angeles/mcla_vp_mit_eclipse_99": {
+      "archive_entry": 5006,
+      "base": {
+        "offset": 20340,
+        "words_be": "43730000447a000045dac00045ea6000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "438f8000447a000045dac00045fa0000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "89c48ea869467018e11c952f147e7c94a8cd0391564645a3cf7f593e7732bfd1"
+    },
+    "midnight-club-los-angeles/mcla_vp_mit_evo_06": {
+      "archive_entry": 7482,
+      "base": {
+        "offset": 20340,
+        "words_be": "43970000447a000045dac00045e74000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43e70000447a000045dac00045fa0000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "9ab5d90aa0592784ecffe953eacc9171722d2630169ef80f66668054f8c90366"
+    },
+    "midnight-club-los-angeles/mcla_vp_mzd_rx7_95": {
+      "archive_entry": 6964,
+      "base": {
+        "offset": 20340,
+        "words_be": "43818000447a000045ea600045ed8000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43bc0000447a000045ea60004600e800458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "d511e045458c3cbce495b960d91bc7307f1b59bc4d7b042f702ff84ac33bf02f"
+    },
+    "midnight-club-los-angeles/mcla_vp_mzd_rx8_06": {
+      "archive_entry": 5373,
+      "base": {
+        "offset": 20340,
+        "words_be": "435d0000447a0000460ca00046147000459c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43940000447a0000460ca00046179000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "bad73599fabdbfe6848c795ae44a1699ee7b584e182fcfb46c498f9b74b1d4d8"
+    },
+    "midnight-club-los-angeles/mcla_vp_nsn_240sx_98": {
+      "archive_entry": 3194,
+      "base": {
+        "offset": 20340,
+        "words_be": "431d0000447a000045cb200045cb2000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "437a0000447a000045cb200045ea6000458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "16427d9dba9328fef4e409a6001a47117549bf26f2acc1a3f5d4addb31358aef"
+    },
+    "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+      "archive_entry": 6555,
+      "base": {
+        "offset": 20340,
+        "words_be": "43948000447a000045cb200045e7400045674000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43d80000447a000045cb200045f3c00045802000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "c4f11dcc9d216ed2ccf45051576d0ee34e557b5ce584693515d15a794bec9df3"
+    },
+    "midnight-club-los-angeles/mcla_vp_nsn_gtr_08": {
+      "archive_entry": 12096,
+      "base": {
+        "offset": 20340,
+        "words_be": "43fa0000447a000045cb200045fa0000451c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43fa0000447a000045cb200045fa0000451c4000"
+      },
+      "qualification": "placeholder",
+      "stored_sha256": "054fd172f7b697dd21fc84b9d53b0a5dfe022d0c10cc907e4c0d59152e9374b9"
+    },
+    "midnight-club-los-angeles/mcla_vp_nsn_skyline_99": {
+      "archive_entry": 7205,
+      "base": {
+        "offset": 20340,
+        "words_be": "43930000447a000045fa000046066000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43e70000447a000045fa00004610880045abe000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "1af221b4ac8791a283d07dc4fe22c403c05dad861e01352b24823938f911cd5f"
+    },
+    "midnight-club-los-angeles/mcla_vp_pon_solstice_06": {
+      "archive_entry": 4767,
+      "base": {
+        "offset": 20340,
+        "words_be": "43590000447a000045ea600045ea6000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43910000447a000045ea60004600e800458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "11aff0611966eed56b4ae6b3118564ddb64f8022d1a05e6898d1bfa81d8d0b1c"
+    },
+    "midnight-club-los-angeles/mcla_vp_pon_transam_79": {
+      "archive_entry": 4084,
+      "base": {
+        "offset": 20340,
+        "words_be": "43910000447a0000459c400045c80000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44030000447a0000459c400045d7a000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "51eda80eef7dac73b7e120b44815bd39ece4ab495c6ca6763c6274f37653c7f4"
+    },
+    "midnight-club-los-angeles/mcla_vp_sln_s281_06": {
+      "archive_entry": 8477,
+      "base": {
+        "offset": 20340,
+        "words_be": "441b0000447a000045bb800045e29000455ac000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44294000447a000045bb800045ea6000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "cb5e773c9f8059a2fbe795161e1922883a140896c509c5cd8d43318e15809f3d"
+    },
+    "midnight-club-los-angeles/mcla_vp_sln_s7_06": {
+      "archive_entry": 9250,
+      "base": {
+        "offset": 20340,
+        "words_be": "44350000447a000045cb200045d7a000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44560000447a000045cb200045e74000454b2000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "a0ebd1154a1edea26303048eaaf1b4fd2ce89c008a9c88bdc4166c47caaee6b9"
+    },
+    "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
+      "archive_entry": 6386,
+      "base": {
+        "offset": 20340,
+        "words_be": "43730000447a000045cb200045d6100045480000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43c70000447a000045cb200045e29000453b8000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "6f42d7246666de52f2068ced33c3ae7840d043135aaf695095e82e5c506239d9"
+    },
+    "midnight-club-los-angeles/mcla_vp_vw_golf_83": {
+      "archive_entry": 3036,
+      "base": {
+        "offset": 20340,
+        "words_be": "43000000447a000045d2f00045cb2000455ac000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "433e0000447a000045d2f00045dac000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "97b199372e8913d0d5cf9d272af9a1f8e8187868eeeba0ec9ddc9c8ab77e0927"
+    },
+    "midnight-club-los-angeles/mcla_vp_vw_scirocco_88": {
+      "archive_entry": 3490,
+      "base": {
+        "offset": 20340,
+        "words_be": "430e0000447a000045d4800045cb2000451c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43710000447a000045d4800045e10000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "a458163d99621e2fc9c8390849d449b1e4c0a832c441f7898149878a5e1e5473"
+    },
+    "midnight-club-los-angeles/mcla_vpd_am_db9_08": {
+      "archive_entry": 11588,
+      "base": {
+        "offset": 20340,
+        "words_be": "43eb0000447a000045cb200045d2f000455ac000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44198000447a000045cb200045de3000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "dbbcd6cb09b3775fcc7a81e27c2151317c2c531c6e1904a61396cbf09accc0b6"
+    },
+    "midnight-club-los-angeles/mcla_vpd_aud_s5_08": {
+      "archive_entry": 10877,
+      "base": {
+        "offset": 20340,
+        "words_be": "43a78000447a000045dac00045e74000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44008000447a000045dac00046002000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "43f6d383ac189e2e6ff8ad8c642d4ad553a006531063c4efeffd31ee2af036a8"
+    },
+    "midnight-club-los-angeles/mcla_vpd_buk_riviera_63": {
+      "archive_entry": 9524,
+      "base": {
+        "offset": 20340,
+        "words_be": "43a60000447a000045af000045b3b000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "440c8000447a000045af000045cb2000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "4e5a19d39a861db8c6f577d3417a7a13f25f7778961920be8e94140b7071374b"
+    },
+    "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08": {
+      "archive_entry": 11157,
+      "base": {
+        "offset": 20340,
+        "words_be": "43dc0000447a000045cb200045e5b000454e4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44080000447a000045cb200045fa0000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "741d80713625f364dad5916de31de468701df3248e686518feeb78226dd33559"
+    },
+    "midnight-club-los-angeles/mcla_vpd_chv_belair_55": {
+      "archive_entry": 9455,
+      "base": {
+        "offset": 20340,
+        "words_be": "43790000447a000045af000045abe00044fa0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43c40000447a000045af000045c1c000451c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "ac5b6347eba44f1f8d398f359bd957a70b2cc30d9fdd992161851de5fda91892"
+    },
+    "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70": {
+      "archive_entry": 10219,
+      "base": {
+        "offset": 20340,
+        "words_be": "43ed8000447a000045cb200045e10000451c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4431c000447a000045cb200045f6e000453b8000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "439781aca1fd7263d4f3c51299b09ba34ab93400558ff75f8608618aa3c9f6fc"
+    },
+    "midnight-club-los-angeles/mcla_vpd_chv_impala_64": {
+      "archive_entry": 9773,
+      "base": {
+        "offset": 20340,
+        "words_be": "43960000447a0000459c400045a5a000450ca000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43fa8000447a0000459c400045bb8000452be000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "dc0f52eaf23f7acf8c16c8fb2d42d679eafbdf20b5755f67df904e7902d3a0ae"
+    },
+    "midnight-club-los-angeles/mcla_vpd_chv_malibu_65": {
+      "archive_entry": 9859,
+      "base": {
+        "offset": 20340,
+        "words_be": "439e8000447a0000459c400045af000044fa0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44004000447a0000459c400045c35000452be000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "71f13852f7b2da375ceb36164a94ce6d0a1574c4322cfbcab5104f9f8509050e"
+    },
+    "midnight-club-los-angeles/mcla_vpd_duc_1098_07": {
+      "archive_entry": 11717,
+      "base": {
+        "offset": 20340,
+        "words_be": "43340000447a0000462730004633b00045bb8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "434d0000447a0000462730004643500045c4e000"
+      },
+      "qualification": "motorcycle_load_unknown",
+      "stored_sha256": "6c632d9ce58e7e8c72ca7781e2319e0bab4de0a8f7d53cbcb7055200c73471d0"
+    },
+    "midnight-club-los-angeles/mcla_vpd_lr_hse_08": {
+      "archive_entry": 10428,
+      "base": {
+        "offset": 20340,
+        "words_be": "43c80000447a000045b5400045c4e000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44160000447a000045b5400045dac000458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "470cca9ee86cac5af3121a81585a852c6fc344dc27b3bf1339f8bb9b51751192"
+    },
+    "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+      "archive_entry": 10586,
+      "base": {
+        "offset": 20340,
+        "words_be": "43c30000447a000045b5400045c4e000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44160000447a000045b5400045dac000458ca000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "31a2273f36dda82d9d3db789454d1b0ea319060c052ebb6e3f0baa0aafaebd0f"
+    },
+    "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08": {
+      "archive_entry": 11484,
+      "base": {
+        "offset": 20340,
+        "words_be": "4428c000447a000045e2900045e42000453b8000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44560000447a000045e2900045fa0000457a0000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "330e3e9d8212c7c095061ad09fae4cad598ac5db3239ea8685ae1b94624d82bf"
+    },
+    "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08": {
+      "archive_entry": 11284,
+      "base": {
+        "offset": 20340,
+        "words_be": "43ff0000447a000045e2900045f23000455ac000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "4426c000447a000045e2900046002000455ac000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "120c828f887c7325fff1c6640497d4de7088d5d30729897c8cdf48fa63dceb88"
+    },
+    "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09": {
+      "archive_entry": 10781,
+      "base": {
+        "offset": 20340,
+        "words_be": "43848000447a000045cb200045dde000459c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43d70000447a000045cb200045f23000459c4000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "61fceca3d31e0ac058e2c9c57b83d032a3e3023e769e40a8a547a16e2d780493"
+    },
+    "midnight-club-los-angeles/mcla_vpd_mit_evox_08": {
+      "archive_entry": 10992,
+      "base": {
+        "offset": 20340,
+        "words_be": "43a28000447a000045dac00045ed8000457a0000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "43fc8000447a000045dac0004600200045834000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "ef1c6cf4ad2484e96e664baf4810cdbcfc20dae8cf855d593acee3ae9dc057d0"
+    },
+    "midnight-club-los-angeles/mcla_vpd_pon_gto_66": {
+      "archive_entry": 10154,
+      "base": {
+        "offset": 20340,
+        "words_be": "43d60000447a0000459c400045b54000451c4000"
+      },
+      "mods": {
+        "offset": 20196,
+        "words_be": "44198000447a0000459c400045cb2000453b8000"
+      },
+      "qualification": "passenger_base",
+      "stored_sha256": "83e5ef8feff459a2f4f7cc3171289db1a9f1391d8f30bfadcf67ba8c8187af63"
+    }
+  }
+}

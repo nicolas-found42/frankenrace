@@ -1,0 +1,160 @@
+{
+  "attribution": "Kegelman, John C., Lene K. Harbott, and J. Christian Gerdes (2016). 2013 Monterey Motorsports Reunion. Stanford Digital Repository.",
+  "dataset": "https://purl.stanford.edu/tt103jr6546",
+  "license": "https://opendatacommons.org/licenses/by/1-0/",
+  "production_enrollment": [],
+  "sensitivity_runs": {
+    "grandsport-rectangle": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 4.035103288564017,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.24590941854193332,
+        "forward_speed_mps": 2.045648297796205,
+        "heading_change_deg": 0.8740936918164252,
+        "lateral_acceleration_mps2": 3.3399353107357856,
+        "lateral_position_m": 1.5764900795348784,
+        "lateral_speed_mps": 2.13314224824969,
+        "longitudinal_acceleration_mps2": 1.7794186793038238,
+        "yaw_rate_deg_s": 2.943572201356734
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_02_01_01_grandsport.csv",
+      "window_end_s": 1247.5,
+      "window_start_s": 1245.5
+    },
+    "grandsport-rectangle-empirical": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 2.075577467497587,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.23483564201157386,
+        "forward_speed_mps": 1.4866916161169839,
+        "heading_change_deg": 0.646624237342271,
+        "lateral_acceleration_mps2": 2.794635814273498,
+        "lateral_position_m": 0.6446742283556052,
+        "lateral_speed_mps": 0.8615096025461635,
+        "longitudinal_acceleration_mps2": 1.830172578152894,
+        "yaw_rate_deg_s": 2.9145329892365415
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_02_01_01_grandsport.csv",
+      "window_end_s": 1247.5,
+      "window_start_s": 1245.5
+    },
+    "grandsport-same-turn-holdout-rectangle": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 4.463236696522253,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.564361272511754,
+        "forward_speed_mps": 2.4901458940642183,
+        "heading_change_deg": 1.180405759212253,
+        "lateral_acceleration_mps2": 3.3451442659888717,
+        "lateral_position_m": 1.7202516124222178,
+        "lateral_speed_mps": 2.098084858252018,
+        "longitudinal_acceleration_mps2": 2.001325163846457,
+        "yaw_rate_deg_s": 5.6939153124231465
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_01_01_01_grandsport.csv",
+      "window_end_s": 995.5,
+      "window_start_s": 993.5
+    },
+    "grandsport-same-turn-holdout-rectangle-empirical": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 2.4071013753538106,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.2202160977947305,
+        "forward_speed_mps": 1.327393741089079,
+        "heading_change_deg": 3.180724008574387,
+        "lateral_acceleration_mps2": 3.173211866505784,
+        "lateral_position_m": 0.8136039493057086,
+        "lateral_speed_mps": 0.620682149145766,
+        "longitudinal_acceleration_mps2": 1.8107957118620017,
+        "yaw_rate_deg_s": 5.02893604862046
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_01_01_01_grandsport.csv",
+      "window_end_s": 995.5,
+      "window_start_s": 993.5
+    },
+    "grandsport-same-turn-holdout-wheelbase": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 4.487850471366462,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.5927976113759419,
+        "forward_speed_mps": 2.537937188427418,
+        "heading_change_deg": 1.3133023955401335,
+        "lateral_acceleration_mps2": 3.3427694938468497,
+        "lateral_position_m": 1.7189940939114365,
+        "lateral_speed_mps": 2.157392420215153,
+        "longitudinal_acceleration_mps2": 2.009428239615745,
+        "yaw_rate_deg_s": 5.800901581803978
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_01_01_01_grandsport.csv",
+      "window_end_s": 995.5,
+      "window_start_s": 993.5
+    },
+    "grandsport-same-turn-holdout-wheelbase-empirical": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 2.400110653794898,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.22576254964992137,
+        "forward_speed_mps": 1.3340157810161104,
+        "heading_change_deg": 3.1257562298798174,
+        "lateral_acceleration_mps2": 3.151483071443757,
+        "lateral_position_m": 0.8109100895475115,
+        "lateral_speed_mps": 0.6152189230968182,
+        "longitudinal_acceleration_mps2": 1.8153788035433673,
+        "yaw_rate_deg_s": 4.873169181444289
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_01_01_01_grandsport.csv",
+      "window_end_s": 995.5,
+      "window_start_s": 993.5
+    },
+    "grandsport-wheelbase": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 4.061645401117625,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.2503602893888882,
+        "forward_speed_mps": 2.084111650930051,
+        "heading_change_deg": 0.8932288553594306,
+        "lateral_acceleration_mps2": 3.3396386526837976,
+        "lateral_position_m": 1.586104391582813,
+        "lateral_speed_mps": 2.2251104037575273,
+        "longitudinal_acceleration_mps2": 1.7873065766914487,
+        "yaw_rate_deg_s": 2.850906617412224
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_02_01_01_grandsport.csv",
+      "window_end_s": 1247.5,
+      "window_start_s": 1245.5
+    },
+    "grandsport-wheelbase-empirical": {
+      "model_shifts": 0,
+      "position_endpoint_error_m": 2.148131805631972,
+      "recorded_start_gear": 3,
+      "rmse": {
+        "forward_position_m": 0.24059195665758723,
+        "forward_speed_mps": 1.547882240266261,
+        "heading_change_deg": 0.4942598154269549,
+        "lateral_acceleration_mps2": 2.792569810708912,
+        "lateral_position_m": 0.6732070366070009,
+        "lateral_speed_mps": 1.0354220702402626,
+        "longitudinal_acceleration_mps2": 1.8470045717423154,
+        "yaw_rate_deg_s": 3.0398026734795454
+      },
+      "scored_rows": 200,
+      "source_csv": "https://stacks.stanford.edu/file/druid:tt103jr6546/20130811_02_01_01_grandsport.csv",
+      "window_end_s": 1247.5,
+      "window_start_s": 1245.5
+    }
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "source": {
+    "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4300-Datensaetze/TAS_Personenwagen.xlsb",
+    "bytes": 30795955,
+    "sha256": "675bbc14fe6bd0b093dad561c9e9d2a01e03150a93cbfbe4b841443084469bf4",
+    "ETag": "\"1d5e8b3-661d00c8c567b\"",
+    "Last-Modified": "Fri, 04 Dec 2026 14:54:11 GMT"
+  },
+  "catalog_sha256": "cfdb22e12559bd2d2b07270513be65ef30fc2c3147145d2d16a17d00bb84c605",
+  "referenced_profiles_sha256": "a795c9b697c5c9ce18ec7f21bf32624b60e87d5beeeecc491341ab7c19f4919d",
+  "catalog_ids": 1262,
+  "counts": {
+    "all_workbook_rows": 128608,
+    "indexed_named_rows": 128517,
+    "no_date_body_power_compatible_candidate": 346,
+    "catalog_identity_incomplete": 535,
+    "market_conflict": 28,
+    "candidate_requires_market_or_trim_confirmation": 162,
+    "catalog_ids_with_any_name_candidate": 528,
+    "outside_passenger_production_scope": 182,
+    "supported_european_approval_family": 9
+  },
+  "distinct_matched_approval_records": 22949,
+  "direct_approval_receipts": {
+    "1FH231": {
+      "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+      "bytes": 41498,
+      "sha256": "09b39e6a01aa99b71a06f6c2de01e041931c30a3c3a884e86e9192505d35f650"
+    },
+    "1FH232": {
+      "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json",
+      "bytes": 41494,
+      "sha256": "3ed3678272eb123e0247ab244ddbb96cc748a02ad499618335094a382a104945"
+    },
+    "1FH263": {
+      "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json",
+      "bytes": 41067,
+      "sha256": "fed8f5bb5c4cd0e1c95ccd63828ff53065dca7ea396d3f056eeb4cafa27dd793"
+    },
+    "1NA259": {
+      "url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json",
+      "bytes": 41168,
+      "sha256": "43f8db0d387b97f527220af628afe13200bf7b5c62815992d2bbfbbda1932d2f"
+    }
+  },
+  "proposed_ids": 3,
+  "qualified_european_approval_families": {
+    "gran-turismo-4/gt4_bmw_0006": {
+      "name": "BMW 120d '04",
+      "approval_keys": [
+        "1BB268:0",
+        "1BB270:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.227,
+        "width_m": 1.751,
+        "wheelbase_m": 2.66
+      }
+    },
+    "gran-turismo-4/gt4_bmw_0002": {
+      "name": "BMW 120i '04",
+      "approval_keys": [
+        "1BB269:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.227,
+        "width_m": 1.751,
+        "wheelbase_m": 2.66
+      }
+    },
+    "gran-turismo-4/gt4_bmw_0010": {
+      "name": "BMW M3 '04",
+      "approval_keys": [
+        "1BA997:0",
+        "1BB122:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.492,
+        "width_m": 1.78,
+        "wheelbase_m": 2.731
+      }
+    },
+    "gran-turismo-4/gt4_bmw_0014": {
+      "name": "BMW M5 '05",
+      "approval_keys": [
+        "1BB271:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.855,
+        "width_m": 1.846,
+        "wheelbase_m": 2.888
+      }
+    },
+    "gran-turismo-4/gt4_fdeu0005": {
+      "name": "Ford FOCUS RS '02",
+      "approval_keys": [
+        "1FH263:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.182,
+        "width_m": 1.762,
+        "wheelbase_m": 2.615
+      }
+    },
+    "gran-turismo-4/gt4_fdeu0007": {
+      "name": "Ford FOCUS ST170 '03",
+      "approval_keys": [
+        "1FH231:0",
+        "1FH232:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.174,
+        "width_m": 1.702,
+        "wheelbase_m": 2.615
+      }
+    },
+    "gran-turismo-4/gt4_mbnz0007": {
+      "name": "Mercedes-Benz CL 600 '00",
+      "approval_keys": [
+        "1MC689:0",
+        "1MC785:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.993,
+        "width_m": 1.857,
+        "wheelbase_m": 2.885
+      }
+    },
+    "gran-turismo-4/gt4_mbnz0008": {
+      "name": "Mercedes-Benz CLK 55 AMG '00",
+      "approval_keys": [
+        "1MC685:0",
+        "1MC726:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.567,
+        "wheelbase_m": 2.69
+      }
+    },
+    "gran-turismo-4/gt4_niss0004": {
+      "name": "Nissan 350Z (Z33) '03",
+      "approval_keys": [
+        "1NA259:0"
+      ],
+      "invariant_dimensions": {
+        "length_m": 4.31,
+        "width_m": 1.815,
+        "wheelbase_m": 2.65
+      }
+    }
+  },
+  "corroborated_geometry_additions": {
+    "gran-turismo-4/gt4_fdeu0005": {
+      "name": "Ford FOCUS RS '02",
+      "existing_reference_urls": [
+        "https://www.theautochannel.com/news/2002/09/26/148071.html",
+        "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=12",
+        "https://cms.dextermedia.de/dcmpro/documents/07031196937/Focus-RS-Modell-1999-Erganzung-12-2002.pdf#page=11",
+        "https://www.motorline.cc/autowelt/news/2002/Ford/Ford-Focus-RS-Neuvorstellung-Technische-Daten-113397.html"
+      ],
+      "field_independent_candidate_ids": {
+        "width_m": [
+          "1FH263:0"
+        ]
+      },
+      "approval_records": {
+        "1FH263:0": {
+          "chTypeApprovalNumber": "1FH263",
+          "versionNo": 0.0,
+          "dateOfApproval": "2002-10-02",
+          "dateOfLastChange": "2007-11-22T00:00:00.001Z",
+          "dateOfApprovalExpiry": "2005-12-31",
+          "vehicleCategoryCode": "M1",
+          "makeName": "FORD",
+          "commercialName": "Focus RS",
+          "type": "DBY",
+          "variant": "Motor: HMDA   3 Türen",
+          "typeApprovalNumber": "e11*70/156-2001/116*0194",
+          "typeApprovalNumberExtFrom": "00",
+          "chVehicleBodyFormCode": 163.0,
+          "chNrOfDoors": "2+1",
+          "engineType": "HMDA",
+          "engineCapacity": 1988.0,
+          "driveType": "V",
+          "gearboxEmissions1.chGearboxType": "m5",
+          "lengthMinimum": 4182,
+          "widthMinimum": 1762,
+          "axleSpacingMinimum12": 2615,
+          "chMassOfTheVehicleInRunningOrderMinimum": 1355,
+          "maximumNetPower": 158,
+          "engineSpeedMaximumNetPower": 5500,
+          "maximumTorque": 310,
+          "engineSpeedMaximumTorque": 3500,
+          "maximumSpeedMechanicGearboxFrom": 232
+        }
+      },
+      "geometry": {
+        "width_m": 1.762
+      }
+    },
+    "gran-turismo-4/gt4_fdeu0007": {
+      "name": "Ford FOCUS ST170 '03",
+      "existing_reference_urls": [
+        "https://www.motomobil.com/fileadmin/_2020/prospekte/Prospekte_Focus/Ford_Focus_MK1_Originalprospekt_ST170_2002_deutsch.pdf#page=13"
+      ],
+      "field_independent_candidate_ids": {
+        "length_m": [
+          "1FH231:0",
+          "1FH232:0"
+        ],
+        "width_m": [
+          "1FH231:0",
+          "1FH232:0"
+        ],
+        "wheelbase_m": [
+          "1FH231:0",
+          "1FH232:0"
+        ]
+      },
+      "approval_records": {
+        "1FH231:0": {
+          "chTypeApprovalNumber": "1FH231",
+          "versionNo": 0.0,
+          "dateOfApproval": "2002-02-18",
+          "dateOfLastChange": "2004-03-02T00:00:00.001Z",
+          "dateOfApprovalExpiry": "2010-12-31",
+          "vehicleCategoryCode": "M1",
+          "makeName": "FORD",
+          "commercialName": "Focus ST 170",
+          "type": "DB1",
+          "variant": "Motor: ALDA   3 Türen",
+          "typeApprovalNumber": "e13*70/156-98/14*0082",
+          "typeApprovalNumberExtFrom": "00",
+          "chVehicleBodyFormCode": 163.0,
+          "chNrOfDoors": "2+1",
+          "engineType": "ALDA",
+          "engineCapacity": 1988.0,
+          "driveType": "V",
+          "gearboxEmissions1.chGearboxType": "m6",
+          "lengthMinimum": 4174,
+          "widthMinimum": 1702,
+          "axleSpacingMinimum12": 2615,
+          "chMassOfTheVehicleInRunningOrderMinimum": 1260,
+          "chMassOfTheVehicleInRunningOrderMaximum": 1295,
+          "maximumNetPower": 127,
+          "engineSpeedMaximumNetPower": 7000,
+          "maximumTorque": 191.1,
+          "engineSpeedMaximumTorque": 5500,
+          "maximumSpeedMechanicGearboxFrom": 216
+        },
+        "1FH232:0": {
+          "chTypeApprovalNumber": "1FH232",
+          "versionNo": 0.0,
+          "dateOfApproval": "2002-02-18",
+          "dateOfLastChange": "2004-03-02T00:00:00.001Z",
+          "dateOfApprovalExpiry": "2010-12-31",
+          "vehicleCategoryCode": "M1",
+          "makeName": "FORD",
+          "commercialName": "Focus ST 170",
+          "type": "DA1",
+          "variant": "Motor: ALDA   5 Türen",
+          "typeApprovalNumber": "e13*70/156-98/14*0081",
+          "typeApprovalNumberExtFrom": "00",
+          "chVehicleBodyFormCode": 163.0,
+          "chNrOfDoors": "4+1",
+          "engineType": "ALDA",
+          "engineCapacity": 1988.0,
+          "driveType": "V",
+          "gearboxEmissions1.chGearboxType": "m6",
+          "lengthMinimum": 4174,
+          "widthMinimum": 1702,
+          "axleSpacingMinimum12": 2615,
+          "chMassOfTheVehicleInRunningOrderMinimum": 1291,
+          "chMassOfTheVehicleInRunningOrderMaximum": 1327,
+          "maximumNetPower": 127,
+          "engineSpeedMaximumNetPower": 7000,
+          "maximumTorque": 191.1,
+          "engineSpeedMaximumTorque": 5500,
+          "maximumSpeedMechanicGearboxFrom": 216
+        }
+      },
+      "geometry": {
+        "length_m": 4.174,
+        "width_m": 1.702,
+        "wheelbase_m": 2.615
+      }
+    },
+    "gran-turismo-4/gt4_niss0004": {
+      "name": "Nissan 350Z (Z33) '03",
+      "existing_reference_urls": [
+        "https://uk.nissannews.com/en-GB/releases/z-start",
+        "https://xr793.com/wp-content/uploads/2022/10/2003-Nissan-350Z-UK.pdf#page=3",
+        "https://uk.nissannews.com/en-GB/releases/nissan-dunehawk-paves-the-way-for-suv-future-in-europe"
+      ],
+      "field_independent_candidate_ids": {
+        "length_m": [
+          "1NA259:0"
+        ],
+        "width_m": [
+          "1NA259:0"
+        ],
+        "wheelbase_m": [
+          "1NA259:0"
+        ]
+      },
+      "approval_records": {
+        "1NA259:0": {
+          "chTypeApprovalNumber": "1NA259",
+          "versionNo": 0.0,
+          "dateOfApproval": "2003-10-09",
+          "dateOfLastChange": "2005-01-14T00:00:00.001Z",
+          "dateOfApprovalExpiry": "2005-12-31",
+          "vehicleCategoryCode": "M1",
+          "makeName": "NISSAN",
+          "commercialName": "350Z",
+          "type": "Z33",
+          "variant": "A",
+          "version": "A01",
+          "typeApprovalNumber": "e1*70/156-2001/116*0235",
+          "typeApprovalNumberExtFrom": "00",
+          "typeApprovalNumberExtTo": "03",
+          "chVehicleBodyFormCode": 163.0,
+          "chNrOfDoors": "2",
+          "engineType": "VQ35",
+          "engineCapacity": 3498.0,
+          "driveType": "H",
+          "gearboxEmissions1.chGearboxType": "m6",
+          "lengthMinimum": 4310,
+          "widthMinimum": 1815,
+          "axleSpacingMinimum12": 2650,
+          "chMassOfTheVehicleInRunningOrderMinimum": 1600,
+          "chMassOfTheVehicleInRunningOrderMaximum": 1620,
+          "maximumNetPower": 206,
+          "engineSpeedMaximumNetPower": 6200,
+          "maximumTorque": 363,
+          "engineSpeedMaximumTorque": 4800,
+          "maximumSpeedMechanicGearboxFrom": 250
+        }
+      },
+      "geometry": {
+        "length_m": 4.31,
+        "width_m": 1.815,
+        "wheelbase_m": 2.65
+      }
+    }
+  }
+}

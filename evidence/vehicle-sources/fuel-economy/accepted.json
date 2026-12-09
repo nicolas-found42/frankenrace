@@ -1,0 +1,137 @@
+{
+  "gran-turismo-4/gt4_lotu0014": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "catalog_market_reference": "2002 Lotus Esprit V8, 25th anniversary US specification",
+        "configuration_values": {
+          "29212": "Rear-Wheel Drive"
+        },
+        "family": [
+          "2002",
+          "Lotus",
+          "Esprit"
+        ],
+        "match_method": "exact_label",
+        "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+        "source_column": "drive",
+        "vehicle_ids": [
+          29212
+        ]
+      }
+    },
+    "front_drive_fraction": 0.0,
+    "references": [
+      "https://lotusesprit.com.au/carspecs/V8USA.pdf#page=1",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml",
+      "https://www.myehud.com/Lotus_Esprit_V8_Owners_Manual.pdf#page=102"
+    ],
+    "source": "US federal fuel economy model-year family"
+  },
+  "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "catalog_market_reference": "US 2008 Cadillac XLR-V 4.4L supercharged V8 6-speed automatic",
+        "configuration_values": {
+          "24170": "Rear-Wheel Drive"
+        },
+        "family": [
+          "2008",
+          "Cadillac",
+          "XLR-V"
+        ],
+        "match_method": "exact_label",
+        "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+        "source_column": "drive",
+        "vehicle_ids": [
+          24170
+        ]
+      }
+    },
+    "front_drive_fraction": 0.0,
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml"
+    ],
+    "source": "US federal fuel economy model-year family"
+  },
+  "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "catalog_market_reference": "US 2008 Mercedes-Benz CL65 AMG 6.0L twin-turbo V12 5-speed automatic",
+        "configuration_values": {
+          "24017": "Rear-Wheel Drive",
+          "24297": "Rear-Wheel Drive",
+          "24298": "Rear-Wheel Drive",
+          "24299": "Rear-Wheel Drive"
+        },
+        "family": [
+          "2008",
+          "Mercedes-Benz",
+          "CL-Class"
+        ],
+        "match_method": "exact_label",
+        "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+        "source_column": "drive",
+        "vehicle_ids": [
+          24017,
+          24297,
+          24298,
+          24299
+        ]
+      }
+    },
+    "front_drive_fraction": 0.0,
+    "references": [
+      "https://mybenzguy.com/DOG/2008/CL-Class_my08.pdf#page=7",
+      "https://www.carmanualsonline.info/mercedes-benz-cl65amg-2008-c216-owner-s-manual/55",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml"
+    ],
+    "source": "US federal fuel economy model-year family"
+  },
+  "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09": {
+    "field_sources": {
+      "front_drive_fraction": {
+        "catalog_market_reference": "US 2009 Eclipse, Mitsubishi brochure. Coupe and Spyder across GS and GT share these dimensions.",
+        "configuration_values": {
+          "25216": "Front-Wheel Drive",
+          "25217": "Front-Wheel Drive",
+          "25218": "Front-Wheel Drive",
+          "25219": "Front-Wheel Drive",
+          "25226": "Front-Wheel Drive",
+          "25227": "Front-Wheel Drive",
+          "25228": "Front-Wheel Drive",
+          "25229": "Front-Wheel Drive"
+        },
+        "family": [
+          "2009",
+          "Mitsubishi",
+          "Eclipse"
+        ],
+        "match_method": "exact_label",
+        "release_sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+        "source_column": "drive",
+        "vehicle_ids": [
+          25216,
+          25217,
+          25218,
+          25219,
+          25226,
+          25227,
+          25228,
+          25229
+        ]
+      }
+    },
+    "front_drive_fraction": 1.0,
+    "references": [
+      "https://www.auto-brochures.com/makes/Mitsubishi/Eclipse/Mitsubishi_US%20Eclipse_2009.pdf#page=12",
+      "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+      "https://www.fueleconomy.gov/feg/ws/index.shtml"
+    ],
+    "source": "US federal fuel economy model-year family"
+  }
+}

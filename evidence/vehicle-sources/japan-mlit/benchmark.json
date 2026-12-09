@@ -1,0 +1,55 @@
+{
+  "compact_candidate_source_rows": 561,
+  "exact_platform_window_all_parsed_rows_single_identical_mass": 0,
+  "exact_platform_window_matching_gears_mass_row_groups": {
+    "Honda INTEGRA TYPE R (DC5) '03": [
+      "1170・1180"
+    ],
+    "Nissan 350Z Gran Turismo 4 Limited Edition (Z33) '05": [
+      "1480〜1510"
+    ]
+  },
+  "exact_platform_window_source_rows_matching_donor_gear_count": 3,
+  "exact_platform_window_unanimous_mass_authored_missing": 0,
+  "exact_platform_window_unanimous_mass_donor_missing": 0,
+  "files": {
+    "2004": {
+      "missing_line_aligned_mass": 37,
+      "rows": 1031,
+      "sha256": "0fdc64c33def0c98bb99a852886c8aed253dff458b30482085b870b8f07a6e29",
+      "type_engine_displacement_lines": 1068,
+      "url": "https://www.mlit.go.jp/jidosha/nenpi/nenpilist/nenpilist0403.pdf",
+      "wrapped_gear_qualified_rows": 170
+    },
+    "2005": {
+      "missing_line_aligned_mass": 29,
+      "rows": 479,
+      "sha256": "7c8941d671f73fc5a92300bc115857833459e9b392dc939d529050bb59859f96",
+      "type_engine_displacement_lines": 508,
+      "url": "https://www.mlit.go.jp/jidosha/nenpi/nenpilist/nenpilist0503.pdf",
+      "wrapped_gear_qualified_rows": 293
+    },
+    "2006": {
+      "missing_line_aligned_mass": 269,
+      "rows": 455,
+      "sha256": "5b786a7daddfaf8cf18796b57a2ee88643640cb33a0944baf0efa6edc35f8f39",
+      "type_engine_displacement_lines": 724,
+      "url": "https://www.mlit.go.jp/jidosha/nenpi/nenpilist/nenpilist0603.pdf",
+      "wrapped_gear_qualified_rows": 59
+    },
+    "2007": {
+      "missing_line_aligned_mass": 29,
+      "rows": 789,
+      "sha256": "bc7cd0e19495d700a0a68e8b0dc28160a800b28e5b8ef08b69a718f5b440be17",
+      "type_engine_displacement_lines": 818,
+      "url": "https://www.mlit.go.jp/jidosha/nenpi/nenpilist/nenpilist0703.pdf",
+      "wrapped_gear_qualified_rows": 569
+    }
+  },
+  "gt4_japanese_make_roster": 399,
+  "gt4_scope_no_explicit_export_or_race": 285,
+  "parsed_source_rows": 2754,
+  "source_exact_make_platform_any_snapshot_in_scope": 5,
+  "source_exact_make_platform_calendar_window_in_scope": 2,
+  "source_name_prefix_calendar_window_triage_in_scope": 9
+}

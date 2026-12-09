@@ -1,0 +1,211 @@
+{
+  "gran-turismo-4/gt4_toyt0010": {
+    "variant": "Japan 2002 ZA-NHW11 Prius G, late Toyota Hybrid System",
+    "basis": "Toyota Motor Corporation Hybrid System Management, Shinichi Abe, Figure 22, THS curve, converted to rounded graph samples",
+    "battery_assumption": "Transient maximum system propulsion with normal hybrid assist available. Figure 22 does not specify state of charge or temperature.",
+    "references": [
+      "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5",
+      "https://global.toyota/jp/detail/12891739",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200208/1011312/"
+    ],
+    "samples": [
+      [
+        0,
+        4900,
+        1900
+      ],
+      [
+        20,
+        4950,
+        2350
+      ],
+      [
+        25,
+        4800,
+        2480
+      ],
+      [
+        30,
+        4525,
+        2625
+      ],
+      [
+        40,
+        3975,
+        2900
+      ],
+      [
+        50,
+        3450,
+        3150
+      ],
+      [
+        60,
+        2925,
+        3425
+      ],
+      [
+        70,
+        2700,
+        3675
+      ],
+      [
+        80,
+        2450,
+        3950
+      ],
+      [
+        90,
+        2300,
+        4200
+      ],
+      [
+        100,
+        2150,
+        4450
+      ],
+      [
+        110,
+        2050,
+        4500
+      ],
+      [
+        120,
+        1975,
+        4500
+      ],
+      [
+        130,
+        1850,
+        4500
+      ],
+      [
+        140,
+        1750,
+        4500
+      ]
+    ],
+    "reverse": {
+      "mg2_peak_torque_nm": 350,
+      "mg2_to_wheel_ratio": 3.905,
+      "battery_power_kw": 19,
+      "mg1_speed_limit_rpm": 6500,
+      "mg1_per_mg2_engine_stopped": 2.6,
+      "basis": "Normal available battery, engine stopped. Battery and MG2 forward ratings are upper limits used for approximate reverse. Planetary geometry sets MG1 overspeed bound.",
+      "references": [
+        "https://global.toyota/jp/detail/12891739",
+        "https://www.nrel.gov/docs/fy02osti/31306.pdf#page=4",
+        "https://www.notice-facile.com/en/manual/1815348/toyota%2Bprius-nhw11",
+        "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5",
+        "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200208/1011312/"
+      ]
+    }
+  },
+  "gran-turismo-4/gt4_toyt0008": {
+    "variant": "Japan 2003 ZA-NHW20 Prius G Touring Selection, Toyota Hybrid System II",
+    "basis": "Toyota Motor Corporation Hybrid System Management, Shinichi Abe, Figure 22, THS II curve, converted to rounded graph samples",
+    "battery_assumption": "Transient maximum system propulsion with normal hybrid assist available. Figure 22 does not specify state of charge or temperature.",
+    "references": [
+      "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5",
+      "https://global.toyota/en/detail/217527/",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+    ],
+    "samples": [
+      [
+        0,
+        6250,
+        2800
+      ],
+      [
+        20,
+        6250,
+        3300
+      ],
+      [
+        25,
+        5950,
+        3425
+      ],
+      [
+        30,
+        5525,
+        3575
+      ],
+      [
+        40,
+        4875,
+        3825
+      ],
+      [
+        50,
+        4325,
+        4125
+      ],
+      [
+        60,
+        3800,
+        4400
+      ],
+      [
+        70,
+        3400,
+        4675
+      ],
+      [
+        80,
+        3075,
+        4925
+      ],
+      [
+        85,
+        2925,
+        5000
+      ],
+      [
+        90,
+        2750,
+        5000
+      ],
+      [
+        100,
+        2500,
+        5000
+      ],
+      [
+        110,
+        2300,
+        5000
+      ],
+      [
+        120,
+        2100,
+        5000
+      ],
+      [
+        130,
+        1950,
+        5000
+      ],
+      [
+        140,
+        1775,
+        5000
+      ]
+    ],
+    "reverse": {
+      "mg2_peak_torque_nm": 400,
+      "mg2_to_wheel_ratio": 4.113,
+      "battery_power_kw": 21,
+      "mg1_speed_limit_rpm": 10000,
+      "mg1_per_mg2_engine_stopped": 2.6,
+      "basis": "Normal available battery, engine stopped. Battery and MG2 forward ratings are upper limits used for approximate reverse. Planetary geometry sets MG1 overspeed bound.",
+      "references": [
+        "https://global.toyota/jp/prius20th/evolution/2nd/",
+        "https://info.ornl.gov/sites/publications/Files/Pub57399.pdf#page=16",
+        "https://digital.library.unt.edu/ark%3A/67531/metadc882803/m1/17/",
+        "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5",
+        "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+      ]
+    }
+  }
+}

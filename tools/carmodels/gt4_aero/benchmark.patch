@@ -1,0 +1,59 @@
+--- a/crates/frankenrace-sim/src/vehicle.rs
++++ b/crates/frankenrace-sim/src/vehicle.rs
+@@ -42,6 +42,7 @@
+     pub motorcycle_fuel_l: f64,
+     pub motorcycle_fluids_and_battery_kg: f64,
+     pub front_weight: f64,
++    pub probe_front_aero_share: Option<f64>,
+     pub cg_height_m: f64,
+     pub front_drive_fraction: f64,
+     /// Fixed-reduction electric traction, including fuel-cell-powered motors.
+@@ -197,6 +198,7 @@
+             rear_track_m: 0.0,
+             steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
+             front_weight: 0.52,
++            probe_front_aero_share: None,
+             cg_height_m: 0.50,
+             front_drive_fraction: mc3_drivetrains()
+                 .get(&car.id)
+@@ -246,6 +248,24 @@
+                 v.torque_curve = curve;
+             }
+         }
++        if let Ok(mode) = std::env::var("AERO_PROBE")
++            && (mode == "drag" || mode == "split") {
++            static PROBE: OnceLock<serde_json::Value> = OnceLock::new();
++            let raw = PROBE.get_or_init(|| serde_json::from_str(include_str!("../../../assets/gt4-aero-probe.json")).unwrap());
++            if let Some(areas) = raw[&car.id]["coefficient_n_per_mps_squared"].as_array() {
++                let [drag, front, rear] = std::array::from_fn(|i| 2.0 * areas[i].as_f64().unwrap() / 1.225);
++                let authored = |field: fn(&Fields) -> Option<f64>| [bulk_profiles(), published()].iter().any(|source| {
++                    source.get(&car.id).is_some_and(|p| field(&p.values).is_some() || field(&p.estimated).is_some())
++                });
++                if v.road_load.is_none() && !authored(|f| f.drag_area_m2) {
++                    v.drag_area_m2 = drag;
++                }
++                if mode == "split" && front + rear > 0.0 && !authored(|f| f.lift_area_m2) {
++                    v.lift_area_m2 = front + rear;
++                    v.probe_front_aero_share = Some(front / (front + rear));
++                }
++            }
++        }
+         if v.redline_rpm <= 0.0 {
+             v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
+         }
+--- a/crates/frankenrace-sim/src/dynamics.rs
++++ b/crates/frankenrace-sim/src/dynamics.rs
+@@ -231,8 +231,11 @@
+     let front_drive = engine_force * spec.front_drive_fraction;
+     let rear_drive = engine_force - front_drive;
+     let speed = u.hypot(v);
+-    let tyre_load = (weight * normal_fraction + aero_load(spec.lift_area_m2, speed)).max(0.0);
+-    let front_load = (tyre_load * spec.front_weight
++    let aero = aero_load(spec.lift_area_m2, speed);
++    let tyre_load = (weight * normal_fraction + aero).max(0.0);
++    let front_aero = spec.probe_front_aero_share.map_or(tyre_load * spec.front_weight,
++        |share| weight * normal_fraction * spec.front_weight + aero * share);
++    let front_load = (front_aero
+         - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
+         .clamp(0.0, tyre_load);
+     let rear_load = tyre_load - front_load;

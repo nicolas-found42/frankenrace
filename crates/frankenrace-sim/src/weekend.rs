@@ -3,6 +3,7 @@ use crate::mc3_handling::{Mc3VehicleHandling, mc3_handling_catalog};
 use crate::physics::*;
 use crate::track_catalog::{CityFilter, CityMapSpec, DIJON_ROUTE_ID, RouteSpec, track_catalog};
 use crate::types::*;
+use crate::vehicle::{DriverAssists, GarageSetup, RunningGear};
 use frankenrace_audio::AudioEngine;
 use frankenrace_runtimes::ffi::{self, CarCollisionBody, CarRankEntry, TrackData};
 use frankenrace_runtimes::sql::{GainRow, LeaderRow, TowerRow};
@@ -19,12 +20,23 @@ const PIT_SPEED: f64 = 210.0;
 const STATION_METERS: f64 = 20.12;
 const PIT_APPROACH_PAD: f64 = 0.52;
 
+struct CarPhysicsFrame {
+    gear: RunningGear,
+    slipstream: f64,
+    speed_cap: f64,
+    basis: Option<CarBasis>,
+    strongest_wall: Option<crate::barrier_impact::WallStrike>,
+    contact_delta: [f64; 3],
+}
+
 pub struct WeekendSim {
     pub rt: Runtimes,
     pub audio: AudioEngine,
     pub track: TrackData,
     pub barriers: Barriers,
     pub active_route_id: String,
+    pub world_collider: Option<crate::WorldCollider>,
+    pub free_roam: bool,
     pub logo_path: Vec<([f64; 2], [f64; 2])>,
     pub manifest: Vec<LanguageEntry>,
     pub fx: Effects,
@@ -63,6 +75,8 @@ pub struct WeekendSim {
     pub cars: Vec<CarState>,
     pub grid: Vec<String>,
     pub car_models: [String; 4],
+    pub slot_assists: [DriverAssists; 4],
+    pub slot_setups: [Option<GarageSetup>; 4],
     pub qualifying_grid: Option<Vec<String>>,
     pub completed: Vec<CompletedSession>,
 
@@ -147,6 +161,7 @@ pub struct WeekendSim {
     // Replay (Go + Scala + Perl)
     pub replay_available: bool,
     pub replay_open: bool,
+    replay_car_models: Option<[String; 4]>,
     pub replay_running: bool,
     pub replay_playhead_ms: f64,
     pub replay_duration_ms: i32,
@@ -213,6 +228,8 @@ impl WeekendSim {
             track,
             barriers,
             active_route_id: DIJON_ROUTE_ID.to_string(),
+            world_collider: None,
+            free_roam: false,
             logo_path,
             manifest,
             fx: Effects::default(),
@@ -245,6 +262,8 @@ impl WeekendSim {
             cars: Vec::new(),
             grid: Vec::new(),
             car_models: car_catalog().default_grid.clone(),
+            slot_assists: [DriverAssists::default(); 4],
+            slot_setups: [None; 4],
             qualifying_grid: None,
             completed: Vec::new(),
             water: [0.0; 6],
@@ -319,6 +338,7 @@ impl WeekendSim {
             season_path,
             replay_available: false,
             replay_open: false,
+            replay_car_models: None,
             replay_running: false,
             replay_playhead_ms: 0.0,
             replay_duration_ms: 0,
@@ -398,8 +418,22 @@ impl WeekendSim {
         self.active_route_id = route.id.clone();
         if let Some(city) = cat.city_by_id(&route.city_id) {
             self.light = city.default_light;
+            self.world_collider = crate::WorldCollider::load_for_city(&city.id);
         } else {
-            self.light = LightMode::Day;
+            self.light = if route.id.contains("route5") {
+                LightMode::Night
+            } else if route.id.contains("nurburgring") {
+                LightMode::Dusk
+            } else {
+                LightMode::Day
+            };
+            self.world_collider = if route.is_dijon() {
+                None
+            } else {
+                let slug = route.id.strip_prefix("gt4/").unwrap_or(&route.id);
+                crate::WorldCollider::load_for_gt4_course(slug)
+            };
+            self.free_roam = false;
         }
         self.started = false;
         self.reset_race();
@@ -520,12 +554,83 @@ impl WeekendSim {
         self.sample_weather(self.race_time);
     }
 
+    pub fn replay_model_for(&self, driver: &str) -> &'static CarModelSpec {
+        self.replay_car_models
+            .as_ref()
+            .and_then(|models| car_catalog().by_id(&models[roster_slot(driver)]))
+            .unwrap_or_else(|| self.car_model_for(driver))
+    }
+
     pub fn car_model_for(&self, driver: &str) -> &'static CarModelSpec {
         let cat = car_catalog();
         let slot = roster_slot(driver);
         cat.by_id(&self.car_models[slot]).unwrap_or(&cat.cars[0])
     }
 
+    /// Stock `RunningGear` for `driver` with any player garage setup and driver assists applied.
+    pub fn effective_running_gear(&self, driver: &str) -> RunningGear {
+        let slot = roster_slot(driver);
+        self.effective_running_gear_for_slot(slot)
+    }
+
+    pub fn effective_running_gear_for_slot(&self, slot: usize) -> RunningGear {
+        let cat = car_catalog();
+        let idx = slot.min(self.car_models.len() - 1);
+        let mut gear = cat
+            .by_id(&self.car_models[idx])
+            .unwrap_or(&cat.cars[0])
+            .running_gear();
+        if let Some(setup) = self.slot_setups[idx] {
+            setup.apply_to(&mut gear);
+        } else {
+            gear.assists = self.slot_assists[idx];
+        }
+        gear
+    }
+
+    /// Current tuning setup for a garage slot (falling back to stock specs + slot assists).
+    pub fn slot_setup(&self, slot: usize) -> GarageSetup {
+        let idx = slot.min(self.car_models.len() - 1);
+        if let Some(mut setup) = self.slot_setups[idx] {
+            setup.assists = self.slot_assists[idx];
+            setup
+        } else {
+            let cat = car_catalog();
+            let stock = cat
+                .by_id(&self.car_models[idx])
+                .unwrap_or(&cat.cars[0])
+                .running_gear();
+            GarageSetup::from_gear(&stock, self.slot_assists[idx])
+        }
+    }
+
+    pub fn set_slot_setup(&mut self, slot: usize, setup: GarageSetup) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        self.slot_assists[slot] = setup.assists;
+        self.slot_setups[slot] = if setup.customized { Some(setup) } else { None };
+    }
+
+    pub fn set_slot_assists(&mut self, slot: usize, assists: DriverAssists) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        self.slot_assists[slot] = assists;
+        if let Some(setup) = self.slot_setups[slot].as_mut() {
+            setup.assists = assists;
+        }
+    }
+
+    pub fn reset_slot_setup(&mut self, slot: usize) {
+        if slot >= self.car_models.len() {
+            return;
+        }
+        self.slot_setups[slot] = None;
+    }
+
+    /// Inspect the original MC3 handling layer or its class fallback.
+    /// The simulated configuration is available from the car model's running gear.
     pub fn car_handling_for(&self, driver: &str) -> Mc3VehicleHandling {
         mc3_handling_catalog().handling_for_car(self.car_model_for(driver))
     }
@@ -536,12 +641,16 @@ impl WeekendSim {
         }
         let cat = car_catalog();
         if cat.by_id(model_id).is_some() {
+            if self.car_models[slot] != model_id {
+                self.slot_setups[slot] = None;
+            }
             self.car_models[slot] = model_id.to_string();
         }
     }
 
     pub fn shuffle_grid_models(&mut self, filter: GameFilter) {
         self.car_models = car_catalog().pick_four_distinct(filter, &mut self.rng);
+        self.slot_setups = [None; 4];
     }
 
     pub fn cycle_slot_model(&mut self, slot: usize, filter: GameFilter, delta: isize) {
@@ -560,6 +669,7 @@ impl WeekendSim {
         let next_pos =
             (cur_pos as isize + delta).rem_euclid(indices.len() as isize) as usize;
         self.car_models[slot] = cat.cars[indices[next_pos]].id.clone();
+        self.slot_setups[slot] = None;
     }
 
     pub fn reset_race(&mut self) {
@@ -599,6 +709,32 @@ impl WeekendSim {
             let player = self.player();
             (player.x, player.y)
         };
+        // Seed initial 3D elevation from active route + `*_bnd.pck` world collider
+        let route_ref = self.active_route();
+        for car in &mut self.cars {
+            let (mut elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+            let mut pitch = grade.atan();
+            let mut roll = 0.0;
+            if let Some(col) = &self.world_collider
+                && let Some(hit) = col.sample_ground(
+                    (car.x / crate::WORLD_UNITS_PER_METER) as f32,
+                    (car.y / crate::WORLD_UNITS_PER_METER) as f32,
+                    elev as f32,
+                )
+            {
+                elev = f64::from(hit.height_m);
+                let (ca, sa) = (car.angle.cos(), car.angle.sin());
+                let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
+                let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
+                pitch = (-fwd_n).asin().clamp(-0.45, 0.45);
+                roll = right_n.asin().clamp(-0.45, 0.45);
+                car.surface_id = hit.surface.id;
+                car.surface_name = hit.surface.name;
+            }
+            car.elev_m = elev;
+            car.road_pitch_rad = pitch;
+            car.road_roll_rad = roll;
+        }
         self.cam_x = px;
         self.cam_y = py;
         self.cam_zoom = 1.0;
@@ -661,6 +797,7 @@ impl WeekendSim {
         };
 
         self.replay_available = false;
+        self.replay_car_models = None;
         self.replay_open = false;
         self.replay_running = false;
         self.replay_clip = None;
@@ -742,22 +879,38 @@ impl WeekendSim {
                 self.go_banner_timer = 1.05;
                 self.audio.play_countdown_beep(true);
             }
-            for car in &mut self.cars {
+            let gamepad = input.active_gamepad();
+            for i in 0..self.cars.len() {
+                let lock = self.effective_running_gear(self.cars[i].name).steering_lock_rad;
+                let car = &mut self.cars[i];
                 if car.is_player && !self.auto_drive {
-                    car.steer = f64::from(input.right) - f64::from(input.left);
+                    car.steer = gamepad.map_or_else(
+                        || f64::from(input.right) - f64::from(input.left),
+                        |pad| pad.steer,
+                    );
                 }
                 car.vx = 0.0;
                 car.vy = 0.0;
                 car.speed = 0.0;
-                car.wheel_angle = lerp(car.wheel_angle, car.steer * 0.48, (dt * 14.0).clamp(0.0, 1.0));
+                car.wheel_angle = lerp(
+                    car.wheel_angle,
+                    car.steer.clamp(-1.0, 1.0) * lock,
+                    (dt * 14.0).clamp(0.0, 1.0),
+                );
             }
             let pedal = self
                 .rt
                 .kotlin_pedals(0, i32::from(input.throttle))
                 .unwrap_or(0);
-            let parked_gas = (pedal & 1) != 0;
-            self.audio
-                .set_engine(if parked_gas { 0.25 } else { 0.04 }, parked_gas, 0.0);
+            let parked_gas = (pedal & 1) != 0
+                || (!self.auto_drive && gamepad.is_some_and(|pad| pad.throttle > 0.0));
+            let powertrain = self.effective_running_gear(self.player().name);
+            if powertrain.electric_drive || powertrain.hybrid.is_some() {
+                self.audio.silence_engine();
+            } else {
+                self.audio
+                    .set_engine(if parked_gas { 0.25 } else { 0.04 }, parked_gas, 0.0);
+            }
             self.rt.count("Zig");
         } else {
             self.race_time += dt;
@@ -771,23 +924,24 @@ impl WeekendSim {
                 self.last_weather_at = self.race_time;
             }
 
-            let n_cars = self.cars.len();
-            for i in 0..n_cars {
-                self.update_car(i, dt, input);
-            }
-            self.resolve_collisions();
+            self.step_cars(dt, input);
             self.update_rankings();
             self.update_roof_signals();
 
             let p = self.player();
-            let spd_norm = (p.speed / MAX_SPEED).clamp(0.0, 1.0) as f32;
+            let powertrain = self.effective_running_gear(p.name);
             let slip_sound = if !p.on_grass && p.drift_level > 0.28 {
                 ((p.drift_level - 0.28) / 0.72) as f32
             } else {
                 0.0
             };
-            self.audio
-                .set_engine(spd_norm, p.throttle > 0.0 && !p.finished, slip_sound);
+            if powertrain.electric_drive || (powertrain.hybrid.is_some() && p.dynamics.rpm == 0.0) {
+                self.audio.set_tires_only(slip_sound);
+            } else {
+                let rpm_norm = (p.dynamics.rpm / powertrain.redline_rpm).clamp(0.0, 1.0) as f32;
+                self.audio
+                    .set_engine(rpm_norm, p.throttle > 0.0 && !p.finished, slip_sound);
+            }
             self.rt.count("Zig");
         }
 
@@ -879,13 +1033,13 @@ impl WeekendSim {
         (x + nx * lateral, y + ny * lateral, angle)
     }
 
-    fn update_car(&mut self, i: usize, dt: f64, input: InputState) {
+    fn prepare_car(&mut self, i: usize, dt: f64, input: InputState) -> Option<RunningGear> {
         // 1. MATLAB suspension step
-        let (speed, ang_vel, s_val, lat_val, pit_phase, on_kerb_last, impact_at, body_roll) = {
+        let (speed, lateral_mps2, s_val, lat_val, pit_phase, on_kerb_last, impact_at, body_roll) = {
             let c = &self.cars[i];
             (
                 c.speed,
-                c.ang_vel,
+                c.dynamics.ay_mps2,
                 c.s,
                 c.lat,
                 c.pit_phase,
@@ -894,7 +1048,9 @@ impl WeekendSim {
                 c.body_roll,
             )
         };
-        let lateral_q = (((speed * ang_vel / 30.0).round() as i32) * 30).clamp(-2400, 2400);
+        let lateral_q = (((lateral_mps2 * crate::WORLD_UNITS_PER_METER / 30.0).round() as i32)
+            * 30)
+            .clamp(-2400, 2400);
         let roll_target = if let Some(&cached) = self.roll_cache.get(&lateral_q) {
             cached
         } else {
@@ -902,7 +1058,7 @@ impl WeekendSim {
             self.roll_cache.insert(lateral_q, val);
             val
         };
-        let new_roll = body_roll + 0.14 * (roll_target - body_roll);
+        let new_roll = lerp(body_roll, roll_target, -(-9.05 * dt).exp_m1());
         self.max_roll = self.max_roll.max(new_roll.abs());
 
         let sign_lat = if lat_val > 0.0 {
@@ -979,19 +1135,20 @@ impl WeekendSim {
             if !self.cars[i].finished && self.cars[i].next_cp > 0 && self.check_crossing(i) {
                 self.cars[i].next_cp = (self.cars[i].next_cp + 1) % 6;
             }
-            return;
+            return None;
         }
 
+        let handling = self.effective_running_gear(self.cars[i].name);
         // 5. Kotlin manual controls
         if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
+            let gamepad = input.active_gamepad();
+            let (left, right) = gamepad.map_or_else(
+                || (f64::from(input.left), f64::from(input.right)),
+                |pad| ((-pad.steer).max(0.0), pad.steer.max(0.0)),
+            );
             let new_steer = self
                 .rt
-                .kotlin_steering(
-                    f64::from(input.left),
-                    f64::from(input.right),
-                    self.manual_steer,
-                    dt,
-                )
+                .kotlin_steering(left, right, self.manual_steer, dt)
                 .unwrap_or(0.0);
             self.manual_steer = new_steer;
             let key_mask = i32::from(input.throttle)
@@ -999,48 +1156,181 @@ impl WeekendSim {
                 | (i32::from(input.handbrake) << 2);
             let pedals = self.rt.kotlin_pedals(0, key_mask).unwrap_or(key_mask);
             let c = &mut self.cars[i];
+            c.ai_blocked_since_s = None;
+            c.ai_reverse_until_s = None;
             c.steer = new_steer;
-            c.throttle = f64::from(pedals & 1);
-            c.brake = f64::from((pedals >> 1) & 1);
+            c.throttle = gamepad.map_or_else(|| f64::from(pedals & 1), |pad| pad.throttle);
+            c.brake = gamepad.map_or_else(|| f64::from((pedals >> 1) & 1), |pad| pad.brake);
             c.handbrake = (pedals & 4) != 0;
+            // Direction changes require a stop. The brake key always holds the car.
+            let request_reverse = handling.has_powered_reverse() && input.reverse && !input.throttle;
+            if c.speed < crate::WORLD_UNITS_PER_METER * 0.1 {
+                c.dynamics.reverse_selected = request_reverse;
+            }
+            if request_reverse || input.throttle || c.throttle > 0.0 {
+                if request_reverse == c.dynamics.reverse_selected {
+                    if gamepad.is_none() {
+                        c.throttle = 1.0;
+                    }
+                } else {
+                    c.throttle = 0.0;
+                    c.brake = 1.0;
+                }
+            }
+
             if c.throttle > 0.0 || c.brake > 0.0 || c.steer != 0.0 || c.handbrake {
                 self.legend_fade_timer = self.legend_fade_timer.min(2.5);
             }
         }
 
-        // 6. Rust + MC3 vehCarSim car dynamics, slipstream drafting, tire effects, barrier collision, checkpoints
-        let sector_cap = if self.flags[sec] != 0 {
-            YELLOW_SPEED_CAP
-        } else {
-            CLEAR_SPEED_CAP
-        };
-        let handling = mc3_handling_catalog().physics_for_car(self.car_model_for(self.cars[i].name));
-        let slipstream = self.slipstream_factor(i);
-        let basis = step_car_dynamics(
-            &mut self.cars[i],
-            &self.track,
-            &self.barriers,
-            &handling,
-            slipstream,
-            sector_cap,
-            dt,
-            &mut self.fx,
-            &mut self.rng,
-        );
-        emit_tire_effects(&mut self.cars[i], &basis, &mut self.fx, &mut self.rng);
-        let (tk, impact) = resolve_barrier_collision(
-            &mut self.cars[i],
-            &self.track,
-            &self.barriers,
-            &basis,
-            &mut self.fx,
-            &mut self.rng,
-        );
-        if impact > 0.0 && self.cars[i].is_player {
-            self.cam_shake = self.cam_shake.max(impact * 9.5);
-            self.audio.play_crash(impact as f32);
+        Some(handling)
+    }
+
+    fn step_cars(&mut self, dt: f64, input: InputState) {
+        let prepared: Vec<_> = (0..self.cars.len())
+            .map(|i| self.prepare_car(i, dt, input))
+            .collect();
+        let mut frame: Vec<_> = prepared
+            .into_iter()
+            .enumerate()
+            .map(|(i, gear)| {
+                gear.map(|gear| CarPhysicsFrame {
+                    gear,
+                    slipstream: self.slipstream_factor(i),
+                    speed_cap: if self.flags[sector_of(self.cars[i].s)] != 0 {
+                        YELLOW_SPEED_CAP
+                    } else {
+                        f64::INFINITY
+                    },
+                    basis: None,
+                    strongest_wall: None,
+                    contact_delta: [0.0; 3],
+                })
+            })
+            .collect();
+        let route = self.active_route();
+        let slices = crate::dynamics::chassis_substeps(dt);
+        let h = dt / slices as f64;
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let mut sparks = Vec::new();
+        let mut bodies = vec![CarCollisionBody::default(); self.cars.len()];
+        // Advance all chassis to the same instant before resolving pair contacts.
+        for _ in 0..slices {
+            for (car, frame) in self.cars.iter_mut().zip(frame.iter_mut()) {
+                let Some(frame) = frame else { continue };
+                let water = self.water[sector_of(car.s)];
+                let basis = step_car_on_surface(
+                    car,
+                    &self.track,
+                    TrackSurface {
+                        barriers: &self.barriers,
+                        route: Some(route),
+                        water,
+                    },
+                    &frame.gear,
+                    frame.slipstream,
+                    frame.speed_cap,
+                    h,
+                );
+                if !self.free_roam || self.world_collider.is_none() {
+                    resolve_wall_pose(car, &self.track, &self.barriers, &frame.gear, &basis);
+                }
+                // Full 3D `*_bnd.pck` per-wheel ground elevation, slope, 29-surface physics & building wall collision
+                if let Some(col) = &self.world_collider {
+                    let x_m = (car.x / scale) as f32;
+                    let z_m = (car.y / scale) as f32;
+                    if let Some(hit) = col.sample_ground(x_m, z_m, car.elev_m as f32) {
+                        car.elev_m = f64::from(hit.height_m);
+                        let (ca, sa) = (car.angle.cos(), car.angle.sin());
+                        let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
+                        let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
+                        car.road_pitch_rad = (-fwd_n).asin().clamp(-0.45, 0.45);
+                        car.road_roll_rad = right_n.asin().clamp(-0.45, 0.45);
+                        car.surface_id = hit.surface.id;
+                        car.surface_name = hit.surface.name;
+                        // Apply 29-surface off-road drag & surface flag in Free Roam (or once off the circuit roadbed)
+                        if self.free_roam {
+                            car.on_grass = hit.surface.is_offroad;
+                            if hit.surface.rolling_drag > 0.005 && car.speed > 1.0 {
+                                let drag =
+                                    (1.0 - hit.surface.rolling_drag * h * 4.5).clamp(0.75, 1.0);
+                                car.vx *= drag;
+                                car.vy *= drag;
+                            }
+                        }
+                    }
+                    if self.free_roam {
+                        let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;
+                        if let Some(wall) = col.resolve_wall_circle(x_m, car.elev_m as f32, z_m, car_rad) {
+                            car.x += f64::from(wall.push_xz[0]) * scale;
+                            car.y += f64::from(wall.push_xz[1]) * scale;
+                            let nx = f64::from(wall.normal_xz[0]);
+                            let nz = f64::from(wall.normal_xz[1]);
+                            let vn = car.vx * nx + car.vy * nz;
+                            if vn < 0.0 {
+                                car.vx -= 1.25 * vn * nx;
+                                car.vy -= 1.25 * vn * nz;
+                                car.vx *= 0.88;
+                                car.vy *= 0.88;
+                            }
+                        }
+                    }
+                }
+                if let Some(strike) = car.dynamics.wall_strike
+                    && frame
+                        .strongest_wall
+                        .is_none_or(|best| strike.approaching_mps > best.approaching_mps)
+                {
+                    frame.strongest_wall = Some(strike);
+                }
+                frame.basis = Some(basis);
+            }
+            sparks.extend(self.resolve_pair_poses(&frame, &mut bodies));
+            for (car, frame) in self.cars.iter().zip(frame.iter_mut()) {
+                let Some(frame) = frame else { continue };
+                let after = [car.vx / scale, car.vy / scale, car.ang_vel];
+                for (total, (after, before)) in frame
+                    .contact_delta
+                    .iter_mut()
+                    .zip(after.into_iter().zip(car.dynamics.pre_contact_velocity))
+                {
+                    *total += after - before;
+                }
+            }
         }
 
+        let mut camera_impact = 0.0_f64;
+        let mut audio_impact = 0.0_f64;
+        for (i, frame) in frame.into_iter().enumerate() {
+            let Some(frame) = frame else { continue };
+            let Some(basis) = frame.basis else { continue };
+            let car = &mut self.cars[i];
+            let tk = ffi::track_query(&self.track, car.x, car.y, car.seg_idx);
+            car.seg_idx = tk.seg_idx;
+            car.s = tk.s;
+            car.lat = tk.lat;
+            car.dynamics.wall_strike = frame.strongest_wall;
+            car.dynamics.frame_contact_velocity_delta = Some(frame.contact_delta);
+            emit_tire_effects(car, &frame.gear, &basis, &mut self.fx, &mut self.rng);
+            if let Some(strike) = frame.strongest_wall {
+                let impact = emit_wall_strike(strike, &mut self.fx, &mut self.rng);
+                if car.is_player {
+                    audio_impact = audio_impact.max(impact);
+                    camera_impact = camera_impact.max(impact * 9.5);
+                }
+            }
+            self.finish_car(i, dt, basis, tk);
+        }
+        let pair_impact = self.emit_pair_sparks(sparks);
+        audio_impact = audio_impact.max(pair_impact * 0.9);
+        camera_impact = camera_impact.max(pair_impact * 7.5);
+        if audio_impact > 0.0 {
+            self.cam_shake = self.cam_shake.max(camera_impact);
+            self.audio.play_crash(audio_impact as f32);
+        }
+    }
+
+    fn finish_car(&mut self, i: usize, dt: f64, basis: CarBasis, tk: ffi::TrackQuery) {
         if !self.cars[i].finished {
             if self.check_crossing(i) {
                 let c = &mut self.cars[i];
@@ -1095,17 +1385,154 @@ impl WeekendSim {
         }
     }
 
-    fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
-        let c_s = self.cars[i].s;
-        let c_speed = self.cars[i].speed;
-        let s_scale = if self.is_dijon() {
-            1.0
-        } else {
-            (STATION_METERS / self.track.seg_len.max(STATION_METERS)).clamp(0.18, 1.0)
+    fn ai_route_speed(
+        &self,
+        route: &RouteSpec,
+        station: f64,
+        speed: f64,
+        longitudinal_tire_accel: f64,
+        lateral_tire_accel: f64,
+    ) -> f64 {
+        use crate::car_catalog::WORLD_UNITS_PER_METER as SCALE;
+        // Reserve grip for combined braking and cornering, and room to react.
+        let braking = 0.55 * longitudinal_tire_accel;
+        let lateral_accel = 0.64 * lateral_tire_accel;
+        let response_distance = 0.30 * speed;
+        let preview_work = speed * speed * 0.5 + 12.0 * SCALE * braking;
+        let mut idx = station.floor() as usize % TRACK_N;
+        let segment_len = |i: usize| {
+            let next = (i + 1) % TRACK_N;
+            (self.track.pts_x[next] - self.track.pts_x[i])
+                .hypot(self.track.pts_y[next] - self.track.pts_y[i])
         };
-        let look = self.rt.java_look_ahead(c_speed).unwrap_or(5.0) * s_scale;
-        let sample = (c_s + look).rem_euclid(TRACK_N as f64);
+        let mut dist = -(station - station.floor()) * segment_len(idx);
+        let mut target_sq = f64::INFINITY;
+        let mut grade_work = 0.0;
+        // Propagate each corner's speed limit back to the car along the route.
+        // Allow time for steering and pedal response before counting braking distance.
+        for _ in 0..TRACK_N {
+            let curvature = self.track.curv[idx].abs().max(1e-9);
+            let corner_normal = 1.0 / (1.0 + route.grade_at(idx as f64).powi(2)).sqrt();
+            let corner_sq =
+                (lateral_accel * corner_normal / curvature).min(self.track.target_speed[idx].powi(2));
+            let brake_distance = (dist - response_distance).max(0.0);
+            target_sq = target_sq.min(corner_sq + 2.0 * (braking * brake_distance + grade_work));
+            let length = segment_len(idx);
+            let end_dist = dist + length;
+            if length > 0.0 {
+                // Distances and speeds in the planner are horizontal. The
+                // projected tire braking budget scales by cos² of the grade,
+                // while gravity does signed work even during pedal response.
+                let start_fraction = (-dist / length).max(0.0);
+                let grade = route.grade_at(idx as f64 + (1.0 + start_fraction) * 0.5);
+                let ground_fraction_sq = 1.0 / (1.0 + grade * grade);
+                let travel = end_dist.max(0.0) - dist.max(0.0);
+                let braking_travel = (end_dist - response_distance).max(0.0) - brake_distance;
+                grade_work += (9.81 * SCALE * grade * travel
+                    - braking * grade * grade * braking_travel) * ground_fraction_sq;
+            }
+            dist = end_dist;
+            if braking * (dist - response_distance).max(0.0) + grade_work > preview_work {
+                break;
+            }
+            idx = (idx + 1) % TRACK_N;
+        }
+        target_sq.max(0.0).sqrt()
+    }
+
+    /// Car-to-car noses can meet while their centreline stations still look clear.
+    fn ai_traffic_obstruction(&self, i: usize, gear: &RunningGear) -> (bool, bool) {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+        let car = &self.cars[i];
+        if car.finished || car.pit_phase != 0 || car.speed > 0.35 * SCALE {
+            return (false, false);
+        }
+        let nose = AiFootprint::new(car, gear);
+        let forward_error = norm_angle(car.angle - self.lane_frame(car.s).4).abs();
+        let mut should_yield = false;
+        for (j, other) in self.cars.iter().enumerate() {
+            if i == j
+                || other.pit_phase >= 2
+                || (other.speed > 0.35 * SCALE && !other.dynamics.reverse_selected)
+                || (car.angle - other.angle).cos() > -0.5
+            {
+                continue;
+            }
+            let other_gear = self.car_model_for(other.name).running_gear();
+            let obstacle = AiFootprint::new(other, &other_gear);
+            let lookahead_m = if other.dynamics.reverse_selected {
+                3.0
+            } else {
+                1.0
+            };
+            if !nose.obstructed_by(&obstacle, lookahead_m * SCALE, 0.0, 0.0) {
+                continue;
+            }
+            if other.dynamics.reverse_selected {
+                return (false, true);
+            }
+            // Prefer the car with farther to turn to face down-track. Fall back
+            // to the other car if the preferred driver cannot safely retreat.
+            let other_can_yield = (!other.is_player || self.auto_drive)
+                && !other.finished
+                && other.pit_phase == 0
+                && other_gear.has_powered_reverse();
+            let other_error = norm_angle(other.angle - self.lane_frame(other.s).4).abs();
+            should_yield |= !other_can_yield
+                || forward_error > other_error
+                || (forward_error == other_error && i > j)
+                || !self.ai_rear_clear(j, &other_gear);
+        }
+        (should_yield, false)
+    }
+
+    fn ai_rear_clear(&self, i: usize, gear: &RunningGear) -> bool {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+        let car = &self.cars[i];
+        let body = AiFootprint::new(car, gear);
+        let speed = car.speed / SCALE;
+        let retreat = (0.42 + 0.22 * speed + speed.powi(2) / 7.0) * SCALE;
+        for (j, other) in self.cars.iter().enumerate() {
+            if i == j || other.pit_phase >= 2 {
+                continue;
+            }
+            let other_gear = self.car_model_for(other.name).running_gear();
+            let obstacle = AiFootprint::new(other, &other_gear);
+            if body.obstructed_by(&obstacle, -retreat, 0.0, 0.0)
+                || body.obstructed_by(&obstacle, -retreat, 0.32 * other.vx, 0.32 * other.vy)
+            {
+                return false;
+            }
+        }
+        // The rear corners may retreat toward a rounded barrier, even when the
+        // car's origin and current contact normal point along the lane.
+        [-body.half_width, body.half_width].into_iter().all(|side| {
+            let x = body.x - body.fx * body.half_length - body.fy * side;
+            let y = body.y - body.fy * body.half_length + body.fx * side;
+            let excess = |x, y| {
+                let hit = ffi::track_query(&self.track, x, y, car.seg_idx);
+                hit.lat.abs() - self.barriers.limit(hit.s, hit.lat)
+            };
+            let before = excess(x, y);
+            let after = excess(x - retreat * body.fx, y - retreat * body.fy);
+            after <= 0.0 || after < before
+        })
+    }
+
+    fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
+        use crate::car_catalog::WORLD_UNITS_PER_METER as SCALE;
+        let car = &self.cars[i];
+        let c_s = car.s;
+        let c_speed = car.speed;
+        let gear = self.effective_running_gear(car.name);
+        let surface_accel = car.grip * 9.81 * SCALE;
+        let longitudinal_tire_accel = (gear.tire_mu * surface_accel).max(0.1);
+        let lateral_tire_accel = (gear.lateral_mu.unwrap_or(gear.tire_mu) * surface_accel).max(0.1);
+        let look = self.rt.java_look_ahead(c_speed / SCALE).unwrap_or(8.0) * SCALE;
+        let sample = (c_s + look / self.track.seg_len).rem_euclid(TRACK_N as f64);
         let (tx, ty, nx, ny, _) = self.lane_frame(sample);
+        let wheelbase = gear.wheelbase_m * SCALE;
+        let heading = car.angle + 0.12 * car.ang_vel;
 
         let mut gap = TRACK_N as f64;
         let mut offset = 0.0;
@@ -1124,7 +1551,10 @@ impl WeekendSim {
             && self.session.allow_pit()
             && self.cars[i].pit_phase == 0
             && self.race_time - self.cars[i].plan_at > 0.65;
-        let corner_idx = ((c_s + 3.0 * s_scale).floor() as usize) % TRACK_N;
+        let target_speed = self.ai_route_speed(
+            self.active_route(), c_s, c_speed, longitudinal_tire_accel, lateral_tire_accel,
+        );
+        let recovery_heading = (-nx).atan2(ny);
         let forecast_mean = self.forecast.iter().sum::<f64>() / 6.0;
         let remaining = (f64::from(self.session.laps() + 1 - self.cars[i].lap) - c_s / TRACK_N as f64)
             .clamp(0.0, f64::from(self.session.laps()));
@@ -1141,15 +1571,15 @@ impl WeekendSim {
                 ty - self.cars[i].y,
                 nx,
                 ny,
-                self.cars[i].angle,
+                heading,
                 c_speed,
-                self.cars[i].lat,
-                gap,
+                car.lat,
+                gap * self.track.seg_len / SCALE,
                 offset,
-                self.track.target_speed[corner_idx],
-                self.cars[i].grip,
+                target_speed,
+                wheelbase,
                 limit,
-                self.race_time,
+                gear.steering_lock_rad,
                 local_water,
                 forecast_mean,
                 remaining,
@@ -1163,11 +1593,72 @@ impl WeekendSim {
         let pedal = ((((command >> 10) & 2047) as f64) - 1000.0) / 1000.0;
         let steer = (((command & 1023) as f64) - 500.0) / 500.0;
         let order = ((command >> 22) & 3) as i32;
+        // Engine torque at low gearing can use the driven axle's entire grip
+        // budget. Leave room for the lateral force requested by the steering.
+        let gear_ratio = gear.forward_drive_ratio(
+            car.dynamics.gear.saturating_sub(1),
+            car.dynamics.cvt_ratio,
+        );
+        let peak_drive_force = if let Some(hybrid) = gear.hybrid {
+            hybrid.drive(car.speed / SCALE, 1.0).0
+        } else {
+            gear.torque_nm * gear_ratio * gear.drive_efficiency / gear.tire_radius_m
+        };
+        let peak_drive_accel = peak_drive_force / gear.operating_mass_kg();
+        let front_share = gear.front_weight / gear.front_drive_fraction.max(1e-6);
+        let rear_share = (1.0 - gear.front_weight) / (1.0 - gear.front_drive_fraction).max(1e-6);
+        let driven_grip = (longitudinal_tire_accel / SCALE) * front_share.min(rear_share);
+        let lateral_demand = (c_speed / SCALE).powi(2)
+            * (steer * gear.steering_lock_rad).tan().abs()
+            / gear.wheelbase_m;
+        let lateral_fraction = lateral_demand / (lateral_tire_accel / SCALE);
+        let remaining_grip = (1.0 - lateral_fraction.powi(2)).max(0.0).sqrt();
+        let traction_accel = driven_grip * (0.30 + 0.60 * remaining_grip);
+        let throttle_limit = (traction_accel / peak_drive_accel.max(0.1)).min(1.0);
+        // Peak torque can greatly overstate drive force while the launch clutch slips.
+        let slipping_launch = car.dynamics.gear <= 1
+            && !car.dynamics.reverse_selected
+            && !gear.electric_drive
+            && gear.hybrid.is_none()
+            && gear.cvt.is_none()
+            && car
+                .dynamics
+                .wheel_implied_input_rpm
+                .is_none_or(|rpm| rpm < car.dynamics.rpm);
+        let throttle = if pedal > throttle_limit && slipping_launch {
+            crate::dynamics::ai_launch_throttle(
+                car,
+                &gear,
+                throttle_limit,
+                pedal,
+                traction_accel * gear.operating_mass_kg(),
+            )
+        } else {
+            pedal.clamp(0.0, throttle_limit)
+        };
+        let can_reverse = !car.finished && car.pit_phase == 0 && gear.has_powered_reverse();
+        let (yield_to_traffic, hold_for_reverse) = self.ai_traffic_obstruction(i, &gear);
+        let rear_clear = can_reverse
+            && (car.ai_reverse_until_s.is_some() || (throttle > 0.0 && c_speed < 0.2 * SCALE))
+            && self.ai_rear_clear(i, &gear);
         let c = &mut self.cars[i];
         c.steer = steer;
-        c.throttle = pedal.max(0.0);
+        c.throttle = throttle;
         c.brake = (-pedal).max(0.0);
         c.handbrake = (command & (1 << 21)) != 0;
+        if hold_for_reverse && c.ai_reverse_until_s.is_none() && !c.finished {
+            c.throttle = 0.0;
+            c.brake = c.brake.max(0.35);
+        }
+        apply_ai_obstruction_recovery(
+            c,
+            can_reverse,
+            yield_to_traffic,
+            rear_clear,
+            heading,
+            recovery_heading,
+            self.race_time,
+        );
         if may_pit {
             c.wanted = order - 1;
             c.plan_at = self.race_time;
@@ -1466,41 +1957,52 @@ impl WeekendSim {
         best
     }
 
-    fn resolve_collisions(&mut self) {
-        let prev_v: Vec<(f64, f64)> = self.cars.iter().map(|c| (c.vx, c.vy)).collect();
-        let masses: Vec<f64> = self
-            .cars
-            .iter()
-            .map(|c| mc3_handling_catalog().physics_for_car(self.car_model_for(c.name)).mass_kg)
-            .collect();
-        let avg_mass = (masses.iter().sum::<f64>() / masses.len().max(1) as f64).max(400.0);
-        let mut bodies: Vec<CarCollisionBody> = self
-            .cars
-            .iter()
-            .map(|c| CarCollisionBody {
-                x: c.x,
-                y: c.y,
-                vx: c.vx,
-                vy: c.vy,
-                angle: c.angle,
-                speed: c.speed,
-                pit_phase: c.pit_phase,
-                is_player: i32::from(c.is_player),
-            })
-            .collect();
-        self.rt.count("C");
-        let sparks = ffi::resolve_car_collisions(&mut bodies);
-        for (idx, (c, b)) in self.cars.iter_mut().zip(bodies.iter()).enumerate() {
-            c.x = b.x;
-            c.y = b.y;
-            // Weight collision impulse by MC3 vehicle mass ratio (heavier SUVs resist deflection)
-            let inv_mass_scale = (avg_mass / masses[idx].max(350.0)).clamp(0.45, 1.55);
-            let dvx = (b.vx - prev_v[idx].0) * inv_mass_scale;
-            let dvy = (b.vy - prev_v[idx].1) * inv_mass_scale;
-            c.vx = prev_v[idx].0 + dvx;
-            c.vy = prev_v[idx].1 + dvy;
-            c.speed = c.vx.hypot(c.vy);
+    fn resolve_pair_poses(
+        &mut self,
+        frame: &[Option<CarPhysicsFrame>],
+        bodies: &mut [CarCollisionBody],
+    ) -> Vec<ffi::CollisionSparkEvent> {
+        let half_scale = 0.5 * crate::WORLD_UNITS_PER_METER;
+        for ((car, frame), body) in self.cars.iter().zip(frame).zip(bodies.iter_mut()) {
+            let Some(frame) = frame else {
+                body.pit_phase = 2;
+                continue;
+            };
+            let gear = &frame.gear;
+            *body = CarCollisionBody {
+                x: car.x,
+                y: car.y,
+                vx: car.vx,
+                vy: car.vy,
+                angle: car.angle,
+                ang_vel: car.ang_vel,
+                speed: car.speed,
+                half_length: gear.length_m * half_scale,
+                half_width: gear.width_m * half_scale,
+                center_offset: gear.body_center_offset_m() * crate::WORLD_UNITS_PER_METER,
+                mass_kg: gear.operating_mass_kg(),
+                pit_phase: car.pit_phase,
+                is_player: i32::from(car.is_player),
+            };
         }
+        self.rt.count("C");
+        let sparks = ffi::resolve_car_collisions(bodies);
+        for ((car, frame), body) in self.cars.iter_mut().zip(frame).zip(bodies) {
+            if frame.is_none() {
+                continue;
+            }
+            car.x = body.x;
+            car.y = body.y;
+            car.vx = body.vx;
+            car.vy = body.vy;
+            car.ang_vel = body.ang_vel;
+            car.speed = car.vx.hypot(car.vy);
+        }
+        sparks
+    }
+
+    fn emit_pair_sparks(&mut self, sparks: Vec<ffi::CollisionSparkEvent>) -> f64 {
+        let mut player_strength = 0.0_f64;
         for ev in sparks {
             for _ in 0..6 {
                 self.fx.spawn_particle(
@@ -1514,10 +2016,10 @@ impl WeekendSim {
                 );
             }
             if ev.involves_player != 0 {
-                self.cam_shake = self.cam_shake.max(ev.strength * 7.5);
-                self.audio.play_crash((ev.strength * 0.9) as f32);
+                player_strength = player_strength.max(ev.strength);
             }
         }
+        player_strength
     }
 
     fn update_rankings(&mut self) {
@@ -2024,6 +2526,7 @@ impl WeekendSim {
     }
 
     fn prepare_replay(&mut self, duration_ms: i32) {
+        self.replay_car_models = Some(self.car_models.clone());
         self.replay_duration_ms = duration_ms;
         self.replay_events = self.rt.go_replay_events();
         let mut lap_by_driver: HashMap<&str, i32> = ROSTER.iter().map(|&n| (n, 1)).collect();
@@ -2111,6 +2614,99 @@ impl WeekendSim {
     }
 }
 
+struct AiFootprint {
+    x: f64,
+    y: f64,
+    fx: f64,
+    fy: f64,
+    half_length: f64,
+    half_width: f64,
+}
+
+impl AiFootprint {
+    fn new(car: &CarState, gear: &RunningGear) -> Self {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+        let (fy, fx) = car.angle.sin_cos();
+        let offset = gear.body_center_offset_m() * SCALE;
+        Self {
+            x: car.x + fx * offset,
+            y: car.y + fy * offset,
+            fx,
+            fy,
+            half_length: gear.length_m * SCALE * 0.5,
+            half_width: gear.width_m * SCALE * 0.5,
+        }
+    }
+
+    fn obstructed_by(&self, other: &Self, travel: f64, offset_x: f64, offset_y: f64) -> bool {
+        let dx = other.x + offset_x - self.x;
+        let dy = other.y + offset_y - self.y;
+        let side = -dx * self.fy + dy * self.fx;
+        let along = (dx * self.fx + dy * self.fy) * travel.signum();
+        let same_axis = (self.fx * other.fx + self.fy * other.fy).abs();
+        let cross_axis = (self.fx * other.fy - self.fy * other.fx).abs();
+        let other_length = same_axis * other.half_length + cross_axis * other.half_width;
+        let other_width = cross_axis * other.half_length + same_axis * other.half_width;
+        along > 0.0
+            && along - other_length <= self.half_length + travel.abs()
+            && side.abs() < self.half_width + other_width
+    }
+}
+
+fn apply_ai_obstruction_recovery(
+    car: &mut CarState,
+    has_powered_reverse: bool,
+    traffic_blocked: bool,
+    rear_clear: bool,
+    heading: f64,
+    track_heading: f64,
+    now: f64,
+) {
+    use crate::WORLD_UNITS_PER_METER as SCALE;
+    let speed_mps = car.speed / SCALE;
+    let forward = [heading.cos(), heading.sin()];
+    let nose_against_wall = car.dynamics.wall_strike.is_some_and(|strike| {
+        let [nx, ny] = strike.inward_normal_world;
+        forward[0] * nx + forward[1] * ny < -0.5
+    });
+    let can_start = speed_mps < 0.20 && car.throttle > 0.0 && has_powered_reverse && rear_clear;
+    let traffic_dwell = if can_start && traffic_blocked {
+        now - *car.ai_blocked_since_s.get_or_insert(now) >= 0.45
+    } else {
+        car.ai_blocked_since_s = None;
+        false
+    };
+    if car.ai_reverse_until_s.is_none() && can_start && (nose_against_wall || traffic_dwell) {
+        car.ai_reverse_until_s = Some(now + if traffic_dwell { 3.0 } else { 1.6 });
+        car.ai_blocked_since_s = None;
+    }
+    let Some(deadline) = car.ai_reverse_until_s else {
+        car.dynamics.reverse_selected = false;
+        return;
+    };
+    // Once braking begins for a new obstacle, finish stopping before restarting.
+    if !rear_clear {
+        car.ai_reverse_until_s = Some(deadline.min(now));
+    }
+    let stopping = !rear_clear || now >= deadline;
+    if stopping && speed_mps < 0.10 {
+        car.ai_reverse_until_s = None;
+        car.dynamics.reverse_selected = false;
+        car.throttle = 0.0;
+        car.brake = 0.65;
+        return;
+    }
+    car.dynamics.reverse_selected = true;
+    car.handbrake = false;
+    car.steer = (-2.0 * norm_angle(track_heading - heading)).clamp(-1.0, 1.0);
+    car.throttle = if stopping {
+        0.0
+    } else {
+        (0.40 * (3.0 - speed_mps)).clamp(0.0, 0.45)
+    };
+    car.brake = if stopping { 0.65 } else { 0.0 };
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -2119,12 +2715,438 @@ pub(crate) mod tests {
     pub(crate) static REPLAY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
     #[test]
+    fn contact_slices_catch_a_bike_encounter_at_every_frame_rate() {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        let bike = "midnight-club-los-angeles/mcla_vp_kaw_ninja_zx14_06";
+        sim.set_car_model(0, bike);
+        sim.set_car_model(1, bike);
+        let mass = sim.car_model_for("YOU").running_gear().operating_mass_kg();
+        let station = 27.0;
+        let (x, y, heading) = sim.lane_at(station, 0.0);
+        let (sin, cos) = heading.sin_cos();
+        let mut reference = None;
+        for hz in [30, 60, 120, 240] {
+            let dt = 1.0 / f64::from(hz);
+            for lateral_m in [0.0, 4.0] {
+                sim.start_weekend();
+                sim.cars.retain(|car| matches!(car.name, "YOU" | "NOVA"));
+                sim.phase = RacePhase::Racing;
+                sim.active = true;
+                sim.auto_drive = false;
+                sim.race_time = 1.0;
+                sim.last_weather_at = 1.0;
+                for car in &mut sim.cars {
+                    let reversed = car.name == "YOU";
+                    let speed = 55.0 * if reversed { -1.0 } else { 1.0 };
+                    let approach = -speed * 0.075 * SCALE;
+                    let lateral = if reversed { 0.0 } else { lateral_m * SCALE };
+                    car.x = x + cos * approach - sin * lateral;
+                    car.y = y + sin * approach + cos * lateral;
+                    car.angle = heading + if reversed { std::f64::consts::PI } else { 0.0 };
+                    car.vx = speed * cos * SCALE;
+                    car.vy = speed * sin * SCALE;
+                    car.speed = speed.abs() * SCALE;
+                    car.seg_idx = station as i32;
+                    car.s = station;
+                    car.lat = lateral;
+                }
+                let mut player_impulse = [0.0; 2];
+                for _ in 0..(hz / 5) {
+                    sim.step(dt, InputState::default(), 1000.0, 640.0);
+                    let mut total = [0.0; 2];
+                    for car in &sim.cars {
+                        assert!(car.dynamics.wall_strike.is_none());
+                        let [dx, dy, _] = car.dynamics.frame_contact_velocity_delta.unwrap();
+                        total[0] += mass * dx;
+                        total[1] += mass * dy;
+                        if car.is_player {
+                            player_impulse[0] += mass * dx;
+                            player_impulse[1] += mass * dy;
+                        }
+                    }
+                    assert!(total[0].hypot(total[1]) < 1e-8);
+                }
+                let impulse = player_impulse[0].hypot(player_impulse[1]);
+                if lateral_m > 0.0 {
+                    assert!(impulse < 1e-8, "{hz} Hz near miss: {impulse} N·s");
+                } else {
+                    assert!(impulse > mass * 70.0, "{hz} Hz encounter: {impulse} N·s");
+                    let baseline = *reference.get_or_insert(impulse);
+                    assert!((impulse - baseline).abs() < 0.002 * baseline);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn manual_driver_applies_analog_steering_and_both_pedals() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let input = InputState {
+            gamepad: Some(crate::GamepadInput::from_standard_axes(-0.56, 0.2875, 0.525)),
+            ..InputState::default()
+        };
+        for _ in 0..6 {
+            sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+        }
+        assert!((sim.player().steer + 0.5).abs() < 1e-9);
+        assert!((sim.player().throttle - 0.5).abs() < 1e-9);
+        assert!((sim.player().brake - 0.25).abs() < 1e-9);
+
+        sim.step(
+            1.0 / 60.0,
+            InputState {
+                brake: true,
+                ..input
+            },
+            1000.0,
+            640.0,
+        );
+        assert_eq!(sim.player().throttle, 0.0);
+        assert_eq!(sim.player().brake, 1.0);
+
+        sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
+        assert_eq!(sim.player().throttle, 0.0);
+        assert_eq!(sim.player().brake, 0.0);
+    }
+
+    #[test]
+    fn manual_reverse_preserves_analog_steering_and_pedals() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let reverse_drive = InputState {
+            reverse: true,
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(-0.5, 0.4, 0.0)),
+            ..InputState::default()
+        };
+        for _ in 0..30 {
+            sim.step(1.0 / 60.0, reverse_drive, 1000.0, 640.0);
+        }
+        assert!(sim.player().dynamics.reverse_selected);
+        assert!((sim.player().steer + 0.5).abs() < 1e-9);
+        assert!((sim.player().throttle - 0.4).abs() < 1e-9);
+        assert_eq!(sim.player().brake, 0.0);
+        assert!(sim.player().v_fwd < -0.5, "expected reverse motion, got {}", sim.player().v_fwd);
+
+        let reverse_brake = InputState {
+            reverse: true,
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(0.25, 0.0, 0.6)),
+            ..InputState::default()
+        };
+        sim.step(1.0 / 60.0, reverse_brake, 1000.0, 640.0);
+        assert!(sim.player().dynamics.reverse_selected);
+        assert_eq!(sim.player().throttle, 0.0);
+        assert!((sim.player().brake - 0.6).abs() < 1e-9);
+    }
+
+    #[test]
+    fn manual_controls_engage_toyota_4ws_in_forward_and_reverse() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.set_car_model(0, "gran-turismo-4/gt4_toyt0049");
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+
+        let forward_turn = InputState {
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(1.0, 0.25, 0.0)),
+            ..InputState::default()
+        };
+        for _ in 0..30 {
+            sim.step(1.0 / 60.0, forward_turn, 1000.0, 640.0);
+        }
+        assert!(sim.player().wheel_angle > 0.3, "front wheel should turn right");
+        assert!(
+            sim.player().dynamics.rear_wheel_angle_rad < -0.02,
+            "low-speed 4WS should counter-steer rear axle, got {}",
+            sim.player().dynamics.rear_wheel_angle_rad
+        );
+
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let reverse_turn = InputState {
+            reverse: true,
+            gamepad: Some(crate::GamepadInput::from_wheel_axes(-1.0, 0.25, 0.0)),
+            ..InputState::default()
+        };
+        for _ in 0..30 {
+            sim.step(1.0 / 60.0, reverse_turn, 1000.0, 640.0);
+        }
+        assert!(sim.player().dynamics.reverse_selected);
+        assert!(sim.player().wheel_angle < -0.3, "front wheel should turn left in reverse");
+        assert!(
+            sim.player().dynamics.rear_wheel_angle_rad > 0.02,
+            "low-speed 4WS should counter-steer rear axle in reverse, got {}",
+            sim.player().dynamics.rear_wheel_angle_rad
+        );
+    }
+
+    #[test]
+    fn manual_reverse_respects_each_historical_transmission() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        for (code, powered) in [
+            ("gran-turismo-4/gt4_benz0001", false),
+            ("gran-turismo-4/gt4_dmlr0001", false),
+            ("gran-turismo-4/gt4_hond0012", true),
+        ] {
+            sim.set_car_model(0, code);
+            sim.start_from_grid();
+            sim.auto_drive = false;
+            sim.phase = RacePhase::Racing;
+            sim.step(
+                1.0 / 60.0,
+                InputState { reverse: true, ..InputState::default() },
+                1000.0,
+                640.0,
+            );
+            assert_eq!(sim.player().dynamics.reverse_selected, powered, "{code}");
+            assert_eq!(sim.player().throttle > 0.0, powered, "{code}");
+        }
+    }
+
+    #[test]
+    fn ai_tire_limited_driver_keeps_dijon_practice_on_the_road() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.set_weather_mode(WeatherMode::Dry);
+        sim.start_weekend();
+        sim.auto_drive = true;
+        let mut grass_frames = 0;
+        for _ in 0..3600 {
+            sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
+            grass_frames += usize::from(sim.player().on_grass);
+            if sim.player().finished {
+                break;
+            }
+        }
+        assert!(sim.player().finished, "AI did not complete the timed lap");
+        assert!(grass_frames < 60, "AI spent {grass_frames} frames on grass");
+    }
+
+    #[test]
+    fn ai_launch_escapes_low_rpm_celica_creep_without_contact() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        for (slot, model) in [
+            "gran-turismo/gt_simulation_dvpgr",
+            "gran-turismo/gt_simulation_tceer",
+            "gran-turismo/gt_simulation_ccrvn",
+            "gran-turismo/gt_simulation_nr33n",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            sim.set_car_model(slot, model);
+        }
+        sim.start_gp_only();
+        sim.set_weather_mode(WeatherMode::Dry);
+        for frame in 1..=750 {
+            sim.auto_drive = frame > 410;
+            sim.step(
+                1.0 / 120.0,
+                InputState {
+                    throttle: frame <= 410,
+                    ..InputState::default()
+                },
+                1280.0,
+                800.0,
+            );
+            if sim.active {
+                let celica = sim.cars.iter().find(|car| car.name == "NOVA").unwrap();
+                let [vx, vy, _] = celica.dynamics.pre_contact_velocity;
+                let velocity_change = (celica.vx / crate::WORLD_UNITS_PER_METER - vx)
+                    .hypot(celica.vy / crate::WORLD_UNITS_PER_METER - vy);
+                assert!(velocity_change < 1e-8, "Celica got a push on frame {frame}");
+                assert!(!celica.on_grass);
+            }
+        }
+        let celica = sim.cars.iter().find(|car| car.name == "NOVA").unwrap();
+        assert!(sim.race_time >= 3.0 - 1e-9);
+        assert!(
+            celica.speed * KMH_PER_UNIT > 25.0,
+            "Celica only reached {:.2} km/h after {:.2} s",
+            celica.speed * KMH_PER_UNIT,
+            sim.race_time,
+        );
+    }
+
+    #[test]
+    fn replay_keeps_cg_pose_and_selected_body() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).unwrap();
+        let id = "gran-turismo/gt_simulation_ccrcn";
+        sim.set_car_model(0, id);
+        let index = sim.cars.iter().position(|c| c.name == "YOU").unwrap();
+        let player = &mut sim.cars[index];
+        player.x = 120.0;
+        player.y = -30.0;
+        player.angle = 0.0;
+        sim.record_frame(0.0, true);
+        sim.record_frame(1.0, true);
+        sim.prepare_replay(1000);
+        sim.set_car_model(0, "gran-turismo-4/gt4_chev0013");
+        sim.open_replay();
+        let pose = sim.replay_sample.expect("prepared film");
+        assert_eq!(pose[3 + 4 * index], 120.0);
+        assert_eq!(pose[4 + 4 * index], -30.0);
+        assert_eq!(sim.replay_model_for("YOU").id, id);
+    }
+
+    #[test]
+    fn ai_braking_plan_restricts_speed_before_a_tight_turn() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.track.target_speed.fill(600.0);
+        sim.track.curv.fill(0.0);
+        sim.track.curv[10] = 0.01;
+
+        let dry = 100.0;
+        let wet = 65.0;
+        let speed = 350.0;
+        let route = sim.active_route();
+        let approach = sim.ai_route_speed(route, 2.0, speed, dry, dry);
+        let apex = sim.ai_route_speed(route, 10.0, speed, dry, dry);
+        assert!(apex < approach && approach < speed);
+        assert!(sim.ai_route_speed(route, 2.0, speed, wet, dry) < approach);
+        assert_eq!(sim.ai_route_speed(route, 10.0, speed, wet, dry), apex);
+        assert!(sim.ai_route_speed(route, 10.0, speed, dry, wet) < apex);
+    }
+
+    #[test]
+    fn ai_braking_plan_accounts_for_the_san_diego_descent() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        assert!(sim.set_track("san-diego/sd_circuit_med_bay_race01"));
+        let route = sim.active_route();
+        let mut flat = route.clone();
+        flat.elevation_m.clear();
+        let station = 35.5;
+        assert!(route.grade_at(station) < -0.05);
+        let expected_flat = sim.ai_route_speed(&flat, station, 300.0, 100.0, 100.0);
+        let downhill = sim.ai_route_speed(route, station, 300.0, 100.0, 100.0);
+        assert!(downhill < expected_flat, "descent {downhill}, flat {expected_flat}");
+    }
+
+    #[test]
+    fn ai_backs_away_from_a_wall_then_brakes_before_selecting_drive() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        let car = &mut sim.cars[0];
+        car.speed = 0.0;
+        car.throttle = 0.4;
+        car.dynamics.wall_strike = Some(crate::barrier_impact::WallStrike {
+            inward_normal_world: [-1.0, 0.0],
+            point_world_m: [0.0; 2],
+            approaching_mps: 0.03,
+            normal_impulse_ns: 45.0,
+            tangent_impulse_ns: 0.0,
+            angular_impulse_z_nms: 0.0,
+        });
+        let position = [car.x, car.y];
+        apply_ai_obstruction_recovery(car, false, false, true, 0.0, 1.0, 10.0);
+        assert!(!car.dynamics.reverse_selected);
+        apply_ai_obstruction_recovery(car, true, false, true, 0.0, 1.0, 10.0);
+        assert!(car.dynamics.reverse_selected && car.throttle > 0.0 && car.steer < 0.0);
+        car.dynamics.wall_strike = None;
+        car.speed = crate::WORLD_UNITS_PER_METER;
+        apply_ai_obstruction_recovery(car, true, false, true, 0.2, 1.0, 12.0);
+        assert!(car.dynamics.reverse_selected && car.throttle == 0.0 && car.brake > 0.0);
+        car.speed = 0.0;
+        apply_ai_obstruction_recovery(car, true, false, true, 0.2, 1.0, 13.0);
+        assert!(!car.dynamics.reverse_selected);
+        assert_eq!([car.x, car.y], position);
+    }
+
+    #[test]
+    fn stopped_dijon_noses_yield_without_reversing_into_finished_traffic() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        sim.start_weekend();
+        sim.phase = RacePhase::Racing;
+        let apex = sim.cars.iter().position(|car| car.name == "APEX").unwrap();
+        let volt = sim.cars.iter().position(|car| car.name == "VOLT").unwrap();
+        let third = sim.cars.iter().position(|car| car.name == "NOVA").unwrap();
+        // Original stalled Dijon poses. Both cars are at checkpoint 2 with no
+        // wall strike. Retain the real route, chassis dimensions and controls.
+        for (index, x, y, angle, station) in [
+            (apex, 1049.013, -51.750, 1.472, 77.625),
+            (volt, 1053.895, -8.089, -1.670, 75.669),
+        ] {
+            let car = &mut sim.cars[index];
+            [car.x, car.y, car.angle, car.s] = [x, y, angle, station];
+            car.seg_idx = station.floor() as i32;
+            car.next_cp = 2;
+            sim.prev_s.insert(car.name.to_string(), station);
+        }
+
+        let gear = sim.car_model_for("APEX").running_gear();
+        let opposed = sim.ai_traffic_obstruction(apex, &gear);
+        assert_eq!(opposed, (true, false));
+        assert!(sim.ai_rear_clear(apex, &gear));
+
+        let gap = 0.5
+            * (gear.length_m + sim.car_model_for("NOVA").running_gear().length_m)
+            * crate::WORLD_UNITS_PER_METER;
+        let [x, y, heading] = [sim.cars[apex].x, sim.cars[apex].y, sim.cars[apex].angle];
+        sim.cars[third].x = x - heading.cos() * gap;
+        sim.cars[third].y = y - heading.sin() * gap;
+        sim.cars[third].angle = heading;
+        sim.cars[third].finished = true;
+        assert!(!sim.ai_rear_clear(apex, &gear));
+        for tick in 0..=36 {
+            sim.race_time = tick as f64 / 60.0;
+            sim.drive_car_java(apex, 0.0, 0);
+            assert!(!sim.cars[apex].dynamics.reverse_selected);
+        }
+        sim.race_time = 0.0;
+        sim.cars[third].x = -1000.0;
+        sim.cars[third].y = 10.0;
+        sim.cars[third].finished = false;
+
+        let mut reversed = false;
+        let mut braked_in_reverse = false;
+        for _ in 0..750 {
+            sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
+            if sim.cars[apex].dynamics.reverse_selected {
+                reversed = true;
+                braked_in_reverse |= sim.cars[apex].brake > 0.0 && sim.cars[apex].throttle == 0.0;
+                assert!(!sim.cars[volt].dynamics.reverse_selected);
+            }
+        }
+        assert!(reversed, "the opposing noses never initiated reverse");
+        assert!(
+            braked_in_reverse,
+            "reverse should brake before selecting drive"
+        );
+        assert!(!sim.cars[apex].dynamics.reverse_selected);
+        let a = &sim.cars[apex];
+        let b = &sim.cars[volt];
+        assert!(
+            a.next_cp >= 3 && b.next_cp >= 3,
+            "both cars should reach the next checkpoint"
+        );
+    }
+
+    #[test]
     fn full_offline_weekend_executes_all_29_sim_languages_with_parity() {
         let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut sim = WeekendSim::new(true).expect("init weekend sim");
         sim.start_weekend();
 
         let input = InputState::default();
+        let mut fitted_wets = HashSet::new();
+        let mut expected_samples = Vec::new();
         for expected_session in [
             SessionKind::Practice,
             SessionKind::Qualifying,
@@ -2132,8 +3154,20 @@ pub(crate) mod tests {
         ] {
             assert_eq!(sim.session, expected_session);
             let mut done = false;
+            let mut pit_affected_laps = HashSet::new();
             for _ in 0..12000 {
                 sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+                for car in sim.cars.iter().filter(|car| car.pit_phase >= 2) {
+                    pit_affected_laps.extend([(car.name, car.lap), (car.name, car.lap + 1)]);
+                }
+                if expected_session == SessionKind::GrandPrix {
+                    fitted_wets.extend(
+                        sim.cars
+                            .iter()
+                            .filter(|car| car.stops > 0 && car.compound == 1)
+                            .map(|car| car.name),
+                    );
+                }
                 if sim.completed.iter().any(|c| c.session == expected_session) {
                     done = true;
                     break;
@@ -2154,22 +3188,69 @@ pub(crate) mod tests {
                     24
                 }
             );
+            expected_samples.extend(
+                sim.session_splits
+                    .iter()
+                    .filter(|(driver, lap, _, _, _)| {
+                        !pit_affected_laps.contains(&(driver.as_str(), *lap))
+                    })
+                    .map(|(driver, _, sector, condition, elapsed)| {
+                        (driver.clone(), *sector, *condition, *elapsed)
+                    }),
+            );
             if expected_session != SessionKind::GrandPrix {
                 sim.advance_next_session();
             }
         }
 
-        // Verify wet GP conditions, 4 pit stops, 72 clean weekend samples, dry consistency report
-        assert!(sim.max_water > 0.5, "expected wet GP, max_water={}", sim.max_water);
+        // Wet stops are historical. Persist only sectors from laps clear of pit traffic.
         assert!(
-            sim.cars.iter().all(|c| c.stops >= 1 && c.compound == 1),
-            "every car must pit for wets"
+            sim.max_water > 0.5,
+            "expected wet GP, max_water={}",
+            sim.max_water
         );
-        assert_eq!(sim.season.rounds.last().unwrap().samples.len(), 72);
         assert!(
-            sim.coach_text.contains("clean sectors"),
-            "unexpected coach: {}",
-            sim.coach_text
+            sim.cars.iter().all(|car| fitted_wets.contains(car.name)),
+            "every car must pit for wets, observed {fitted_wets:?}"
+        );
+        let saved_samples = &sim.season.rounds.last().unwrap().samples;
+        assert_eq!(saved_samples.len(), expected_samples.len());
+        for ((driver, sector, condition, elapsed), (name, sec, cond, duration)) in
+            saved_samples.iter().zip(&expected_samples)
+        {
+            assert_eq!((driver, sector, condition), (name, sec, cond));
+            assert!((elapsed - duration).abs() < 1e-9);
+        }
+        // Select a group with enough clean samples to exercise coach statistics.
+        // Which conditions qualify can change with race and drainage timing.
+        let mut samples_by_conditions = std::collections::BTreeMap::new();
+        for (driver, sector, condition, duration) in &expected_samples {
+            samples_by_conditions
+                .entry((driver.as_str(), *sector, *condition))
+                .or_insert_with(Vec::new)
+                .push(*duration);
+        }
+        let ((driver, sector, condition), mut durations) = samples_by_conditions
+            .into_iter()
+            .find(|(_, durations)| durations.len() >= 2)
+            .expect("at least two clean sectors in matching conditions");
+        sim.coach_driver = ROSTER.iter().position(|name| *name == driver).unwrap();
+        sim.coach_sector = sector;
+        sim.coach_surface = condition;
+        sim.update_coach();
+        let median = |values: &mut [f64]| {
+            values.sort_by(f64::total_cmp);
+            (values[(values.len() - 1) / 2] + values[values.len() / 2]) * 0.5
+        };
+        let med = median(&mut durations);
+        let mut deviations: Vec<f64> = durations.iter().map(|value| (value - med).abs()).collect();
+        let mad = median(&mut deviations);
+        let n = durations.len();
+        assert_eq!(
+            sim.coach_text,
+            format!(
+                "{n} clean sectors · median {med:.2} s · median absolute deviation {mad:.2} s."
+            )
         );
 
         // Verify replay, highlight, diary search, and final car position precision

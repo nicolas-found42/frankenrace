@@ -1,0 +1,178 @@
+{
+  "ford-racing-2/focus_svt": {
+    "field_sources": {
+      "road_load": "02tstcar.csv, line 215, vehicle 2AK2-2.0-F-971, test 1041119; 02tstcar.csv, line 216, vehicle 2AK2-2.0-F-971, test 1041118"
+    },
+    "references": [
+      "https://www.epa.gov/sites/default/files/2016-07/02tstcar.csv",
+      "https://xr793.com/wp-content/uploads/2024/01/2002-Ford-Focus-SVT.pdf#page=8"
+    ],
+    "road_load": [
+      133.84698840318845,
+      4.22592993915787,
+      0.39286049271830314
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "gran-turismo-4/gt4_acra0012": {
+    "field_sources": {
+      "road_load": "04tstcar.csv, line 1176, vehicle E2RB1M, test 1045019; 04tstcar.csv, line 1177, vehicle E2RB1M, test 1045018"
+    },
+    "references": [
+      "https://acuranews.com/en-US/releases/release-34d72a086b54bdfac70ff4004c34c4e5-2004-acura-rsx-specifications",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+    ],
+    "road_load": [
+      114.89756432217871,
+      4.292597541211927,
+      0.3777247910158416
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "gran-turismo-4/gt4_acra0014": {
+    "field_sources": {
+      "road_load": "04tstcar.csv, line 1218, vehicle E00AA2, test 1052543; 04tstcar.csv, line 1219, vehicle E00AA2, test 1052542"
+    },
+    "references": [
+      "https://acuranews.com/en-US/releases/release-35789c3d81fd041786af99004c34c504-2004-acura-nsx-features",
+      "https://acuranews.com/en-US/releases/release-5ab0b6e2fc73d22d481d6b004c34c4fb-2004-acura-nsx-introduction",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv"
+    ],
+    "road_load": [
+      213.15877980328315,
+      2.5124730624849594,
+      0.3743860332873574
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "gran-turismo-4/gt4_pont0002": {
+    "field_sources": {
+      "road_load": "03tstcar.csv, line 2213, vehicle N03-ZE4, test 1039289; 03tstcar.csv, line 2214, vehicle N03-ZE4, test 1039297"
+    },
+    "references": [
+      "https://vpic.nhtsa.dot.gov/mid/home/displayfile/0AB6027D-666D-4CA2-8D79-03C0305702B9#page=9",
+      "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+      "https://xr793.com/wp-content/uploads/2023/07/2003-Pontiac-Vibe-Spec-Sheet-v2.pdf#page=2"
+    ],
+    "road_load": [
+      102.78505686382438,
+      2.423218078839454,
+      0.5055769536319284
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-3-remix/mc3_vp_g500_03": {
+    "field_sources": {
+      "power_kw": "VC_RTD_HP_MSR, 292 mechanical hp; 03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882",
+      "road_load": "03tstcar.csv, line 1135, vehicle G463E50-Z2013, test 1044916; 03tstcar.csv, line 1136, vehicle G463E50-Z2013, test 1044882"
+    },
+    "power_kw": 217.7443625020229,
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/01-022-N11B-9315.pdf#page=7",
+      "https://www.epa.gov/sites/default/files/2016-07/03tstcar.csv",
+      "https://www.manualowl.com/am/Mercedes/2003-G-Class/Manual/1388?page=312",
+      "https://www.scribd.com/document/18233692/217-HO-01-Intro-ICC-OP-TF-2-17-03"
+    ],
+    "road_load": [
+      254.1002115501408,
+      8.726789108875977,
+      0.9123934536552953
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-3-remix/mc3_vp_silverado_ss_04": {
+    "field_sources": {
+      "power_kw": "VC_RTD_HP_MSR, 345 mechanical hp; 04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461",
+      "road_load": "04tstcar.csv, line 772, vehicle 60XKR3200, test 1050462; 04tstcar.csv, line 773, vehicle 60XKR3200, test 1050461"
+    },
+    "power_kw": 257.2664556958832,
+    "references": [
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/2004-Chevrolet-Silverado.pdf#page=17",
+      "https://www.epa.gov/sites/default/files/2016-07/04tstcar.csv",
+      "https://xr793.com/wp-content/uploads/2021/11/2004-Chevrolet-Silverado-Spec-Sheet.pdf#page=2"
+    ],
+    "road_load": [
+      188.38218540628216,
+      18.103736593604495,
+      0.5043750008496741
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
+    "field_sources": {
+      "road_load": "08tstcar.csv, line 2827, vehicle 8375-RAQ, test 1076716; 08tstcar.csv, line 2828, vehicle 8375-RAQ, test 1076715; 08tstcar.csv, line 2829, vehicle 8375-RAQ, test 1076717; 08tstcar.csv, line 2830, vehicle 8375-RMQ, test 1076714; 08tstcar.csv, line 2831, vehicle 8375-RMQ, test 1076713"
+    },
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10544.pdf",
+      "https://www.auto-brochures.com/makes/Audi/Audi_US%20Full%20Line_2008.pdf#page=17",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+    ],
+    "road_load": [
+      193.9869446415104,
+      3.243826607406324,
+      0.30048819556357464
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-los-angeles/mcla_vp_cry_300c_06": {
+    "field_sources": {
+      "road_load": "07tstcar.csv, line 92, vehicle TXH834, test 1062057; 07tstcar.csv, line 93, vehicle TXH834, test 1062056"
+    },
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2007Chrysler300CSRT8FASpecifications.pdf#page=3",
+      "https://www.epa.gov/sites/default/files/2016-07/07tstcar.csv"
+    ],
+    "road_load": [
+      206.13058965117156,
+      5.449827708209949,
+      0.4008735112666651
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-los-angeles/mcla_vp_mit_eclipse_99": {
+    "field_sources": {
+      "power_kw": "rhp, 210 mechanical hp; 99tstcar.csv, line 1084, vehicle EB5-S694, test 940746; 99tstcar.csv, line 1085, vehicle EB5-S694, test 940745"
+    },
+    "power_kw": 156.59697303227674,
+    "references": [
+      "https://importarchive.com/brochures/mitsubishi/mitsubishieclipse1999_01/mitsubishieclipse1999_01_016.jpg",
+      "https://www.epa.gov/sites/default/files/2016-07/99tstcar.zip",
+      "https://xr793.com/wp-content/uploads/2020/02/1999-Mitsubishi-Full-Line.pdf#page=6"
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-los-angeles/mcla_vp_vw_golf_07": {
+    "field_sources": {
+      "road_load": "08tstcar.csv, line 2617, vehicle VW 350 8-0137/08, test 1075975; 08tstcar.csv, line 2618, vehicle VW 350 8-0137/08, test 1075974"
+    },
+    "references": [
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10545.pdf#page=2",
+      "https://volkswagenorderguides.com/wp-content/uploads/2023/10/2008_Volkswagen_R32_Order_Guide.pdf#page=1",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+    ],
+    "road_load": [
+      182.3770862256805,
+      5.771225252440699,
+      0.3605858346762896
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  },
+  "midnight-club-los-angeles/mcla_vpd_lr_sport_08": {
+    "field_sources": {
+      "road_load": "08tstcar.csv, line 2167, vehicle 07CP1064, test 1072888; 08tstcar.csv, line 2168, vehicle 07CP1064, test 1072887"
+    },
+    "references": [
+      "https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1",
+      "https://landrover.narod.ru/engines.pdf#page=33",
+      "https://landrover.narod.ru/engines.pdf#page=93",
+      "https://www.auto-brochures.com/makes/landrover/LandRover_US%20Full%20Line_2009.pdf#page=25",
+      "https://www.epa.gov/sites/default/files/2016-07/08tstcar.csv"
+    ],
+    "road_load": [
+      268.45017448097116,
+      5.044846901702473,
+      0.6588481917542081
+    ],
+    "source": "US EPA Test Car List and independent manufacturer specifications"
+  }
+}

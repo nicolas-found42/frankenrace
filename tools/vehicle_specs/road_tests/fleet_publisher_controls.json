@@ -1,0 +1,303 @@
+{
+  "controls": [
+    {
+      "id": "ford-racing-2/cobra",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "ford-mustang"
+    },
+    {
+      "id": "ford-racing-2/ford_gt",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15133465/2004-ferrari-challenge-stradale-vs-ford-gt-porsche-911-gt3-comparison-tests/",
+      "exact": false,
+      "reason": "500-hp press sample versus 550-hp production",
+      "family": "ford-gt"
+    },
+    {
+      "id": "ford-racing-2/ford_gt",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "exact": false,
+      "reason": "representative_configuration",
+      "family": "ford-gt"
+    },
+    {
+      "id": "gran-turismo-4/gt4_dodg0003",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15135665/2003-dodge-neon-srt-4-vs-ford-svt-focus-mazdaspeed-protege-nissan-sentra-se-r-spec-v-comparison-tests/",
+      "exact": true,
+      "reason": "same_road_model_donor_inputs",
+      "family": "dodge-neon"
+    },
+    {
+      "id": "gran-turismo-4/gt4_dodg0003",
+      "source": "https://www.motortrend.com/reviews/2003-dodge-srt-4-vs-ford-svt-focus-vs-mazdaspeed-protege-comparison-test",
+      "exact": true,
+      "reason": "same_road_model_donor_inputs",
+      "family": "dodge-neon"
+    },
+    {
+      "id": "gran-turismo-4/gt4_ford0006",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15133465/2004-ferrari-challenge-stradale-vs-ford-gt-porsche-911-gt3-comparison-tests/",
+      "exact": false,
+      "reason": "500-hp press sample versus 550-hp production",
+      "family": "ford-gt"
+    },
+    {
+      "id": "gran-turismo-4/gt4_ford0006",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "exact": true,
+      "reason": "same_road_model_donor_inputs",
+      "family": "ford-gt"
+    },
+    {
+      "id": "gran-turismo-4/gt4_ford0008",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "ford-mustang"
+    },
+    {
+      "id": "gran-turismo-4/gt4_ford0011",
+      "source": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "exact": true,
+      "reason": "same_road_model_donor_inputs",
+      "family": "ford-mustang"
+    },
+    {
+      "id": "gran-turismo-4/gt4_ford0015",
+      "source": "https://www.caranddriver.com/reviews/a15135022/2005-ford-gt-road-test-review/",
+      "exact": false,
+      "reason": "early 500-hp pre-sale sample versus 550-hp production",
+      "family": "ford-gt"
+    },
+    {
+      "id": "gran-turismo-4/gt4_ford0015",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15385739/aston-martin-db9-vs-ferrari-f430-ford-gt-lamborghini-gallardo-m-b-sl65-amg-porsche-911-turbo-s-cabriolet-comparison-tests/",
+      "exact": true,
+      "reason": "same_road_model_donor_inputs",
+      "family": "ford-gt"
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0049",
+      "source": "https://www.caranddriver.com/reviews/a15142081/2000-honda-s2000-archived-test-review/",
+      "exact": false,
+      "reason": "year_and_market_proxy",
+      "family": "honda-honda"
+    },
+    {
+      "id": "gran-turismo-4/gt4_pont0005",
+      "source": "https://www.caranddriver.com/reviews/a15134185/2004-pontiac-gto-road-test/",
+      "exact": true,
+      "reason": "same_road_model_donor_inputs",
+      "family": "pontiac-gto"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_cobalt_05",
+      "source": "https://www.caranddriver.com/reviews/a18201562/chevrolet-cobalt-ss-supercharged-short-take-road-test/",
+      "exact": false,
+      "reason": "representative_configuration",
+      "family": "unknown-cobalt"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "cadillac-xlr"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_viper_03",
+      "source": "https://www.caranddriver.com/reviews/a15136532/dodge-viper-srt-10-road-test/",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "dodge-viper"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15144801/2007-aston-martin-v-8-vantage-vs-2008-audi-r8-2007-porsche-911-turbo-comparison-tests/",
+      "exact": false,
+      "reason": "coupe versus roadster",
+      "family": "unknown-v8"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_aud_r8_08",
+      "source": "https://www.caranddriver.com/reviews/a15148960/2008-mtm-audi-r8-supercharged-first-drive-review/",
+      "exact": false,
+      "reason": "aftermarket supercharger",
+      "family": "audi-r8"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_aud_r8_08",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15144801/2007-aston-martin-v-8-vantage-vs-2008-audi-r8-2007-porsche-911-turbo-comparison-tests/",
+      "exact": false,
+      "reason": "manual test configuration, asset transmission unconfirmed",
+      "family": "audi-r8"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_buk_grandnational_87",
+      "source": "https://www.caranddriver.com/reviews/a33502193/tested-1987-buick-gnx/",
+      "exact": false,
+      "reason": "prototype driveline and wheels differ from production",
+      "family": "buick-gnx"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15389157/2007-chevrolet-corvette-z06-vs-2007-lotus-exige-s-2007-porsche-911-gt3-comparison-tests/",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "chevrolet-corvette"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_cry_300c_06",
+      "source": "https://www.caranddriver.com/reviews/a18200933/2007-chrysler-300c-touring-awd-first-drive-review/",
+      "exact": false,
+      "reason": "Touring AWD rather than SRT8",
+      "family": "chrysler-300c"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_cry_300c_06",
+      "source": "https://www.caranddriver.com/reviews/a18202458/chrysler-300c-srt8-road-test/",
+      "exact": false,
+      "reason": "2006 SRT8 test versus 2007 asset",
+      "family": "chrysler-300c"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
+      "source": "https://www.caranddriver.com/reviews/a15716810/ford-gt-full-test-of-the-blue-oval-supercar-review/",
+      "exact": false,
+      "reason": "2017 successor model",
+      "family": "ford-gt"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_lam_gallardo_06",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15386649/2006-ferrari-f430-spider-f1-vs-lamborghini-gallardo-spyder-comparison-tests/",
+      "exact": false,
+      "reason": "e-gear test configuration, asset transmission unconfirmed",
+      "family": "unknown-gallardo"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "source": "https://www.caranddriver.com/reviews/a17011781/2008-volkswagen-r32-short-take-road-test/",
+      "exact": false,
+      "reason": "test narrative gives lateral result with no matching diameter",
+      "family": "volkswagen-golf"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "volkswagen-golf"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_aud_s5_08",
+      "source": "https://www.caranddriver.com/reviews/a17012210/2008-audi-s5-road-test/",
+      "exact": false,
+      "reason": "manual test configuration, asset transmission unconfirmed",
+      "family": "audi-s5"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08",
+      "source": "https://www.caranddriver.com/reviews/a18202477/2006-cadillac-xlr-v-instrumented-test/",
+      "exact": false,
+      "reason": "2006 versus 2008 XLR-V",
+      "family": "cadillac-xlr"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08",
+      "source": "https://www.caranddriver.com/reviews/a18199638/2008-mercedes-benz-cl65-amg-first-drive-review/",
+      "exact": false,
+      "reason": "first drive with no corresponding instrumented table",
+      "family": "mercedes benz-cl65amg"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+      "source": "https://www.motortrend.com/reviews/first-test-2008-mercedes-benz-clk63-amg-black-series-archive",
+      "exact": true,
+      "reason": "same_configuration",
+      "family": "mercedes benz-clk63amg"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+      "source": "https://www.caranddriver.com/reviews/a18203164/2006-mitsubishi-eclipse-gt-v-6-instrumented-test/",
+      "exact": false,
+      "reason": "2006 GT versus 2009 asset",
+      "family": "mitsubishi-eclipse"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_mit_evox_08",
+      "source": "https://www.caranddriver.com/reviews/a16581612/2008-mitsubishi-lancer-evolution-mr-short-take-road-test/",
+      "exact": false,
+      "reason": "MR gearbox unconfirmed for asset",
+      "family": "mitsubishi-evox"
+    }
+  ],
+  "outside_sitemap": [
+    {
+      "id": "gran-turismo-4/gt4_asmt0004",
+      "source": "https://www.autoweek.com/news/a2111261/2002-aston-martin-vanquish-vanquish-your-foes-new-aston-martin-kicks-bum/",
+      "exact": false,
+      "reason": "model_year_proxy"
+    },
+    {
+      "id": "gran-turismo-4/gt4_hond0049",
+      "source": "https://www.autoweek.com/news/a2124291/honda-s2000-wind-s2000-9000-rpm-and-its-twin-cam-heart-sets-pulses-racing/",
+      "exact": false,
+      "reason": "year_and_market_proxy"
+    },
+    {
+      "id": "gran-turismo-4/gt4_toyt0008",
+      "source": "https://www.motortrend.com/reviews/04-coy-win",
+      "exact": false,
+      "reason": "year_and_market_proxy"
+    },
+    {
+      "id": "gran-turismo-4/gt4_toyt0010",
+      "source": "https://www.motortrend.com/reviews/high-mileage-hybrids",
+      "exact": false,
+      "reason": "market_proxy"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_350z_04",
+      "source": "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "exact": false,
+      "reason": "representative_configuration"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "exact": true,
+      "reason": "same_configuration"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_viper_03",
+      "source": "https://www.autoweek.com/news/a2098471/2003-dodge-viper-srt-10-once-bitten-no-one-wants-antidote-vipers-venom/",
+      "exact": true,
+      "reason": "same_configuration"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_viper_03",
+      "source": "https://www.derekspratt.com/PDFs/Automotive/Other/Road%20%26%20Track%20-%200-100-0%20Comparo%20-%20August%202003.pdf#page=4",
+      "exact": true,
+      "reason": "same_configuration"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+      "source": "https://www.motortrend.com/reviews/2006-dodge-charger-srt8-vs-2005-pontiac-gto-comparison-review",
+      "exact": true,
+      "reason": "same_configuration"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "source": "2008-volkswagen-r32-2",
+      "exact": false,
+      "reason": "Euro four-door test quoted in US first drive"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+      "source": "https://www.motortrend.com/reviews/2007-volkswagen-mkv-gti-2008-r32-comparison",
+      "exact": true,
+      "reason": "same_configuration"
+    }
+  ]
+}

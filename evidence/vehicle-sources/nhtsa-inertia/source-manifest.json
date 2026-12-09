@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "filename": "sae1999-01-1336.pdf",
+      "name": "Measured Vehicle Inertial Parameters — NHTSA’s Data Through November 1998",
+      "url": "https://static.nhtsa.gov/nhtsa/downloads/NRD/Research/pre-2026/sae1999-01-1336.pdf",
+      "sha256": "e9b99c1b2b5eaa5551d490264bf796945cbd94e50405b2588b88671dbcdf286b"
+    },
+    {
+      "filename": "ncap-2020.pdf",
+      "name": "2020 NCAP Rollover Stability Measurements Final Report",
+      "official_docket_url": "https://www.regulations.gov/document/NHTSA-2001-9663-0497",
+      "url": "https://lindseyresearch.com/wp-content/uploads/2021/05/NHTSA-2001-9663-0497-2020-NCAP-Rollover-Stability-Measurements-Final-Report.pdf",
+      "sha256": "1a9d77b9d8bdab51704869f9bdad4a875de9a6a6d4dc3483edcde14a58617529",
+      "note": "Public copy of SEA’s NHTSA contract report. The docket download returned HTTP 403 in this environment."
+    },
+    {
+      "filename": "dot-hs-812444.pdf",
+      "name": "Trends and Rollover-Reduction Effectiveness of Static Stability Factor in Passenger Vehicles",
+      "url": "https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/812444",
+      "sha256": "2d3ad78b32b7f1a0e997af9dff9682ee346b17bb6de4fe6f2d768438b97cb465"
+    },
+    {
+      "filename": "safercar.csv",
+      "name": "NHTSA Safercar New Car Assessment Program Data",
+      "url": "https://static.nhtsa.gov/nhtsa/downloads/Safercar/Safercar_data.csv",
+      "schema_url": "https://static.nhtsa.gov/nhtsa/downloads/Safercar/Safercar_data_READ_ME_file.txt",
+      "sha256": "db62cffdad8cf8007c51448700802132ec4ecab7724f6f16e0bc54cf8238a89d",
+      "note": "Mutable agency download. The counts apply to the pinned snapshot checked on December 9, 2026."
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "gran-turismo-4/gt4_niss0022": {
+    "field_sources": {
+      "front_track_m": "497",
+      "length_m": "497",
+      "rear_track_m": "497",
+      "wheelbase_m": "497",
+      "width_m": "497"
+    },
+    "front_track_m": 1.535,
+    "length_m": 4.64,
+    "rear_track_m": 1.54,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/497_skyline_coupe_350gt.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.85,
+    "width_m": 1.815
+  },
+  "gran-turismo-4/gt4_niss0035": {
+    "field_sources": {
+      "front_track_m": "112, 155",
+      "length_m": "112, 155",
+      "rear_track_m": "112, 155",
+      "wheelbase_m": "112, 155",
+      "width_m": "112, 155"
+    },
+    "front_track_m": 1.365,
+    "length_m": 3.635,
+    "rear_track_m": 1.35,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Be_1_standardroof.html",
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Be_1.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.3,
+    "width_m": 1.58
+  },
+  "gran-turismo-4/gt4_niss0051": {
+    "field_sources": {
+      "front_track_m": "280",
+      "length_m": "280",
+      "rear_track_m": "280",
+      "wheelbase_m": "280",
+      "width_m": "280"
+    },
+    "front_track_m": 1.48,
+    "length_m": 4.6,
+    "rear_track_m": 1.49,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.665,
+    "width_m": 1.78
+  },
+  "gran-turismo-4/gt4_niss0066": {
+    "field_sources": {
+      "front_track_m": "128",
+      "length_m": "128",
+      "rear_track_m": "128",
+      "wheelbase_m": "128",
+      "width_m": "128"
+    },
+    "front_track_m": 1.365,
+    "length_m": 3.74,
+    "rear_track_m": 1.355,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Pao.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.3,
+    "width_m": 1.57
+  },
+  "gran-turismo-4/gt4_niss0076": {
+    "field_sources": {
+      "front_track_m": "211",
+      "length_m": "211",
+      "rear_track_m": "211",
+      "wheelbase_m": "211",
+      "width_m": "211"
+    },
+    "front_track_m": 1.48,
+    "length_m": 4.675,
+    "rear_track_m": 1.49,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.72,
+    "width_m": 1.78
+  },
+  "gran-turismo-4/gt4_niss0077": {
+    "field_sources": {
+      "front_track_m": "210",
+      "length_m": "210",
+      "rear_track_m": "210",
+      "wheelbase_m": "210",
+      "width_m": "210"
+    },
+    "front_track_m": 1.48,
+    "length_m": 4.545,
+    "rear_track_m": 1.48,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.615,
+    "width_m": 1.755
+  },
+  "gran-turismo-4/gt4_niss0101": {
+    "field_sources": {
+      "front_track_m": "115",
+      "length_m": "115",
+      "rear_track_m": "115",
+      "wheelbase_m": "115",
+      "width_m": "115"
+    },
+    "front_track_m": 1.465,
+    "length_m": 4.47,
+    "rear_track_m": 1.46,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.475,
+    "width_m": 1.69
+  },
+  "gran-turismo-4/gt4_niss0109": {
+    "field_sources": {
+      "front_track_m": "68, 69",
+      "length_m": "68, 69",
+      "rear_track_m": "68, 69",
+      "wheelbase_m": "68, 69",
+      "width_m": "68, 69"
+    },
+    "front_track_m": 1.395,
+    "length_m": 4.46,
+    "rear_track_m": 1.375,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html",
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/069_skyline_2000gtr.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.61,
+    "width_m": 1.695
+  },
+  "gran-turismo/gt_simulation_nr02n": {
+    "field_sources": {
+      "length_m": "210",
+      "rear_track_m": "210",
+      "wheelbase_m": "210",
+      "width_m": "210"
+    },
+    "length_m": 4.545,
+    "rear_track_m": 1.48,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+    ],
+    "source": "Nissan Heritage Collection",
+    "wheelbase_m": 2.615,
+    "width_m": 1.755
+  }
+}

@@ -91,6 +91,13 @@ GAME_SHORT = {
     "midnight-club-los-angeles": "MCLA",
 }
 
+# Publisher-verified South Central vehicles whose recovered archive IDs lack display strings.
+# https://ir.take2games.com/static-files/1fb58ed0-e18b-4ec1-9f81-a4bc4ac67317#page=1
+MCLA_DISPLAY_NAMES = {
+    "MCLA_VPD_LR_HSE_08": "Land Rover Range Rover Supercharged '08",
+    "MCLA_VPD_LR_SPORT_08": "Land Rover Range Rover Sport Supercharged '08",
+}
+
 # Explicit iconic overrides so the flagship default cars match Frankenrace's grid palette cleanly.
 PAINT_OVERRIDES = {
     "MC3_VP_350Z_04": [0.64, 0.22, 0.02],        # Sunset Gold-Orange (VOLT)
@@ -127,11 +134,26 @@ def is_police_vehicle(car: dict) -> bool:
     return "_cop_" in code or "police" in code or "police" in name
 
 
+def catalog_year(car: dict) -> str:
+    if car.get("game") == "gran-turismo-4" and car["code"] in {"GT4_BENZ0001", "GT4_DMLR0001"}:
+        return "1886"
+    year = car.get("year")
+    if year not in (None, "") and str(year).strip():
+        return str(year).strip()
+    short_year = re.search(r"'(\d{2})\b", clean_display_name(car))
+    if short_year:
+        year = int(short_year.group(1))
+        return str((1900 if year >= 30 else 2000) + year)
+    return ""
+
+
 def clean_display_name(car: dict) -> str:
     """Produce a readable display name while preserving carmodels fidelity."""
     name = (car.get("name") or car.get("code") or "").strip()
     name = re.sub(r"\s+", " ", name)
     game = car.get("game", "")
+    if game == "midnight-club-los-angeles" and car.get("code") in MCLA_DISPLAY_NAMES:
+        return MCLA_DISPLAY_NAMES[car["code"]]
     if game == "midnight-club-3-remix" and name.lower().startswith("vp_"):
         raw = name[3:]
         if raw.lower().startswith("d_"):
@@ -1269,21 +1291,13 @@ def run_coordinator(args: argparse.Namespace) -> None:
             or (c.get("group") or "").lower()
             or "car"
         )
-        year_val = c.get("year")
-        year_str = str(year_val).strip() if year_val not in (None, "") else ""
-        if not year_str:
-            m_yr = re.search(r"'(\d{2})\b", clean_display_name(c))
-            if m_yr:
-                yy = int(m_yr.group(1))
-                year_str = str(1900 + yy if yy >= 30 else 2000 + yy)
-
         entries.append({
             "id": f"{g}/{slug}",
             "code": code,
             "name": clean_display_name(c),
             "game": g,
             "game_short": GAME_SHORT[g],
-            "year": year_str,
+            "year": catalog_year(c),
             "class": vclass,
             "file": rel_file,
             "length_m": meta["length_m"],

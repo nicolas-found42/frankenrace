@@ -1,0 +1,344 @@
+{
+  "additional_controls": {
+    "gran-turismo-4/gt4_audi0004": {
+      "expected_total_reverse_reduction": 13.8852,
+      "factory_effective_reverse_final": 3.6,
+      "factory_reverse": 3.857,
+      "name": "Audi A3 3.2 quattro '03",
+      "native_label": "a3_32_quattro_03",
+      "observed_runtime": {
+        "final_drive": 4.8,
+        "gearset_reduction": {
+          "layout": "upper_gears",
+          "ratio": 3.6
+        },
+        "reverse_ratio": 3.857
+      },
+      "raw_forward_s16": [
+        2933,
+        1791,
+        1266,
+        975,
+        1030,
+        825
+      ],
+      "raw_reverse_s16": 3352,
+      "raw_row": 3874,
+      "scope": "Germany, September 2003 3.2 quattro DSG. All six forward donor ratios agree within 0.001. Volkswagen SSP 308 p.25 identifies reverse through output shaft 2.",
+      "source_url": "https://www.a3-quattro.de/a3quattroneu/images/Audi%20_A3_32.PDF#page=1"
+    },
+    "gran-turismo-4/gt4_hond0012": {
+      "expected_total_reverse_reduction": 10.95293,
+      "factory_effective_reverse_final": 3.391,
+      "factory_reverse": 3.23,
+      "name": "Honda Insight '99",
+      "native_label": "insight_mt_99",
+      "raw_forward_s16": [
+        3461,
+        1750,
+        1166,
+        857,
+        710
+      ],
+      "raw_reverse_s16": 3230,
+      "raw_row": 3665,
+      "scope": "Japan, September 1999 IMA five-speed manual; separate CVT column lists variable mechanical reverse.",
+      "source_url": "https://www.honda.co.jp/factbook/auto/INSIGHT/199909/020.html"
+    },
+    "gran-turismo-4/gt4_hond0049": {
+      "expected_total_reverse_reduction": 13.3168,
+      "factory_effective_reverse_final": 4.756,
+      "factory_reverse": 2.8,
+      "name": "Honda HONDA S2000 '99",
+      "native_label": "s2000_e_99",
+      "raw_forward_s16": [
+        3133,
+        2045,
+        1481,
+        1161,
+        970,
+        810
+      ],
+      "raw_reverse_s16": 2800,
+      "raw_row": 3999,
+      "scope": "Japan period factbook confirms the AP1 architecture; GT4 alias s2000_e_99. Reverse 2.800, 1.160 series multiplied by 4.100 axle. Same-architecture control with market caveat.",
+      "source_url": "https://www.honda.co.jp/factbook/auto/s2000/199904/050.html"
+    },
+    "gran-turismo-4/gt4_toyt0016": {
+      "expected_total_reverse_reduction": 14.71925,
+      "factory_effective_reverse_final": 4.529,
+      "factory_reverse": 3.25,
+      "name": "Toyota COROLLA LEVIN BZ-R '98",
+      "native_label": "levin_bzr_98",
+      "raw_forward_s16": [
+        3166,
+        2050,
+        1481,
+        1166,
+        916,
+        725
+      ],
+      "raw_reverse_s16": 3250,
+      "raw_row": 3647,
+      "scope": "Japan, April 1998 six-speed manual; paired sister car with identical donor forwards/final to Trueno.",
+      "source_url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-COROLLA_LEVIN/199804/1002394/"
+    },
+    "gran-turismo-4/gt4_toyt0017": {
+      "expected_total_reverse_reduction": 14.71925,
+      "factory_effective_reverse_final": 4.529,
+      "factory_reverse": 3.25,
+      "name": "Toyota SPRINTER TRUENO BZ-R '98",
+      "native_label": "trueno_bzr_98",
+      "observed_runtime": {
+        "final_drive": 4.529,
+        "gearset_reduction": null,
+        "reverse_ratio": 3.25
+      },
+      "raw_forward_s16": [
+        3166,
+        2050,
+        1481,
+        1166,
+        916,
+        725
+      ],
+      "raw_reverse_s16": 325,
+      "raw_row": 3648,
+      "scope": "Japan, April 1998 six-speed manual; separate 4AT retail row is reverse 3.272 with final drive 2.962.",
+      "source_url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199804/1002322/"
+    }
+  },
+  "original_cohort": {
+    "compared_rows": 18,
+    "controls": {
+      "gran-turismo-4/gt4_acra0003": {
+        "factory_reverse": 3.186,
+        "name": "Acura NSX '91",
+        "native_label": "acura_nsx_91",
+        "raw_ratio": 3.186,
+        "raw_reverse_s16": 3186,
+        "raw_row": 4514,
+        "references": [
+          "https://acuranews.com/en-US/releases/1991-acura-nsx-specifications"
+        ]
+      },
+      "gran-turismo-4/gt4_ford0008": {
+        "factory_reverse": 3.28,
+        "name": "Ford MUSTANG SVT Cobra R '00",
+        "native_label": "mustang_svt_cobrar_00",
+        "raw_ratio": 3.28,
+        "raw_reverse_s16": 3280,
+        "raw_row": 3808,
+        "references": [
+          "https://www.caranddriver.com/reviews/a15140269/ford-svt-mustang-cobra-r-road-test/",
+          "https://media.ford.com/content/dam/fordmedia/North%20America/US/2013/12/05/Mustang_Milestones.pdf#page=6",
+          "https://www.igcd.net/game.php?id=10000294&resultsStyle=asImages&type=vehicules",
+          "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+        ]
+      },
+      "gran-turismo-4/gt4_ford0012": {
+        "factory_reverse": 2.176,
+        "name": "Ford SVT F-150 Lightning '03",
+        "native_label": "svt_f150_lightning_03",
+        "raw_ratio": 2.176,
+        "raw_reverse_s16": 2176,
+        "raw_row": 4411,
+        "references": [
+          "https://terminator-cobra.com/SVT%20New%20for%202004.pdf#page=13",
+          "https://www.edmunds.com/ford/f-150/2003/svt-lightning/st-100187510/features-specs/",
+          "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7",
+          "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=8"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0005": {
+        "factory_reverse": 3.382,
+        "name": "Nissan SILVIA K's (S13) '88",
+        "native_label": "s13_ks_88",
+        "raw_ratio": 3.382,
+        "raw_reverse_s16": 3382,
+        "raw_row": 3612,
+        "references": [
+          "https://www.nissan.co.jp/HERITAGE/DETAIL/275.html",
+          "https://www.nengun.com/oem/nissan/silvia-s13/silvia-july-1990-brochure"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0007": {
+        "factory_reverse": 3.369,
+        "name": "Nissan SKYLINE GT-R Vspec II (R32) '94",
+        "native_label": "r32_gtr_v2_94",
+        "raw_ratio": 3.369,
+        "raw_reverse_s16": 3369,
+        "raw_row": 4257,
+        "references": [
+          "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-and-gt-r-v-spec-ii-february-1994-brochure",
+          "https://www.nissan.co.jp/HERITAGE/DETAIL/211.html"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0019": {
+        "factory_reverse": 2.689,
+        "name": "Nissan CUBE EX (FF/CVT) '02",
+        "native_label": "cube_ex_2wd_02",
+        "raw_ratio": 2.31,
+        "raw_reverse_s16": 2310,
+        "raw_row": 3692,
+        "references": [
+          "https://global.nissannews.com/en/releases/021008-01",
+          "https://www.autech.co.jp/history/sv/PDF/cube_rider_2002.pdf#page=4",
+          "https://www.goo-net.com/catalog/NISSAN/CUBE/1507406/",
+          "https://www.jatco.co.jp/wp-jatco/wp-content/themes/JATCO/assets/document/review/4/JTR04.pdf#page=12"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0037": {
+        "factory_reverse": 3.382,
+        "name": "Nissan SILVIA K's (S13) '91",
+        "native_label": "s13_ks_91",
+        "raw_ratio": 3.382,
+        "raw_reverse_s16": 3382,
+        "raw_row": 3798,
+        "references": [
+          "https://www.nengun.com/oem/nissan/silvia-s13/silvia-january-1991-brochure"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0038": {
+        "factory_reverse": 3.382,
+        "name": "Nissan SKYLINE GTS-t Type M (R32) '91",
+        "native_label": "r32_gtst_m_91",
+        "raw_ratio": 3.382,
+        "raw_reverse_s16": 3382,
+        "raw_row": 3799,
+        "references": [
+          "https://www.nengun.com/oem/nissan/skyline-r32-gts-t-hcr32/skyline-type-x-series-and-sports-series-august-1991-brochure"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0045": {
+        "factory_reverse": 3.28,
+        "name": "Nissan SKYLINE GT-R (R34) '99",
+        "native_label": "r34_skyline_gtr_99",
+        "raw_ratio": 3.28,
+        "raw_reverse_s16": 3280,
+        "raw_row": 4200,
+        "references": [
+          "https://image.nengun.com/vehicle/brochure/nissan-skyline-gt-r-midnight-purple-ii-199901-b2a593f9.pdf#page=2"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0046": {
+        "factory_reverse": 3.28,
+        "name": "Nissan SKYLINE GT-R V-spec (R34) '99",
+        "native_label": "r34_gtr_v_99",
+        "raw_ratio": 3.28,
+        "raw_reverse_s16": 3280,
+        "raw_row": 3975,
+        "references": [
+          "https://image.nengun.com/vehicle/brochure/nissan-skyline-gt-r-midnight-purple-ii-199901-b2a593f9.pdf#page=2"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0080": {
+        "factory_reverse": 3.369,
+        "name": "Nissan SKYLINE GT-R Vspec (R32) '93",
+        "native_label": "r32_skyline_gtr_v_93",
+        "raw_ratio": 3.369,
+        "raw_reverse_s16": 3369,
+        "raw_row": 4394,
+        "references": [
+          "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-and-gt-r-v-spec-ii-february-1994-brochure",
+          "https://www.nissan.co.jp/HERITAGE/DETAIL/211.html"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0083": {
+        "factory_reverse": 3.382,
+        "name": "Nissan SKYLINE GTS-t Type M (R32) '89",
+        "native_label": "r32_skyline_gtst_m_89",
+        "raw_ratio": 3.382,
+        "raw_reverse_s16": 3382,
+        "raw_row": 4397,
+        "references": [
+          "https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-4-door-sports-sedan-and-2-door-sports-coupe-may-1989-brochure"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0084": {
+        "factory_reverse": 3.382,
+        "name": "Nissan SKYLINE GTS25 Type S (R32) '91",
+        "native_label": "r32_skyline_gts25_s_91",
+        "raw_ratio": 3.382,
+        "raw_reverse_s16": 3382,
+        "raw_row": 4396,
+        "references": [
+          "https://www.nengun.com/oem/nissan/skyline-r32-gts-t-hcr32/skyline-type-x-series-and-sports-series-august-1991-brochure"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0087": {
+        "factory_reverse": 1.957,
+        "name": "Nissan SKYLINE SEDAN 350GT-8 '02",
+        "native_label": "skyline_350gt8_02",
+        "raw_ratio": 1.957,
+        "raw_reverse_s16": 1957,
+        "raw_row": 4199,
+        "references": [
+          "https://global.nissannews.com/ja-JP/releases/release-ec87448d8335ad0eb9d804c04a2a9143",
+          "https://global.nissannews.com/ja-JP/releases/020131-01?downloadUrl=%2Fja-JP%2Freleases%2Frelease-ec87448d8335ad0eb9d804c04a2a9143%2Fdownload&la=1",
+          "https://www.goo-net.com/catalog/NISSAN/SKYLINE/1507031/",
+          "https://gazoo.com/catalog/maker/NISSAN/SKYLINE/200106/1507031/",
+          "https://history.nissan.co.jp/SKYLINE/V35/0511/GRADE/main3.html",
+          "https://www.nissan-global.com/PDF/tcvt_e.pdf#page=4",
+          "https://kotobank.jp/word/%E3%81%88%E3%81%8F%E3%81%99%E3%81%A8%E3%82%8D%E3%81%84%E3%81%A9cvt-179578"
+        ]
+      },
+      "gran-turismo-4/gt4_niss0102": {
+        "factory_reverse": 3.382,
+        "name": "Nissan SILVIA Q's (S13) '91",
+        "native_label": "s13_silvia_qs_91",
+        "raw_ratio": 3.382,
+        "raw_reverse_s16": 3382,
+        "raw_row": 4405,
+        "references": [
+          "https://www.nengun.com/oem/nissan/silvia-s13/silvia-january-1991-brochure"
+        ]
+      },
+      "gran-turismo-4/gt4_toyt0024": {
+        "factory_reverse": 2.343,
+        "name": "Toyota ist 1.5S '02",
+        "native_label": "ist_15s_2wd_02",
+        "raw_ratio": 2.343,
+        "raw_reverse_s16": 2343,
+        "raw_row": 3703,
+        "references": [
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/",
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+          "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
+          "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html"
+        ]
+      },
+      "gran-turismo-4/gt4_toyt0050": {
+        "factory_reverse": 3.272,
+        "name": "Toyota VOLTZ S '02",
+        "native_label": "voltz_s_2wd_02",
+        "raw_ratio": 3.272,
+        "raw_reverse_s16": 3272,
+        "raw_row": 4068,
+        "references": [
+          "https://global.toyota/en/detail/210803",
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/",
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+          "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
+          "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html"
+        ]
+      },
+      "gran-turismo-4/gt4_toyt0054": {
+        "factory_reverse": 3.141,
+        "name": "Toyota CALDINA GT-FOUR '02",
+        "native_label": "caldina_gt_four_02",
+        "raw_ratio": 3.141,
+        "raw_reverse_s16": 3141,
+        "raw_row": 4086,
+        "references": [
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/",
+          "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/",
+          "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003079/index.html"
+        ]
+      }
+    },
+    "distinct_matching_reference_sets": 13,
+    "matched_rows": 17,
+    "raw_joined_gear_sha256": "e5f4f310fe5e94bd61eb1d789b368b3d9830d8204e01072fa4d48674738adfbc"
+  }
+}

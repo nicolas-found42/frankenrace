@@ -1,0 +1,794 @@
+{
+  "source_url": "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+  "documentation": "https://www.fueleconomy.gov/feg/ws/index.shtml",
+  "transmission_documentation": "https://www.fueleconomy.gov/feg/findacarhelp.shtml#trany",
+  "sha256": "5aedc6ba26b38ffbfa7c5995a3c686b51af7151b7becc63e350a4d94ca4e25b4",
+  "source_rows": 50744,
+  "catalog_rows": 1262,
+  "candidates": 60,
+  "counts": {
+    "agrees with all US family configurations": 24,
+    "candidate only: catalog make not explicit": 26,
+    "conflicts with all US family configurations": 2,
+    "no candidate": 1202,
+    "source variants disagree or include an unspecified drivetrain": 8
+  },
+  "retrieval": {
+    "ambiguous stock US prefix candidates": 0,
+    "stock US prefix-only candidates": 5,
+    "stock US-assigned catalog profiles": 50,
+    "unique exact-label candidates": 55,
+    "unique explicit-make exact candidates": 24,
+    "unique stock US exact candidates": 9,
+    "unique stock US prefix candidates": 7
+  },
+  "standalone_qualified_fields_by_method": {
+    "exact_label": {
+      "catalog_ids": 4,
+      "front_drive_fraction": 4
+    },
+    "family_prefix": {
+      "catalog_ids": 1,
+      "front_drive_fraction": 1
+    }
+  },
+  "accepted_ids_by_method": {
+    "exact_label": 4
+  },
+  "accepted_fields_by_method": {
+    "exact_label": {
+      "front_drive_fraction": 4
+    }
+  },
+  "catalog_rows_missing_year": 332,
+  "qualified_identity_candidates": [
+    {
+      "car_id": "gran-turismo-4/gt4_acra0009",
+      "annual_us_family": [
+        "2003",
+        "Acura",
+        "CL"
+      ],
+      "epa_ids": [
+        18458,
+        18459
+      ],
+      "source_axles": [
+        "front"
+      ],
+      "runtime_axle": "front",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        5,
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "family_prefix",
+      "source_configurations": [
+        {
+          "id": 18458,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 18459,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic (S5)",
+          "trans_dscr": "2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_acra0002",
+      "annual_us_family": [
+        "2001",
+        "Acura",
+        "Integra"
+      ],
+      "epa_ids": [
+        16488,
+        16489,
+        16490
+      ],
+      "source_axles": [
+        "front"
+      ],
+      "runtime_axle": "front",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        4,
+        5
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "family_prefix",
+      "source_configurations": [
+        {
+          "id": 16488,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 16489,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 16490,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_ford0006",
+      "annual_us_family": [
+        "2005",
+        "Ford",
+        "GT"
+      ],
+      "epa_ids": [
+        20475
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 20475,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_ford0015",
+      "annual_us_family": [
+        "2005",
+        "Ford",
+        "GT"
+      ],
+      "epa_ids": [
+        20475
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 20475,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_ford0011",
+      "annual_us_family": [
+        "2005",
+        "Ford",
+        "Mustang"
+      ],
+      "epa_ids": [
+        20608,
+        20609,
+        20610,
+        20611
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        5
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "family_prefix",
+      "source_configurations": [
+        {
+          "id": 20608,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic 5-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 20609,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 20610,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic 5-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 20611,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_ford0008",
+      "annual_us_family": [
+        "2000",
+        "Ford",
+        "Mustang"
+      ],
+      "epa_ids": [
+        15666,
+        15667,
+        15668,
+        15669,
+        15670,
+        15671
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        4,
+        5,
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "family_prefix",
+      "source_configurations": [
+        {
+          "id": 15666,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 15667,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 15668,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 15669,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 15670,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 15671,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_ford0005",
+      "annual_us_family": [
+        "1998",
+        "Ford",
+        "Taurus"
+      ],
+      "epa_ids": [
+        14308,
+        14309,
+        14310,
+        14311,
+        14312,
+        14430,
+        14431
+      ],
+      "source_axles": [
+        "front"
+      ],
+      "runtime_axle": "front",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        4
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 14308,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 14309,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 14310,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 14311,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 14312,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 14430,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 14431,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 4-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_hond0040",
+      "annual_us_family": [
+        "2003",
+        "Honda",
+        "Accord"
+      ],
+      "epa_ids": [
+        18655,
+        18656,
+        18657,
+        18658
+      ],
+      "source_axles": [
+        "front"
+      ],
+      "runtime_axle": "front",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        5,
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "family_prefix",
+      "source_configurations": [
+        {
+          "id": 18655,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 5-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 18656,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 18657,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic 5-spd",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 18658,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_lotu0014",
+      "annual_us_family": [
+        "2002",
+        "Lotus",
+        "Esprit"
+      ],
+      "epa_ids": [
+        29212
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        5
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 29212,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "midnight-club-los-angeles/mcla_vpd_am_db9_08",
+      "annual_us_family": [
+        "2008",
+        "Aston Martin",
+        "DB9"
+      ],
+      "epa_ids": [
+        24765,
+        24766,
+        24767,
+        24768
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 24765,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 24766,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic (S6)",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 24767,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 24768,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic (S6)",
+          "trans_dscr": "CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "midnight-club-los-angeles/mcla_vpd_aud_s5_08",
+      "annual_us_family": [
+        "2008",
+        "Audi",
+        "S5"
+      ],
+      "epa_ids": [
+        24775,
+        25152
+      ],
+      "source_axles": [
+        "four"
+      ],
+      "runtime_axle": "rear",
+      "status": "conflicts with all US family configurations",
+      "source_gear_counts": [
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 24775,
+          "drive": "4-Wheel or All-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 25152,
+          "drive": "4-Wheel or All-Wheel Drive",
+          "trany": "Automatic (S6)",
+          "trans_dscr": "3MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "midnight-club-los-angeles/mcla_vpd_cad_xlrv_08",
+      "annual_us_family": [
+        "2008",
+        "Cadillac",
+        "XLR-V"
+      ],
+      "epa_ids": [
+        24170
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 24170,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic (S6)",
+          "trans_dscr": "2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "midnight-club-los-angeles/mcla_vpd_mbz_cl65amg_08",
+      "annual_us_family": [
+        "2008",
+        "Mercedes-Benz",
+        "CL-Class"
+      ],
+      "epa_ids": [
+        24017,
+        24297,
+        24298,
+        24299
+      ],
+      "source_axles": [
+        "rear"
+      ],
+      "runtime_axle": "rear",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        5,
+        7
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 24017,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic (S7)",
+          "trans_dscr": "EMS 2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 24297,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic 7-spd",
+          "trans_dscr": "EMS 2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 24298,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic 5-spd",
+          "trans_dscr": "EMS 2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 24299,
+          "drive": "Rear-Wheel Drive",
+          "trany": "Automatic (S5)",
+          "trans_dscr": "EMS 2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        }
+      ]
+    },
+    {
+      "car_id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+      "annual_us_family": [
+        "2009",
+        "Mitsubishi",
+        "Eclipse"
+      ],
+      "epa_ids": [
+        25216,
+        25217,
+        25218,
+        25219,
+        25226,
+        25227,
+        25228,
+        25229
+      ],
+      "source_axles": [
+        "front"
+      ],
+      "runtime_axle": "front",
+      "status": "agrees with all US family configurations",
+      "source_gear_counts": [
+        4,
+        5,
+        6
+      ],
+      "unknown_or_nonstepped_configuration": false,
+      "match_method": "exact_label",
+      "source_configurations": [
+        {
+          "id": 25216,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 25217,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic (S5)",
+          "trans_dscr": "2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 25218,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 25219,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic (S4)",
+          "trans_dscr": "2MODE CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 25226,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 6-spd",
+          "trans_dscr": "",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 25227,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic (S5)",
+          "trans_dscr": "2MODE CLKUP",
+          "fuelType": "Premium",
+          "fuelType1": "Premium Gasoline"
+        },
+        {
+          "id": 25228,
+          "drive": "Front-Wheel Drive",
+          "trany": "Automatic (S4)",
+          "trans_dscr": "2MODE CLKUP",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        },
+        {
+          "id": 25229,
+          "drive": "Front-Wheel Drive",
+          "trany": "Manual 5-spd",
+          "trans_dscr": "",
+          "fuelType": "Regular",
+          "fuelType1": "Regular Gasoline"
+        }
+      ]
+    }
+  ]
+}

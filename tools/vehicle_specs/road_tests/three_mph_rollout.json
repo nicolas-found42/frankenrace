@@ -1,0 +1,76 @@
+{
+  "car_id": "gran-turismo-4/gt4_acra0009",
+  "configuration": "2003 US Acura 3.2CL Type-S coupe, 3.2 L V6, six-speed manual, 215/50VR17 Michelin Pilot HX MXM4",
+  "identity_note": "Car and Driver ran the test for its July 2002 issue and the archive panel labels the car 2002. Acura documents first availability of the 6MT in March 2002 for model year 2003. The game donor matches Acura's six forward ratios, 4.008 reverse, 3.286 final, 1,563 kg curb mass and tire size.",
+  "stock_donor_gears": [
+    3.933,
+    2.478,
+    1.7,
+    1.25,
+    0.976,
+    0.771
+  ],
+  "stock_donor_reverse_ratio": 4.008,
+  "stock_donor_final_drive": 3.286,
+  "test_curb_lb": 3481,
+  "sources": {
+    "original_test": {
+      "url": "https://www.caranddriver.com/reviews/comparison-test/a60357725/2002-acura-3-2-cl-type-s-vs-2002-bmw-330ci-archive-test/",
+      "locator": "July 2002 issue; Specifications, 2002 Acura 3.2CL Type-S column, TRANSMISSION and C/D TEST RESULTS",
+      "html_sha256": "a7452d9b6310488845e78c8e440056d20d41b07cf1f83c6aed97d7c1bb3b8317",
+      "capture": "comparison.html",
+      "panel_label": "2002 Acura 3.2CL Type-S",
+      "node_id": "48"
+    },
+    "exact_results_timing_footnote": {
+      "url": "https://www.caranddriver.com/reviews/a36412248/vintage-2000s-acura-type-s-type-r-drive/",
+      "locator": "2002 Acura 3.2CL Type S block and shared footnote naming July 2002 comparison results as old 3-mph rollout",
+      "html_sha256": "e3e4f0fc3efecdc2cd90a3c83272d21e63ad17bded1f7b68e365aa2dda87ee1c",
+      "capture": "retrospective.html",
+      "panel_label": "2002 Acura 3.2CL Type S",
+      "node_id": "36"
+    },
+    "publisher_timing_definition": {
+      "url": "https://www.caranddriver.com/features/a30085446/acceleration-testing-procedure-change-rollout/",
+      "locator": "December 2019; introduction and Face the Clock",
+      "html_sha256": "f82dd3f80b16e02689ca36bdf41725ac00b8181d75dece48d5bdceb059c8b909",
+      "capture": "rollout.html"
+    },
+    "market_and_transmission": {
+      "url": "https://acuranews.com/en-US/releases/2003-acura-3-2-cl-and-cl-type-s-specifications?query=CL+TYPE-S",
+      "locator": "January 4, 2002; Type-S manual ratios and weight, Type-S tires"
+    },
+    "model_year_availability": {
+      "url": "https://acuranews.com/en-US/releases/release-be2be86fcc08a6970b72f6004c34c781-2003-acura-3-2-cl-luxury-performance-coupe-adds-all-new-6-speed-manual-transmission?la=1",
+      "locator": "Model year 2003: new 6MT sold starting March 2002"
+    }
+  },
+  "timing_origin": "3 mph during a standing launch, per named publisher footnote. No additional first-foot or true-standing correction.",
+  "observations": [
+    {
+      "name": "0–60 mph (3-mph rollout)",
+      "original_label": "60 mph",
+      "value_s": 5.9,
+      "crossing_axis": "speed_mps",
+      "crossing_value": 26.8224,
+      "original_row": "60 mph: 5.9 sec"
+    },
+    {
+      "name": "0–100 mph (3-mph rollout)",
+      "original_label": "100 mph",
+      "value_s": 15.2,
+      "crossing_axis": "speed_mps",
+      "crossing_value": 44.704,
+      "original_row": "100 mph: 15.2 sec"
+    },
+    {
+      "name": "quarter-mile elapsed (3-mph rollout)",
+      "original_label": "1/4-Mile",
+      "value_s": 14.6,
+      "crossing_axis": "x_m",
+      "crossing_value": 402.336,
+      "original_row": "1/4-Mile: 14.6 sec @ 98 mph"
+    }
+  ],
+  "quarter_mile_caveat": "Published 98 mph speed is transcribed for identification; exact trap window and displacement datum are unknown. Do not add it as another scored match."
+}

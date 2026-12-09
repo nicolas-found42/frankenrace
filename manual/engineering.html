@@ -14,7 +14,7 @@
           ><span class="flag" aria-hidden="true"></span>Frankenrace</a
         >
         <nav aria-label="Main">
-          <a href="../web/index.html">Play in browser</a
+          <a href="start.html#offline">Native desktop</a
           ><a href="https://github.com/nicolas-found42/frankenrace"
             >GitHub ↗</a
           >
@@ -243,14 +243,12 @@
           </p>
           <p>
             To run the full native verification and publishing checks, use Rust
-            <code>1.100+</code> (with <code>wasm32-unknown-unknown</code>),
-            Trunk, Python 3.9+, and the native language compilers listed in the
-            desktop workflow, then run:
+            <code>1.100+</code>, Python 3.9+, and the native language compilers
+            listed in the desktop workflow, then run:
           </p>
           <pre data-shell="checked-in-ci"><code>cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release --bin frankenrace
-trunk build --release
 python3 -O scripts/check-docs.py</code></pre>
           <p>
             The first check compares the handbook to the real game controls and

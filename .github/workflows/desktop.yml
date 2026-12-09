@@ -41,10 +41,68 @@ jobs:
           fi
       - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
         run: cargo test --workspace -- --nocapture
+      - name: Check the road-test measurement protocol
+        run: cargo test -p frankenrace-sim --example vehicle_test --example cold_stop_replay
+      - name: Verify every garage vehicle against its selected inputs
+        run: |
+          python3 tools/vehicle_specs/compile_profiles.py --check
+          python3 scripts/benchmark-vehicle-identity.py --replay evidence/vehicle-identity/jev-replay.json --output "$RUNNER_TEMP/identity-metrics.json"
+          diff -u evidence/vehicle-identity/metrics.json "$RUNNER_TEMP/identity-metrics.json"
+          python3 scripts/benchmark-vehicle-sources.py --output "$RUNNER_TEMP/source-comparison.json"
+          diff -u evidence/vehicle-source-comparison.json "$RUNNER_TEMP/source-comparison.json"
+          python3 -B tools/vehicle_specs/height_sources.py --check
+          python3 -B tools/vehicle_specs/nsx.py --check
+          python3 tools/vehicle_specs/check_federal_receipts.py
+          python3 tools/vehicle_specs/redlines/check.py
+          python3 tools/vehicle_specs/registry/check_receipts.py
+          python3 -m unittest discover -s tools/vehicle_specs/registry -p test_check_receipts.py
+          python3 -m unittest discover -s tools/vehicle_specs/rdw
+          python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
+          python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
+          python3 -m unittest discover -s tools/carmodels
+          python3 tools/carmodels/check_mcla_stock.py --benchmark > "$RUNNER_TEMP/mcla-mass-benchmark.json"
+          diff -u evidence/vehicle-sources/mcla-mass/benchmark.json "$RUNNER_TEMP/mcla-mass-benchmark.json"
+          python3 -B tools/carmodels/check_gt_height.py --receipt-only
+          python3 -m unittest discover -s tools/vehicle_specs -p test_gt4_oem_overhangs.py
+          python3 -m unittest discover -s tools/vehicle_specs -p test_height_sources.py
+          python3 -m unittest discover -s tools/vehicle_specs -p test_japan_steering.py
+          python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py
+          python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py
+          python3 -m unittest discover -s tools/vehicle_specs/road_tests
+          python3 tools/vehicle_specs/road_tests/screen.py check-receipt evidence/vehicle-performance-validation.json
+          python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json
+          python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json --manifest tools/vehicle_specs/road_tests/fleet_publisher_new_tests.json
+          python3 tools/vehicle_specs/japan_mlit/audit.py --check > "$RUNNER_TEMP/mlit-candidates.json"
+          python3 tools/vehicle_specs/japan_grades/probe.py
+          python3 -m unittest discover -s tools/vehicle_specs/japan_grades -p test_probe.py
+          git diff --exit-code -- evidence/vehicle-sources/japan-grades
+          cargo run --quiet -p frankenrace-sim --example vehicle_inputs > "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 tools/vehicle_specs/check_c4_corvette.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 tools/vehicle_specs/check_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 tools/vehicle_specs/check_gt4_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json" --donor-panel
+          python3 -O tools/vehicle_specs/check_japan_steering.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 scripts/verify-vehicle-inputs.py --challenge "$RUNNER_TEMP/vehicle-inputs.json" > "$RUNNER_TEMP/vehicle-checks.json"
+          diff -u evidence/vehicle-sources/runtime-checks.json "$RUNNER_TEMP/vehicle-checks.json"
       - name: Run Clippy lints
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Build release native binary
         run: cargo build --release --bin frankenrace
+      - name: Replay published road-test loads
+        run: |
+          cargo build --release -p frankenrace-sim --example vehicle_test
+          python3 -O tools/vehicle_specs/road_tests/check_test_loads.py target/release/examples/vehicle_test --include-estimated > "$RUNNER_TEMP/road-test-loads.json"
+          python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py target/release/examples/vehicle_test > "$RUNNER_TEMP/rolling-road-tests.json"
+      - name: Verify the complete release vehicle sweep at 120 Hz
+        run: |
+          time target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$RUNNER_TEMP/vehicle-sweep.json"
+          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
+            --reference-report evidence/vehicle-performance-validation.json --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: road-test-loads
+          path: ${{ runner.temp }}/road-test-loads.json
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: frankenrace-macos-arm64

@@ -1,0 +1,20 @@
+[package]
+name = "frankenrace-render3d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+frankenrace-runtimes = { path = "../frankenrace-runtimes" }
+frankenrace-sim = { path = "../frankenrace-sim" }
+frankenrace-render = { path = "../frankenrace-render" }
+wgpu.workspace = true
+glam.workspace = true
+bytemuck.workspace = true
+memmap2.workspace = true
+image.workspace = true
+pollster.workspace = true
+masonry.workspace = true
+imaging.workspace = true
+imaging_vello.workspace = true
+imaging_wgpu.workspace = true

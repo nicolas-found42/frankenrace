@@ -1,0 +1,39 @@
+{
+  "direct_catalog_ids": 178,
+  "disc_sha256": "e1ba7def96b7f213637fa82658b53c34a3a5f6c54df7d7e5ab9c3f53a2d41f03",
+  "excluded": {
+    "afn7r": "assembled forward ratios or final drive differ from direct donor",
+    "arodn": "no default EQUIP record",
+    "cc67n": "no default EQUIP record",
+    "d-pgr": "assembled forward ratios or final drive differ from direct donor",
+    "h-err": "assembled forward ratios or final drive differ from direct donor",
+    "m-tor": "assembled forward ratios or final drive differ from direct donor",
+    "mgtlr": "assembled forward ratios or final drive differ from direct donor",
+    "n-15r": "assembled forward ratios or final drive differ from direct donor",
+    "t-hvr": "assembled forward ratios or final drive differ from direct donor",
+    "tceen": "no default EQUIP record",
+    "v-rbr": "assembled forward ratios or final drive differ from direct donor"
+  },
+  "gtmain_memory_image_sha256": "0d7e00755c0d9234113607daf39ced3728ffe42d4e1984e32eb664f4542f48fd",
+  "oem_controls": {
+    "dvpgn": {
+      "native": 2.9,
+      "prior_first_gear_fallback": 2.66,
+      "reference": 2.9
+    },
+    "hinrn": {
+      "native": 3.0,
+      "prior_first_gear_fallback": 3.23,
+      "reference": 3.0
+    },
+    "tspnn": {
+      "native": 3.28,
+      "prior_first_gear_fallback": 3.827,
+      "reference": 3.28
+    }
+  },
+  "oem_mae_native": 0.0,
+  "oem_mae_prior_first_gear_fallback": 0.339,
+  "qualified_numeric_rows_sha256": "29ff136f2b9bb5462df8645a5c53adfa946c102b8500c20cd32e5fdf5a68bdc7",
+  "qualified_reverse_count": 167
+}

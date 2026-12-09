@@ -1,0 +1,1483 @@
+{
+  "day_night_agree": 339,
+  "fleet_bodies": 339,
+  "max_coarser_lod_endpoint_shift_mm": 280.273438,
+  "panel": {
+    "negative": {
+      "ccrcr": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -0.140625,
+          -0.000375,
+          -0.14025
+        ],
+        "alias_front_shift_from_exact_render_mm": -38.876451,
+        "catalog_id": "gran-turismo/gt_simulation_ccrcr",
+        "extent_error_mm": {
+          "equal": [
+            -10.5,
+            10.5
+          ],
+          "normalized": [
+            37.364003591,
+            -37.364003591
+          ],
+          "raw": [
+            81.6953125,
+            3.0859375
+          ],
+          "swapped": [
+            -17.9140625,
+            102.6953125
+          ]
+        },
+        "factory_mm": {
+          "front": 1056,
+          "length": 4535,
+          "rear": 1035,
+          "wheelbase": 2444
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.1376953125,
+          "length_m": 4.619140625,
+          "lod_endpoints_m": [
+            [
+              2.359375,
+              -2.259765625
+            ],
+            [
+              2.26953125,
+              -2.25
+            ],
+            [
+              2.109375,
+              -2.1494140625
+            ]
+          ],
+          "rear_m": 1.0380859375,
+          "wheel_z_q12": [
+            5004,
+            5004,
+            -5004,
+            -5004
+          ],
+          "wheelbase_m": 2.443359375
+        }
+      },
+      "ccrvr": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -0.140625,
+          -0.000375,
+          -0.14025
+        ],
+        "alias_front_shift_from_exact_render_mm": -38.876451,
+        "catalog_id": "gran-turismo/gt_simulation_ccrvr",
+        "extent_error_mm": {
+          "equal": [
+            -10.5,
+            10.5
+          ],
+          "normalized": [
+            37.364003591,
+            -37.364003591
+          ],
+          "raw": [
+            81.6953125,
+            3.0859375
+          ],
+          "swapped": [
+            -17.9140625,
+            102.6953125
+          ]
+        },
+        "factory_mm": {
+          "front": 1056,
+          "length": 4535,
+          "rear": 1035,
+          "wheelbase": 2444
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.1376953125,
+          "length_m": 4.619140625,
+          "lod_endpoints_m": [
+            [
+              2.359375,
+              -2.259765625
+            ],
+            [
+              2.26953125,
+              -2.25
+            ],
+            [
+              2.109375,
+              -2.1494140625
+            ]
+          ],
+          "rear_m": 1.0380859375,
+          "wheel_z_q12": [
+            5004,
+            5004,
+            -5004,
+            -5004
+          ],
+          "wheelbase_m": 2.443359375
+        }
+      },
+      "d-pgr": {
+        "active_closure_passes_mm": [],
+        "active_differences_mm": [
+          -78.828125,
+          -46.501953,
+          -32.326172
+        ],
+        "alias_front_shift_from_exact_render_mm": 22.206292,
+        "catalog_id": "gran-turismo/gt_simulation_d_pgr",
+        "extent_error_mm": {
+          "equal": [
+            127.0,
+            -127.0
+          ],
+          "normalized": [
+            -22.39253112,
+            22.39253112
+          ],
+          "raw": [
+            -15.849609375,
+            31.17578125
+          ],
+          "swapped": [
+            285.17578125,
+            -269.849609375
+          ]
+        },
+        "factory_mm": {
+          "front": 895,
+          "length": 4488,
+          "rear": 1149,
+          "wheelbase": 2444
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.879150390625,
+          "length_m": 4.548828125,
+          "lod_endpoints_m": [
+            [
+              2.0693359375,
+              -2.4794921875
+            ],
+            [
+              1.9892578125,
+              -2.4794921875
+            ],
+            [
+              1.931640625,
+              -2.412109375
+            ]
+          ],
+          "rear_m": 1.18017578125,
+          "wheel_z_q12": [
+            4875,
+            4875,
+            -5322,
+            -5322
+          ],
+          "wheelbase_m": 2.489501953125
+        }
+      },
+      "mlnon": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          1.40625,
+          7.802734,
+          -6.396484
+        ],
+        "alias_front_shift_from_exact_render_mm": 23.812989,
+        "catalog_id": "gran-turismo/gt_simulation_mlnon",
+        "extent_error_mm": {
+          "equal": [
+            40.0,
+            -40.0
+          ],
+          "normalized": [
+            -24.077578051,
+            24.077578051
+          ],
+          "raw": [
+            -30.400390625,
+            16.796875
+          ],
+          "swapped": [
+            96.796875,
+            -110.400390625
+          ]
+        },
+        "factory_mm": {
+          "front": 870,
+          "length": 4330,
+          "rear": 950,
+          "wheelbase": 2510
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.839599609375,
+          "length_m": 4.30859375,
+          "lod_endpoints_m": [
+            [
+              2.0908203125,
+              -2.2177734375
+            ],
+            [
+              2.0576171875,
+              -2.1787109375
+            ],
+            [
+              1.9384765625,
+              -2.16015625
+            ]
+          ],
+          "rear_m": 0.966796875,
+          "wheel_z_q12": [
+            5125,
+            5125,
+            -5124,
+            -5124
+          ],
+          "wheelbase_m": 2.502197265625
+        }
+      },
+      "nr33n": {
+        "active_closure_passes_mm": [
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -3.710938,
+          -28.779297,
+          25.068359
+        ],
+        "alias_front_shift_from_exact_render_mm": -6.167419,
+        "catalog_id": "gran-turismo/gt_simulation_nr33n",
+        "extent_error_mm": {
+          "equal": [
+            15.0,
+            -15.0
+          ],
+          "normalized": [
+            6.08855155,
+            -6.08855155
+          ],
+          "raw": [
+            6.0546875,
+            -6.123046875
+          ],
+          "swapped": [
+            23.876953125,
+            -23.9453125
+          ]
+        },
+        "factory_mm": {
+          "front": 950,
+          "length": 4545,
+          "rear": 980,
+          "wheelbase": 2615
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.9560546875,
+          "length_m": 4.6787109375,
+          "lod_endpoints_m": [
+            [
+              2.3193359375,
+              -2.359375
+            ],
+            [
+              2.2890625,
+              -2.279296875
+            ],
+            [
+              2.189453125,
+              -2.2060546875
+            ]
+          ],
+          "rear_m": 0.973876953125,
+          "wheel_z_q12": [
+            5584,
+            5584,
+            -5675,
+            -5675
+          ],
+          "wheelbase_m": 2.748779296875
+        }
+      },
+      "sipwn": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          2.109375,
+          -10.029297,
+          12.138672
+        ],
+        "alias_front_shift_from_exact_render_mm": -3.171506,
+        "catalog_id": "gran-turismo/gt_simulation_sipwn",
+        "extent_error_mm": {
+          "equal": [
+            35.0,
+            -35.0
+          ],
+          "normalized": [
+            3.171505739,
+            -3.171505739
+          ],
+          "raw": [
+            -2.685546875,
+            -9.453125
+          ],
+          "swapped": [
+            60.546875,
+            -72.685546875
+          ]
+        },
+        "factory_mm": {
+          "front": 875,
+          "length": 4340,
+          "rear": 945,
+          "wheelbase": 2520
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.872314453125,
+          "length_m": 4.337890625,
+          "lod_endpoints_m": [
+            [
+              2.1396484375,
+              -2.1982421875
+            ],
+            [
+              2.0537109375,
+              -2.1689453125
+            ],
+            [
+              2.060546875,
+              -2.185546875
+            ]
+          ],
+          "rear_m": 0.935546875,
+          "wheel_z_q12": [
+            5191,
+            5191,
+            -5172,
+            -5172
+          ],
+          "wheelbase_m": 2.530029296875
+        }
+      },
+      "tceen": {
+        "active_closure_passes_mm": [
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -29.21875,
+          4.970703,
+          -34.189453
+        ],
+        "alias_front_shift_from_exact_render_mm": -14.818699,
+        "catalog_id": "gran-turismo/gt_simulation_tceen",
+        "extent_error_mm": {
+          "equal": [
+            -36.5,
+            36.5
+          ],
+          "normalized": [
+            14.77153034,
+            -14.77153034
+          ],
+          "raw": [
+            35.962890625,
+            4.2265625
+          ],
+          "swapped": [
+            -68.7734375,
+            108.962890625
+          ]
+        },
+        "factory_mm": {
+          "front": 976,
+          "length": 4424,
+          "rear": 903,
+          "wheelbase": 2545
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.011962890625,
+          "length_m": 4.44921875,
+          "lod_endpoints_m": [
+            [
+              2.279296875,
+              -2.169921875
+            ],
+            [
+              2.259765625,
+              -2.0693359375
+            ],
+            [
+              2.1953125,
+              -2.0625
+            ]
+          ],
+          "rear_m": 0.9072265625,
+          "wheel_z_q12": [
+            5191,
+            5191,
+            -5172,
+            -5172
+          ],
+          "wheelbase_m": 2.530029296875
+        }
+      },
+      "tmrln": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          1.054687,
+          -6.005859,
+          7.060547
+        ],
+        "alias_front_shift_from_exact_render_mm": -16.999237,
+        "catalog_id": "gran-turismo/gt_simulation_tmrln",
+        "extent_error_mm": {
+          "equal": [
+            15.0,
+            -15.0
+          ],
+          "normalized": [
+            17.095277662,
+            -17.095277662
+          ],
+          "raw": [
+            8.544921875,
+            -25.60546875
+          ],
+          "swapped": [
+            4.39453125,
+            -21.455078125
+          ]
+        },
+        "factory_mm": {
+          "front": 875,
+          "length": 4180,
+          "rear": 905,
+          "wheelbase": 2400
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.883544921875,
+          "length_m": 4.1689453125,
+          "lod_endpoints_m": [
+            [
+              2.0791015625,
+              -2.08984375
+            ],
+            [
+              2.029296875,
+              -2.029296875
+            ],
+            [
+              1.9580078125,
+              -1.943359375
+            ]
+          ],
+          "rear_m": 0.87939453125,
+          "wheel_z_q12": [
+            4897,
+            4897,
+            -4958,
+            -4958
+          ],
+          "wheelbase_m": 2.406005859375
+        }
+      },
+      "tsonn": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          18.046875,
+          -1.269531,
+          19.316406
+        ],
+        "alias_front_shift_from_exact_render_mm": -38.99321,
+        "catalog_id": "gran-turismo/gt_simulation_tsonn",
+        "extent_error_mm": {
+          "equal": [
+            32.5,
+            -32.5
+          ],
+          "normalized": [
+            38.894242804,
+            -38.894242804
+          ],
+          "raw": [
+            31.689453125,
+            -46.005859375
+          ],
+          "swapped": [
+            18.994140625,
+            -33.310546875
+          ]
+        },
+        "factory_mm": {
+          "front": 950,
+          "length": 4515,
+          "rear": 1015,
+          "wheelbase": 2550
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.981689453125,
+          "length_m": 4.501953125,
+          "lod_endpoints_m": [
+            [
+              2.2099609375,
+              -2.2919921875
+            ],
+            [
+              2.189453125,
+              -2.197265625
+            ],
+            [
+              2.0634765625,
+              -2.2138671875
+            ]
+          ],
+          "rear_m": 0.968994140625,
+          "wheel_z_q12": [
+            5031,
+            5031,
+            -5419,
+            -5419
+          ],
+          "wheelbase_m": 2.55126953125
+        }
+      }
+    },
+    "shared_or_unqualified": {
+      "ccamn": {
+        "active_closure_passes_mm": [
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -9.921875,
+          35.947266,
+          -45.869141
+        ],
+        "alias_front_shift_from_exact_render_mm": -15.399666,
+        "catalog_id": "gran-turismo/gt_simulation_ccamn",
+        "extent_error_mm": {
+          "equal": [
+            21.0,
+            -21.0
+          ],
+          "normalized": [
+            15.379965281,
+            -15.379965281
+          ],
+          "raw": [
+            39.697265625,
+            9.171875
+          ],
+          "swapped": [
+            51.171875,
+            -2.302734375
+          ]
+        },
+        "factory_mm": {
+          "front": 1150,
+          "length": 4908,
+          "rear": 1192,
+          "wheelbase": 2566
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.189697265625,
+          "length_m": 4.919921875,
+          "lod_endpoints_m": [
+            [
+              2.4599609375,
+              -2.4599609375
+            ],
+            [
+              2.4599609375,
+              -2.349609375
+            ],
+            [
+              2.25,
+              -2.1796875
+            ]
+          ],
+          "rear_m": 1.201171875,
+          "wheel_z_q12": [
+            5203,
+            5203,
+            -5156,
+            -5156
+          ],
+          "wheelbase_m": 2.529052734375
+        }
+      },
+      "ccrvn": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -5.1625,
+          0.640625,
+          -5.803125
+        ],
+        "alias_front_shift_from_exact_render_mm": 0.755893,
+        "catalog_id": "gran-turismo/gt_simulation_ccrvn",
+        "extent_error_mm": {
+          "equal": [
+            -10.5,
+            10.5
+          ],
+          "normalized": [
+            -0.756290774,
+            0.756290774
+          ],
+          "raw": [
+            1.6171875,
+            3.0859375
+          ],
+          "swapped": [
+            -17.9140625,
+            22.6171875
+          ]
+        },
+        "factory_mm": {
+          "front": 1056,
+          "length": 4535,
+          "rear": 1035,
+          "wheelbase": 2444
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.0576171875,
+          "length_m": 4.5390625,
+          "lod_endpoints_m": [
+            [
+              2.279296875,
+              -2.259765625
+            ],
+            [
+              2.189453125,
+              -2.2490234375
+            ],
+            [
+              2.109375,
+              -2.1494140625
+            ]
+          ],
+          "rear_m": 1.0380859375,
+          "wheel_z_q12": [
+            5004,
+            5004,
+            -5004,
+            -5004
+          ],
+          "wheelbase_m": 2.443359375
+        }
+      },
+      "m-nnn": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          0.898438,
+          6.826172,
+          -5.927734
+        ],
+        "alias_front_shift_from_exact_render_mm": 14.631635,
+        "catalog_id": "gran-turismo/gt_simulation_m_nnn",
+        "extent_error_mm": {
+          "equal": [
+            40.0,
+            -40.0
+          ],
+          "normalized": [
+            -14.631635245,
+            14.631635245
+          ],
+          "raw": [
+            -11.845703125,
+            17.7734375
+          ],
+          "swapped": [
+            97.7734375,
+            -91.845703125
+          ]
+        },
+        "factory_mm": {
+          "front": 870,
+          "length": 4330,
+          "rear": 950,
+          "wheelbase": 2510
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.858154296875,
+          "length_m": 4.3291015625,
+          "lod_endpoints_m": [
+            [
+              2.109375,
+              -2.2197265625
+            ],
+            [
+              2.08984375,
+              -2.19921875
+            ],
+            [
+              1.939453125,
+              -2.0390625
+            ]
+          ],
+          "rear_m": 0.9677734375,
+          "wheel_z_q12": [
+            5125,
+            5125,
+            -5128,
+            -5128
+          ],
+          "wheelbase_m": 2.503173828125
+        }
+      },
+      "nr32n": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          1.054687,
+          0.742188,
+          0.3125
+        ],
+        "alias_front_shift_from_exact_render_mm": 3.801872,
+        "catalog_id": "gran-turismo/gt_simulation_nr32n",
+        "extent_error_mm": {
+          "equal": [
+            15.0,
+            -15.0
+          ],
+          "normalized": [
+            -3.80187247,
+            3.80187247
+          ],
+          "raw": [
+            -3.955078125,
+            3.642578125
+          ],
+          "swapped": [
+            33.642578125,
+            -33.955078125
+          ]
+        },
+        "factory_mm": {
+          "front": 950,
+          "length": 4545,
+          "rear": 980,
+          "wheelbase": 2615
+        },
+        "identity_qualified": false,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.946044921875,
+          "length_m": 4.5439453125,
+          "lod_endpoints_m": [
+            [
+              2.255859375,
+              -2.2880859375
+            ],
+            [
+              2.1728515625,
+              -2.2294921875
+            ],
+            [
+              2.189453125,
+              -2.2060546875
+            ]
+          ],
+          "rear_m": 0.983642578125,
+          "wheel_z_q12": [
+            5365,
+            5365,
+            -5343,
+            -5343
+          ],
+          "wheelbase_m": 2.6142578125
+        }
+      }
+    },
+    "valid": {
+      "c-30n": {
+        "active_closure_passes_mm": [
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -9.921875,
+          35.947266,
+          -45.869141
+        ],
+        "alias_front_shift_from_exact_render_mm": -15.399666,
+        "catalog_id": "gran-turismo/gt_simulation_c_30n",
+        "extent_error_mm": {
+          "equal": [
+            21.0,
+            -21.0
+          ],
+          "normalized": [
+            15.379965281,
+            -15.379965281
+          ],
+          "raw": [
+            39.697265625,
+            9.171875
+          ],
+          "swapped": [
+            51.171875,
+            -2.302734375
+          ]
+        },
+        "factory_mm": {
+          "front": 1150,
+          "length": 4908,
+          "rear": 1192,
+          "wheelbase": 2566
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.189697265625,
+          "length_m": 4.919921875,
+          "lod_endpoints_m": [
+            [
+              2.4599609375,
+              -2.4599609375
+            ],
+            [
+              2.4599609375,
+              -2.349609375
+            ],
+            [
+              2.25,
+              -2.1796875
+            ]
+          ],
+          "rear_m": 1.201171875,
+          "wheel_z_q12": [
+            5203,
+            5203,
+            -5156,
+            -5156
+          ],
+          "wheelbase_m": 2.529052734375
+        }
+      },
+      "cc67n": {
+        "active_closure_passes_mm": [
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -33.445312,
+          0.230469,
+          -33.675781
+        ],
+        "alias_front_shift_from_exact_render_mm": -42.719193,
+        "catalog_id": "gran-turismo/gt_simulation_cc67n",
+        "extent_error_mm": {
+          "equal": [
+            168.91,
+            -168.91
+          ],
+          "normalized": [
+            42.704800294,
+            -42.704800294
+          ],
+          "raw": [
+            57.659921875,
+            -23.324140625
+          ],
+          "swapped": [
+            314.495859375,
+            -280.160078125
+          ]
+        },
+        "factory_mm": {
+          "front": 810.2599999999999,
+          "length": 4447.54,
+          "rear": 1148.08,
+          "wheelbase": 2489.2
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.867919921875,
+          "length_m": 4.4814453125,
+          "lod_endpoints_m": [
+            [
+              2.1123046875,
+              -2.369140625
+            ],
+            [
+              2.0947265625,
+              -2.369140625
+            ],
+            [
+              2.0224609375,
+              -2.369140625
+            ]
+          ],
+          "rear_m": 1.124755859375,
+          "wheel_z_q12": [
+            5097,
+            5097,
+            -5097,
+            -5097
+          ],
+          "wheelbase_m": 2.48876953125
+        }
+      },
+      "ccrcn": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          -4.0625,
+          0.640625,
+          -4.703125
+        ],
+        "alias_front_shift_from_exact_render_mm": 0.756291,
+        "catalog_id": "gran-turismo/gt_simulation_ccrcn",
+        "extent_error_mm": {
+          "equal": [
+            -10.5,
+            10.5
+          ],
+          "normalized": [
+            -0.756290774,
+            0.756290774
+          ],
+          "raw": [
+            1.6171875,
+            3.0859375
+          ],
+          "swapped": [
+            -17.9140625,
+            22.6171875
+          ]
+        },
+        "factory_mm": {
+          "front": 1056,
+          "length": 4535,
+          "rear": 1035,
+          "wheelbase": 2444
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 1.0576171875,
+          "length_m": 4.5390625,
+          "lod_endpoints_m": [
+            [
+              2.279296875,
+              -2.259765625
+            ],
+            [
+              2.189453125,
+              -2.2490234375
+            ],
+            [
+              2.109375,
+              -2.1494140625
+            ]
+          ],
+          "rear_m": 1.0380859375,
+          "wheel_z_q12": [
+            5004,
+            5004,
+            -5004,
+            -5004
+          ],
+          "wheelbase_m": 2.443359375
+        }
+      },
+      "dvpgn": {
+        "active_closure_passes_mm": [
+          75
+        ],
+        "active_differences_mm": [
+          -60.828125,
+          -46.501953,
+          -14.326172
+        ],
+        "alias_front_shift_from_exact_render_mm": 22.403486,
+        "catalog_id": "gran-turismo/gt_simulation_dvpgn",
+        "extent_error_mm": {
+          "equal": [
+            127.0,
+            -127.0
+          ],
+          "normalized": [
+            -22.39253112,
+            22.39253112
+          ],
+          "raw": [
+            -15.849609375,
+            31.17578125
+          ],
+          "swapped": [
+            285.17578125,
+            -269.849609375
+          ]
+        },
+        "factory_mm": {
+          "front": 895,
+          "length": 4488,
+          "rear": 1149,
+          "wheelbase": 2444
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.879150390625,
+          "length_m": 4.548828125,
+          "lod_endpoints_m": [
+            [
+              2.0693359375,
+              -2.4794921875
+            ],
+            [
+              1.9892578125,
+              -2.4794921875
+            ],
+            [
+              1.931640625,
+              -2.412109375
+            ]
+          ],
+          "rear_m": 1.18017578125,
+          "wheel_z_q12": [
+            4875,
+            4875,
+            -5322,
+            -5322
+          ],
+          "wheelbase_m": 2.489501953125
+        }
+      },
+      "mlnnn": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          0.898438,
+          6.826172,
+          -5.927734
+        ],
+        "alias_front_shift_from_exact_render_mm": 14.631635,
+        "catalog_id": "gran-turismo/gt_simulation_mlnnn",
+        "extent_error_mm": {
+          "equal": [
+            40.0,
+            -40.0
+          ],
+          "normalized": [
+            -14.631635245,
+            14.631635245
+          ],
+          "raw": [
+            -11.845703125,
+            17.7734375
+          ],
+          "swapped": [
+            97.7734375,
+            -91.845703125
+          ]
+        },
+        "factory_mm": {
+          "front": 870,
+          "length": 4330,
+          "rear": 950,
+          "wheelbase": 2510
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.858154296875,
+          "length_m": 4.3291015625,
+          "lod_endpoints_m": [
+            [
+              2.109375,
+              -2.2197265625
+            ],
+            [
+              2.08984375,
+              -2.19921875
+            ],
+            [
+              1.939453125,
+              -2.0390625
+            ]
+          ],
+          "rear_m": 0.9677734375,
+          "wheel_z_q12": [
+            5125,
+            5125,
+            -5128,
+            -5128
+          ],
+          "wheelbase_m": 2.503173828125
+        }
+      },
+      "nr02n": {
+        "active_closure_passes_mm": [
+          25,
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          1.054687,
+          0.742188,
+          0.3125
+        ],
+        "alias_front_shift_from_exact_render_mm": 3.801872,
+        "catalog_id": "gran-turismo/gt_simulation_nr02n",
+        "extent_error_mm": {
+          "equal": [
+            15.0,
+            -15.0
+          ],
+          "normalized": [
+            -3.80187247,
+            3.80187247
+          ],
+          "raw": [
+            -3.955078125,
+            3.642578125
+          ],
+          "swapped": [
+            33.642578125,
+            -33.955078125
+          ]
+        },
+        "factory_mm": {
+          "front": 950,
+          "length": 4545,
+          "rear": 980,
+          "wheelbase": 2615
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.946044921875,
+          "length_m": 4.5439453125,
+          "lod_endpoints_m": [
+            [
+              2.255859375,
+              -2.2880859375
+            ],
+            [
+              2.1728515625,
+              -2.2294921875
+            ],
+            [
+              2.189453125,
+              -2.2060546875
+            ]
+          ],
+          "rear_m": 0.983642578125,
+          "wheel_z_q12": [
+            5365,
+            5365,
+            -5343,
+            -5343
+          ],
+          "wheelbase_m": 2.6142578125
+        }
+      },
+      "sipzn": {
+        "active_closure_passes_mm": [
+          50,
+          75
+        ],
+        "active_differences_mm": [
+          12.851562,
+          -22.480469,
+          35.332031
+        ],
+        "alias_front_shift_from_exact_render_mm": -5.870041,
+        "catalog_id": "gran-turismo/gt_simulation_sipzn",
+        "extent_error_mm": {
+          "equal": [
+            35.0,
+            -35.0
+          ],
+          "normalized": [
+            5.87004104,
+            -5.87004104
+          ],
+          "raw": [
+            -11.23046875,
+            -24.1015625
+          ],
+          "swapped": [
+            45.8984375,
+            -81.23046875
+          ]
+        },
+        "factory_mm": {
+          "front": 875,
+          "length": 4340,
+          "rear": 945,
+          "wheelbase": 2520
+        },
+        "identity_qualified": true,
+        "original": {
+          "body_scale": 18,
+          "front_m": 0.86376953125,
+          "length_m": 4.3271484375,
+          "lod_endpoints_m": [
+            [
+              2.1396484375,
+              -2.1875
+            ],
+            [
+              2.0537109375,
+              -2.1591796875
+            ],
+            [
+              2.060546875,
+              -2.185546875
+            ]
+          ],
+          "rear_m": 0.9208984375,
+          "wheel_z_q12": [
+            5226,
+            5226,
+            -5188,
+            -5188
+          ],
+          "wheelbase_m": 2.54248046875
+        }
+      }
+    }
+  },
+  "positive_extent_mae_mm": {
+    "equal": 59.63,
+    "normalized": 15.076734,
+    "raw": 18.152182,
+    "swapped": 116.288064
+  },
+  "production_gate_rejections_mm": {
+    "d-pgr": [
+      -78.828125,
+      -46.501953,
+      -32.326172
+    ],
+    "dvpgn": [
+      -60.828125,
+      -46.501953,
+      -14.326172
+    ],
+    "dvprn": [
+      -71.554687,
+      -46.501953,
+      -25.052734
+    ],
+    "hcfon": [
+      6.328125,
+      53.105469,
+      -46.777344
+    ],
+    "hdegn": [
+      46.992187,
+      -5.244141,
+      52.236328
+    ],
+    "hdesn": [
+      46.992187,
+      -5.244141,
+      52.236328
+    ],
+    "hinrn": [
+      146.09375,
+      55.058594,
+      91.035156
+    ],
+    "hnslr": [
+      50.429688,
+      0.214844,
+      50.214844
+    ],
+    "l-7cn": [
+      -132.320313,
+      13.363281,
+      -145.683594
+    ],
+    "ld7cn": [
+      -132.320313,
+      13.363281,
+      -145.683594
+    ],
+    "ld7vn": [
+      -132.320313,
+      13.363281,
+      -145.683594
+    ],
+    "mgagn": [
+      -51.875,
+      -0.009766,
+      -51.865234
+    ],
+    "mmgrn": [
+      -58.203125,
+      -25.185547,
+      -33.017578
+    ],
+    "t-plr": [
+      63.046875,
+      -1.269531,
+      64.316406
+    ],
+    "tsplr": [
+      63.046875,
+      -1.269531,
+      64.316406
+    ],
+    "ttrnn": [
+      -62.304688,
+      -4.970703,
+      -57.333984
+    ],
+    "vgr5n": [
+      -57.21875,
+      0.261719,
+      -57.480469
+    ]
+  },
+  "source": {
+    "car_archive_sha256": "674f872d6a71a6e0d1d0fea08918970db2d903f2e25de80d4e0ded7c1ef83792",
+    "disc_sha256": "e1ba7def96b7f213637fa82658b53c34a3a5f6c54df7d7e5ab9c3f53a2d41f03",
+    "generated_full_receipt_sha256": "5a37cac48b81a2a3b9c977cbc4be79060b3533c0bf8e7871a8f41ee39385028d",
+    "oem_controls_sha256": "fbbf759dca333c9537a1d26c761c3b40254630f7c4e9090b917e338179b71597"
+  },
+  "thresholds_mm": {
+    "25": {
+      "fleet_donor_rows": 275,
+      "identity_negative_alias_approved": 0,
+      "identity_negative_geometry_gate_pass_ids": [
+        "ccrcr",
+        "ccrvr",
+        "sipwn",
+        "mlnon",
+        "tmrln",
+        "tsonn"
+      ],
+      "independent_positive_extent_mae_mm": {
+        "equal": 21.833333,
+        "normalized": 6.396599,
+        "raw": 6.986654,
+        "swapped": 49.624674
+      },
+      "independent_positive_rows": 3
+    },
+    "50": {
+      "fleet_donor_rows": 322,
+      "identity_negative_alias_approved": 0,
+      "identity_negative_geometry_gate_pass_ids": [
+        "ccrcr",
+        "ccrvr",
+        "nr33n",
+        "sipwn",
+        "mlnon",
+        "tceen",
+        "tmrln",
+        "tsonn"
+      ],
+      "independent_positive_extent_mae_mm": {
+        "equal": 48.401667,
+        "normalized": 13.857434,
+        "raw": 17.258763,
+        "swapped": 89.417292
+      },
+      "independent_positive_rows": 6
+    },
+    "75": {
+      "fleet_donor_rows": 334,
+      "identity_negative_alias_approved": 0,
+      "identity_negative_geometry_gate_pass_ids": [
+        "ccrcr",
+        "ccrvr",
+        "nr33n",
+        "sipwn",
+        "mlnon",
+        "tceen",
+        "tmrln",
+        "tsonn"
+      ],
+      "independent_positive_extent_mae_mm": {
+        "equal": 59.63,
+        "normalized": 15.076734,
+        "raw": 18.152182,
+        "swapped": 116.288064
+      },
+      "independent_positive_rows": 7
+    }
+  }
+}

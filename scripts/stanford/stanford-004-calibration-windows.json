@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "attribution": "Kegelman, John C., Lene K. Harbott, and J. Christian Gerdes (2016). 2013 Monterey Motorsports Reunion. Stanford Digital Repository.",
+  "license": "https://opendatacommons.org/licenses/by/1-0/",
+  "dataset": "https://purl.stanford.edu/tt103jr6546",
+  "selection": "First eligible 2.5 s per 250 ms scan, per outing at least 45 m between selected midpoints. Positions sampled every 25 ms stay at least 45 m from both frozen measured paths. Use RPM, pedals, steering and GNSS position/fix only.",
+  "source_sha256": {
+    "session02-pre.csv": "2700defa476215f347d89fb6035b97f7c44ea91277b384882a447a529e3c1c41",
+    "session02-post.csv": "b6583f2d8c7437b448b01f074a7bc70b6ec8cd99176ab2f9a23dad6ca896c533",
+    "session01-pre.csv": "7527eb46f6b06664148037cf93a8efd2697e92707a02eb437324b52eed4a6ace",
+    "session01-post.csv": "cedb228c5fb996cc943421b647a5002cd8a0954e1b413fb6c4e1b82b003f5385",
+    "session15-post.csv": "3706c2ec3a453fe8c0dd478a50378cefb6dece86115ce94c0eb63c80497e2bf4",
+    "other-a-header.csv": "c9886e5736bfa7690fd23d41ca83d469445626e79a6fd8794cd8c510ff3a7f79"
+  },
+  "excludes_fixtures": [
+    "stanford-grandsport.json",
+    "stanford-grandsport-same-turn-holdout.json"
+  ],
+  "windows": [
+    {
+      "blob": "session02-pre.csv",
+      "source_csv": "20130811_02_01_01_grandsport.csv",
+      "source_range": [
+        380000000,
+        399999999
+      ],
+      "start_ms": 1184000,
+      "end_ms": 1186500,
+      "metadata": {
+        "mean_handwheel_deg": -46.16549380247901,
+        "steering_excursion_deg": 58.599999999999994,
+        "minimum_separation_from_fixtures_m": 362.12070455147204,
+        "max_brake_pct": 0.0,
+        "max_clutch_pct": 0.0
+      }
+    },
+    {
+      "blob": "session02-pre.csv",
+      "source_csv": "20130811_02_01_01_grandsport.csv",
+      "source_range": [
+        380000000,
+        399999999
+      ],
+      "start_ms": 1192000,
+      "end_ms": 1194500,
+      "metadata": {
+        "mean_handwheel_deg": -50.54202319072371,
+        "steering_excursion_deg": 55.300000000000004,
+        "minimum_separation_from_fixtures_m": 254.09576882885548,
+        "max_brake_pct": 0.0,
+        "max_clutch_pct": 0.0
+      }
+    },
+    {
+      "blob": "session01-post.csv",
+      "source_csv": "20130811_01_01_01_grandsport.csv",
+      "source_range": [
+        307000000,
+        326999999
+      ],
+      "start_ms": 1035000,
+      "end_ms": 1037500,
+      "metadata": {
+        "mean_handwheel_deg": -42.9281487405038,
+        "steering_excursion_deg": 63.99999999999999,
+        "minimum_separation_from_fixtures_m": 346.3829805468119,
+        "max_brake_pct": 0.0,
+        "max_clutch_pct": 0.0
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -6,6 +6,7 @@ use serde::Deserialize;
 use crate::types::Rng;
 
 pub const CAR_CATALOG_JSON: &str = include_str!("../../../assets/cars/catalog.json");
+const SPRITE_FRAMES_JSON: &str = include_str!("../../../assets/sprite_frames.json");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameFilter {
@@ -83,6 +84,10 @@ impl GameFilter {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct CarModelSpec {
+    #[serde(skip)]
+    running_gear: OnceLock<crate::vehicle::RunningGear>,
+    #[serde(skip)]
+    sprite_frame_rect: Option<[f64; 4]>,
     pub id: String,
     pub code: String,
     pub name: String,
@@ -109,17 +114,32 @@ pub struct CarModelSpec {
 pub const WORLD_UNITS_PER_METER: f64 = 10.11;
 
 impl CarModelSpec {
+    pub fn running_gear(&self) -> crate::vehicle::RunningGear {
+        *self
+            .running_gear
+            .get_or_init(|| crate::vehicle::RunningGear::for_model(self))
+    }
+
+    /// Qualified body frame in the baked image, normalized from its upper-left corner.
+    pub fn sprite_frame_rect(&self) -> Option<[f64; 4]> {
+        self.sprite_frame_rect
+    }
+
     /// Target sprite canvas `(width, height)` in Frankenrace world units at exact real-world
     /// length and width (zero clamping or compaction across bikes, compacts, race cars, and trucks).
     pub fn draw_dimensions(&self) -> (f64, f64) {
-        let canvas_w = self.canvas_m.max(0.5) * WORLD_UNITS_PER_METER;
-        (canvas_w, canvas_w * 0.5)
+        let gear = self.running_gear();
+        let canvas = self.canvas_m * WORLD_UNITS_PER_METER;
+        (
+            canvas * gear.length_m / self.length_m,
+            canvas * 0.5 * gear.visible_width_m / self.width_m,
+        )
     }
 
     /// Converts a normalized sprite coordinate `(nx, ny)` into car-local world units.
     pub fn local_point(&self, norm: [f64; 2]) -> (f64, f64) {
-        let (canvas_w, _) = self.draw_dimensions();
-        (norm[0] * canvas_w, norm[1] * canvas_w)
+        let (canvas_w, canvas_h) = self.draw_dimensions();
+        (norm[0] * canvas_w, norm[1] * 2.0 * canvas_h)
     }
 
     pub fn nose_local_x(&self) -> f64 {
@@ -133,12 +153,11 @@ impl CarModelSpec {
     }
 
     pub fn half_width_local(&self) -> f64 {
-        let (canvas_w, _) = self.draw_dimensions();
-        self.half_w * canvas_w
+        self.local_point([0.0, self.half_w]).1
     }
 
     pub fn is_bike(&self) -> bool {
-        self.vehicle_class == "bike" || self.width_m < 1.05
+        matches!(self.vehicle_class.as_str(), "bike" | "chopper" | "copbike")
     }
 
     pub fn short_display(&self) -> String {
@@ -159,6 +178,34 @@ struct RawCarCatalog {
     cars: Vec<CarModelSpec>,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SpriteFrame {
+    id: String,
+    rect: [f64; 4],
+}
+
+fn sprite_frames(json: &str, catalog_ids: &HashMap<String, usize>) -> Result<Vec<SpriteFrame>, String> {
+    let frames: Vec<SpriteFrame> = serde_json::from_str(json).map_err(|error| error.to_string())?;
+    let mut seen = HashSet::new();
+    for frame in &frames {
+        if !catalog_ids.contains_key(&frame.id) {
+            return Err(format!("unknown sprite frame ID {}", frame.id));
+        }
+        if !seen.insert(&frame.id) {
+            return Err(format!("duplicate sprite frame ID {}", frame.id));
+        }
+        let [left, top, right, bottom] = frame.rect;
+        if !frame.rect.iter().all(|bound| (0.0..=1.0).contains(bound))
+            || right <= left
+            || bottom <= top
+        {
+            return Err(format!("invalid sprite frame rectangle for {}", frame.id));
+        }
+    }
+    Ok(frames)
+}
+
 pub struct CarCatalog {
     pub cars: Vec<CarModelSpec>,
     pub default_grid: [String; 4],
@@ -171,7 +218,7 @@ pub struct CarCatalog {
 
 impl CarCatalog {
     fn load() -> Self {
-        let raw: RawCarCatalog =
+        let mut raw: RawCarCatalog =
             serde_json::from_str(CAR_CATALOG_JSON).expect("valid assets/cars/catalog.json");
         assert!(!raw.cars.is_empty(), "car catalog must not be empty");
         let mut index_by_id = HashMap::with_capacity(raw.cars.len());
@@ -187,6 +234,12 @@ impl CarCatalog {
                 c.year.to_lowercase(),
                 c.vehicle_class.to_lowercase(),
             ));
+        }
+
+        for frame in sprite_frames(SPRITE_FRAMES_JSON, &index_by_id)
+            .expect("valid asset sprite frame metadata")
+        {
+            raw.cars[index_by_id[&frame.id]].sprite_frame_rect = Some(frame.rect);
         }
 
         let fallback = raw.cars[0].id.clone();
@@ -283,6 +336,41 @@ mod tests {
     use super::*;
 
     #[test]
+    fn sprite_frame_metadata_rejects_unknown_duplicates_and_degenerate_rectangles() {
+        let ids = HashMap::from([("known".to_owned(), 0)]);
+        let valid = r#"{"id":"known","rect":[0.1,0.2,0.9,0.8]}"#;
+        assert_eq!(sprite_frames(&format!("[{valid}]"), &ids).unwrap().len(), 1);
+        assert!(
+            sprite_frames(&format!("[{valid},{valid}]"), &ids)
+                .unwrap_err()
+                .contains("duplicate")
+        );
+        let unknown = valid.replace("known", "alias");
+        assert!(
+            sprite_frames(&format!("[{unknown}]"), &ids)
+                .unwrap_err()
+                .contains("unknown")
+        );
+        let degenerate = valid.replace("0.9", "0.1");
+        assert!(
+            sprite_frames(&format!("[{degenerate}]"), &ids)
+                .unwrap_err()
+                .contains("invalid")
+        );
+        assert!(sprite_frames("[]", &ids).unwrap().is_empty());
+    }
+
+    #[test]
+    fn sprite_frames_are_exact_catalog_id_only() {
+        let catalog = car_catalog();
+        let coupe = catalog.by_id("ford-racing-2/49_coupe").unwrap();
+        let movie_coupe = catalog.by_id("ford-racing-2/49_coupe_movie").unwrap();
+        assert!(coupe.sprite_frame_rect().is_some());
+        assert!(movie_coupe.sprite_frame_rect().is_none());
+    }
+
+
+    #[test]
     fn catalog_contains_all_1262_non_traffic_vehicles_with_valid_geometry() {
         let cat = car_catalog();
         assert_eq!(cat.cars.len(), 1262);
@@ -306,9 +394,17 @@ mod tests {
             );
             assert!(car.length_m > 1.0 && car.width_m > 0.4 && car.canvas_m >= car.length_m);
             let (dw, dh) = car.draw_dimensions();
-            assert!((18.0..=90.0).contains(&dw) && (dh - dw * 0.5).abs() < 1e-6);
-            assert!(!car.headlamps.is_empty(), "missing headlamps on {}", car.code);
-            assert!(!car.taillamps.is_empty(), "missing taillamps on {}", car.code);
+            assert!(dw > 0. && dh > 0. && dw.is_finite() && dh.is_finite());
+            assert!(
+                !car.headlamps.is_empty(),
+                "missing headlamps on {}",
+                car.code
+            );
+            assert!(
+                !car.taillamps.is_empty(),
+                "missing taillamps on {}",
+                car.code
+            );
             assert!(car.thumb_sheet < cat.thumb_sheets);
         }
 

@@ -1,0 +1,2667 @@
+{
+  "hard_negatives": {
+    "gran-turismo-4/gt4_niss0004": {
+      "choices": {
+        "name_and_year": null,
+        "name_only": null,
+        "strict": null
+      },
+      "description": "European 2003 350Z coupe vs Japan Fairlady Z trims",
+      "evidence_url": "https://uk.nissannews.com/en-GB/releases/z-start",
+      "prohibited_ids": [
+        "284"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0045": {
+      "choices": {
+        "name_and_year": "180",
+        "name_only": "126",
+        "strict": null
+      },
+      "description": "1999 showroom R34 vs racing R34 exhibit",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/180.html",
+      "prohibited_ids": [
+        "126",
+        "180"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0050": {
+      "choices": {
+        "name_and_year": null,
+        "name_only": "126",
+        "strict": null
+      },
+      "description": "2000 showroom R34 vs original racing R34 exhibit",
+      "evidence_url": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_2000.html",
+      "prohibited_ids": [
+        "126",
+        "180",
+        "210"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0078": {
+      "choices": {
+        "name_and_year": "126",
+        "name_only": "126",
+        "strict": null
+      },
+      "description": "1991 showroom R32 vs Nissan Group A R32 exhibit",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/126.html",
+      "prohibited_ids": [
+        "126"
+      ]
+    },
+    "gran-turismo-4/gt4_niss0100": {
+      "choices": {
+        "name_and_year": null,
+        "name_only": null,
+        "strict": null
+      },
+      "description": "2004 Motul Pitwork Z vs 2003 Motul GT-R and 2004 Xanavi Z",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/375.html",
+      "prohibited_ids": [
+        "368",
+        "375"
+      ]
+    },
+    "gran-turismo/gt_simulation_n_33n": {
+      "choices": {
+        "name_and_year": null,
+        "name_only": null,
+        "strict": null
+      },
+      "description": "Unqualified NISMO GT-R LM vs the homologation road display",
+      "evidence_url": "https://www.nissan.co.jp/HERITAGE/DETAIL/181.html",
+      "prohibited_ids": [
+        "181"
+      ]
+    }
+  },
+  "input_hashes": {
+    "assets/cars/catalog.json": "cfdb22e12559bd2d2b07270513be65ef30fc2c3147145d2d16a17d00bb84c605",
+    "assets/gt_stock.json": "cb330a6330bad7db48af2af5038eeaf768aa92b0480ed06b0db524018836f8ec",
+    "assets/vehicle_specs.json": "a795c9b697c5c9ce18ec7f21bf32624b60e87d5beeeecc491341ab7c19f4919d",
+    "evidence/vehicle-sources/nissan/archive-projection.json": "9c9c845871f7931920b01ff66e7cbb307a31f7771d3b1e579cbcf7cb27f6054e",
+    "evidence/vehicle-sources/nissan/controls.json": "52f210b02803b492787710586475f58fba379a922e5134b6c40a0b8e7cd3c756",
+    "evidence/vehicle-sources/nissan/decisions.json": "a9d1eadbf1578729c1ebbd6cbeb1574da03293935f33bad4edbda3d601ccaeab"
+  },
+  "methods": {
+    "name_and_year": {
+      "attempts": 16,
+      "decisions": {
+        "gran-turismo-4/gt4_nism0001": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0002": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0003": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0004": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0005": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0006": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0007": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0003": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0004": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0005": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0007": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0008": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0010": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0012": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0013": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0016": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0017": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0018": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0019": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0020": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0021": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0022": {
+          "collection_id": "497",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0024": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0026": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0027": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0028": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0029": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0030": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0031": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0032": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0033": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0034": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0035": {
+          "collection_id": "112",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0036": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0037": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0038": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0040": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0041": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0042": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0044": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0045": {
+          "collection_id": "180",
+          "geometry": "unsupported"
+        },
+        "gran-turismo-4/gt4_niss0046": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0047": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0048": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0049": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0050": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0051": {
+          "collection_id": "280",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0052": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0053": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0054": {
+          "collection_id": "306",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0055": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0056": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0057": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0058": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0059": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0060": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0061": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0062": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0063": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0064": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0065": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0066": {
+          "collection_id": "128",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0067": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0068": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0069": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0070": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0071": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0072": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0073": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0074": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0075": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0076": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0077": {
+          "collection_id": "210",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0078": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0079": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0080": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0081": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0082": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0083": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0084": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0085": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0086": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0087": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0088": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0089": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0090": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0091": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0092": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0093": {
+          "collection_id": "100",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0095": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0098": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0099": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0100": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0101": {
+          "collection_id": "115",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0102": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0104": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0105": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0106": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0107": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0109": {
+          "collection_id": "68",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0110": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0111": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0112": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0113": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0114": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0116": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0122": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n180n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n180r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18nn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18nr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18sn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18sr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n432n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n432r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_00n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_00r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_18n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_18r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_32n": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_n_32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nl33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nm32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nm32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nn32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nn32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nplon": {
+          "collection_id": "127",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nplor": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nprin": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nprir": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_npron": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_npror": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq14n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq14r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq15n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq23n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq23r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr02n": {
+          "collection_id": "210",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nr02r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr32n": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nr32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr34n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr34r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns14n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns14r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns15n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns23n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns23r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv12n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv12r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv22n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv22r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv34n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv34r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx2n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx2r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx3n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx3r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxsn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxsr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxvn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxvr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-3-remix/mc3_vp_350z_04": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-3-remix/mc3_vp_skyline_02": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_gtr_08": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_skyline_99": {
+          "collection_id": null,
+          "geometry": "abstained"
+        }
+      },
+      "geometry": {
+        "abstained": 170,
+        "pass": 15,
+        "unsupported": 1
+      },
+      "hard_negative_false_accepts": 2,
+      "specimen_controls": {
+        "abstained": 15,
+        "exact": 8
+      }
+    },
+    "name_only": {
+      "attempts": 47,
+      "decisions": {
+        "gran-turismo-4/gt4_nism0001": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0002": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0003": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0004": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0005": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0006": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0007": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0003": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0004": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0005": {
+          "collection_id": "275",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0007": {
+          "collection_id": "280",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0008": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0010": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0012": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0013": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0016": {
+          "collection_id": "255",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0017": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0018": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0019": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0020": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0021": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0022": {
+          "collection_id": "497",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0024": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0026": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0027": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0028": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0029": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0030": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0031": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0032": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0033": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0034": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0035": {
+          "collection_id": "112",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0036": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0037": {
+          "collection_id": "275",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0038": {
+          "collection_id": "301",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0040": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0041": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0042": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0044": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0045": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0046": {
+          "collection_id": "211",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0047": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0048": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0049": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0050": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0051": {
+          "collection_id": "280",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0052": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0053": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0054": {
+          "collection_id": "306",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0055": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0056": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0057": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0058": {
+          "collection_id": "494",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0059": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0060": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0061": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0062": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0063": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0064": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0065": {
+          "collection_id": "41",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0066": {
+          "collection_id": "128",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0067": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0068": {
+          "collection_id": "401",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0069": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0070": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0071": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0072": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0073": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0074": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0075": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0076": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0077": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0078": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0079": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0080": {
+          "collection_id": "211",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0081": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0082": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0083": {
+          "collection_id": "301",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0084": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0085": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0086": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0087": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0088": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0089": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0090": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0091": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0092": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0093": {
+          "collection_id": "100",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0095": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0098": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0099": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0100": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0101": {
+          "collection_id": "115",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0102": {
+          "collection_id": "115",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0104": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0105": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0106": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0107": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0109": {
+          "collection_id": "52",
+          "geometry": "conflict"
+        },
+        "gran-turismo-4/gt4_niss0110": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0111": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0112": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0113": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0114": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0116": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0122": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n180n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n180r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18nn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18nr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18sn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18sr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n432n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n432r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_00n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_00r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_18n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_18r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_32n": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_n_32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nl33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nm32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nm32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nn32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nn32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nplon": {
+          "collection_id": "127",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nplor": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nprin": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nprir": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_npron": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_npror": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq14n": {
+          "collection_id": "115",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_nq14r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq15n": {
+          "collection_id": "115",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_nq15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq23n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq23r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr02n": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nr02r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr32n": {
+          "collection_id": "126",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nr32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr33n": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_nr33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr34n": {
+          "collection_id": "126",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_nr34r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns14n": {
+          "collection_id": "275",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_ns14r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns15n": {
+          "collection_id": "275",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_ns15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns23n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns23r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt32n": {
+          "collection_id": "301",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nt32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt33n": {
+          "collection_id": "426",
+          "geometry": "unsupported"
+        },
+        "gran-turismo/gt_simulation_nt33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv12n": {
+          "collection_id": "211",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_nv12r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv22n": {
+          "collection_id": "280",
+          "geometry": "conflict"
+        },
+        "gran-turismo/gt_simulation_nv22r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv33n": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nv33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv34n": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nv34r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx2n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx2r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx3n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx3r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxsn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxsr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxvn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxvr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-3-remix/mc3_vp_350z_04": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-3-remix/mc3_vp_skyline_02": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_gtr_08": {
+          "collection_id": "418",
+          "geometry": "unsupported"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_skyline_99": {
+          "collection_id": null,
+          "geometry": "abstained"
+        }
+      },
+      "geometry": {
+        "abstained": 139,
+        "conflict": 17,
+        "pass": 28,
+        "unsupported": 2
+      },
+      "hard_negative_false_accepts": 3,
+      "specimen_controls": {
+        "abstained": 12,
+        "different_specimen": 6,
+        "exact": 5
+      }
+    },
+    "strict": {
+      "attempts": 7,
+      "decisions": {
+        "gran-turismo-4/gt4_nism0001": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0002": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0003": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0004": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0005": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0006": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_nism0007": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0003": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0004": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0005": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0007": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0008": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0010": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0012": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0013": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0016": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0017": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0018": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0019": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0020": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0021": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0022": {
+          "collection_id": "497",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0024": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0026": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0027": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0028": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0029": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0030": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0031": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0032": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0033": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0034": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0035": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0036": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0037": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0038": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0040": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0041": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0042": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0044": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0045": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0046": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0047": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0048": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0049": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0050": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0051": {
+          "collection_id": "280",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0052": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0053": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0054": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0055": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0056": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0057": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0058": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0059": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0060": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0061": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0062": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0063": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0064": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0065": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0066": {
+          "collection_id": "128",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0067": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0068": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0069": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0070": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0071": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0072": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0073": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0074": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0075": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0076": {
+          "collection_id": "211",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0077": {
+          "collection_id": "210",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0078": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0079": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0080": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0081": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0082": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0083": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0084": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0085": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0086": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0087": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0088": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0089": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0090": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0091": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0092": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0093": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0095": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0098": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0099": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0100": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0101": {
+          "collection_id": "115",
+          "geometry": "pass"
+        },
+        "gran-turismo-4/gt4_niss0102": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0104": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0105": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0106": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0107": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0109": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0110": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0111": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0112": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0113": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0114": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0116": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo-4/gt4_niss0122": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n180n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n180r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18nn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18nr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18sn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n18sr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n432n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n432r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_00n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_00r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_18n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_18r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_n_33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nl33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nm32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nm32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nn32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nn32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nplon": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nplor": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nprin": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nprir": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_npron": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_npror": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq14n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq14r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq15n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq23n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nq23r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr02n": {
+          "collection_id": "210",
+          "geometry": "pass"
+        },
+        "gran-turismo/gt_simulation_nr02r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr34n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nr34r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns13n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns13r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns14n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns14r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns15n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns15r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns23n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_ns23r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt32n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt32r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nt33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv12n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv12r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv22n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv22r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv33n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv33r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv34n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nv34r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx2n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx2r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx3n": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzx3r": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxsn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxsr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxvn": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "gran-turismo/gt_simulation_nzxvr": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-3-remix/mc3_vp_350z_04": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-3-remix/mc3_vp_skyline_02": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_350z_06": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_gtr_08": {
+          "collection_id": null,
+          "geometry": "abstained"
+        },
+        "midnight-club-los-angeles/mcla_vp_nsn_skyline_99": {
+          "collection_id": null,
+          "geometry": "abstained"
+        }
+      },
+      "geometry": {
+        "abstained": 179,
+        "pass": 7
+      },
+      "hard_negative_false_accepts": 0,
+      "specimen_controls": {
+        "abstained": 17,
+        "exact": 6
+      }
+    }
+  },
+  "scope": {
+    "accepted_missing_field_rows": 0,
+    "eligible_catalog_rows": 186,
+    "eligible_with_year": 125,
+    "exhibits": 382,
+    "geometry_control_rows": 9,
+    "strict_abstentions": {
+      "game_year_missing": 61,
+      "multiple_exact_candidates": 2,
+      "no_exact_candidate": 114,
+      "source_identity_conflict": 2
+    }
+  },
+  "specimen_controls": {
+    "gran-turismo-4/gt4_niss0007": {
+      "expected_collection_ids": [
+        "211"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "different_specimen",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/211.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0016": {
+      "expected_collection_ids": [
+        "227"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "different_specimen",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_2000gts-r.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0017": {
+      "expected_collection_ids": [
+        "183"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Nissan_R390_GT1_2.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0018": {
+      "expected_collection_ids": [
+        "54"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/54.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/datsun_bluebird_1600_deluxe.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0022": {
+      "expected_collection_ids": [
+        "497"
+      ],
+      "name_and_year": "exact",
+      "name_only": "exact",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/497_skyline_coupe_350gt.html"
+      ],
+      "strict": "exact"
+    },
+    "gran-turismo-4/gt4_niss0024": {
+      "expected_collection_ids": [
+        "325"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": false,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/325.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0036": {
+      "expected_collection_ids": [
+        "118"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Nissan_R89C.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0041": {
+      "expected_collection_ids": [
+        "379"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/379_skyline_2000_turbo_rs.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0051": {
+      "expected_collection_ids": [
+        "280"
+      ],
+      "name_and_year": "exact",
+      "name_only": "exact",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/280.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html"
+      ],
+      "strict": "exact"
+    },
+    "gran-turismo-4/gt4_niss0054": {
+      "expected_collection_ids": [
+        "306"
+      ],
+      "name_and_year": "exact",
+      "name_only": "exact",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/306.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0059": {
+      "expected_collection_ids": [
+        "237"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/237.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/fairlady_280z_l.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0063": {
+      "expected_collection_ids": [
+        "284"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/284.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/284_fairlady_z_version_st.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0067": {
+      "expected_collection_ids": [
+        "196"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Nissan_R92CP.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0076": {
+      "expected_collection_ids": [
+        "211"
+      ],
+      "name_and_year": "exact",
+      "name_only": "exact",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html"
+      ],
+      "strict": "exact"
+    },
+    "gran-turismo-4/gt4_niss0077": {
+      "expected_collection_ids": [
+        "210"
+      ],
+      "name_and_year": "exact",
+      "name_only": "different_specimen",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      ],
+      "strict": "exact"
+    },
+    "gran-turismo-4/gt4_niss0092": {
+      "expected_collection_ids": [
+        "86"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/86.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/datsun_bluebird_1800sss_1979.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0098": {
+      "expected_collection_ids": [
+        "216"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/216.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/fairlady_z_300zx.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0101": {
+      "expected_collection_ids": [
+        "115"
+      ],
+      "name_and_year": "exact",
+      "name_only": "exact",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/115.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html"
+      ],
+      "strict": "exact"
+    },
+    "gran-turismo-4/gt4_niss0109": {
+      "expected_collection_ids": [
+        "68"
+      ],
+      "name_and_year": "exact",
+      "name_only": "different_specimen",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo-4/gt4_niss0114": {
+      "expected_collection_ids": [
+        "182"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/nissan_r390_gt1_182.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo/gt_simulation_nq13n": {
+      "expected_collection_ids": [
+        "115"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "abstained",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/115.html",
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html"
+      ],
+      "strict": "abstained"
+    },
+    "gran-turismo/gt_simulation_nr02n": {
+      "expected_collection_ids": [
+        "210"
+      ],
+      "name_and_year": "exact",
+      "name_only": "different_specimen",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+      ],
+      "strict": "exact"
+    },
+    "gran-turismo/gt_simulation_nv22n": {
+      "expected_collection_ids": [
+        "211"
+      ],
+      "name_and_year": "abstained",
+      "name_only": "different_specimen",
+      "reference_in_feed": true,
+      "reference_urls": [
+        "https://www.nissan.co.jp/HERITAGE/DETAIL/211.html"
+      ],
+      "strict": "abstained"
+    }
+  }
+}

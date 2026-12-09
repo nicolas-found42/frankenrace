@@ -1,0 +1,118 @@
+{
+  "eligible": 2,
+  "negative_or_unresolved": 16,
+  "loose_positive_hits": 2,
+  "loose_ineligible_hits": 15,
+  "qualified_positive_hits": 2,
+  "qualified_ineligible_hits": 0,
+  "controls": {
+    "gran-turismo-4/gt4_alfa0004 | /coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "Spanish 2003–06 test class versus roster 2002; exact specimen model year unresolved"
+    },
+    "gran-turismo-4/gt4_audi0004 | /coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "2004–05 Spanish DSG trim versus 2003 roster with no established same test gearbox"
+    },
+    "gran-turismo-4/gt4_bmw_0002 | /coches/bmw/serie-1/2004/5-puertas/estandar/120d": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "diesel trim in the same model-year/body family"
+    },
+    "gran-turismo-4/gt4_bmw_0002 | /coches/bmw/serie-1/2004/5-puertas/estandar/120i": {
+      "eligible": true,
+      "loose_family_match": true,
+      "source_qualified": true,
+      "reason": "same identified 2004 production road model"
+    },
+    "gran-turismo-4/gt4_bmw_0002 | /coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "later facelift and three-door body"
+    },
+    "gran-turismo-4/gt4_bmw_0002 | /coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "later facelift and powertrain even with same door count"
+    },
+    "gran-turismo-4/gt4_bmw_0006 | /coches/bmw/serie-1/2004/5-puertas/estandar/120d": {
+      "eligible": true,
+      "loose_family_match": true,
+      "source_qualified": true,
+      "reason": "same identified 2004 production road model"
+    },
+    "gran-turismo-4/gt4_bmw_0006 | /coches/bmw/serie-1/2004/5-puertas/estandar/120i": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "gasoline trim in the same model-year/body family"
+    },
+    "gran-turismo-4/gt4_fdeu0005 | /coches/ford/focus/1998/3-puertas/rs/focus-3p-rs-200": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "2003 article; exact test MY versus 2002 roster entry unresolved"
+    },
+    "gran-turismo-4/gt4_fdeu0007 | /coches/ford/focus/1998/3-puertas/st170/focus-3p-st170": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "2002 article; exact test MY versus 2003 roster entry unresolved"
+    },
+    "gran-turismo-4/gt4_mazd0008 | /coches/mazda/rx-8/2003/estandar/estandar/rx-8-231-cv": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "170 kW Spanish powertrain versus 184 kW Japanese Type S"
+    },
+    "gran-turismo-4/gt4_mazd0028 | /coches/mazda/rx-8/2003/estandar/estandar/rx-8-192-cv": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "2007–08 Spanish 192 CV versus 2003 Japanese Type E"
+    },
+    "gran-turismo-4/gt4_mazd0029 | /coches/mazda/rx-8/2003/estandar/estandar/rx-8-231-cv": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "generic 2003 game RX-8 has unmatched power and gear count"
+    },
+    "gran-turismo-4/gt4_mits0028 | /coches/mitsubishi/carisma/1995/4-puertas/gt-evolution-vi-rs-tommi-makinen/carisma-gt-evolution-vi-rs-tommi-makinen-17": {
+      "eligible": false,
+      "loose_family_match": false,
+      "source_qualified": false,
+      "reason": "Spanish Carisma-branded Evolution VI RS Tommi Makinen 17-inch fit versus Japanese source asset"
+    },
+    "gran-turismo-4/gt4_peug0002 | /coches/peugeot/206/1998/3-puertas/rc/206-3p-rc": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "road RC versus competition body and powertrain"
+    },
+    "gran-turismo-4/gt4_peug0011 | /coches/peugeot/206/1998/3-puertas/rc/206-3p-rc": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "February 2004 test; exact test MY versus 2003 roster entry unresolved"
+    },
+    "gran-turismo-4/gt4_toyt0008 | /coches/toyota/prius/2004/5-puertas/estandar/prius": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "Spanish market Prius versus Japanese G Touring Selection"
+    },
+    "gran-turismo-4/gt4_vw_0007 | /coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion": {
+      "eligible": false,
+      "loose_family_match": true,
+      "source_qualified": false,
+      "reason": "fifth-generation 250 CV R32 versus fourth-generation 241 PS"
+    }
+  }
+}

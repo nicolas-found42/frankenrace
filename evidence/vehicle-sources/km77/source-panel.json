@@ -1,0 +1,660 @@
+{
+  "bindings": {
+    "gran-turismo-4/gt4_bmw_0002": {
+      "article": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/informacion/bmw-120i-acelera-mas-de-lo-que-parece",
+      "article_date": "2004-09-06",
+      "catalog_label": "BMW 120i '04",
+      "configuration": "BMW European E87 five-door 120i, 150 CV N46 2.0 liter naturally aspirated gasoline, rear-wheel drive and six-speed manual. The test specimen ran optional 205/55 R16 tires on RON 98 fuel and was first measured after 1,920 km.",
+      "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
+      "model_year": 2004,
+      "publisher_native_id": "ve:car:bmw:serie-1:2004:5-puertas:estandar:120i",
+      "publisher_path": "/coches/bmw/serie-1/2004/5-puertas/estandar/120i",
+      "rated_power_kw": 110,
+      "source_region": "ES",
+      "test_gear_count": 6,
+      "transmission": "6-speed manual"
+    },
+    "gran-turismo-4/gt4_bmw_0006": {
+      "article": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/informacion/bmw-120d-muy-bueno-en-prestaciones-y-consumo",
+      "article_date": "2004-10-27",
+      "catalog_label": "BMW 120d '04",
+      "configuration": "BMW European E87 five-door 120d, 163 CV M47 2.0 liter turbodiesel, rear-wheel drive and six-speed manual.",
+      "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
+      "model_year": 2004,
+      "publisher_native_id": "ve:car:bmw:serie-1:2004:5-puertas:estandar:120d",
+      "publisher_path": "/coches/bmw/serie-1/2004/5-puertas/estandar/120d",
+      "rated_power_kw": 120,
+      "source_region": "ES",
+      "test_gear_count": 6,
+      "transmission": "6-speed manual"
+    }
+  },
+  "challenges": [
+    {
+      "car_id": "gran-turismo-4/gt4_bmw_0002",
+      "publisher_path": "/coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p",
+      "reason": "later facelift and three-door body"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_bmw_0002",
+      "publisher_path": "/coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p",
+      "reason": "later facelift and powertrain even with same door count"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_bmw_0006",
+      "publisher_path": "/coches/bmw/serie-1/2004/5-puertas/estandar/120i",
+      "reason": "gasoline trim in the same model-year/body family"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_bmw_0002",
+      "publisher_path": "/coches/bmw/serie-1/2004/5-puertas/estandar/120d",
+      "reason": "diesel trim in the same model-year/body family"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_fdeu0007",
+      "publisher_path": "/coches/ford/focus/1998/3-puertas/st170/focus-3p-st170",
+      "reason": "2002 article; exact test MY versus 2003 roster entry unresolved"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_fdeu0005",
+      "publisher_path": "/coches/ford/focus/1998/3-puertas/rs/focus-3p-rs-200",
+      "reason": "2003 article; exact test MY versus 2002 roster entry unresolved"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_peug0011",
+      "publisher_path": "/coches/peugeot/206/1998/3-puertas/rc/206-3p-rc",
+      "reason": "February 2004 test; exact test MY versus 2003 roster entry unresolved"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_peug0002",
+      "publisher_path": "/coches/peugeot/206/1998/3-puertas/rc/206-3p-rc",
+      "reason": "road RC versus competition body and powertrain"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_audi0004",
+      "publisher_path": "/coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition",
+      "reason": "2004–05 Spanish DSG trim versus 2003 roster with no established same test gearbox"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_mazd0008",
+      "publisher_path": "/coches/mazda/rx-8/2003/estandar/estandar/rx-8-231-cv",
+      "reason": "170 kW Spanish powertrain versus 184 kW Japanese Type S"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_mazd0028",
+      "publisher_path": "/coches/mazda/rx-8/2003/estandar/estandar/rx-8-192-cv",
+      "reason": "2007–08 Spanish 192 CV versus 2003 Japanese Type E"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_mazd0029",
+      "publisher_path": "/coches/mazda/rx-8/2003/estandar/estandar/rx-8-231-cv",
+      "reason": "generic 2003 game RX-8 has unmatched power and gear count"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_mits0028",
+      "publisher_path": "/coches/mitsubishi/carisma/1995/4-puertas/gt-evolution-vi-rs-tommi-makinen/carisma-gt-evolution-vi-rs-tommi-makinen-17",
+      "reason": "Spanish Carisma-branded Evolution VI RS Tommi Makinen 17-inch fit versus Japanese source asset"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_toyt0008",
+      "publisher_path": "/coches/toyota/prius/2004/5-puertas/estandar/prius",
+      "reason": "Spanish market Prius versus Japanese G Touring Selection"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_vw_0007",
+      "publisher_path": "/coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion",
+      "reason": "fifth-generation 250 CV R32 versus fourth-generation 241 PS"
+    },
+    {
+      "car_id": "gran-turismo-4/gt4_alfa0004",
+      "publisher_path": "/coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta",
+      "reason": "Spanish 2003–06 test class versus roster 2002; exact specimen model year unresolved"
+    }
+  ],
+  "discovery_counts": {
+    "column_observations": 327,
+    "cross_page_conflicts": 0,
+    "distinct_trim_paths": 109,
+    "fetch_or_parse_error": 0,
+    "pages_with_measurements": 51,
+    "requests": 55,
+    "same_owner_confirmed": 47
+  },
+  "measurement_protocol": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/mediciones-propias",
+  "recovery_definition": "https://www.km77.com/glosario/recuperacion",
+  "same_model_no_measured_data": [
+    {
+      "car_id": "gran-turismo-4/gt4_niss0004",
+      "reason": "The detail page exposes interior and trunk measurements only.",
+      "source": "https://www.km77.com/coches/nissan/350z/2003/coupe/mediciones-propias/detalle"
+    }
+  ],
+  "schema": 1,
+  "variants": {
+    "/coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta": {
+      "conflicts": {},
+      "labels": [
+        "Alfa Romeo 147 3.2 GTA (2003-2006)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 52.0,
+        "braking_60_0_kmh_m": 14.0,
+        "recovery_from_gear4_80_120_kmh_s": 7.2,
+        "recovery_from_gear5_80_120_kmh_s": 9.4
+      },
+      "observations": 7,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "f2e9a2295bd39ac89eacfc4ffb3972d6b449bbfecc959d3984ea3284d0fed409",
+          "url": "https://www.km77.com/coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "3896088def4b84f4ade6fcb476a5270dba08b06f25f553e66a7cb088c6471334",
+          "url": "https://www.km77.com/coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "386658cb9d9a172dd6b6779043be9b3fbeeedb5590dea3c0b404024e5eef0d71",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/130i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "5b39da250f8614c8739bd9d0317e0ff59cd956d6ea7f28bd32344caf8d003291",
+          "url": "https://www.km77.com/coches/ford/focus/1998/3-puertas/rs/focus-3p-rs-200/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "8c3c4292ffbbd3bf0fbb3cab5a710e25f21298d86492e96b78216dad42818b92",
+          "url": "https://www.km77.com/coches/ford/focus/2005/coupe/st/focus-coupe-st-25i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "2cee8ec6ab67f505dd5eaaa2580456ecdf0d22f8a521d99f8b88d5c885db80a8",
+          "url": "https://www.km77.com/coches/mitsubishi/carisma/1995/4-puertas/gt-evolution-vi-rs-tommi-makinen/carisma-gt-evolution-vi-rs-tommi-makinen-17/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "bbd196c0e224f57ea8d9558be0158af87da7d7feee78dfe55156055236761e4a",
+          "url": "https://www.km77.com/coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition": {
+      "conflicts": {},
+      "labels": [
+        "Audi A3 3.2 quattro DSG Ambition (2004-2005)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 56.0,
+        "braking_60_0_kmh_m": 14.0,
+        "recovery_from_gear4_80_120_kmh_s": 6.6,
+        "recovery_from_gear5_80_120_kmh_s": 8.4,
+        "recovery_from_gear6_80_120_kmh_s": 11.3,
+        "rolling_80_120_kmh_s": 5.2
+      },
+      "observations": 6,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "f2e9a2295bd39ac89eacfc4ffb3972d6b449bbfecc959d3984ea3284d0fed409",
+          "url": "https://www.km77.com/coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "3896088def4b84f4ade6fcb476a5270dba08b06f25f553e66a7cb088c6471334",
+          "url": "https://www.km77.com/coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "386658cb9d9a172dd6b6779043be9b3fbeeedb5590dea3c0b404024e5eef0d71",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/130i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "5b39da250f8614c8739bd9d0317e0ff59cd956d6ea7f28bd32344caf8d003291",
+          "url": "https://www.km77.com/coches/ford/focus/1998/3-puertas/rs/focus-3p-rs-200/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "8c3c4292ffbbd3bf0fbb3cab5a710e25f21298d86492e96b78216dad42818b92",
+          "url": "https://www.km77.com/coches/ford/focus/2005/coupe/st/focus-coupe-st-25i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "bbd196c0e224f57ea8d9558be0158af87da7d7feee78dfe55156055236761e4a",
+          "url": "https://www.km77.com/coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/bmw/serie-1/2004/5-puertas/estandar/120d": {
+      "conflicts": {},
+      "labels": [
+        "BMW 120d (2004-2007)"
+      ],
+      "metrics": {
+        "recovery_from_gear4_80_120_kmh_s": 6.9,
+        "recovery_from_gear5_80_120_kmh_s": 9.0,
+        "recovery_from_gear6_80_120_kmh_s": 13.2,
+        "rolling_80_120_kmh_s": 6.0
+      },
+      "observations": 14,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "ee395aacc1ba123881b84a6305b711e321a916b8ad7f4861af3d710fa47c1f67",
+          "url": "https://www.km77.com/coches/alfa-romeo/147/2001/5-puertas/distinctive/147-5p-20-ts-150-cv-distinctive/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "715a3fdaa2a33c06c7326a595a07a2a35d75a0c32eb68b88dcb70cd9bb2a240e",
+          "url": "https://www.km77.com/coches/alfa-romeo/156/2003/berlina/distinctive/156-20-jts-165-cv-distinctive/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "e73366f9f7b3fd84f3f788cd8ec7f02195c2318bd4ebebca9641a00a2480e45b",
+          "url": "https://www.km77.com/coches/audi/a3/2003/3-puertas/ambition/a3-20-tdi-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "cc8dcfab7419e59eccb310f899f31dbd7060a44e442fbda62fca645317f14faa",
+          "url": "https://www.km77.com/coches/audi/a3/2004/sportback/ambition/a3-sportback-20-t-fsi-s-tronic-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "7b33c96bcd99cf07fd1758c3c8c7f1d6a1db607104c75e513b169ac4eb794ec3",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "43148faa7972cb612403d604f68709610d0164f4fb643774148d0cada8608467",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "263cc7a2947742ede63750138e2d6559bdb01c085fa3e7843bbc8c3ea3f7aa36",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "774beb49a5a958d426c4700313248142fd9258afb37a01bc5f528c7228add818",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "eb9ea90d5e3a1e29bdd9a7b4d6f515f64564a0810527235f38d2d46f6c2d9931",
+          "url": "https://www.km77.com/coches/bmw/serie-3/2001/compact/estandar/318ti-compact/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "2cbbefd56e368195a61f42d9565eeab21dd000f0779a5ebcb139b1478ac89a47",
+          "url": "https://www.km77.com/coches/bmw/serie-3/2001/compact/estandar/325ti-compact2/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "1b19782434c865c5108ca604e905681e2787632f46ed4fa8b88aed2bc9b80488",
+          "url": "https://www.km77.com/coches/ford/focus/1998/3-puertas/st170/focus-3p-st170/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "01b04422511afacfaa7f3bbff52d4c2b47f0dc48990f7d7af774c5250e61bdee",
+          "url": "https://www.km77.com/coches/mercedes/clase-c/2000/sportcoupe/estandar/c-230-k-sportcoupe/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "f8ea99074519172c8ae8ff631d3809e20193ff688a329ae7d4c705115f5acf0d",
+          "url": "https://www.km77.com/coches/opel/astra/2005/gtc/cosmo/astra-gtc-cosmo-20-turbo-200-cv/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "9e921ee7c0be727cb4f04fded1dc8cef663e81f7a95ede2566c8f5cfec108b17",
+          "url": "https://www.km77.com/coches/peugeot/207/2006/3-puertas/gt/207-3p-gt-16-thp-150/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/bmw/serie-1/2004/5-puertas/estandar/120i": {
+      "conflicts": {},
+      "labels": [
+        "BMW 120i (2004-2007)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 53.0,
+        "braking_60_0_kmh_m": 13.0,
+        "recovery_from_gear4_80_120_kmh_s": 10.7,
+        "recovery_from_gear5_80_120_kmh_s": 14.0,
+        "recovery_from_gear6_80_120_kmh_s": 18.5,
+        "rolling_80_120_kmh_s": 7.3
+      },
+      "observations": 10,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "ee395aacc1ba123881b84a6305b711e321a916b8ad7f4861af3d710fa47c1f67",
+          "url": "https://www.km77.com/coches/alfa-romeo/147/2001/5-puertas/distinctive/147-5p-20-ts-150-cv-distinctive/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "715a3fdaa2a33c06c7326a595a07a2a35d75a0c32eb68b88dcb70cd9bb2a240e",
+          "url": "https://www.km77.com/coches/alfa-romeo/156/2003/berlina/distinctive/156-20-jts-165-cv-distinctive/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "e73366f9f7b3fd84f3f788cd8ec7f02195c2318bd4ebebca9641a00a2480e45b",
+          "url": "https://www.km77.com/coches/audi/a3/2003/3-puertas/ambition/a3-20-tdi-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "7b33c96bcd99cf07fd1758c3c8c7f1d6a1db607104c75e513b169ac4eb794ec3",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "43148faa7972cb612403d604f68709610d0164f4fb643774148d0cada8608467",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "263cc7a2947742ede63750138e2d6559bdb01c085fa3e7843bbc8c3ea3f7aa36",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "774beb49a5a958d426c4700313248142fd9258afb37a01bc5f528c7228add818",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "eb9ea90d5e3a1e29bdd9a7b4d6f515f64564a0810527235f38d2d46f6c2d9931",
+          "url": "https://www.km77.com/coches/bmw/serie-3/2001/compact/estandar/318ti-compact/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "1b19782434c865c5108ca604e905681e2787632f46ed4fa8b88aed2bc9b80488",
+          "url": "https://www.km77.com/coches/ford/focus/1998/3-puertas/st170/focus-3p-st170/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "9e921ee7c0be727cb4f04fded1dc8cef663e81f7a95ede2566c8f5cfec108b17",
+          "url": "https://www.km77.com/coches/peugeot/207/2006/3-puertas/gt/207-3p-gt-16-thp-150/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p": {
+      "conflicts": {},
+      "labels": [
+        "BMW 120i 3p (2007-2007)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 53.0,
+        "recovery_from_gear4_80_120_kmh_s": 9.2,
+        "recovery_from_gear5_80_120_kmh_s": 11.9,
+        "recovery_from_gear6_80_120_kmh_s": 15.8,
+        "rolling_80_120_kmh_s": 6.8
+      },
+      "observations": 6,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "cc8dcfab7419e59eccb310f899f31dbd7060a44e442fbda62fca645317f14faa",
+          "url": "https://www.km77.com/coches/audi/a3/2004/sportback/ambition/a3-sportback-20-t-fsi-s-tronic-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "7b33c96bcd99cf07fd1758c3c8c7f1d6a1db607104c75e513b169ac4eb794ec3",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "43148faa7972cb612403d604f68709610d0164f4fb643774148d0cada8608467",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "263cc7a2947742ede63750138e2d6559bdb01c085fa3e7843bbc8c3ea3f7aa36",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "774beb49a5a958d426c4700313248142fd9258afb37a01bc5f528c7228add818",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "f8ea99074519172c8ae8ff631d3809e20193ff688a329ae7d4c705115f5acf0d",
+          "url": "https://www.km77.com/coches/opel/astra/2005/gtc/cosmo/astra-gtc-cosmo-20-turbo-200-cv/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p": {
+      "conflicts": {},
+      "labels": [
+        "BMW 120i 5p (2007-2007)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 53.0,
+        "recovery_from_gear4_80_120_kmh_s": 9.2,
+        "recovery_from_gear5_80_120_kmh_s": 11.9,
+        "recovery_from_gear6_80_120_kmh_s": 15.8,
+        "rolling_80_120_kmh_s": 6.8
+      },
+      "observations": 6,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "cc8dcfab7419e59eccb310f899f31dbd7060a44e442fbda62fca645317f14faa",
+          "url": "https://www.km77.com/coches/audi/a3/2004/sportback/ambition/a3-sportback-20-t-fsi-s-tronic-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "7b33c96bcd99cf07fd1758c3c8c7f1d6a1db607104c75e513b169ac4eb794ec3",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120d/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "43148faa7972cb612403d604f68709610d0164f4fb643774148d0cada8608467",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/120i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "263cc7a2947742ede63750138e2d6559bdb01c085fa3e7843bbc8c3ea3f7aa36",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/3-puertas/estandar/120i-3p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "774beb49a5a958d426c4700313248142fd9258afb37a01bc5f528c7228add818",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2007/5-puertas/estandar/120i-5p/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "f8ea99074519172c8ae8ff631d3809e20193ff688a329ae7d4c705115f5acf0d",
+          "url": "https://www.km77.com/coches/opel/astra/2005/gtc/cosmo/astra-gtc-cosmo-20-turbo-200-cv/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/ford/focus/1998/3-puertas/rs/focus-3p-rs-200": {
+      "conflicts": {},
+      "labels": [
+        "Ford Focus 3p RS 200 (2003-2004)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 51.0,
+        "braking_60_0_kmh_m": 13.0,
+        "recovery_from_gear4_80_120_kmh_s": 5.3,
+        "recovery_from_gear5_80_120_kmh_s": 9.5
+      },
+      "observations": 5,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "f2e9a2295bd39ac89eacfc4ffb3972d6b449bbfecc959d3984ea3284d0fed409",
+          "url": "https://www.km77.com/coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "3896088def4b84f4ade6fcb476a5270dba08b06f25f553e66a7cb088c6471334",
+          "url": "https://www.km77.com/coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "386658cb9d9a172dd6b6779043be9b3fbeeedb5590dea3c0b404024e5eef0d71",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/130i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "5b39da250f8614c8739bd9d0317e0ff59cd956d6ea7f28bd32344caf8d003291",
+          "url": "https://www.km77.com/coches/ford/focus/1998/3-puertas/rs/focus-3p-rs-200/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "bbd196c0e224f57ea8d9558be0158af87da7d7feee78dfe55156055236761e4a",
+          "url": "https://www.km77.com/coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/ford/focus/1998/3-puertas/st170/focus-3p-st170": {
+      "conflicts": {},
+      "labels": [
+        "Ford Focus 3p ST170 (2002-2004)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 53.0,
+        "braking_60_0_kmh_m": 14.0,
+        "recovery_from_gear4_80_120_kmh_s": 9.6,
+        "recovery_from_gear5_80_120_kmh_s": 11.9,
+        "recovery_from_gear6_80_120_kmh_s": 15.1
+      },
+      "observations": 1,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "1b19782434c865c5108ca604e905681e2787632f46ed4fa8b88aed2bc9b80488",
+          "url": "https://www.km77.com/coches/ford/focus/1998/3-puertas/st170/focus-3p-st170/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/mazda/rx-8/2003/estandar/estandar/rx-8-192-cv": {
+      "conflicts": {},
+      "labels": [
+        "Mazda RX-8 192 cv (2007-2008)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 51.0,
+        "braking_60_0_kmh_m": 13.0,
+        "recovery_from_gear4_80_120_kmh_s": 6.6,
+        "recovery_from_gear5_80_120_kmh_s": 11.6,
+        "recovery_from_gear6_80_120_kmh_s": 18.9,
+        "rolling_80_120_kmh_s": 6.6
+      },
+      "observations": 3,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "9680b4132bbd6cb99750b7a17985c3174e43184ff662d345bd1d3549ce916064",
+          "url": "https://www.km77.com/coches/audi/a5/2007/coupe/estandar/a5-coupe-20-tfsi-211-cv-quattro-s-tronic/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "0003640140a939c48bd9f23905d2e9b92b976366bc74713ba18f9b0b11c19743",
+          "url": "https://www.km77.com/coches/mazda/rx-8/2003/estandar/estandar/rx-8-192-cv/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "9249cc8e5107421b04773b9c4a42ca1329d216c1359de5b3a247eb1c98d3f6f0",
+          "url": "https://www.km77.com/coches/mazda/rx-8/2003/estandar/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/mazda/rx-8/2003/estandar/estandar/rx-8-231-cv": {
+      "conflicts": {},
+      "labels": [
+        "Mazda RX-8 231 cv (2003-2008)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 52.0,
+        "braking_60_0_kmh_m": 13.0,
+        "recovery_from_gear4_80_120_kmh_s": 8.4,
+        "recovery_from_gear5_80_120_kmh_s": 10.8,
+        "recovery_from_gear6_80_120_kmh_s": 14.9,
+        "rolling_80_120_kmh_s": 4.9
+      },
+      "observations": 3,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "ce934e1c442c573a42e3fc885e21214511d6cec630d38ecfac34f65b6ce2f6ad",
+          "url": "https://www.km77.com/coches/mazda/rx-8/2003/estandar/estandar/rx-8-231-cv/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "9249cc8e5107421b04773b9c4a42ca1329d216c1359de5b3a247eb1c98d3f6f0",
+          "url": "https://www.km77.com/coches/mazda/rx-8/2003/estandar/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "1888fd6a2c389ee6b01b133c821ec7d8451b0f3e6570b7d729b115e25a8b10dd",
+          "url": "https://www.km77.com/coches/porsche/cayman/2006/estandar/estandar/cayman/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/mitsubishi/carisma/1995/4-puertas/gt-evolution-vi-rs-tommi-makinen/carisma-gt-evolution-vi-rs-tommi-makinen-17": {
+      "conflicts": {},
+      "labels": [
+        "Mitsubishi Carisma GT Evolution VI RS Tommi Makinen (17\") (2000-2002)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 52.0,
+        "braking_60_0_kmh_m": 14.0,
+        "recovery_from_gear4_80_120_kmh_s": 4.2,
+        "recovery_from_gear5_80_120_kmh_s": 7.5
+      },
+      "observations": 2,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "f2e9a2295bd39ac89eacfc4ffb3972d6b449bbfecc959d3984ea3284d0fed409",
+          "url": "https://www.km77.com/coches/alfa-romeo/147/2001/3-puertas/gta/147-32-gta/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "2cee8ec6ab67f505dd5eaaa2580456ecdf0d22f8a521d99f8b88d5c885db80a8",
+          "url": "https://www.km77.com/coches/mitsubishi/carisma/1995/4-puertas/gt-evolution-vi-rs-tommi-makinen/carisma-gt-evolution-vi-rs-tommi-makinen-17/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/peugeot/206/1998/3-puertas/rc/206-3p-rc": {
+      "conflicts": {},
+      "labels": [
+        "Peugeot 206 3p RC (2003-2006)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 54.0,
+        "braking_60_0_kmh_m": 14.0,
+        "recovery_from_gear4_80_120_kmh_s": 8.7,
+        "recovery_from_gear5_80_120_kmh_s": 12.2,
+        "rolling_80_120_kmh_s": 5.3
+      },
+      "observations": 5,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "746e8cf081469e98672fd6c9a0663401705ff3020a2baf6702e055b2aa72804d",
+          "url": "https://www.km77.com/coches/ford/fiesta/2002/coupe/st/fiesta-coupe-st-20-150-cv/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "65426dfd53db42a513210e195b4e27714e4f87efe0c356b30321ba18ac1f6d59",
+          "url": "https://www.km77.com/coches/mini/mini/2004/estandar/cooper-s/cooper-s/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "e5487eacfe3e764163c62539abcd6cc3dc62247cd144ee0fa4093376e9f962ad",
+          "url": "https://www.km77.com/coches/peugeot/206/1998/3-puertas/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "9fff1b8e8935fff20830c949af108b40ddb1ed88e967ef3db43aef6bd660175e",
+          "url": "https://www.km77.com/coches/peugeot/206/1998/3-puertas/rc/206-3p-rc/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "9e921ee7c0be727cb4f04fded1dc8cef663e81f7a95ede2566c8f5cfec108b17",
+          "url": "https://www.km77.com/coches/peugeot/207/2006/3-puertas/gt/207-3p-gt-16-thp-150/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/toyota/prius/2004/5-puertas/estandar/prius": {
+      "conflicts": {},
+      "labels": [
+        "Toyota Prius (2003-2005)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 56.0,
+        "braking_60_0_kmh_m": 16.0,
+        "rolling_80_120_kmh_s": 8.9
+      },
+      "observations": 1,
+      "own_column_confirmed": false,
+      "reports": [
+        {
+          "sha256": "4fb83adb66f0ef4dcfa1eba4ef02bc55a1f4f3d7ed81075a491bd1189a675af1",
+          "url": "https://www.km77.com/coches/toyota/prius/2004/mediciones-propias/detalle"
+        }
+      ]
+    },
+    "/coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion": {
+      "conflicts": {},
+      "labels": [
+        "Volkswagen Golf 3p R32 3.2 V6 250 CV 4Motion (2005-2007)"
+      ],
+      "metrics": {
+        "braking_120_0_kmh_m": 52.0,
+        "braking_60_0_kmh_m": 14.0,
+        "recovery_from_gear4_80_120_kmh_s": 6.3,
+        "recovery_from_gear5_80_120_kmh_s": 8.2,
+        "recovery_from_gear6_80_120_kmh_s": 10.8,
+        "rolling_80_120_kmh_s": 4.7
+      },
+      "observations": 3,
+      "own_column_confirmed": true,
+      "reports": [
+        {
+          "sha256": "3896088def4b84f4ade6fcb476a5270dba08b06f25f553e66a7cb088c6471334",
+          "url": "https://www.km77.com/coches/audi/a3/2003/3-puertas/ambition/a3-32-quattro-dsg-ambition/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "386658cb9d9a172dd6b6779043be9b3fbeeedb5590dea3c0b404024e5eef0d71",
+          "url": "https://www.km77.com/coches/bmw/serie-1/2004/5-puertas/estandar/130i/mediciones-propias/detalle"
+        },
+        {
+          "sha256": "bbd196c0e224f57ea8d9558be0158af87da7d7feee78dfe55156055236761e4a",
+          "url": "https://www.km77.com/coches/volkswagen/golf/2004/3-puertas/r32/golf-3p-r32-32-v6-250-cv-4motion/mediciones-propias/detalle"
+        }
+      ]
+    }
+  }
+}

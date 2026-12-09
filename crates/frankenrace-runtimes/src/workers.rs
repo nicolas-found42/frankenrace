@@ -1,6 +1,6 @@
 //! Native host process workers for Python (`weather.py`), Ruby (`radio.rb`),
 //! Perl (`diary.pl`), Bash (`drill.sh`), F# (`Season.dll`), Dart (`dart_dashboard`),
-//! COBOL (`cobol_classification`), and R (`Rscript coach.R`), with portable `wasm32`
+//! COBOL (`cobol_classification`), and R (`Rscript coach.R`).
 //! fallbacks for the secondary GH Pages target.
 
 use serde::{Deserialize, Serialize};
@@ -36,7 +36,6 @@ pub struct WeatherSample {
     pub showers: [f64; 6],
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 mod native {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
@@ -327,152 +326,4 @@ mod native {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 pub use native::NativeWorkers;
-
-#[cfg(target_arch = "wasm32")]
-pub struct NativeWorkers;
-
-#[cfg(target_arch = "wasm32")]
-impl NativeWorkers {
-    pub fn new(_root_dir: PathBuf, _out_dir: PathBuf) -> Result<Self, String> {
-        Ok(Self)
-    }
-    pub fn sample_weather(
-        &mut self,
-        time: f64,
-        forecast_time: f64,
-        session_code: i32,
-    ) -> Result<WeatherSample, String> {
-        let wetness = |t: f64, sector: usize, s: i32| -> f64 {
-            if s == 0 {
-                return 0.0;
-            }
-            let onset = (if s == 2 { 4.5 } else { 8.0 }) + sector as f64 * 0.90;
-            let age = t - onset;
-            if age <= 0.0 {
-                return 0.0;
-            }
-            let max_w = (if s == 2 { 0.94 } else { 0.24 }) - (sector % 3) as f64 * 0.035;
-            let rise = (age / 4.5).min(1.0);
-            let drain = (age - if s == 2 { 19.0 } else { 4.0 }).max(0.0);
-            (max_w * rise - drain * (0.023 + sector as f64 * 0.001)).max(0.0)
-        };
-        let rain = |t: f64, sector: usize, s: i32| -> f64 {
-            let age = t - ((if s == 2 { 4.5 } else { 8.0 }) + sector as f64 * 0.90);
-            if s == 0 || age <= 0.0 {
-                return 0.0;
-            }
-            let dur = if s == 2 { 18.5 } else { 4.0 };
-            (age / 2.0).min((dur - age) / 2.0).min(1.0).max(0.0) * if s == 2 { 1.0 } else { 0.35 }
-        };
-        let mut water = [0.0; 6];
-        let mut forecast = [0.0; 6];
-        let mut showers = [0.0; 6];
-        for i in 0..6 {
-            water[i] = wetness(time, i, session_code);
-            forecast[i] = wetness(forecast_time, i, session_code);
-            showers[i] = rain(time, i, session_code);
-        }
-        Ok(WeatherSample {
-            water,
-            forecast,
-            showers,
-        })
-    }
-    pub fn call_radio(
-        &mut self,
-        wet: f64,
-        gain: f64,
-        phase: i32,
-        compound: i32,
-        lap: i32,
-        deficit: f64,
-    ) -> Result<String, String> {
-        let msg = if phase == 3 {
-            "Hold the brakes. Crew on the wheels.".into()
-        } else if phase == 2 {
-            "Pit limiter on. Follow the service lane.".into()
-        } else if phase == 1 {
-            "Box confirmed. Entry is on the home straight.".into()
-        } else if phase == 4 && compound == 1 {
-            "Wets fitted. Use the grip on exit.".into()
-        } else if wet > 0.50 && compound == 0 && lap < 3 {
-            "Box for wets. The next sectors are filling up.".into()
-        } else if gain > 0.25 {
-            format!("Closing at {:.1} seconds per sector. Keep pushing.", gain)
-        } else if deficit > 0.15 {
-            format!("Gap ahead {:.1} seconds.", deficit)
-        } else if lap == 3 {
-            "Last lap. Bring it home.".into()
-        } else if wet > 0.24 {
-            "Water on the racing line. Be smooth.".into()
-        } else {
-            "Track clear. Tires coming up.".into()
-        };
-        Ok(msg)
-    }
-    pub fn diary_matches(&mut self, query: &str, note: &str, lap: i32) -> Result<bool, String> {
-        let text = note.to_lowercase();
-        for tok in query.to_lowercase().split_whitespace() {
-            if let Some(rest) = tok.strip_prefix("lap:") {
-                if rest.parse::<i32>().ok() != Some(lap) {
-                    return Ok(false);
-                }
-            } else if tok == "pit" {
-                if !["pit", "servicing", "fitted", "rejoined"]
-                    .iter()
-                    .any(|k| text.contains(k))
-                {
-                    return Ok(false);
-                }
-            } else if !text.contains(tok) {
-                return Ok(false);
-            }
-        }
-        Ok(true)
-    }
-    pub fn run_bash_drill(&self, surface: &str) -> Result<DrillPreset, String> {
-        let water = match surface {
-            "dry" => 0.0,
-            "wet" => 0.75,
-            _ => return Err("Unsupported drill surface".into()),
-        };
-        Ok(DrillPreset {
-            station: 42.0,
-            speed: 320.0,
-            lateral: -81.0,
-            tire: "slick".into(),
-            water,
-        })
-    }
-    pub fn validate_season_fsharp(&self, json: &str) -> Result<String, String> {
-        let v: serde_json::Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-        Ok(v.to_string())
-    }
-    pub fn compare_laps_dart(&self, request_json: &str) -> Result<DartComparison, String> {
-        let req: serde_json::Value =
-            serde_json::from_str(request_json).map_err(|e| e.to_string())?;
-        let d = req["distance"].as_i64().unwrap_or(50) as f64;
-        let w = req["width"].as_f64().unwrap_or(440.0);
-        Ok(DartComparison {
-            readout: format!("{:.0}% distance", d),
-            cursor_x: d * w / 100.0,
-            series: Vec::new(),
-        })
-    }
-    pub fn format_cobol_row(
-        &self,
-        rank: i32,
-        driver: &str,
-        total_cs: i64,
-        best_cs: i64,
-    ) -> Result<String, String> {
-        Ok(crate::interpreters::eval_cobol_row(
-            rank, driver, total_cs, best_cs,
-        ))
-    }
-    pub fn run_r_consistency(&self, values: &[f64]) -> Result<(usize, f64, f64), String> {
-        Ok(crate::interpreters::eval_r_consistency(values))
-    }
-}

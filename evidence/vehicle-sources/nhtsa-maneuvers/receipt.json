@@ -1,0 +1,172 @@
+{
+  "ratings": {
+    "ratings_sha256": "db62cffdad8cf8007c51448700802132ec4ecab7724f6f16e0bc54cf8238a89d",
+    "catalog_sha256": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
+    "catalog_in_era": 478,
+    "catalog_year_from_name": 25,
+    "catalog_excluded_by_class_or_name": 103,
+    "ratings_rows_in_era": 3265,
+    "ratings_tip_counts": {
+      "": 2516,
+      "No Tip": 725,
+      "Tip": 24
+    },
+    "catalog_family_leads": 96,
+    "catalog_family_leads_with_tip": 5,
+    "family_leads_with_tip": [
+      {
+        "id": "gran-turismo-4/gt4_subr0029",
+        "title": "Subaru IMPREZA Sedan WRX STi spec C (GD, Type-II) '04",
+        "rows": [
+          {
+            "MAKE": "SUBARU",
+            "MODEL": "IMPREZA",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "4 DR",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          }
+        ]
+      },
+      {
+        "id": "gran-turismo-4/gt4_toyt0062",
+        "title": "Toyota Tacoma X-Runner '04",
+        "rows": [
+          {
+            "MAKE": "TOYOTA",
+            "MODEL": "TACOMA",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "4 DR",
+            "DRIVE_TRAIN": "",
+            "TIP": "Tip"
+          },
+          {
+            "MAKE": "TOYOTA",
+            "MODEL": "TACOMA",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "REGULAR CAB",
+            "DRIVE_TRAIN": "",
+            "TIP": "Tip"
+          },
+          {
+            "MAKE": "TOYOTA",
+            "MODEL": "TACOMA",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "EXTENDED CAB",
+            "DRIVE_TRAIN": "",
+            "TIP": "Tip"
+          }
+        ]
+      },
+      {
+        "id": "midnight-club-3-remix/mc3_vp_silverado_ss_04",
+        "title": "Silverado SS '04",
+        "rows": [
+          {
+            "MAKE": "CHEVROLET",
+            "MODEL": "SILVERADO",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "REGULAR CAB",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          },
+          {
+            "MAKE": "CHEVROLET",
+            "MODEL": "SILVERADO",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "4 DR",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          },
+          {
+            "MAKE": "CHEVROLET",
+            "MODEL": "SILVERADO",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "EXTENDED CAB",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          }
+        ]
+      },
+      {
+        "id": "midnight-club-3-remix/mc3_vp_d_yukon_05",
+        "title": "Yukon '05",
+        "rows": [
+          {
+            "MAKE": "GMC",
+            "MODEL": "YUKON",
+            "MODEL_YR": "2005",
+            "BODY_STYLE": "4-DR",
+            "DRIVE_TRAIN": "",
+            "TIP": "Tip"
+          },
+          {
+            "MAKE": "GMC",
+            "MODEL": "YUKON",
+            "MODEL_YR": "2005",
+            "BODY_STYLE": "4-DR W/ESC",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          }
+        ]
+      },
+      {
+        "id": "ford-racing-2/f150_2004",
+        "title": "F-150 FX4",
+        "rows": [
+          {
+            "MAKE": "FORD",
+            "MODEL": "F-150",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "SUPERCAB",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          },
+          {
+            "MAKE": "FORD",
+            "MODEL": "F-150",
+            "MODEL_YR": "2004",
+            "BODY_STYLE": "REGULAR CAB",
+            "DRIVE_TRAIN": "",
+            "TIP": "No Tip"
+          }
+        ]
+      }
+    ]
+  },
+  "archived_inventories": {
+    "cadb_direct_inventory_rows": 0,
+    "cadb_search_counts": {
+      "cadb-2000-09": 0,
+      "cadb-fishhook": 0,
+      "cadb-direct-dro": 0,
+      "cadb-sample": 0,
+      "cadb-page-one": 0
+    },
+    "legacy_page_totals": [
+      2436,
+      2436,
+      2488
+    ],
+    "legacy_rows": 2488,
+    "legacy_test_numbers": 2436,
+    "legacy_maneuver_keyword_candidate_test_numbers": [
+      6797,
+      6954,
+      6955,
+      6956,
+      6957,
+      6958,
+      6959,
+      6960,
+      6961,
+      6962,
+      6963,
+      7442,
+      7443,
+      7499,
+      7500,
+      7501
+    ]
+  }
+}

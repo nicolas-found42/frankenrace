@@ -1,0 +1,649 @@
+{
+  "accepted_ids": [
+    "gran-turismo-4/gt4_toyt0008",
+    "gran-turismo-4/gt4_toyt0024",
+    "gran-turismo-4/gt4_toyt0050",
+    "gran-turismo-4/gt4_toyt0054"
+  ],
+  "catalog_rows": 60,
+  "counts": {
+    "complete_retail_type_coverage": 3,
+    "corroborated_period_steering_only": 1,
+    "generation_family_lead": 24,
+    "missing_explicit_retail_grade": 3,
+    "missing_or_incomplete_dated_retail_rows": 6,
+    "no_family_lead": 4,
+    "outside_japanese_market": 1,
+    "race_concept_or_modified": 18
+  },
+  "decisions": {
+    "gran-turismo-4/gt4_toyt0001": {
+      "family": "Corolla Levin",
+      "family_count": 4,
+      "model_id": "60003763",
+      "name": "Toyota COROLLA LEVIN GT-APEX (AE86) '83",
+      "retail_configurations": [],
+      "status": "missing_or_incomplete_dated_retail_rows"
+    },
+    "gran-turismo-4/gt4_toyt0002": {
+      "family_count": 2,
+      "name": "Toyota SUPRA 2.5GT Twin Turbo R '90",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0003": {
+      "family_count": 3,
+      "name": "Toyota CELICA GT-FOUR (ST205) '98",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0004": {
+      "family_count": 3,
+      "name": "Toyota CELICA SS-II (ST202) '97",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0005": {
+      "family": "Sprinter Trueno",
+      "family_count": 4,
+      "model_id": "60009032",
+      "name": "Toyota SPRINTER TRUENO GT-APEX (AE86) '83",
+      "retail_configurations": [],
+      "status": "missing_or_incomplete_dated_retail_rows"
+    },
+    "gran-turismo-4/gt4_toyt0006": {
+      "family_count": 2,
+      "name": "Toyota SUPRA RZ '97",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0007": {
+      "family": "WiLL VS",
+      "family_count": 1,
+      "model_id": "60000312",
+      "name": "Toyota WiLL VS '01",
+      "retail_configurations": [],
+      "status": "missing_explicit_retail_grade"
+    },
+    "gran-turismo-4/gt4_toyt0008": {
+      "family": "Prius",
+      "family_count": 3,
+      "lineage_columns": [],
+      "model_id": "60012399",
+      "name": "Toyota PRIUS G Touring Selection (J) '03",
+      "retail_configurations": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "CVT",
+          "grade": "Ｇツーリングセレクション",
+          "month": "200309",
+          "type": "ZA-NHW20",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+        }
+      ],
+      "status": "corroborated_period_steering_only",
+      "steering_geometry": [
+        {
+          "front_track_m": 1.505,
+          "ideal_inner_deg": 43.73777766215394,
+          "ideal_outer_deg": 31.965718750796967,
+          "outer_tire_center_radius_m": 5.1,
+          "rear_axle_center_radius_m": 3.5741615305567866,
+          "rear_track_m": 1.48,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/",
+          "virtual_steer_rad": 0.6469621224824442,
+          "wheelbase_m": 2.7
+        }
+      ]
+    },
+    "gran-turismo-4/gt4_toyt0010": {
+      "family_count": 3,
+      "name": "Toyota PRIUS G (J) '02",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0011": {
+      "family": "Carina ED",
+      "family_count": 3,
+      "model_id": "60002789",
+      "name": "Toyota CARINA ED 2.0 X 4WS '89",
+      "retail_configurations": [],
+      "status": "missing_or_incomplete_dated_retail_rows"
+    },
+    "gran-turismo-4/gt4_toyt0012": {
+      "family": "Celica XX",
+      "family_count": 2,
+      "model_id": "60010216",
+      "name": "Toyota CELICA XX 2800GT '81",
+      "retail_configurations": [],
+      "status": "missing_or_incomplete_dated_retail_rows"
+    },
+    "gran-turismo-4/gt4_toyt0013": {
+      "family_count": 3,
+      "name": "Toyota CELICA 2000GT-R (ST162) '86",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0014": {
+      "family_count": 3,
+      "name": "Toyota CELICA GT-FOUR RC (ST185) '91",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0015": {
+      "family_count": 2,
+      "name": "Toyota MR2 1600 G-Limited Super Charger '86",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0016": {
+      "family_count": 4,
+      "name": "Toyota COROLLA LEVIN BZ-R '98",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0017": {
+      "family_count": 4,
+      "name": "Toyota SPRINTER TRUENO BZ-R '98",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0018": {
+      "family_count": 0,
+      "name": "Toyota GT-ONE Race Car (TS020) '99",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0021": {
+      "family": "bB",
+      "family_count": 3,
+      "model_id": "60012257",
+      "name": "Toyota bB 1.5Z X Version '00",
+      "retail_configurations": [],
+      "status": "missing_or_incomplete_dated_retail_rows"
+    },
+    "gran-turismo-4/gt4_toyt0022": {
+      "family": "Celica",
+      "family_count": 3,
+      "model_id": "60009901",
+      "name": "Toyota CELICA 1600GT (TA22) '70",
+      "retail_configurations": [],
+      "status": "missing_or_incomplete_dated_retail_rows"
+    },
+    "gran-turismo-4/gt4_toyt0023": {
+      "family_count": 0,
+      "name": "Toyota CELICA GT-FOUR Rally Car (ST205) '95",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0024": {
+      "additional_grade_values": {
+        "final_drive": 4.237,
+        "front_track_m": 1.455,
+        "rear_track_m": 1.435,
+        "reverse_ratio": 2.343,
+        "steering_lock_rad": 0.5334559473384786
+      },
+      "donor_values": {
+        "final_drive": 4.237,
+        "front_track_m": 1.455,
+        "length_m": 3.855,
+        "mass_kg": 1020,
+        "power_kw": 80.169364,
+        "power_rpm": 6000,
+        "rear_track_m": 1.435,
+        "reverse_ratio": 2.343,
+        "steering_lock_rad": null,
+        "wheelbase_m": 2.37,
+        "width_m": 1.695
+      },
+      "family": "ist",
+      "family_count": 2,
+      "field_decisions": {
+        "final_drive": "corroborates_donor_value",
+        "front_track_m": "corroborates_donor_value",
+        "length_m": "accepted",
+        "mass_kg": "accepted",
+        "power_kw": "corroborates_donor_curve_rating",
+        "power_rpm": "corroborates_donor_curve_rating",
+        "rear_track_m": "corroborates_donor_value",
+        "reverse_ratio": "corroborates_donor_value",
+        "steering_lock_rad": "accepted",
+        "wheelbase_m": "accepted",
+        "width_m": "accepted"
+      },
+      "grade_detail_identity": "matched",
+      "lineage_columns": [
+        {
+          "Curb mass(kg)": "1020",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.5_VVT-i_1.5S",
+          "Height(mm)": "1530",
+          "Length(mm)": "3855",
+          "Max. output kW(PS)/r.p.m.": "80/109/6000",
+          "Model type": "UA-NCP61-HHPGK",
+          "Wheelbase(mm)": "2370",
+          "Width(mm)": "1695"
+        }
+      ],
+      "model_id": "60000221",
+      "name": "Toyota ist 1.5S '02",
+      "retail_configurations": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ",
+          "month": "200205",
+          "type": "UA-NCP61",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/"
+        }
+      ],
+      "selected_stock_drive": [
+        "front"
+      ],
+      "status": "complete_retail_type_coverage",
+      "steering_geometry": [
+        {
+          "front_track_m": 1.455,
+          "ideal_inner_deg": 35.8041854236908,
+          "ideal_outer_deg": 26.562246456913158,
+          "outer_tire_center_radius_m": 5.3,
+          "rear_axle_center_radius_m": 4.013080133274829,
+          "rear_track_m": 1.435,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+          "virtual_steer_rad": 0.5334559473384786,
+          "wheelbase_m": 2.37
+        }
+      ],
+      "values": {
+        "length_m": 3.855,
+        "mass_kg": 1020,
+        "power_kw": 80,
+        "power_rpm": 6000,
+        "wheelbase_m": 2.37,
+        "width_m": 1.695
+      }
+    },
+    "gran-turismo-4/gt4_toyt0026": {
+      "family_count": 2,
+      "name": "Toyota MR2 GT-S '97",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0027": {
+      "family_count": 0,
+      "name": "Toyota WOODONE Tom's Supra (JGTC) '03",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0028": {
+      "family_count": 0,
+      "name": "Toyota au CERUMO Supra (JGTC) '01",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0029": {
+      "family_count": 0,
+      "name": "Toyota SUPERAUTOBACS APEX MR-S (JGTC) '00",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0030": {
+      "family_count": 0,
+      "name": "Toyota Motor Triathlon Race Car '04",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0032": {
+      "family_count": 0,
+      "name": "Toyota Castrol Tom's Supra (JGTC) '00",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0033": {
+      "family_count": 0,
+      "name": "Toyota DENSO SARD SUPRA GT (JGTC) '00",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0034": {
+      "family_count": 0,
+      "name": "Toyota Castrol Tom's Supra (JGTC) '01",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0035": {
+      "family_count": 0,
+      "name": "Toyota ESSO Ultraflo Supra (JGTC) '01",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0036": {
+      "family_count": 0,
+      "name": "Toyota COROLLA Rally Car '98",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0037": {
+      "family_count": 0,
+      "name": "Toyota RSC Rally Raid Car '02",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0040": {
+      "family_count": 0,
+      "name": "Toyota Yaris RS 1.5 (J) '00",
+      "status": "no_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0042": {
+      "family_count": 0,
+      "name": "Toyota CELICA GT-FOUR Rally Car (ST185) '95",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0043": {
+      "family_count": 1,
+      "name": "Toyota SERA '92",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0044": {
+      "family_count": 0,
+      "name": "Toyota SPRINTER TRUENO GT-APEX (AE86) Shuichi Shigeno Version '00",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0045": {
+      "family_count": 0,
+      "name": "Toyota WEDSSPORT CELICA (JGTC) '03",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0046": {
+      "family_count": 0,
+      "name": "MINOLTA Toyota 88C-V Race Car '89",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0047": {
+      "family_count": 0,
+      "name": "Toyota 7 Race Car '70",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0048": {
+      "family_count": 4,
+      "name": "Toyota STARLET Glanza V '97",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0049": {
+      "family_count": 3,
+      "name": "Toyota CELICA GT-R (ST183, 4WS) '91",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0050": {
+      "additional_grade_values": {
+        "final_drive": 2.962,
+        "front_track_m": 1.515,
+        "rear_track_m": 1.495,
+        "reverse_ratio": 3.272,
+        "steering_lock_rad": 0.5792017769488
+      },
+      "donor_values": {
+        "final_drive": 2.962,
+        "front_track_m": 1.515,
+        "length_m": 4.365,
+        "mass_kg": 1250,
+        "power_kw": 97.085835,
+        "power_rpm": 6000,
+        "rear_track_m": 1.495,
+        "reverse_ratio": 3.272,
+        "steering_lock_rad": null,
+        "wheelbase_m": 2.6,
+        "width_m": 1.775
+      },
+      "family": "Voltz",
+      "family_count": 1,
+      "field_decisions": {
+        "final_drive": "corroborates_donor_value",
+        "front_track_m": "corroborates_donor_value",
+        "length_m": "accepted",
+        "mass_kg": "accepted",
+        "power_kw": "corroborates_donor_curve_rating",
+        "power_rpm": "corroborates_donor_curve_rating",
+        "rear_track_m": "corroborates_donor_value",
+        "reverse_ratio": "corroborates_donor_value",
+        "steering_lock_rad": "accepted",
+        "wheelbase_m": "accepted",
+        "width_m": "accepted"
+      },
+      "grade_detail_identity": "matched",
+      "lineage_columns": [
+        {
+          "Curb mass(kg)": "1250",
+          "Displacement(cm3)": "1794",
+          "Engine code": "1ZZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "2WD_1.8_S",
+          "Height(mm)": "1605",
+          "Length(mm)": "4365",
+          "Max. output kW(PS)/r.p.m.": "97/132/6000",
+          "Model type": "UA-ZZE136-BHPNK",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1775"
+        }
+      ],
+      "model_id": "60000430",
+      "name": "Toyota VOLTZ S '02",
+      "retail_configurations": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｓ",
+          "month": "200208",
+          "type": "UA-ZZE136",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/"
+        }
+      ],
+      "selected_stock_drive": [
+        "front"
+      ],
+      "status": "complete_retail_type_coverage",
+      "steering_geometry": [
+        {
+          "front_track_m": 1.515,
+          "ideal_inner_deg": 38.937845247079345,
+          "ideal_outer_deg": 28.782204680581387,
+          "outer_tire_center_radius_m": 5.4,
+          "rear_axle_center_radius_m": 3.975363826479693,
+          "rear_track_m": 1.495,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+          "virtual_steer_rad": 0.5792017769488,
+          "wheelbase_m": 2.6
+        }
+      ],
+      "values": {
+        "length_m": 4.365,
+        "mass_kg": 1250,
+        "power_kw": 97,
+        "power_rpm": 6000,
+        "wheelbase_m": 2.6,
+        "width_m": 1.775
+      }
+    },
+    "gran-turismo-4/gt4_toyt0051": {
+      "family_count": 1,
+      "name": "Toyota ALTEZZA Touring Car '01",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0053": {
+      "family_count": 1,
+      "name": "Toyota COROLLA RUNX Z AEROTOURER '02",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0054": {
+      "additional_grade_values": {
+        "final_drive": 2.814,
+        "front_track_m": 1.505,
+        "rear_track_m": 1.505,
+        "reverse_ratio": 3.141
+      },
+      "donor_values": {
+        "final_drive": 2.814,
+        "front_track_m": 1.505,
+        "length_m": 4.51,
+        "mass_kg": 1480,
+        "power_kw": 191.229675,
+        "power_rpm": 6200,
+        "rear_track_m": 1.505,
+        "reverse_ratio": 3.141,
+        "wheelbase_m": 2.7,
+        "width_m": 1.74
+      },
+      "family": "Caldina",
+      "family_count": 3,
+      "field_decisions": {
+        "final_drive": "corroborates_donor_value",
+        "front_track_m": "corroborates_donor_value",
+        "length_m": "authored_field_retained",
+        "mass_kg": "accepted",
+        "power_kw": "authored_field_retained",
+        "power_rpm": "authored_field_retained",
+        "rear_track_m": "corroborates_donor_value",
+        "reverse_ratio": "corroborates_donor_value",
+        "wheelbase_m": "authored_field_retained",
+        "width_m": "authored_field_retained"
+      },
+      "grade_detail_identity": "matched",
+      "lineage_columns": [
+        {
+          "Curb mass(kg)": "1480",
+          "Displacement(cm3)": "1998",
+          "Engine code": "3S-GTE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve, turbo-charged",
+          "Grade": "4WD_2.0 Twin Cam_16 turbo_GT-FOUR",
+          "Height(mm)": "1445",
+          "Length(mm)": "4510",
+          "Max. output kW(PS)/r.p.m.": "191/260/6200",
+          "Model type": "LA-ST246W-DWPZZ",
+          "Wheelbase(mm)": "2700",
+          "Width(mm)": "1740"
+        }
+      ],
+      "model_id": "60003079",
+      "name": "Toyota CALDINA GT-FOUR '02",
+      "retail_configurations": [
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "ＧＴ－ＦＯＵＲ",
+          "month": "200209",
+          "type": "LA-ST246W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/"
+        }
+      ],
+      "selected_stock_drive": [
+        "awd"
+      ],
+      "status": "complete_retail_type_coverage",
+      "steering_abstention": "conflicting_same_launch_grade_radius",
+      "steering_conflict_sources": [
+        {
+          "family": "Caldina",
+          "grade": "GT-FOUR",
+          "locator": "2002-09-13 original Japanese release, 車両寸法 ＧＴ－ＦＯＵＲ, 最小回転半径(m)",
+          "month": "200209",
+          "radius_m": 5.5,
+          "source": "https://global.toyota/en/detail/1993584"
+        }
+      ],
+      "steering_geometry": [
+        {
+          "front_track_m": 1.505,
+          "ideal_inner_deg": 38.444530680568135,
+          "ideal_outer_deg": 28.825449160412777,
+          "outer_tire_center_radius_m": 5.6,
+          "rear_axle_center_radius_m": 4.1536186288144314,
+          "rear_track_m": 1.505,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/",
+          "virtual_steer_rad": 0.5764002503451549,
+          "wheelbase_m": 2.7
+        }
+      ],
+      "values": {
+        "length_m": 4.51,
+        "mass_kg": 1480,
+        "power_kw": 191,
+        "power_rpm": 6200,
+        "wheelbase_m": 2.7,
+        "width_m": 1.74
+      }
+    },
+    "gran-turismo-4/gt4_toyt0055": {
+      "family_count": 2,
+      "name": "Toyota SUPRA SZ-R '97",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0056": {
+      "family_count": 2,
+      "name": "Toyota SUPRA 3.0GT Turbo A '88",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0058": {
+      "family_count": 2,
+      "name": "Toyota MR2 1600 G '86",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0062": {
+      "family_count": 0,
+      "name": "Toyota Tacoma X-Runner '04",
+      "status": "outside_japanese_market"
+    },
+    "gran-turismo-4/gt4_toyt0064": {
+      "family_count": 3,
+      "name": "Toyota CELICA 2000GT-FOUR (ST165) '86",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0065": {
+      "family_count": 3,
+      "name": "Toyota CELICA SS-II (ZZT231) '99",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0066": {
+      "family_count": 0,
+      "name": "Toyota RSC '01",
+      "status": "race_concept_or_modified"
+    },
+    "gran-turismo-4/gt4_toyt0067": {
+      "family": "2000GT",
+      "family_count": 1,
+      "model_id": "60012817",
+      "name": "Toyota 2000GT '67",
+      "retail_configurations": [],
+      "status": "missing_explicit_retail_grade"
+    },
+    "gran-turismo-4/gt4_toyt0068": {
+      "family_count": 0,
+      "name": "Toyota Yaris U Euro Sport Edition (J) '00",
+      "status": "no_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0069": {
+      "family_count": 2,
+      "name": "Toyota MR2 G-Limited '97",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0070": {
+      "family_count": 2,
+      "name": "Toyota MR2 S Edition (J) '99",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0071": {
+      "family_count": 2,
+      "name": "Toyota MR2 V Edition (J) '02",
+      "status": "generation_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0073": {
+      "family_count": 0,
+      "name": "Toyota Yaris RS Turbo (J) '02",
+      "status": "no_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0075": {
+      "family_count": 0,
+      "name": "Toyota Yaris F (J) '99",
+      "status": "no_family_lead"
+    },
+    "gran-turismo-4/gt4_toyt0076": {
+      "family": "Sports 800",
+      "family_count": 1,
+      "model_id": "60009017",
+      "name": "Toyota SPORTS 800 '65",
+      "retail_configurations": [],
+      "status": "missing_explicit_retail_grade"
+    }
+  },
+  "published_fields": {
+    "length_m": 2,
+    "mass_kg": 3,
+    "reverse_ratio": 3,
+    "steering_lock_rad": 3,
+    "wheelbase_m": 2,
+    "width_m": 2
+  }
+}

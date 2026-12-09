@@ -11,9 +11,7 @@ masonry.workspace = true
 imaging.workspace = true
 wgpu.workspace = true
 image.workspace = true
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 pollster.workspace = true
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[dev-dependencies]
 imaging_vello.workspace = true

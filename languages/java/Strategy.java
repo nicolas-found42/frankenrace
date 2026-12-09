@@ -6,8 +6,8 @@ public final class Strategy {
         return n < low ? low : n > high ? high : n;
     }
 
-    public static double lookAhead(double speed) {
-        return clamp(4.2 + speed * 5.2 / 600.0, 4.0, 9.8);
+    public static double lookAhead(double speedMps) {
+        return clamp(4.2 + speedMps * 0.55, 4.2, 31.0);
     }
 
     private static int chooseTire(double wet, double forecast, double remaining, double wear, int tire) {
@@ -23,35 +23,32 @@ public final class Strategy {
     public static int drive(
         double targetDx, double targetDy, double normalX, double normalY,
         double angle, double speed, double offset, double gapAhead, double rivalOffset,
-        double cornerSpeed, double grip, double limit, double time,
+        double cornerSpeed, double wheelbase, double limit, double steeringLimit,
         double water, double forecast, double remaining, double wear, int tire, int mayPit, int finished
     ) {
-        double lane = clamp(offset * 0.52, -28.0, 28.0);
+        double lane = clamp(offset * 0.35, -28.0, 28.0);
         int side = 0;
-        if (gapAhead > 0 && gapAhead < 8.5 && Math.abs(rivalOffset - lane) < 32) {
-            side = rivalOffset > 0 ? 1 : 2;
-            lane = clamp(rivalOffset + (side == 1 ? -43.0 : 43.0), -60.0, 60.0);
+        if (gapAhead > 0 && gapAhead < 16.0 && Math.abs(rivalOffset - lane) < 32.0) {
+            side = rivalOffset > lane ? 1 : 2;
+            double passingLane = clamp(rivalOffset + (side == 1 ? -24.0 : 24.0), -42.0, 42.0);
+            lane += (passingLane - lane) * clamp((16.0 - gapAhead) / 12.0, 0.0, 1.0);
         }
-        double aim = Math.atan2(targetDy + normalY * lane, targetDx + normalX * lane) - angle;
+        double dx = targetDx + normalX * lane;
+        double dy = targetDy + normalY * lane;
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        double aim = Math.atan2(dy, dx) - angle;
         double error = Math.atan2(Math.sin(aim), Math.cos(aim));
-        double steer = clamp(error * 2.5, -1.0, 1.0);
-        double target = Math.min(limit, cornerSpeed * 0.93 * grip);
-        double pedal = speed > target + 38 ? -clamp((speed - target) / 140.0, 0.25, 0.9)
-                     : speed < target - 12 ? 1.0 : 0.65;
-        boolean handbrake = Math.abs(error) > 0.72 && speed > 260;
-        if (speed < 25 && Math.abs(offset) > 95 && time > 1.5) {
-            steer = offset > 0 ? -1 : 1;
-            pedal = 1;
-            handbrake = false;
-        }
-        if (finished != 0) {
-            pedal = Math.min(pedal, 0.35);
-            handbrake = false;
-        }
+        // Pure pursuit maps target bearing and distance to a wheel angle.
+        double steer = Math.abs(error) > 1.57 ? (error < 0.0 ? -1.0 : 1.0)
+            : clamp(Math.atan2(2.0 * wheelbase * Math.sin(error), distance) / steeringLimit, -1.0, 1.0);
+        double target = Math.min(limit, cornerSpeed);
+        if (Math.abs(error) > 0.65) target = Math.min(target, 75.0);
+        double diff = target - speed;
+        double pedal = diff < 0.0 ? clamp(diff / 35.0, -1.0, 0.0) : clamp(diff / 30.0, 0.0, 1.0);
+        if (finished != 0) pedal = Math.min(pedal, 0.35);
         int order = mayPit != 0 && finished == 0 ? chooseTire(water, forecast, remaining, wear, tire) : 0;
         return (int) Math.round((steer + 1) * 500)
                 | ((int) Math.round((pedal + 1) * 1000) << 10)
-                | ((handbrake ? 1 : 0) << 21)
                 | (order << 22)
                 | (side << 24);
     }
