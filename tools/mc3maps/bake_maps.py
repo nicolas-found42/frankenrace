@@ -809,11 +809,13 @@ def write_surface_map_png(
 
 
 def format_route_entry(route: dict) -> dict:
-    """Convert 320-station (x, y, z, half_w_m) into compact world-unit catalog entry."""
+    """Convert 320-station (x, y, z, half_w_m) into a compact catalog entry in meters."""
     pts = route["pts320"]
     # Store meters rounded to 2 decimals (compact JSON; Rust scales by WORLD_UNITS_PER_METER = 10.11!)
     pts_x = [round(p[0], 2) for p in pts]
     pts_z = [round(p[2], 2) for p in pts]
+    # AIB centerline height is smoothed and resampled with X/Z in pts320.
+    elevation = [round(p[1], 3) for p in pts]
     # Curb barrier half-widths in meters (clamped to realistic street widths 7.2m .. 16.5m so 4 true-scale cars race cleanly)
     half_w = [round(max(7.2, min(16.5, p[3] * 1.05)), 2) for p in pts]
     return {
@@ -828,6 +830,7 @@ def format_route_entry(route: dict) -> dict:
         "min_cos": route["min_cos"],
         "pts_x_m": pts_x,
         "pts_z_m": pts_z,
+        "elevation_m": elevation,
         "half_w_m": half_w,
     }
 
@@ -1463,7 +1466,8 @@ def finalize_catalog_and_qa(iso_path: str, city_codes: list[str]) -> None:
         r_stub = []
         if meta["routes"]:
             r0 = meta["routes"][0]
-            r_stub = [{"pts320": [(r0["pts_x_m"][i], 0.0, r0["pts_z_m"][i], r0["half_w_m"][i]) for i in range(len(r0["pts_x_m"]))]}]
+            elevation = r0.get("elevation_m", [0.0] * len(r0["pts_x_m"]))
+            r_stub = [{"pts320": [(r0["pts_x_m"][i], elevation[i], r0["pts_z_m"][i], r0["half_w_m"][i]) for i in range(len(r0["pts_x_m"]))]}]
         write_surface_map_png(
             city_dir / "surface-map.png",
             road_nodes,

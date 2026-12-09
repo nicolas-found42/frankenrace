@@ -244,15 +244,29 @@ def gt4_unrated_engine_map(engine):
     return gt4_map_ratings(knots[:end])
 
 
+def gt4_truncate_f32(value):
+    fraction, exponent = math.frexp(value)
+    return math.ldexp(math.trunc(math.ldexp(fraction, 24)), exponent - 24)
+
+
 def gt4_spring_rate(rate, lever):
     """0x360b60 multiplies three positive binary32 operands toward zero."""
-    def truncate_f32(value):
-        fraction, exponent = math.frexp(value)
-        return math.ldexp(math.trunc(math.ldexp(fraction, 24)), exponent - 24)
+    rate_n_m = gt4_truncate_f32(rate * float.fromhex("0x1.e9fffcp+9"))
+    lever_factor = gt4_truncate_f32(lever * float.fromhex("0x1.47ae14p-7"))
+    return gt4_truncate_f32(rate_n_m * lever_factor)
 
-    rate_n_m = truncate_f32(rate * float.fromhex("0x1.e9fffcp+9"))
-    lever_factor = truncate_f32(lever * float.fromhex("0x1.47ae14p-7"))
-    return truncate_f32(rate_n_m * lever_factor)
+
+def gt4_brake_torque(value):
+    """Per-wheel hardware gain from 0x362378–0x3623a0 and 0x36240c–44."""
+    return gt4_truncate_f32(value * 10 * float.fromhex("0x1.399998p+3"))
+
+
+def gt4_tire_radius(tire):
+    """Nominal stock outer radius in metres (ordinary 0x34ba30 path)."""
+    return round(
+        (tire["rim_inches"] * 12.7 + tire["width_mm"] * tire["aspect"] / 100) / 1000,
+        6,
+    )
 
 
 def read_gt4(carmodels, published_ratings):
@@ -262,7 +276,7 @@ def read_gt4(carmodels, published_ratings):
     expected_sizes = {
         "GENERIC_CAR": 24, "DEFAULT_PARTS": 208, "ENGINE": 113,
         "DRIVETRAIN": 21, "GEAR": 45, "CHASSIS": 37, "RACINGMODIFY": 29,
-        "SUSPENSION": 111,
+        "SUSPENSION": 111, "BRAKE": 6,
     }
     tables = {name: Table(folder, name) for name in expected_sizes}
     if any(tables[name].row_size != size for name, size in expected_sizes.items()):
@@ -276,6 +290,7 @@ def read_gt4(carmodels, published_ratings):
     chassis_parts = tables["CHASSIS"].by_id()
     racing_parts = tables["RACINGMODIFY"].by_id()
     suspensions = tables["SUSPENSION"].by_id()
+    brakes = tables["BRAKE"].by_id()
     text = strings(folder / "UnistrDB.sdb")
     profiles = {}
     for code, spec in car_specs(folder).items():
@@ -287,6 +302,7 @@ def read_gt4(carmodels, published_ratings):
         chassis = chassis_parts[keys[tables["CHASSIS"].table_id]]
         racing = racing_parts[keys[tables["RACINGMODIFY"].table_id]]
         suspension = suspensions[keys[tables["SUSPENSION"].table_id]]
+        brake = brakes[keys[tables["BRAKE"].table_id]]
         layout = DRIVE_LAYOUTS[drivetrain[16]]
         power, torque = struct.unpack_from("<2h", engine, 26)
         power_rpm_id, torque_rpm_id = struct.unpack_from("<2i", engine, 16)
@@ -317,6 +333,17 @@ def read_gt4(carmodels, published_ratings):
             and max(spec["front_tire"]["rim_inches"], spec["rear_tire"]["rim_inches"]) <= 24
         )
         if standard_wheels:
+            # Native reads stock BRAKE bytes as torque gains per wheel. Pair
+            # them with the nominal radius of the corresponding stock axle.
+            front_brake, rear_brake, handbrake = brake[3:6]
+            if min(front_brake, rear_brake, handbrake) > 0:
+                profile.update(
+                    front_brake_torque_nm=gt4_brake_torque(front_brake),
+                    rear_brake_torque_nm=gt4_brake_torque(rear_brake),
+                    handbrake_torque_nm=gt4_brake_torque(handbrake),
+                    front_tire_radius_m=gt4_tire_radius(spec["front_tire"]),
+                    rear_tire_radius_m=gt4_tire_radius(spec["rear_tire"]),
+                )
             # DRIVETRAIN iwheelF/R are per-wheel inertia in hundredths of kg·m².
             # SUSPENSION default rates and lever factors form the per-wheel spring
             # coefficient used at each axle before nonlinear spring additions.
@@ -335,8 +362,7 @@ def read_gt4(carmodels, published_ratings):
         if tire["rim_inches"] <= 24:
             # Standard tires: half the rim diameter plus section-width × aspect.
             # The two 1886 entries use exceptional whole-inch rim encodings.
-            radius_mm = tire["rim_inches"] * 12.7 + tire["width_mm"] * tire["aspect"] / 100
-            profile["tire_radius_m"] = round(radius_mm / 1000, 6)
+            profile["tire_radius_m"] = gt4_tire_radius(tire)
         if power > 0:
             profile["power_kw"] = round(power * KW_PER_PS, 6)
             if text[power_rpm_id].isdigit():

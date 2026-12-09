@@ -50,6 +50,8 @@ jobs:
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
           python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py
           python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py
+          python3 -m unittest discover -s tools/vehicle_specs/road_tests -p test_screen.py
+          python3 tools/vehicle_specs/road_tests/screen.py check-receipt evidence/vehicle-performance-validation.json
           python3 tools/vehicle_specs/japan_mlit/audit.py --check > "$RUNNER_TEMP/mlit-candidates.json"
           python3 tools/vehicle_specs/japan_grades/probe.py
           python3 -m unittest discover -s tools/vehicle_specs/japan_grades -p test_probe.py

@@ -115,6 +115,22 @@ const VIPER_TEST: RoadTest = RoadTest {
     ],
 };
 
+const VIPER_BRAKE_60: RoadTest = RoadTest {
+    configuration: VIPER_TEST.configuration,
+    published: "Autoweek, November 2003",
+    source: "https://www.autoweek.com/news/a2098471/2003-dodge-viper-srt-10-once-bitten-no-one-wants-antidote-vipers-venom/",
+    protocol: "Instrumented 60–0 mph. The review identifies Michelin Pilot Sports and gives no run-specific surface or loading.",
+    endpoints: &[("60–0 mph", 109.0)],
+};
+
+const VIPER_BRAKE_100: RoadTest = RoadTest {
+    configuration: VIPER_TEST.configuration,
+    published: "Road & Track, August 2003",
+    source: "https://www.derekspratt.com/PDFs/Automotive/Other/Road%20%26%20Track%20-%200-100-0%20Comparo%20-%20August%202003.pdf#page=4",
+    protocol: "Braking distance within an instrumented 0–100–0 mph run. Test weight 3600 lb. Transition above 100 mph was recorded separately.",
+    endpoints: &[("100–0 mph", 290.0)],
+};
+
 const CHARGER_TEST: RoadTest = RoadTest {
     configuration: "2006 Dodge Charger SRT8 sedan, 6.1 L, 5AT, Goodyear Eagle F1 Supercar",
     published: "MotorTrend, December 2005 issue",
@@ -168,6 +184,64 @@ const G500_CLAIM: RoadTest = RoadTest {
     endpoints: &[("0–60 mph", 10.2)],
 };
 
+const C_D_BRAKE_AND_PAD: &str = "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.";
+
+const COBRA_R_TEST: RoadTest = RoadTest {
+    configuration: "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
+    published: "Car and Driver, February 2001 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+    protocol: C_D_BRAKE_AND_PAD,
+    endpoints: &[("70–0 mph", 169.0), ("300-ft skidpad", 0.99)],
+};
+
+const MUSTANG_GT_TEST: RoadTest = RoadTest {
+    configuration: "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
+    published: "Car and Driver, December 2004 issue",
+    source: "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+    protocol: C_D_BRAKE_AND_PAD,
+    endpoints: &[("70–0 mph", 183.0), ("300-ft skidpad", 0.87)],
+};
+
+const COBALT_SS_TEST: RoadTest = RoadTest {
+    configuration: "2005 US Chevrolet Cobalt SS Supercharged coupe, 2.0 L LSJ, 5MT, optional Performance Package with Quaife LSD",
+    published: "Car and Driver, Chevrolet Cobalt SS Supercharged",
+    source: "https://www.caranddriver.com/reviews/a18201562/chevrolet-cobalt-ss-supercharged-short-take-road-test/",
+    protocol: C_D_BRAKE_AND_PAD,
+    endpoints: &[("70–0 mph", 160.0), ("300-ft skidpad", 0.88)],
+};
+
+const CADILLAC_XLR_TEST: RoadTest = RoadTest {
+    configuration: "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+    published: "Car and Driver, October 2003 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+    protocol: C_D_BRAKE_AND_PAD,
+    endpoints: &[("70–0 mph", 182.0), ("300-ft skidpad", 0.88)],
+};
+
+const CADILLAC_XLR_RT_TEST: RoadTest = RoadTest {
+    configuration: CADILLAC_XLR_TEST.configuration,
+    published: "Road & Track, July 2003 issue, p. 73",
+    source: "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+    protocol: "Instrumented 60–0 mph braking distance and 200-ft-diameter skidpad. 3840 lb test weight, Michelin Pilot HX MXM4 ZP P235/50R18 tires and heavy wind.",
+    endpoints: &[("60–0 mph", 122.0), ("200-ft skidpad", 0.88)],
+};
+
+const GOLF_R32_TEST: RoadTest = RoadTest {
+    configuration: "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+    published: "Car and Driver, March 2008 issue",
+    source: "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+    protocol: C_D_BRAKE_AND_PAD,
+    endpoints: &[("70–0 mph", 175.0), ("300-ft skidpad", 0.89)],
+};
+
+const CLK_BLACK_SERIES_TEST: RoadTest = RoadTest {
+    configuration: "2008 US Mercedes-Benz CLK 63 AMG Black Series coupe, 6.2 L, 7AT, Pirelli PZero Corsa",
+    published: "MotorTrend, First Test: 2008 Mercedes-Benz CLK63 AMG Black Series",
+    source: "https://www.motortrend.com/reviews/first-test-2008-mercedes-benz-clk63-amg-black-series-archive",
+    protocol: "Instrumented 60–0 and 100–0 mph braking distances. The article gives 3911 lb curb weight.",
+    endpoints: &[("60–0 mph", 106.0), ("100–0 mph", 306.0)],
+};
+
 pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
     if metric == "top speed" {
         return terminal_reference(id);
@@ -208,11 +282,18 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             "instrumented",
             "exact model year, trim and transmission",
         ),
-        "midnight-club-3-remix/mc3_vp_viper_03" => (
-            &VIPER_TEST,
-            "instrumented",
-            "exact model year, trim and transmission",
-        ),
+        "midnight-club-3-remix/mc3_vp_viper_03" => {
+            let test = match metric {
+                "60–0 mph" => &VIPER_BRAKE_60,
+                "100–0 mph" => &VIPER_BRAKE_100,
+                _ => &VIPER_TEST,
+            };
+            (
+                test,
+                "instrumented",
+                "exact model year, trim and transmission",
+            )
+        }
         "midnight-club-los-angeles/mcla_vp_dge_charger_06" => (
             &CHARGER_TEST,
             "instrumented",
@@ -233,12 +314,54 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             "instrumented",
             "earlier model-year proxy for 2004 Vanquish",
         ),
+        "gran-turismo-4/gt4_ford0008" | "ford-racing-2/cobra" => (
+            &COBRA_R_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
+        "gran-turismo-4/gt4_ford0011" => (
+            &MUSTANG_GT_TEST,
+            "instrumented",
+            "exact road-car model with donor-game physical inputs",
+        ),
+        "midnight-club-3-remix/mc3_vp_d_cobalt_05" => (
+            &COBALT_SS_TEST,
+            "instrumented",
+            "same trim with optional limited-slip package unconfirmed for asset",
+        ),
+        "midnight-club-3-remix/mc3_vp_d_xlr_04" => {
+            let test = match metric {
+                "60–0 mph" | "200-ft skidpad" => &CADILLAC_XLR_RT_TEST,
+                _ => &CADILLAC_XLR_TEST,
+            };
+            (
+                test,
+                "instrumented",
+                "exact model year, trim and transmission",
+            )
+        }
+        "midnight-club-los-angeles/mcla_vp_vw_golf_07" => (
+            &GOLF_R32_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
+        "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08" => (
+            &CLK_BLACK_SERIES_TEST,
+            "instrumented",
+            "exact model year, trim and transmission",
+        ),
         _ => return None,
     };
     let (_, value) = test.endpoints.iter().find(|(name, _)| *name == metric)?;
     let note = match (id, metric) {
         (NISSAN, "100–0 mph") => Some(
             "The source’s online unit label is garbled. Feet are inferred from the companion stopping-distance row.",
+        ),
+        ("gran-turismo-4/gt4_ford0011", _) => Some(
+            "Native GT4 gearing identifies the five-speed manual. The road-test vehicle is the 3523 lb specimen, while the physical profile uses Ford's standard 3487 lb curb figure.",
+        ),
+        ("midnight-club-3-remix/mc3_vp_d_cobalt_05", _) => Some(
+            "The measured car has the factory optional Quaife limited-slip differential. The asset's original option package is unspecified.",
         ),
         (_, "quarter-mile final 66-ft average") => Some(
             "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",

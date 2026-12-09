@@ -42,6 +42,10 @@ REFERENCE_ROLES = {
 CALIBRATION_TARGETS = {
     ("midnight-club-3-remix/mc3_vp_350z_04", "200-ft skidpad"):
         "The 0.87 g MotorTrend result was used to set the 350Z lateral grip coefficient.",
+    ("midnight-club-3-remix/mc3_vp_viper_03", "70–0 mph"):
+        "This 153-ft stop was used to set the Viper's effective service-braking coefficient.",
+    ("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", "70–0 mph"):
+        "This 153-ft stop was used to set the Z06's effective service-braking coefficient.",
 }
 MODEL_SCOPES = {
     "exact model year, trim and transmission": "same_configuration",
@@ -53,6 +57,7 @@ MODEL_SCOPES = {
     "standard 460 bhp Vanquish matched to asset; calendar-year 2004 also saw the separately badged S":
         "representative_configuration",
     "representative trim for asset": "representative_configuration",
+    "same trim with optional limited-slip package unconfirmed for asset": "representative_configuration",
     "representative production model for asset labeled 2004": "representative_configuration",
     "same launch period, 1.4 L engine and CVT; representative trim": "representative_configuration",
     "same generation and model year, US test of a Japanese-market asset": "market_proxy",

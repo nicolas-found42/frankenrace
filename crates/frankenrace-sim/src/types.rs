@@ -365,6 +365,7 @@ pub struct CarState {
     pub stall_index: i32,
     pub ai_ticks: u32,
     pub ai_orders: u32,
+    pub(crate) ai_reverse_started_s: Option<f64>,
     pub body_roll: f64,
     pub heave: f64,
     pub impact_at: f64,

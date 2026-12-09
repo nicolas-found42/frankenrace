@@ -1,3 +1,4 @@
+mod barrier_impact;
 pub mod car_catalog;
 pub mod dynamics;
 pub mod hybrid;

@@ -31,6 +31,10 @@ pub struct DynamicsState {
     pub reverse_selected: bool,
     pub ax_mps2: f64,
     pub ay_mps2: f64,
+    /// Grade gravity projected along the horizontal body-forward axis (m/s²).
+    pub gravity_body_long_mps2: f64,
+    /// Track station used for the most recent chassis step, before motion and contacts.
+    pub road_station: Option<f64>,
     pub lean_rad: f64,
     pub front_slip_rad: f64,
     pub rear_slip_rad: f64,
@@ -40,6 +44,7 @@ pub struct DynamicsState {
     pub drive_request_n: f64,
     /// World X/Y velocity (m/s) and yaw rate (rad/s) immediately before contact resolution.
     pub pre_contact_velocity: [f64; 3],
+    pub(crate) wall_strike: Option<crate::barrier_impact::WallStrike>,
     shift_remaining_s: f64,
     shift_cooldown_s: f64,
     load_acceleration: f64,
@@ -53,6 +58,15 @@ pub fn advance(
     on_grass: bool,
     draft: f64,
     speed_limit_mps: f64,
+    dt: f64,
+) {
+    advance_on_road(car, spec, Road::new(grip, on_grass, draft, speed_limit_mps, [0.0; 2]), dt);
+}
+
+pub(crate) fn advance_on_road(
+    car: &mut CarState,
+    spec: &RunningGear,
+    road: Road,
     dt: f64,
 ) {
     if dt <= 0.0 || !dt.is_finite() {
@@ -83,12 +97,6 @@ pub fn advance(
         },
         brake: car.brake.clamp(0.0, 1.0),
         handbrake: car.handbrake,
-    };
-    let road = Road {
-        grip: grip.max(0.0) * if on_grass { 0.53 } else { 1.0 },
-        rolling_multiplier: if on_grass { 3.0 } else { 1.0 },
-        drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
-        speed_limit_mps,
     };
     let steer_target = car.steer.clamp(-1.0, 1.0) * spec.steering_lock_rad;
     for _ in 0..steps {
@@ -137,11 +145,32 @@ struct Pedals {
 }
 
 #[derive(Clone, Copy)]
-struct Road {
+pub(crate) struct Road {
     grip: f64,
+    on_grass: bool,
     rolling_multiplier: f64,
     drag_multiplier: f64,
     speed_limit_mps: f64,
+    gradient: [f64; 2],
+}
+
+impl Road {
+    /// `gradient` is signed rise per horizontal meter on the world X/Y axes.
+    pub(crate) fn new(grip: f64, on_grass: bool, draft: f64, speed_limit_mps: f64, gradient: [f64; 2]) -> Self {
+        Self {
+            grip: grip.max(0.0) * if on_grass { 0.53 } else { 1.0 },
+            on_grass,
+            rolling_multiplier: if on_grass { 3.0 } else { 1.0 },
+            drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
+            speed_limit_mps,
+            gradient,
+        }
+    }
+}
+
+fn scale_along_grade([x, y]: [f64; 2], [grade_x, grade_y]: [f64; 2], factor: f64) -> [f64; 2] {
+    let along_grade = (x * grade_x + y * grade_y) * factor;
+    [x + grade_x * along_grade, y + grade_y * along_grade]
 }
 
 fn step_chassis(
@@ -155,12 +184,25 @@ fn step_chassis(
 ) {
     let mass = spec.operating_mass_kg();
     let weight = mass * GRAVITY;
+    let [grade_x, grade_y] = road.gradient;
+    let normal_fraction = 1.0 / (1.0 + grade_x * grade_x + grade_y * grade_y).sqrt();
+    // Project gravity onto the road plane, keeping horizontal components for
+    // world-space integration. Its normal component supplies static tire load.
+    let gravity_x = -GRAVITY * grade_x * normal_fraction.powi(2);
+    let gravity_y = -GRAVITY * grade_y * normal_fraction.powi(2);
     let front_arm = spec.wheelbase_m * (1.0 - spec.front_weight);
     let rear_arm = spec.wheelbase_m * spec.front_weight;
     let inertia = spec.yaw_inertia_kg_m2();
     let (sin, cos) = motion.heading.sin_cos();
-    let u = cos * motion.vx + sin * motion.vy;
-    let v = -sin * motion.vx + cos * motion.vy;
+    let gravity_u = cos * gravity_x + sin * gravity_y;
+    let gravity_v = -sin * gravity_x + cos * gravity_y;
+    // Speed along the slope runs on the road plane. The perpendicular speed is
+    // already horizontal. Stretch along grade before evaluating tire slip.
+    let [road_vx, road_vy] = scale_along_grade(
+        [motion.vx, motion.vy], road.gradient, normal_fraction / (1.0 + normal_fraction),
+    );
+    let u = cos * road_vx + sin * road_vy;
+    let v = -sin * road_vx + cos * road_vy;
     let (steer_sin, steer_cos) = steer.sin_cos();
     let front_v = v + front_arm * motion.yaw_rate;
     let rear_v = v - rear_arm * motion.yaw_rate;
@@ -169,7 +211,7 @@ fn step_chassis(
     let front_slip = front_lat.atan2(front_long.hypot(SLIP_SOFT_SPEED));
     let rear_slip = rear_v.atan2(u.hypot(SLIP_SOFT_SPEED));
     let direction = if state.reverse_selected { -1.0 } else { 1.0 };
-    let forward_speed = direction * u;
+    let forward_speed = direction * (cos * motion.vx + sin * motion.vy);
 
     let limiter = if road.speed_limit_mps.is_finite() {
         ((road.speed_limit_mps - forward_speed) / 2.0).clamp(0.0, 1.0)
@@ -180,14 +222,12 @@ fn step_chassis(
     let driven_speed = u + spec.front_drive_fraction * (front_long - u);
     let engine_force = drive_force(state, spec, driven_speed, throttle, dt, u);
     let limiter_brake = ((forward_speed - road.speed_limit_mps) * 0.16).clamp(0.0, 1.0);
-    let service_brake = pedals.brake.max(limiter_brake) * weight * 1.65;
-    let front_brake = service_brake * FRONT_BRAKE_FRACTION;
-    let rear_brake = service_brake * (1.0 - FRONT_BRAKE_FRACTION)
-        + if pedals.handbrake { weight * 0.85 } else { 0.0 };
+    let (front_brake, rear_brake) =
+        brake_force_limits(pedals, limiter_brake, weight, spec.brake_force_caps_n);
     let front_drive = engine_force * spec.front_drive_fraction;
     let rear_drive = engine_force - front_drive;
     let speed = u.hypot(v);
-    let tyre_load = (weight + aero_load(spec.lift_area_m2, speed)).max(0.0);
+    let tyre_load = (weight * normal_fraction + aero_load(spec.lift_area_m2, speed)).max(0.0);
     let front_load = (tyre_load * spec.front_weight
         - mass * state.load_acceleration * spec.operating_cg_height_m() / spec.wheelbase_m)
         .clamp(0.0, tyre_load);
@@ -200,7 +240,8 @@ fn step_chassis(
     let front_target = front_drive
         - braking_force(
             front_long,
-            front_drive,
+            front_drive + (gravity_u * steer_cos + gravity_v * steer_sin) / normal_fraction
+                * mass * FRONT_BRAKE_FRACTION,
             front_brake,
             mass * FRONT_BRAKE_FRACTION,
             dt,
@@ -208,27 +249,67 @@ fn step_chassis(
     let rear_target = rear_drive
         - braking_force(
             u,
-            rear_drive,
+            rear_drive + gravity_u / normal_fraction * mass * (1.0 - FRONT_BRAKE_FRACTION),
             rear_brake,
             mass * (1.0 - FRONT_BRAKE_FRACTION),
             dt,
         );
-    let (front_fx, front_fy) = axle_force(
+    let service_mu = if !road.on_grass
+        && !pedals.handbrake
+        && pedals.brake > 0.0
+        && pedals.brake >= limiter_brake
+    {
+        spec.service_brake_mu.unwrap_or(spec.tire_mu) * road.grip
+    } else {
+        longitudinal_mu
+    };
+    let (mut front_fx, mut front_fy) = axle_force(
         front_target,
         front_slip,
         front_load,
-        longitudinal_mu,
+        if front_target * front_long < 0.0 {
+            service_mu
+        } else {
+            longitudinal_mu
+        },
         lateral_mu,
         spec.cornering_stiffness_per_load[0],
     );
-    let (rear_fx, rear_fy) = axle_force(
+    let (mut rear_fx, mut rear_fy) = axle_force(
         rear_target,
         rear_slip,
         rear_load,
-        longitudinal_mu,
+        if rear_target * u < 0.0 {
+            service_mu
+        } else {
+            longitudinal_mu
+        },
         lateral_mu,
         spec.cornering_stiffness_per_load[1],
     );
+    if road.gradient != [0.0; 2] && throttle == 0.0 && pedals.brake.max(limiter_brake) > 0.0
+        && speed < 0.025 && motion.yaw_rate.abs() < 0.02
+    {
+        // Near rest, solve for the brake and lateral tire reactions that
+        // would stop all three planar degrees of freedom this substep.
+        let hold_x = -mass * (u / dt + gravity_u / normal_fraction);
+        let hold_y = -mass * (v / dt + gravity_v / normal_fraction);
+        let hold_yaw = -inertia * motion.yaw_rate / dt;
+        let front_x = hold_x * FRONT_BRAKE_FRACTION;
+        let front_y = (hold_yaw + rear_arm * hold_y) / spec.wheelbase_m;
+        let front_long = front_x * steer_cos + front_y * steer_sin;
+        let front_lat = -front_x * steer_sin + front_y * steer_cos;
+        let rear_x = hold_x - front_x;
+        let rear_y = hold_y - front_y;
+        if static_tire_reaction_fits(front_long, front_lat, front_brake, front_load, longitudinal_mu, lateral_mu)
+            && static_tire_reaction_fits(rear_x, rear_y, rear_brake, rear_load, longitudinal_mu, lateral_mu)
+        {
+            front_fx = front_long;
+            front_fy = front_lat;
+            rear_fx = rear_x;
+            rear_fy = rear_y;
+        }
+    }
     let front_body_x = front_fx * steer_cos - front_fy * steer_sin;
     let front_body_y = front_fx * steer_sin + front_fy * steer_cos;
 
@@ -236,14 +317,19 @@ fn step_chassis(
     let body_ax = (front_body_x + rear_fx + resistance_x) / mass;
     let body_ay = (front_body_y + rear_fy + resistance_y) / mass;
     let yaw_acc = (front_arm * front_body_y - rear_arm * rear_fy) / inertia;
-    motion.vx += (body_ax * cos - body_ay * sin) * dt;
-    motion.vy += (body_ax * sin + body_ay * cos) * dt;
+    let [force_ax, force_ay] = scale_along_grade(
+        [body_ax * cos - body_ay * sin, body_ax * sin + body_ay * cos],
+        road.gradient, -normal_fraction.powi(2) / (1.0 + normal_fraction),
+    );
+    motion.vx += (force_ax + gravity_x) * dt;
+    motion.vy += (force_ay + gravity_y) * dt;
     motion.yaw_rate += yaw_acc * dt;
 
     // Finish a straight brake-to-stop without a sign crossing from the other
     // passive forces sharing the same longitudinal degree of freedom.
     let next_u = motion.vx * cos + motion.vy * sin;
-    if throttle == 0.0
+    if road.gradient == [0.0; 2]
+        && throttle == 0.0
         && (front_brake > 0.0 || rear_brake > 0.0)
         && u.abs() < 0.15
         && next_u * u <= 0.0
@@ -254,8 +340,15 @@ fn step_chassis(
         motion.vy -= next_u * sin;
     }
     motion.heading = (motion.heading + motion.yaw_rate * dt + PI).rem_euclid(TAU) - PI;
-    state.ax_mps2 = body_ax;
-    state.ay_mps2 = body_ay;
+    // Preserve the exact body-force basis on the existing flat track.
+    let [horizontal_ax, horizontal_ay] = if road.gradient == [0.0; 2] {
+        [body_ax, body_ay]
+    } else {
+        [force_ax * cos + force_ay * sin, -force_ax * sin + force_ay * cos]
+    };
+    state.ax_mps2 = horizontal_ax + gravity_u;
+    state.ay_mps2 = horizontal_ay + gravity_v;
+    state.gravity_body_long_mps2 = gravity_u;
     state.front_slip_rad = front_slip;
     state.rear_slip_rad = rear_slip;
     state.front_axle = AxleForces {
@@ -307,8 +400,39 @@ fn road_resistance(
     }
 }
 
+fn brake_force_limits(
+    pedals: Pedals,
+    limiter_brake: f64,
+    weight: f64,
+    stock_caps: Option<[f64; 3]>,
+) -> (f64, f64) {
+    let service = pedals.brake.max(limiter_brake) * weight * 1.65;
+    let parking = if pedals.handbrake { weight * 0.85 } else { 0.0 };
+    let mut front = service * FRONT_BRAKE_FRACTION;
+    let mut rear = service * (1.0 - FRONT_BRAKE_FRACTION);
+    if let Some([stock_front, stock_rear, stock_parking]) = stock_caps {
+        // Keep the existing pedal gain. The donor provides full request limits
+        // and a nominal axle split, with the resulting forces still grip-limited.
+        if pedals.brake >= limiter_brake {
+            let front_fraction = stock_front / (stock_front + stock_rear);
+            front = (service * front_fraction).min(stock_front);
+            rear = (service * (1.0 - front_fraction)).min(stock_rear);
+        }
+        return (front, rear + parking.min(stock_parking));
+    }
+    (front, rear + parking)
+}
+
 fn braking_force(speed: f64, drive: f64, capacity: f64, mass_share: f64, dt: f64) -> f64 {
     (mass_share * speed / dt + drive).clamp(-capacity, capacity)
+}
+
+fn static_tire_reaction_fits(fx: f64, fy: f64, brake: f64, load: f64, mu_x: f64, mu_y: f64) -> bool {
+    let brake_budget = brake.min(mu_x * load);
+    let side_budget = mu_y * load;
+    // Brake actuation limits longitudinal force independently of the tire ellipse.
+    fx.abs() <= brake_budget && load > 0.0 && mu_x > 0.0 && mu_y > 0.0
+        && (fx / (mu_x * load)).hypot(fy / side_budget) <= 1.0
 }
 
 fn axle_force(
@@ -626,6 +750,8 @@ mod tests {
             road_load: None,
             governed_speed_mps: None,
             tire_mu: 1.05,
+            service_brake_mu: None,
+            brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
             drive_efficiency: 0.91,
@@ -645,9 +771,72 @@ mod tests {
     fn road(grip: f64) -> Road {
         Road {
             grip,
+            on_grass: false,
             rolling_multiplier: 1.0,
             drag_multiplier: 1.0,
             speed_limit_mps: f64::INFINITY,
+            gradient: [0.0; 2],
+        }
+    }
+
+    #[test]
+    fn road_grade_projects_gravity_and_normal_load_into_the_planar_chassis() {
+        let mut spec = fixture();
+        spec.rolling_coeff = 0.0;
+        spec.drag_area_m2 = 0.0;
+        spec.lift_area_m2 = 0.0;
+        spec.electric_drive = true;
+        spec.gear_count = 1;
+        let grade: f64 = 0.10;
+        let theta = grade.atan();
+        let downhill_accel = GRAVITY * theta.sin() * theta.cos();
+        let normal_load = spec.operating_mass_kg() * GRAVITY * theta.cos();
+        let dt = 1.0 / 240.0;
+        for (heading, sign) in [(0.0, 1.0), (PI, -1.0)] {
+            let mut motion = motion(sign * 10.0);
+            motion.heading = heading;
+            let mut state = DynamicsState::default();
+            step_chassis(
+                &mut motion,
+                &mut state,
+                &spec,
+                0.0,
+                Pedals { throttle: 0.0, brake: 0.0, handbrake: false },
+                Road { gradient: [grade, 0.0], ..road(1.0) },
+                dt,
+            );
+            assert!((motion.vx - (sign * 10.0 - downhill_accel * dt)).abs() < 1e-12);
+            assert!((state.ax_mps2 + sign * downhill_accel).abs() < 1e-12);
+            assert!((state.front_axle.load_n - normal_load * spec.front_weight).abs() < 1e-9);
+            assert!((state.rear_axle.load_n - normal_load * (1.0 - spec.front_weight)).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn applied_brakes_hold_a_grade_only_with_available_tire_grip() {
+        let spec = fixture();
+        for (heading, grip, brake, held) in [
+            (0.0, 1.0, 1.0, true),
+            (PI * 0.5, 1.0, 1.0, true),
+            (PI * 0.5, 0.02, 1.0, false),
+            (0.0, 1.0, 0.02, false),
+            (0.0, 0.0, 1.0, false),
+        ] {
+            let mut motion = motion(0.0);
+            motion.heading = heading;
+            let mut state = DynamicsState::default();
+            for _ in 0..1200 {
+                step_chassis(
+                    &mut motion, &mut state, &spec, 0.0,
+                    Pedals { throttle: 0.0, brake, handbrake: false },
+                    Road { gradient: [0.15, 0.0], ..road(grip) }, 1.0 / 240.0,
+                );
+            }
+            if held {
+                assert!(motion.vx.hypot(motion.vy) < 1e-12);
+            } else {
+                assert!(motion.vx < 0.0);
+            }
         }
     }
 
@@ -1168,6 +1357,96 @@ mod tests {
         assert!(dry.vx < 1e-6);
         assert_eq!(dry.vy, 0.0);
         assert_eq!(dry.yaw_rate, 0.0);
+    }
+
+    #[test]
+    fn donor_brakes_preserve_pedal_gain_and_cap_each_axle() {
+        let weight = 10_000.0;
+        let stock = Some([23_000.0, 13_000.0, 6_000.0]);
+        let mut pedals = Pedals {
+            brake: 0.5,
+            throttle: 0.0,
+            handbrake: false,
+        };
+        let (front, rear) = brake_force_limits(pedals, 0.0, weight, stock);
+        assert!((front + rear - 8250.0).abs() < 1e-9);
+        assert!((front / rear - 23.0 / 13.0).abs() < 1e-9);
+        pedals.brake = 1.0;
+        assert_eq!(brake_force_limits(pedals, 0.0, weight, stock), (2.0 * front, 2.0 * rear));
+        assert_eq!(
+            brake_force_limits(pedals, 0.0, weight, Some([7_000.0, 4_000.0, 6_000.0])),
+            (7_000.0, 4_000.0),
+        );
+        pedals.brake = 0.0;
+        assert_eq!(
+            brake_force_limits(pedals, 0.7, weight, stock),
+            brake_force_limits(pedals, 0.7, weight, None),
+        );
+        pedals.handbrake = true;
+        assert_eq!(brake_force_limits(pedals, 0.0, weight, stock), (0.0, 6_000.0));
+    }
+
+    #[test]
+    fn calibrated_service_braking_only_limits_force_opposing_pavement_motion() {
+        let baseline = fixture();
+        let spec = RunningGear {
+            service_brake_mu: Some(1.10),
+            ..baseline
+        };
+        let mut limit_road = road(1.0);
+        limit_road.speed_limit_mps = 1.0;
+        let mut grass = road(0.53);
+        grass.on_grass = true;
+        let service = Pedals {
+            brake: 1.0,
+            throttle: 0.0,
+            handbrake: false,
+        };
+        let coast = Pedals { brake: 0.0, ..service };
+        let throttle = Pedals { throttle: 1.0, ..coast };
+        let handbrake = Pedals { handbrake: true, ..coast };
+        let run_step = |gear: &RunningGear, velocity, steer, inputs, surface| {
+            let mut moving = motion(velocity);
+            let mut state = DynamicsState::default();
+            step_chassis(
+                &mut moving,
+                &mut state,
+                gear,
+                steer,
+                inputs,
+                surface,
+                MAX_SUBSTEP_S,
+            );
+            state
+        };
+        for speed in [25.0_f64, -25.0] {
+            let old = run_step(&baseline, speed, 0.24, service, road(1.0));
+            let new = run_step(&spec, speed, 0.24, service, road(1.0));
+            for (old, new) in [
+                (old.front_axle, new.front_axle),
+                (old.rear_axle, new.rear_axle),
+            ] {
+                assert!(new.longitudinal_n * speed < 0.0);
+                assert!(new.longitudinal_n.abs() > old.longitudinal_n.abs());
+                let utilization = (new.longitudinal_n / (1.10 * new.load_n))
+                    .hypot(new.lateral_n / (baseline.tire_mu * new.load_n));
+                assert!((utilization - 1.0).abs() < 1e-9);
+            }
+        }
+        for (pedals, surface) in [
+            (coast, road(1.0)),
+            (throttle, road(1.0)),
+            (handbrake, road(1.0)),
+            (coast, limit_road),
+            (service, grass),
+        ] {
+            let old = run_step(&baseline, 25.0, 0.24, pedals, surface);
+            let new = run_step(&spec, 25.0, 0.24, pedals, surface);
+            assert_eq!(new.ax_mps2, old.ax_mps2);
+            assert_eq!(new.ay_mps2, old.ay_mps2);
+        }
+        let held = run_step(&spec, 0.0, 0.0, service, road(1.0));
+        assert_eq!(held.ax_mps2, 0.0);
     }
 
     #[test]

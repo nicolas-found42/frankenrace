@@ -31,7 +31,9 @@ def check_published(identifier, record):
 def field_sources(car, game, published, game_sources):
     fields = ("length_m", "width_m", "wheelbase_m", "mass_kg", "front_weight", "front_drive_fraction",
               "power_kw", "torque_nm", "gears", "gear_count", "torque_curve", "road_load",
-              "governed_speed_mps", "redline_rpm", "rear_track_m", "electric_drive", "cvt", "steering_lock_rad")
+              "governed_speed_mps", "redline_rpm", "rear_track_m", "electric_drive", "cvt", "steering_lock_rad",
+              "service_brake_mu", "front_brake_torque_nm", "rear_brake_torque_nm", "handbrake_torque_nm",
+              "front_tire_radius_m", "rear_tire_radius_m")
     source = {}
     estimates = published.get("estimated", {})
     overrides = {**estimates, **published}

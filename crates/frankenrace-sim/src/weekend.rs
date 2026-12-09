@@ -996,7 +996,6 @@ impl WeekendSim {
         if (!self.cars[i].is_player || self.auto_drive || self.cars[i].finished)
             && self.cars[i].pit_phase < 2
         {
-            self.cars[i].dynamics.reverse_selected = false;
             self.drive_car_java(i, local_water, sec);
         }
 
@@ -1026,6 +1025,7 @@ impl WeekendSim {
             let pedals = self.rt.kotlin_pedals(0, key_mask).unwrap_or(key_mask);
             let has_powered_reverse = !self.car_model_for(self.cars[i].name).is_bike();
             let c = &mut self.cars[i];
+            c.ai_reverse_started_s = None;
             c.steer = new_steer;
             c.throttle = gamepad.map_or_else(|| f64::from(pedals & 1), |pad| pad.throttle);
             c.brake = gamepad.map_or_else(|| f64::from((pedals >> 1) & 1), |pad| pad.brake);
@@ -1059,10 +1059,11 @@ impl WeekendSim {
         };
         let handling = self.car_model_for(self.cars[i].name).running_gear();
         let slipstream = self.slipstream_factor(i);
-        let basis = step_car_dynamics(
+        let route = self.active_route();
+        let basis = step_car_on_surface(
             &mut self.cars[i],
             &self.track,
-            &self.barriers,
+            TrackSurface { barriers: &self.barriers, route: Some(route) },
             &handling,
             slipstream,
             sector_cap,
@@ -1145,6 +1146,7 @@ impl WeekendSim {
 
     fn ai_route_speed(
         &self,
+        route: &RouteSpec,
         station: f64,
         speed: f64,
         longitudinal_tire_accel: f64,
@@ -1155,7 +1157,7 @@ impl WeekendSim {
         let braking = 0.55 * longitudinal_tire_accel;
         let lateral_accel = 0.64 * lateral_tire_accel;
         let response_distance = 0.30 * speed;
-        let preview = response_distance + speed * speed / (2.0 * braking) + 12.0 * SCALE;
+        let preview_work = speed * speed * 0.5 + 12.0 * SCALE * braking;
         let mut idx = station.floor() as usize % TRACK_N;
         let segment_len = |i: usize| {
             let next = (i + 1) % TRACK_N;
@@ -1164,20 +1166,37 @@ impl WeekendSim {
         };
         let mut dist = -(station - station.floor()) * segment_len(idx);
         let mut target_sq = f64::INFINITY;
+        let mut grade_work = 0.0;
         // Propagate each corner's speed limit back to the car along the route.
         // Allow time for steering and pedal response before counting braking distance.
         for _ in 0..TRACK_N {
             let curvature = self.track.curv[idx].abs().max(1e-9);
-            let corner_sq = (lateral_accel / curvature).min(self.track.target_speed[idx].powi(2));
+            let corner_normal = 1.0 / (1.0 + route.grade_at(idx as f64).powi(2)).sqrt();
+            let corner_sq =
+                (lateral_accel * corner_normal / curvature).min(self.track.target_speed[idx].powi(2));
             let brake_distance = (dist - response_distance).max(0.0);
-            target_sq = target_sq.min(corner_sq + 2.0 * braking * brake_distance);
-            dist += segment_len(idx);
-            if dist > preview {
+            target_sq = target_sq.min(corner_sq + 2.0 * (braking * brake_distance + grade_work));
+            let length = segment_len(idx);
+            let end_dist = dist + length;
+            if length > 0.0 {
+                // Distances and speeds in the planner are horizontal. The
+                // projected tire braking budget scales by cos² of the grade,
+                // while gravity does signed work even during pedal response.
+                let start_fraction = (-dist / length).max(0.0);
+                let grade = route.grade_at(idx as f64 + (1.0 + start_fraction) * 0.5);
+                let ground_fraction_sq = 1.0 / (1.0 + grade * grade);
+                let travel = end_dist.max(0.0) - dist.max(0.0);
+                let braking_travel = (end_dist - response_distance).max(0.0) - brake_distance;
+                grade_work += (9.81 * SCALE * grade * travel
+                    - braking * grade * grade * braking_travel) * ground_fraction_sq;
+            }
+            dist = end_dist;
+            if braking * (dist - response_distance).max(0.0) + grade_work > preview_work {
                 break;
             }
             idx = (idx + 1) % TRACK_N;
         }
-        target_sq.sqrt()
+        target_sq.max(0.0).sqrt()
     }
 
     fn drive_car_java(&mut self, i: usize, local_water: f64, sec: usize) {
@@ -1212,8 +1231,10 @@ impl WeekendSim {
             && self.session.allow_pit()
             && self.cars[i].pit_phase == 0
             && self.race_time - self.cars[i].plan_at > 0.65;
-        let target_speed =
-            self.ai_route_speed(c_s, c_speed, longitudinal_tire_accel, lateral_tire_accel);
+        let target_speed = self.ai_route_speed(
+            self.active_route(), c_s, c_speed, longitudinal_tire_accel, lateral_tire_accel,
+        );
+        let recovery_heading = (-nx).atan2(ny);
         let forecast_mean = self.forecast.iter().sum::<f64>() / 6.0;
         let remaining = (f64::from(self.session.laps() + 1 - self.cars[i].lap) - c_s / TRACK_N as f64)
             .clamp(0.0, f64::from(self.session.laps()));
@@ -1279,6 +1300,7 @@ impl WeekendSim {
         c.throttle = pedal.clamp(0.0, throttle_limit);
         c.brake = (-pedal).max(0.0);
         c.handbrake = (command & (1 << 21)) != 0;
+        apply_ai_wall_recovery(c, gear.is_motorcycle, heading, recovery_heading, self.race_time);
         if may_pit {
             c.wanted = order - 1;
             c.plan_at = self.race_time;
@@ -2220,6 +2242,42 @@ impl WeekendSim {
     }
 }
 
+fn apply_ai_wall_recovery(
+    car: &mut CarState,
+    is_motorcycle: bool,
+    heading: f64,
+    track_heading: f64,
+    now: f64,
+) {
+    use crate::car_catalog::WORLD_UNITS_PER_METER as SCALE;
+    let speed_mps = car.speed / SCALE;
+    let forward = [heading.cos(), heading.sin()];
+    let nose_against_wall = car.dynamics.wall_strike.is_some_and(|strike| {
+        let [nx, ny] = strike.inward_normal_world;
+        forward[0] * nx + forward[1] * ny < -0.5
+    });
+    if car.ai_reverse_started_s.is_none() && speed_mps < 0.20 && car.throttle > 0.0
+        && nose_against_wall && !is_motorcycle
+    {
+        car.ai_reverse_started_s = Some(now);
+    }
+    let Some(started) = car.ai_reverse_started_s else {
+        car.dynamics.reverse_selected = false;
+        return;
+    };
+    let stopping = now - started >= 1.6;
+    if stopping && speed_mps < 0.10 {
+        car.ai_reverse_started_s = None;
+        car.dynamics.reverse_selected = false;
+        return;
+    }
+    car.dynamics.reverse_selected = true;
+    car.handbrake = false;
+    car.steer = (-2.0 * norm_angle(track_heading - heading)).clamp(-1.0, 1.0);
+    car.throttle = if stopping { 0.0 } else { (0.40 * (3.0 - speed_mps)).clamp(0.0, 0.45) };
+    car.brake = if stopping { 0.65 } else { 0.0 };
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -2292,12 +2350,58 @@ pub(crate) mod tests {
         let dry = 100.0;
         let wet = 65.0;
         let speed = 350.0;
-        let approach = sim.ai_route_speed(2.0, speed, dry, dry);
-        let apex = sim.ai_route_speed(10.0, speed, dry, dry);
+        let route = sim.active_route();
+        let approach = sim.ai_route_speed(route, 2.0, speed, dry, dry);
+        let apex = sim.ai_route_speed(route, 10.0, speed, dry, dry);
         assert!(apex < approach && approach < speed);
-        assert!(sim.ai_route_speed(2.0, speed, wet, dry) < approach);
-        assert_eq!(sim.ai_route_speed(10.0, speed, wet, dry), apex);
-        assert!(sim.ai_route_speed(10.0, speed, dry, wet) < apex);
+        assert!(sim.ai_route_speed(route, 2.0, speed, wet, dry) < approach);
+        assert_eq!(sim.ai_route_speed(route, 10.0, speed, wet, dry), apex);
+        assert!(sim.ai_route_speed(route, 10.0, speed, dry, wet) < apex);
+    }
+
+    #[test]
+    fn ai_braking_plan_accounts_for_the_san_diego_descent() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        assert!(sim.set_track("san-diego/sd_circuit_med_bay_race01"));
+        let route = sim.active_route();
+        let mut flat = route.clone();
+        flat.elevation_m.clear();
+        let station = 35.5;
+        assert!(route.grade_at(station) < -0.05);
+        let expected_flat = sim.ai_route_speed(&flat, station, 300.0, 100.0, 100.0);
+        let downhill = sim.ai_route_speed(route, station, 300.0, 100.0, 100.0);
+        assert!(downhill < expected_flat, "descent {downhill}, flat {expected_flat}");
+    }
+
+    #[test]
+    fn ai_backs_away_from_a_wall_then_brakes_before_selecting_drive() {
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).expect("init weekend sim");
+        let car = &mut sim.cars[0];
+        car.speed = 0.0;
+        car.throttle = 0.4;
+        car.dynamics.wall_strike = Some(crate::barrier_impact::WallStrike {
+            inward_normal_world: [-1.0, 0.0],
+            point_world_m: [0.0; 2],
+            approaching_mps: 0.03,
+            normal_impulse_ns: 45.0,
+            tangent_impulse_ns: 0.0,
+            angular_impulse_z_nms: 0.0,
+        });
+        let position = [car.x, car.y];
+        apply_ai_wall_recovery(car, true, 0.0, 1.0, 10.0);
+        assert!(!car.dynamics.reverse_selected);
+        apply_ai_wall_recovery(car, false, 0.0, 1.0, 10.0);
+        assert!(car.dynamics.reverse_selected && car.throttle > 0.0 && car.steer < 0.0);
+        car.dynamics.wall_strike = None;
+        car.speed = crate::WORLD_UNITS_PER_METER;
+        apply_ai_wall_recovery(car, false, 0.2, 1.0, 12.0);
+        assert!(car.dynamics.reverse_selected && car.throttle == 0.0 && car.brake > 0.0);
+        car.speed = 0.0;
+        apply_ai_wall_recovery(car, false, 0.2, 1.0, 13.0);
+        assert!(!car.dynamics.reverse_selected);
+        assert_eq!([car.x, car.y], position);
     }
 
     #[test]

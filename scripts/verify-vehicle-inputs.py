@@ -15,11 +15,13 @@ DIRECT = {
     "motorcycle_fluids_and_battery_kg", "cg_height_m", "front_drive_fraction", "electric_drive",
     "power_kw", "power_rpm", "torque_nm", "torque_rpm",
     "redline_rpm", "final_drive", "reverse_ratio", "lift_area_m2",
-    "tire_radius_m", "drag_area_m2", "tire_mu", "lateral_mu",
+    "tire_radius_m", "drag_area_m2", "tire_mu", "lateral_mu", "service_brake_mu",
     "cvt", "road_load", "governed_speed_mps", "gears",
     "gear_count", "torque_curve",
 }
 RATINGS = {"power_kw", "power_rpm", "torque_nm", "torque_rpm"}
+BRAKE_HARDWARE = ("front_brake_torque_nm", "rear_brake_torque_nm", "handbrake_torque_nm",
+                  "front_tire_radius_m", "rear_tire_radius_m")
 
 
 def unique_object(pairs):
@@ -77,6 +79,12 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
                 fields.pop("gears", None)
             for key in DIRECT.intersection(layer):
                 fields[key] = (layer[key], label)
+            if not fields["is_motorcycle"][0] and all(key in layer for key in BRAKE_HARDWARE):
+                front, rear, parking, front_radius, rear_radius = (layer[key] for key in BRAKE_HARDWARE)
+                fields["brake_force_caps_n"] = (
+                    [2 * front / front_radius, 2 * rear / rear_radius, 2 * parking / rear_radius],
+                    label,
+                )
             if "gears" in layer:
                 fields["gear_count"] = (len(layer["gears"]), label)
             if "width_with_mirrors_m" in layer or "width_m" in layer:
@@ -138,6 +146,10 @@ def compare(runtime, assets=ASSETS):
                                "expected": value, "actual": observed})
             checks[source] += 1
             by_field[key] += 1
+        for key in ("brake_force_caps_n", "service_brake_mu"):
+            if key not in expected and actual.get(key) is not None:
+                errors.append({"vehicle": ident, "field": key, "source": "unqualified",
+                               "expected": None, "actual": actual[key]})
     return {"catalog_ids": len(cars), "field_checks": sum(checks.values()),
             "checks_by_input_layer": dict(sorted(checks.items())),
             "checks_by_field": dict(sorted(by_field.items())), "mismatches": errors}
@@ -147,7 +159,9 @@ def challenge(runtime):
     """Demonstrate detection on real selected fields without editing any source asset."""
     mutated = copy.deepcopy(runtime)
     expected = set()
-    for field in ("wheelbase_m", "road_load", "torque_curve", "hybrid"):
+    challenge_fields = ("wheelbase_m", "road_load", "torque_curve", "hybrid",
+                        "brake_force_caps_n", "service_brake_mu")
+    for field in challenge_fields:
         for ident, row in mutated.items():
             value = row[field]
             if not value:
@@ -156,13 +170,13 @@ def challenge(runtime):
                 value["samples"][0][1] += 100.0
             elif field == "torque_curve":
                 value[0][1] += 100.0
-            elif field == "road_load":
+            elif field in ("road_load", "brake_force_caps_n"):
                 value[0] += 100.0
             else:
                 row[field] += 1.0
             expected.add((ident, field))
             break
-    if len(expected) != 4:
+    if len(expected) != len(challenge_fields):
         raise ValueError("one or more mutation controls have no runtime examples")
     for ident, profile in read(ASSETS / "bulk_vehicle_specs.json").items():
         if "reverse_ratio" in profile:

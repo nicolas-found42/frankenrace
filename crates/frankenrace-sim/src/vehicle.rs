@@ -54,6 +54,10 @@ pub struct RunningGear {
     /// Forward road speed at which the factory governor cuts propulsion, in m/s.
     pub governed_speed_mps: Option<f64>,
     pub tire_mu: f64,
+    /// Effective pavement service-braking coefficient fitted to a straight stop.
+    pub service_brake_mu: Option<f64>,
+    /// Stock forward-axis brake force ceilings in N: front, rear and rear parking brake.
+    pub brake_force_caps_n: Option<[f64; 3]>,
     /// Lateral peak coefficient, with the longitudinal coefficient as fallback.
     pub lateral_mu: Option<f64>,
     /// Front and rear load-normalized lateral force slopes in rad⁻¹.
@@ -94,6 +98,12 @@ struct Fields {
     governed_speed_mps: Option<f64>,
     drag_area_m2: Option<f64>,
     tire_mu: Option<f64>,
+    service_brake_mu: Option<f64>,
+    front_brake_torque_nm: Option<f64>,
+    rear_brake_torque_nm: Option<f64>,
+    handbrake_torque_nm: Option<f64>,
+    front_tire_radius_m: Option<f64>,
+    rear_tire_radius_m: Option<f64>,
     lateral_mu: Option<f64>,
 }
 
@@ -193,6 +203,8 @@ impl RunningGear {
             road_load: None,
             governed_speed_mps: None,
             tire_mu: 1.0,
+            service_brake_mu: None,
+            brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
             drive_efficiency: 0.90,
@@ -344,6 +356,32 @@ impl RunningGear {
         if let Some(mu) = f.lateral_mu {
             self.lateral_mu = Some(mu);
         }
+        if let Some(mu) = f.service_brake_mu.filter(|mu| mu.is_finite() && *mu > 0.0) {
+            self.service_brake_mu = Some(mu);
+        }
+        if !self.is_motorcycle
+            && let (Some(front), Some(rear), Some(parking), Some(front_radius), Some(rear_radius)) = (
+                f.front_brake_torque_nm,
+                f.rear_brake_torque_nm,
+                f.handbrake_torque_nm,
+                f.front_tire_radius_m,
+                f.rear_tire_radius_m,
+            )
+            && [front, rear, parking, front_radius, rear_radius]
+                .iter()
+                .all(|value| value.is_finite() && *value > 0.0)
+        {
+            // A qualified row describes two wheels on each axle. Radius and
+            // brake torque come from the same source and construction.
+            let caps = [
+                2.0 * front / front_radius,
+                2.0 * rear / rear_radius,
+                2.0 * parking / rear_radius,
+            ];
+            if caps.iter().all(|cap| cap.is_finite()) && (caps[0] + caps[1]).is_finite() {
+                self.brake_force_caps_n = Some(caps);
+            }
+        }
         if f.power_kw.is_some()
             || f.torque_nm.is_some()
             || f.power_rpm.is_some()
@@ -475,6 +513,27 @@ mod tests {
             .unwrap()
             .running_gear();
         assert!(!nike.electric_drive);
+    }
+
+    #[test]
+    fn gt4_stock_brake_limits_use_two_wheels_and_their_own_axle_radii() {
+        let catalog = car_catalog();
+        let enrolled = catalog.cars.iter().filter(|car| {
+            car.id.starts_with("gran-turismo-4/") && car.running_gear().brake_force_caps_n.is_some()
+        });
+        assert_eq!(enrolled.count(), 727);
+        let m3 = catalog.by_id("gran-turismo-4/gt4_bmw_0003").unwrap().running_gear();
+        let [front, rear, parking] = m3.brake_force_caps_n.unwrap();
+        for (actual, expected) in [
+            (front, 2.0 * 5879.99951171875 / 0.32309997),
+            (rear, 2.0 * 3723.99951171875 / 0.33659998),
+            (parking, 2.0 * 5879.99951171875 / 0.33659998),
+        ] {
+            assert!((actual - expected).abs() < 0.005);
+        }
+        let viper = catalog.by_id("midnight-club-3-remix/mc3_vp_viper_03").unwrap().running_gear();
+        assert_eq!(viper.brake_force_caps_n, None);
+        assert_eq!(viper.service_brake_mu, Some(1.042));
     }
 
     #[test]

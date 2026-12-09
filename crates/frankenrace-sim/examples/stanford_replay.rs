@@ -99,6 +99,8 @@ impl Chassis {
             governed_speed_mps: None,
             rolling_coeff: 0.013,
             tire_mu: 1.0,
+            service_brake_mu: None,
+            brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
             drive_efficiency: 0.90,

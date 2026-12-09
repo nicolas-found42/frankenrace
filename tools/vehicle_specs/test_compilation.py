@@ -6,6 +6,8 @@ from pathlib import Path
 
 from check_federal_receipts import EVIDENCE, epa, read
 from compile_profiles import check_engine, compile_profiles, unique_keys
+from toyota.lineage import STEERING_FIELD
+from toyota.lineage import replay as replay_toyota
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("vehicle_input_checks", ROOT / "scripts/verify-vehicle-inputs.py")
@@ -104,6 +106,38 @@ class CompileTests(unittest.TestCase):
             record["field_sources"]["torque_nm"][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.build(("oem-engine", {"stock": record}))
+
+    def test_toyota_steering_is_tied_to_exact_grade_replay(self):
+        original = read(EVIDENCE / "toyota/accepted.json")
+        catalog = read(ROOT / "assets/cars/catalog.json")["cars"]
+        published = read(ROOT / "assets/vehicle_specs.json")
+        expected, _ = replay_toyota(
+            catalog, read(EVIDENCE / "toyota/receipt.json"), read(ROOT / "assets/gt_stock.json"), published,
+            read(EVIDENCE / "toyota/steering-controls.json")["same_market_period_radius_checks"],
+        )
+        ident = next(key for key, row in original.items() if STEERING_FIELD in row)
+        compile_profiles(catalog, published, [("toyota", original)], expected)
+        for alteration in ("lock", "unit", "radius", "basis", "source", "missing"):
+            rows = copy.deepcopy(original)
+            row = rows[ident]
+            receipt = row["field_sources"][STEERING_FIELD]
+            if alteration == "lock":
+                row[STEERING_FIELD] += 0.001
+                receipt["value"] = row[STEERING_FIELD]
+            elif alteration == "unit":
+                receipt["unit"] = "deg"
+            elif alteration == "radius":
+                receipt["inputs"][0]["outer_tire_center_radius_m"] += 0.1
+            elif alteration == "basis":
+                receipt["radius_basis"] = "outer body envelope"
+            elif alteration == "source":
+                receipt["inputs"][0]["url"] = "https://toyota.jp/ucar/wrong-grade/"
+            else:
+                rows.pop(ident)
+            with self.subTest(alteration=alteration), self.assertRaises(ValueError):
+                compile_profiles(catalog, published, [("toyota", rows)], expected)
+        with self.assertRaises(ValueError):
+            compile_profiles(catalog, published, [("nissan", {ident: original[ident]})], expected)
 
 
 if __name__ == "__main__":

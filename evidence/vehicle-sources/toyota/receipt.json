@@ -729,7 +729,7 @@
           "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011582/"
         }
       ],
-      "sha256": "f7a7cd5f6c54b035099fc069a667325098aa78371fd1a9ace2f057424e2d55df",
+      "sha256": "63bc912f06e55ba9c462f122d89f0d11b9ffab30859a6026556907b6e8cd2010",
       "source_grade_rows": 231,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/"
     },
@@ -934,25 +934,25 @@
           "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001991/"
         }
       ],
-      "sha256": "f11dfedfadd93c099c827d21ed42041ee3b1c217056ad3a48d2a61d7fbdd8428",
+      "sha256": "2326f009b083cf6ef02877662440eecca875ee77c74411959a69f5d41b3e803e",
       "source_grade_rows": 132,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/"
     },
     "Celica": {
       "rows": [],
-      "sha256": "11acd12cdc6645b237fb5eee3e902c6cb4bbb7673e631a61d589aef3502759b2",
+      "sha256": "958def8b520a24d1291630575df2be83b543524b38e4df48be8e14110e05c15d",
       "source_grade_rows": 143,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA/"
     },
     "Celica XX": {
       "rows": [],
-      "sha256": "d87172e2b6a5a15fb0d3ee6584b82103c48d956488910b5e4dfcb0b960804ac4",
+      "sha256": "cc39e8cefa8f38a29d099ee2471648eebbe1b6e5e3a53e25e692bcefbe7392fb",
       "source_grade_rows": 0,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA_XX/"
     },
     "Corolla Levin": {
       "rows": [],
-      "sha256": "ae9fc38c86ce1b18f3fe47cb9881439777401fd0555fd539f24b6dc1845b04cd",
+      "sha256": "ef5f1c379d56aa70accd8878ad470bb6b3f8f58e003a1ba0969eb955e5053df6",
       "source_grade_rows": 111,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-COROLLA_LEVIN/"
     },
@@ -995,19 +995,19 @@
           "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
         }
       ],
-      "sha256": "a37b469fc95196904d359f815d53a9f1978826c5cd4e867fae6af094acdcbcaa",
+      "sha256": "e14fe3856c8240753d04bc4655338154654c514a540b4935620aa31ef1752b70",
       "source_grade_rows": 202,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/"
     },
     "Sports 800": {
       "rows": [],
-      "sha256": "0ac84f880876814adb591d69c98b47c1f709652b4fe4cbe0d422ecfb2c18480a",
+      "sha256": "7dce9eea76de904d49cad5315b19313e98d032da6d9d49e3c0143bbf15ca895c",
       "source_grade_rows": 0,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPORTS_800/"
     },
     "Sprinter Trueno": {
       "rows": [],
-      "sha256": "feb20c3e2646c946d2a755ab9df2a6b2e6d202fa266eca237b38f4cb9076747b",
+      "sha256": "4855eb3b6a4ed56b50b4f647bbec7c6b5c971073b90e2d3ba5611895afa942ed",
       "source_grade_rows": 111,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/"
     },
@@ -1050,7 +1050,7 @@
           "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/"
         }
       ],
-      "sha256": "863420de3c12edfc38fba1209c8f4602744a2f7412a1eea29e359f3bc406e082",
+      "sha256": "8cf3fdb39eb4944de8ccb5edad1d0e2d0cefbd8f2bf7805db706695898cf7246",
       "source_grade_rows": 10,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/"
     },
@@ -1084,13 +1084,13 @@
           "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-WILL_VS/200104/1009828/"
         }
       ],
-      "sha256": "d491bc8c65fb39954bb51e79a3aff38b66dfb266eb8aaf8ad625c6985e474bc1",
+      "sha256": "78cd1320cfc6ad0b63bba5626d8b0da52b9e0cf9f68a0e1cf3556b9621dbc976",
       "source_grade_rows": 17,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-WILL_VS/"
     },
     "bB": {
       "rows": [],
-      "sha256": "062f413dc09edc8b78f364e05c03c2f5d71e5d9a21ad041ca30c425b52d5f15a",
+      "sha256": "5343834b5ba76a9db30bcd7af242a97944f72dc4f6909b90dcf33cef2883e0a2",
       "source_grade_rows": 0,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-BB/"
     },
@@ -1259,7 +1259,7 @@
           "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011151/"
         }
       ],
-      "sha256": "f527255c63103e25415402bd833f377c6034ee3bd2594725aa2aaf8175e9702a",
+      "sha256": "0bf40aca3defa9c5b983153698c374d69beb78a21a7c7c2e643aa0a180a37207",
       "source_grade_rows": 116,
       "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/"
     }
@@ -1811,12 +1811,16 @@
       "final_drive": "2.814",
       "grade": "ＧＴ－ＦＯＵＲ",
       "month": "200209",
+      "rear_steering_mentioned": false,
       "reverse_ratio": "3.141",
-      "sha256": "f315f277a9e30a6a48e6318c17139f017fd0816dfa664b449fc1be045c5f7903",
+      "sha256": "7c8af2524e848334e7a67e76c779180cb1845904806e3427eb31bb17020e7d45",
+      "steering_type": "パワーアシスト付きラック＆ピニオン",
       "tracks_mm": "1505/1505mm",
       "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "turning_radius_m": "5.6m",
       "type": "LA-ST246W",
-      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/"
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/",
+      "wheelbase_mm": "2700mm"
     },
     "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/": {
       "curb_mass": "1020kg",
@@ -1825,12 +1829,16 @@
       "final_drive": "4.237",
       "grade": "１．５Ｓ",
       "month": "200205",
+      "rear_steering_mentioned": false,
       "reverse_ratio": "2.343",
-      "sha256": "dee2416a99c4984fd2c46f639d887955094b6b639248067fa29e793d6f68c552",
+      "sha256": "bd5af996ee5cb20ddfc3e387ffdaf91195db9c347f0c1dd2519ac0fb5d45a789",
+      "steering_type": "パワーアシスト付きラック＆ピニオン",
       "tracks_mm": "1455/1435mm",
       "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "turning_radius_m": "5.3m",
       "type": "UA-NCP61",
-      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/"
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+      "wheelbase_mm": "2370mm"
     },
     "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011148/": {
       "curb_mass": "1100kg",
@@ -1839,12 +1847,34 @@
       "final_drive": "4.237",
       "grade": "１．５Ｓ",
       "month": "200205",
+      "rear_steering_mentioned": false,
       "reverse_ratio": "2.343",
-      "sha256": "59923ce48ad2cc0e69de141288a889ee1ea6d2ae62dcbadc539d109e68d1d20b",
+      "sha256": "4114fb6ba41f3802cc2d3eeb33c4a9dcfab653b32464bed120f85d315d7dd5e9",
+      "steering_type": "パワーアシスト付きラック＆ピニオン",
       "tracks_mm": "1450/1420mm",
       "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "turning_radius_m": "5.3m",
       "type": "UA-NCP65",
-      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011148/"
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011148/",
+      "wheelbase_mm": "2370mm"
+    },
+    "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/": {
+      "curb_mass": "1290kg",
+      "doors": "5ドア",
+      "drive": "FF",
+      "final_drive": "4.113",
+      "grade": "Ｇツーリングセレクション",
+      "month": "200309",
+      "rear_steering_mentioned": false,
+      "reverse_ratio": "‐",
+      "sha256": "5767ba297f40aca059bd0c2e7c9a5b9de5bf16d96504e0573b1b6c315abf574a",
+      "steering_type": "パワーアシスト付きラック＆ピニオン",
+      "tracks_mm": "1505/1480mm",
+      "transmission": "電子制御式無段変速",
+      "turning_radius_m": "5.1m",
+      "type": "ZA-NHW20",
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/",
+      "wheelbase_mm": "2700mm"
     },
     "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/": {
       "curb_mass": "1250kg",
@@ -1853,12 +1883,16 @@
       "final_drive": "2.962",
       "grade": "Ｓ",
       "month": "200208",
+      "rear_steering_mentioned": false,
       "reverse_ratio": "3.272",
-      "sha256": "0d54cb4ba47493f4cd6cb254bd447950a74f8237cf7f25c0528d13d687c97672",
+      "sha256": "74a72f99e97cb7fa88186a55b063a6d186131ef79f85c332ba8c0c47dd636197",
+      "steering_type": "パワーアシスト付きラック＆ピニオン",
       "tracks_mm": "1515/1495mm",
       "transmission": "電子制御式4速オートマチック(ECT)",
+      "turning_radius_m": "5.4m",
       "type": "UA-ZZE136",
-      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/"
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+      "wheelbase_mm": "2600mm"
     },
     "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/": {
       "curb_mass": "1320kg",
@@ -1867,12 +1901,16 @@
       "final_drive": "4.237",
       "grade": "Ｓ",
       "month": "200208",
+      "rear_steering_mentioned": false,
       "reverse_ratio": "2.343",
-      "sha256": "309aaaee6adc92c29e8c6164392e980698b465a0d480b7abaa20ea2af748a78d",
+      "sha256": "e825a0ee8c0d4f2e47434998cb294dc230c9d83553318c095f0b385435d205bb",
+      "steering_type": "パワーアシスト付きラック＆ピニオン",
       "tracks_mm": "1515/1500mm",
       "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "turning_radius_m": "5.4m",
       "type": "UA-ZZE138",
-      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/"
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/",
+      "wheelbase_mm": "2600mm"
     }
   }
 }

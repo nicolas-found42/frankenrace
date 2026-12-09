@@ -47,12 +47,8 @@ impl Barriers {
     }
 
     pub fn limit(&self, station: f64, lat: f64) -> f64 {
-        if self.has_dijon_pit_bay && lat > 0.0 && (station >= 257.0 || station <= 13.0) {
-            return if (280.3..=307.8).contains(&station) {
-                105.0
-            } else {
-                259.0
-            };
+        if let Some(width) = self.pit_limit(station, lat) {
+            return width;
         }
         let floor_s = station.floor();
         let i = (floor_s as isize).rem_euclid(TRACK_N as isize) as usize;
@@ -60,6 +56,57 @@ impl Barriers {
         let u = station - floor_s;
         side[i] * (1.0 - u) + side[(i + 1) % TRACK_N] * u
     }
+
+    fn pit_limit(&self, station: f64, lat: f64) -> Option<f64> {
+        (self.has_dijon_pit_bay && lat > 0.0 && (station >= 257.0 || station <= 13.0)).then(|| {
+            if (280.3..=307.8).contains(&station) {
+                105.0
+            } else {
+                259.0
+            }
+        })
+    }
+
+    fn wall_segment(&self, track: &TrackData, at: &TrackQuery, side: f64) -> Option<WallSegment> {
+        if self.pit_limit(at.s, at.lat).is_some() {
+            return None;
+        }
+        let floor = at.s.floor();
+        let i = (floor as isize).rem_euclid(TRACK_N as isize) as usize;
+        let j = (i + 1) % TRACK_N;
+        if self.pit_limit(i as f64, at.lat).is_some() || self.pit_limit(j as f64, at.lat).is_some()
+        {
+            return None;
+        }
+        let widths = &self.sides[usize::from(at.lat > 0.0)];
+        if widths[i] == widths[j] {
+            return None;
+        }
+        // The offset endpoints are the same ones used to draw the corridor.
+        let x = track.pts_x[i] + side * widths[i] * track.norm_x[i];
+        let y = track.pts_y[i] + side * widths[i] * track.norm_y[i];
+        let dx = track.pts_x[j] + side * widths[j] * track.norm_x[j] - x;
+        let dy = track.pts_y[j] + side * widths[j] * track.norm_y[j] - y;
+        let length = dx.hypot(dy);
+        // On a tight bend a large offset can fold the wall chord back over
+        // the track. It no longer defines a forward-oriented side boundary.
+        if length <= 1e-9 || dx * at.tx + dy * at.ty <= length * 1e-6 {
+            return None;
+        }
+        Some(WallSegment {
+            x,
+            y,
+            nx: side * dy / length,
+            ny: -side * dx / length,
+        })
+    }
+}
+
+struct WallSegment {
+    x: f64,
+    y: f64,
+    nx: f64,
+    ny: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -143,7 +190,11 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         1.0
     };
     let grid_s = TRACK_N as f64 - 4.2 * scale - grid_index as f64 * 2.4 * scale;
-    let grid_lane = if grid_index.is_multiple_of(2) { -26.0 } else { 26.0 };
+    let grid_lane = if grid_index.is_multiple_of(2) {
+        -26.0
+    } else {
+        26.0
+    };
     let (x, y, angle) = ffi::track_sample_at_s(track, grid_s, grid_lane);
     let info = ffi::track_query(track, x, y, grid_s.floor() as i32);
     CarState {
@@ -199,6 +250,7 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         stall_index: grid_index as i32,
         ai_ticks: 0,
         ai_orders: 0,
+        ai_reverse_started_s: None,
         body_roll: 0.0,
         heave: 0.0,
         impact_at: -10.0,
@@ -225,25 +277,56 @@ pub fn step_car_dynamics(
     sector_cap: f64,
     dt: f64,
 ) -> CarBasis {
+    step_car_on_surface(
+        car,
+        track,
+        TrackSurface {
+            barriers,
+            route: None,
+        },
+        gear,
+        slipstream,
+        sector_cap,
+        dt,
+    )
+}
+
+pub(crate) struct TrackSurface<'a> {
+    pub barriers: &'a Barriers,
+    pub route: Option<&'a crate::track_catalog::RouteSpec>,
+}
+
+pub(crate) fn step_car_on_surface(
+    car: &mut CarState,
+    track: &TrackData,
+    surface: TrackSurface<'_>,
+    gear: &RunningGear,
+    slipstream: f64,
+    sector_cap: f64,
+    dt: f64,
+) -> CarBasis {
     let pre = ffi::track_query(track, car.x, car.y, car.seg_idx);
     car.seg_idx = pre.seg_idx;
     car.s = pre.s;
     car.lat = pre.lat;
-    car.on_grass = if barriers.is_dijon() {
+    car.on_grass = if surface.barriers.is_dijon() {
         pre.lat.abs() > ROAD_HALF_W + 6.0
     } else {
-        pre.lat.abs() > barriers.limit(pre.s, pre.lat) - 2.0
+        pre.lat.abs() > surface.barriers.limit(pre.s, pre.lat) - 2.0
     };
 
-    crate::dynamics::advance(
-        car,
-        gear,
+    let gradient = surface
+        .route
+        .map_or([0.0; 2], |route| route.gradient_at(pre.s));
+    car.dynamics.road_station = Some(pre.s);
+    let road = crate::dynamics::Road::new(
         car.grip,
         car.on_grass,
         slipstream,
         sector_cap / WORLD_UNITS_PER_METER,
-        dt,
+        gradient,
     );
+    crate::dynamics::advance_on_road(car, gear, road, dt);
     let (nfy, nfx) = car.angle.sin_cos();
     let (nrx, nry) = (-nfy, nfx);
     let abs_lat = car.v_lat.abs();
@@ -325,52 +408,79 @@ pub fn resolve_barrier_collision(
     fx: &mut Effects,
     rng: &mut Rng,
 ) -> (TrackQuery, f64) {
+    car.dynamics.wall_strike = None;
     let tk = ffi::track_query(track, car.x, car.y, car.seg_idx);
     car.seg_idx = tk.seg_idx;
     car.s = tk.s;
     car.lat = tk.lat;
-    let ext = (basis.nfx * tk.nx + basis.nfy * tk.ny).abs()
-        * (gear.length_m * WORLD_UNITS_PER_METER * 0.5)
-        + (basis.nrx * tk.nx + basis.nry * tk.ny).abs()
-            * (gear.width_m * WORLD_UNITS_PER_METER * 0.5);
-    let max_lat = barriers.limit(tk.s, tk.lat) - ext;
-    if tk.lat.abs() <= max_lat {
+    let side = if tk.lat >= 0.0 { 1.0 } else { -1.0 };
+    let wall = barriers.wall_segment(track, &tk, side);
+    let (nx, ny) = wall
+        .as_ref()
+        .map_or((-side * tk.nx, -side * tk.ny), |wall| (wall.nx, wall.ny));
+    let (tx, ty) = (-ny, nx);
+    let contact = crate::barrier_impact::WallContact::new(
+        basis.nfx * nx + basis.nfy * ny,
+        basis.nfx * tx + basis.nfy * ty,
+        gear.length_m,
+        gear.width_m,
+    );
+    let scale = WORLD_UNITS_PER_METER;
+    let penetration = if let Some(wall) = wall {
+        let separation = (car.x - wall.x) * nx + (car.y - wall.y) * ny;
+        contact.extent_m * scale - separation
+    } else {
+        tk.lat.abs() - (barriers.limit(tk.s, tk.lat) - contact.extent_m * scale)
+    };
+    if penetration <= 0.0 {
         return (tk, 0.0);
     }
 
-    let sign = if tk.lat >= 0.0 { 1.0 } else { -1.0 };
-    let pen = tk.lat.abs() - max_lat;
-    car.x -= tk.nx * sign * (pen + 0.5);
-    car.y -= tk.ny * sign * (pen + 0.5);
-    car.lat = sign * max_lat;
-    let vn = (car.vx * tk.nx + car.vy * tk.ny) * sign;
-    if vn <= 0.0 {
+    car.x += nx * penetration;
+    car.y += ny * penetration;
+    let tk = ffi::track_query(track, car.x, car.y, tk.seg_idx);
+    car.seg_idx = tk.seg_idx;
+    car.s = tk.s;
+    car.lat = tk.lat;
+    let Some(impact) = contact.resolve(
+        (car.vx * nx + car.vy * ny) / scale,
+        (car.vx * tx + car.vy * ty) / scale,
+        car.ang_vel,
+        gear.operating_mass_kg(),
+        gear.yaw_inertia_kg_m2(),
+    ) else {
         return (tk, 0.0);
-    }
-
-    let vt = car.vx * tk.tx + car.vy * tk.ty;
-    let bounce_vn = -vn * 0.48 * sign;
-    let scraped_vt = vt * 0.84;
-    car.vx = tk.tx * scraped_vt + tk.nx * bounce_vn;
-    car.vy = tk.ty * scraped_vt + tk.ny * bounce_vn;
+    };
+    car.vx += scale * (nx * impact.delta_normal_mps + tx * impact.delta_tangent_mps);
+    car.vy += scale * (ny * impact.delta_normal_mps + ty * impact.delta_tangent_mps);
+    car.ang_vel += impact.delta_yaw_rad_s;
     car.speed = car.vx.hypot(car.vy);
-    let diff = norm_angle(tk.ty.atan2(tk.tx) - car.angle);
-    if diff.abs() < PI * 0.65 {
-        car.angle = norm_angle(car.angle + diff * 0.24);
-    }
-    let impact_norm = (vn / 320.0).clamp(0.0, 1.0);
+    car.v_fwd = car.vx * basis.nfx + car.vy * basis.nfy;
+    car.v_lat = car.vx * basis.nrx + car.vy * basis.nry;
+    let point_world_m = [
+        car.x / scale + tx * impact.contact_tangent_m - nx * contact.extent_m,
+        car.y / scale + ty * impact.contact_tangent_m - ny * contact.extent_m,
+    ];
+    car.dynamics.wall_strike = Some(crate::barrier_impact::WallStrike {
+        point_world_m,
+        inward_normal_world: [nx, ny],
+        approaching_mps: impact.approaching_mps,
+        normal_impulse_ns: gear.operating_mass_kg() * impact.delta_normal_mps,
+        tangent_impulse_ns: gear.operating_mass_kg() * impact.delta_tangent_mps,
+        angular_impulse_z_nms: gear.yaw_inertia_kg_m2() * impact.delta_yaw_rad_s,
+    });
+    let impact_norm = (impact.approaching_mps * scale / 320.0).clamp(0.0, 1.0);
     if impact_norm <= 0.1 {
         return (tk, 0.0);
     }
 
-    let hit_x = car.x + tk.nx * sign * ext;
-    let hit_y = car.y + tk.ny * sign * ext;
+    let [hit_x, hit_y] = point_world_m.map(|v| v * scale);
     for sp in 0..7 {
         fx.spawn_particle(
             hit_x,
             hit_y,
-            -tk.nx * sign * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
-            -tk.ny * sign * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
+            nx * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
+            ny * (60.0 + rng.next_f64() * 140.0) + (rng.next_f64() - 0.5) * 140.0,
             2.5 + rng.next_f64() * 2.0,
             0.26,
             if sp % 2 == 0 {
@@ -381,4 +491,138 @@ pub fn resolve_barrier_collision(
         );
     }
     (tk, impact_norm)
+}
+
+#[cfg(test)]
+mod barrier_tests {
+    use super::*;
+    use crate::{CAR_DEFS, car_catalog};
+
+    fn straight_track() -> TrackData {
+        let segment = 3.0 * WORLD_UNITS_PER_METER;
+        let edge = (TRACK_N / 4) as f64 * segment;
+        let mut track = TrackData {
+            seg_len: segment,
+            total_len: TRACK_N as f64 * segment,
+            max_x: edge,
+            max_y: edge,
+            ..Default::default()
+        };
+        for i in 0..TRACK_N {
+            let d = (i % (TRACK_N / 4)) as f64 * segment;
+            let (x, y, tx, ty) = match i / (TRACK_N / 4) {
+                0 => (d, 0.0, 1.0, 0.0),
+                1 => (edge, d, 0.0, 1.0),
+                2 => (edge - d, edge, -1.0, 0.0),
+                _ => (0.0, edge - d, 0.0, -1.0),
+            };
+            track.pts_x[i] = x;
+            track.pts_y[i] = y;
+            track.tan_x[i] = tx;
+            track.tan_y[i] = ty;
+            track.norm_x[i] = -ty;
+            track.norm_y[i] = tx;
+        }
+        track
+    }
+
+    #[test]
+    fn tapered_barriers_project_and_resolve_with_the_same_inward_normal() {
+        let track = straight_track();
+        let scale = WORLD_UNITS_PER_METER;
+        let mut gear = car_catalog().cars[0].running_gear();
+        gear.is_motorcycle = false;
+        gear.length_m = 4.0;
+        gear.width_m = 1.8;
+        let basis = CarBasis {
+            nfx: 1.0,
+            nfy: 0.0,
+            nrx: 0.0,
+            nry: 1.0,
+            abs_lat: 0.0,
+        };
+
+        for slope in [-0.1_f64, 0.0, 0.1] {
+            let widths = (0..TRACK_N)
+                .map(|i| (12.0 + (3.0 * i as f64 - 120.0) * slope).clamp(5.0, 20.0) * scale)
+                .collect();
+            let barriers = Barriers::from_symmetric(widths, false);
+            for side in [-1.0, 1.0] {
+                let mut car = create_car(&track, CAR_DEFS[0], 0);
+                car.x = 120.25 * scale;
+                car.y = side * 11.25 * scale;
+                car.angle = 0.0;
+                car.vx = 20.0 * scale;
+                car.vy = 0.0;
+                car.seg_idx = 40;
+                let start_x = car.x;
+                let (sample, _) = resolve_barrier_collision(
+                    &mut car,
+                    &track,
+                    &barriers,
+                    &gear,
+                    &basis,
+                    &mut Effects::default(),
+                    &mut Rng::new(1),
+                );
+                let expected = ffi::track_query(&track, car.x, car.y, sample.seg_idx);
+                assert_eq!(car.s, expected.s);
+                assert_eq!(sample.s, expected.s);
+                assert_eq!(sample.lat, expected.lat);
+                let hypot = slope.hypot(1.0);
+                let nx = slope / hypot;
+                let ny = -side / hypot;
+                let clearance = (car.x / scale - 120.0) * nx + (car.y / scale - side * 12.0) * ny;
+                let extent = 0.5 * (gear.length_m * nx.abs() + gear.width_m * ny.abs());
+                assert!((clearance - extent).abs() < 1e-10, "{slope}, {side}");
+                if slope < 0.0 {
+                    assert!(car.x < start_x && car.vx < 20.0 * scale);
+                    assert!(car.vy * side < 0.0);
+                    let strike = car.dynamics.wall_strike.unwrap();
+                    assert!((strike.approaching_mps + 20.0 * nx).abs() < 1e-10);
+                } else {
+                    assert_eq!(car.vx, 20.0 * scale);
+                    assert_eq!(car.vy, 0.0);
+                    assert!(car.dynamics.wall_strike.is_none());
+                    if slope == 0.0 {
+                        assert_eq!(car.x, start_x);
+                    } else {
+                        assert!(car.x > start_x);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pit_step_and_folded_offset_keep_centerline_projection() {
+        let mut track = straight_track();
+        let mut widths = vec![200.0; TRACK_N];
+        widths[40] = 200.0;
+        widths[41] = 240.0;
+        widths[280] = 220.0;
+        widths[281] = 240.0;
+        let barriers = Barriers::from_symmetric(widths, true);
+        let pit = TrackQuery {
+            s: 280.31,
+            lat: 1.0,
+            ..Default::default()
+        };
+        assert_eq!(barriers.limit(280.29, 1.0), 259.0);
+        assert_eq!(barriers.limit(pit.s, pit.lat), 105.0);
+        assert!(barriers.wall_segment(&track, &pit, 1.0).is_none());
+        let mouth = TrackQuery { s: 13.01, ..pit };
+        assert!(barriers.wall_segment(&track, &mouth, 1.0).is_none());
+
+        track.norm_x[41] = -1.0;
+        track.norm_y[41] = 0.0;
+        let folded = TrackQuery {
+            s: 40.5,
+            lat: 1.0,
+            tx: 1.0,
+            ny: 1.0,
+            ..Default::default()
+        };
+        assert!(barriers.wall_segment(&track, &folded, 1.0).is_none());
+    }
 }

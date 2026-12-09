@@ -3,6 +3,7 @@
 import argparse
 import html as html_lib
 import json
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -21,6 +22,10 @@ BASE = (
 )
 DATA = BASE + "family_tree/js/family_tree.js"
 RETAIL = "https://toyota.jp"
+STEERING_METHOD = "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1"
+REAR_STEERING = re.compile(
+    r"4\s*WS|四輪操舵|4輪操舵|後輪操舵|rear.wheel.steer", re.IGNORECASE
+)
 
 
 def key(s):
@@ -192,11 +197,10 @@ def html_label(text, name):
 
 
 def retail_grade(value):
-    return "".join(
-        char
-        for char in unicodedata.normalize("NFKC", value).casefold()
-        if char.isalnum()
+    value = unicodedata.normalize("NFKC", value).replace(
+        "ツーリングセレクション", " Touring Selection"
     )
+    return "".join(char for char in value.casefold() if char.isalnum())
 
 
 def grade_label(car, family):
@@ -307,6 +311,7 @@ RETAIL_FIELDS = {
     "final_drive": "最終減速比, dimensionless",
     "reverse_ratio": "後退, dimensionless positive reverse magnitude",
 }
+STEERING_FIELD = "steering_lock_rad"
 
 
 def retail_detail(row):
@@ -335,6 +340,12 @@ def retail_detail(row):
         "drive": drivetrain.get("駆動方式"),
         "transmission": drivetrain.get("トランスミッション"),
         "tracks_mm": data.get("トレッド前／後"),
+        "wheelbase_mm": data.get("ホイールベース ※1"),
+        "turning_radius_m": drivetrain.get("最小回転半径"),
+        "steering_type": drivetrain.get("ステアリング形式"),
+        "rear_steering_mentioned": bool(
+            REAR_STEERING.search(unicodedata.normalize("NFKC", body))
+        ),
         "curb_mass": data.get("車両重量"),
         "final_drive": drivetrain.get("最終減速比"),
         "reverse_ratio": drivetrain.get("後退"),
@@ -343,6 +354,8 @@ def retail_detail(row):
 
 def retail_gearbox(label):
     text = unicodedata.normalize("NFKC", label or "")
+    if "無段変速" in text:
+        return "CVT"
     number = re.search(r"([1-9])速", text)
     if not number:
         return None
@@ -392,6 +405,65 @@ def detail_fields(pages):
         and values[0][field] is not None
         and len({value[field] for value in values}) == 1
     }
+
+
+def measured_si(value, unit):
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)" + unit, value or "")
+    return float(match[1]) if match else None
+
+
+def steering_geometry(turn_radius, wheelbase, front_track, rear_track):
+    """Invert the outdoor outer-front-tire-center circle into a bicycle angle."""
+    if not (turn_radius > wheelbase > 0 and front_track > 0 and rear_track > 0):
+        return None
+    rear_center = (
+        math.sqrt((turn_radius - wheelbase) * (turn_radius + wheelbase))
+        - front_track / 2
+    )
+    if rear_center <= front_track / 2 or rear_center + rear_track / 2 >= turn_radius:
+        return None
+    return {
+        "outer_tire_center_radius_m": turn_radius,
+        "wheelbase_m": wheelbase,
+        "front_track_m": front_track,
+        "rear_track_m": rear_track,
+        "rear_axle_center_radius_m": rear_center,
+        "virtual_steer_rad": math.atan2(wheelbase, rear_center),
+        "ideal_inner_deg": math.degrees(
+            math.atan2(wheelbase, rear_center - front_track / 2)
+        ),
+        "ideal_outer_deg": math.degrees(
+            math.atan2(wheelbase, rear_center + front_track / 2)
+        ),
+    }
+
+
+def steering_fields(car, pages, field_wheelbase):
+    if not pages or not field_wheelbase or REAR_STEERING.search(car["name"]):
+        return []
+    values = []
+    for page in pages:
+        wheelbase_mm = measured_si(page.get("wheelbase_mm"), "mm")
+        radius = measured_si(page.get("turning_radius_m"), "m")
+        tracks = detail_fields([page])
+        steering_type = unicodedata.normalize("NFKC", page.get("steering_type") or "")
+        if (
+            "ラック&ピニオン" not in steering_type
+            or page.get("rear_steering_mentioned") is not False
+            or not radius
+            or not wheelbase_mm
+            or wheelbase_mm / 1000 != field_wheelbase
+            or "front_track_m" not in tracks
+            or "rear_track_m" not in tracks
+        ):
+            return []
+        geometry = steering_geometry(
+            radius, field_wheelbase, tracks["front_track_m"], tracks["rear_track_m"]
+        )
+        if geometry is None:
+            return []
+        values.append({"url": page["url"], **geometry})
+    return values
 
 
 def grade_terms(s):
@@ -554,7 +626,9 @@ def acquire(catalog):
 
 
 def metric_status(field, value, stock, authored):
-    if field in authored:
+    if field in authored or (
+        field == STEERING_FIELD and field in (authored.get("estimated") or {})
+    ):
         return "authored_field_retained"
     if field.startswith("power_") and stock.get("torque_curve"):
         donor = stock.get(field)
@@ -576,7 +650,78 @@ def metric_status(field, value, stock, authored):
     return "accepted"
 
 
-def assess(car, lead, detail, retail_source, stock, authored, retail_details):
+def same_grade_steering_sources(rows, family, controls):
+    names = {retail_grade(row["grade"]) for row in rows}
+    months = {row["month"] for row in rows}
+    return [
+        measurement
+        for measurement in controls
+        if measurement["family"] == family
+        and measurement["month"] in months
+        and retail_grade(measurement["grade"]) in names
+    ]
+
+
+def steering_receipt(geometry, period):
+    return {
+        "value": geometry[0]["virtual_steer_rad"],
+        "unit": "rad",
+        "method_url": STEERING_METHOD,
+        "radius_basis": "outer front tire contact center",
+        "inputs": [
+            {
+                key: item[key]
+                for key in (
+                    "url",
+                    "outer_tire_center_radius_m",
+                    "wheelbase_m",
+                    "front_track_m",
+                    "rear_track_m",
+                )
+            }
+            for item in geometry
+        ],
+        "period_source_urls": sorted({item["source"] for item in period}),
+    }
+
+
+def corroborated_steering_only(car, family, rows, authored, retail_details, controls):
+    """Use the exact retail grade and original period turning geometry only."""
+    if (
+        STEERING_FIELD in authored
+        or STEERING_FIELD in (authored.get("estimated") or {})
+        or not authored.get("references")
+    ):
+        return {}, []
+    launch = same_grade_steering_sources(rows, family, controls)
+    details = [retail_details.get(row["url"], {}) for row in rows]
+    if not launch or not all(
+        matches_detail(row, page) for row, page in zip(rows, details)
+    ):
+        return {}, []
+    steering = steering_fields(car, details, authored.get("wheelbase_m"))
+    radii = {item["outer_tire_center_radius_m"] for item in steering}
+    locks = {item["virtual_steer_rad"] for item in steering}
+    if len(locks) != 1 or radii != {claim["radius_m"] for claim in launch}:
+        return {}, steering
+    return {
+        "source": "Toyota.jp exact JDM grade and original Japanese launch turning geometry",
+        "references": sorted(
+            {
+                STEERING_METHOD,
+                *(row["url"] for row in rows),
+                *(claim["source"] for claim in launch),
+                *authored["references"],
+            }
+        ),
+        "field_sources": {STEERING_FIELD: steering_receipt(steering, launch)},
+        STEERING_FIELD: steering[0]["virtual_steer_rad"],
+    }, steering
+
+
+def assess(
+    car, lead, detail, retail_source, stock, authored, retail_details, steering_controls
+):
     family, node = lead
     day = re.search(r"(\d{4})/\s*(\d{1,2})/", detail.get("detail_release") or "")
     result = {
@@ -599,18 +744,40 @@ def assess(car, lead, detail, retail_source, stock, authored, retail_details):
     covered = original_coverage(picked, rows)
     result["lineage_columns"] = covered
     if not covered:
-        result["status"] = "representative_lineage_columns_do_not_cover_retail_types"
-        return result, {}
+        overlay, steering = corroborated_steering_only(
+            car, family, rows, authored, retail_details, steering_controls
+        )
+        result["steering_geometry"] = steering
+        result["status"] = (
+            "corroborated_period_steering_only"
+            if overlay
+            else "representative_lineage_columns_do_not_cover_retail_types"
+        )
+        return result, overlay
     fields = field_values(covered, detail)
     matched_details = [retail_details.get(row["url"], {}) for row in rows]
     detail_coverage = all(
         matches_detail(row, page) for row, page in zip(rows, matched_details)
     )
     extra = detail_fields(matched_details) if detail_coverage else {}
+    steering = (
+        steering_fields(car, matched_details, fields.get("wheelbase_m"))
+        if detail_coverage
+        else []
+    )
     if detail_coverage and len({row["gearbox"] for row in rows}) != 1:
         extra = {
             field: value for field, value in extra.items() if field.endswith("_track_m")
         }
+    period = same_grade_steering_sources(rows, family, steering_controls)
+    radii = {item["outer_tire_center_radius_m"] for item in steering}
+    conflict = [claim for claim in period if radii and radii != {claim["radius_m"]}]
+    if (
+        steering
+        and not conflict
+        and len({item["virtual_steer_rad"] for item in steering}) == 1
+    ):
+        extra[STEERING_FIELD] = steering[0]["virtual_steer_rad"]
     if "mass_kg" in fields and (
         not detail_coverage
         or any(
@@ -621,6 +788,10 @@ def assess(car, lead, detail, retail_source, stock, authored, retail_details):
         fields.pop("mass_kg")
     result["values"] = fields
     result["additional_grade_values"] = extra
+    result["steering_geometry"] = steering
+    if conflict:
+        result["steering_abstention"] = "conflicting_same_launch_grade_radius"
+        result["steering_conflict_sources"] = conflict
     result["grade_detail_identity"] = "matched" if detail_coverage else "unverified"
     result["donor_values"] = {field: stock.get(field) for field in (*fields, *extra)}
     result["selected_stock_drive"] = sorted({vehicle_drive(row) for row in rows})
@@ -640,11 +811,19 @@ def assess(car, lead, detail, retail_source, stock, authored, retail_details):
     return result, {
         "source": "Toyota 75 Years JDM lineage and Toyota.jp model-grade specifications",
         "references": sorted(
-            {detail["url"], retail_source["url"], *(row["url"] for row in rows)}
+            {
+                detail["url"],
+                retail_source["url"],
+                *(row["url"] for row in rows),
+                *([STEERING_METHOD] if STEERING_FIELD in accepted else []),
+                *(claim["source"] for claim in period if STEERING_FIELD in accepted),
+            }
         ),
         "field_sources": {
             field: f"{detail['url']} — {locators} — {FIELD_COLUMNS[field]}"
             if field in fields
+            else steering_receipt(steering, period)
+            if field == STEERING_FIELD
             else "; ".join(
                 f"{page['url']} — {page['type']} — {RETAIL_FIELDS[field]}"
                 for page in matched_details
@@ -655,7 +834,7 @@ def assess(car, lead, detail, retail_source, stock, authored, retail_details):
     }
 
 
-def replay(catalog, receipts, donor, authored):
+def replay(catalog, receipts, donor, authored, steering_controls=()):
     accepted = {}
     decisions = {}
     for ident, (car, leads) in corpus(catalog, receipts["matching_nodes"]).items():
@@ -677,6 +856,7 @@ def replay(catalog, receipts, donor, authored):
                 donor.get(ident, {}),
                 authored.get(ident, {}),
                 receipts.get("retail_detail_pages", {}),
+                steering_controls,
             )
             report.update(assessment)
             if overlay:
@@ -696,7 +876,7 @@ def replay(catalog, receipts, donor, authored):
                 key
                 for row in accepted.values()
                 for key in row
-                if key in FIELD_COLUMNS or key in RETAIL_FIELDS
+                if key in FIELD_COLUMNS or key in RETAIL_FIELDS or key == STEERING_FIELD
             )
         ),
         "decisions": decisions,
@@ -715,6 +895,9 @@ def main():
     parser.add_argument("mode", choices=["acquire", "replay"])
     parser.add_argument("--receipt", type=Path, default=EVIDENCE / "receipt.json")
     parser.add_argument("--output", type=Path, default=EVIDENCE)
+    parser.add_argument(
+        "--steering-controls", type=Path, default=EVIDENCE / "steering-controls.json"
+    )
     args = parser.parse_args()
     catalog = json.loads((ROOT / "assets/cars/catalog.json").read_text())["cars"]
     if args.mode == "acquire":
@@ -723,7 +906,10 @@ def main():
         receipts = json.loads(args.receipt.read_text())
         donor = json.loads((ROOT / "assets/gt_stock.json").read_text())
         authored = json.loads((ROOT / "assets/vehicle_specs.json").read_text())
-        accepted, audit = replay(catalog, receipts, donor, authored)
+        controls = json.loads(args.steering_controls.read_text())[
+            "same_market_period_radius_checks"
+        ]
+        accepted, audit = replay(catalog, receipts, donor, authored, controls)
         write(args.output / "accepted.json", accepted)
         write(args.output / "qa.json", audit)
 

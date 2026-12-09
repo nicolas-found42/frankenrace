@@ -20,6 +20,7 @@ impl RaceRecorder {
         if !sim.active || sim.replay_open {
             return Ok(());
         }
+        let route = sim.active_route();
         for car in &sim.cars {
             if car.finished || car.pit_phase >= 2 {
                 continue;
@@ -34,6 +35,7 @@ impl RaceRecorder {
             let delta_yaw_rate = car.ang_vel - free_yaw;
             let vx = car.vx / WORLD_UNITS_PER_METER;
             let vy = car.vy / WORLD_UNITS_PER_METER;
+            let road_profile = d.road_station.and_then(|s| route.elevation_and_grade_at(s));
             let sample = json!({
                 "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
                 "route": sim.active_route_id, "driver": car.name,
@@ -41,12 +43,16 @@ impl RaceRecorder {
                 "manual": car.is_player && !sim.auto_drive, "sector": sector + 1,
                 "water": sim.water[sector], "compound": car.compound, "grip": car.grip,
                 "grass": car.on_grass, "yellow": sim.flags[sector] != 0,
+                "road": {"chassis_station": d.road_station,
+                         "centerline_elevation_m": road_profile.map(|(height, _)| height),
+                         "centerline_grade": road_profile.map(|(_, grade)| grade),
+                         "gravity_body_long_mps2": d.gravity_body_long_mps2},
                 "controls": {"steer": car.steer, "throttle": car.throttle, "brake": car.brake,
                              "handbrake": car.handbrake, "reverse": d.reverse_selected},
                 "pose": {"x_m": car.x / WORLD_UNITS_PER_METER, "y_m": car.y / WORLD_UNITS_PER_METER,
                          "heading_rad": car.angle, "yaw_rate_rad_s": car.ang_vel,
                          "vx_world_mps": vx, "vy_world_mps": vy},
-                "contact": {"net_impulse_world_x_ns": mass * (vx - free_vx),
+                "contact": {"wall": d.wall_strike, "net_impulse_world_x_ns": mass * (vx - free_vx),
                             "net_impulse_world_y_ns": mass * (vy - free_vy),
                             "delta_yaw_rate_rad_s": delta_yaw_rate,
                             "net_angular_impulse_z_nms": yaw_inertia_kg_m2 * delta_yaw_rate},
@@ -97,6 +103,39 @@ mod tests {
                 let car = &mut sim.cars[0];
                 car.vx = (car.dynamics.pre_contact_velocity[0] + 2.0) * WORLD_UNITS_PER_METER;
                 car.ang_vel = car.dynamics.pre_contact_velocity[2] - 0.125;
+                // Put the next car into a known oblique strike before recording that frame.
+                let gear = sim.car_model_for(sim.cars[1].name).running_gear();
+                let car = &mut sim.cars[1];
+                let i = 100;
+                let (nx, ny) = (sim.track.norm_x[i], sim.track.norm_y[i]);
+                let width = 8.0 * WORLD_UNITS_PER_METER;
+                let barriers =
+                    crate::physics::Barriers::from_symmetric(vec![width; crate::TRACK_N], false);
+                car.seg_idx = i as i32;
+                car.x = sim.track.pts_x[i] + nx * width;
+                car.y = sim.track.pts_y[i] + ny * width;
+                car.angle = ny.atan2(nx) + 0.6;
+                let (s, c) = car.angle.sin_cos();
+                car.vx = c * 10.0 * WORLD_UNITS_PER_METER;
+                car.vy = s * 10.0 * WORLD_UNITS_PER_METER;
+                car.ang_vel = 0.0;
+                car.dynamics.pre_contact_velocity = [10.0 * c, 10.0 * s, 0.0];
+                let basis = crate::physics::CarBasis {
+                    nfx: c,
+                    nfy: s,
+                    nrx: -s,
+                    nry: c,
+                    abs_lat: 0.0,
+                };
+                crate::physics::resolve_barrier_collision(
+                    car,
+                    &sim.track,
+                    &barriers,
+                    &gear,
+                    &basis,
+                    &mut sim.fx,
+                    &mut sim.rng,
+                );
                 recorder.frame(frame, &sim).unwrap();
                 break;
             }
@@ -136,6 +175,21 @@ mod tests {
                 .abs()
                 < 1e-9
         );
+        let contact = &samples[1]["contact"];
+        let wall = &contact["wall"];
+        let nx = wall["inward_normal_world"][0].as_f64().unwrap();
+        let ny = wall["inward_normal_world"][1].as_f64().unwrap();
+        let jn = wall["normal_impulse_ns"].as_f64().unwrap();
+        let jt = wall["tangent_impulse_ns"].as_f64().unwrap();
+        let spin = wall["angular_impulse_z_nms"].as_f64().unwrap();
+        assert!(jn > 0.0 && spin.abs() > 1.0);
+        assert!(
+            (nx * jn - ny * jt - contact["net_impulse_world_x_ns"].as_f64().unwrap()).abs() < 1e-8
+        );
+        assert!(
+            (ny * jn + nx * jt - contact["net_impulse_world_y_ns"].as_f64().unwrap()).abs() < 1e-8
+        );
+        assert!((spin - contact["net_angular_impulse_z_nms"].as_f64().unwrap()).abs() < 1e-8);
         for (row, car) in samples.iter().zip(sim.cars.iter()) {
             assert_eq!(row["vehicle_id"], sim.car_model_for(car.name).id);
             assert!(row["chassis"]["front_axle"]["load_n"].as_f64().unwrap() > 0.0);

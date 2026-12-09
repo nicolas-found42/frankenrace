@@ -166,6 +166,41 @@
     ],
     "source": "US EPA Test Car List and independent manufacturer specifications"
   },
+  "gran-turismo-4/gt4_toyt0008": {
+    "field_sources": {
+      "steering_lock_rad": {
+        "toyota": {
+          "inputs": [
+            {
+              "front_track_m": 1.505,
+              "outer_tire_center_radius_m": 5.1,
+              "rear_track_m": 1.48,
+              "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/",
+              "wheelbase_m": 2.7
+            }
+          ],
+          "method_url": "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
+          "period_source_urls": [
+            "https://global.toyota/jp/newsroom/toyota/21784409.html"
+          ],
+          "radius_basis": "outer front tire contact center",
+          "unit": "rad",
+          "value": 0.6469621224824442
+        }
+      }
+    },
+    "references": [
+      "https://global.toyota/en/detail/217527/",
+      "https://global.toyota/jp/newsroom/toyota/21784409.html",
+      "https://global.toyota/jp/prius20th/evolution/2nd/",
+      "https://global.toyota/pages/global_toyota/mobility/technology/toyota-technical-review/TTR_Vol54-1_E.pdf#page=25",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/",
+      "https://www.jstage.jst.go.jp/article/htsj1999/43/183/43_183_26/_pdf/-char/ja#page=5",
+      "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1"
+    ],
+    "source": "Toyota.jp exact JDM grade and original Japanese launch turning geometry",
+    "steering_lock_rad": 0.6469621224824442
+  },
   "gran-turismo-4/gt4_toyt0024": {
     "field_sources": {
       "length_m": {
@@ -176,6 +211,24 @@
       },
       "reverse_ratio": {
         "toyota": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/ — UA-NCP61 — 後退, dimensionless positive reverse magnitude"
+      },
+      "steering_lock_rad": {
+        "toyota": {
+          "inputs": [
+            {
+              "front_track_m": 1.455,
+              "outer_tire_center_radius_m": 5.3,
+              "rear_track_m": 1.435,
+              "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+              "wheelbase_m": 2.37
+            }
+          ],
+          "method_url": "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
+          "period_source_urls": [],
+          "radius_basis": "outer front tire contact center",
+          "unit": "rad",
+          "value": 0.5334559473384786
+        }
       },
       "wheelbase_m": {
         "toyota": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html — UA-NCP61-HHPGK — Wheelbase(mm)"
@@ -189,10 +242,12 @@
     "references": [
       "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/",
       "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+      "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
       "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html"
     ],
     "reverse_ratio": 2.343,
     "source": "Toyota 75 Years JDM lineage and Toyota.jp model-grade specifications",
+    "steering_lock_rad": 0.5334559473384786,
     "wheelbase_m": 2.37,
     "width_m": 1.695
   },
@@ -207,6 +262,26 @@
       "reverse_ratio": {
         "toyota": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/ — UA-ZZE136 — 後退, dimensionless positive reverse magnitude"
       },
+      "steering_lock_rad": {
+        "toyota": {
+          "inputs": [
+            {
+              "front_track_m": 1.515,
+              "outer_tire_center_radius_m": 5.4,
+              "rear_track_m": 1.495,
+              "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+              "wheelbase_m": 2.6
+            }
+          ],
+          "method_url": "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
+          "period_source_urls": [
+            "https://global.toyota/en/detail/210803"
+          ],
+          "radius_basis": "outer front tire contact center",
+          "unit": "rad",
+          "value": 0.5792017769488
+        }
+      },
       "wheelbase_m": {
         "toyota": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html — UA-ZZE136-BHPNK — Wheelbase(mm)"
       },
@@ -217,12 +292,15 @@
     "length_m": 4.365,
     "mass_kg": 1250,
     "references": [
+      "https://global.toyota/en/detail/210803",
       "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/",
       "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+      "https://www.naltec.go.jp/publication/regulation/gtg5d20000000fht-att/gtg5d20000000g4o.pdf#page=1",
       "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html"
     ],
     "reverse_ratio": 3.272,
     "source": "Toyota 75 Years JDM lineage and Toyota.jp model-grade specifications",
+    "steering_lock_rad": 0.5792017769488,
     "wheelbase_m": 2.6,
     "width_m": 1.775
   },

@@ -1,8 +1,17 @@
+import csv
 import json
 import unittest
 from copy import deepcopy
 
-from lineage import EVIDENCE, ROOT, detail_fields, matches_detail, replay
+from lineage import (
+    EVIDENCE,
+    ROOT,
+    detail_fields,
+    matches_detail,
+    replay,
+    steering_fields,
+    steering_geometry,
+)
 
 
 class ToyotaLineageTest(unittest.TestCase):
@@ -12,19 +21,25 @@ class ToyotaLineageTest(unittest.TestCase):
         cls.stock = json.loads((ROOT / "assets/gt_stock.json").read_text())
         cls.authored = json.loads((ROOT / "assets/vehicle_specs.json").read_text())
         cls.receipts = json.loads((EVIDENCE / "receipt.json").read_text())
+        cls.controls = json.loads((EVIDENCE / "steering-controls.json").read_text())[
+            "same_market_period_radius_checks"
+        ]
         cls.accepted, cls.audit = replay(
-            cls.cars, cls.receipts, cls.stock, cls.authored
+            cls.cars, cls.receipts, cls.stock, cls.authored, cls.controls
         )
         cls.voltz = "gran-turismo-4/gt4_toyt0050"
         cls.ist = "gran-turismo-4/gt4_toyt0024"
         cls.caldina = "gran-turismo-4/gt4_toyt0054"
+        cls.prius = "gran-turismo-4/gt4_toyt0008"
 
     def test_replay_matches_checked_output(self):
         self.assertEqual(
             self.accepted, json.loads((EVIDENCE / "accepted.json").read_text())
         )
         self.assertEqual(self.audit, json.loads((EVIDENCE / "qa.json").read_text()))
-        self.assertEqual(set(self.accepted), {self.voltz, self.ist, self.caldina})
+        self.assertEqual(
+            set(self.accepted), {self.voltz, self.ist, self.caldina, self.prius}
+        )
         self.assertEqual(self.audit["catalog_rows"], 60)
 
     def test_body_and_ratios_and_donor_curves(self):
@@ -53,7 +68,9 @@ class ToyotaLineageTest(unittest.TestCase):
         stock[self.voltz].update(
             length_m=1.5, width_m=1.0, wheelbase_m=1.1, mass_kg=1320, power_kw=92
         )
-        accepted, _ = replay(self.cars, self.receipts, stock, self.authored)
+        accepted, _ = replay(
+            self.cars, self.receipts, stock, self.authored, self.controls
+        )
         self.assertEqual(accepted[self.voltz], self.accepted[self.voltz])
 
     def test_wrong_year_and_race_livery_are_excluded(self):
@@ -61,7 +78,9 @@ class ToyotaLineageTest(unittest.TestCase):
             dict(car, year="2003") if car["id"] == self.voltz else car
             for car in self.cars
         ]
-        accepted, _ = replay(cars, self.receipts, self.stock, self.authored)
+        accepted, _ = replay(
+            cars, self.receipts, self.stock, self.authored, self.controls
+        )
         self.assertNotIn(self.voltz, accepted)
         self.assertEqual(
             self.audit["decisions"]["gran-turismo-4/gt4_toyt0042"]["status"],
@@ -71,7 +90,9 @@ class ToyotaLineageTest(unittest.TestCase):
     def test_competing_drives_abstain_on_conflicting_mass(self):
         stock = deepcopy(self.stock)
         stock[self.ist]["front_drive_fraction_estimated"] = True
-        accepted, audit = replay(self.cars, self.receipts, stock, self.authored)
+        accepted, audit = replay(
+            self.cars, self.receipts, stock, self.authored, self.controls
+        )
         self.assertEqual(
             set(audit["decisions"][self.ist]["selected_stock_drive"]), {"front", "awd"}
         )
@@ -101,7 +122,9 @@ class ToyotaLineageTest(unittest.TestCase):
         rows = receipts["grade_registries"]["Voltz"]["rows"]
         chosen = next(row for row in rows if row["type"] == "UA-ZZE136")
         rows.append(dict(chosen, month="200212"))
-        accepted, audit = replay(self.cars, receipts, self.stock, self.authored)
+        accepted, audit = replay(
+            self.cars, receipts, self.stock, self.authored, self.controls
+        )
         self.assertNotIn(self.voltz, accepted)
         self.assertEqual(
             audit["decisions"][self.voltz]["status"],
@@ -109,7 +132,9 @@ class ToyotaLineageTest(unittest.TestCase):
         )
         rows.pop()
         rows.append(dict(chosen, type="UA-ZZE999"))
-        accepted, audit = replay(self.cars, receipts, self.stock, self.authored)
+        accepted, audit = replay(
+            self.cars, receipts, self.stock, self.authored, self.controls
+        )
         self.assertNotIn(self.voltz, accepted)
         self.assertEqual(
             audit["decisions"][self.voltz]["status"],
@@ -120,8 +145,59 @@ class ToyotaLineageTest(unittest.TestCase):
         receipts = deepcopy(self.receipts)
         columns = receipts["detail_pages"]["60000430"]["columns"]
         columns[0]["Grade"] += "_Package"
-        accepted, _ = replay(self.cars, receipts, self.stock, self.authored)
+        accepted, _ = replay(
+            self.cars, receipts, self.stock, self.authored, self.controls
+        )
         self.assertNotIn(self.voltz, accepted)
+
+    def test_steering_abstains_for_rear_steer_and_unsupported_geometry(self):
+        row = self.audit["decisions"][self.voltz]["retail_configurations"][0]
+        detail = self.receipts["retail_detail_pages"][row["url"]]
+        vol = next(car for car in self.cars if car["id"] == self.voltz)
+        self.assertEqual(
+            steering_fields(vol, [dict(detail, rear_steering_mentioned=True)], 2.6), []
+        )
+        self.assertEqual(
+            steering_fields(dict(vol, name="Voltz 4WS"), [detail], 2.6), []
+        )
+        self.assertEqual(steering_fields(vol, [detail], 2.601), [])
+        self.assertIsNone(steering_geometry(2.5, 2.6, 1.5, 1.5))
+        self.assertIsNone(steering_geometry(5.4, 2.6, 1.5, 4.0))
+        self.assertNotIn("steering_lock_rad", self.accepted[self.caldina])
+        self.assertEqual(
+            self.audit["decisions"][self.caldina]["steering_abstention"],
+            "conflicting_same_launch_grade_radius",
+        )
+
+    def test_runtime_circles_use_accepted_full_lock_in_both_directions(self):
+        with (EVIDENCE / "steering-runtime.csv").open() as handle:
+            runtime = list(csv.DictReader(handle))
+        locks = {
+            ident for ident, row in self.accepted.items() if "steering_lock_rad" in row
+        }
+        self.assertEqual({row["catalog_id"] for row in runtime}, locks)
+        self.assertEqual(len(runtime), len(locks) * 8)
+        cases = {
+            (row["catalog_id"], row["hz"], row["direction"], row["mode"]): row
+            for row in runtime
+        }
+        for ident in locks:
+            radius = self.audit["decisions"][ident]["steering_geometry"][0][
+                "outer_tire_center_radius_m"
+            ]
+            expected_lock = self.accepted[ident]["steering_lock_rad"]
+            for hz in ("120", "240"):
+                for direction in ("left", "right"):
+                    actual = cases[(ident, hz, direction, "active")]
+                    baseline = cases[(ident, hz, direction, "baseline")]
+                    self.assertAlmostEqual(
+                        float(actual["virtual_lock_rad"]), expected_lock, places=9
+                    )
+                    self.assertAlmostEqual(
+                        float(actual["ideal_outer_m"]), radius, places=6
+                    )
+                    self.assertLess(abs(float(actual["actual_outer_m"]) - radius), 0.03)
+                    self.assertGreater(float(baseline["actual_outer_m"]) - radius, 0.5)
 
 
 if __name__ == "__main__":

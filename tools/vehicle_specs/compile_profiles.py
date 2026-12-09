@@ -6,6 +6,9 @@ import math
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from toyota.lineage import STEERING_FIELD
+from toyota.lineage import replay as replay_toyota
+
 ROOT = Path(__file__).resolve().parents[2]
 GEOMETRY = {"length_m", "width_m", "wheelbase_m", "rear_track_m"}
 # Each adapter owns the fields and source authority that its qualification checks cover.
@@ -18,7 +21,7 @@ ADAPTERS = {
     "oem-engine": ({"power_rpm", "torque_nm", "torque_rpm", "redline_rpm", "front_drive_fraction", "mass_kg"},
                    {"static.nhtsa.gov", "news.chevrolet.com"}),
     "registry": (GEOMETRY, {"opendata.astra.admin.ch"}),
-    "toyota": ({"length_m", "width_m", "wheelbase_m", "mass_kg", "reverse_ratio"},
+    "toyota": ({"length_m", "width_m", "wheelbase_m", "mass_kg", "reverse_ratio", STEERING_FIELD},
                {"www.toyota-global.com", "toyota.jp"}),
 }
 # These broad envelopes for the garage catch mm-as-m or axle/unit mix-ups.
@@ -67,6 +70,8 @@ def valid_value(field, value):
         return 25 < value < 20000
     if field == "reverse_ratio":
         return 0 < value < 20
+    if field == STEERING_FIELD:
+        return 0 < value < math.pi / 2
     minimum, maximum = METRE_LIMITS[field]
     return minimum <= value <= maximum
 
@@ -85,13 +90,26 @@ def check_engine(ident, fields):
         raise ValueError(f"{ident}: rated engine speed above the published engine limit")
 
 
-def compile_profiles(catalog, published, adapters):
+def check_steering(ident, value, receipt, references, steering_authority):
+    expected = steering_authority.get(ident)
+    if not expected or value != expected[STEERING_FIELD] or receipt != expected["field_sources"][STEERING_FIELD]:
+        raise ValueError(f"toyota/{ident}: steering differs from independently replayed exact-grade inputs")
+    if not set(expected["references"]) <= set(references):
+        raise ValueError(f"toyota/{ident}: steering source references differ from the exact-grade receipt")
+
+
+def compile_profiles(catalog, published, adapters, steering_authority=None):
     ids = {car["id"] for car in catalog}
     if len(ids) != len(catalog):
         raise ValueError("duplicate catalog ID")
     result = {}
     for adapter, rows in adapters:
         allowed_fields, authorities = ADAPTERS[adapter]
+        if adapter == "toyota" and steering_authority is not None:
+            supplied_locks = {ident for ident, row in rows.items() if STEERING_FIELD in row}
+            expected_locks = {ident for ident, row in steering_authority.items() if STEERING_FIELD in row}
+            if supplied_locks != expected_locks:
+                raise ValueError("toyota: steering IDs differ from independently replayed exact-grade inputs")
         for ident, row in rows.items():
             if ident not in ids:
                 raise ValueError(f"{adapter}: unknown vehicle {ident}")
@@ -112,6 +130,8 @@ def compile_profiles(catalog, published, adapters):
                 receipt = row["field_sources"][field]
                 if not valid_value(field, value) or not receipt:
                     raise ValueError(f"{adapter}/{ident}: invalid {field} or missing field locator")
+                if field == STEERING_FIELD:
+                    check_steering(ident, value, receipt, references, steering_authority or {})
                 if adapter == "oem-engine" and (
                     not isinstance(receipt, dict) or receipt.get("value") != value
                     or receipt.get("unit") != OEM_UNITS[field] or receipt.get("source_url") not in references
@@ -143,9 +163,18 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare with the checked-in asset")
     args = parser.parse_args()
     assets = ROOT / "assets"
+    evidence = ROOT / "evidence/vehicle-sources"
+    catalog = read(assets / "cars/catalog.json")["cars"]
+    published = read(assets / "vehicle_specs.json")
+    toyota_evidence = evidence / "toyota"
+    steering, _ = replay_toyota(
+        catalog, read(toyota_evidence / "receipt.json"), read(assets / "gt_stock.json"), published,
+        read(toyota_evidence / "steering-controls.json")["same_market_period_radius_checks"],
+    )
     profiles = compile_profiles(
-        read(assets / "cars/catalog.json")["cars"], read(assets / "vehicle_specs.json"),
-        [(name, read(ROOT / "evidence/vehicle-sources" / name / "accepted.json")) for name in ADAPTERS],
+        catalog, published,
+        [(name, read(evidence / name / "accepted.json")) for name in ADAPTERS],
+        steering,
     )
     output = assets / "bulk_vehicle_specs.json"
     encoded = json.dumps(profiles, indent=2, sort_keys=True, ensure_ascii=False) + "\n"

@@ -1,5 +1,6 @@
 {
   "accepted_ids": [
+    "gran-turismo-4/gt4_toyt0008",
     "gran-turismo-4/gt4_toyt0024",
     "gran-turismo-4/gt4_toyt0050",
     "gran-turismo-4/gt4_toyt0054"
@@ -7,9 +8,10 @@
   "catalog_rows": 60,
   "counts": {
     "complete_retail_type_coverage": 3,
+    "corroborated_period_steering_only": 1,
     "generation_family_lead": 24,
     "missing_explicit_retail_grade": 3,
-    "missing_or_incomplete_dated_retail_rows": 7,
+    "missing_or_incomplete_dated_retail_rows": 6,
     "no_family_lead": 4,
     "outside_japanese_market": 1,
     "race_concept_or_modified": 18
@@ -62,10 +64,34 @@
     "gran-turismo-4/gt4_toyt0008": {
       "family": "Prius",
       "family_count": 3,
+      "lineage_columns": [],
       "model_id": "60012399",
       "name": "Toyota PRIUS G Touring Selection (J) '03",
-      "retail_configurations": [],
-      "status": "missing_or_incomplete_dated_retail_rows"
+      "retail_configurations": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "CVT",
+          "grade": "Ｇツーリングセレクション",
+          "month": "200309",
+          "type": "ZA-NHW20",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+        }
+      ],
+      "status": "corroborated_period_steering_only",
+      "steering_geometry": [
+        {
+          "front_track_m": 1.505,
+          "ideal_inner_deg": 43.73777766215394,
+          "ideal_outer_deg": 31.965718750796967,
+          "outer_tire_center_radius_m": 5.1,
+          "rear_axle_center_radius_m": 3.5741615305567866,
+          "rear_track_m": 1.48,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/",
+          "virtual_steer_rad": 0.6469621224824442,
+          "wheelbase_m": 2.7
+        }
+      ]
     },
     "gran-turismo-4/gt4_toyt0010": {
       "family_count": 3,
@@ -144,7 +170,8 @@
         "final_drive": 4.237,
         "front_track_m": 1.455,
         "rear_track_m": 1.435,
-        "reverse_ratio": 2.343
+        "reverse_ratio": 2.343,
+        "steering_lock_rad": 0.5334559473384786
       },
       "donor_values": {
         "final_drive": 4.237,
@@ -155,6 +182,7 @@
         "power_rpm": 6000,
         "rear_track_m": 1.435,
         "reverse_ratio": null,
+        "steering_lock_rad": null,
         "wheelbase_m": 2.37,
         "width_m": 1.695
       },
@@ -169,6 +197,7 @@
         "power_rpm": "corroborates_donor_curve_rating",
         "rear_track_m": "corroborates_donor_value",
         "reverse_ratio": "accepted",
+        "steering_lock_rad": "accepted",
         "wheelbase_m": "accepted",
         "width_m": "accepted"
       },
@@ -205,6 +234,19 @@
         "front"
       ],
       "status": "complete_retail_type_coverage",
+      "steering_geometry": [
+        {
+          "front_track_m": 1.455,
+          "ideal_inner_deg": 35.8041854236908,
+          "ideal_outer_deg": 26.562246456913158,
+          "outer_tire_center_radius_m": 5.3,
+          "rear_axle_center_radius_m": 4.013080133274829,
+          "rear_track_m": 1.435,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+          "virtual_steer_rad": 0.5334559473384786,
+          "wheelbase_m": 2.37
+        }
+      ],
       "values": {
         "length_m": 3.855,
         "mass_kg": 1020,
@@ -319,7 +361,8 @@
         "final_drive": 2.962,
         "front_track_m": 1.515,
         "rear_track_m": 1.495,
-        "reverse_ratio": 3.272
+        "reverse_ratio": 3.272,
+        "steering_lock_rad": 0.5792017769488
       },
       "donor_values": {
         "final_drive": 2.962,
@@ -330,6 +373,7 @@
         "power_rpm": 6000,
         "rear_track_m": 1.495,
         "reverse_ratio": null,
+        "steering_lock_rad": null,
         "wheelbase_m": 2.6,
         "width_m": 1.775
       },
@@ -344,6 +388,7 @@
         "power_rpm": "corroborates_donor_curve_rating",
         "rear_track_m": "corroborates_donor_value",
         "reverse_ratio": "accepted",
+        "steering_lock_rad": "accepted",
         "wheelbase_m": "accepted",
         "width_m": "accepted"
       },
@@ -380,6 +425,19 @@
         "front"
       ],
       "status": "complete_retail_type_coverage",
+      "steering_geometry": [
+        {
+          "front_track_m": 1.515,
+          "ideal_inner_deg": 38.937845247079345,
+          "ideal_outer_deg": 28.782204680581387,
+          "outer_tire_center_radius_m": 5.4,
+          "rear_axle_center_radius_m": 3.975363826479693,
+          "rear_track_m": 1.495,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+          "virtual_steer_rad": 0.5792017769488,
+          "wheelbase_m": 2.6
+        }
+      ],
       "values": {
         "length_m": 4.365,
         "mass_kg": 1250,
@@ -465,6 +523,30 @@
         "awd"
       ],
       "status": "complete_retail_type_coverage",
+      "steering_abstention": "conflicting_same_launch_grade_radius",
+      "steering_conflict_sources": [
+        {
+          "family": "Caldina",
+          "grade": "GT-FOUR",
+          "locator": "2002-09-13 original Japanese release, 車両寸法 ＧＴ－ＦＯＵＲ, 最小回転半径(m)",
+          "month": "200209",
+          "radius_m": 5.5,
+          "source": "https://global.toyota/en/detail/1993584"
+        }
+      ],
+      "steering_geometry": [
+        {
+          "front_track_m": 1.505,
+          "ideal_inner_deg": 38.444530680568135,
+          "ideal_outer_deg": 28.825449160412777,
+          "outer_tire_center_radius_m": 5.6,
+          "rear_axle_center_radius_m": 4.1536186288144314,
+          "rear_track_m": 1.505,
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/",
+          "virtual_steer_rad": 0.5764002503451549,
+          "wheelbase_m": 2.7
+        }
+      ],
       "values": {
         "length_m": 4.51,
         "mass_kg": 1480,
@@ -560,6 +642,7 @@
     "length_m": 2,
     "mass_kg": 3,
     "reverse_ratio": 3,
+    "steering_lock_rad": 3,
     "wheelbase_m": 2,
     "width_m": 2
   }

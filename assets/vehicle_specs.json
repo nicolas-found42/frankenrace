@@ -9061,6 +9061,7 @@
     ],
     "estimated": {
       "front_weight": 0.504,
+      "service_brake_mu": 1.0395,
       "torque_curve": [
         [
           1000,
@@ -9300,7 +9301,8 @@
     "final_drive": 3.07,
     "tire_radius_m": 0.3448,
     "estimated": {
-      "drag_area_m2": 0.6981
+      "drag_area_m2": 0.6981,
+      "service_brake_mu": 1.042
     },
     "notes": "Car and Driver 3408 lb curb, 3.9 s 0–60 mph and 12.1 s at 121 mph. MotorTrend weight split and dimensions. Rear 345/30R19 nominal radius. CdA uses period later 8.3 SRT-10 press kit 0.39 × 1.79 m² as proxy.",
     "references": [

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 15,
-  "catalog_ids_without_references": 1247,
-  "sources": 16,
-  "published_observations": 52,
+  "catalog_ids_with_references": 21,
+  "catalog_ids_without_references": 1241,
+  "sources": 25,
+  "published_observations": 68,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -67,28 +67,28 @@
       "run": 1262,
       "available": 1253,
       "unavailable": 9,
-      "with_reference": 3
+      "with_reference": 6
     },
     "70–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1248,
       "unavailable": 14,
-      "with_reference": 5
+      "with_reference": 11
     },
     "100–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1227,
       "unavailable": 35,
-      "with_reference": 1
+      "with_reference": 3
     },
     "200-ft skidpad": {
       "unit": "g",
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 2
+      "with_reference": 3
     },
     "top speed": {
       "unit": "mph",
@@ -99,10 +99,10 @@
     },
     "300-ft skidpad": {
       "unit": "g",
-      "run": 5,
-      "available": 5,
+      "run": 11,
+      "available": 11,
       "unavailable": 0,
-      "with_reference": 5
+      "with_reference": 11
     }
   },
   "reference_kinds": {
@@ -114,11 +114,11 @@
       "scored_comparisons": 2
     },
     "instrumented": {
-      "catalog_ids": 10,
-      "sources": 8,
-      "published_observations": 41,
-      "comparisons": 51,
-      "scored_comparisons": 51
+      "catalog_ids": 17,
+      "sources": 17,
+      "published_observations": 57,
+      "comparisons": 69,
+      "scored_comparisons": 69
     },
     "manufacturer claim": {
       "catalog_ids": 3,
@@ -144,18 +144,18 @@
   },
   "comparison_roles": {
     "calibration_target": {
-      "catalog_ids": 1,
-      "sources": 1,
-      "published_observations": 1,
-      "comparisons": 1,
-      "scored_comparisons": 1
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 3,
+      "comparisons": 3,
+      "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 11,
-      "sources": 11,
-      "published_observations": 43,
-      "comparisons": 55,
-      "scored_comparisons": 55
+      "catalog_ids": 18,
+      "sources": 20,
+      "published_observations": 57,
+      "comparisons": 71,
+      "scored_comparisons": 71
     },
     "published_claim": {
       "catalog_ids": 3,
@@ -202,25 +202,25 @@
       "scored_comparisons": 3
     },
     "representative_configuration": {
-      "catalog_ids": 4,
-      "sources": 5,
-      "published_observations": 16,
-      "comparisons": 16,
-      "scored_comparisons": 16
+      "catalog_ids": 5,
+      "sources": 6,
+      "published_observations": 18,
+      "comparisons": 18,
+      "scored_comparisons": 18
     },
     "same_configuration": {
-      "catalog_ids": 6,
-      "sources": 7,
-      "published_observations": 23,
-      "comparisons": 23,
-      "scored_comparisons": 23
+      "catalog_ids": 10,
+      "sources": 14,
+      "published_observations": 35,
+      "comparisons": 37,
+      "scored_comparisons": 37
     },
     "same_road_model_donor_inputs": {
-      "catalog_ids": 2,
-      "sources": 2,
-      "published_observations": 6,
-      "comparisons": 12,
-      "scored_comparisons": 12
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 8,
+      "comparisons": 14,
+      "scored_comparisons": 14
     },
     "year_and_market_proxy": {
       "catalog_ids": 1,
@@ -555,8 +555,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.8155505037263,
-          "delta": -14.184449496273686
+          "simulated_value": 158.82293498556848,
+          "delta": -14.17706501443152
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -565,8 +565,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.8155505037263,
-          "delta": -14.184449496273686
+          "simulated_value": 158.82293498556848,
+          "delta": -14.17706501443152
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -662,6 +662,116 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 201.83980608316375,
           "delta": -3.160193916836249
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 183.0,
+      "configuration": "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
+      "published": "Car and Driver, December 2004 issue",
+      "source": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "reference_note": "Native GT4 gearing identifies the five-speed manual. The road-test vehicle is the 3523 lb specimen, while the physical profile uses Ford's standard 3487 lb curb figure.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0011",
+          "physical_profile": "Ford VTS and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.21470456361413,
+          "delta": -23.785295436385866
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.87,
+      "configuration": "2005 US Ford Mustang GT fastback, 4.6 L, 5MT, Pirelli P Zero Nero M+S",
+      "published": "Car and Driver, December 2004 issue",
+      "source": "https://www.caranddriver.com/reviews/a15132034/ford-mustang-gt-road-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "reference_note": "Native GT4 gearing identifies the five-speed manual. The road-test vehicle is the 3523 lb specimen, while the physical profile uses Ford's standard 3487 lb curb figure.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0011",
+          "physical_profile": "Ford VTS and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact road-car model with donor-game physical inputs",
+          "match_scope": "same_road_model_donor_inputs",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.960341621690028,
+          "delta": 0.09034162169002802
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 169.0,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
+      "published": "Car and Driver, February 2001 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.37454875482206,
+          "delta": -9.625451245177942
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.23400024143055,
+          "delta": -9.76599975856945
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.99,
+      "configuration": "2000 US Ford SVT Mustang Cobra R, 5.4 L, 6MT",
+      "published": "Car and Driver, February 2001 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a60703249/2001-chevrolet-corvette-zo6-vs-dodge-viper-gts-acr-vs-ford-svt-mustang-cobra-r-archive-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_ford0008",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.960337721449692,
+          "delta": -0.029662278550308008
+        },
+        {
+          "car_id": "ford-racing-2/cobra",
+          "physical_profile": "Ford SVT and Car and Driver road test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9605114556863372,
+          "delta": -0.029488544313662768
         }
       ]
     },
@@ -956,6 +1066,52 @@
       ]
     },
     {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 160.0,
+      "configuration": "2005 US Chevrolet Cobalt SS Supercharged coupe, 2.0 L LSJ, 5MT, optional Performance Package with Quaife LSD",
+      "published": "Car and Driver, Chevrolet Cobalt SS Supercharged",
+      "source": "https://www.caranddriver.com/reviews/a18201562/chevrolet-cobalt-ss-supercharged-short-take-road-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "reference_note": "The measured car has the factory optional Quaife limited-slip differential. The asset's original option package is unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_cobalt_05",
+          "physical_profile": "Chevrolet 2005 Cobalt restoration kit",
+          "simulation_protocol": 0,
+          "model_match": "same trim with optional limited-slip package unconfirmed for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.77264942975472,
+          "delta": -1.227350570245278
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.88,
+      "configuration": "2005 US Chevrolet Cobalt SS Supercharged coupe, 2.0 L LSJ, 5MT, optional Performance Package with Quaife LSD",
+      "published": "Car and Driver, Chevrolet Cobalt SS Supercharged",
+      "source": "https://www.caranddriver.com/reviews/a18201562/chevrolet-cobalt-ss-supercharged-short-take-road-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "reference_note": "The measured car has the factory optional Quaife limited-slip differential. The asset's original option package is unspecified.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_cobalt_05",
+          "physical_profile": "Chevrolet 2005 Cobalt restoration kit",
+          "simulation_protocol": 0,
+          "model_match": "same trim with optional limited-slip package unconfirmed for asset",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.945211435376676,
+          "delta": 0.06521143537667595
+        }
+      ]
+    },
+    {
       "metric": "0–60 mph",
       "unit": "s",
       "reference_kind": "manufacturer claim",
@@ -1067,6 +1223,28 @@
       ]
     },
     {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 109.0,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Autoweek, November 2003",
+      "source": "https://www.autoweek.com/news/a2098471/2003-dodge-viper-srt-10-once-bitten-no-one-wants-antidote-vipers-venom/",
+      "reference_protocol": "Instrumented 60–0 mph. The review identifies Michelin Pilot Sports and gives no run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 112.76364756451919,
+          "delta": 3.7636475645191894
+        }
+      ]
+    },
+    {
       "metric": "70–0 mph",
       "unit": "ft",
       "reference_kind": "instrumented",
@@ -1082,9 +1260,32 @@
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
+          "comparison_role": "calibration_target",
+          "simulated_value": 153.00069136749886,
+          "delta": 0.0006913674988595631,
+          "calibration_note": "This 153-ft stop was used to set the Viper's effective service-braking coefficient."
+        }
+      ]
+    },
+    {
+      "metric": "100–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 290.0,
+      "configuration": "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
+      "published": "Road & Track, August 2003",
+      "source": "https://www.derekspratt.com/PDFs/Automotive/Other/Road%20%26%20Track%20-%200-100-0%20Comparo%20-%20August%202003.pdf#page=4",
+      "reference_protocol": "Braking distance within an instrumented 0–100–0 mph run. Test weight 3600 lb. Transition above 100 mph was recorded separately.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_viper_03",
+          "physical_profile": "Dodge Viper SRT-10 press kit + instrumented test",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.26377832849056,
-          "delta": 6.2637783284905595
+          "simulated_value": 308.2705936715384,
+          "delta": 18.270593671538393
         }
       ]
     },
@@ -1129,6 +1330,94 @@
           "comparison_role": "published_estimate",
           "simulated_value": 200.9174267908799,
           "delta": 10.917426790879887
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 122.0,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented 60–0 mph braking distance and 200-ft-diameter skidpad. 3840 lb test weight, Michelin Pilot HX MXM4 ZP P235/50R18 tires and heavy wind.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.78213420526804,
+          "delta": -4.2178657947319635
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 182.0,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Car and Driver, October 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.91904155624755,
+          "delta": -22.08095844375245
+        }
+      ]
+    },
+    {
+      "metric": "200-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.88,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Road & Track, July 2003 issue, p. 73",
+      "source": "https://www.xlr-net.com/specs/2004/RT_2004-Cadillac-XLR_data.pdf#page=1",
+      "reference_protocol": "Instrumented 60–0 mph braking distance and 200-ft-diameter skidpad. 3840 lb test weight, Michelin Pilot HX MXM4 ZP P235/50R18 tires and heavy wind.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9654489822116495,
+          "delta": 0.08544898221164954
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.88,
+      "configuration": "2004 US Cadillac XLR retractable hardtop, 4.6 L Northstar V8, 5AT",
+      "published": "Car and Driver, October 2003 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a73285796/2004-cadilac-jaguar-lexus-mercedes-benz-porsche-luxury-convertible-archive-comparison-test/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-3-remix/mc3_vp_d_xlr_04",
+          "physical_profile": "EPA stock reference + game estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9603725829643679,
+          "delta": 0.08037258296436789
         }
       ]
     },
@@ -1303,9 +1592,10 @@
           "simulation_protocol": 0,
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
-          "comparison_role": "independent_measurement",
-          "simulated_value": 158.8883904957177,
-          "delta": 5.888390495717687
+          "comparison_role": "calibration_target",
+          "simulated_value": 153.00726309505993,
+          "delta": 0.007263095059926172,
+          "calibration_note": "This 153-ft stop was used to set the Z06's effective service-braking coefficient."
         }
       ]
     },
@@ -1350,6 +1640,50 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 207.36336984398514,
           "delta": 9.36336984398514
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 175.0,
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "published": "Car and Driver, March 2008 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+          "physical_profile": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 157.79277781522168,
+          "delta": -17.207222184778317
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.89,
+      "configuration": "2008 US Volkswagen Golf R32, 3.2 L, AWD, 6-speed DSG",
+      "published": "Car and Driver, March 2008 issue",
+      "source": "https://www.caranddriver.com/reviews/comparison-test/a15147885/subaru-sti-vs-mitsubishi-evo-vs-vw-r32-comparison-tests/",
+      "reference_protocol": "Instrumented 70–0 mph braking distance and 300-ft-diameter skidpad. The article does not specify run-specific surface or loading.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+          "physical_profile": "U.S. model-year 2008 Golf V R32, 6-speed DSG reference",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9606792860857314,
+          "delta": 0.07067928608573137
         }
       ]
     },
@@ -1483,6 +1817,50 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 117.55949650012678,
           "delta": -6.440503499873216
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 106.0,
+      "configuration": "2008 US Mercedes-Benz CLK 63 AMG Black Series coupe, 6.2 L, 7AT, Pirelli PZero Corsa",
+      "published": "MotorTrend, First Test: 2008 Mercedes-Benz CLK63 AMG Black Series",
+      "source": "https://www.motortrend.com/reviews/first-test-2008-mercedes-benz-clk63-amg-black-series-archive",
+      "reference_protocol": "Instrumented 60–0 and 100–0 mph braking distances. The article gives 3911 lb curb weight.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.50815745732196,
+          "delta": 11.508157457321957
+        }
+      ]
+    },
+    {
+      "metric": "100–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 306.0,
+      "configuration": "2008 US Mercedes-Benz CLK 63 AMG Black Series coupe, 6.2 L, 7AT, Pirelli PZero Corsa",
+      "published": "MotorTrend, First Test: 2008 Mercedes-Benz CLK63 AMG Black Series",
+      "source": "https://www.motortrend.com/reviews/first-test-2008-mercedes-benz-clk63-amg-black-series-archive",
+      "reference_protocol": "Instrumented 60–0 and 100–0 mph braking distances. The article gives 3911 lb curb weight.",
+      "comparisons": [
+        {
+          "car_id": "midnight-club-los-angeles/mcla_vpd_mbz_clk63amg_08",
+          "physical_profile": "German manufacturer reference + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact model year, trim and transmission",
+          "match_scope": "same_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 321.52001359273856,
+          "delta": 15.520013592738565
         }
       ]
     },
