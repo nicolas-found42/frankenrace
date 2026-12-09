@@ -34,120 +34,187 @@
       <article>
         <h1 id="quick-starts">Quick starts</h1>
         <p class="lead">
-          Watch all four cars, drive one yourself, take the game offline, or
-          look inside a running language programme.
+          Shortest paths to running Frankenrace in each mode: watch a full
+          weekend, drive manually, build offline, inspect the 30 native
+          languages, or render headless 3D captures.
         </p>
         <nav class="contents" aria-label="On this page">
           <a href="#watch">Run your first weekend</a> ·
           <a href="#drive">Take the wheel</a> ·
-          <a href="#offline">Run the game offline</a> ·
-          <a href="#inspect">Inspect a running programme</a>
+          <a href="#offline">Build and run offline</a> ·
+          <a href="#inspect">Inspect a running programme</a> ·
+          <a href="#headless">Capture headless 3D stills and video</a>
         </nav>
         <section>
           <h2 id="watch">Run your first weekend</h2>
+          <p>
+            End result: four AI-driven cars complete Practice, Qualifying, and a
+            three-lap wet Grand Prix, ending in the recorded replay.
+          </p>
           <ol>
             <li>
-              Launch the native desktop app with
-              <code>cargo run --release --bin frankenrace</code>
-              and wait for the starting grid.
+              Launch the native desktop app from the repository root:
+              <pre
+                data-shell="checked-in-ci"
+              ><code>cargo run --release --bin frankenrace</code></pre>
             </li>
             <li>
-              Choose <a href="controls.html#weekend">Start race weekend</a>.
-              Leave
-              <a href="controls.html#shared-driver">AI drives my car</a> checked
-              to watch all four cars from the pit wall.
+              Choose <a href="controls.html#weekend">Run Full Weekend</a>. Leave
+              <a href="controls.html#shared-driver">AI drives my car</a> enabled
+              to watch the full field from the pit wall.
             </li>
             <li>
-              At the first result choose
-              <a href="controls.html#next">Begin qualifying</a>. When qualifying
-              becomes official, choose
-              <a href="controls.html#next">Start Grand Prix</a>.
+              Advance from each results overlay with
+              <a href="controls.html#next">Advance or race again</a> to progress
+              through <a href="learn.html#weekend">Practice, Qualifying, and Grand Prix</a>.
             </li>
             <li>
-              Watch the three-lap race to the finish. Open
-              <a href="controls.html#watch-replay">Watch race replay</a> from
-              the classification.
+              Press <a href="controls.html#camera-cycle">Cycle 3D camera</a>
+              (<code>C</code>) to switch views and open
+              <a href="controls.html#watch-replay">Watch Replay</a> from the
+              final classification.
             </li>
           </ol>
         </section>
         <figure>
           <img
-            width="920"
-            height="588"
-            src="../media/starting-grid.webp"
-            alt="Frankenrace starting grid with Start race weekend and Start Grand Prix only alongside the timing panel"
+            width="1280"
+            height="720"
+            src="../media/hero-3d.webp"
+            alt="Four 3D cars racing under the Mazda bridge at Laguna Seca with the Vello telemetry HUD"
           />
           <figcaption>
-            The starting grid offers the full weekend or a direct Grand Prix.
-            The pit wall stays alongside the circuit on wider screens.
+            The desktop app renders the 3D field with Metal and composites the
+            Vello HUD and collapsible Pit Wall drawer (Tab) on the same GPU
+            device.
           </figcaption>
         </figure>
         <section>
           <h2 id="drive">Take the wheel</h2>
+          <p>
+            End result: you drive YOU manually with keyboard, gamepad, or a
+            supported macOS steering wheel while three Java AI rivals race
+            alongside you.
+          </p>
           <ol>
             <li>
-              Open the game and clear
+              Press <a href="controls.html#drawer-toggle">Toggle Pit Wall</a>
+              (<code>Tab</code>) and clear
               <a href="controls.html#shared-driver">AI drives my car</a> under
-              Timing → Driver controls. On a narrow display, open
-              <a href="controls.html#wall-toggle">Pit wall</a> first.
+              <a href="controls.html#timing-tab">Timing</a>.
             </li>
             <li>
-              Choose <a href="controls.html#start">Start Grand Prix only</a>.
-              Once the lights release the field, hold W or ↑ to accelerate. Use
-              A/D or ←/→ to steer and S or ↓ to brake.
+              Choose <a href="controls.html#start">Start Grand Prix only</a> (or
+              press <code>Enter</code>). Hold <code>W</code> / <code>↑</code>
+              for <a href="controls.html#touch-gas">Gas</a>, <code>A</code>/<code>D</code>
+              or <code>←</code>/<code>→</code> to
+              <a href="controls.html#touch-left">steer</a>, <code>S</code> /
+              <code>↓</code> to <a href="controls.html#touch-brake">Brake</a>,
+              <code>B</code> to reverse, and <code>Space</code> for
+              <a href="controls.html#touch-drift">Handbrake</a>.
             </li>
             <li>
-              Look for the target speed under Corner engineer before turning in.
-              The <a href="learn.html#driving">driver and car</a> section
-              explains what the number means.
+              Press <code>P</code> (<a href="controls.html#pit-call">Call pit stop</a>)
+              before pit entry to take the selected
+              <a href="controls.html#tire-choice">Tyres for next stop</a>. See
+              <a href="learn.html#driving">the driver and the car</a> for how
+              inputs and corner targets work.
             </li>
           </ol>
         </section>
         <section>
-          <h2 id="offline">Run the game offline</h2>
+          <h2 id="offline">Build and run offline</h2>
+          <p>
+            End result: a local release binary compiled and verified with zero
+            network access and zero JavaScript or TypeScript.
+          </p>
           <ol>
             <li>
-              Clone the repository and run
-              <code>cargo run --release --bin frankenrace</code> for the full
-              30-language native desktop experience.
+              Install Rust <code>1.100+</code>, Python 3.9+, and the native
+              compilers listed in
+              <a href="engineering.html#architecture">the Cargo workspace</a>.
             </li>
             <li>
-              Wait for the starting grid, choose
-              <a href="controls.html#start">Start Grand Prix only</a> and let
-              the lights go green.
+              Build the desktop binary and run the 30-language workspace test
+              suite:
+              <pre data-shell="checked-in-ci"><code>cargo build --release --bin frankenrace
+cargo test --workspace</code></pre>
             </li>
             <li>
-              Everything runs locally offline with zero network dependency. Use
-              <a href="controls.html#export-season">Export season</a> to back up
-              or transfer championship standings between machines.
+              Run <code>./target/release/frankenrace</code> offline. Use
+              <a href="controls.html#export-season">Export season</a> to transfer
+              <a href="learn.html#championship">championship standings</a>
+              between machines.
             </li>
           </ol>
         </section>
         <section>
           <h2 id="inspect">Inspect a running programme</h2>
+          <p>
+            End result: you read any language’s source file and live native call
+            count while the simulation runs.
+          </p>
           <ol>
             <li>
-              Open the game and choose
-              <a href="controls.html#programme-tab">Programme</a>. Expand Java
-              to see the shared driver source.
+              Press <a href="controls.html#drawer-toggle">Tab</a> to open the
+              Pit Wall drawer and choose
+              <a href="controls.html#programme-tab">30 Langs</a>.
             </li>
             <li>
-              Start a race, return to Programme and inspect the Java execution
-              record. Open Go after watching the race film to see its recorder
-              contribution.
+              Select <a href="languages.html#java">Java</a> to inspect
+              <code>Strategy.java</code> and its live call counter. Start a
+              session and watch counters advance for
+              <a href="languages.html#python">Python</a>,
+              <a href="languages.html#cpp">C++</a>,
+              <a href="languages.html#sql">SQL</a>, and
+              <a href="languages.html#zig">Zig</a>.
             </li>
             <li>
-              For a local copy of the sources, choose
-              <a href="controls.html#read-research"
-                >Read research and weekend tests</a
-              >, then
-              <a href="controls.html#get-tools">Save sources and test records</a
-              >.
+              Finish a Grand Prix and inspect
+              <a href="languages.html#go">Go</a>,
+              <a href="languages.html#cobol">COBOL</a>, and
+              <a href="languages.html#rockstar">Rockstar</a>. See
+              <a href="learn.html#programmes">language programmes</a> for when
+              each job runs.
+            </li>
+          </ol>
+        </section>
+        <section>
+          <h2 id="headless">Capture headless 3D stills and video</h2>
+          <p>
+            End result: a muted, windowless Metal PNG frame or H.264 MP4 clip
+            rendered from any circuit, car, weather, and camera angle.
+          </p>
+          <ol>
+            <li>
+              Build the headless capture example:
+              <pre
+                data-shell="checked-in-ci"
+              ><code>cargo build --release -p frankenrace-render3d --example capture_3d</code></pre>
+            </li>
+            <li>
+              Render a daytime Laguna Seca frame using
+              <a href="engineering.html#flag-track"><code>--track</code></a>,
+              <a href="engineering.html#flag-tod"><code>--tod</code></a>,
+              <a href="engineering.html#flag-camera"><code>--camera</code></a>,
+              and <a href="engineering.html#flag-out"><code>--out</code></a>:
+              <pre
+                data-shell="checked-in-ci"
+              ><code>./target/release/examples/capture_3d --track gt4/laguna --tod 13.5 --camera chase --steps 420 --out laguna.png</code></pre>
+            </li>
+            <li>
+              Add <a href="engineering.html#flag-mp4"><code>--mp4</code></a>,
+              <a href="engineering.html#flag-frames"><code>--frames</code></a>,
+              and
+              <a href="engineering.html#flag-orbit-spin"><code>--orbit-spin</code></a>
+              to record a 360° turntable MP4. See
+              <a href="engineering.html#diagnostics">the CLI flag reference</a>
+              for all 26 flags.
             </li>
           </ol>
         </section>
         <p class="next">
-          <a href="learn.html">Learn how the weekend fits together →</a>
+          <a href="learn.html">Learn how the simulator fits together →</a>
         </p>
       </article>
     </main>

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Race a three-lap Grand Prix, call for wet tyres, and replay the finish. Thirty native languages power a native Rust + Metal desktop motorsport simulator."
+      content="Race 1,262 articulated 3D vehicles across Dijon-Prenois, 4 open-world Midnight Club 3 cities, and 6 Gran Turismo 4 circuits. Thirty native languages power a Rust + Metal 3D + Vello desktop motorsport simulator with zero JS/TS."
     />
     <meta name="theme-color" content="#203e30" />
-    <title>Frankenrace — Play the 30-language racing game</title>
+    <title>Frankenrace — 30-language native Rust + Metal 3D racing simulator</title>
     <link rel="stylesheet" href="styles/site.css" />
   </head>
   <body>
@@ -30,15 +30,18 @@
       <section class="hero wrap">
         <div>
           <h1 id="frankenrace">Frankenrace</h1>
-          <p class="intro">A whole race weekend run by 30 languages.</p>
+          <p class="intro">
+            A native Metal 3D motorsport simulator powered by 30 languages.
+          </p>
           <p class="body">
-            Take the wheel, pick your moment to pit, and chase the finish
-            through a moving rain front. Or give Java the keys and watch from
-            the pit wall.
+            Drive 1,262 articulated 3D vehicles across Dijon-Prenois, 6 Gran
+            Turismo 4 circuits, 4 Midnight Club 3 open-world cities, and 4 Photo
+            Travel showrooms. Built in Rust, wgpu, Vello, and Xilem with zero
+            JavaScript and zero TypeScript.
           </p>
           <div class="actions">
             <a class="play" href="manual/start.html#offline"
-              ><i aria-hidden="true"></i>Run native desktop app</a
+              ><i aria-hidden="true"></i>Build &amp; run desktop app</a
             ><a class="text-link" href="manual/start.html"
               >Open pit manual →</a
             >
@@ -46,12 +49,14 @@
         </div>
         <figure class="raceart">
           <img
-            src="media/race-weekend.webp"
-            width="1236"
-            height="800"
-            alt="Red, green and yellow cars run three abreast around a dry right-hand bend in Frankenrace"
+            src="media/hero-3d.webp"
+            width="1280"
+            height="720"
+            alt="Four 3D race cars launch under the Mazda bridge at Laguna Seca in Frankenrace with the native Vello HUD"
           />
-          <figcaption>In-game camera · Dry running</figcaption>
+          <figcaption>
+            Native Metal HDR PBR 3D · Laguna Seca Raceway with Vello HUD
+          </figcaption>
         </figure>
       </section>
       <section class="weekend">
@@ -61,22 +66,22 @@
             <div>
               <h3 id="practice">Practice</h3>
               <p>
-                Take a lap on slicks. Find the braking points while the track is
-                dry.
+                Run a dry lap on slicks to learn braking markers, corner-entry
+                targets, and car balance.
               </p>
             </div>
             <div>
               <h3 id="qualifying">Qualifying</h3>
               <p>
-                Set your place on the grid as the first shower reaches the
-                circuit.
+                Set your grid order as the first shower reaches the six track
+                sectors.
               </p>
             </div>
             <div>
               <h3 id="grand-prix">Grand Prix</h3>
               <p>
-                Three laps, four cars and a wet-weather call. Every second in
-                the pit lane counts.
+                Race three laps against three rivals, call wet tyres on time,
+                and replay the finish.
               </p>
             </div>
           </div>
@@ -84,24 +89,24 @@
       </section>
       <section class="inside wrap">
         <figure>
-          <picture
-            ><source
-              media="(prefers-reduced-motion: reduce)"
-              srcset="media/pitlane-still.webp" />
-            <img
-              src="media/pitlane.gif"
-              width="700"
-              height="350"
-              alt="The field peels off the straight to take wet tyres under the pit lights"
-          /></picture>
-          <figcaption>In-game camera · Pit grandstand, rain at dusk</figcaption>
+          <img
+            src="media/tokyo-night-3d.webp"
+            width="1280"
+            height="720"
+            alt="Four 3D cars accelerate through wet neon-lit Tokyo streets at night with headlights illuminating damp asphalt"
+          />
+          <figcaption>
+            Native Metal HDR PBR 3D · Tokyo Ginza Circuit, wet night
+          </figcaption>
         </figure>
         <div>
           <h2 class="display" id="meet-your-pit-crew">Meet your pit crew.</h2>
           <p>
-            Python sends the shower across six sectors. C++ works out how much
-            grip you have left. Swift guides the car into its box and C# clocks
-            the stop. You can open each programme and see it run.
+            Python moves the rain front across six sectors. C++ models tire
+            wear and grip. Swift surveys the pit boxes, C# clocks the service,
+            Zig synthesizes live engine audio, and COBOL signs the official
+            sheet. Open <strong>30 Langs</strong> in the Pit Wall to inspect
+            every native source file and live call counter.
           </p>
           <a href="manual/languages.html">Explore the 30 language jobs →</a>
         </div>
@@ -109,16 +114,25 @@
       <div class="wrap">
         <nav class="manual-links" aria-label="Explore the game">
           <div>
-            <a href="manual/start.html">Your first race →</a>
-            <p>Drive, spectate, or take the game offline.</p>
+            <a href="manual/start.html">Quick starts →</a>
+            <p>
+              Launch the desktop app, take the wheel, or capture headless 3D
+              video.
+            </p>
           </div>
           <div>
-            <a href="manual/guides.html">From the pit wall →</a>
-            <p>Call a stop, compare laps and find a moment in the film.</p>
+            <a href="manual/guides.html">Pit-wall guides →</a>
+            <p>
+              Call wet stops, tune cars in the Garage, compare laps, and script
+              3D captures.
+            </p>
           </div>
           <div>
             <a href="manual/engineering.html">Inside the engine →</a>
-            <p>Follow the 30-language native Rust + Vello architecture.</p>
+            <p>
+              Trace the 30-language Cargo workspace, CLI flags, and native CI
+              verification.
+            </p>
           </div>
         </nav>
       </div>

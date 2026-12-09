@@ -33,27 +33,30 @@
       <article>
         <h1 id="the-30-language-jobs">The 30 language jobs</h1>
         <p class="lead">
-          Each entry follows one piece of race data to its visible effect. Open
-          Programme inside the game to see the corresponding source and
-          execution record.
+          Each entry maps one native language source file in
+          <code>languages/manifest.json</code> to its exact native execution
+          path and visible effect. Zero JavaScript and zero TypeScript run
+          anywhere in the stack.
         </p>
         <nav class="contents" aria-label="On this page">
           <a href="#road">On the circuit</a> ·
           <a href="#garage">Pit wall and garage</a> ·
           <a href="#tower">Timing and results</a> ·
           <a href="#review">Replay and analysis</a> ·
-          <a href="#host">Browser and simulation</a>
+          <a href="#host">Host, audio and graphics</a>
         </nav>
         <section>
           <h2 id="road">On the circuit</h2>
           <div class="entry" data-language="java">
             <h3 id="java">Java</h3>
             <p>
-              Strategy.drive receives observations for each car, including
-              corner speed, grip, gaps, water and wear. Its packed result
-              carries steering, pedal, handbrake, pit order and passing side.
-              Java bytecode compiled through TeaVM supplies the same decision
-              method to all four automatic drivers.
+              <code>languages/java/Strategy.java</code> is compiled by
+              <code>javac</code> at build time and executed in-process by the
+              Rust JVM bytecode evaluator (<code>jvm.rs</code>).
+              <code>Strategy.drive</code> receives per-car observations of
+              corner speed, grip, gaps, water, and wear and returns packed
+              steering, pedal, handbrake, pit order, and passing side for all
+              four automatic drivers.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -64,23 +67,24 @@
           <div class="entry" data-language="cpp">
             <h3 id="cpp">C++</h3>
             <p>
-              The tyre model updates wear and computes grip from water, wear and
-              compound. Its compiled WebAssembly functions run as the car
-              advances. Compare a wet lap on slicks with the same conditions on
-              wets.
+              <code>languages/cpp/tires.cpp</code> compiles via
+              <code>cc::Build</code> into a native static library linked over
+              C-ABI (<code>ffi.rs</code>). It advances tyre wear and computes
+              braking and lateral grip from water, wear, and compound every
+              physics step.
             </p>
             <p class="back">
-              <a href="learn.html#driving"
-                >Learn about the driver and the car</a
-              >
+              <a href="learn.html#surface">Learn about water and grip</a>
             </p>
           </div>
           <div class="entry" data-language="rust">
             <h3 id="rust">Rust</h3>
             <p>
-              The generated Rust backend owns shared car physics and race setup.
-              The browser runs its WebAssembly exports. The execution witness
-              records entry into updateCarPhysics.
+              <code>crates/frankenrace-sim/src/physics.rs</code> and the
+              seven-crate Cargo workspace own the native desktop host,
+              four-wheel vehicle dynamics solver, Metal HDR PBR 3D renderer
+              (<code>frankenrace-render3d</code>), Vello HUD, and Xilem/Masonry
+              Pit Wall.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -91,10 +95,11 @@
           <div class="entry" data-language="c">
             <h3 id="c">C</h3>
             <p>
-              The generated C backend handles circuit geometry, car collisions
-              and ranking. Its WebAssembly collision routine is observed as
-              resolveCarCollisions. Cars in an active service phase are excluded
-              from on-track car-to-car resolution.
+              <code>languages/c/track.c</code> compiles via
+              <code>cc::Build</code> into a native static library linked over
+              C-ABI. It provides circuit centerline geometry, car-to-car
+              collision resolution, and live track ranking while excluding cars
+              in active pit service.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -105,10 +110,10 @@
           <div class="entry" data-language="fortran">
             <h3 id="fortran">Fortran</h3>
             <p>
-              The corner engineer calculates curvature and target corner-entry
-              speeds from sampled track geometry. The Fortran routine passes
-              through f2c and Clang to an embedded WebAssembly module. Watch the
-              target speed ahead of a turn.
+              <code>languages/fortran/engineer.f</code> compiles via
+              <code>gfortran</code> into <code>libfranken_fortran.a</code> and
+              links over C-ABI. It computes curvature and target corner-entry
+              speeds ahead of every bend.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -119,9 +124,9 @@
           <div class="entry" data-language="matlab">
             <h3 id="matlab">MATLAB</h3>
             <p>
-              MathJSLab evaluates the suspension functions for lateral roll and
-              the damped response to a kerb strike. A wet or dry corner drill
-              gives a repeatable approach for observing the response.
+              <code>languages/matlab/suspension.m</code> is parsed and evaluated
+              in-process (<code>interpreters.rs</code>) to compute lateral body
+              roll and damped suspension settling after a kerb strike.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -132,10 +137,10 @@
           <div class="entry" data-language="piet">
             <h3 id="piet">Piet</h3>
             <p>
-              A PNG is executable source. A bounded interpreter follows the
-              coloured blocks to choose a left, right or neutral proximity
-              signal from nearby traffic. The signal appears on the car. Expand
-              Piet in Programme to see the actual image.
+              <code>languages/piet/nova.png</code> is an executable PNG decoded
+              and stepped by the in-process Piet VM
+              (<code>interpreters.rs</code>). It outputs a left, right, or
+              neutral proximity signal whenever another car closes in.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -149,34 +154,35 @@
           <div class="entry" data-language="python">
             <h3 id="python">Python</h3>
             <p>
-              The weather functions map elapsed time, sector and session to
-              water and falling rain. Transcrypt emits JavaScript from these
-              functions. The host samples current and forecast conditions for
-              all six sectors.
+              <code>languages/python/weather.py</code> runs in a persistent
+              native <code>python3</code> worker (<code>workers.rs</code>). It
+              maps elapsed time, sector, and session to six-sector surface water,
+              rainfall, drainage, and weather forecasts.
             </p>
             <p class="back">
-              <a href="learn.html#service">Learn about pit service</a>
+              <a href="learn.html#surface">Learn about water and grip</a>
             </p>
           </div>
           <div class="entry" data-language="glsl">
             <h3 id="glsl">GLSL ES</h3>
             <p>
-              A WebGL fragment shader reads the pavement survey and sector water
-              levels to shade exposed wet asphalt. The fast lane and the driving
-              surface use the same coverage map. Change light and weather with a
-              fixed camera to inspect reflections.
+              <code>languages/glsl/wet.frag</code> compiles natively onto the
+              GPU via <code>wgpu</code> and <code>naga</code>’s GLSL frontend.
+              It reads the pavement survey and sector water levels to generate
+              the wet-asphalt and drier-racing-line surface map sampled by the
+              3D renderer.
             </p>
             <p class="back">
-              <a href="learn.html#service">Learn about pit service</a>
+              <a href="learn.html#surface">Learn about water and grip</a>
             </p>
           </div>
           <div class="entry" data-language="swift">
             <h3 id="swift">Swift</h3>
             <p>
-              Compiled WebAssembly exports locate the fast lane, four stopping
-              stations and each car’s service path. Entry, lateral movement into
-              the box and exit all use the surveyed coordinates. Switch to the
-              fixed pit camera during a stop.
+              <code>languages/swift/Lane.swift</code> compiles via
+              <code>swiftc</code> into <code>libfranken_swift.a</code> and links
+              over C-ABI. It supplies the fast pit lane offset, four box
+              stations, and lateral entry/exit service paths.
             </p>
             <p class="back">
               <a href="learn.html#service">Learn about pit service</a>
@@ -185,10 +191,11 @@
           <div class="entry" data-language="csharp">
             <h3 id="csharp">C#</h3>
             <p>
-              The pit crew state machine advances through track, request, lane,
-              service and exit. A small evaluator runs the .NET method’s
-              compiled CIL instructions. The host maps lane travel onto this
-              clock and uses actual elapsed time for the stationary service.
+              <code>languages/csharp/Pit.cs</code> compiles via
+              <code>dotnet</code> into a .NET assembly whose CIL instructions
+              execute in-process (<code>cil.rs</code>). It advances each car
+              through track, request, lane, two-second stationary service, and
+              rejoin phases.
             </p>
             <p class="back">
               <a href="learn.html#service">Learn about pit service</a>
@@ -197,21 +204,22 @@
           <div class="entry" data-language="lua">
             <h3 id="lua">Lua</h3>
             <p>
-              Fengari runs the sector marshal. A blocked sector or sufficiently
-              high water changes the flag and restricts speed. A separate lower
-              water threshold lets an existing wet flag clear without flickering
-              at the onset threshold.
+              <code>languages/lua/marshal.lua</code> runs in-process on vendored
+              native Lua 5.4 via <code>mlua</code> (<code>lua_rt.rs</code>). It
+              evaluates sector water and blockage thresholds with hysteresis to
+              post or clear yellow flags and speed limits.
             </p>
             <p class="back">
-              <a href="learn.html#service">Learn about pit service</a>
+              <a href="learn.html#surface">Learn about water and grip</a>
             </p>
           </div>
           <div class="entry" data-language="ruby">
             <h3 id="ruby">Ruby</h3>
             <p>
-              The Opal-compiled race engineer chooses radio messages from race
-              conditions. Watch Team radio as the tyres wear, rain arrives or a
-              call goes to the crew.
+              <code>languages/ruby/radio.rb</code> runs in a persistent native
+              <code>ruby</code> worker (<code>workers.rs</code>) to generate
+              tactical race-engineer radio calls as tyres wear, showers arrive,
+              or pit calls queue.
             </p>
             <p class="back">
               <a href="learn.html#service">Learn about pit service</a>
@@ -220,13 +228,15 @@
           <div class="entry" data-language="kotlin">
             <h3 id="kotlin">Kotlin</h3>
             <p>
-              Kotlin owns the manual control calculations for steering and pedal
-              inputs. Its JVM classes share the TeaVM browser build with Java.
-              Holding steering and gas together exercises a different input path
-              from automatic driving.
+              <code>languages/kotlin/Controls.kt</code> compiles via
+              <code>kotlinc</code> into JVM bytecode executed in-process
+              (<code>jvm.rs</code>). It blends manual steering rate and
+              simultaneous pedal inputs whenever AI driving is disabled.
             </p>
             <p class="back">
-              <a href="learn.html#service">Learn about pit service</a>
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
             </p>
           </div>
         </section>
@@ -235,9 +245,10 @@
           <div class="entry" data-language="verilog">
             <h3 id="verilog">Verilog</h3>
             <p>
-              A browser simulator clocks the Yosys-synthesized starter netlist.
-              Reset, interlock and release signals drive the lamps at the grid.
-              Watch the countdown before a session begins.
+              <code>languages/verilog/gantry.v</code> is synthesized by
+              <code>yosys</code> at build time into a gate-level JSON netlist
+              and clocked in-process (<code>interpreters.rs</code>) to drive the
+              starting-grid interlock and red-to-green release lamps.
             </p>
             <p class="back">
               <a href="learn.html#timing"
@@ -248,9 +259,9 @@
           <div class="entry" data-language="prolog">
             <h3 id="prolog">Prolog</h3>
             <p>
-              Tau Prolog asks the steward whether a checkpoint crossing is the
-              expected gate in the correct direction. An accepted crossing can
-              be timed. Out-of-order or reverse crossings produce a ruling.
+              <code>languages/prolog/steward.pl</code> is evaluated in-process
+              (<code>interpreters.rs</code>) to rule whether each checkpoint
+              crossing hits the expected gate in the forward direction.
             </p>
             <p class="back">
               <a href="learn.html#timing"
@@ -261,10 +272,10 @@
           <div class="entry" data-language="sql">
             <h3 id="sql">SQL</h3>
             <p>
-              SQLite runs inside WebAssembly through sql.js. The game inserts
-              accepted sector splits, then queries the in-memory tables for
-              gains, leaders and timing data. Finish another lap to give the
-              comparisons more observations.
+              <code>languages/sql/timing.sql</code> runs on embedded native
+              SQLite via bundled <code>rusqlite</code> (<code>sql.rs</code>). It
+              stores accepted sector splits and queries sector gains, lap
+              leaders, and timing tower rows.
             </p>
             <p class="back">
               <a href="learn.html#timing"
@@ -275,10 +286,10 @@
           <div class="entry" data-language="cobol">
             <h3 id="cobol">COBOL</h3>
             <p>
-              The game’s COBOL interpreter handles the subset used for
-              classification. It formats finishing position, driver, elapsed
-              time and best lap into fixed-width records. Open or print an
-              official result to see the output.
+              <code>languages/cobol/classification.cob</code> compiles via
+              GnuCOBOL (<code>cobc</code>) into a native executable invoked by
+              <code>workers.rs</code> to format finishing position, driver,
+              elapsed time, and best lap into fixed-width classification rows.
             </p>
             <p class="back">
               <a href="learn.html#timing"
@@ -289,22 +300,21 @@
           <div class="entry" data-language="vb">
             <h3 id="vb">Visual Basic .NET</h3>
             <p>
-              Compiled .NET method bodies calculate points and countback. The
-              championship awards 25, 18, 15 and 12 points. Tied totals are
-              resolved by finishing-place counts, starting with wins.
+              <code>languages/vb/Points.vb</code> compiles via
+              <code>dotnet</code> into a .NET assembly executed in-process by
+              the CIL evaluator (<code>cil.rs</code>). It awards 25, 18, 15, and
+              12 points and resolves tied totals by finishing-place countback.
             </p>
             <p class="back">
-              <a href="learn.html#timing"
-                >Learn about timing and classification</a
-              >
+              <a href="learn.html#championship">Learn about a saved season</a>
             </p>
           </div>
           <div class="entry" data-language="rockstar">
             <h3 id="rockstar">Rockstar</h3>
             <p>
-              The bundled Satriani interpreter runs the victory programme and
-              feeds its riff to the audio system. Finish a classified Grand Prix
-              and enable sound to hear it.
+              <code>languages/rockstar/podium.rock</code> runs in the in-process
+              Rockstar evaluator (<code>interpreters.rs</code>) and passes its
+              podium victory riff notes to the native Zig audio synthesizer.
             </p>
             <p class="back">
               <a href="learn.html#timing"
@@ -318,10 +328,11 @@
           <div class="entry" data-language="go">
             <h3 id="go">Go</h3>
             <p>
-              A Go WebAssembly module and its matching browser host record
-              four-car frames and timestamped events. Seeking retrieves a frame
-              from the recording. The replay map, tyre letters and order are
-              drawn from that result.
+              <code>languages/go/replay.go</code> compiles via
+              <code>go build -buildmode=c-archive</code> into
+              <code>libfranken_go.a</code> and links over C-ABI. It records
+              four-car replay frames and timestamped events and serves
+              millisecond seeks.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -330,9 +341,10 @@
           <div class="entry" data-language="scala">
             <h3 id="scala">Scala</h3>
             <p>
-              The Scala.js director scores recorded events and returns a start,
-              end and selected event for a highlight. The replay player uses
-              those bounds when you choose Play highlight.
+              <code>languages/scala/Director.scala</code> compiles via
+              <code>scalac</code> into JVM bytecode executed in-process
+              (<code>jvm.rs</code>). It ranks recorded events and returns start,
+              end, and anchor timestamps for Scala Highlight playback.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -341,9 +353,10 @@
           <div class="entry" data-language="perl">
             <h3 id="perl">Perl</h3>
             <p>
-              Perlito compiles the diary matcher for the browser. It combines
-              ordinary text, pit-related terms and a lap filter. Search the film
-              notebook for a driver and a stop, then jump to a matching event.
+              <code>languages/perl/diary.pl</code> runs in a persistent native
+              <code>perl</code> worker (<code>workers.rs</code>) to match race
+              diary queries across driver names, pit events, and
+              <code>lap:N</code> filters.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -352,58 +365,59 @@
           <div class="entry" data-language="dart">
             <h3 id="dart">Dart</h3>
             <p>
-              A dart2js dashboard renders the speed traces and distance readout
-              for two selected laps. It receives lap samples indexed by distance
-              and updates when you change the laps or scrubber.
+              <code>languages/dart/Dashboard.dart</code> compiles via
+              <code>dart compile exe</code> into a native binary invoked by
+              <code>workers.rs</code> to compute distance-indexed speed,
+              throttle, and brake comparison polylines for two selected laps.
             </p>
             <p class="back">
-              <a href="learn.html#film">Learn about recorded race film</a>
+              <a href="learn.html#laps">Learn about comparable laps</a>
             </p>
           </div>
           <div class="entry" data-language="r">
             <h3 id="r">R</h3>
             <p>
-              The PanthR interpreter evaluates median pace and median absolute
-              deviation for clean sector samples. The consistency report filters
-              the observations before passing them into R.
+              <code>languages/r/coach.R</code> runs via native
+              <code>Rscript</code> (<code>workers.rs</code>) to compute median
+              pace and median absolute deviation across clean sector samples.
             </p>
             <p class="back">
-              <a href="learn.html#film">Learn about recorded race film</a>
+              <a href="learn.html#laps">Learn about comparable laps</a>
             </p>
           </div>
           <div class="entry" data-language="fsharp">
             <h3 id="fsharp">F#</h3>
             <p>
-              Fable compiles the season validator and migration code. It reads
-              legacy finishing orders, validates current rounds and normalizes
-              the version 2 JSON used by season import, export and local
-              storage.
+              <code>languages/fsharp/Season.fs</code> compiles via
+              <code>dotnet</code> into a .NET assembly invoked by
+              <code>workers.rs</code> to validate version 2 season JSON and
+              migrate legacy version 1 records.
             </p>
             <p class="back">
-              <a href="learn.html#film">Learn about recorded race film</a>
+              <a href="learn.html#championship">Learn about a saved season</a>
             </p>
           </div>
           <div class="entry" data-language="bash">
             <h3 id="bash">Bash</h3>
             <p>
-              The embedded just-bash interpreter executes the corner-drill
-              script with a surface choice and returns the station, speed,
-              lateral position, compound and water level used to start the
-              drill.
+              <code>languages/bash/drill.sh</code> runs via native
+              <code>bash</code> (<code>workers.rs</code>) and outputs the fixed
+              station, speed, lateral offset, compound, and water level for dry
+              and wet corner drills.
             </p>
             <p class="back">
-              <a href="learn.html#film">Learn about recorded race film</a>
+              <a href="learn.html#laps">Learn about comparable laps</a>
             </p>
           </div>
         </section>
         <section>
-          <h2 id="host">Browser and simulation</h2>
+          <h2 id="host">Host, audio and graphics</h2>
           <div class="entry" data-language="logo">
             <h3 id="logo">Logo</h3>
             <p>
-              A turtle interpreter executes the circuit survey commands to
-              produce the course drawing used by the minimap. The coordinate
-              data gives the course diagram its shape.
+              <code>languages/logo/circuit.logo</code> runs in the in-process
+              turtle interpreter (<code>interpreters.rs</code>) to trace the
+              circuit survey segments rendered on the HUD minimap.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -415,10 +429,12 @@
             <span id="typescript"></span>
             <h3 id="zig">Zig</h3>
             <p>
-              Compiled via <code>zig build-lib</code> into a native static C-ABI
-              library, Zig runs the real-time audio synthesizer DSP—dual
-              oscillators, biquad tire-screech and crash filters, and a
-              32-voice polyphonic tone queue feeding <code>cpal</code>.
+              <code>languages/zig/synth.zig</code> compiles via
+              <code>zig build-lib</code> into <code>libfranken_zig.a</code> and
+              links over C-ABI. It runs the real-time audio synthesizer
+              DSP—dual engine oscillators, biquad tire-screech and impact
+              filters, and a 32-voice polyphonic tone queue feeding
+              <code>cpal</code>.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -429,10 +445,11 @@
           <div class="entry" data-language="assembly">
             <h3 id="assembly">Assembly</h3>
             <p>
-              The displayed assembly source is WebAssembly text format. The
-              assembled module dispatches the lifted routines for the start
-              gantry, skid marks and particles. Its runtime witness is
-              drawStartFinishGantry.
+              <code>languages/asm/gantry_fx_aarch64.S</code> (with x86-64
+              counterpart) compiles via <code>cc::Build</code> into
+              <code>libfranken_asm.a</code> and links over C-ABI. It packs
+              gantry lamp masks, fades skid marks, steps particles, and formats
+              rank ordinals.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -443,7 +460,7 @@
         </section>
         <p class="next">
           <a href="engineering.html"
-            >Follow the execution path through the file →</a
+            >Inspect the Cargo workspace, CLI flags, and verification →</a
           >
         </p>
       </article>

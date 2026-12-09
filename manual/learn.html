@@ -34,8 +34,8 @@
       <article>
         <h1 id="learn-the-weekend">Learn the weekend</h1>
         <p class="lead">
-          Follow what happens to one car from the grid to the results sheet,
-          then use the same race to explore the tools behind it.
+          Every concept behind Frankenrace, ordered so each section builds only
+          on what you have already met.
         </p>
         <nav class="contents" aria-label="On this page">
           <a href="#weekend">The race weekend</a> ·
@@ -43,7 +43,7 @@
           <a href="#timing">Timing and classification</a> ·
           <a href="#surface">Water and grip</a> ·
           <a href="#service">Pit service</a> ·
-          <a href="#cameras">Track cameras</a> ·
+          <a href="#cameras">3D worlds, showrooms and cameras</a> ·
           <a href="#film">Recorded race film</a> ·
           <a href="#laps">Comparable laps</a> ·
           <a href="#championship">A saved season</a> ·
@@ -52,131 +52,244 @@
         <section>
           <h2 id="weekend">The race weekend</h2>
           <p>
-            You can spend a weekend finding the quickest line, or sit on the pit
-            wall and see whether a tyre call gains a place. Practice and
-            qualifying each run for one lap. Qualifying order becomes the grid
-            for the three-lap Grand Prix. Choosing a direct Grand Prix uses its
-            own starting grid.
-            <a href="controls.html#weekend">Start race weekend</a> begins with
-            practice.
+            A single lap on dry asphalt tells you nothing about tyre strategy,
+            while a long race without practice leaves you guessing every braking
+            point. Frankenrace solves this by structuring competition into a
+            three-stage <strong>race weekend</strong>: Practice, Qualifying, and
+            a three-lap Grand Prix.
+          </p>
+          <p>
+            Practice runs one dry lap on slicks. Qualifying runs one lap to set
+            the Grand Prix starting grid. Choosing
+            <a href="controls.html#weekend">Run Full Weekend</a> runs all three
+            in sequence, while
+            <a href="controls.html#start">Start Grand Prix only</a> jumps
+            straight to the three-lap race. Open-world cities also support Free
+            Roam with no lap timer. Next, see how each car turns inputs into
+            motion.
           </p>
         </section>
         <section>
           <h2 id="driving">The driver and the car</h2>
           <p>
-            YOU, APEX, NOVA and VOLT share a physics model. Each automatic car
-            also calls the same Java method with its own observations of speed,
-            corner, traffic, tyre wear and weather. Different observations
-            produce different decisions. Selecting manual control hands you
-            steering, pedals and drift for YOU. The corner engineer gives a
-            target speed to aim for as the bend approaches.
-            <a href="controls.html#shared-driver">Switch drivers</a>.
+            A generic arcade-car model hides the difference between a
+            front-wheel-drive Civic, a mid-engine supercar, a heavy pickup, and
+            a sportbike. Frankenrace solves this with a vehicle-specific
+            four-wheel <strong>physics model</strong> paired with a catalog of
+            1,262 vehicles drawn from five classic titles (730 Gran Turismo 4,
+            339 Gran Turismo, 94 Midnight Club 3, 64 Midnight Club: Los Angeles,
+            and 35 Ford Racing 2).
           </p>
+          <p>
+            YOU, APEX, NOVA, and VOLT share the same Rust dynamics solver and
+            per-vehicle drivetrain, suspension, brake, and aero parameters. In
+            automatic mode, all four cars call the same compiled
+            <a href="languages.html#java">Java</a> decision method with their
+            own observations of speed, curvature, traffic, tyre wear, and water.
+            Clearing
+            <a href="controls.html#shared-driver">AI drives my car</a> routes
+            your keyboard, <a href="controls.html#gamepad">gamepad</a>, or macOS
+            steering wheel through <a href="languages.html#kotlin">Kotlin</a>
+            while <a href="languages.html#fortran">Fortran</a> computes corner
+            target speeds ahead of each turn.
+          </p>
+          <details>
+            <summary>Driving assists and drivetrain parity</summary>
+            <p>
+              Toggle <a href="controls.html#assist-abs">ABS</a> and
+              <a href="controls.html#assist-tcs">TCS</a> in the Garage to compare
+              raw threshold braking and wheelspin against assisted driving.
+              Drivetrains model FF, FR, MR, RR, and AWD transfer (including
+              ATTESA and AYC torque splits) and motorcycles lean with narrow
+              two-wheel geometry.
+            </p>
+          </details>
         </section>
         <section>
           <h2 id="timing">Timing and classification</h2>
           <p>
-            A lap has six ordered checkpoints. Crossing one in the proper
-            direction advances the lap and records a split. The timing tower
-            shows the order at the last recorded sector, so an on-track pass may
-            appear there at the next crossing. Your finish brings up a
-            provisional classification while another car is still running. The
-            sheet becomes official when all four finish.
-            <a href="controls.html#print-sheet">Print the official sheet</a>.
+            Counting laps from a single finish line allows shortcuts and hides
+            where time was won or lost. Frankenrace divides every circuit into
+            six ordered <strong>checkpoints</strong>.
+          </p>
+          <p>
+            Before a crossing counts, <a href="languages.html#prolog">Prolog</a>
+            verifies the checkpoint index and direction. Accepted splits write
+            to embedded <a href="languages.html#sql">SQL</a> (SQLite), which
+            computes sector gains, lap leaders, and the HUD sector progress bar.
+            Your finish raises a provisional classification until all four cars
+            cross the line, at which point
+            <a href="languages.html#cobol">COBOL</a> formats the official
+            results sheet. With timing in place, weather determines how fast
+            each sector can be driven.
           </p>
         </section>
         <section>
           <h2 id="surface">Water and grip</h2>
           <p>
-            Rain arrives at different times in the six sectors. The weather
-            strip shows surface water, which can linger after the shower passes.
-            Water, compound and wear feed the grip calculation. A yellow sector
-            also limits speed. In the default forecast practice stays dry,
-            qualifying gets a lighter shower and the Grand Prix gets the
-            strongest one.
-            <a href="controls.html#track-weather">Change the weather</a> to
-            compare conditions.
+            Static wet-track toggles ignore how rain actually crosses a circuit
+            and dries along the racing line. Frankenrace models
+            <strong>surface water</strong> independently across all six sectors.
+          </p>
+          <p>
+            <a href="languages.html#python">Python</a> advances the rain front,
+            drainage, and sector forecast. Standing water feeds two systems at
+            once: <a href="languages.html#cpp">C++</a> reduces slick grip and
+            raises wet-tyre advantage, while
+            <a href="languages.html#glsl">GLSL ES</a> shades wet tarmac and the
+            drier line on the GPU. When water passes the caution threshold,
+            <a href="languages.html#lua">Lua</a> posts a local yellow flag and
+            limits sector speed. Use
+            <a href="controls.html#track-weather">Weather</a> to compare Dry,
+            Steady rain, and Weekend forecast. Changing water makes tyre stops
+            decisive.
           </p>
         </section>
         <section>
           <h2 id="service">Pit service</h2>
           <p>
-            Requesting tyres commits the car to a future pit entry. The fast
-            lane branches from the straight. The car leaves that lane to stop in
-            its own box on the working apron. Service takes two seconds once
-            stationary. The in-lap, passage along pit road and rejoin add to the
-            time cost. The new compound takes effect as the car leaves service.
-            <a href="controls.html#pit-call">Request a stop</a>.
+            Instant compound swaps remove the risk of pitting a lap too early or
+            too late. Frankenrace simulates full <strong>pit service</strong> on
+            a surveyed lane alongside the main straight.
+          </p>
+          <p>
+            Choose <a href="controls.html#tire-choice">Tyres for next stop</a>
+            and press <a href="controls.html#pit-call">Call pit stop</a>
+            (<code>P</code>) before pit entry.
+            <a href="languages.html#swift">Swift</a> guides the car off the
+            fast lane into its dedicated box on the working apron, and
+            <a href="languages.html#csharp">C#</a> clocks the request, lane,
+            two-second stationary service, and rejoin states. The new compound
+            takes effect on release. Next, see how Frankenrace renders these
+            tracks and stops in 3D.
           </p>
         </section>
         <section>
-          <h2 id="cameras">Track cameras</h2>
+          <h2 id="cameras">3D worlds, showrooms and cameras</h2>
           <p>
-            The cameras show the same 2D circuit in world coordinates. A
-            whole-circuit shot reveals the field spread. A fixed entry or exit
-            shot shows how a car blends into traffic. Pursuit rotates with your
-            heading. Changing the viewpoint or light changes what you see. The
-            weather control also changes the simulated surface.
-            <a href="controls.html#track-camera">Choose a view</a>.
+            A single flat oval cannot show elevation, wet reflections, or night
+            city lighting. Frankenrace renders all racing in a native Metal HDR
+            PBR <strong>3D engine</strong> (<code>frankenrace-render3d</code>)
+            that shares its <code>wgpu</code> device directly with the Vello HUD
+            and Xilem Pit Wall.
           </p>
+          <p>
+            The track catalog spans Dijon-Prenois GP, 6 Gran Turismo 4 circuits
+            (Tsukuba, Laguna Seca, Nürburgring Nordschleife, Special Stage Route
+            5, Tokyo R246, and Côte d’Azur), 4 Midnight Club 3 open-world cities
+            (San Diego, Atlanta, Detroit, and Tokyo with 22 circuit routes plus
+            Free Roam), and 4 GT4 Photo Travel showrooms (Shibuya, Times Square,
+            Piazza San Marco, and Gion). Press
+            <a href="controls.html#camera-cycle">Cycle 3D camera</a>
+            (<code>C</code>) to switch between Tight Chase, Far Chase, Bonnet,
+            Bumper, Orbit, and TV Broadcast views, or inspect any vehicle inside
+            the <a href="controls.html#garage-showroom">Garage Showroom</a>.
+            Adjust <a href="controls.html#track-light">Light</a> and
+            <a href="controls.html#track-weather">Weather</a> to test dry
+            midday sun, dusk, and wet floodlit nights.
+          </p>
+          <details>
+            <summary>Lighting, reflections, and 3D assets</summary>
+            <p>
+              The renderer runs 4-cascade 2048² directional shadows, a live
+              256²×6 HDR reflection cubemap around the player car, analytical
+              vehicle contact AO, dusk/night headlamp spot cones and brake-light
+              road bounce, 4-level Dual-Kawase bloom, and ACES filmic tone
+              mapping. Vehicles and worlds load from memory-mappable
+              <code>.fr3d</code> binaries exported by the repo’s Python tools.
+            </p>
+          </details>
         </section>
         <section>
           <h2 id="film">Recorded race film</h2>
           <p>
-            Race film is a recording of the completed Grand Prix. It stores
-            positions, headings, running order, tyre state and events on a
-            common time axis. A seek retrieves a recorded frame and renders it
-            against the circuit. The caption supplies track water and the latest
-            event. This lets you watch a stop again without rerunning the driver
-            decisions. <a href="controls.html#watch-replay">Open race film</a>.
+            Without a recording, you cannot verify whether an undercut or
+            late-braking pass actually worked after the flag falls. Frankenrace
+            captures every completed Grand Prix as a deterministic
+            <strong>race film</strong>.
+          </p>
+          <p>
+            <a href="languages.html#go">Go</a> records four-car frames and
+            timestamped events onto a shared millisecond timeline. Seeking
+            restores car positions, headings, tyres, and order without rerunning
+            AI decisions. <a href="languages.html#scala">Scala</a> ranks events
+            to pick a highlight clip, and
+            <a href="languages.html#perl">Perl</a> searches the race diary by
+            driver, pit action, and lap. Open
+            <a href="controls.html#watch-replay">Watch Replay</a> from the
+            results screen to review the film.
           </p>
           <details>
             <summary>Why a replay car may appear between samples</summary>
             <p>
-              Positions are quantized before storage. The verification check
-              compares the final four positions within the recorder’s precision.
+              Positions are quantized before storage in the Go ring buffer. The
+              verification test checks that the final four replay positions
+              match the live finish within that storage precision.
             </p>
           </details>
         </section>
         <section>
           <h2 id="laps">Comparable laps</h2>
           <p>
-            Two cars reach the same corner at different times. A distance-based
-            lap trace aligns their samples around the circuit so you can compare
-            speed and inputs at the same point. The consistency report answers a
-            different question. For one driver, sector and surface class it
-            summarizes clean sector times with a median and the median absolute
-            deviation.
-            <a href="controls.html#lap-distance">Inspect a lap distance</a>.
+            Comparing two laps by elapsed clock time breaks down the moment one
+            car brakes earlier or hits traffic. Frankenrace aligns completed laps
+            by <strong>track distance</strong> so speed and pedal traces line up
+            at the exact same corner.
+          </p>
+          <p>
+            <a href="languages.html#dart">Dart</a> builds the distance-indexed
+            comparison polylines for <a href="controls.html#lap-a">Lap A</a> and
+            <a href="controls.html#lap-b">Lap B</a> as you scrub
+            <a href="controls.html#lap-distance">Lap distance</a>. For longer
+            trends, <a href="languages.html#r">R</a> summarizes clean sector
+            times by median and median absolute deviation, while
+            <a href="languages.html#bash">Bash</a> resets a single corner under
+            repeatable dry or wet presets.
           </p>
         </section>
         <section>
           <h2 id="championship">A saved season</h2>
           <p>
-            A classified Grand Prix adds a round to the championship. Points
-            reward finishing order. When totals tie, wins and then lower
-            finishing places provide the countback. The saved season contains
-            finishing orders and sector observations. Replay frames belong to
-            the current session. Export the season to carry the championship to
-            another browser or another copy of the game.
-            <a href="controls.html#export-season">Export a season</a>.
+            One three-lap race settles a grid, not a title fight. Every
+            classified Grand Prix records a round into your persistent
+            <strong>saved season</strong>.
+          </p>
+          <p>
+            <a href="languages.html#vb">Visual Basic .NET</a> awards 25, 18, 15,
+            and 12 points and breaks ties by win and finishing-place countback.
+            <a href="languages.html#fsharp">F#</a> validates and migrates the
+            version 2 season JSON stored on disk. Use
+            <a href="controls.html#export-season">Export season</a> and
+            <a href="controls.html#import-season">Import season</a> to back up
+            or move standings between machines.
           </p>
         </section>
         <section>
           <h2 id="programmes">Language programmes</h2>
           <p>
-            The HTML carries the browser host, programs, compiled modules,
-            source listings and artwork. Some jobs run every physics step.
-            Others run once at the lights, on an incident, when the results
-            arrive or when you open a tool. A record can therefore say “Awaiting
-            first call” at the grid. Open
-            <a href="controls.html#programme-tab">Programme</a> after the
-            corresponding event. The
-            <a href="languages.html">language reference</a> explains what to
-            trigger.
+            Most polyglot demos shell out to a toy script once at startup.
+            Frankenrace assigns every one of its <strong>30 languages</strong> a
+            real subsystem inside a single Cargo workspace—with zero JavaScript
+            and zero TypeScript.
+          </p>
+          <p>
+            Eight languages (Rust, Zig, C, C++, Assembly, Swift, Fortran, and
+            Go) link directly as native C-ABI static libraries. Five (Java,
+            Kotlin, Scala, C#, and VB.NET) execute compiled JVM and .NET CIL
+            bytecode in-process. Nine (GLSL ES, SQL, Lua, Verilog, Prolog, Piet,
+            Logo, MATLAB, and Rockstar) run via embedded native engines or GPU
+            shaders. Eight (Python, Ruby, Perl, Bash, F#, Dart, COBOL, and R)
+            run as native executables or persistent OS toolchain workers.
+          </p>
+          <p>
+            Some jobs fire every physics tick; others fire on checkpoint
+            crossings, pit stops, results, or replay tools. Open
+            <a href="controls.html#programme-tab">30 Langs</a> in the Pit Wall
+            to view live execution counts, or read the full
+            <a href="languages.html">language reference</a>.
           </p>
         </section>
-        <p class="next"><a href="guides.html">Try a pit-wall task →</a></p>
+        <p class="next"><a href="guides.html">Try a pit-wall guide →</a></p>
       </article>
     </main>
     <footer>

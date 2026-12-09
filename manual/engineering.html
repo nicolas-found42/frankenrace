@@ -33,94 +33,127 @@
       <article>
         <h1 id="inside-frankenrace">Inside Frankenrace</h1>
         <p class="lead">
-          Trace the machine-code pipeline, inspect the live simulation and read
-          the recorded evidence for the 30-language weekend.
+          Cargo workspace architecture, headless 3D CLI flag reference, native
+          verification evidence, season schema, and docs CI checks.
         </p>
         <nav class="contents" aria-label="On this page">
-          <a href="#architecture">From the original race loop to the browser</a>
-          · <a href="#file">What is inside the HTML</a> ·
-          <a href="#diagnostics">Read the running game</a> ·
+          <a href="#architecture">Native 30-language Cargo workspace</a> ·
+          <a href="#file">Repository layout and baked 3D assets</a> ·
+          <a href="#diagnostics">Diagnostics and capture_3d CLI flags</a> ·
           <a href="#verified-weekend">The verified offline weekend</a> ·
           <a href="#storage">Season file format</a> ·
-          <a href="#troubleshooting">When the race behaves unexpectedly</a> ·
+          <a href="#troubleshooting">Troubleshooting</a> ·
           <a href="#maintain">Check a documentation change</a> ·
           <a href="#credits">Scenery, software and research</a>
         </nav>
         <section>
-          <h2 id="architecture">From the original race loop to the browser</h2>
+          <h2 id="architecture">Native 30-language Cargo workspace</h2>
           <p>
-            The native desktop architecture compiles all 30 language subsystems
-            directly into a Cargo workspace with zero JavaScript and zero
-            TypeScript. Rust coordinates the race loop, renders 100% of track
-            vectors, HUD, replay film, telemetry plots, and the Xilem/Masonry
-            Pit Wall on Vello, and compiles <code>languages/glsl/wet.frag</code>
-            natively on the GPU via <code>wgpu</code> and <code>naga</code>.
-            Zig, C, C++, native Assembly, Swift, Fortran, and Go link directly
-            via C-ABI; Java, Kotlin, Scala, C#, and VB.NET execute compiled
-            JVM and CIL bytecode in-process; SQLite and Lua embed natively; and
-            Python, Ruby, Perl, Bash, F#, Dart, COBOL, and R run natively on
-            installed system toolchains.
+            Frankenrace compiles all 30 language subsystems into a seven-crate
+            Rust Cargo workspace (Rust edition 2024) with zero JavaScript and
+            zero TypeScript:
           </p>
+          <ul>
+            <li>
+              <code>frankenrace-runtimes</code> — links Zig, C, C++, native
+              Assembly, Swift, Fortran, and Go via C-ABI; runs compiled Java,
+              Kotlin, Scala, C#, and VB.NET bytecode in-process; embeds SQLite
+              (<code>rusqlite</code>), Lua 5.4 (<code>mlua</code>), Verilog,
+              Prolog, Piet, Logo, MATLAB, and Rockstar; and manages native
+              Python, Ruby, Perl, Bash, F#, Dart, COBOL, and R toolchains.
+            </li>
+            <li>
+              <code>frankenrace-audio</code> — feeds Zig DSP audio directly to
+              <code>cpal</code> (or silent headless mode).
+            </li>
+            <li>
+              <code>frankenrace-sim</code> — runs the four-wheel vehicle
+              dynamics solver, 1,262-vehicle catalog, 29-route track catalog,
+              and Practice → Qualifying → Grand Prix → Replay state machine.
+            </li>
+            <li>
+              <code>frankenrace-render</code> — renders the Vello HUD, minimap,
+              and <code>languages/glsl/wet.frag</code> GPU wet-surface pass via
+              <code>wgpu</code> + <code>naga</code>.
+            </li>
+            <li>
+              <code>frankenrace-render3d</code> — renders Metal HDR PBR 3D
+              worlds, 1,262 articulated <code>.fr3d</code> vehicles, 4-cascade
+              2048² shadows, live 256²×6 cubemap IBL, Dual-Kawase bloom, and
+              ACES tone mapping on the shared GPU device.
+            </li>
+            <li>
+              <code>frankenrace-ui</code> — draws the collapsible Xilem/Masonry
+              Pit Wall drawer (Timing, Garage, 30 Langs) and session overlays.
+            </li>
+            <li>
+              <code>frankenrace-app</code> — hosts the <code>winit</code> window,
+              keyboard/gamepad/macOS steering wheel inputs, and main loop.
+            </li>
+          </ul>
           <p>
-            Around that core the weekend host initializes the language jobs,
-            lays out the pit wall and provides data to each subsystem. For
-            example, a car update reads local surface water, asks the tyre model
-            for grip and then passes observations to the driver. An accepted
-            checkpoint reaches the timing database. A completed Grand Prix sends
-            its final order to the standings and exposes the recorded film.
-            Follow each owner in the
-            <a href="languages.html">language reference</a>.
-          </p>
-        </section>
-        <section>
-          <h2 id="file">What is inside the HTML</h2>
-          <p>
-            The page embeds its markup, styling, scripts, image plates, sprites
-            drawn by the renderer, source listings, Wasm modules and tool
-            archive. Binary resources are held in script elements and decoded in
-            memory. SQL uses an embedded SQLite Wasm binary. The replay module
-            uses an embedded Go host. The track imagery and pavement survey
-            share the coordinate system used by the cars.
-          </p>
-          <p>
-            To inspect the original text, open
-            <a href="controls.html#programme-tab">Programme</a>. For the
-            artefacts behind it, choose
-            <a href="controls.html#get-tools">Save sources and test records</a>
-            in the research dialog. Inside the ZIP, game/core/ holds the modular
-            engine and compiler/decoder/lifter pipeline, game/host/ holds the
-            browser host modules, game/languages/ holds the embedded language
-            sources, and game/track-study/ holds the surveyed venue scripts and
-            coordinates.
-          </p>
-          <p>
-            Playing the release requires only the HTML and a browser. Working on
-            the compiler pipeline is a separate undertaking. The archive
-            preserves build-stage material and test records. A clean,
-            cross-platform rebuild of every historical compiler and dependency
-            has not been established by the Pages release checks.
+            Follow each language’s exact build and execution path in the
+            <a href="languages.html">30-language reference</a>.
           </p>
         </section>
         <section>
-          <h2 id="diagnostics">Read the running game</h2>
+          <h2 id="file">Repository layout and baked 3D assets</h2>
           <p>
-            Open the browser console on the game after the grid enables. These
-            two read-only inspection methods are used by the release checks. The
-            game page and landing page are separate documents.
+            Source code, language modules, catalogs, asset pipelines, and static
+            handbook pages live directly in the repository root:
+          </p>
+          <ul>
+            <li>
+              <code>crates/</code> — the seven Rust workspace crates plus the
+              headless <code>capture_3d</code> example binary.
+            </li>
+            <li>
+              <code>languages/</code> — native source files for all 30 languages
+              and <code>languages/manifest.json</code>.
+            </li>
+            <li>
+              <code>assets/</code> — compact JSON catalogs for all 1,262 cars
+              (<code>assets/cars/catalog.json</code>) and track/city routes
+              (<code>assets/maps/catalog.json</code>,
+              <code>assets/maps/gt4_routes.json</code>).
+            </li>
+            <li>
+              <code>tools/</code> — pure-Python exporters for 3D cars
+              (<code>tools/carmodels/export_cars_3d.py</code>), GT4 courses and
+              showrooms (<code>tools/gt4courses/export_gt4_3d.py</code>), and
+              MC3 open-world cities (<code>tools/mc3maps/export_mc3_3d.py</code>)
+              producing memory-mappable <code>.fr3d</code> binaries under
+              git-excluded <code>assets3d/</code>.
+            </li>
+            <li>
+              <code>index.html</code>, <code>manual/</code>,
+              <code>styles/</code>, <code>media/</code>, and
+              <code>evidence/</code> — the zero-build static documentation site
+              published to GitHub Pages.
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h2 id="diagnostics">Diagnostics and capture_3d CLI flags</h2>
+          <p>
+            Inspect simulation state programmatically via
+            <code>WeekendSim</code> in <code>frankenrace-sim</code> or render
+            deterministic headless Metal captures with the
+            <code>capture_3d</code> CLI binary.
           </p>
           <div class="entry" data-diagnostic="inspect">
-            <h3 id="Weekend.inspect">Weekend.inspect()</h3>
+            <h3 id="Weekend.inspect">Weekend.inspect() / WeekendSim state</h3>
             <p>
-              Returns a snapshot with session, time, grid, cars, splits and
-              completed classifications. The metrics field holds measured
-              language calls. coreWitness maps the four original backends to an
-              observed function. wet contains weather, driver and replay data.
-              lab contains workshop and championship results.
+              In Rust, <code>WeekendSim</code> exposes the live race snapshot:
+              session phase, race clock, four-car physics and wheel state,
+              sector splits, weather, replay frames, and 30-language execution
+              counters (equivalent to the historical
+              <code>Weekend.inspect()</code> contract).
             </p>
             <pre
               data-test="grid-size"
-            ><code>Weekend.inspect().cars.length</code></pre>
-            <p>At the starting grid the result is 4.</p>
+            ><code>sim.cars.len() // 4 active grid cars</code></pre>
+            <p>At the starting grid the active car count is 4.</p>
             <p class="back">
               <a href="learn.html#programmes"
                 >Learn about language programmes</a
@@ -128,152 +161,468 @@
             </p>
           </div>
           <div class="entry" data-diagnostic="circuit">
-            <h3 id="Weekend.circuit">Weekend.circuit()</h3>
+            <h3 id="Weekend.circuit">Weekend.circuit() / Track centerline</h3>
             <p>
-              Returns copied [x, y] coordinate pairs for the circuit centerline
-              in world units. The pit path uses a lateral offset from these
-              stations. One lap wraps from the last station to the first.
+              <code>Runtimes::build_track()</code> returns the C-computed
+              circuit centerline coordinate pairs in world units (equivalent to
+              the historical <code>Weekend.circuit()</code> contract). The Swift
+              pit path offsets laterally from these stations.
             </p>
             <pre
               data-test="station-count"
-            ><code>Weekend.circuit().length</code></pre>
-            <p>The surveyed layout contains 320 stations.</p>
+            ><code>track.pts.len() // 320 surveyed Dijon-Prenois stations</code></pre>
+            <p>The surveyed Dijon-Prenois layout contains 320 stations.</p>
             <p class="back">
               <a href="learn.html#service">Learn about pit service</a>
+            </p>
+          </div>
+          <h3 id="capture-cli-flags">capture_3d CLI flags</h3>
+          <p>
+            All 26 flags accepted by
+            <code>cargo run --release -p frankenrace-render3d --example capture_3d -- [FLAGS]</code>
+            (each verified against
+            <code>crates/frankenrace-render3d/examples/capture_3d.rs</code>):
+          </p>
+          <div class="entry" data-flag="--track">
+            <h4 id="flag-track"><code>--track &lt;id&gt;</code></h4>
+            <p>
+              Selects the circuit or city route ID (e.g.
+              <code>dijon-prenois</code>, <code>gt4/laguna</code>,
+              <code>tokyo/circuit_easy02_ginzacircuit_race01</code>). Default:
+              <code>dijon-prenois</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--car">
+            <h4 id="flag-car"><code>--car &lt;id&gt;</code></h4>
+            <p>
+              Overrides the player car with any catalog vehicle ID (e.g.
+              <code>ford-racing-2/f100_1956</code>,
+              <code>gran-turismo-4/gt4_alfa0006</code>). Default: grid slot 0.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--tod">
+            <h4 id="flag-tod"><code>--tod &lt;hours&gt;</code></h4>
+            <p>
+              Sets time of day in 24-hour decimal hours (0.0–24.0), controlling
+              sky gradient, sun angle, dusk/night stars, streetlamps, and
+              headlamp gating. Default: <code>14.0</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--wet">
+            <h4 id="flag-wet"><code>--wet &lt;0..1&gt;</code></h4>
+            <p>
+              Sets asphalt wetness fraction (0.0 dry to 1.0 soaked). Default:
+              <code>0.0</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#surface">Learn about water and grip</a>
+            </p>
+          </div>
+          <div class="entry" data-flag="--rain">
+            <h4 id="flag-rain"><code>--rain &lt;0..1&gt;</code></h4>
+            <p>
+              Sets active 3D rainfall particle density (0.0–1.0). Default:
+              <code>0.0</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#surface">Learn about water and grip</a>
+            </p>
+          </div>
+          <div class="entry" data-flag="--camera">
+            <h4 id="flag-camera"><code>--camera &lt;mode&gt;</code></h4>
+            <p>
+              Sets camera mode: <code>tight</code>/<code>chase</code>,
+              <code>far</code>, <code>bonnet</code>/<code>hood</code>,
+              <code>bumper</code>, <code>orbit</code>/<code>photo</code>,
+              <code>broadcast</code>/<code>tv</code>, or
+              <code>showroom</code>/<code>garage</code>. Default:
+              <code>tight</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--orbit-yaw">
+            <h4 id="flag-orbit-yaw"><code>--orbit-yaw &lt;rad&gt;</code></h4>
+            <p>
+              Sets starting orbit camera azimuth in radians around the car.
+              Default: <code>0.62</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--orbit-pitch">
+            <h4 id="flag-orbit-pitch">
+              <code>--orbit-pitch &lt;rad&gt;</code>
+            </h4>
+            <p>
+              Sets orbit camera elevation angle in radians. Default:
+              <code>0.22</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--orbit-dist">
+            <h4 id="flag-orbit-dist"><code>--orbit-dist &lt;m&gt;</code></h4>
+            <p>
+              Sets orbit camera distance from the car center in meters. Default:
+              <code>5.4</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--orbit-spin">
+            <h4 id="flag-orbit-spin"><code>--orbit-spin</code></h4>
+            <p>
+              Sweeps orbit camera yaw smoothly across a full 360° turntable over
+              <code>--frames</code>. Default: off.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--parked">
+            <h4 id="flag-parked"><code>--parked</code></h4>
+            <p>
+              Disables AI driving and holds brakes so the car stays stationary
+              and settled on its suspension for clean inspection renders.
+              Default: off.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--no-hud">
+            <h4 id="flag-no-hud"><code>--no-hud</code></h4>
+            <p>
+              Disables the Vello HUD composite so output contains pure 3D scene
+              frames. Default: HUD enabled.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--hud">
+            <h4 id="flag-hud"><code>--hud</code></h4>
+            <p>
+              Explicitly enables the Vello HUD overlay composite. Default: on.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--brake">
+            <h4 id="flag-brake"><code>--brake</code></h4>
+            <p>
+              Applies full manual braking during the capture to test brake
+              lights, nose dive, and rotor glow. Default: off.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--steer">
+            <h4 id="flag-steer"><code>--steer &lt;-1..1&gt;</code></h4>
+            <p>
+              Applies fixed manual steering angle (-1.0 left to +1.0 right)
+              during the capture. Default: <code>0.0</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--steps">
+            <h4 id="flag-steps"><code>--steps &lt;n&gt;</code></h4>
+            <p>
+              Number of 120 Hz physics steps to simulate before capturing the
+              still or starting MP4 recording. Default: <code>140</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#weekend">Learn about the race weekend</a>
+            </p>
+          </div>
+          <div class="entry" data-flag="--width">
+            <h4 id="flag-width"><code>--width &lt;px&gt;</code></h4>
+            <p>
+              Output render width in pixels. Default: <code>1280</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--height">
+            <h4 id="flag-height"><code>--height &lt;px&gt;</code></h4>
+            <p>
+              Output render height in pixels. Default: <code>720</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--out">
+            <h4 id="flag-out"><code>--out &lt;path&gt;</code></h4>
+            <p>
+              Output PNG path for the captured still frame. Default:
+              <code>.afk/renders/capture.png</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--mp4">
+            <h4 id="flag-mp4"><code>--mp4 &lt;path&gt;</code></h4>
+            <p>
+              Enables headless H.264 MP4 recording piped directly into
+              <code>ffmpeg</code> at the specified output path. Default: none.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--frames">
+            <h4 id="flag-frames"><code>--frames &lt;n&gt;</code></h4>
+            <p>
+              Number of video frames to render when <code>--mp4</code> is set.
+              Default: <code>0</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--fps">
+            <h4 id="flag-fps"><code>--fps &lt;n&gt;</code></h4>
+            <p>
+              Video frame rate for MP4 output. Default: <code>30</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--showroom">
+            <h4 id="flag-showroom"><code>--showroom &lt;scene&gt;</code></h4>
+            <p>
+              Loads a GT4 Photo Travel 3D showroom (<code>ss_shibuya</code>,
+              <code>ss_times</code>, <code>ss_sanmarco</code>, or
+              <code>ss_gion</code>) and selects Garage Showroom camera mode.
+              Default: none.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--paint">
+            <h4 id="flag-paint"><code>--paint &lt;0..8&gt;</code></h4>
+            <p>
+              Selects factory paint override index (0 = stock, 1–8 = showroom
+              swatches). Default: <code>0</code>.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--rim">
+            <h4 id="flag-rim"><code>--rim &lt;name&gt;</code></h4>
+            <p>
+              Applies custom metallic rim finish (<code>gold</code>,
+              <code>bronze</code>, <code>gunmetal</code>, or
+              <code>chrome</code>). Default: stock.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-flag="--wing">
+            <h4 id="flag-wing"><code>--wing &lt;kind&gt;</code></h4>
+            <p>
+              Mounts an optional 3D carbon GT wing (<code>gt</code> or
+              <code>swan_neck</code>) on non-motorcycle vehicles. Default:
+              none.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
             </p>
           </div>
         </section>
         <section>
           <h2 id="verified-weekend">The verified offline weekend</h2>
           <p>
-            The recorded test opened the standalone release from disk in Chrome
-            with networking disabled, simulated input and a fixed stepping
-            clock. Practice and qualifying each recorded 24 sector crossings.
-            The Grand Prix recorded 72. All four drivers called the same Java
-            entry point and stopped for wet tyres. The player’s stationary
-            service measured 2,000 ms.
-          </p>
-          <p>
-            The browser agreed with native Java on 128 sampled driving
-            decisions. The Go film stored 584 frames and reached the recorded
-            final positions of all four cars within its position precision.
-            Across the weekend and interactive tools, the test saw either
-            measured calls or a named execution witness for each of the 30 jobs.
-            Counts and finishing order belong to this recorded run.
+            <code>cargo test --workspace --release</code> executes the full
+            native verification suite offline with zero network calls: 132 Rust
+            tests across all 7 workspace crates (including all 29 non-GPU
+            languages with exact parity, the live <code>wgpu</code> +
+            <code>naga</code> GLSL ES wet-surface GPU test, 4-city MC3 AI lap
+            completion, and full Practice → Qualifying → Grand Prix → Go Replay
+            simulation), plus 26 vehicle physics replay/benchmark tests and 52
+            Python car-catalog tests.
           </p>
           <p>
             <a href="../evidence/verified-30.json"
-              >Read the full weekend record</a
+              >Read the 30-language evidence manifest</a
             >
             ·
             <a href="../evidence/verified-joins.json"
               >Read the pit-route samples</a
             >
+            ·
+            <a href="../evidence/vehicle-physics.md"
+              >Read the vehicle physics benchmarks</a
+            >
           </p>
           <p>
-            The separate geometry check tested the center and two lateral sample
-            points along each of four service routes. Each route contributed
-            3,423 points. All 13,692 samples fell on fully covered pavement in
-            the material map. The entry and exit cross-sections were also
-            sampled independently.
+            The pit-geometry audit tests the centerline and two lateral offsets
+            along all four service routes (13,692 total points), verifying full
+            pavement coverage and smooth entry/exit joins.
           </p>
         </section>
         <section>
           <h2 id="storage">Season file format</h2>
           <p>
-            The current version is 2. Each rounds entry contains order, an array
-            containing YOU, APEX, NOVA and VOLT exactly once, and samples, an
-            array of clean sector observations. Each observation stores driver,
-            sector 1–6, condition 0–2 and elapsed seconds. The condition codes
-            are dry, damp and wet in that order. A saved season can contain up
-            to 1,000 rounds with up to 240 observations per round. Import
-            rejects files over 1 MiB.
+            The current schema version is 2. Each <code>rounds</code> entry
+            contains <code>order</code> (an array naming YOU, APEX, NOVA, and
+            VOLT exactly once) and <code>samples</code> (clean sector
+            observations storing driver, sector 1–6, condition 0–2 for
+            dry/damp/wet, and elapsed seconds). A saved season holds up to 1,000
+            rounds with up to 240 observations per round; import rejects files
+            over 1 MiB.
           </p>
           <pre
             data-test="season-fixture"
           ><code>{"version":2,"rounds":[{"order":["YOU","APEX","VOLT","NOVA"],"samples":[]}]}</code></pre>
           <p>
-            This example represents one win for YOU and yields 25 points. The
-            validator also accepts a version 1 races array of finishing orders
-            and migrates it to version 2. Local storage uses
-            frankenrace-season-v2. Use
-            <a href="controls.html#export-season">Export season</a> to transfer
-            or back up this data.
+            This fixture records one win for YOU (25 points). F# also accepts
+            version 1 <code>races</code> arrays and migrates them to version 2.
+            Use <a href="controls.html#export-season">Export season</a> to back
+            up or transfer standings between machines.
           </p>
         </section>
         <section>
-          <h2 id="troubleshooting">When the race behaves unexpectedly</h2>
+          <h2 id="troubleshooting">Troubleshooting</h2>
           <h3 id="the-car-is-steering-itself">The car is steering itself</h3>
           <p>
-            Automatic driving is enabled on a fresh load. Open
-            <a href="controls.html#shared-driver">AI drives my car</a> and clear
-            it. On a small screen use Pit wall to reveal the setting.
+            Automatic Java driving is enabled on launch. Press
+            <a href="controls.html#drawer-toggle">Tab</a>, open
+            <a href="controls.html#timing-tab">Timing</a>, and clear
+            <a href="controls.html#shared-driver">AI drives my car</a>.
           </p>
           <h3 id="the-sector-report-is-empty">The sector report is empty</h3>
           <p>
-            Check the driver, sector and surface filters. The consistency report
-            needs two matching clean measurements. A pit stop marks the stop lap
-            and the next lap as unsuitable for the report.
+            Check the driver, sector, and surface filters. The R consistency
+            report requires at least two clean matching observations; pit-stop
+            laps and out-laps are excluded.
           </p>
           <h3 id="the-shader-has-no-execution-record">
-            The shader has no execution record
+            The wet shader fails or skips GPU rendering
           </h3>
           <p>
-            Use a browser with WebGL enabled and run a wet session. The renderer
-            skips the wet-surface shader if a WebGL context cannot be created.
-            The archived weekend check used Chrome with WebGL available.
+            Run on a machine with a supported Metal/Vulkan/DX12
+            <code>wgpu</code> adapter and switch to a wet session. Verify the
+            GPU wet-surface pass with
+            <code>cargo test -p frankenrace-render</code>.
           </p>
           <h3 id="the-file-opens-as-source-text">
-            The file opens as source text
+            3D cars or tracks fall back to procedural geometry
           </h3>
           <p>
-            Use the download button on the project homepage and open the saved
-            .html file in a browser. GitHub’s source viewer displays the file as
-            repository content. The hosted Play in browser link launches it as a
-            page.
+            Baked <code>.fr3d</code> binaries live under git-excluded
+            <code>assets3d/</code>. Re-export them locally using
+            <code>tools/carmodels/export_cars_3d.py</code>,
+            <code>tools/gt4courses/export_gt4_3d.py</code>, and
+            <code>tools/mc3maps/export_mc3_3d.py</code>; when absent, the
+            renderer falls back cleanly to procedural 3D vehicles and Dijon-Prenois.
           </p>
         </section>
         <section>
           <h2 id="maintain">Check a documentation change</h2>
           <p>
-            Clone the repository and work from its root. The static site has no
-            build step. Open index.html to preview it, or serve the directory
-            with a static HTTP server. The handbook lives in manual/. Media and
-            typefaces are stored locally so the site can be previewed from disk.
+            The static site has no build step. Preview
+            <code>index.html</code> and <code>manual/</code> directly from disk
+            or any local HTTP server. Media and typefaces are vendored locally.
           </p>
           <p>
-            To run the full native verification and publishing checks, use Rust
-            <code>1.100+</code>, Python 3.9+, and the native language compilers
-            listed in the desktop workflow, then run:
+            Before pushing, run the workspace verification and documentation
+            checks with Rust <code>1.100+</code> and Python 3.9+:
           </p>
           <pre data-shell="checked-in-ci"><code>cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release --bin frankenrace
 python3 -O scripts/check-docs.py</code></pre>
           <p>
-            The first check compares the handbook to the real game controls and
-            language inventory, follows links and preserves published anchors.
-            For a new heading, update manual/urls.txt with
-            <kbd>python3 scripts/check-docs.py --update</kbd>. Give a moved
-            heading an alias or redirect at its old address.
-          </p>
-          <p>
-            The browser check starts the game from the landing page, opens it
-            offline, drives the weekend through its three sessions, exercises
-            the replay and runs the handbook examples. The Pages workflow checks
-            the handbook, the launch target and all three examples before
-            publishing. A parallel browser job verifies the full weekend and
-            replay. Pull requests run both checks. A push to main or the release
-            branch gh-pages can deploy.
+            <code>scripts/check-docs.py</code> enforces zero JS/TS files,
+            verifies 1:1 coverage for all 30 languages, 26
+            <code>capture_3d</code> CLI flags, controls, and diagnostics, checks
+            every internal link, anchor, and cross-link, validates code
+            fixtures, and guards every historical URL in
+            <code>manual/urls.txt</code>. When adding a new heading, update the
+            manifest with <kbd>python3 scripts/check-docs.py --update</kbd>.
+            Pushes to <code>main</code> run <code>.github/workflows/site.yml</code>
+            and deploy directly to GitHub Pages via
+            <code>actions/deploy-pages</code>.
           </p>
         </section>
         <section>
           <h2 id="credits">Scenery, software and research</h2>
           <p>
-            The circuit layout is original. The surface and paddock artwork
-            adapt IGN BD ORTHO imagery of Dijon-Prenois, France, retrieved 8
-            December 2026 via Géoplateforme. The garage, roof shadows and yard
-            helped register the fictional pit complex.
+            The Dijon-Prenois surface and paddock artwork adapt IGN BD ORTHO
+            imagery of Dijon-Prenois, France, retrieved 8 December 2026 via
+            Géoplateforme.
             <a href="https://www.data.gouv.fr/datasets/bd-ortho-r"
               >IGN dataset</a
             >
@@ -283,10 +632,7 @@ python3 -O scripts/check-docs.py</code></pre>
             >
           </p>
           <p>
-            The game retains third-party notices in the HTML’s notices element
-            and the source archive. The documentation uses Barlow Condensed
-            under the SIL Open Font License. Both README animations were
-            captured from this release.
+            The handbook uses Barlow Condensed under the SIL Open Font License.
             <a href="../styles/OFL.txt">Font licence</a> ·
             <a href="readme-research.md"
               >README design research and primary sources</a

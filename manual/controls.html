@@ -34,13 +34,15 @@
       <article>
         <h1 id="control-reference">Control reference</h1>
         <p class="lead">
-          Find the setting, key or button by the job you are doing. Each entry
-          describes its effect and the state in which it is available.
+          Reference for every native desktop UI control, Garage option, and
+          keyboard or controller input. Each entry states what it does and links
+          to its concept in Learn.
         </p>
         <nav class="contents" aria-label="On this page">
           <a href="#grid">Grid and classification</a> ·
           <a href="#wheel">Driving controls</a> ·
           <a href="#pitwall">Pit wall and cameras</a> ·
+          <a href="#garage-controls">Garage and showrooms</a> ·
           <a href="#tyres">Tyres and service</a> ·
           <a href="#workshop">Practice and analysis</a> ·
           <a href="#save">Championship files</a> ·
@@ -51,10 +53,10 @@
         <section>
           <h2 id="grid">Grid and classification</h2>
           <div class="entry" data-control="weekend">
-            <h3 id="weekend">Start race weekend</h3>
+            <h3 id="weekend">Run Full Weekend</h3>
             <p>
-              Starts practice with a fresh weekend and clears the previous
-              qualifying grid. Advance from each results sheet.
+              Starts Practice with a fresh weekend and clears the previous
+              qualifying grid. Advance from each results overlay.
             </p>
             <p class="back">
               <a href="learn.html#weekend">Learn about the race weekend</a>
@@ -63,8 +65,8 @@
           <div class="entry" data-control="start">
             <h3 id="start">Start Grand Prix only</h3>
             <p>
-              Starts the direct three-lap race from the opening grid. Use this
-              for a short session or a quick look at the pit lane.
+              Starts a direct three-lap race from the opening grid on the active
+              track. Use this for a short race or quick pit-lane test.
             </p>
             <p class="back">
               <a href="learn.html#weekend">Learn about the race weekend</a>
@@ -73,9 +75,9 @@
           <div class="entry" data-control="next">
             <h3 id="next">Advance or race again</h3>
             <p>
-              The result button changes with the session. Begin qualifying
-              follows practice. Start Grand Prix waits for an official
-              qualifying result. Race again starts a direct Grand Prix.
+              The overlay button advances with the session: Begin Qualifying
+              follows Practice, Start Grand Prix follows official Qualifying,
+              and Race Again starts another Grand Prix.
             </p>
             <p class="back">
               <a href="learn.html#weekend">Learn about the race weekend</a>
@@ -84,21 +86,23 @@
           <div class="entry" data-control="new-weekend">
             <h3 id="new-weekend">New weekend</h3>
             <p>
-              Starts a new practice session from the Grand Prix results.
-              Previously saved championship rounds remain available.
+              Starts a fresh Practice session from the Grand Prix results
+              overlay. Saved championship rounds remain intact.
             </p>
             <p class="back">
               <a href="learn.html#weekend">Learn about the race weekend</a>
             </p>
           </div>
           <div class="entry" data-control="print-sheet">
-            <h3 id="print-sheet">Print classification</h3>
+            <h3 id="print-sheet">Official classification</h3>
             <p>
-              Becomes available when every car finishes. Opens the browser’s
-              print dialog with the official classification.
+              Displays the COBOL-formatted fixed-width official classification
+              once all four cars finish.
             </p>
             <p class="back">
-              <a href="learn.html#weekend">Learn about the race weekend</a>
+              <a href="learn.html#timing"
+                >Learn about timing and classification</a
+              >
             </p>
           </div>
         </section>
@@ -107,9 +111,9 @@
           <div class="entry" data-control="shared-driver">
             <h3 id="shared-driver">AI drives my car</h3>
             <p>
-              Checked on first load. All four cars then share Java driving and
-              pit strategy. Clear the box to drive YOU yourself. A manual pit
-              request is available in this mode.
+              Enabled on first launch. All four cars then share the compiled
+              Java driver and pit strategy. Clear this toggle to drive YOU
+              manually and issue manual pit calls.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -117,26 +121,30 @@
               >
             </p>
           </div>
-          <div class="entry">
-            <h3 id="gamepad">Gamepad</h3>
+          <div class="entry" data-control="gamepad">
+            <h3 id="gamepad">Gamepad and macOS steering wheel</h3>
             <p>
-              Use the left stick to steer, the left trigger to brake and the
-              right trigger to accelerate. The triggers work independently.
-              Start the race and turn off AI driving to use the controller.
+              Use the left stick or wheel to steer, left trigger or pedal to
+              brake, and right trigger or pedal to accelerate. Triggers and
+              pedals operate independently.
             </p>
             <p>
-              On macOS, connect a controller that supports Apple’s extended
-              gamepad profile. Focus the native desktop window and press a
-              button on a supported controller or steering wheel. The first
-              compatible controller is selected. While you hold a keyboard
-              driving control, it takes priority.
+              On macOS, connect a controller supporting Apple’s extended gamepad
+              profile or a supported steering wheel, focus the desktop window,
+              and press a button. Held keyboard inputs take priority over the
+              controller.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
             </p>
           </div>
           <div class="entry" data-control="touch-left">
             <h3 id="touch-left">Steer left</h3>
             <p>
-              Hold the left arrow on the touch pad to steer left. Keyboard
-              equivalents are A and ←.
+              Hold <code>A</code> or <code>←</code> to steer left while driving
+              manually.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -147,8 +155,8 @@
           <div class="entry" data-control="touch-right">
             <h3 id="touch-right">Steer right</h3>
             <p>
-              Hold the right arrow on the touch pad to steer right. Keyboard
-              equivalents are D and →.
+              Hold <code>D</code> or <code>→</code> to steer right while driving
+              manually.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -159,8 +167,9 @@
           <div class="entry" data-control="touch-gas">
             <h3 id="touch-gas">Gas</h3>
             <p>
-              Hold to accelerate. Keyboard equivalents are W and ↑. Keyboard and
-              simultaneous touch presses feed the manual input path.
+              Hold <code>W</code> or <code>↑</code> to accelerate. Simultaneous
+              steering and pedal presses route through Kotlin’s manual input
+              blending.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -169,10 +178,11 @@
             </p>
           </div>
           <div class="entry" data-control="touch-brake">
-            <h3 id="touch-brake">Brake</h3>
+            <h3 id="touch-brake">Brake and reverse</h3>
             <p>
-              Hold to brake. Keyboard equivalents are S and ↓. Combine braking
-              with steering to set up a turn. Hold B to back up. Changing direction brakes the car to a stop before engaging the new gear.
+              Hold <code>S</code> or <code>↓</code> to brake. Hold
+              <code>B</code> to engage reverse; changing direction brakes the
+              car to a stop before switching gears.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -183,8 +193,8 @@
           <div class="entry" data-control="touch-drift">
             <h3 id="touch-drift">Handbrake</h3>
             <p>
-              Hold the handbrake while steering. The keyboard equivalent is
-              Space. Release it to let grip build again.
+              Hold <code>Space</code> while steering to lock the rear axle and
+              initiate a drift. Release to rebuild lateral grip.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -195,8 +205,238 @@
           <div class="entry" data-control="sound">
             <h3 id="sound">Sound</h3>
             <p>
-              Toggles the game’s audio. M is the keyboard equivalent. A click or
-              keypress initializes browser audio.
+              Toggles the native Zig DSP synthesizer feeding <code>cpal</code>.
+              Press <code>M</code> at any time to mute or unmute.
+            </p>
+            <p class="back">
+              <a href="learn.html#programmes"
+                >Learn about language programmes</a
+              >
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2 id="pitwall">Pit wall and cameras</h2>
+          <div class="entry" data-control="drawer-toggle">
+            <h3 id="drawer-toggle">Toggle Pit Wall drawer</h3>
+            <p>
+              Press <code>Tab</code> (or choose <strong>Hide</strong>) to open
+              or collapse the Xilem/Masonry Pit Wall drawer containing Timing,
+              Garage, and 30 Langs.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="camera-cycle">
+            <h3 id="camera-cycle">Cycle 3D camera</h3>
+            <p>
+              Press <code>C</code> to cycle through the six driving cameras:
+              Tight Chase, Far Chase, Bonnet, Bumper, Orbit, and TV Broadcast.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="timing-tab">
+            <h3 id="timing-tab">Timing</h3>
+            <p>
+              Opens the running order, conditions, team radio, camera controls,
+              and analysis tools inside the Pit Wall drawer.
+            </p>
+            <p class="back">
+              <a href="learn.html#timing"
+                >Learn about timing and classification</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="wall-toggle">
+            <h3 id="wall-toggle">Pit wall</h3>
+            <p>
+              Opens or collapses the side Pit Wall drawer (same action as
+              <code>Tab</code>).
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="track-camera">
+            <h3 id="track-camera">View</h3>
+            <p>
+              Selects the active camera view directly from the Pit Wall,
+              including Tight Chase, Far Chase, Bonnet, Bumper, Orbit, TV
+              Broadcast, and Garage Showroom.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="track-light">
+            <h3 id="track-light">Light</h3>
+            <p>
+              Selects lighting presets (Daylight, Dusk, Floodlights) and drives
+              time-of-day sky radiance, sun elevation, headlamp cones, and city
+              streetlamps.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="track-weather">
+            <h3 id="track-weather">Weather</h3>
+            <p>
+              Weekend forecast follows Python’s six-sector schedule. Dry and
+              Steady rain override surface water, grip, wet asphalt reflections,
+              and 3D rain particles.
+            </p>
+            <p class="back">
+              <a href="learn.html#surface">Learn about water and grip</a>
+            </p>
+          </div>
+          <div class="entry" data-control="track-labels">
+            <h3 id="track-labels">Driver labels</h3>
+            <p>
+              Toggles driver name and position badges independently of the rest
+              of the Vello HUD.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="track-hud">
+            <h3 id="track-hud">Race graphics</h3>
+            <p>
+              Toggles the Vello HUD overlay (position card, tachometer, minimap,
+              tire temperature widget, and control bar) for clean 3D captures.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2 id="garage-controls">Garage and showrooms</h2>
+          <div class="entry" data-control="garage-tab">
+            <h3 id="garage-tab">Garage</h3>
+            <p>
+              Opens the Garage Showroom tab inside the Pit Wall drawer to choose
+              tracks, showrooms, vehicles, paint, rims, rear wings, and driving
+              assists.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="garage-track">
+            <h3 id="garage-track">Track selector</h3>
+            <p>
+              Switches between Dijon-Prenois GP, 6 Gran Turismo 4 circuits, 22
+              Midnight Club 3 city routes across San Diego, Atlanta, Detroit,
+              and Tokyo, and open-world Free Roam.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="garage-showroom">
+            <h3 id="garage-showroom">Photo Travel showroom</h3>
+            <p>
+              Switches the Garage background between Track and four GT4 Photo
+              Travel 3D environments: Shibuya (<code>ss_shibuya</code>), Times
+              Sq (<code>ss_times</code>), San Marco (<code>ss_sanmarco</code>),
+              and Gion (<code>ss_gion</code>).
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="garage-car">
+            <h3 id="garage-car">Car selector</h3>
+            <p>
+              Steps through all 1,262 catalog vehicles (Prev Car, Next Car,
+              Shuffle 4, or search filter) across all five titles.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="garage-paint">
+            <h3 id="garage-paint">Paint swatch</h3>
+            <p>
+              Selects Stock or one of eight factory paint overrides (Championship
+              White, Midnight Purple III, Bayside Blue, Monza Red, Sunburst
+              Yellow, British Racing Green, Titanium Silver, Obsidian Black).
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="garage-rim">
+            <h3 id="garage-rim">Custom rim</h3>
+            <p>
+              Applies Stock, Gold Mesh, Bronze TE37, Gunmetal, or Chrome Lip
+              metallic finishes to wheel rims while preserving matte black
+              rubber tires.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="garage-wing">
+            <h3 id="garage-wing">GT wing</h3>
+            <p>
+              Mounts or removes an optional 3D carbon GT rear wing (Standard or
+              Swan Neck) on four-wheel vehicles.
+            </p>
+            <p class="back">
+              <a href="learn.html#cameras"
+                >Learn about 3D worlds, showrooms and cameras</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="assist-abs">
+            <h3 id="assist-abs">ABS toggle</h3>
+            <p>
+              Toggles anti-lock braking on YOU. Reset Stock restores factory
+              assists and visual defaults.
+            </p>
+            <p class="back">
+              <a href="learn.html#driving"
+                >Learn about the driver and the car</a
+              >
+            </p>
+          </div>
+          <div class="entry" data-control="assist-tcs">
+            <h3 id="assist-tcs">TCS toggle</h3>
+            <p>
+              Toggles traction control on YOU to limit driven-wheel slip under
+              acceleration.
             </p>
             <p class="back">
               <a href="learn.html#driving"
@@ -206,89 +446,12 @@
           </div>
         </section>
         <section>
-          <h2 id="pitwall">Pit wall and cameras</h2>
-          <div class="entry" data-control="timing-tab">
-            <h3 id="timing-tab">Timing</h3>
-            <p>
-              Opens the running order, conditions, radio, cameras and workshop.
-              Tower times and positions update at sector crossings.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-          <div class="entry" data-control="wall-toggle">
-            <h3 id="wall-toggle">Pit wall</h3>
-            <p>
-              Opens or closes the pit-wall panel on compact layouts. The camera
-              and driving settings live inside this panel.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-          <div class="entry" data-control="track-camera">
-            <h3 id="track-camera">View</h3>
-            <p>
-              Driver aerial follows the player by default. Whole circuit fits
-              the lap. Pit grandstand, Pit entry and Pit exit are fixed.
-              Rotating pursuit follows the car’s heading. Car close-up follows
-              at a tighter scale.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-          <div class="entry" data-control="track-light">
-            <h3 id="track-light">Light</h3>
-            <p>
-              Daylight is the default. Dusk and Floodlights select registered
-              views of the same ground and change local illumination. For a
-              controlled comparison, keep View and Weather fixed.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-          <div class="entry" data-control="track-weather">
-            <h3 id="track-weather">Weather</h3>
-            <p>
-              Weekend forecast follows the session. Dry and Steady rain override
-              surface water, grip and rainfall. Restore Weekend forecast for the
-              normal progression or the corner drill’s specified water level.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-          <div class="entry" data-control="track-labels">
-            <h3 id="track-labels">Driver labels</h3>
-            <p>
-              Checked by default. Toggle name and position labels above the cars
-              independently of the rest of the race graphics.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-          <div class="entry" data-control="track-hud">
-            <h3 id="track-hud">Race graphics</h3>
-            <p>
-              Checked by default. Toggle the race canvas overlay. The pit-wall
-              data and driver labels have their own controls.
-            </p>
-            <p class="back">
-              <a href="learn.html#cameras">Learn about track cameras</a>
-            </p>
-          </div>
-        </section>
-        <section>
           <h2 id="tyres">Tyres and service</h2>
           <div class="entry" data-control="tire-choice">
             <h3 id="tire-choice">Tyres for next stop</h3>
             <p>
-              Select Fit wets or Fit slicks. This chooses what a subsequent
-              manual request asks the crew to fit.
+              Selects Fit wets or Fit slicks as the compound requested by the
+              next manual pit call.
             </p>
             <p class="back">
               <a href="learn.html#service">Learn about pit service</a>
@@ -297,9 +460,9 @@
           <div class="entry" data-control="pit-call">
             <h3 id="pit-call">Call pit stop</h3>
             <p>
-              In a running session with manual control, request the selected
-              compound for the next eligible entry. P makes the same request.
-              The shared driver handles its own stops in AI mode.
+              In a running session under manual control, queues the selected
+              compound for the next eligible pit entry. Press <code>P</code> as
+              the keyboard shortcut.
             </p>
             <p class="back">
               <a href="learn.html#service">Learn about pit service</a>
@@ -311,8 +474,8 @@
           <div class="entry" data-control="drill-weather">
             <h3 id="drill-weather">Drill surface</h3>
             <p>
-              Dry and Wet select repeatable presets for the same approach. Both
-              start on slicks. The wet preset starts at 75% water.
+              Selects Dry (0% water) or Wet (75% water) for the repeatable Bash
+              corner-drill preset, both starting on slicks.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -321,9 +484,8 @@
           <div class="entry" data-control="run-drill">
             <h3 id="run-drill">Start corner drill</h3>
             <p>
-              Restarts practice at a fixed corner with preset station, approach
-              speed, lateral position and compound. This replaces the current
-              on-track session.
+              Restarts Practice at a fixed corner with preset station, approach
+              speed, lateral offset, and compound.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -332,8 +494,8 @@
           <div class="entry" data-control="lap-a">
             <h3 id="lap-a">Lap A</h3>
             <p>
-              Select the first saved lap trace. The menu identifies session,
-              driver and lap. The graph draws A in mint.
+              Selects the first saved lap trace (session, driver, and lap) for
+              distance comparison.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -342,8 +504,8 @@
           <div class="entry" data-control="lap-b">
             <h3 id="lap-b">Lap B</h3>
             <p>
-              Select the comparison trace, drawn in gold. Up to 64 completed
-              traces are retained in the active dashboard.
+              Selects the comparison trace. Up to 64 completed traces are
+              retained in the active session.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -352,9 +514,8 @@
           <div class="entry" data-control="lap-distance">
             <h3 id="lap-distance">Lap distance</h3>
             <p>
-              Scrub the 0–100% range. The readout compares the saved speed,
-              throttle and brake samples near that distance on the two chosen
-              laps.
+              Scrubs the 0–100% distance range to read speed, throttle, and
+              brake samples from Dart at that exact track station.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -363,8 +524,7 @@
           <div class="entry" data-control="coach-driver">
             <h3 id="coach-driver">Consistency driver</h3>
             <p>
-              Choose YOU, APEX, NOVA or VOLT. The report combines this filter
-              with the chosen sector and surface.
+              Filters the R consistency report to YOU, APEX, NOVA, or VOLT.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -373,9 +533,8 @@
           <div class="entry" data-control="coach-sector">
             <h3 id="coach-sector">Consistency sector</h3>
             <p>
-              Choose sector 1–6. The report uses up to the latest 20 matching
-              clean observations. Laps marked by a stop and the following lap
-              are excluded.
+              Filters to sector 1–6 using up to the latest 20 clean
+              observations, excluding pit-stop and out-laps.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -384,10 +543,9 @@
           <div class="entry" data-control="coach-surface">
             <h3 id="coach-surface">Consistency surface</h3>
             <p>
-              Choose Dry, Damp or Wet. Water fractions below 0.10 are dry.
-              Fractions from 0.10 to below 0.45 are damp. At least two matching
-              samples are needed to report a median and its median absolute
-              deviation.
+              Filters to Dry (&lt; 0.10 water), Damp (0.10–0.45), or Wet (&ge;
+              0.45). Two matching samples are required for a median and MAD
+              readout.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -396,8 +554,8 @@
           <div class="entry" data-control="summary-practice-drills">
             <h3 id="summary-practice-drills">Practice drills</h3>
             <p>
-              Opens the repeatable corner exercise, its surface selector and
-              restart button.
+              Expands the repeatable corner-drill controls inside the Timing
+              tab.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -406,8 +564,8 @@
           <div class="entry" data-control="summary-compare-laps">
             <h3 id="summary-compare-laps">Compare laps</h3>
             <p>
-              Opens the two lap selectors, graph, distance control and sample
-              readout.
+              Expands the Dart lap-comparison selectors, plot, and distance
+              scrubber.
             </p>
             <p class="back">
               <a href="learn.html#laps">Learn about comparable laps</a>
@@ -416,7 +574,7 @@
           <div class="entry" data-control="summary-consistency-report">
             <h3 id="summary-consistency-report">Consistency report</h3>
             <p>
-              Opens the clean-sector report with its driver, sector and surface
+              Expands the R clean-sector report with driver, sector, and surface
               filters.
             </p>
             <p class="back">
@@ -429,9 +587,9 @@
           <div class="entry" data-control="export-season">
             <h3 id="export-season">Export season</h3>
             <p>
-              Downloads frankenrace-season.json with the finishing orders and
-              clean sector observations. Use this for a portable copy before
-              changing browsers or replacing the standings.
+              Writes <code>frankenrace-season.json</code> via the native OS file
+              dialog (<code>rfd</code>) with finishing orders and clean sector
+              observations.
             </p>
             <p class="back">
               <a href="learn.html#championship">Learn about a saved season</a>
@@ -440,9 +598,8 @@
           <div class="entry" data-control="import-season">
             <h3 id="import-season">Import season</h3>
             <p>
-              Accepts a version 1 or 2 JSON season. Valid imports replace the
-              current season and update the table. Validation failures show an
-              explanation. The prior data stays intact.
+              Opens a version 1 or version 2 JSON season file and validates it
+              through F#. Invalid files leave existing standings intact.
             </p>
             <p class="back">
               <a href="learn.html#championship">Learn about a saved season</a>
@@ -453,8 +610,8 @@
               Championship &amp; season save
             </h3>
             <p>
-              Opens standings, round count, import and export. Finishing
-              positions feed both the points table and countback.
+              Expands standings, round count, Export JSON, and Import JSON
+              controls.
             </p>
             <p class="back">
               <a href="learn.html#championship">Learn about a saved season</a>
@@ -464,11 +621,10 @@
         <section>
           <h2 id="playback">Race film and diary</h2>
           <div class="entry" data-control="watch-replay">
-            <h3 id="watch-replay">Watch race replay</h3>
+            <h3 id="watch-replay">Watch Replay</h3>
             <p>
-              Opens the recorded Grand Prix film from classification. Playback
-              starts at the beginning with the four recorded cars and the
-              current event caption.
+              Opens the Go-recorded Grand Prix film from the results overlay at
+              the start of the race.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -477,9 +633,8 @@
           <div class="entry" data-control="replay-play">
             <h3 id="replay-play">Play or pause</h3>
             <p>
-              Toggles film playback. Starting at the end returns to the
-              beginning. Manually toggling playback clears a highlight’s end
-              point.
+              Toggles film playback. Starting from the end rewinds to 0 ms and
+              clears any active highlight end bound.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -488,9 +643,8 @@
           <div class="entry" data-control="replay-seek">
             <h3 id="replay-seek">Replay time</h3>
             <p>
-              Scrubs the recording in milliseconds. Dragging pauses playback and
-              updates the map, time, water caption and order at the selected
-              moment.
+              Scrubs the Go recording in milliseconds, pausing playback and
+              updating all four cars, order, and event caption.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -499,20 +653,19 @@
           <div class="entry" data-control="replay-event">
             <h3 id="replay-event">Jump to recorded event</h3>
             <p>
-              Select an event from the chronological list. Playback pauses on
-              its recorded timestamp so you can inspect the four cars.
+              Selects a timestamped event from the chronological replay list and
+              pauses at that frame.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
             </p>
           </div>
           <div class="entry" data-control="play-highlight">
-            <h3 id="play-highlight">Play highlight</h3>
+            <h3 id="play-highlight">Scala Highlight</h3>
             <p>
-              Plays a clip selected from recorded events. A sustained lead
-              change outranks a rejoin, a wet-tyre fit and a finish. The
-              selection normally starts 3.5 seconds before the event and ends 3
-              seconds after it, bounded by the recording.
+              Plays the clip selected by Scala’s highlight director (3.5 s
+              before to 3.0 s after the highest-ranked event, bounded by the
+              recording).
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -521,9 +674,9 @@
           <div class="entry" data-control="diary-q">
             <h3 id="diary-q">Search race diary</h3>
             <p>
-              Search is case-insensitive. Words match event text, pit groups pit
-              requests, service, fitting and rejoins, and lap:1 filters by lap.
-              All tokens must match. Try NOVA pit lap:1.
+              Case-insensitive Perl query matching words, pit actions
+              (<code>pit</code>), and lap numbers (<code>lap:1</code>). All
+              tokens must match.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -532,8 +685,8 @@
           <div class="entry" data-control="diary-hits">
             <h3 id="diary-hits">Matching race events</h3>
             <p>
-              Lists timestamped events matching the search. Choose a hit, then
-              use Jump to event. An empty result disables the jump.
+              Cycles through timestamped events matching the Perl diary query
+              (Next Hit).
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -542,8 +695,7 @@
           <div class="entry" data-control="jump-diary">
             <h3 id="jump-diary">Jump to event</h3>
             <p>
-              Seeks to the selected search result and pauses. The displayed
-              running order lets you inspect which cars benefited from a stop.
+              Seeks the Go replay to the selected diary hit and pauses playback.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -552,8 +704,8 @@
           <div class="entry" data-control="replay-close">
             <h3 id="replay-close">Results</h3>
             <p>
-              Closes the film, stops playback and returns focus to Watch race
-              replay on the results sheet.
+              Closes replay playback and returns to the official results
+              overlay.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -564,8 +716,8 @@
               Highlights &amp; race diary
             </h3>
             <p>
-              Expands the replay notebook with the selected clip, searchable
-              event list and jump control.
+              Shows the Scala highlight trigger, Perl search box, Next Hit
+              selector, and Jump button inside the replay bar.
             </p>
             <p class="back">
               <a href="learn.html#film">Learn about recorded race film</a>
@@ -575,10 +727,11 @@
         <section>
           <h2 id="source">Source and research</h2>
           <div class="entry" data-control="programme-tab">
-            <h3 id="programme-tab">Programme</h3>
+            <h3 id="programme-tab">30 Langs</h3>
             <p>
-              Opens the list of 30 language jobs. Expand a language for its
-              displayed source or Piet image and its latest execution record.
+              Opens the live 30-language roster inside the Pit Wall drawer.
+              Select any language to inspect its source file (or Piet image) and
+              real-time execution count.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -589,9 +742,8 @@
           <div class="entry" data-control="read-research">
             <h3 id="read-research">Read research and weekend tests</h3>
             <p>
-              Opens the in-game research dialog. It includes the recorded
-              weekend, implementation routes and earlier language-assignment
-              notes.
+              Opens the repository’s recorded physics, rendering, and 30-language
+              verification notes under <code>evidence/</code>.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -600,11 +752,12 @@
             </p>
           </div>
           <div class="entry" data-control="get-tools">
-            <h3 id="get-tools">Save sources and test records</h3>
+            <h3 id="get-tools">Repository sources and test records</h3>
             <p>
-              Downloads the embedded frankenrace-sources.zip. It includes source
-              files, build and packaging scripts, and recorded checks for the
-              release.
+              All 30 language sources, Rust crates, vehicle-physics benchmarks,
+              and asset export scripts live directly in the cloned repository
+              under <code>crates/</code>, <code>languages/</code>,
+              <code>tools/</code>, and <code>evidence/</code>.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -615,7 +768,8 @@
           <div class="entry" data-control="close-research">
             <h3 id="close-research">Close research</h3>
             <p>
-              Dismisses the research dialog and returns to the Programme view.
+              Returns from an expanded language source view to the main 30 Langs
+              list.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -628,11 +782,15 @@
             data-control="summary-original-20-language-research-and-tests"
           >
             <h3 id="summary-original-20-language-research-and-tests">
-              Original 20-language research and tests
+              Historical language research and tests
             </h3>
             <p>
-              Expands the earlier research inside the research dialog. Use the
-              30-language edition above it for the current release results.
+              Archives the earlier 20-language and browser-edition notes for
+              provenance; see
+              <a href="engineering.html#verified-weekend"
+                >the verified native weekend</a
+              >
+              for the current 30-language Rust/Metal architecture.
             </p>
             <p class="back">
               <a href="learn.html#programmes"
@@ -644,10 +802,13 @@
         <section>
           <h2 id="keyboard">Additional keyboard shortcuts</h2>
           <p>
-            R resets the current race. Enter starts or resets the race when
-            focus is on the game. W and ↑ can also start it from the grid. Use
-            the visible weekend button when you want practice first. Focused
-            text fields and selectors handle their own input.
+            <code>Enter</code> starts or restarts a session from overlays.
+            <code>R</code> restarts the current session. <code>C</code> cycles
+            the six 3D driving cameras. <code>Tab</code> toggles the Pit Wall
+            and Garage drawer. <code>P</code> calls a manual pit stop.
+            <code>M</code> mutes the Zig audio synthesizer. Focused text inputs
+            inside the Garage search or diary box capture keyboard events
+            without triggering driving shortcuts.
           </p>
         </section>
       </article>

@@ -1,4 +1,4 @@
-"""Validate the published handbook against the 30-language Rust/Vello manifest and retained routes."""
+"""Validate the published handbook against the 30-language Rust/Metal/Vello codebase, CLI flags, cross-links, and retained routes."""
 
 from collections import Counter
 from html.parser import HTMLParser
@@ -17,6 +17,23 @@ VOID = frozenset(
     "area base br col embed hr img input link meta param source track wbr".split()
 )
 TEST_EXAMPLES = frozenset({"grid-size", "station-count", "season-fixture"})
+STALE_BROWSER_TERMS = (
+    "TeaVM",
+    "Transcrypt",
+    "MathJSLab",
+    "Fengari",
+    "Opal-compiled",
+    "Tau Prolog",
+    "sql.js",
+    "Scala.js",
+    "Perlito",
+    "dart2js",
+    "PanthR",
+    "Fable compiles",
+    "just-bash",
+    "Satriani",
+    "Play in browser",
+)
 
 
 class Node:
@@ -68,6 +85,14 @@ def unique(actual, expected, subject):
         raise ValueError(f"{subject}: missing {e - a}, unexpected {a - e}, duplicates {dupes}")
 
 
+def parse_capture_3d_flags():
+    src = (ROOT / "crates/frankenrace-render3d/examples/capture_3d.rs").read_text()
+    flags = re.findall(r'"(--[a-z0-9-]+)"\s*=>', src)
+    if not flags:
+        raise ValueError("Failed to parse CLI flags from capture_3d.rs")
+    return flags
+
+
 def check_reference(docs, filename, attr, expected):
     entries = [n for n in docs[ROOT / "manual" / filename].nodes if attr in n.attrs]
     unique([n.attrs[attr] for n in entries], expected, attr)
@@ -100,10 +125,10 @@ def check_link(docs, path, link):
         raise ValueError(f"{path.name}: unknown anchor {link}")
 
 
-def check_api_links(doc, node):
+def check_api_and_flag_links(doc, node, cli_flags):
     if node.tag != "code":
         return
-    text = node.text()
+    text = node.text().strip()
     for api in ("Weekend.inspect", "Weekend.circuit"):
         if api not in text:
             continue
@@ -114,10 +139,44 @@ def check_api_links(doc, node):
         )
         if not linked:
             raise ValueError(f"Unlinked {api} mention")
+    if text in cli_flags:
+        href = f"engineering.html#flag-{text.removeprefix('--')}"
+        linked = any(
+            a.tag == "a" and a.attrs.get("href") == href and node in a.walk()
+            for a in doc.nodes
+        )
+        if not linked:
+            raise ValueError(f"Unlinked CLI flag mention: {text}")
 
 
-def check_document(docs, path, doc):
+def check_examples(path, doc):
+    for node in doc.nodes:
+        if node.tag != "pre":
+            continue
+        test_kind = node.attrs.get("data-test")
+        shell_kind = node.attrs.get("data-shell")
+        if shell_kind != "checked-in-ci" and test_kind not in TEST_EXAMPLES:
+            raise ValueError(f"Unregistered example in {path.name}")
+        if test_kind == "season-fixture":
+            fixture = json.loads(node.text())
+            if fixture.get("version") != 2 or not fixture.get("rounds"):
+                raise ValueError(f"Invalid season-fixture JSON in {path.name}")
+            order = fixture["rounds"][0].get("order", [])
+            if set(order) != {"YOU", "APEX", "NOVA", "VOLT"}:
+                raise ValueError(f"Invalid season-fixture driver order in {path.name}")
+
+
+def check_no_stale_browser_terms(path):
+    text = path.read_text()
+    hits = [term for term in STALE_BROWSER_TERMS if term in text]
+    if hits:
+        raise ValueError(f"Stale browser-edition terms in {path.name}: {hits}")
+
+
+def check_document(docs, path, doc, cli_flags):
     unique([n.attrs["id"] for n in doc.nodes if "id" in n.attrs], doc.ids, path.name)
+    check_no_stale_browser_terms(path)
+    check_examples(path, doc)
     base = str(path.relative_to(ROOT))
     routes = {base}
     check_exports = path.stem in ("learn", "start", "guides")
@@ -134,14 +193,8 @@ def check_document(docs, path, doc):
                 parts = candidate.strip().split()
                 if parts:
                     check_link(docs, path, parts[0])
-        if (
-            node.tag == "pre"
-            and node.attrs.get("data-shell") != "checked-in-ci"
-            and node.attrs.get("data-test") not in TEST_EXAMPLES
-        ):
-            raise ValueError(f"Unregistered example in {base}")
         if check_exports:
-            check_api_links(doc, node)
+            check_api_and_flag_links(doc, node, cli_flags)
     return routes
 
 
@@ -197,6 +250,8 @@ def main():
     verified_names = json.loads((ROOT / "evidence/verified-30.json").read_text())["names"]
     unique(names, verified_names, "language evidence")
 
+    cli_flags = parse_capture_3d_flags()
+
     manual = sorted((ROOT / "manual").glob("*.html"))
     docs = {path: Document(path) for path in [ROOT / "index.html", *manual]}
 
@@ -204,13 +259,14 @@ def main():
     lang_titles = [next(c.text() for c in n.children if c.tag == "h3") for n in lang_entries]
     unique(lang_titles, names, "language titles")
     check_reference(docs, "engineering.html", "data-diagnostic", ["inspect", "circuit"])
+    check_reference(docs, "engineering.html", "data-flag", cli_flags)
 
     controls = [n.attrs["data-control"] for n in docs[ROOT / "manual/controls.html"].nodes if "data-control" in n.attrs]
     check_reference(docs, "controls.html", "data-control", controls)
 
     routes = set()
     for path, doc in docs.items():
-        routes |= check_document(docs, path, doc)
+        routes |= check_document(docs, path, doc, set(cli_flags))
 
     for label in ("README.md", "manual/readme-research.md"):
         path = ROOT / label
@@ -232,7 +288,7 @@ def main():
 
     print(
         f"{len(docs)} site pages, {len(controls)} controls, {len(names)} native languages (0 JS/TS), "
-        f"2 diagnostics and {len(published)} retained routes passed."
+        f"2 diagnostics, {len(cli_flags)} CLI flags and {len(published)} retained routes passed."
     )
 
 
