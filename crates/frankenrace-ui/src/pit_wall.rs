@@ -1,5 +1,5 @@
 use frankenrace_render::{render_garage_preview, render_garage_thumb_strip, render_lap_plot};
-use frankenrace_sim::{GameFilter, ROSTER, SECTOR_COUNT, car_catalog};
+use frankenrace_sim::{CityFilter, GameFilter, ROSTER, SECTOR_COUNT, car_catalog, track_catalog};
 use masonry::imaging::record::Scene;
 use masonry::kurbo::Size;
 use masonry::layout::AsUnit;
@@ -71,6 +71,78 @@ fn timing_tower_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(6.px()),
+    )
+}
+
+fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    let cat = track_catalog();
+    let active = state.sim.active_route();
+    let filter = state.track_city_filter;
+    let city_name = state
+        .sim
+        .active_city()
+        .map_or("Classic Circuit", |c| c.name.as_str());
+    let route_line = format!("{} · {}", city_name, active.name);
+    let route_meta = format!(
+        "{:.2} km · {} · {}% sky",
+        active.length_m / 1000.0,
+        active.source_badge(),
+        (active.sky_clear * 100.0).round() as i32
+    );
+
+    let city_btn = |cf: CityFilter| {
+        let count = cat.count_by_city(cf);
+        let lbl = format!("{} ({count})", cf.short_label());
+        text_button(lbl, move |state: &mut AppState| {
+            state.track_city_filter = cf;
+            if let Some(slug) = cf.slug()
+                && state.sim.active_route().city_id != slug
+            {
+                let cat_now = track_catalog();
+                let matches = cat_now.filter_routes(cf);
+                if let Some(&first_idx) = matches.first() {
+                    let id = cat_now.routes[first_idx].id.clone();
+                    state.sim.set_track(&id);
+                }
+            }
+        })
+        .disabled(filter == cf)
+        .flex(1.0)
+    };
+
+    card_box(
+        flex_col((
+            section_heading(format!("CITY & ROUTE · {} TRACKS", cat.routes.len())),
+            body_text(route_line),
+            mono_text(route_meta, ACCENT_CYAN),
+            flex_row((
+                city_btn(CityFilter::All),
+                city_btn(CityFilter::SanDiego),
+                city_btn(CityFilter::Atlanta),
+            ))
+            .gap(4.px()),
+            flex_row((
+                city_btn(CityFilter::Detroit),
+                city_btn(CityFilter::Tokyo),
+                city_btn(CityFilter::Dijon),
+            ))
+            .gap(4.px()),
+            flex_row((
+                text_button("Prev Route", |state: &mut AppState| {
+                    let f = state.track_city_filter;
+                    state.sim.cycle_track(f, -1);
+                })
+                .flex(1.0),
+                text_button("Next Route", |state: &mut AppState| {
+                    let f = state.track_city_filter;
+                    state.sim.cycle_track(f, 1);
+                })
+                .flex(1.0),
+            ))
+            .gap(5.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .gap(5.px()),
     )
 }
 
@@ -605,12 +677,21 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
         })
         .collect();
 
+    let active_handling = state.sim.car_handling_for(slot_name);
     let preview_title = format!(
         "{} · {} · {:.2}m × {:.2}m",
         active_spec.game_short,
         active_spec.vehicle_class.to_uppercase(),
         active_spec.length_m,
         active_spec.width_m
+    );
+    let handling_line = format!(
+        "MC3 {} · {:.0} kg · {:.0} HP · {:.0} mph · {}-spd",
+        active_handling.mc3_class,
+        active_handling.mass_kg,
+        active_handling.tuned_hp(),
+        active_handling.tuned_top_mph(),
+        active_handling.num_gears
     );
     let range_text = if total_matches == 0 {
         "0 matching vehicles".to_string()
@@ -653,6 +734,7 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
                 )
                 .height(132.px()),
                 muted_text(preview_title),
+                mono_text(handling_line, ACCENT_CYAN),
                 flex_row((
                     text_button("Shuffle 4", |state: &mut AppState| {
                         let f = state.garage_filter;
@@ -790,6 +872,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let tab_body: Box<AnyWidgetView<AppState>> = match tab {
         PitTab::Timing => Box::new(
             flex_col((
+                circuit_selector_card(state),
                 timing_tower_card(state),
                 track_controls_card(state),
                 conditions_and_pit_card(state),

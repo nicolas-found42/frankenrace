@@ -5,6 +5,7 @@ use masonry::parley::FontContext;
 use masonry::peniko::{Blob, ImageAlphaType, ImageData, ImageFormat};
 
 use crate::car_sprites::CarSpriteCache;
+use crate::map_tiles::MapTileCache;
 use crate::wet_surface::WetSurface;
 
 pub const VENUE_DAY_WEBP: &[u8] = include_bytes!("../../../assets/venue-day.webp");
@@ -27,6 +28,7 @@ pub struct RenderResources {
     pub headlamp_beam: ImageData,
     pub wet_surface: WetSurface,
     pub car_sprites: CarSpriteCache,
+    pub map_tiles: MapTileCache,
     font_registered: bool,
 }
 
@@ -45,6 +47,7 @@ impl RenderResources {
             headlamp_beam: make_headlamp_beam(),
             wet_surface: WetSurface::new(),
             car_sprites: CarSpriteCache::new(),
+            map_tiles: MapTileCache::new(),
             font_registered: false,
         }
     }

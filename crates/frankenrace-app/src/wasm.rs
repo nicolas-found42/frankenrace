@@ -4,8 +4,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use frankenrace_render::{RenderResources, render_race_canvas};
-use frankenrace_sim::{GameFilter, InputState, ROSTER, WeekendSim, car_catalog};
+use frankenrace_render::{MapFetchRequest, RenderResources, render_race_canvas};
+use frankenrace_sim::{
+    CityFilter, GameFilter, InputState, ROSTER, WeekendSim, car_catalog, track_catalog,
+};
 use imaging::{
     BlurredRoundedRect, ClipRef, FillRef, GeometryRef, GlyphRunRef, GroupRef, PaintSink,
     StrokeRef, record,
@@ -218,6 +220,7 @@ struct WasmState {
     layout_cx: LayoutContext<masonry::core::BrushIndex>,
     last_ts: f64,
     ui_tick: u32,
+    track_city_filter: CityFilter,
     garage_slot: usize,
     garage_filter: GameFilter,
     garage_query: String,
@@ -383,7 +386,9 @@ async fn run_webgpu_app() -> Result<(), String> {
     ));
     let vello_scene = Rc::new(RefCell::new(vello::Scene::new()));
 
-    let sim = WeekendSim::new(true)?;
+    let mut sim = WeekendSim::new(true)?;
+    let default_mc3 = track_catalog().default_route_id.clone();
+    sim.set_track(&default_mc3);
     let state = Rc::new(RefCell::new(WasmState {
         sim,
         resources: RenderResources::new(),
@@ -392,15 +397,18 @@ async fn run_webgpu_app() -> Result<(), String> {
         layout_cx: LayoutContext::new(),
         last_ts: 0.0,
         ui_tick: 0,
+        track_city_filter: CityFilter::All,
         garage_slot: 0,
         garage_filter: GameFilter::All,
         garage_query: String::new(),
     }));
 
     bind_keyboard(&window, &document, Rc::clone(&state));
+    bind_track_controls(&document, Rc::clone(&state));
     bind_garage_controls(&document, Rc::clone(&state));
     {
         let st = state.borrow();
+        sync_track_dom(&document, &st);
         sync_garage_dom(&document, &st);
     }
     bind_button(&document, "btn-start", Rc::clone(&state), |st| {
@@ -474,9 +482,13 @@ async fn run_webgpu_app() -> Result<(), String> {
         }
 
         let pending_fetches = st.resources.car_sprites.take_pending_car_fetches();
+        let pending_map_fetches = st.resources.map_tiles.take_pending_fetches();
         drop(st);
         for (car_id, rel_file) in pending_fetches {
             spawn_car_sprite_fetch(win_loop.clone(), Rc::clone(&state), car_id, rel_file);
+        }
+        for req in pending_map_fetches {
+            spawn_map_asset_fetch(win_loop.clone(), Rc::clone(&state), req);
         }
         let mut st = state.borrow_mut();
 
@@ -655,6 +667,139 @@ fn bind_keyboard(
         let _ = window.add_event_listener_with_callback(event_name, cb.as_ref().unchecked_ref());
         cb.forget();
     }
+}
+
+fn spawn_map_asset_fetch(
+    window: web_sys::Window,
+    state: Rc<RefCell<WasmState>>,
+    req: MapFetchRequest,
+) {
+    wasm_bindgen_futures::spawn_local(async move {
+        let url = req.relative_url();
+        let ok = async {
+            let resp_val = JsFuture::from(window.fetch_with_str(&url)).await.ok()?;
+            let resp: Response = resp_val.dyn_into().ok()?;
+            if !resp.ok() {
+                return None;
+            }
+            let buf_promise = resp.array_buffer().ok()?;
+            let buf_val = JsFuture::from(buf_promise).await.ok()?;
+            let bytes = js_sys::Uint8Array::new(&buf_val).to_vec();
+            Some(bytes)
+        }
+        .await;
+
+        if let Ok(mut st) = state.try_borrow_mut() {
+            match ok {
+                Some(bytes) => {
+                    st.resources.map_tiles.insert_fetched_bytes(&req, &bytes);
+                }
+                None => {
+                    st.resources.map_tiles.mark_fetch_failed(req);
+                }
+            }
+        }
+    });
+}
+
+fn sync_track_dom(doc: &web_sys::Document, st: &WasmState) {
+    let cat = track_catalog();
+    let active_id = &st.sim.active_route_id;
+    let matches = cat.filter_routes(st.track_city_filter);
+
+    if let Some(el) = doc
+        .get_element_by_id("track-route")
+        .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+    {
+        el.set_inner_html("");
+        for &idx in &matches {
+            let rt = &cat.routes[idx];
+            if let Ok(opt_el) = doc.create_element("option")
+                && let Ok(opt) = opt_el.dyn_into::<HtmlOptionElement>()
+            {
+                opt.set_value(&rt.id);
+                opt.set_text(&rt.short_display());
+                if &rt.id == active_id {
+                    opt.set_selected(true);
+                }
+                let _ = el.add_with_html_option_element(&opt);
+            }
+        }
+    }
+
+    if let Some(info) = doc.get_element_by_id("track-info") {
+        let rt = st.sim.active_route();
+        let city = st
+            .sim
+            .active_city()
+            .map_or("Classic Circuit", |c| c.name.as_str());
+        info.set_text_content(Some(&format!(
+            "{city} · {} · {:.2} km · {}",
+            rt.name,
+            rt.length_m / 1000.0,
+            rt.source_badge()
+        )));
+    }
+}
+
+fn bind_track_controls(doc: &web_sys::Document, state: Rc<RefCell<WasmState>>) {
+    if let Some(el) = doc.get_element_by_id("track-city") {
+        let st_c = Rc::clone(&state);
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(sel) = d_c
+                .get_element_by_id("track-city")
+                .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+                && let Ok(mut st) = st_c.try_borrow_mut()
+            {
+                let cf = CityFilter::from_slug(&sel.value());
+                st.track_city_filter = cf;
+                if let Some(slug) = cf.slug()
+                    && st.sim.active_route().city_id != slug
+                {
+                    let cat = track_catalog();
+                    let matches = cat.filter_routes(cf);
+                    if let Some(&first_idx) = matches.first() {
+                        let id = cat.routes[first_idx].id.clone();
+                        st.sim.set_track(&id);
+                    }
+                }
+                sync_track_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    if let Some(el) = doc.get_element_by_id("track-route") {
+        let st_c = Rc::clone(&state);
+        let d_c = doc.clone();
+        let cb = Closure::wrap(Box::new(move || {
+            if let Some(sel) = d_c
+                .get_element_by_id("track-route")
+                .and_then(|e| e.dyn_into::<HtmlSelectElement>().ok())
+                && let Ok(mut st) = st_c.try_borrow_mut()
+            {
+                st.sim.set_track(&sel.value());
+                sync_track_dom(&d_c, &st);
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = el.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    let d_prev = doc.clone();
+    bind_button(doc, "btn-route-prev", Rc::clone(&state), move |st| {
+        let f = st.track_city_filter;
+        st.sim.cycle_track(f, -1);
+        sync_track_dom(&d_prev, st);
+    });
+    let d_next = doc.clone();
+    bind_button(doc, "btn-route-next", Rc::clone(&state), move |st| {
+        let f = st.track_city_filter;
+        st.sim.cycle_track(f, 1);
+        sync_track_dom(&d_next, st);
+    });
 }
 
 fn spawn_car_sprite_fetch(

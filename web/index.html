@@ -6,6 +6,7 @@
   <title>Frankenrace — WebAssembly Vello Edition</title>
   <link data-trunk rel="rust" href="../crates/frankenrace-app/Cargo.toml" data-target-name="frankenrace_app" data-wasm-opt="0" />
   <link data-trunk rel="copy-dir" href="../assets/cars" data-target-path="cars" />
+  <link data-trunk rel="copy-dir" href="../assets/maps" data-target-path="maps" />
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -116,6 +117,25 @@
         <button id="btn-ai">Toggle AI</button>
         <button id="btn-pit">Call Pit</button>
         <button id="btn-restart">Restart</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>CITY &amp; ROUTE · MC3 OPEN WORLD</h2>
+      <div class="garage-stack">
+        <select id="track-city" aria-label="City filter">
+          <option value="all">All Cities (MC3 + Dijon)</option>
+          <option value="san-diego">San Diego (MC3)</option>
+          <option value="atlanta">Atlanta (MC3)</option>
+          <option value="detroit">Detroit (MC3)</option>
+          <option value="tokyo">Tokyo (MC3)</option>
+          <option value="dijon-prenois">Dijon-Prenois (Classic)</option>
+        </select>
+        <select id="track-route" aria-label="Select street circuit"></select>
+        <div class="garage-row">
+          <button id="btn-route-prev">Prev Route</button>
+          <button id="btn-route-next">Next Route</button>
+        </div>
+        <div id="track-info" class="sub">Loading open-world maps…</div>
       </div>
     </div>
     <div class="card">

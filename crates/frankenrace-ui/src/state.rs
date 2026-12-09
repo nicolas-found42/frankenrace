@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use frankenrace_render::RenderResources;
 use frankenrace_runtimes::load_source_text;
-use frankenrace_sim::{GameFilter, InputState, WeekendSim};
+use frankenrace_sim::{CityFilter, GameFilter, InputState, WeekendSim};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
@@ -34,6 +34,7 @@ pub struct AppState {
     pub input: InputState,
     pub viewport: (f64, f64),
     pub active_tab: PitTab,
+    pub track_city_filter: CityFilter,
     pub garage_slot: usize,
     pub garage_filter: GameFilter,
     pub garage_query: String,
@@ -62,6 +63,7 @@ impl AppState {
             input: InputState::default(),
             viewport: (1000.0, 680.0),
             active_tab: PitTab::Timing,
+            track_city_filter: CityFilter::All,
             garage_slot: 0,
             garage_filter: GameFilter::All,
             garage_query: String::new(),

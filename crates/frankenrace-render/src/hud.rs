@@ -146,6 +146,35 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             .draw();
     }
 
+    // 1b. Active City & Street Circuit badge (below Position card)
+    let route = sim.active_route();
+    let city_tag = sim
+        .active_city()
+        .map_or("CLASSIC", |c| c.name.as_str());
+    let badge_text = format!(
+        "{} · {}",
+        city_tag.to_uppercase(),
+        route.name.to_uppercase()
+    );
+    let badge_w = (badge_text.len() as f64 * 6.5 + 26.0).clamp(210.0, 330.0);
+    draw_panel(painter, 18.0, 112.0, badge_w, 26.0, 8.0, 34);
+    painter
+        .fill(Circle::new((30.0, 125.0), 3.5), Color::from_rgb8(0x00, 0xd4, 0xff))
+        .draw();
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &badge_text,
+        40.0,
+        129.0,
+        10.5,
+        FontWeight::BOLD,
+        Color::from_rgb8(0xe2, 0xe8, 0xf0),
+        TextAlign::Left,
+        FontKind::Mono,
+    );
+
     // 2. Timer card (top-right)
     let tr_w = 228.0;
     let tr_x = vw - tr_w - 18.0;

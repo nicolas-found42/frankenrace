@@ -52,6 +52,8 @@ pub fn render_replay_film<S: PaintSink + ?Sized>(
     draw_ground_and_wet(
         painter,
         fit_xf,
+        vw,
+        vh,
         resources,
         sim,
         Some([water_lvl; SECTOR_COUNT]),

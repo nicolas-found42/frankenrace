@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use frankenrace_render::{
     RenderResources, render_garage_preview, render_garage_thumb_strip, render_race_canvas,
 };
-use frankenrace_sim::{CameraView, InputState, LightMode, WeekendSim, car_catalog};
+use frankenrace_sim::{
+    CameraView, CityFilter, InputState, LightMode, WeekendSim, car_catalog, track_catalog,
+};
 use imaging::record::Scene;
 use imaging_vello::VelloRenderer;
 use masonry::kurbo::Size;
@@ -150,4 +152,46 @@ fn main() {
         render_scene_to_png(&mut renderer, &sub_scene, 480, 72, &out_dir.join("garage_thumbs.png"));
     }
     render_scene_to_png(&mut renderer, &gscene, 480, 240, &out_dir.join("garage_preview.png"));
+
+    // MC3 Open-World 3D-to-2D City Street Circuit Snapshots across all 4 cities!
+    let tcat = track_catalog();
+    sim.set_car_model(0, "midnight-club-3-remix/mc3_vp_350z_04");
+    sim.set_car_model(1, "midnight-club-3-remix/mc3_vp_corvettez06_03");
+    sim.set_car_model(2, "gran-turismo-4/gt4_mazd0013");
+    sim.set_car_model(3, "midnight-club-los-angeles/mcla_vp_am_vantage_07");
+
+    type CityShot = (&'static str, CityFilter, CameraView, LightMode, [f64; 6], usize);
+    let city_shots: &[CityShot] = &[
+        ("mc3_san_diego_day.png", CityFilter::SanDiego, CameraView::Follow, LightMode::Day, [0.0; 6], 110),
+        ("mc3_san_diego_pursuit.png", CityFilter::SanDiego, CameraView::Pursuit, LightMode::Day, [0.0; 6], 110),
+        ("mc3_atlanta_dusk.png", CityFilter::Atlanta, CameraView::Follow, LightMode::Dusk, [0.0; 6], 105),
+        ("mc3_detroit_day.png", CityFilter::Detroit, CameraView::Follow, LightMode::Day, [0.0; 6], 105),
+        ("mc3_tokyo_night_wet.png", CityFilter::Tokyo, CameraView::Pursuit, LightMode::Night, [0.78; 6], 115),
+        ("mc3_tokyo_wide.png", CityFilter::Tokyo, CameraView::Wide, LightMode::Night, [0.45; 6], 115),
+    ];
+
+    for &(fname, cf, cam, light, water, steps) in city_shots {
+        let idxs = tcat.filter_routes(cf);
+        let route_id = tcat.routes[idxs[0]].id.clone();
+        sim.set_track(&route_id);
+        sim.camera = cam;
+        sim.pursuit_angle = None;
+        sim.light = light;
+        sim.water = water;
+        sim.showers = if water[0] > 0.0 { [0.55; 6] } else { [0.0; 6] };
+        sim.start_from_grid();
+        for _ in 0..steps {
+            sim.step(0.04, InputState::default(), 1024.0, 680.0);
+        }
+        let mut cscene = Scene::new();
+        render_race_canvas(
+            &mut sim,
+            &mut resources,
+            &mut font_cx,
+            &mut layout_cx,
+            &mut cscene,
+            Size::new(1024.0, 680.0),
+        );
+        render_scene_to_png(&mut renderer, &cscene, 1024, 680, &out_dir.join(fname));
+    }
 }
