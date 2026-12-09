@@ -9,8 +9,8 @@
     "0.008333333333333333": 1262
   },
   "terminal_stop_counts": {
-    "stable_window": 1260,
-    "time_limit": 2
+    "stable_window": 1259,
+    "time_limit": 3
   },
   "metrics": {
     "0–30 mph": {
@@ -30,15 +30,15 @@
     "0–100 mph": {
       "unit": "s",
       "run": 1262,
-      "available": 1230,
-      "unavailable": 32,
+      "available": 1226,
+      "unavailable": 36,
       "with_reference": 18
     },
     "0–100 km/h": {
       "unit": "s",
       "run": 1262,
-      "available": 1256,
-      "unavailable": 6,
+      "available": 1255,
+      "unavailable": 7,
       "with_reference": 8
     },
     "80–120 km/h": {
@@ -93,15 +93,15 @@
     "100–0 mph": {
       "unit": "ft",
       "run": 1262,
-      "available": 1230,
-      "unavailable": 32,
+      "available": 1226,
+      "unavailable": 36,
       "with_reference": 3
     },
     "120–0 km/h": {
       "unit": "m",
       "run": 1262,
-      "available": 1246,
-      "unavailable": 16,
+      "available": 1245,
+      "unavailable": 17,
       "with_reference": 1
     },
     "200-ft skidpad": {
@@ -114,8 +114,8 @@
     "top speed": {
       "unit": "mph",
       "run": 1262,
-      "available": 1260,
-      "unavailable": 2,
+      "available": 1259,
+      "unavailable": 3,
       "with_reference": 17
     },
     "0–60 mph (3-mph rollout)": {
@@ -356,18 +356,18 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -1.7342956142293868,
-        "mean_absolute_error": 1.7342956142293868,
-        "largest_asset_absolute_error": 1.7342956142293868
+        "mean_signed_error": -1.1910700119246158,
+        "mean_absolute_error": 1.1910700119246158,
+        "largest_asset_absolute_error": 1.1910700119246158
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -36.571352829930944,
-        "mean_absolute_error": 36.571352829930944,
-        "largest_asset_absolute_error": 36.571352829930944
+        "mean_signed_error": -31.194619441301995,
+        "mean_absolute_error": 31.194619441301995,
+        "largest_asset_absolute_error": 31.194619441301995
       }
     },
     "model_year_proxy": {
@@ -376,63 +376,63 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.5942465035202584,
-        "mean_absolute_error": 0.5942465035202584,
-        "largest_asset_absolute_error": 0.5942465035202584
+        "mean_signed_error": 0.9258489430262804,
+        "mean_absolute_error": 0.9258489430262804,
+        "largest_asset_absolute_error": 0.9258489430262804
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.9266550453743778,
-        "mean_absolute_error": 0.9266550453743778,
-        "largest_asset_absolute_error": 0.9266550453743778
+        "mean_signed_error": 1.0714027805598239,
+        "mean_absolute_error": 1.0714027805598239,
+        "largest_asset_absolute_error": 1.0714027805598239
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.7931465404776743,
-        "mean_absolute_error": 0.7931465404776743,
-        "largest_asset_absolute_error": 0.7931465404776743
+        "mean_signed_error": 1.1175480041408727,
+        "mean_absolute_error": 1.1175480041408727,
+        "largest_asset_absolute_error": 1.1175480041408727
       },
       "200-ft skidpad": {
         "unit": "g",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.12587457015311587,
-        "mean_absolute_error": 0.12587457015311587,
-        "largest_asset_absolute_error": 0.12587457015311587
+        "mean_signed_error": 0.04110890352754826,
+        "mean_absolute_error": 0.04110890352754826,
+        "largest_asset_absolute_error": 0.04110890352754826
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 2.53252798389272,
-        "mean_absolute_error": 2.53252798389272,
-        "largest_asset_absolute_error": 2.53252798389272
+        "mean_signed_error": 7.553675638755507,
+        "mean_absolute_error": 7.553675638755507,
+        "largest_asset_absolute_error": 7.553675638755507
       },
       "quarter-mile elapsed": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.42879264021654784,
-        "mean_absolute_error": 0.42879264021654784,
-        "largest_asset_absolute_error": 0.42879264021654784
+        "mean_signed_error": 0.7259298402618626,
+        "mean_absolute_error": 0.7259298402618626,
+        "largest_asset_absolute_error": 0.7259298402618626
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 7.551199336111807,
-        "mean_absolute_error": 7.551199336111807,
-        "largest_asset_absolute_error": 7.551199336111807
+        "mean_signed_error": 5.826279727352002,
+        "mean_absolute_error": 5.826279727352002,
+        "largest_asset_absolute_error": 5.826279727352002
       }
     },
     "partial_configuration_match": {
@@ -441,81 +441,81 @@
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.1929708262132266,
-        "mean_absolute_error": 1.1929708262132266,
-        "largest_asset_absolute_error": 1.5907607341569658
+        "mean_signed_error": -0.33601680438613357,
+        "mean_absolute_error": 0.634828148750568,
+        "largest_asset_absolute_error": 0.9708449531367016
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.5122811895408197,
-        "mean_absolute_error": 0.5122811895408197,
-        "largest_asset_absolute_error": 0.5122811895408197
+        "mean_signed_error": 0.6875378052976937,
+        "mean_absolute_error": 0.6875378052976937,
+        "largest_asset_absolute_error": 0.6875378052976937
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 0.6384993463966082,
-        "mean_absolute_error": 0.6384993463966082,
-        "largest_asset_absolute_error": 1.0577322657213957
+        "mean_signed_error": 1.0488038306377248,
+        "mean_absolute_error": 1.0488038306377248,
+        "largest_asset_absolute_error": 1.5085597355397269
       },
       "200-ft skidpad": {
         "unit": "g",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.08274742313401662,
-        "mean_absolute_error": 0.08274742313401662,
-        "largest_asset_absolute_error": 0.08274742313401662
+        "mean_signed_error": 0.026852498848575435,
+        "mean_absolute_error": 0.026852498848575435,
+        "largest_asset_absolute_error": 0.026852498848575435
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.07077645108813979,
-        "mean_absolute_error": 0.07077645108813979,
-        "largest_asset_absolute_error": 0.07077645108813979
+        "mean_signed_error": 0.0012205985011334297,
+        "mean_absolute_error": 0.0012205985011334297,
+        "largest_asset_absolute_error": 0.0012205985011334297
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -3.6389896212280632,
-        "mean_absolute_error": 3.6389896212280632,
-        "largest_asset_absolute_error": 3.6389896212280632
+        "mean_signed_error": -0.5027700639846273,
+        "mean_absolute_error": 0.5027700639846273,
+        "largest_asset_absolute_error": 0.5027700639846273
       },
       "70–0 mph": {
         "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -4.808123958606217,
-        "mean_absolute_error": 4.808123958606217,
-        "largest_asset_absolute_error": 4.808123958606217
+        "mean_signed_error": -0.6211174727424691,
+        "mean_absolute_error": 0.6211174727424691,
+        "largest_asset_absolute_error": 0.6211174727424691
       },
       "quarter-mile elapsed": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 0.3480500144759846,
-        "mean_absolute_error": 0.4233195372594123,
-        "largest_asset_absolute_error": 0.7713695517353969
+        "mean_signed_error": 0.7197654582910591,
+        "mean_absolute_error": 0.7197654582910591,
+        "largest_asset_absolute_error": 1.174686858904444
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 3,
         "catalog_ids": 2,
         "asset_comparisons": 3,
-        "mean_signed_error": 5.97625388431329,
-        "mean_absolute_error": 5.97625388431329,
-        "largest_asset_absolute_error": 7.283746565983435
+        "mean_signed_error": 4.180834446992468,
+        "mean_absolute_error": 4.180834446992468,
+        "largest_asset_absolute_error": 5.575621314527268
       }
     },
     "representative_configuration": {
@@ -524,99 +524,99 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -4.072941728590438,
-        "mean_absolute_error": 4.072941728590438,
-        "largest_asset_absolute_error": 4.072941728590438
+        "mean_signed_error": -3.1953661187197735,
+        "mean_absolute_error": 3.1953661187197735,
+        "largest_asset_absolute_error": 3.1953661187197735
       },
       "0–100 mph": {
         "unit": "s",
         "published_observations": 3,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.3851001916694532,
-        "mean_absolute_error": 0.645428468375778,
-        "largest_asset_absolute_error": 1.0755640338720518
+        "mean_signed_error": 0.4896933487246997,
+        "mean_absolute_error": 0.4896933487246997,
+        "largest_asset_absolute_error": 1.0510681305688863
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 0.6531771012778097,
-        "mean_absolute_error": 0.6531771012778097,
-        "largest_asset_absolute_error": 0.758597477893906
+        "mean_signed_error": 0.8415177465435492,
+        "mean_absolute_error": 0.8415177465435492,
+        "largest_asset_absolute_error": 0.952484733482281
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.6998474226019017,
-        "mean_absolute_error": 0.6998474226019017,
-        "largest_asset_absolute_error": 1.0539049462078731
+        "mean_signed_error": 1.1648178504973759,
+        "mean_absolute_error": 1.1648178504973759,
+        "largest_asset_absolute_error": 1.5055390923514764
       },
       "100–0 mph": {
         "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.17783725927239402,
-        "mean_absolute_error": 0.17783725927239402,
-        "largest_asset_absolute_error": 0.17783725927239402
+        "mean_signed_error": 8.512602050481632,
+        "mean_absolute_error": 8.512602050481632,
+        "largest_asset_absolute_error": 8.512602050481632
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.05947808171108945,
-        "mean_absolute_error": 0.05947808171108945,
-        "largest_asset_absolute_error": 0.14777377456815355
+        "mean_signed_error": -0.015611124501689277,
+        "mean_absolute_error": 0.050241581473856156,
+        "largest_asset_absolute_error": 0.0729308454263271
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.7686679897782227,
-        "mean_absolute_error": 5.784303702234155,
-        "largest_asset_absolute_error": 7.5529716920123775
+        "mean_signed_error": 1.2296337147941685,
+        "mean_absolute_error": 6.008935453530249,
+        "largest_asset_absolute_error": 7.2385691683244175
       },
       "70–0 mph": {
         "unit": "ft",
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": -15.01797513710369,
-        "mean_absolute_error": 15.01797513710369,
-        "largest_asset_absolute_error": 27.033581940880367
+        "mean_signed_error": -9.853990162495414,
+        "mean_absolute_error": 11.082953986539941,
+        "largest_asset_absolute_error": 19.64653722551006
       },
       "quarter-mile elapsed": {
         "unit": "s",
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.4046459817823802,
-        "mean_absolute_error": 0.4046459817823802,
-        "largest_asset_absolute_error": 0.6783424439184813
+        "mean_signed_error": 0.8204386335585037,
+        "mean_absolute_error": 0.8204386335585037,
+        "largest_asset_absolute_error": 1.107837095670698
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 6,
         "catalog_ids": 5,
         "asset_comparisons": 6,
-        "mean_signed_error": 4.570871933059517,
-        "mean_absolute_error": 4.570871933059517,
-        "largest_asset_absolute_error": 8.447090547123594
+        "mean_signed_error": 2.598779820589653,
+        "mean_absolute_error": 2.810240678844861,
+        "largest_asset_absolute_error": 6.167609465096291
       },
       "top speed": {
         "unit": "mph",
         "published_observations": 3,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.2912570022018883,
-        "mean_absolute_error": 3.9328376730800776,
-        "largest_asset_absolute_error": 5.462371006317284
+        "mean_signed_error": -0.5162095802375859,
+        "mean_absolute_error": 3.8888396117881996,
+        "largest_asset_absolute_error": 5.0589450473259205
       }
     },
     "same_configuration": {
@@ -625,99 +625,99 @@
         "published_observations": 9,
         "catalog_ids": 8,
         "asset_comparisons": 11,
-        "mean_signed_error": -0.5112612096168659,
-        "mean_absolute_error": 0.7393954860691788,
-        "largest_asset_absolute_error": 1.6485397238523039
+        "mean_signed_error": 0.10647870140986863,
+        "mean_absolute_error": 0.6862921940337583,
+        "largest_asset_absolute_error": 1.1284390299720766
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 4,
         "catalog_ids": 5,
         "asset_comparisons": 5,
-        "mean_signed_error": 0.6686410166574306,
-        "mean_absolute_error": 0.6686410166574306,
-        "largest_asset_absolute_error": 0.8051286468079213
+        "mean_signed_error": 0.8503121547517665,
+        "mean_absolute_error": 0.8503121547517665,
+        "largest_asset_absolute_error": 0.9627683377502976
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 12,
         "catalog_ids": 8,
         "asset_comparisons": 14,
-        "mean_signed_error": 0.4321248232834212,
-        "mean_absolute_error": 0.6116212013700392,
-        "largest_asset_absolute_error": 1.181828624453824
+        "mean_signed_error": 0.8174907885552422,
+        "mean_absolute_error": 0.8743194926244583,
+        "largest_asset_absolute_error": 1.553205661372001
       },
       "100–0 mph": {
         "unit": "ft",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 16.89530363213848,
-        "mean_absolute_error": 16.89530363213848,
-        "largest_asset_absolute_error": 18.270593671538393
+        "mean_signed_error": 23.498329529003826,
+        "mean_absolute_error": 23.498329529003826,
+        "largest_asset_absolute_error": 24.437972671127113
       },
       "200-ft skidpad": {
         "unit": "g",
         "published_observations": 2,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": 0.030152759921313388,
-        "mean_absolute_error": 0.055001163015325094,
-        "largest_asset_absolute_error": 0.08515392293663848
+        "mean_signed_error": -0.03385330098156225,
+        "mean_absolute_error": 0.061988257260591095,
+        "largest_asset_absolute_error": 0.10903564536384869
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 6,
         "catalog_ids": 6,
         "asset_comparisons": 7,
-        "mean_signed_error": 0.0037701931178317403,
-        "mean_absolute_error": 0.04658607063552722,
-        "largest_asset_absolute_error": 0.08037541851762264
+        "mean_signed_error": -0.05101870462866794,
+        "mean_absolute_error": 0.06226420000387067,
+        "largest_asset_absolute_error": 0.10051375823977438
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 7,
         "catalog_ids": 7,
         "asset_comparisons": 8,
-        "mean_signed_error": -1.2244124328604644,
-        "mean_absolute_error": 5.587785296243649,
-        "largest_asset_absolute_error": 11.508157457321957
+        "mean_signed_error": 2.0435830416568144,
+        "mean_absolute_error": 4.351108234545547,
+        "largest_asset_absolute_error": 15.828045841682624
       },
       "70–0 mph": {
         "unit": "ft",
         "published_observations": 4,
         "catalog_ids": 5,
         "asset_comparisons": 5,
-        "mean_signed_error": -11.442275077262881,
-        "mean_absolute_error": 13.445906624792844,
-        "largest_asset_absolute_error": 22.815212020345285
+        "mean_signed_error": -6.966189401546863,
+        "mean_absolute_error": 11.973847293816057,
+        "largest_asset_absolute_error": 19.210723018805083
       },
       "quarter-mile elapsed": {
         "unit": "s",
         "published_observations": 11,
         "catalog_ids": 8,
         "asset_comparisons": 13,
-        "mean_signed_error": 0.2761263019777769,
-        "mean_absolute_error": 0.37875878997859613,
-        "largest_asset_absolute_error": 0.7649135481688116
+        "mean_signed_error": 0.6286560968027437,
+        "mean_absolute_error": 0.6773421487933168,
+        "largest_asset_absolute_error": 1.1980709330267079
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 6,
         "catalog_ids": 5,
         "asset_comparisons": 6,
-        "mean_signed_error": 4.07605259838122,
-        "mean_absolute_error": 4.07605259838122,
-        "largest_asset_absolute_error": 6.7793219991928595
+        "mean_signed_error": 2.3119223979445045,
+        "mean_absolute_error": 2.460919841575702,
+        "largest_asset_absolute_error": 5.1795503087297305
       },
       "top speed": {
         "unit": "mph",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 9.36336984398514,
-        "mean_absolute_error": 9.36336984398514,
-        "largest_asset_absolute_error": 9.36336984398514
+        "mean_signed_error": 9.19749592858986,
+        "mean_absolute_error": 9.19749592858986,
+        "largest_asset_absolute_error": 9.19749592858986
       }
     },
     "same_road_model_donor_inputs": {
@@ -726,207 +726,207 @@
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": 0.20094563067041182,
-        "mean_absolute_error": 0.8548954530402701,
-        "largest_asset_absolute_error": 1.2829743102161597
+        "mean_signed_error": 1.083210214202929,
+        "mean_absolute_error": 1.130630345823834,
+        "largest_asset_absolute_error": 2.5802896880401818
       },
       "0–100 mph (1-ft rollout)": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.06778531376095387,
-        "mean_absolute_error": 0.06778531376095387,
-        "largest_asset_absolute_error": 0.06778531376095387
+        "mean_signed_error": 0.4732187164431796,
+        "mean_absolute_error": 0.4732187164431796,
+        "largest_asset_absolute_error": 0.4732187164431796
       },
       "0–100 mph (3-mph rollout)": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -1.4300486111443114,
-        "mean_absolute_error": 1.4300486111443114,
-        "largest_asset_absolute_error": 1.4300486111443114
+        "mean_signed_error": -0.15742161286250322,
+        "mean_absolute_error": 0.15742161286250322,
+        "largest_asset_absolute_error": 0.15742161286250322
       },
       "0–200 km/h": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -1.6034648581302005,
-        "mean_absolute_error": 1.6034648581302005,
-        "largest_asset_absolute_error": 1.6034648581302005
+        "mean_signed_error": -0.6721353445236602,
+        "mean_absolute_error": 0.6721353445236602,
+        "largest_asset_absolute_error": 0.6721353445236602
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.7995182653971371,
-        "mean_absolute_error": 0.7995182653971371,
-        "largest_asset_absolute_error": 0.7995182653971371
+        "mean_signed_error": 1.2350627923876338,
+        "mean_absolute_error": 1.2350627923876338,
+        "largest_asset_absolute_error": 1.2350627923876338
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 7,
         "catalog_ids": 6,
         "asset_comparisons": 8,
-        "mean_signed_error": 0.8617002816963991,
-        "mean_absolute_error": 0.8617002816963991,
-        "largest_asset_absolute_error": 1.8211153982644488
+        "mean_signed_error": 1.3428545882821683,
+        "mean_absolute_error": 1.3428545882821683,
+        "largest_asset_absolute_error": 2.2221264103699188
       },
       "0–60 mph (1-ft rollout)": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 1.3797293748434294,
-        "mean_absolute_error": 1.3797293748434294,
-        "largest_asset_absolute_error": 1.3797293748434294
+        "mean_signed_error": 1.536065349535555,
+        "mean_absolute_error": 1.536065349535555,
+        "largest_asset_absolute_error": 1.536065349535555
       },
       "0–60 mph (3-mph rollout)": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.14792373384379243,
-        "mean_absolute_error": 0.14792373384379243,
-        "largest_asset_absolute_error": 0.14792373384379243
+        "mean_signed_error": 0.3140977242979339,
+        "mean_absolute_error": 0.3140977242979339,
+        "largest_asset_absolute_error": 0.3140977242979339
       },
       "120–0 km/h": {
         "unit": "m",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 1.8717653476749234,
-        "mean_absolute_error": 1.8717653476749234,
-        "largest_asset_absolute_error": 1.8717653476749234
+        "mean_signed_error": 3.1313968892638187,
+        "mean_absolute_error": 3.1313968892638187,
+        "largest_asset_absolute_error": 3.1313968892638187
       },
       "200-ft skidpad": {
         "unit": "g",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.10986769165984522,
-        "mean_absolute_error": 0.10986769165984522,
-        "largest_asset_absolute_error": 0.10986769165984522
+        "mean_signed_error": -0.006766771246878744,
+        "mean_absolute_error": 0.006766771246878744,
+        "largest_asset_absolute_error": 0.006766771246878744
       },
       "200–0 km/h": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.7282232527846348,
-        "mean_absolute_error": 0.7282232527846348,
-        "largest_asset_absolute_error": 0.7282232527846348
+        "mean_signed_error": 0.8510783790531073,
+        "mean_absolute_error": 0.8510783790531073,
+        "largest_asset_absolute_error": 0.8510783790531073
       },
       "300-ft skidpad": {
         "unit": "g",
         "published_observations": 6,
         "catalog_ids": 7,
         "asset_comparisons": 7,
-        "mean_signed_error": 0.08633731131528782,
-        "mean_absolute_error": 0.08633731131528782,
-        "largest_asset_absolute_error": 0.1448784643460539
+        "mean_signed_error": 0.008466882517775304,
+        "mean_absolute_error": 0.03219193666364351,
+        "largest_asset_absolute_error": 0.07884039335497617
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -3.7988167363106626,
-        "mean_absolute_error": 8.992851654948403,
-        "largest_asset_absolute_error": 12.791668391259066
+        "mean_signed_error": 0.7785603625501025,
+        "mean_absolute_error": 9.164706889324073,
+        "largest_asset_absolute_error": 9.943267251874175
       },
       "70–0 mph": {
         "unit": "ft",
         "published_observations": 6,
         "catalog_ids": 7,
         "asset_comparisons": 7,
-        "mean_signed_error": -15.739463984402354,
-        "mean_absolute_error": 15.739463984402354,
-        "largest_asset_absolute_error": 25.64468756708743
+        "mean_signed_error": -10.248350516451142,
+        "mean_absolute_error": 10.76396895358772,
+        "largest_asset_absolute_error": 19.66732855281643
       },
       "80–120 km/h": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.569819485501661,
-        "mean_absolute_error": 1.569819485501661,
-        "largest_asset_absolute_error": 1.911362302998211
+        "mean_signed_error": -1.2403688614771475,
+        "mean_absolute_error": 1.2403688614771475,
+        "largest_asset_absolute_error": 1.562558124806812
       },
       "80–120 km/h from gear 4": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.7701601950986476,
-        "mean_absolute_error": 1.7701601950986476,
-        "largest_asset_absolute_error": 2.9297867542688003
+        "mean_signed_error": -1.362740843592393,
+        "mean_absolute_error": 1.362740843592393,
+        "largest_asset_absolute_error": 2.5200313114112127
       },
       "80–120 km/h from gear 5": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.5797166510507763,
-        "mean_absolute_error": 1.5797166510507763,
-        "largest_asset_absolute_error": 2.434374467968601
+        "mean_signed_error": -0.5431883685578471,
+        "mean_absolute_error": 1.317191576483613,
+        "largest_asset_absolute_error": 1.8603799450414602
       },
       "80–120 km/h from gear 6": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.8284423912762096,
-        "mean_absolute_error": 1.8284423912762096,
-        "largest_asset_absolute_error": 2.1480147175433153
+        "mean_signed_error": 0.7469561414042012,
+        "mean_absolute_error": 2.1075043227194747,
+        "largest_asset_absolute_error": 2.854460464123676
       },
       "quarter-mile elapsed": {
         "unit": "s",
         "published_observations": 7,
         "catalog_ids": 6,
         "asset_comparisons": 8,
-        "mean_signed_error": 0.5969278776164685,
-        "mean_absolute_error": 0.5969278776164685,
-        "largest_asset_absolute_error": 1.4875609797420957
+        "mean_signed_error": 1.0161963274918826,
+        "mean_absolute_error": 1.0161963274918826,
+        "largest_asset_absolute_error": 1.8592948113132426
       },
       "quarter-mile elapsed (1-ft rollout)": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 0.8647234100676364,
-        "mean_absolute_error": 0.8647234100676364,
-        "largest_asset_absolute_error": 0.8647234100676364
+        "mean_signed_error": 1.0238599055874023,
+        "mean_absolute_error": 1.0238599055874023,
+        "largest_asset_absolute_error": 1.0238599055874023
       },
       "quarter-mile elapsed (3-mph rollout)": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.33618229779614417,
-        "mean_absolute_error": 0.33618229779614417,
-        "largest_asset_absolute_error": 0.33618229779614417
+        "mean_signed_error": 0.10712750880702337,
+        "mean_absolute_error": 0.10712750880702337,
+        "largest_asset_absolute_error": 0.10712750880702337
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 6,
         "catalog_ids": 6,
         "asset_comparisons": 7,
-        "mean_signed_error": 1.7860174796671326,
-        "mean_absolute_error": 3.519193330832261,
-        "largest_asset_absolute_error": 7.072130465422362
+        "mean_signed_error": 0.20100738250333924,
+        "mean_absolute_error": 2.7716860984145533,
+        "largest_asset_absolute_error": 4.533592116813054
       },
       "top speed": {
         "unit": "mph",
         "published_observations": 2,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -1.1547535703308114,
-        "mean_absolute_error": 7.901787626578127,
-        "largest_asset_absolute_error": 9.056541196908938
+        "mean_signed_error": -1.5280677406587202,
+        "mean_absolute_error": 8.08824286636554,
+        "largest_asset_absolute_error": 9.788863587186455
       }
     },
     "year_and_market_proxy": {
@@ -935,63 +935,63 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -0.35741427225025824,
-        "mean_absolute_error": 0.35741427225025824,
-        "largest_asset_absolute_error": 0.35741427225025824
+        "mean_signed_error": 0.2850321469593524,
+        "mean_absolute_error": 0.2850321469593524,
+        "largest_asset_absolute_error": 0.2850321469593524
       },
       "0–100 mph": {
         "unit": "s",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -4.082772101505526,
-        "mean_absolute_error": 4.082772101505526,
-        "largest_asset_absolute_error": 4.082772101505526
+        "mean_signed_error": -2.851203058750288,
+        "mean_absolute_error": 2.851203058750288,
+        "largest_asset_absolute_error": 2.851203058750288
       },
       "0–30 mph": {
         "unit": "s",
         "published_observations": 4,
         "catalog_ids": 4,
         "asset_comparisons": 4,
-        "mean_signed_error": -0.0618040940588479,
-        "mean_absolute_error": 0.35760912785282917,
-        "largest_asset_absolute_error": 0.7092239371319229
+        "mean_signed_error": 0.24212855358995222,
+        "mean_absolute_error": 0.5021766600425048,
+        "largest_asset_absolute_error": 0.8296232291754198
       },
       "0–60 mph": {
         "unit": "s",
         "published_observations": 5,
         "catalog_ids": 4,
         "asset_comparisons": 5,
-        "mean_signed_error": -1.4561578210108033,
-        "mean_absolute_error": 1.4561578210108033,
-        "largest_asset_absolute_error": 2.9128907574095244
+        "mean_signed_error": -0.7708792759970858,
+        "mean_absolute_error": 0.9467975696877016,
+        "largest_asset_absolute_error": 2.4715610511436754
       },
       "60–0 mph": {
         "unit": "ft",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": -20.49302852781014,
-        "mean_absolute_error": 20.49302852781014,
-        "largest_asset_absolute_error": 20.49302852781014
+        "mean_signed_error": -15.763787713450952,
+        "mean_absolute_error": 15.763787713450952,
+        "largest_asset_absolute_error": 15.763787713450952
       },
       "quarter-mile elapsed": {
         "unit": "s",
         "published_observations": 3,
         "catalog_ids": 3,
         "asset_comparisons": 3,
-        "mean_signed_error": -0.6868724578793325,
-        "mean_absolute_error": 0.6868724578793325,
-        "largest_asset_absolute_error": 1.2201349938719908
+        "mean_signed_error": -0.11908266309995123,
+        "mean_absolute_error": 0.4717476691731797,
+        "largest_asset_absolute_error": 0.8862454984096964
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 8.148479192357428,
-        "mean_absolute_error": 8.148479192357428,
-        "largest_asset_absolute_error": 8.148479192357428
+        "mean_signed_error": 5.075007268345388,
+        "mean_absolute_error": 5.075007268345388,
+        "largest_asset_absolute_error": 5.075007268345388
       }
     }
   },
@@ -1017,8 +1017,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.752076266156208,
-          "delta": -0.14792373384379243
+          "simulated_value": 6.214097724297934,
+          "delta": 0.3140977242979339
         }
       ]
     },
@@ -1040,8 +1040,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.769951388855688,
-          "delta": -1.4300486111443114
+          "simulated_value": 15.042578387137496,
+          "delta": -0.15742161286250322
         }
       ]
     },
@@ -1063,8 +1063,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.263817702203855,
-          "delta": -0.33618229779614417
+          "simulated_value": 14.707127508807023,
+          "delta": 0.10712750880702337
         }
       ]
     },
@@ -1085,8 +1085,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 3.0766550453743777,
-          "delta": 0.9266550453743778
+          "simulated_value": 3.2214027805598238,
+          "delta": 1.0714027805598239
         }
       ]
     },
@@ -1107,8 +1107,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.853146540477674,
-          "delta": 0.7931465404776743
+          "simulated_value": 6.177548004140872,
+          "delta": 1.1175480041408727
         }
       ]
     },
@@ -1129,8 +1129,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.054246503520258,
-          "delta": 0.5942465035202584
+          "simulated_value": 6.38584894302628,
+          "delta": 0.9258489430262804
         }
       ]
     },
@@ -1151,8 +1151,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.848792640216548,
-          "delta": 0.42879264021654784
+          "simulated_value": 14.145929840261863,
+          "delta": 0.7259298402618626
         }
       ]
     },
@@ -1174,8 +1174,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 116.1511993361118,
-          "delta": 7.551199336111807
+          "simulated_value": 114.426279727352,
+          "delta": 5.826279727352002
         }
       ]
     },
@@ -1196,8 +1196,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.53252798389272,
-          "delta": 2.53252798389272
+          "simulated_value": 122.55367563875551,
+          "delta": 7.553675638755507
         }
       ]
     },
@@ -1218,8 +1218,8 @@
           "model_match": "earlier model-year proxy for 2004 Vanquish",
           "match_scope": "model_year_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9658745701531158,
-          "delta": 0.12587457015311587
+          "simulated_value": 0.8811089035275482,
+          "delta": 0.04110890352754826
         }
       ]
     },
@@ -1240,8 +1240,8 @@
           "model_match": "standard 460 bhp Vanquish matched to asset; calendar-year 2004 also saw the separately badged S",
           "match_scope": "representative_configuration",
           "comparison_role": "published_claim",
-          "simulated_value": 192.07852840882353,
-          "delta": 2.07852840882353
+          "simulated_value": 191.83527702623837,
+          "delta": 1.8352770262383729
         }
       ]
     },
@@ -1268,8 +1268,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.771723331994889,
-          "delta": -1.228276668005111
+          "simulated_value": 5.081820401852517,
+          "delta": -0.918179598147483
         }
       ]
     },
@@ -1296,8 +1296,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.289466364071505,
-          "delta": -0.610533635928495
+          "simulated_value": 6.694549624226427,
+          "delta": -0.20545037577357306
         }
       ]
     },
@@ -1324,8 +1324,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 8.274941165867048,
-          "delta": -0.7250588341329518
+          "simulated_value": 9.774003207925766,
+          "delta": 0.7740032079257659
         }
       ]
     },
@@ -1352,8 +1352,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.691129934990895,
-          "delta": -1.5088700650091038
+          "simulated_value": 16.054460464123675,
+          "delta": 2.854460464123676
         }
       ]
     },
@@ -1380,8 +1380,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.388637697001789,
-          "delta": -1.911362302998211
+          "simulated_value": 5.737441875193188,
+          "delta": -1.562558124806812
         }
       ]
     },
@@ -1408,8 +1408,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 54.87176534767492,
-          "delta": 1.8717653476749234
+          "simulated_value": 56.13139688926382,
+          "delta": 3.1313968892638187
         }
       ]
     },
@@ -1436,8 +1436,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 7.770213245731199,
-          "delta": -2.9297867542688003
+          "simulated_value": 8.179968688588787,
+          "delta": -2.5200313114112127
         }
       ]
     },
@@ -1464,8 +1464,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.5656255320314,
-          "delta": -2.434374467968601
+          "simulated_value": 12.13962005495854,
+          "delta": -1.8603799450414602
         }
       ]
     },
@@ -1492,8 +1492,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 16.351985282456685,
-          "delta": -2.1480147175433153
+          "simulated_value": 17.139451818684726,
+          "delta": -1.3605481813152736
         }
       ]
     },
@@ -1514,8 +1514,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 15.096535141869799,
-          "delta": -1.6034648581302005
+          "simulated_value": 16.02786465547634,
+          "delta": -0.6721353445236602
         }
       ]
     },
@@ -1536,8 +1536,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.428223252784635,
-          "delta": 0.7282232527846348
+          "simulated_value": 5.5510783790531075,
+          "delta": 0.8510783790531073
         }
       ]
     },
@@ -1558,8 +1558,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.421115398264448,
-          "delta": 1.8211153982644488
+          "simulated_value": 6.822126410369918,
+          "delta": 2.2221264103699188
         }
       ]
     },
@@ -1580,8 +1580,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.428707857205204,
-          "delta": 0.8287078572052042
+          "simulated_value": 12.085110857994511,
+          "delta": 1.4851108579945116
         }
       ]
     },
@@ -1602,8 +1602,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.387560979742096,
-          "delta": 1.4875609797420957
+          "simulated_value": 14.759294811313243,
+          "delta": 1.8592948113132426
         }
       ]
     },
@@ -1625,8 +1625,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 113.51763101728586,
-          "delta": 2.517631017285865
+          "simulated_value": 111.59653653260807,
+          "delta": 0.59653653260807
         }
       ]
     },
@@ -1647,8 +1647,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.372851380152,
-          "delta": -2.6271486198479863
+          "simulated_value": 163.54685531140973,
+          "delta": 1.546855311409729
         }
       ]
     },
@@ -1669,8 +1669,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.960847326670712,
-          "delta": 0.09084732667071205
+          "simulated_value": 0.8908627840843064,
+          "delta": 0.02086278408430642
         }
       ]
     },
@@ -1692,8 +1692,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 182.74703405624732,
-          "delta": 6.7470340562473154
+          "simulated_value": 182.56017512570682,
+          "delta": 6.56017512570682
         }
       ]
     },
@@ -1714,8 +1714,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.899518265397137,
-          "delta": 0.7995182653971371
+          "simulated_value": 3.335062792387634,
+          "delta": 1.2350627923876338
         }
       ]
     },
@@ -1736,8 +1736,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.452158143010983,
-          "delta": 0.8521581430109837
+          "simulated_value": 7.1315835875846805,
+          "delta": 1.5315835875846808
         }
       ]
     },
@@ -1758,8 +1758,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.452158143010983,
-          "delta": 1.052158143010983
+          "simulated_value": 7.1315835875846805,
+          "delta": 1.7315835875846801
         }
       ]
     },
@@ -1780,8 +1780,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.78297431021616,
-          "delta": 1.2829743102161597
+          "simulated_value": 16.08028968804018,
+          "delta": 2.5802896880401818
         }
       ]
     },
@@ -1802,8 +1802,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.825570697819073,
-          "delta": 0.725570697819073
+          "simulated_value": 15.441457706462657,
+          "delta": 1.3414577064626574
         }
       ]
     },
@@ -1824,8 +1824,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.825570697819073,
-          "delta": 0.9255706978190723
+          "simulated_value": 15.441457706462657,
+          "delta": 1.5414577064626567
         }
       ]
     },
@@ -1847,8 +1847,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 99.35023622325231,
-          "delta": -2.6497637767476903
+          "simulated_value": 98.2482609718626,
+          "delta": -3.7517390281373935
         }
       ]
     },
@@ -1870,8 +1870,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 99.35023622325231,
-          "delta": -2.549763776747696
+          "simulated_value": 98.2482609718626,
+          "delta": -3.651739028137399
         }
       ]
     },
@@ -1892,8 +1892,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.19403491863774,
-          "delta": 5.19403491863774
+          "simulated_value": 121.94326725187418,
+          "delta": 9.943267251874175
         }
       ]
     },
@@ -1914,8 +1914,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.88558557580845,
-          "delta": -8.114414424191551
+          "simulated_value": 165.3016950668331,
+          "delta": -1.6983049331668951
         }
       ]
     },
@@ -1936,8 +1936,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9698676916598452,
-          "delta": 0.10986769165984522
+          "simulated_value": 0.8532332287531212,
+          "delta": -0.006766771246878744
         }
       ]
     },
@@ -1958,8 +1958,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9505241593836089,
-          "delta": 0.10052415938360892
+          "simulated_value": 0.8615687368877345,
+          "delta": 0.011568736887734521
         }
       ]
     },
@@ -1980,8 +1980,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.296853500224312,
-          "delta": 0.6968535002243121
+          "simulated_value": 4.786537591159556,
+          "delta": 1.186537591159556
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -1990,8 +1990,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.296853500224312,
-          "delta": 0.6968535002243121
+          "simulated_value": 4.805137305510634,
+          "delta": 1.2051373055106338
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -2000,8 +2000,8 @@
           "model_match": "representative production model for asset labeled 2004",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.439112473782547,
-          "delta": 0.839112473782547
+          "simulated_value": 4.863029489413592,
+          "delta": 1.2630294894135923
         }
       ]
     },
@@ -2022,8 +2022,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.025269876034509,
-          "delta": 0.025269876034508698
+          "simulated_value": 12.481586852553546,
+          "delta": 0.48158685255354605
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -2032,8 +2032,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.025269876034509,
-          "delta": 0.025269876034508698
+          "simulated_value": 12.501732455750037,
+          "delta": 0.5017324557500373
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -2042,8 +2042,8 @@
           "model_match": "representative production model for asset labeled 2004",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.082041026281672,
-          "delta": 0.0820410262816722
+          "simulated_value": 12.497367338067315,
+          "delta": 0.49736733806731515
         }
       ]
     },
@@ -2065,8 +2065,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 130.07213046542236,
-          "delta": 7.072130465422362
+          "simulated_value": 127.53359211681305,
+          "delta": 4.533592116813054
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -2075,8 +2075,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 130.07213046542236,
-          "delta": 7.072130465422362
+          "simulated_value": 127.44662505122616,
+          "delta": 4.446625051226164
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -2085,8 +2085,8 @@
           "model_match": "representative production model for asset labeled 2004",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 131.4470905471236,
-          "delta": 8.447090547123594
+          "simulated_value": 129.1676094650963,
+          "delta": 6.167609465096291
         }
       ]
     },
@@ -2107,8 +2107,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.82293498556848,
-          "delta": -14.17706501443152
+          "simulated_value": 160.81079672676282,
+          "delta": -12.189203273237183
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -2117,8 +2117,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.82293498556848,
-          "delta": -14.17706501443152
+          "simulated_value": 161.61432931003978,
+          "delta": -11.385670689960222
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -2127,8 +2127,8 @@
           "model_match": "representative production model for asset labeled 2004",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.09942888983602,
-          "delta": -13.90057111016398
+          "simulated_value": 163.0954354221791,
+          "delta": -9.904564577820906
         }
       ]
     },
@@ -2149,8 +2149,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9511620368427884,
-          "delta": 0.011162036842788492
+          "simulated_value": 0.8908729134740404,
+          "delta": -0.04912708652595954
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -2159,8 +2159,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9511620368427884,
-          "delta": 0.011162036842788492
+          "simulated_value": 0.8909461018008791,
+          "delta": -0.04905389819912087
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -2169,8 +2169,8 @@
           "model_match": "representative production model for asset labeled 2004",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9541713142238571,
-          "delta": 0.014171314223857201
+          "simulated_value": 0.8670691545736728,
+          "delta": -0.0729308454263271
         }
       ]
     },
@@ -2192,8 +2192,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 195.94345880309106,
-          "delta": -9.056541196908938
+          "simulated_value": 195.21113641281354,
+          "delta": -9.788863587186455
         },
         {
           "car_id": "gran-turismo-4/gt4_ford0015",
@@ -2202,8 +2202,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 195.94345880309106,
-          "delta": -9.056541196908938
+          "simulated_value": 195.55624237313793,
+          "delta": -9.443757626862066
         },
         {
           "car_id": "ford-racing-2/ford_gt",
@@ -2212,8 +2212,8 @@
           "model_match": "representative production model for asset labeled 2004",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 201.83980608316375,
-          "delta": -3.160193916836249
+          "simulated_value": 201.64212636357348,
+          "delta": -3.3578736364265183
         }
       ]
     },
@@ -2235,8 +2235,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.21470456361413,
-          "delta": -23.785295436385866
+          "simulated_value": 167.2370651121483,
+          "delta": -15.762934887851713
         }
       ]
     },
@@ -2258,8 +2258,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.57972937484343,
-          "delta": 1.3797293748434294
+          "simulated_value": 6.736065349535555,
+          "delta": 1.536065349535555
         }
       ]
     },
@@ -2281,8 +2281,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.267785313760953,
-          "delta": 0.06778531376095387
+          "simulated_value": 13.673218716443179,
+          "delta": 0.4732187164431796
         }
       ]
     },
@@ -2304,8 +2304,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.664723410067637,
-          "delta": 0.8647234100676364
+          "simulated_value": 14.823859905587403,
+          "delta": 1.0238599055874023
         }
       ]
     },
@@ -2327,8 +2327,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.960341621690028,
-          "delta": 0.09034162169002802
+          "simulated_value": 0.8479153299249356,
+          "delta": -0.022084670075064428
         }
       ]
     },
@@ -2349,8 +2349,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.72542937180354,
-          "delta": 0.7254293718035401
+          "simulated_value": 2.9189135991574746,
+          "delta": 0.9189135991574746
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2359,8 +2359,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.479240385854005,
-          "delta": 0.4792403858540051
+          "simulated_value": 2.6886702648513463,
+          "delta": 0.6886702648513463
         }
       ]
     },
@@ -2381,8 +2381,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.681828624453824,
-          "delta": 1.181828624453824
+          "simulated_value": 6.053205661372001,
+          "delta": 1.553205661372001
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2391,8 +2391,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.146610280905998,
-          "delta": 0.6466102809059979
+          "simulated_value": 5.562442303846289,
+          "delta": 1.0624423038462893
         }
       ]
     },
@@ -2413,8 +2413,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.681828624453824,
-          "delta": 0.8818286244538243
+          "simulated_value": 6.053205661372001,
+          "delta": 1.253205661372001
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2423,8 +2423,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.146610280905998,
-          "delta": 0.3466102809059981
+          "simulated_value": 5.562442303846289,
+          "delta": 0.7624423038462895
         }
       ]
     },
@@ -2445,8 +2445,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.233834146100094,
-          "delta": 0.5338341461000944
+          "simulated_value": 11.828439029972076,
+          "delta": 1.1284390299720766
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2455,8 +2455,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 10.787226176099201,
-          "delta": 0.08722617609920214
+          "simulated_value": 11.404876943271786,
+          "delta": 0.7048769432717865
         }
       ]
     },
@@ -2477,8 +2477,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.233834146100094,
-          "delta": 0.3338341461000933
+          "simulated_value": 11.828439029972076,
+          "delta": 0.9284390299720755
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2487,8 +2487,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 10.787226176099201,
-          "delta": -0.11277382390079893
+          "simulated_value": 11.404876943271786,
+          "delta": 0.5048769432717854
         }
       ]
     },
@@ -2509,8 +2509,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.764913548168812,
-          "delta": 0.7649135481688116
+          "simulated_value": 14.098882019374718,
+          "delta": 1.0988820193747184
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2519,8 +2519,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.410379971354569,
-          "delta": 0.41037997135456905
+          "simulated_value": 13.769328382581694,
+          "delta": 0.7693283825816941
         }
       ]
     },
@@ -2541,8 +2541,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.764913548168812,
-          "delta": 0.5649135481688123
+          "simulated_value": 14.098882019374718,
+          "delta": 0.8988820193747191
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2551,8 +2551,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.410379971354569,
-          "delta": 0.21037997135456976
+          "simulated_value": 13.769328382581694,
+          "delta": 0.5693283825816948
         }
       ]
     },
@@ -2573,8 +2573,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.46066071023165,
-          "delta": -5.53933928976835
+          "simulated_value": 122.46389770240384,
+          "delta": -0.5361022975961589
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2583,8 +2583,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.38399899659542,
-          "delta": -5.616001003404577
+          "simulated_value": 121.21080512332529,
+          "delta": -1.7891948766747134
         }
       ]
     },
@@ -2605,8 +2605,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.37454875482206,
-          "delta": -9.625451245177942
+          "simulated_value": 164.55675519292598,
+          "delta": -4.443244807074024
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2615,8 +2615,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.23400024143055,
-          "delta": -9.76599975856945
+          "simulated_value": 163.08615709237696,
+          "delta": -5.913842907623035
         }
       ]
     },
@@ -2637,8 +2637,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9654003113252869,
-          "delta": -0.02459968867471307
+          "simulated_value": 0.8809643546361513,
+          "delta": -0.10903564536384869
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2647,8 +2647,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9649028824866897,
-          "delta": -0.02509711751331034
+          "simulated_value": 0.907352528879542,
+          "delta": -0.082647471120458
         }
       ]
     },
@@ -2669,8 +2669,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.960337721449692,
-          "delta": -0.029662278550308008
+          "simulated_value": 0.8894862417602256,
+          "delta": -0.10051375823977438
         },
         {
           "car_id": "ford-racing-2/cobra",
@@ -2679,8 +2679,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9605114556863372,
-          "delta": -0.029488544313662768
+          "simulated_value": 0.8911961457835342,
+          "delta": -0.09880385421646576
         }
       ]
     },
@@ -2701,8 +2701,8 @@
           "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.5180181171019163,
-          "delta": 0.49801811710191624
+          "simulated_value": 2.8496232291754198,
+          "delta": 0.8296232291754198
         }
       ]
     },
@@ -2723,8 +2723,8 @@
           "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.427278267981127,
-          "delta": -0.32272173201887266
+          "simulated_value": 6.041216742577804,
+          "delta": 0.29121674257780406
         }
       ]
     },
@@ -2745,8 +2745,8 @@
           "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.317227898494473,
-          "delta": -4.082772101505526
+          "simulated_value": 13.54879694124971,
+          "delta": -2.851203058750288
         }
       ]
     },
@@ -2767,8 +2767,8 @@
           "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.642585727749742,
-          "delta": -0.35741427225025824
+          "simulated_value": 6.285032146959352,
+          "delta": 0.2850321469593524
         }
       ]
     },
@@ -2789,8 +2789,8 @@
           "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.898914555490217,
-          "delta": -0.37108544450978265
+          "simulated_value": 14.473051599972688,
+          "delta": 0.20305159997268873
         }
       ]
     },
@@ -2812,8 +2812,8 @@
           "model_match": "US AP1 launch model proxy for the 1999 Japanese S2000",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 105.94847919235742,
-          "delta": 8.148479192357428
+          "simulated_value": 102.87500726834539,
+          "delta": 5.075007268345388
         }
       ]
     },
@@ -2834,8 +2834,8 @@
           "model_match": "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.070397493308569,
-          "delta": -0.12960250669143125
+          "simulated_value": 4.578337750848383,
+          "delta": 0.3783377508483827
         }
       ]
     },
@@ -2856,8 +2856,8 @@
           "model_match": "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.412009756013294,
-          "delta": -1.2379902439867063
+          "simulated_value": 12.798578991648736,
+          "delta": 0.14857899164873523
         }
       ]
     },
@@ -2878,8 +2878,8 @@
           "model_match": "US model year 2001 ZE1 five-speed proxy for Japanese-market 1999 Insight",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 18.660603064743775,
-          "delta": -0.46939693525622417
+          "simulated_value": 19.455945909137153,
+          "delta": 0.32594590913715393
         }
       ]
     },
@@ -2900,8 +2900,8 @@
           "model_match": "June 2002 European CVT launch specification for the same grade with a 2001 game label",
           "match_scope": "model_year_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 9.2228837120279,
-          "delta": -3.0771162879721015
+          "simulated_value": 10.314399012591556,
+          "delta": -1.9856009874084446
         }
       ]
     },
@@ -2922,8 +2922,8 @@
           "model_match": "June 2002 European CVT launch specification for the same grade with a 2001 game label",
           "match_scope": "model_year_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 109.52167361249795,
-          "delta": 10.102282854524518
+          "simulated_value": 109.26861085798524,
+          "delta": 9.849220100011806
         }
       ]
     },
@@ -2944,8 +2944,8 @@
           "model_match": "exact Japanese-market 1990 Honda NSX five-speed coupe",
           "match_scope": "same_configuration",
           "comparison_role": "published_claim",
-          "simulated_value": 5.495691107949045,
-          "delta": -0.00430889205095486
+          "simulated_value": 6.017349265150073,
+          "delta": 0.5173492651500728
         }
       ]
     },
@@ -2966,8 +2966,8 @@
           "model_match": "exact Japanese-market 1990 Honda NSX five-speed coupe",
           "match_scope": "same_configuration",
           "comparison_role": "published_claim",
-          "simulated_value": 13.584664596102606,
-          "delta": -0.015335403897394073
+          "simulated_value": 14.053772754305658,
+          "delta": 0.45377275430565867
         }
       ]
     },
@@ -2988,8 +2988,8 @@
           "model_match": "same standard road variant and R230 body",
           "match_scope": "same_configuration",
           "comparison_role": "shared_model_input",
-          "simulated_value": 155.34461834892957,
-          "delta": 0.0018202895960826027,
+          "simulated_value": 155.13094514000986,
+          "delta": -0.2118529193236327,
           "simulated_governor_mph": 155.3427980593335
         }
       ]
@@ -3011,8 +3011,8 @@
           "model_match": "same launch period, 1.4 L engine and CVT; representative trim",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 9.027058271409562,
-          "delta": -4.072941728590438
+          "simulated_value": 9.904633881280226,
+          "delta": -3.1953661187197735
         }
       ]
     },
@@ -3033,8 +3033,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.4147171105156895,
-          "delta": 1.1147171105156897
+          "simulated_value": 6.698332816755632,
+          "delta": 1.398332816755632
         }
       ]
     },
@@ -3055,8 +3055,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.788933959617763,
-          "delta": -0.6110660403822372
+          "simulated_value": 13.30515973675819,
+          "delta": -0.09484026324181016
         }
       ]
     },
@@ -3077,8 +3077,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.558738196776995,
-          "delta": 0.5587381967769947
+          "simulated_value": 14.815215114536333,
+          "delta": 0.8152151145363327
         }
       ]
     },
@@ -3100,8 +3100,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 107.2650144258605,
-          "delta": 5.2650144258605
+          "simulated_value": 105.831435326126,
+          "delta": 3.831435326125998
         }
       ]
     },
@@ -3122,8 +3122,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.35531243291257,
-          "delta": -25.64468756708743
+          "simulated_value": 165.33267144718357,
+          "delta": -19.66732855281643
         }
       ]
     },
@@ -3144,8 +3144,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9602702589585356,
-          "delta": 0.08027025895853557
+          "simulated_value": 0.8907045432172394,
+          "delta": 0.010704543217239348
         }
       ]
     },
@@ -3166,8 +3166,8 @@
           "model_match": "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 3.790776062868077,
-          "delta": -0.7092239371319229
+          "simulated_value": 3.979903787094895,
+          "delta": -0.5200962129051052
         }
       ]
     },
@@ -3188,8 +3188,8 @@
           "model_match": "same generation and model year, US test of a Japanese-market asset",
           "match_scope": "market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 10.965704385770612,
-          "delta": -1.7342956142293868
+          "simulated_value": 11.508929988075383,
+          "delta": -1.1910700119246158
         }
       ]
     },
@@ -3210,8 +3210,8 @@
           "model_match": "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 10.965704385770612,
-          "delta": -2.134295614229387
+          "simulated_value": 11.508929988075383,
+          "delta": -1.5910700119246162
         }
       ]
     },
@@ -3232,8 +3232,8 @@
           "model_match": "same generation, US specimen of unspecified model year for Japanese-market 2002 Prius G",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 18.179865006128008,
-          "delta": -1.2201349938719908
+          "simulated_value": 18.513754501590302,
+          "delta": -0.8862454984096964
         }
       ]
     },
@@ -3254,8 +3254,8 @@
           "model_match": "same generation and model year, US test of a Japanese-market asset",
           "match_scope": "market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.02864717006905,
-          "delta": -36.571352829930944
+          "simulated_value": 122.405380558698,
+          "delta": -31.194619441301995
         }
       ]
     },
@@ -3276,8 +3276,8 @@
           "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 3.1935919504860464,
-          "delta": 0.0935919504860463
+          "simulated_value": 3.3806494472411117,
+          "delta": 0.2806494472411116
         }
       ]
     },
@@ -3298,8 +3298,8 @@
           "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 9.127109242590475,
-          "delta": -0.672890757409526
+          "simulated_value": 9.568438948856324,
+          "delta": -0.23156105114367698
         }
       ]
     },
@@ -3320,8 +3320,8 @@
           "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 9.127109242590475,
-          "delta": -2.9128907574095244
+          "simulated_value": 9.568438948856324,
+          "delta": -2.4715610511436754
         }
       ]
     },
@@ -3342,8 +3342,8 @@
           "model_match": "same generation, US model year 2004 proxy for Japanese-market 2003 Touring",
           "match_scope": "year_and_market_proxy",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.10697147218985,
-          "delta": -20.49302852781014
+          "simulated_value": 121.83621228654904,
+          "delta": -15.763787713450952
         }
       ]
     },
@@ -3364,8 +3364,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.71228118954082,
-          "delta": 0.5122811895408197
+          "simulated_value": 2.887537805297694,
+          "delta": 0.6875378052976937
         }
       ]
     },
@@ -3386,8 +3386,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 5.419266427071821,
-          "delta": 0.3192664270718213,
+          "simulated_value": 5.789047925735723,
+          "delta": 0.6890479257357232,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3409,8 +3409,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.419266427071821,
-          "delta": 0.21926642707182076
+          "simulated_value": 5.789047925735723,
+          "delta": 0.5890479257357226
         }
       ]
     },
@@ -3431,8 +3431,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 10.809239265843035,
-          "delta": -1.8907607341569648,
+          "simulated_value": 11.429155046863299,
+          "delta": -1.2708449531367005,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3454,8 +3454,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 10.809239265843035,
-          "delta": -1.5907607341569658
+          "simulated_value": 11.429155046863299,
+          "delta": -0.9708449531367016
         }
       ]
     },
@@ -3476,8 +3476,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 13.624730477216572,
-          "delta": -0.07526952278342769,
+          "simulated_value": 13.964844057677674,
+          "delta": 0.26484405767767427,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3499,8 +3499,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.624730477216572,
-          "delta": -0.07526952278342769
+          "simulated_value": 13.964844057677674,
+          "delta": 0.26484405767767427
         }
       ]
     },
@@ -3522,8 +3522,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 111.28374656598344,
-          "delta": 7.283746565983435
+          "simulated_value": 109.57562131452727,
+          "delta": 5.575621314527268
         }
       ]
     },
@@ -3545,8 +3545,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 111.28374656598344,
-          "delta": 6.183746565983441
+          "simulated_value": 109.57562131452727,
+          "delta": 4.475621314527274
         }
       ]
     },
@@ -3567,8 +3567,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.36101037877194,
-          "delta": -3.6389896212280632
+          "simulated_value": 120.49722993601537,
+          "delta": -0.5027700639846273
         }
       ]
     },
@@ -3589,8 +3589,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.19187604139378,
-          "delta": -4.808123958606217
+          "simulated_value": 163.37888252725753,
+          "delta": -0.6211174727424691
         }
       ]
     },
@@ -3611,8 +3611,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9627474231340166,
-          "delta": 0.08274742313401662
+          "simulated_value": 0.9068524988485754,
+          "delta": 0.026852498848575435
         }
       ]
     },
@@ -3633,8 +3633,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9607764510881398,
-          "delta": 0.07077645108813979
+          "simulated_value": 0.8912205985011334,
+          "delta": 0.0012205985011334297
         }
       ]
     },
@@ -3656,8 +3656,8 @@
           "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
           "match_scope": "partial_configuration_match",
           "comparison_role": "model_selection_control",
-          "simulated_value": 174.17699234601366,
-          "delta": 6.176992346013662,
+          "simulated_value": 174.0723871835152,
+          "delta": 6.07238718351519,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3679,8 +3679,8 @@
           "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.6477567246617135,
-          "delta": 0.5477567246617134
+          "simulated_value": 2.8305507596048174,
+          "delta": 0.7305507596048173
         }
       ]
     },
@@ -3701,8 +3701,8 @@
           "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
           "match_scope": "representative_configuration",
           "comparison_role": "model_selection_control",
-          "simulated_value": 5.721267664058966,
-          "delta": 0.021267664058965963,
+          "simulated_value": 6.067613448750403,
+          "delta": 0.3676134487504026,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3724,8 +3724,8 @@
           "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
           "match_scope": "representative_configuration",
           "comparison_role": "model_selection_control",
-          "simulated_value": 14.091165039062819,
-          "delta": -0.2088349609371818,
+          "simulated_value": 14.39758131109388,
+          "delta": 0.09758131109387946,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -3748,8 +3748,8 @@
           "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 105.57735064499906,
-          "delta": 7.477350644999063
+          "simulated_value": 104.16772406240527,
+          "delta": 6.067724062405276
         }
       ]
     },
@@ -3770,8 +3770,8 @@
           "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.44702830798762,
-          "delta": -7.5529716920123775
+          "simulated_value": 120.22069826126392,
+          "delta": -4.7793017387360806
         }
       ]
     },
@@ -3792,8 +3792,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 7.65009632942389,
-          "delta": 0.75009632942389
+          "simulated_value": 8.277923841543464,
+          "delta": 1.3779238415434634
         }
       ]
     },
@@ -3814,8 +3814,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 18.124435966127947,
-          "delta": -1.0755640338720518
+          "simulated_value": 19.43317005658002,
+          "delta": 0.23317005658002188
         }
       ]
     },
@@ -3836,8 +3836,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 16.006786377723827,
-          "delta": 0.6067863777238269
+          "simulated_value": 16.5078370956707,
+          "delta": 1.107837095670698
         }
       ]
     },
@@ -3859,8 +3859,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 94.58768499069608,
-          "delta": 2.5876849906960757
+          "simulated_value": 92.36042277826837,
+          "delta": 0.3604227782683722
         }
       ]
     },
@@ -3881,8 +3881,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.96641805911963,
-          "delta": -27.033581940880367
+          "simulated_value": 166.35346277448994,
+          "delta": -19.64653722551006
         }
       ]
     },
@@ -3903,8 +3903,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9577737745681536,
-          "delta": 0.14777377456815355
+          "simulated_value": 0.8688415099520062,
+          "delta": 0.0588415099520061
         }
       ]
     },
@@ -3926,8 +3926,8 @@
           "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 140.46237100631728,
-          "delta": 5.462371006317284
+          "simulated_value": 140.05894504732592,
+          "delta": 5.0589450473259205
         }
       ]
     },
@@ -3948,8 +3948,8 @@
           "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 7.657732265721395,
-          "delta": 1.0577322657213957
+          "simulated_value": 8.108559735539727,
+          "delta": 1.5085597355397269
         }
       ]
     },
@@ -3970,8 +3970,8 @@
           "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 17.10481908173051,
-          "delta": -0.7951809182694873
+          "simulated_value": 18.198811344364433,
+          "delta": 0.29881134436443446
         }
       ]
     },
@@ -3992,8 +3992,8 @@
           "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 15.971369551735396,
-          "delta": 0.7713695517353969
+          "simulated_value": 16.374686858904443,
+          "delta": 1.174686858904444
         }
       ]
     },
@@ -4015,8 +4015,8 @@
           "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
           "match_scope": "partial_configuration_match",
           "comparison_role": "independent_measurement",
-          "simulated_value": 97.461268520973,
-          "delta": 4.461268520972993
+          "simulated_value": 95.49126071192286,
+          "delta": 2.4912607119228625
         }
       ]
     },
@@ -4037,8 +4037,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "model_selection_control",
-          "simulated_value": 5.053904946207873,
-          "delta": 1.0539049462078731,
+          "simulated_value": 5.505539092351476,
+          "delta": 1.5055390923514764,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -4060,8 +4060,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.053904946207873,
-          "delta": 1.0539049462078731
+          "simulated_value": 5.505539092351476,
+          "delta": 1.5055390923514764
         }
       ]
     },
@@ -4082,8 +4082,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 9.190492415059488,
-          "delta": 0.3904924150594873
+          "simulated_value": 9.851068130568887,
+          "delta": 1.0510681305688863
         }
       ]
     },
@@ -4104,8 +4104,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "model_selection_control",
-          "simulated_value": 12.87834244391848,
-          "delta": 0.6783424439184813,
+          "simulated_value": 13.3003779390486,
+          "delta": 1.1003779390486006,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -4127,8 +4127,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.87834244391848,
-          "delta": 0.6783424439184813
+          "simulated_value": 13.3003779390486,
+          "delta": 1.1003779390486006
         }
       ]
     },
@@ -4150,8 +4150,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 120.85309558203014,
-          "delta": 1.5530955820301386
+          "simulated_value": 118.66561742523437,
+          "delta": -0.634382574765624
         }
       ]
     },
@@ -4173,8 +4173,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 120.85309558203014,
-          "delta": 2.853095582030136
+          "simulated_value": 118.66561742523437,
+          "delta": 0.6656174252343732
         }
       ]
     },
@@ -4195,8 +4195,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.08960307287487,
-          "delta": -17.910396927125134
+          "simulated_value": 164.67721350526026,
+          "delta": -12.322786494739745
         }
       ]
     },
@@ -4217,8 +4217,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9607558026756711,
-          "delta": 0.010755802675671111
+          "simulated_value": 0.8912254334752362,
+          "delta": -0.05877456652476376
         }
       ]
     },
@@ -4240,8 +4240,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "model_selection_control",
-          "simulated_value": 182.8240519039133,
-          "delta": -4.475948096086711,
+          "simulated_value": 182.75029984838784,
+          "delta": -4.549700151612171,
           "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
         }
       ]
@@ -4264,8 +4264,8 @@
           "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 182.8240519039133,
-          "delta": -3.1759480960866995
+          "simulated_value": 182.75029984838784,
+          "delta": -3.24970015161216
         }
       ]
     },
@@ -4286,8 +4286,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.558597477893906,
-          "delta": 0.758597477893906
+          "simulated_value": 2.752484733482281,
+          "delta": 0.952484733482281
         }
       ]
     },
@@ -4308,8 +4308,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.456275940993296,
-          "delta": 0.15627594099329656
+          "simulated_value": 5.812778978680972,
+          "delta": 0.5127789786809718
         }
       ]
     },
@@ -4330,8 +4330,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.529771043804205,
-          "delta": -0.4702289561957951
+          "simulated_value": 13.184841859025191,
+          "delta": 0.184841859025191
         }
       ]
     },
@@ -4352,8 +4352,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.02141407920554,
-          "delta": 0.2514140792055404
+          "simulated_value": 14.3461721614474,
+          "delta": 0.5761721614474009
         }
       ]
     },
@@ -4375,8 +4375,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 105.44691425147809,
-          "delta": 4.5069142514780935
+          "simulated_value": 103.90568776729923,
+          "delta": 2.9656877672992294
         }
       ]
     },
@@ -4397,8 +4397,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.01563571245593,
-          "delta": 4.015635712455932
+          "simulated_value": 120.23856916832442,
+          "delta": 7.2385691683244175
         }
       ]
     },
@@ -4420,8 +4420,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 318.1778372592724,
-          "delta": 0.17783725927239402
+          "simulated_value": 326.51260205048163,
+          "delta": 8.512602050481632
         }
       ]
     },
@@ -4442,8 +4442,8 @@
           "model_match": "representative trim for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "calibration_target",
-          "simulated_value": 0.8687796869467435,
-          "delta": -0.0012203130532565387,
+          "simulated_value": 0.8027130086204438,
+          "delta": -0.06728699137955618,
           "calibration_note": "The 0.87 g MotorTrend result was used to set the 350Z lateral grip coefficient."
         }
       ]
@@ -4466,8 +4466,8 @@
           "model_match": "same trim with optional limited-slip package unconfirmed for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.77264942975472,
-          "delta": -1.227350570245278
+          "simulated_value": 162.45792764808905,
+          "delta": 2.457927648089054
         }
       ]
     },
@@ -4489,8 +4489,8 @@
           "model_match": "same trim with optional limited-slip package unconfirmed for asset",
           "match_scope": "representative_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.945211435376676,
-          "delta": 0.06521143537667595
+          "simulated_value": 0.8904194039923277,
+          "delta": 0.010419403992327658
         }
       ]
     },
@@ -4511,8 +4511,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.6038894342563306,
-          "delta": 0.6038894342563306
+          "simulated_value": 2.80744158169875,
+          "delta": 0.8074415816987499
         }
       ]
     },
@@ -4533,8 +4533,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.436393122111539,
-          "delta": 0.3363931221115397
+          "simulated_value": 5.816366954679235,
+          "delta": 0.7163669546792351
         }
       ]
     },
@@ -4555,8 +4555,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.2122241329386,
-          "delta": -1.087775867061401
+          "simulated_value": 11.78974469802891,
+          "delta": -0.5102553019710907
         }
       ]
     },
@@ -4577,8 +4577,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.667039265487634,
-          "delta": 0.18703926548763405
+          "simulated_value": 14.003321347249203,
+          "delta": 0.5233213472492029
         }
       ]
     },
@@ -4600,8 +4600,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 112.10932199919286,
-          "delta": 6.7793219991928595
+          "simulated_value": 110.50955030872973,
+          "delta": 5.1795503087297305
         }
       ]
     },
@@ -4622,8 +4622,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.56497927161035,
-          "delta": -3.4350207283896452
+          "simulated_value": 120.9513968419802,
+          "delta": -0.04860315801980164
         }
       ]
     },
@@ -4644,8 +4644,8 @@
           "model_match": "same US model year and powertrain configuration",
           "match_scope": "same_configuration",
           "comparison_role": "published_claim",
-          "simulated_value": 7.405820985697274,
-          "delta": -2.794179014302725
+          "simulated_value": 7.643311439451529,
+          "delta": -2.55668856054847
         }
       ]
     },
@@ -4667,8 +4667,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 7.747449838424188,
-          "delta": 0.347449838424188
+          "simulated_value": 8.160259133672586,
+          "delta": 0.7602591336725855
         }
       ]
     },
@@ -4696,8 +4696,8 @@
           "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 7.747449838424188,
-          "delta": 0.14744983842418868
+          "simulated_value": 8.160259133672586,
+          "delta": 0.5602591336725862
         }
       ]
     },
@@ -4719,8 +4719,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 20.20316639564252,
-          "delta": -0.6968336043574794
+          "simulated_value": 21.26228057401883,
+          "delta": 0.3622805740188326
         }
       ]
     },
@@ -4742,8 +4742,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 16.027892347561767,
-          "delta": 0.3278923475617681
+          "simulated_value": 16.33214464975825,
+          "delta": 0.6321446497582492
         }
       ]
     },
@@ -4771,8 +4771,8 @@
           "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 16.027892347561767,
-          "delta": 0.12789234756176704
+          "simulated_value": 16.33214464975825,
+          "delta": 0.4321446497582482
         }
       ]
     },
@@ -4794,8 +4794,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 89.06085652292946,
-          "delta": 1.0608565229294555
+          "simulated_value": 87.69144190854115,
+          "delta": -0.30855809145884905
         }
       ]
     },
@@ -4822,8 +4822,8 @@
           "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile. Catalog transmission selection was inferred from the original game ratio count and distinct factory alternatives.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.20833160874093,
-          "delta": -12.791668391259066
+          "simulated_value": 121.61385347322603,
+          "delta": -8.38614652677397
         }
       ]
     },
@@ -4845,8 +4845,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 158.91182715553023,
-          "delta": -20.088172844469767
+          "simulated_value": 164.87904694531716,
+          "delta": -14.120953054682843
         }
       ]
     },
@@ -4868,8 +4868,8 @@
           "model_match": "exact road-car model with donor-game physical inputs",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.954878464346054,
-          "delta": 0.1448784643460539
+          "simulated_value": 0.8888403933549762,
+          "delta": 0.07884039335497617
         }
       ]
     },
@@ -4890,8 +4890,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.842251426213981,
-          "delta": 0.9422514262139807
+          "simulated_value": 5.252922679468537,
+          "delta": 1.3529226794685374
         }
       ]
     },
@@ -4912,8 +4912,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 8.722716505389107,
-          "delta": 0.2227165053891067
+          "simulated_value": 9.31839462511752,
+          "delta": 0.81839462511752
         }
       ]
     },
@@ -4934,8 +4934,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.520146113484888,
-          "delta": 0.42014611348488806
+          "simulated_value": 12.907563425500124,
+          "delta": 0.807563425500124
         }
       ]
     },
@@ -4957,8 +4957,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 123.77081437284883,
-          "delta": 2.7708143728488324
+          "simulated_value": 121.91665409047239,
+          "delta": 0.9166540904723917
         }
       ]
     },
@@ -4979,8 +4979,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 112.76364756451919,
-          "delta": 3.7636475645191894
+          "simulated_value": 115.55337362502564,
+          "delta": 6.5533736250256425
         }
       ]
     },
@@ -5001,8 +5001,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "calibration_target",
-          "simulated_value": 153.00069136749886,
-          "delta": 0.0006913674988595631,
+          "simulated_value": 158.36763375873673,
+          "delta": 5.36763375873673,
           "calibration_note": "This 153-ft stop was used to set the Viper's effective service-braking coefficient."
         }
       ]
@@ -5024,8 +5024,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 308.2705936715384,
-          "delta": 18.270593671538393
+          "simulated_value": 314.4379726711271,
+          "delta": 24.437972671127113
         }
       ]
     },
@@ -5046,8 +5046,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9603108324918848,
-          "delta": -0.03968916750811524
+          "simulated_value": 0.9134568491076911,
+          "delta": -0.0865431508923089
         }
       ]
     },
@@ -5068,8 +5068,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "published_estimate",
-          "simulated_value": 200.9174267908799,
-          "delta": 10.917426790879887
+          "simulated_value": 200.84287582078417,
+          "delta": 10.842875820784172
         }
       ]
     },
@@ -5090,8 +5090,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.9051286468079214,
-          "delta": 0.8051286468079213
+          "simulated_value": 3.0627683377502977,
+          "delta": 0.9627683377502976
         }
       ]
     },
@@ -5112,8 +5112,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.8937531434174915,
-          "delta": 0.09375314341749164
+          "simulated_value": 6.226484790814381,
+          "delta": 0.4264847908143814
         }
       ]
     },
@@ -5134,8 +5134,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.8937531434174915,
-          "delta": 0.2937531434174918
+          "simulated_value": 6.226484790814381,
+          "delta": 0.6264847908143816
         }
       ]
     },
@@ -5163,8 +5163,8 @@
           "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.8937531434174915,
-          "delta": -0.6062468565825085
+          "simulated_value": 6.226484790814381,
+          "delta": -0.2735152091856188
         }
       ]
     },
@@ -5185,8 +5185,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.351460276147696,
-          "delta": -1.6485397238523039
+          "simulated_value": 12.949938766079772,
+          "delta": -1.0500612339202284
         }
       ]
     },
@@ -5207,8 +5207,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.351460276147696,
-          "delta": -0.9485397238523046
+          "simulated_value": 12.949938766079772,
+          "delta": -0.35006123392022914
         }
       ]
     },
@@ -5229,8 +5229,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.235521315995495,
-          "delta": 0.035521315995495684
+          "simulated_value": 14.532226714051848,
+          "delta": 0.3322267140518491
         }
       ]
     },
@@ -5251,8 +5251,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.235521315995495,
-          "delta": 0.23552131599549497
+          "simulated_value": 14.532226714051848,
+          "delta": 0.5322267140518484
         }
       ]
     },
@@ -5280,8 +5280,8 @@
           "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.235521315995495,
-          "delta": -0.5644786840045057
+          "simulated_value": 14.532226714051848,
+          "delta": -0.2677732859481523
         }
       ]
     },
@@ -5303,8 +5303,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 105.3350554286429,
-          "delta": 2.7350554286429087
+          "simulated_value": 104.2845187478665,
+          "delta": 1.6845187478665054
         }
       ]
     },
@@ -5325,8 +5325,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.30525116149246,
-          "delta": -4.694748838507536
+          "simulated_value": 119.98523506671319,
+          "delta": -2.0147649332868127
         }
       ]
     },
@@ -5353,8 +5353,8 @@
           "model_match": "Official US road-test title and EPA economy context, tested gearbox and production engine-rating witness agree with the authored catalog profile.",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.30525116149246,
-          "delta": -3.694748838507536
+          "simulated_value": 119.98523506671319,
+          "delta": -1.0147649332868127
         }
       ]
     },
@@ -5375,8 +5375,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 159.18478797965471,
-          "delta": -22.815212020345285
+          "simulated_value": 162.78927698119492,
+          "delta": -19.210723018805083
         }
       ]
     },
@@ -5397,8 +5397,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9651539229366385,
-          "delta": 0.08515392293663848
+          "simulated_value": 0.9081349562790288,
+          "delta": 0.028134956279028844
         }
       ]
     },
@@ -5419,8 +5419,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9603754185176226,
-          "delta": 0.08037541851762264
+          "simulated_value": 0.9125403303273332,
+          "delta": 0.03254033032733317
         }
       ]
     },
@@ -5441,8 +5441,8 @@
           "model_match": "same US model year, Northstar 4.6 L and five-speed automatic",
           "match_scope": "same_configuration",
           "comparison_role": "shared_model_input",
-          "simulated_value": 154.9979326767414,
-          "delta": -0.0020673232585863843,
+          "simulated_value": 154.87471909732773,
+          "delta": -0.125280902672273,
           "simulated_governor_mph": 155.0
         }
       ]
@@ -5464,8 +5464,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "published_origin_unspecified",
-          "simulated_value": 6.262023779800237,
-          "delta": -0.23797622019976306
+          "simulated_value": 6.6193439122919395,
+          "delta": 0.11934391229193952
         }
       ]
     },
@@ -5486,8 +5486,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "published_origin_unspecified",
-          "simulated_value": 14.787166648463069,
-          "delta": -0.3128333515369306
+          "simulated_value": 15.07219620013305,
+          "delta": -0.02780379986695003
         }
       ]
     },
@@ -5508,8 +5508,8 @@
           "model_match": "same model year and body",
           "match_scope": "partial_configuration_match",
           "comparison_role": "published_claim",
-          "simulated_value": 5.462827815040424,
-          "delta": 0.562827815040424
+          "simulated_value": 5.797182942180889,
+          "delta": 0.8971829421808888
         }
       ]
     },
@@ -5530,8 +5530,8 @@
           "model_match": "same model year and body",
           "match_scope": "partial_configuration_match",
           "comparison_role": "published_claim",
-          "simulated_value": 5.677764156514183,
-          "delta": 0.6777641565141828
+          "simulated_value": 6.022582932616925,
+          "delta": 1.022582932616925
         }
       ]
     },
@@ -5552,8 +5552,8 @@
           "model_match": "same model year, 4.3 L engine and roadster body",
           "match_scope": "partial_configuration_match",
           "comparison_role": "published_claim",
-          "simulated_value": 182.495818699163,
-          "delta": 7.49581869916301
+          "simulated_value": 182.3188473487331,
+          "delta": 7.318847348733101
         }
       ]
     },
@@ -5574,8 +5574,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.651959022396402,
-          "delta": 1.0519590223964017
+          "simulated_value": 5.119731509998424,
+          "delta": 1.5197315099984237
         }
       ]
     },
@@ -5596,8 +5596,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.651959022396402,
-          "delta": 0.9519590223964016
+          "simulated_value": 5.119731509998424,
+          "delta": 1.4197315099984236
         }
       ]
     },
@@ -5618,8 +5618,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 8.626440504496607,
-          "delta": 0.3264405044966061
+          "simulated_value": 9.339706857700639,
+          "delta": 1.0397068577006383
         }
       ]
     },
@@ -5640,8 +5640,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.431732027709,
-          "delta": 0.631732027708999
+          "simulated_value": 12.898070933026707,
+          "delta": 1.0980709330267064
         }
       ]
     },
@@ -5662,8 +5662,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 12.431732027709,
-          "delta": 0.7317320277090005
+          "simulated_value": 12.898070933026707,
+          "delta": 1.1980709330267079
         }
       ]
     },
@@ -5685,8 +5685,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 126.94972024887534,
-          "delta": 4.949720248875337
+          "simulated_value": 124.5530076691064,
+          "delta": 2.5530076691064068
         }
       ]
     },
@@ -5708,8 +5708,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 126.94972024887534,
-          "delta": 1.9497202488753373
+          "simulated_value": 124.5530076691064,
+          "delta": -0.44699233089359325
         }
       ]
     },
@@ -5730,8 +5730,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "calibration_target",
-          "simulated_value": 153.00726309505993,
-          "delta": 0.007263095059926172,
+          "simulated_value": 159.0153157845384,
+          "delta": 6.015315784538387,
           "calibration_note": "This 153-ft stop was used to set the Z06's effective service-braking coefficient."
         }
       ]
@@ -5753,8 +5753,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 153.00726309505993,
-          "delta": 4.007263095059926
+          "simulated_value": 159.0153157845384,
+          "delta": 10.015315784538387
         }
       ]
     },
@@ -5775,8 +5775,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9604084731935071,
-          "delta": -0.029591526806492907
+          "simulated_value": 0.9131766216114066,
+          "delta": -0.07682337838859343
         }
       ]
     },
@@ -5797,8 +5797,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9604084731935071,
-          "delta": -0.029591526806492907
+          "simulated_value": 0.9131766216114066,
+          "delta": -0.07682337838859343
         }
       ]
     },
@@ -5819,8 +5819,8 @@
           "model_match": "same model year, LS7 Z06 trim and six-speed manual",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 207.36336984398514,
-          "delta": 9.36336984398514
+          "simulated_value": 207.19749592858986,
+          "delta": 9.19749592858986
         }
       ]
     },
@@ -5841,8 +5841,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.729268588062801,
-          "delta": 0.329268588062801
+          "simulated_value": 6.132542984770322,
+          "delta": 0.7325429847703218
         }
       ]
     },
@@ -5863,8 +5863,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.729268588062801,
-          "delta": -0.4707314119371988
+          "simulated_value": 6.132542984770322,
+          "delta": -0.06745701522967806
         }
       ]
     },
@@ -5885,8 +5885,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.411004809121103,
-          "delta": -1.4889951908788976
+          "simulated_value": 14.201217053004045,
+          "delta": -0.698782946995955
         }
       ]
     },
@@ -5907,8 +5907,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 14.23146407870035,
-          "delta": 0.03146407870035084
+          "simulated_value": 14.59430054354558,
+          "delta": 0.3943005435455813
         }
       ]
     },
@@ -5929,8 +5929,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 157.73457411810753,
-          "delta": -17.26542588189247
+          "simulated_value": 161.50919348542777,
+          "delta": -13.490806514572228
         }
       ]
     },
@@ -5951,8 +5951,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 0.9606933727424543,
-          "delta": 0.07069337274245424
+          "simulated_value": 0.891196155798275,
+          "delta": 0.0011961557982750337
         }
       ]
     },
@@ -5973,8 +5973,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 2.763211106736698,
-          "delta": 0.6632111067366977
+          "simulated_value": 2.927246767553608,
+          "delta": 0.8272467675536079
         }
       ]
     },
@@ -5995,8 +5995,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.734699774544832,
-          "delta": 0.7346997745448318
+          "simulated_value": 6.040948501316207,
+          "delta": 1.0409485013162074
         }
       ]
     },
@@ -6017,8 +6017,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.502282287008105,
-          "delta": -0.39771771299189496
+          "simulated_value": 11.976051573434301,
+          "delta": 0.07605157343430058
         }
       ]
     },
@@ -6039,8 +6039,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 13.853418341154807,
-          "delta": 0.3534183411548071
+          "simulated_value": 14.1289993383699,
+          "delta": 0.6289993383698995
         }
       ]
     },
@@ -6062,8 +6062,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 111.57168329185204,
-          "delta": 5.271683291852042
+          "simulated_value": 110.28479590238558,
+          "delta": 3.984795902385585
         }
       ]
     },
@@ -6084,8 +6084,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.55949650012678,
-          "delta": -6.440503499873216
+          "simulated_value": 120.1644434366183,
+          "delta": -3.835556563381701
         }
       ]
     },
@@ -6106,8 +6106,8 @@
           "model_match": "same model year and supercharged grade, UK claim for North American profile",
           "match_scope": "market_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 5.803644708158586,
-          "delta": -1.2963552918414134
+          "simulated_value": 5.9603220523052896,
+          "delta": -1.13967794769471
         }
       ]
     },
@@ -6128,8 +6128,8 @@
           "model_match": "same model year and supercharged grade, UK claim for North American profile",
           "match_scope": "market_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 6.129569817674783,
-          "delta": -1.370430182325217
+          "simulated_value": 6.294035591828523,
+          "delta": -1.2059644081714769
         }
       ]
     },
@@ -6150,8 +6150,8 @@
           "model_match": "same model year and supercharged grade, UK claim for North American profile",
           "match_scope": "market_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 170.24613514717643,
-          "delta": 40.24613514717643
+          "simulated_value": 170.1820280067624,
+          "delta": 40.18202800676241
         }
       ]
     },
@@ -6172,8 +6172,8 @@
           "model_match": "same model year and supercharged grade, UK claim for North American profile",
           "match_scope": "market_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 5.892559935672537,
-          "delta": -1.307440064327463
+          "simulated_value": 6.0525506752754445,
+          "delta": -1.1474493247245556
         }
       ]
     },
@@ -6194,8 +6194,8 @@
           "model_match": "same model year and supercharged grade, UK claim for North American profile",
           "match_scope": "market_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 6.239316935875986,
-          "delta": -1.3606830641240135
+          "simulated_value": 6.40768986941776,
+          "delta": -1.1923101305822392
         }
       ]
     },
@@ -6216,8 +6216,8 @@
           "model_match": "same model year and supercharged grade, UK claim for North American profile",
           "match_scope": "market_proxy",
           "comparison_role": "published_claim",
-          "simulated_value": 148.6308710282736,
-          "delta": 8.630871028273589
+          "simulated_value": 147.1958867473614,
+          "delta": 7.195886747361413
         }
       ]
     },
@@ -6238,8 +6238,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 117.50815745732196,
-          "delta": 11.508157457321957
+          "simulated_value": 121.82804584168262,
+          "delta": 15.828045841682624
         }
       ]
     },
@@ -6260,8 +6260,8 @@
           "model_match": "exact model year, trim and transmission",
           "match_scope": "same_configuration",
           "comparison_role": "independent_measurement",
-          "simulated_value": 321.52001359273856,
-          "delta": 15.520013592738565
+          "simulated_value": 328.55868638688054,
+          "delta": 22.558686386880538
         }
       ]
     },
@@ -6282,8 +6282,8 @@
           "model_match": "same CLK 63 AMG Black Series, sold as MY2008 in the US",
           "match_scope": "same_configuration",
           "comparison_role": "shared_model_input",
-          "simulated_value": 185.36651058296667,
-          "delta": -1.044847088233496,
+          "simulated_value": 185.1607008367637,
+          "delta": -1.2506568344364553,
           "simulated_governor_mph": 186.4113576712002
         }
       ]

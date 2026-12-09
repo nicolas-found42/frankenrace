@@ -1,27 +1,33 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 26573,
+  "field_checks": 33206,
   "checks_by_input_layer": {
     "MC3": 364,
     "MC3 drivetrain": 44,
     "catalog": 1262,
-    "donor": 20488,
-    "donor estimate": 92,
+    "donor": 25298,
+    "donor estimate": 1913,
     "external": 3653,
-    "external estimate": 110,
+    "external estimate": 112,
     "hybrid chart": 2,
     "mesh": 453,
     "motorcycle constraint": 19,
     "qualified bulk": 86
   },
   "checks_by_field": {
-    "axle_lift_area_m2": 1,
+    "abs_enabled": 730,
+    "active_wing_rear_area_m2": 8,
+    "awd_control": 166,
+    "axle_lift_area_m2": 182,
     "brake_force_caps_n": 727,
-    "cg_height_m": 2,
+    "cg_height_m": 731,
     "cvt": 5,
     "drag_area_m2": 15,
+    "drivetrain_inertia": 730,
     "electric_drive": 1,
+    "fan_downforce_n": 1,
     "final_drive": 1150,
+    "front_diff": 730,
     "front_drive_fraction": 1228,
     "front_overhang_fraction": 935,
     "front_track_m": 1203,
@@ -35,12 +41,13 @@
     "is_motorcycle": 1262,
     "lateral_mu": 1,
     "length_m": 1262,
-    "lift_area_m2": 3,
+    "lift_area_m2": 184,
     "mass_kg": 1254,
     "motorcycle_fluids_and_battery_kg": 2,
     "motorcycle_fuel_l": 4,
     "power_kw": 1241,
     "power_rpm": 1208,
+    "rear_diff": 731,
     "rear_steering": 2,
     "rear_track_m": 1210,
     "redline_rpm": 1028,
@@ -48,23 +55,38 @@
     "road_load": 19,
     "service_brake_mu": 2,
     "steering_lock_rad": 19,
+    "suspension": 727,
     "tire_mu": 162,
     "tire_radius_m": 752,
+    "tires": 728,
     "torque_curve": 634,
     "torque_nm": 1137,
     "torque_rpm": 1134,
+    "turbo": 261,
     "visible_width_m": 1262,
     "wheelbase_m": 1262,
-    "width_m": 1262
+    "width_m": 1262,
+    "yaw_inertia_scale": 730
   },
   "source_layers_by_field": {
+    "abs_enabled": {
+      "donor": 730
+    },
+    "active_wing_rear_area_m2": {
+      "donor": 8
+    },
+    "awd_control": {
+      "donor": 166
+    },
     "axle_lift_area_m2": {
+      "donor estimate": 181,
       "external estimate": 1
     },
     "brake_force_caps_n": {
       "donor": 727
     },
     "cg_height_m": {
+      "donor estimate": 729,
       "external estimate": 2
     },
     "cvt": {
@@ -75,13 +97,22 @@
       "external": 11,
       "external estimate": 4
     },
+    "drivetrain_inertia": {
+      "donor": 730
+    },
     "electric_drive": {
       "external": 1
+    },
+    "fan_downforce_n": {
+      "donor": 1
     },
     "final_drive": {
       "donor": 1052,
       "external": 96,
       "external estimate": 2
+    },
+    "front_diff": {
+      "donor": 730
     },
     "front_drive_fraction": {
       "MC3 drivetrain": 44,
@@ -143,6 +174,7 @@
       "qualified bulk": 4
     },
     "lift_area_m2": {
+      "donor estimate": 181,
       "external": 1,
       "external estimate": 2
     },
@@ -172,6 +204,10 @@
       "external": 292,
       "external estimate": 3,
       "qualified bulk": 2
+    },
+    "rear_diff": {
+      "donor": 730,
+      "external estimate": 1
     },
     "rear_steering": {
       "external estimate": 2
@@ -206,6 +242,9 @@
       "external estimate": 16,
       "qualified bulk": 3
     },
+    "suspension": {
+      "donor": 727
+    },
     "tire_mu": {
       "donor": 161,
       "external estimate": 1
@@ -214,6 +253,10 @@
       "donor": 718,
       "external": 28,
       "external estimate": 6
+    },
+    "tires": {
+      "donor": 727,
+      "external estimate": 1
     },
     "torque_curve": {
       "donor": 631,
@@ -232,6 +275,9 @@
       "external estimate": 2,
       "qualified bulk": 2
     },
+    "turbo": {
+      "donor": 261
+    },
     "visible_width_m": {
       "donor": 827,
       "external": 332,
@@ -248,6 +294,9 @@
       "external": 331,
       "mesh": 98,
       "qualified bulk": 6
+    },
+    "yaw_inertia_scale": {
+      "donor estimate": 730
     }
   },
   "model_body_center_checks_by_method": {

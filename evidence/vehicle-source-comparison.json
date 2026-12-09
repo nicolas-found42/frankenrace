@@ -2822,9 +2822,9 @@
   "input_sha256": {
     "assets/additional_stock.json": "dd980644b15e8f2fa09ab3d2d953df3eb6fdd7b1b5d530a0e86a1036dd5f222d",
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
-    "assets/gt_stock.json": "457706b10579763f2dd9bb4fef0f125b8080f454dc75f954a8b20b88e7ec0ceb",
+    "assets/gt_stock.json": "da2f32c6def4c0fa8de69cf0f597662d09a643275194f433379102e22bbb9ab2",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",
-    "assets/vehicle_specs.json": "d61efee18486c879beefb95da06399e383cc7c47e9a4861b7b709d2cb8520838"
+    "assets/vehicle_specs.json": "81c6912b880790e5ac9868aed34d95eae3eb02c721ef585a21f6abf964fa2c7b"
   },
   "lower_bound_checks": [
     {
