@@ -322,7 +322,7 @@ pub(crate) fn step_car_on_surface(
         .route
         .map_or([0.0; 2], |route| route.gradient_at(pre.s));
     car.dynamics.road_station = Some(pre.s);
-    let road = crate::dynamics::Road::new(
+    let mut road = crate::dynamics::Road::new(
         car.grip,
         car.on_grass,
         slipstream,
@@ -330,6 +330,71 @@ pub(crate) fn step_car_on_surface(
         gradient,
     )
     .with_weather(surface.water, car.compound != 0);
+
+    // Sample individual corner surfaces [FL, FR, RL, RR] for 4-wheel cars so two wheels
+    // on a curb or off-track grass generate authentic split-mu braking yaw and curb roll.
+    if !gear.is_motorcycle {
+        let positions = crate::chassis_suspension::wheel_body_positions(
+            gear.wheelbase_m,
+            gear.front_weight,
+            gear.effective_front_track_m(),
+            gear.rear_track_m.max(0.5),
+        );
+        let tires = gear.effective_tires();
+        let (sin_a, cos_a) = car.angle.sin_cos();
+        let speed_scale = (car.speed / 120.0).clamp(0.0, 1.5);
+        let mut corners = [crate::dynamics::CornerSurface::default(); 4];
+        for (i, [bx, by]) in positions.into_iter().enumerate() {
+            let wx = car.x + (bx * cos_a - by * sin_a) * WORLD_UNITS_PER_METER;
+            let wy = car.y + (bx * sin_a + by * cos_a) * WORLD_UNITS_PER_METER;
+            let q = ffi::track_query(track, wx, wy, car.seg_idx);
+            let abs_lat = q.lat.abs();
+            corners[i] = if surface.barriers.is_dijon() {
+                if abs_lat > ROAD_HALF_W + 6.0 {
+                    crate::dynamics::CornerSurface {
+                        on_grass: true,
+                        on_curb: false,
+                        grip_multiplier: tires.grass_grip_scale,
+                        rolling_multiplier: 3.0,
+                        curb_bump_mps2: 0.0,
+                    }
+                } else if abs_lat > ROAD_HALF_W {
+                    crate::dynamics::CornerSurface {
+                        on_grass: false,
+                        on_curb: true,
+                        grip_multiplier: 0.90,
+                        rolling_multiplier: 1.25,
+                        curb_bump_mps2: (q.s * 0.55).sin() * 2.2 * speed_scale,
+                    }
+                } else {
+                    crate::dynamics::CornerSurface::default()
+                }
+            } else {
+                let lim = surface.barriers.limit(q.s, q.lat);
+                if abs_lat > lim - 2.0 {
+                    crate::dynamics::CornerSurface {
+                        on_grass: true,
+                        on_curb: false,
+                        grip_multiplier: tires.grass_grip_scale,
+                        rolling_multiplier: 3.0,
+                        curb_bump_mps2: 0.0,
+                    }
+                } else if abs_lat > lim - 4.5 {
+                    crate::dynamics::CornerSurface {
+                        on_grass: false,
+                        on_curb: true,
+                        grip_multiplier: 0.92,
+                        rolling_multiplier: 1.20,
+                        curb_bump_mps2: (q.s * 0.45).sin() * 1.5 * speed_scale,
+                    }
+                } else {
+                    crate::dynamics::CornerSurface::default()
+                }
+            };
+        }
+        road = road.with_corners(corners);
+    }
+
     crate::dynamics::advance_on_road(car, gear, road, dt);
     let (nfy, nfx) = car.angle.sin_cos();
     let (nrx, nry) = (-nfy, nfx);

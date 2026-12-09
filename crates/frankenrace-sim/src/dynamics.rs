@@ -51,6 +51,8 @@ pub struct WheelForces {
     pub temp_c: f64,
     pub abs_active: bool,
     pub locked: bool,
+    pub on_grass: bool,
+    pub on_curb: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -247,9 +249,36 @@ struct Pedals {
     shift_policy: ShiftPolicy,
 }
 
+/// Per-corner track surface sample `[FL, FR, RL, RR]` enabling split-μ braking yaw
+/// and single-side curb strikes.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct CornerSurface {
+    pub on_grass: bool,
+    pub on_curb: bool,
+    /// Surface friction multiplier relative to dry tarmac (`1.0` tarmac, `~0.90` curb, `grass_grip_scale` grass).
+    pub grip_multiplier: f64,
+    /// Rolling resistance multiplier (`1.0` tarmac, `1.25` curb, `3.0` grass).
+    pub rolling_multiplier: f64,
+    /// Vertical curb-rumble excitation acceleration (m/s²).
+    pub curb_bump_mps2: f64,
+}
+
+impl Default for CornerSurface {
+    fn default() -> Self {
+        Self {
+            on_grass: false,
+            on_curb: false,
+            grip_multiplier: 1.0,
+            rolling_multiplier: 1.0,
+            curb_bump_mps2: 0.0,
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct Road {
     grip: f64,
+    base_grip: f64,
     on_grass: bool,
     rolling_multiplier: f64,
     drag_multiplier: f64,
@@ -257,13 +286,16 @@ pub(crate) struct Road {
     gradient: [f64; 2],
     water: f64,
     wet_compound: bool,
+    corners: Option<[CornerSurface; 4]>,
 }
 
 impl Road {
     /// `gradient` is signed rise per horizontal meter on the world X/Y axes.
     pub(crate) fn new(grip: f64, on_grass: bool, draft: f64, speed_limit_mps: f64, gradient: [f64; 2]) -> Self {
+        let base_grip = grip.max(0.0);
         Self {
-            grip: grip.max(0.0) * if on_grass { 0.53 } else { 1.0 },
+            grip: base_grip * if on_grass { 0.53 } else { 1.0 },
+            base_grip,
             on_grass,
             rolling_multiplier: if on_grass { 3.0 } else { 1.0 },
             drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
@@ -271,12 +303,18 @@ impl Road {
             gradient,
             water: 0.0,
             wet_compound: false,
+            corners: None,
         }
     }
 
     pub(crate) fn with_weather(mut self, water: f64, wet_compound: bool) -> Self {
         self.water = water.clamp(0.0, 1.0);
         self.wet_compound = wet_compound;
+        self
+    }
+
+    pub(crate) fn with_corners(mut self, corners: [CornerSurface; 4]) -> Self {
+        self.corners = Some(corners);
         self
     }
 }
@@ -536,6 +574,17 @@ fn step_chassis(
         state.wheels_initialized = true;
     }
 
+    // Optional curb-rumble excitation across left/right and front/rear corners.
+    let (curb_pitch_ax, curb_roll_ay) = if let Some(corners) = road.corners {
+        let front_bump = 0.5 * (corners[FL].curb_bump_mps2 + corners[FR].curb_bump_mps2);
+        let rear_bump = 0.5 * (corners[RL].curb_bump_mps2 + corners[RR].curb_bump_mps2);
+        let left_bump = 0.5 * (corners[FL].curb_bump_mps2 + corners[RL].curb_bump_mps2);
+        let right_bump = 0.5 * (corners[FR].curb_bump_mps2 + corners[RR].curb_bump_mps2);
+        (front_bump - rear_bump, right_bump - left_bump)
+    } else {
+        (0.0, 0.0)
+    };
+
     // Advance 6-DOF body roll/pitch/heave and compute exact 4-corner vertical loads.
     let corner_loads = step_suspension_and_loads(
         &mut state.attitude,
@@ -552,8 +601,8 @@ fn step_chassis(
         static_load,
         front_aero,
         rear_aero,
-        state.load_acceleration,
-        state.load_lat_acceleration,
+        state.load_acceleration + curb_pitch_ax,
+        state.load_lat_acceleration + curb_roll_ay,
         dt,
     );
     let front_load = corner_loads[FL] + corner_loads[FR];
@@ -621,7 +670,8 @@ fn step_chassis(
         dr_inertia.rear_wheel_kg_m2,
     ];
 
-    // Surface grip including per-car GT4 grass/off-road and wet-weather compound scaling.
+    // Surface grip including per-car GT4 grass/off-road, wet-weather compound scaling,
+    // and optional per-corner split-surface sampling (tarmac / curb / grass).
     let wet_mult = wet_weather_grip_factor(
         road.water,
         road.wet_compound,
@@ -629,22 +679,50 @@ fn step_chassis(
         tires.wet_grip_scale,
         speed,
     );
-    let surface_grip = if road.on_grass {
+    let uniform_surface_grip = if road.on_grass {
         road.grip * (tires.grass_grip_scale / 0.53)
     } else {
         road.grip * wet_mult
     };
-    let longitudinal_mu = spec.tire_mu * surface_grip;
-    let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * surface_grip;
-    let service_mu = if !road.on_grass
-        && !pedals.handbrake
-        && pedals.brake > 0.0
-        && pedals.brake >= limiter_brake
-    {
-        spec.service_brake_mu.unwrap_or(spec.tire_mu) * surface_grip
+    let longitudinal_mu = spec.tire_mu * uniform_surface_grip;
+    let lateral_mu = spec.lateral_mu.unwrap_or(spec.tire_mu) * uniform_surface_grip;
+
+    let mut wheel_long_mu = [longitudinal_mu; 4];
+    let mut wheel_lat_mu = [lateral_mu; 4];
+    let mut wheel_service_mu = [longitudinal_mu; 4];
+    let mut wheel_on_grass = [road.on_grass; 4];
+    let mut wheel_on_curb = [false; 4];
+    let mut wheel_extra_roll_mult = [0.0; 4];
+    let service_braking_active =
+        !pedals.handbrake && pedals.brake > 0.0 && pedals.brake >= limiter_brake;
+
+    if let Some(corners) = road.corners {
+        for i in 0..4 {
+            let c = corners[i];
+            wheel_on_grass[i] = c.on_grass;
+            wheel_on_curb[i] = c.on_curb;
+            let corner_grip = if c.on_grass {
+                road.base_grip * c.grip_multiplier
+            } else {
+                road.base_grip * c.grip_multiplier * wet_mult
+            };
+            wheel_long_mu[i] = spec.tire_mu * corner_grip;
+            wheel_lat_mu[i] = spec.lateral_mu.unwrap_or(spec.tire_mu) * corner_grip;
+            wheel_service_mu[i] = if service_braking_active && !c.on_grass {
+                spec.service_brake_mu.unwrap_or(spec.tire_mu) * corner_grip
+            } else {
+                wheel_long_mu[i]
+            };
+            wheel_extra_roll_mult[i] = (c.rolling_multiplier - 1.0).max(0.0);
+        }
     } else {
-        longitudinal_mu
-    };
+        let s_mu = if service_braking_active && !road.on_grass {
+            spec.service_brake_mu.unwrap_or(spec.tire_mu) * uniform_surface_grip
+        } else {
+            longitudinal_mu
+        };
+        wheel_service_mu = [s_mu; 4];
+    }
 
     let wheel_brake_torques = [
         0.5 * front_brake * wheel_radii[FL],
@@ -653,10 +731,10 @@ fn step_chassis(
         0.5 * rear_brake * wheel_radii[RR],
     ];
     let wheel_abs = [
-        spec.abs_enabled[0] && !road.on_grass,
-        spec.abs_enabled[0] && !road.on_grass,
-        spec.abs_enabled[1] && !pedals.handbrake && !road.on_grass,
-        spec.abs_enabled[1] && !pedals.handbrake && !road.on_grass,
+        spec.abs_enabled[0] && !wheel_on_grass[FL],
+        spec.abs_enabled[0] && !wheel_on_grass[FR],
+        spec.abs_enabled[1] && !pedals.handbrake && !wheel_on_grass[RL],
+        spec.abs_enabled[1] && !pedals.handbrake && !wheel_on_grass[RR],
     ];
 
     // Check near-rest static hold on grades or stationary braking before free-rolling wheels.
@@ -700,6 +778,8 @@ fn step_chassis(
                     state.wheels[i].steer_rad = wheel_steers[i];
                     state.wheels[i].abs_active = false;
                     state.wheels[i].locked = false;
+                    state.wheels[i].on_grass = wheel_on_grass[i];
+                    state.wheels[i].on_curb = wheel_on_curb[i];
                 }
             }
         } else if road.gradient == [0.0; 2] && speed < 1e-9 && motion.yaw_rate.abs() < 1e-9 {
@@ -717,6 +797,8 @@ fn step_chassis(
                 state.wheels[i].steer_rad = wheel_steers[i];
                 state.wheels[i].abs_active = false;
                 state.wheels[i].locked = false;
+                state.wheels[i].on_grass = wheel_on_grass[i];
+                state.wheels[i].on_curb = wheel_on_curb[i];
             }
         }
     }
@@ -750,9 +832,9 @@ fn step_chassis(
                 wheel_abs[i],
                 corner_loads[i],
                 ref_loads[i],
-                longitudinal_mu,
-                service_mu,
-                lateral_mu,
+                wheel_long_mu[i],
+                wheel_service_mu[i],
+                wheel_lat_mu[i],
                 c_alpha,
                 wheel_cambers[i],
                 side_sign,
@@ -760,9 +842,16 @@ fn step_chassis(
                 dt,
             );
             let next_temp = step_tire_temp(state.wheels[i].temp_c, step_out.slip_power_w, speed, dt);
+            // Per-corner extra off-track rolling drag (grass/curb) creates real off-track pull yaw.
+            let corner_drag = if road.corners.is_some() && wheel_extra_roll_mult[i] > 0.0 {
+                -corner_loads[i] * spec.rolling_coeff * wheel_extra_roll_mult[i] * (wheel_v_long[i] / 0.4).tanh()
+            } else {
+                0.0
+            };
+            let wheel_fx = step_out.fx_n + corner_drag;
             state.wheels[i] = WheelForces {
                 load_n: corner_loads[i],
-                longitudinal_n: step_out.fx_n,
+                longitudinal_n: wheel_fx,
                 lateral_n: step_out.fy_n,
                 slip_angle_rad: wheel_slip_angle[i],
                 slip_ratio: step_out.slip_ratio,
@@ -772,10 +861,12 @@ fn step_chassis(
                 temp_c: next_temp,
                 abs_active: step_out.abs_active,
                 locked: step_out.locked,
+                on_grass: wheel_on_grass[i],
+                on_curb: wheel_on_curb[i],
             };
             let (ws, wc) = wheel_steers[i].sin_cos();
-            let f_bx = step_out.fx_n * wc - step_out.fy_n * ws;
-            let f_by = step_out.fx_n * ws + step_out.fy_n * wc;
+            let f_bx = wheel_fx * wc - step_out.fy_n * ws;
+            let f_by = wheel_fx * ws + step_out.fy_n * wc;
             if i < 2 {
                 front_body_x += f_bx;
                 front_body_y += f_by;
@@ -795,7 +886,13 @@ fn step_chassis(
     let rear_fx = rear_body_x * rear_cos + rear_body_y * rear_sin;
     let rear_fy = -rear_body_x * rear_sin + rear_body_y * rear_cos;
 
-    let (resistance_x, resistance_y) = road_resistance(spec, road, tyre_load, u, v, speed);
+    // When per-corner off-track rolling drag was already applied per wheel, avoid double-counting CG grass drag.
+    let resistance_road = if road.corners.is_some() {
+        Road { rolling_multiplier: 1.0, ..road }
+    } else {
+        road
+    };
+    let (resistance_x, resistance_y) = road_resistance(spec, resistance_road, tyre_load, u, v, speed);
     let body_ax = (front_body_x + rear_body_x + resistance_x) / mass;
     let body_ay = (front_body_y + rear_body_y + resistance_y) / mass;
     let yaw_acc = yaw_moment / inertia;
@@ -1372,6 +1469,7 @@ mod tests {
     fn road(grip: f64) -> Road {
         Road {
             grip,
+            base_grip: grip,
             on_grass: false,
             rolling_multiplier: 1.0,
             drag_multiplier: 1.0,
@@ -1379,6 +1477,7 @@ mod tests {
             gradient: [0.0; 2],
             water: 0.0,
             wet_compound: false,
+            corners: None,
         }
     }
 
@@ -2609,5 +2708,69 @@ mod tests {
             assert!((yaw - results[1].2).abs() < 0.02, "{id}: yaw {yaw} vs {}", results[1].2);
             assert!((roll - results[1].3).abs() < 0.004, "{id}: roll {roll} vs {}", results[1].3);
         }
+    }
+
+    #[test]
+    fn split_surface_braking_pulls_toward_high_grip_and_curb_excites_roll() {
+        let m3 = crate::car_catalog()
+            .by_id("gran-turismo-4/gt4_bmw_0010")
+            .unwrap()
+            .running_gear();
+        let tarmac = CornerSurface::default();
+        let grass = CornerSurface {
+            on_grass: true,
+            on_curb: false,
+            grip_multiplier: 0.53,
+            rolling_multiplier: 3.0,
+            curb_bump_mps2: 0.0,
+        };
+        let panic = Pedals { throttle: 0.0, brake: 1.0, handbrake: false, ..Pedals::default() };
+
+        // Left wheels on tarmac, right wheels on grass -> braking pulls nose LEFT (+yaw).
+        let mut m_left_good = motion(25.0);
+        let mut s_left_good = DynamicsState::default();
+        let left_road = Road::new(1.0, false, 0.0, f64::INFINITY, [0.0; 2])
+            .with_corners([tarmac, grass, tarmac, grass]);
+
+        // Mirrored: right wheels on tarmac, left wheels on grass -> braking pulls nose RIGHT (-yaw).
+        let mut m_right_good = motion(25.0);
+        let mut s_right_good = DynamicsState::default();
+        let right_road = Road::new(1.0, false, 0.0, f64::INFINITY, [0.0; 2])
+            .with_corners([grass, tarmac, grass, tarmac]);
+
+        for _ in 0..96 {
+            step_chassis(&mut m_left_good, &mut s_left_good, &m3, 0.0, panic, left_road, MAX_SUBSTEP_S);
+            step_chassis(&mut m_right_good, &mut s_right_good, &m3, 0.0, panic, right_road, MAX_SUBSTEP_S);
+        }
+        assert!(
+            m_left_good.heading > 0.02 && m_left_good.yaw_rate > 0.05,
+            "left-tarmac/right-grass braking must pull nose left: hdg={}, yaw={}",
+            m_left_good.heading, m_left_good.yaw_rate
+        );
+        assert!(
+            (m_left_good.heading + m_right_good.heading).abs() < 1e-9,
+            "split-mu yaw must mirror identically"
+        );
+        assert!(s_left_good.wheels[FR].on_grass && !s_left_good.wheels[FL].on_grass);
+
+        // Single-side curb strike excites body roll while conserving total vertical load.
+        let curb = CornerSurface {
+            on_grass: false,
+            on_curb: true,
+            grip_multiplier: 0.90,
+            rolling_multiplier: 1.25,
+            curb_bump_mps2: 2.5,
+        };
+        let curb_road = Road::new(1.0, false, 0.0, f64::INFINITY, [0.0; 2])
+            .with_corners([tarmac, curb, tarmac, curb]);
+        let mut m_curb = motion(20.0);
+        let mut s_curb = DynamicsState::default();
+        for _ in 0..24 {
+            step_chassis(&mut m_curb, &mut s_curb, &m3, 0.0, Pedals::default(), curb_road, MAX_SUBSTEP_S);
+        }
+        assert!(s_curb.attitude.roll_rad.abs() > 1e-4, "curb strike must excite suspension roll");
+        assert!(s_curb.wheels[FR].on_curb && !s_curb.wheels[FL].on_curb);
+        let total_load: f64 = s_curb.wheels.iter().map(|w| w.load_n).sum();
+        assert!((total_load - m3.operating_mass_kg() * GRAVITY).abs() < 1e-6);
     }
 }
