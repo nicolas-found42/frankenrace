@@ -476,44 +476,6 @@ fn sprite_frame_transform(spec: &CarModelSpec, canvas_w: f64, canvas_h: f64) -> 
         ))
 }
 
-#[cfg(test)]
-mod sprite_frame_tests {
-    use super::sprite_frame_transform;
-    use frankenrace_sim::{WORLD_UNITS_PER_METER, car_catalog};
-    use masonry::kurbo::{Affine, Point};
-
-    #[test]
-    fn qualifies_stock_coupe_length_and_keeps_aspect_and_center() {
-        let spec = car_catalog().by_id("ford-racing-2/49_coupe").unwrap();
-        let (w, h) = spec.draw_dimensions();
-        let correction = sprite_frame_transform(spec, w, h);
-        let [a, b, c, d, _, _] = correction.as_coeffs();
-        assert_eq!(a, d);
-        assert_eq!((b, c), (0.0, 0.0));
-        let [left, _, right, _] = spec.sprite_frame_rect().unwrap();
-        let right = correction * Point::new((right - 0.5) * w, 0.0);
-        let left = correction * Point::new((left - 0.5) * w, 0.0);
-        let length = right.distance(left) / WORLD_UNITS_PER_METER;
-        assert!((length - spec.running_gear().length_m).abs() < 1e-9);
-        assert!((left.x + right.x).abs() < 1e-9);
-    }
-
-    #[test]
-    fn alternate_variant_and_nonqualifying_sprites_keep_existing_transforms() {
-        for id in [
-            "ford-racing-2/49_coupe_movie",
-            "ford-racing-2/gt90",
-            "gran-turismo/gt_simulation_cc67n",
-            "gran-turismo/gt_simulation_hcvrn",
-            "midnight-club-3-remix/mc3_vp_d_duc_smart_05",
-        ] {
-            let spec = car_catalog().by_id(id).unwrap();
-            let (w, h) = spec.draw_dimensions();
-            assert_eq!(sprite_frame_transform(spec, w, h), Affine::IDENTITY);
-        }
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 pub fn draw_car_model<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
@@ -1009,4 +971,42 @@ pub fn draw_gantry<S: PaintSink + ?Sized>(
             .draw();
     }
     let _ = (TAU, Line::new((0.0, 0.0), (0.0, 0.0)));
+}
+
+#[cfg(test)]
+mod sprite_frame_tests {
+    use super::sprite_frame_transform;
+    use frankenrace_sim::{WORLD_UNITS_PER_METER, car_catalog};
+    use masonry::kurbo::{Affine, Point};
+
+    #[test]
+    fn qualifies_stock_coupe_length_and_keeps_aspect_and_center() {
+        let spec = car_catalog().by_id("ford-racing-2/49_coupe").unwrap();
+        let (w, h) = spec.draw_dimensions();
+        let correction = sprite_frame_transform(spec, w, h);
+        let [a, b, c, d, _, _] = correction.as_coeffs();
+        assert_eq!(a, d);
+        assert_eq!((b, c), (0.0, 0.0));
+        let [left, _, right, _] = spec.sprite_frame_rect().unwrap();
+        let right = correction * Point::new((right - 0.5) * w, 0.0);
+        let left = correction * Point::new((left - 0.5) * w, 0.0);
+        let length = right.distance(left) / WORLD_UNITS_PER_METER;
+        assert!((length - spec.running_gear().length_m).abs() < 1e-9);
+        assert!((left.x + right.x).abs() < 1e-9);
+    }
+
+    #[test]
+    fn alternate_variant_and_nonqualifying_sprites_keep_existing_transforms() {
+        for id in [
+            "ford-racing-2/49_coupe_movie",
+            "ford-racing-2/gt90",
+            "gran-turismo/gt_simulation_cc67n",
+            "gran-turismo/gt_simulation_hcvrn",
+            "midnight-club-3-remix/mc3_vp_d_duc_smart_05",
+        ] {
+            let spec = car_catalog().by_id(id).unwrap();
+            let (w, h) = spec.draw_dimensions();
+            assert_eq!(sprite_frame_transform(spec, w, h), Affine::IDENTITY);
+        }
+    }
 }
