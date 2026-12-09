@@ -1,13 +1,13 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 24270,
+  "field_checks": 24274,
   "checks_by_input_layer": {
     "MC3": 374,
     "MC3 drivetrain": 47,
     "catalog": 1262,
     "donor": 18198,
     "donor estimate": 233,
-    "external": 3529,
+    "external": 3533,
     "external estimate": 89,
     "hybrid chart": 2,
     "mesh": 464,
@@ -40,7 +40,7 @@
     "power_kw": 1239,
     "power_rpm": 1168,
     "rear_track_m": 1209,
-    "redline_rpm": 1024,
+    "redline_rpm": 1028,
     "reverse_ratio": 1088,
     "road_load": 19,
     "service_brake_mu": 2,
@@ -169,7 +169,7 @@
     "redline_rpm": {
       "MC3": 84,
       "donor": 910,
-      "external": 25,
+      "external": 29,
       "external estimate": 4,
       "qualified bulk": 1
     },

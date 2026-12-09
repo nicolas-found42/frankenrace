@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 30,
-  "catalog_ids_without_references": 1232,
-  "sources": 38,
-  "published_observations": 130,
+  "catalog_ids_with_references": 35,
+  "catalog_ids_without_references": 1227,
+  "sources": 45,
+  "published_observations": 171,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -18,21 +18,21 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 6
+      "with_reference": 8
     },
     "0–60 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 22
+      "with_reference": 27
     },
     "0–100 mph": {
       "unit": "s",
       "run": 1262,
       "available": 1230,
       "unavailable": 32,
-      "with_reference": 12
+      "with_reference": 16
     },
     "0–100 km/h": {
       "unit": "s",
@@ -46,7 +46,7 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 16
+      "with_reference": 21
     },
     "quarter-mile exit speed": {
       "unit": "mph",
@@ -60,21 +60,21 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 12
+      "with_reference": 17
     },
     "60–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 7
+      "with_reference": 9
     },
     "70–0 mph": {
       "unit": "ft",
       "run": 1262,
       "available": 1251,
       "unavailable": 11,
-      "with_reference": 14
+      "with_reference": 17
     },
     "100–0 mph": {
       "unit": "ft",
@@ -88,14 +88,14 @@
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 4
+      "with_reference": 5
     },
     "top speed": {
       "unit": "mph",
       "run": 1262,
       "available": 1260,
       "unavailable": 2,
-      "with_reference": 13
+      "with_reference": 16
     },
     "0–60 mph (3-mph rollout)": {
       "unit": "s",
@@ -134,10 +134,10 @@
     },
     "300-ft skidpad": {
       "unit": "g",
-      "run": 14,
-      "available": 14,
+      "run": 17,
+      "available": 17,
       "unavailable": 0,
-      "with_reference": 14
+      "with_reference": 17
     },
     "0–60 mph (1-ft rollout)": {
       "unit": "s",
@@ -170,11 +170,11 @@
       "scored_comparisons": 2
     },
     "instrumented": {
-      "catalog_ids": 23,
-      "sources": 27,
-      "published_observations": 111,
-      "comparisons": 126,
-      "scored_comparisons": 126
+      "catalog_ids": 28,
+      "sources": 34,
+      "published_observations": 152,
+      "comparisons": 167,
+      "scored_comparisons": 167
     },
     "manufacturer claim": {
       "catalog_ids": 6,
@@ -207,11 +207,18 @@
       "scored_comparisons": 3
     },
     "independent_measurement": {
-      "catalog_ids": 24,
-      "sources": 30,
-      "published_observations": 111,
-      "comparisons": 128,
-      "scored_comparisons": 128
+      "catalog_ids": 29,
+      "sources": 37,
+      "published_observations": 143,
+      "comparisons": 160,
+      "scored_comparisons": 160
+    },
+    "model_selection_control": {
+      "catalog_ids": 3,
+      "sources": 3,
+      "published_observations": 9,
+      "comparisons": 9,
+      "scored_comparisons": 9
     },
     "published_claim": {
       "catalog_ids": 6,
@@ -251,18 +258,18 @@
       "scored_comparisons": 9
     },
     "partial_configuration_match": {
-      "catalog_ids": 1,
-      "sources": 1,
-      "published_observations": 3,
-      "comparisons": 3,
-      "scored_comparisons": 3
+      "catalog_ids": 3,
+      "sources": 4,
+      "published_observations": 21,
+      "comparisons": 21,
+      "scored_comparisons": 21
     },
     "representative_configuration": {
-      "catalog_ids": 5,
-      "sources": 6,
-      "published_observations": 18,
-      "comparisons": 18,
-      "scored_comparisons": 18
+      "catalog_ids": 8,
+      "sources": 10,
+      "published_observations": 41,
+      "comparisons": 41,
+      "scored_comparisons": 41
     },
     "same_configuration": {
       "catalog_ids": 10,
@@ -363,6 +370,89 @@
         "largest_asset_absolute_error": 7.551199336111807
       }
     },
+    "partial_configuration_match": {
+      "0–100 mph": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -1.165064877241206,
+        "mean_absolute_error": 1.165064877241206,
+        "largest_asset_absolute_error": 1.5349488362129247
+      },
+      "0–30 mph": {
+        "unit": "s",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.5331073793867205,
+        "mean_absolute_error": 0.5331073793867205,
+        "largest_asset_absolute_error": 0.5331073793867205
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.6664121534989147,
+        "mean_absolute_error": 0.6664121534989147,
+        "largest_asset_absolute_error": 1.0577322657213957
+      },
+      "200-ft skidpad": {
+        "unit": "g",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.08500877242152183,
+        "mean_absolute_error": 0.08500877242152183,
+        "largest_asset_absolute_error": 0.08500877242152183
+      },
+      "300-ft skidpad": {
+        "unit": "g",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": 0.0704085219022258,
+        "mean_absolute_error": 0.0704085219022258,
+        "largest_asset_absolute_error": 0.0704085219022258
+      },
+      "60–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -3.6389896212280632,
+        "mean_absolute_error": 3.6389896212280632,
+        "largest_asset_absolute_error": 3.6389896212280632
+      },
+      "70–0 mph": {
+        "unit": "ft",
+        "published_observations": 1,
+        "catalog_ids": 1,
+        "asset_comparisons": 1,
+        "mean_signed_error": -4.808123958606217,
+        "mean_absolute_error": 4.808123958606217,
+        "largest_asset_absolute_error": 4.808123958606217
+      },
+      "quarter-mile elapsed": {
+        "unit": "s",
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": 0.3674398923990623,
+        "mean_absolute_error": 0.4039296593363346,
+        "largest_asset_absolute_error": 0.7713695517353969
+      },
+      "quarter-mile final 66-ft average": {
+        "unit": "mph",
+        "published_observations": 3,
+        "catalog_ids": 2,
+        "asset_comparisons": 3,
+        "mean_signed_error": 5.923757479992133,
+        "mean_absolute_error": 5.923757479992133,
+        "largest_asset_absolute_error": 7.2050019595017005
+      }
+    },
     "representative_configuration": {
       "0–100 km/h": {
         "unit": "s",
@@ -375,30 +465,30 @@
       },
       "0–100 mph": {
         "unit": "s",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": -0.4702289561957951,
-        "mean_absolute_error": 0.4702289561957951,
-        "largest_asset_absolute_error": 0.4702289561957951
+        "published_observations": 3,
+        "catalog_ids": 3,
+        "asset_comparisons": 3,
+        "mean_signed_error": -0.24284291958887808,
+        "mean_absolute_error": 0.5031711962952029,
+        "largest_asset_absolute_error": 0.6487922176303265
       },
       "0–30 mph": {
-        "unit": "s",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": 0.758597477893906,
-        "mean_absolute_error": 0.758597477893906,
-        "largest_asset_absolute_error": 0.758597477893906
-      },
-      "0–60 mph": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": 0.4976942073879218,
-        "mean_absolute_error": 0.4976942073879218,
-        "largest_asset_absolute_error": 0.839112473782547
+        "mean_signed_error": 0.6531771012778097,
+        "mean_absolute_error": 0.6531771012778097,
+        "largest_asset_absolute_error": 0.758597477893906
+      },
+      "0–60 mph": {
+        "unit": "s",
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": 0.8065295654931296,
+        "mean_absolute_error": 0.8065295654931296,
+        "largest_asset_absolute_error": 1.1768249009888017
       },
       "100–0 mph": {
         "unit": "ft",
@@ -411,57 +501,57 @@
       },
       "300-ft skidpad": {
         "unit": "g",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": 0.03969137480026658,
-        "mean_absolute_error": 0.03969137480026658,
-        "largest_asset_absolute_error": 0.06521143537667595
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": 0.05657442636213511,
+        "mean_absolute_error": 0.05657442636213511,
+        "largest_asset_absolute_error": 0.13615915317233618
       },
       "60–0 mph": {
         "unit": "ft",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": 4.015635712455932,
-        "mean_absolute_error": 4.015635712455932,
-        "largest_asset_absolute_error": 4.015635712455932
+        "published_observations": 2,
+        "catalog_ids": 2,
+        "asset_comparisons": 2,
+        "mean_signed_error": -1.7686679897782227,
+        "mean_absolute_error": 5.784303702234155,
+        "largest_asset_absolute_error": 7.5529716920123775
       },
       "70–0 mph": {
         "unit": "ft",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": -7.563960840204629,
-        "mean_absolute_error": 7.563960840204629,
-        "largest_asset_absolute_error": 13.90057111016398
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": -15.01797513710369,
+        "mean_absolute_error": 15.01797513710369,
+        "largest_asset_absolute_error": 27.033581940880367
       },
       "quarter-mile elapsed": {
         "unit": "s",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": 0.1667275527436063,
-        "mean_absolute_error": 0.1667275527436063,
-        "largest_asset_absolute_error": 0.2514140792055404
+        "published_observations": 4,
+        "catalog_ids": 4,
+        "asset_comparisons": 4,
+        "mean_signed_error": 0.47684669845417105,
+        "mean_absolute_error": 0.47684669845417105,
+        "largest_asset_absolute_error": 0.8955892444109903
       },
       "quarter-mile final 66-ft average": {
         "unit": "mph",
-        "published_observations": 2,
-        "catalog_ids": 2,
-        "asset_comparisons": 2,
-        "mean_signed_error": 6.477002399300844,
-        "mean_absolute_error": 6.477002399300844,
+        "published_observations": 6,
+        "catalog_ids": 5,
+        "asset_comparisons": 6,
+        "mean_signed_error": 4.490754341236283,
+        "mean_absolute_error": 4.490754341236283,
         "largest_asset_absolute_error": 8.447090547123594
       },
       "top speed": {
         "unit": "mph",
-        "published_observations": 1,
-        "catalog_ids": 1,
-        "asset_comparisons": 1,
-        "mean_signed_error": -3.160193916836249,
-        "mean_absolute_error": 3.160193916836249,
-        "largest_asset_absolute_error": 3.160193916836249
+        "published_observations": 3,
+        "catalog_ids": 3,
+        "asset_comparisons": 3,
+        "mean_signed_error": -0.2923728116730331,
+        "mean_absolute_error": 3.931721863608933,
+        "largest_asset_absolute_error": 5.459023577903849
       }
     },
     "same_configuration": {
@@ -2449,6 +2539,928 @@
           "comparison_role": "independent_measurement",
           "simulated_value": 9.127109242590475,
           "delta": -0.672890757409526
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.2,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.7331073793867207,
+          "delta": 0.5331073793867205
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.1,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 5.475092041276434,
+          "delta": 0.37509204127643425,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.2,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.475092041276434,
+          "delta": 0.2750920412764337
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.7,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 10.865051163787076,
+          "delta": -1.8349488362129236,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.4,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 10.865051163787076,
+          "delta": -1.5349488362129247
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.7,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 13.663510233062727,
+          "delta": -0.03648976693727235,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 13.7,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 13.663510233062727,
+          "delta": -0.03648976693727235
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 104.0,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 111.2050019595017,
+          "delta": 7.2050019595017005
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 105.1,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 111.2050019595017,
+          "delta": 6.105001959501706
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 121.0,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.36101037877194,
+          "delta": -3.6389896212280632
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 164.0,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.19187604139378,
+          "delta": -4.808123958606217
+        }
+      ]
+    },
+    {
+      "metric": "200-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.88,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Road & Track, period Grand Sport road test",
+      "source": "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+      "reference_protocol": "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9650087724215218,
+          "delta": 0.08500877242152183
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.89,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9604085219022258,
+          "delta": 0.0704085219022258
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 168.0,
+      "configuration": "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+      "published": "Car and Driver, January 1996 issue",
+      "source": "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published measured maximum. The venue, averaging interval and direction treatment are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ccrvn",
+          "physical_profile": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 174.1767357709955,
+          "delta": 6.176735770995492,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "0–30 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 2.1,
+      "configuration": "1997 US Aston Martin DB7 coupe, supercharged 3.2 L I6, 5MT, Bridgestone Expedia S-O1, 3804 lb base curb weight",
+      "published": "MotorTrend, October 1996 issue",
+      "source": "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante",
+      "reference_protocol": "Instrumented coupe column and 0–30 mph in the test narrative. Exact timing, rollout, trap window and test load are unspecified. The article also supplies separately published static inputs for the simulated profile.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ld7cn",
+          "physical_profile": "Period DB7 road test + GT1 data",
+          "simulation_protocol": 0,
+          "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 2.6477567246617135,
+          "delta": 0.5477567246617134
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 5.7,
+      "configuration": "1997 US Aston Martin DB7 coupe, supercharged 3.2 L I6, 5MT, Bridgestone Expedia S-O1, 3804 lb base curb weight",
+      "published": "MotorTrend, October 1996 issue",
+      "source": "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante",
+      "reference_protocol": "Instrumented coupe column and 0–30 mph in the test narrative. Exact timing, rollout, trap window and test load are unspecified. The article also supplies separately published static inputs for the simulated profile.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ld7cn",
+          "physical_profile": "Period DB7 road test + GT1 data",
+          "simulation_protocol": 0,
+          "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
+          "match_scope": "representative_configuration",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 5.721267664058966,
+          "delta": 0.021267664058965963,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 14.3,
+      "configuration": "1997 US Aston Martin DB7 coupe, supercharged 3.2 L I6, 5MT, Bridgestone Expedia S-O1, 3804 lb base curb weight",
+      "published": "MotorTrend, October 1996 issue",
+      "source": "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante",
+      "reference_protocol": "Instrumented coupe column and 0–30 mph in the test narrative. Exact timing, rollout, trap window and test load are unspecified. The article also supplies separately published static inputs for the simulated profile.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ld7cn",
+          "physical_profile": "Period DB7 road test + GT1 data",
+          "simulation_protocol": 0,
+          "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
+          "match_scope": "representative_configuration",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 14.091165039062819,
+          "delta": -0.2088349609371818,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 98.1,
+      "configuration": "1997 US Aston Martin DB7 coupe, supercharged 3.2 L I6, 5MT, Bridgestone Expedia S-O1, 3804 lb base curb weight",
+      "published": "MotorTrend, October 1996 issue",
+      "source": "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante",
+      "reference_protocol": "Instrumented coupe column and 0–30 mph in the test narrative. Exact timing, rollout, trap window and test load are unspecified. The article also supplies separately published static inputs for the simulated profile.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ld7cn",
+          "physical_profile": "Period DB7 road test + GT1 data",
+          "simulation_protocol": 0,
+          "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 105.57735064499906,
+          "delta": 7.477350644999063
+        }
+      ]
+    },
+    {
+      "metric": "60–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 125.0,
+      "configuration": "1997 US Aston Martin DB7 coupe, supercharged 3.2 L I6, 5MT, Bridgestone Expedia S-O1, 3804 lb base curb weight",
+      "published": "MotorTrend, October 1996 issue",
+      "source": "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante",
+      "reference_protocol": "Instrumented coupe column and 0–30 mph in the test narrative. Exact timing, rollout, trap window and test load are unspecified. The article also supplies separately published static inputs for the simulated profile.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_ld7cn",
+          "physical_profile": "Period DB7 road test + GT1 data",
+          "simulation_protocol": 0,
+          "model_match": "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 117.44702830798762,
+          "delta": -7.5529716920123775
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.9,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 8.076824900988802,
+          "delta": 1.1768249009888017
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 19.2,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 18.551207782369673,
+          "delta": -0.6487922176303265
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 15.4,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 16.29558924441099,
+          "delta": 0.8955892444109903
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 92.0,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 94.10697943975667,
+          "delta": 2.106979439756671
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 186.0,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 158.96641805911963,
+          "delta": -27.033581940880367
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.81,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9461591531723362,
+          "delta": 0.13615915317233618
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 135.0,
+      "configuration": "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+      "published": "Car and Driver, November 1994 issue, new-car results",
+      "source": "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published measured maximum. The venue, averaging interval and direction treatment are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinsn",
+          "physical_profile": "US Acura Integra GS-R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 140.45902357790385,
+          "delta": 5.459023577903849
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 6.6,
+      "configuration": "1997 US Acura Integra Type R coupe, 1.8 L B18C5, 5MT, 2560 lb curb weight",
+      "published": "Car and Driver, March 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a15141504/1997-acura-integra-type-r-archived-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinrn",
+          "physical_profile": "US Acura Integra Type R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 7.657732265721395,
+          "delta": 1.0577322657213957
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 17.9,
+      "configuration": "1997 US Acura Integra Type R coupe, 1.8 L B18C5, 5MT, 2560 lb curb weight",
+      "published": "Car and Driver, March 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a15141504/1997-acura-integra-type-r-archived-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinrn",
+          "physical_profile": "US Acura Integra Type R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 17.10481908173051,
+          "delta": -0.7951809182694873
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 15.2,
+      "configuration": "1997 US Acura Integra Type R coupe, 1.8 L B18C5, 5MT, 2560 lb curb weight",
+      "published": "Car and Driver, March 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a15141504/1997-acura-integra-type-r-archived-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinrn",
+          "physical_profile": "US Acura Integra Type R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 15.971369551735396,
+          "delta": 0.7713695517353969
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 93.0,
+      "configuration": "1997 US Acura Integra Type R coupe, 1.8 L B18C5, 5MT, 2560 lb curb weight",
+      "published": "Car and Driver, March 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a15141504/1997-acura-integra-type-r-archived-test-review/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_hinrn",
+          "physical_profile": "US Acura Integra Type R manufacturer redline",
+          "simulation_protocol": 0,
+          "model_match": "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
+          "match_scope": "partial_configuration_match",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 97.461268520973,
+          "delta": 4.461268520972993
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.0,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, Michelin Pilot MXX3, 3375 lb curb weight",
+      "published": "MotorTrend, May 1997 issue",
+      "source": "https://www.motortrend.com/reviews/1997-dodge-viper-gts",
+      "reference_protocol": "Instrumented comparison; standing-start timing and trap window are unspecified. The quarter-mile speed and measured terminal speed are separate observations.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 5.053904946207873,
+          "delta": 1.0539049462078731,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "0–60 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 4.0,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 5.053904946207873,
+          "delta": 1.0539049462078731
+        }
+      ]
+    },
+    {
+      "metric": "0–100 mph",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 8.8,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 9.190492415059488,
+          "delta": 0.3904924150594873
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.2,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, Michelin Pilot MXX3, 3375 lb curb weight",
+      "published": "MotorTrend, May 1997 issue",
+      "source": "https://www.motortrend.com/reviews/1997-dodge-viper-gts",
+      "reference_protocol": "Instrumented comparison; standing-start timing and trap window are unspecified. The quarter-mile speed and measured terminal speed are separate observations.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 12.87834244391848,
+          "delta": 0.6783424439184813,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile elapsed",
+      "unit": "s",
+      "reference_kind": "instrumented",
+      "published_value": 12.2,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 12.87834244391848,
+          "delta": 0.6783424439184813
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 119.3,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, Michelin Pilot MXX3, 3375 lb curb weight",
+      "published": "MotorTrend, May 1997 issue",
+      "source": "https://www.motortrend.com/reviews/1997-dodge-viper-gts",
+      "reference_protocol": "Instrumented comparison; standing-start timing and trap window are unspecified. The quarter-mile speed and measured terminal speed are separate observations.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 120.85309558203014,
+          "delta": 1.5530955820301386
+        }
+      ]
+    },
+    {
+      "metric": "quarter-mile final 66-ft average",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 118.0,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published quarter-mile speed. The 66-ft comparison is conditional because the period speed window was not established.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 120.85309558203014,
+          "delta": 2.853095582030136
+        }
+      ]
+    },
+    {
+      "metric": "70–0 mph",
+      "unit": "ft",
+      "reference_kind": "instrumented",
+      "published_value": 177.0,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 159.08960307287487,
+          "delta": -17.910396927125134
+        }
+      ]
+    },
+    {
+      "metric": "300-ft skidpad",
+      "unit": "g",
+      "reference_kind": "instrumented",
+      "published_value": 0.95,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 0.9607558026756711,
+          "delta": 0.010755802675671111
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 187.3,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, Michelin Pilot MXX3, 3375 lb curb weight",
+      "published": "MotorTrend, May 1997 issue",
+      "source": "https://www.motortrend.com/reviews/1997-dodge-viper-gts",
+      "reference_protocol": "Instrumented comparison; standing-start timing and trap window are unspecified. The quarter-mile speed and measured terminal speed are separate observations.",
+      "reference_note": "Published measured maximum. The Car and Driver comparison reports gusts up to 12 mph during its top-speed runs.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "model_selection_control",
+          "simulated_value": 182.8240519039133,
+          "delta": -4.475948096086711,
+          "selection_note": "This observed endpoint informed the GT1 stock engine method comparison."
+        }
+      ]
+    },
+    {
+      "metric": "top speed",
+      "unit": "mph",
+      "reference_kind": "instrumented",
+      "published_value": 186.0,
+      "configuration": "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+      "published": "Car and Driver, July 1997 issue",
+      "source": "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+      "reference_protocol": "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.",
+      "reference_note": "Published measured maximum. The Car and Driver comparison reports gusts up to 12 mph during its top-speed runs.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo/gt_simulation_dvpgn",
+          "physical_profile": "GT1 stock game data",
+          "simulation_protocol": 0,
+          "model_match": "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain",
+          "match_scope": "representative_configuration",
+          "comparison_role": "independent_measurement",
+          "simulated_value": 182.8240519039133,
+          "delta": -3.1759480960866995
         }
       ]
     },

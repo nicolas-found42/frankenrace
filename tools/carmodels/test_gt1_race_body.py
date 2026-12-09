@@ -63,6 +63,14 @@ class Gt1RaceBodyTests(unittest.TestCase):
             default_reverse_ratios(archive, [stock], [selected], [kit]), {}
         )
         struct.pack_into("<8H", selected, 0x2E, *forward)
+        self.assertEqual(
+            default_reverse_ratios(
+                archive, [stock], [selected], [bytes([3]) + bytes(67)]
+            ),
+            {},
+        )
+        with self.assertRaisesRegex(ValueError, "Invalid GT1 default SPEC"):
+            default_reverse_ratios(archive, [stock], [selected, selected], [kit])
         struct.pack_into("<H", stock, 0x18, 0)
         self.assertEqual(
             default_reverse_ratios(archive, [stock], [selected], [kit]), {}

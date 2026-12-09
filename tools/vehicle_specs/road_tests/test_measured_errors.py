@@ -6,6 +6,25 @@ EXPORT = runpy.run_path(str(Path(__file__).resolve().parents[3] / "scripts/summa
 
 
 class MeasuredErrorsTest(unittest.TestCase):
+    def test_engine_method_selection_only_excludes_the_observation_actually_used(self):
+        report = {"car_id": "gran-turismo/gt_simulation_dvpgn", "physical_profile": "GT1 stock"}
+        mt = "https://www.motortrend.com/reviews/1997-dodge-viper-gts"
+        cd = "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/"
+        for metric, unit, value, source, role in [
+            ("0–60 mph", "s", 4.0, mt, "model_selection_control"),
+            ("0–60 mph", "s", 4.0, cd, "independent_measurement"),
+            ("quarter-mile final 66-ft average", "mph", 119.3, mt, "independent_measurement"),
+        ]:
+            with self.subTest(metric=metric, source=source):
+                observation = {"kind": "instrumented", "model_match": "representative trim for asset",
+                               "configuration": "1997 US GTS coupe", "published": "1997",
+                               "protocol": "period test", "source": source, "value": value}
+                _, result = EXPORT["reference_match"](
+                    report, {"name": metric, "unit": unit, "value": value}, 0,
+                    {"reference": observation, "delta": 0},
+                )
+                self.assertEqual(result["comparison_role"], role)
+
     def test_repeated_assets_do_not_outweigh_an_independent_measurement(self):
         def case(identifier, delta, scope="same_configuration", role="independent_measurement"):
             return {"car_id": identifier, "delta": delta, "match_scope": scope, "comparison_role": role}

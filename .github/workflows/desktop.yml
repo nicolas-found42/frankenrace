@@ -47,6 +47,7 @@ jobs:
         run: |
           python3 tools/vehicle_specs/compile_profiles.py --check
           python3 tools/vehicle_specs/check_federal_receipts.py
+          python3 tools/vehicle_specs/redlines/check.py
           python3 tools/vehicle_specs/registry/check_receipts.py
           python3 -m unittest discover -s tools/vehicle_specs/registry -p test_check_receipts.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py

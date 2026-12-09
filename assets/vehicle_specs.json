@@ -1,4 +1,77 @@
 {
+  "gran-turismo/gt_simulation_ccrcn": {
+    "source": "1996 Chevrolet Corvette LT4 manufacturer redline",
+    "redline_rpm": 6300,
+    "references": [
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
+      "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117"
+    ],
+    "evidence": {
+      "variant": "US model-year 1996 Chevrolet Corvette coupe, LT4 5.7 L, six-speed manual",
+      "field_sources": {
+        "redline_rpm": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46"
+      },
+      "field_source_types": {
+        "redline_rpm": "manufacturer_document"
+      },
+      "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
+    }
+  },
+  "gran-turismo/gt_simulation_ccrvn": {
+    "source": "1996 Chevrolet Corvette Grand Sport LT4 manufacturer redline",
+    "redline_rpm": 6300,
+    "references": [
+      "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
+      "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117"
+    ],
+    "evidence": {
+      "variant": "US model-year 1996 Chevrolet Corvette Grand Sport coupe, LT4 5.7 L, six-speed manual",
+      "field_sources": {
+        "redline_rpm": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46"
+      },
+      "field_source_types": {
+        "redline_rpm": "manufacturer_document"
+      },
+      "redline_basis": "Chevrolet kit printed page 43 gives the LT4 330 hp at 5800 rpm, 340 lb-ft at 4500 rpm, six-speed manual and 6300 rpm redline. The owner manual separately reports about 6400 rpm fuel shutoff. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
+    }
+  },
+  "gran-turismo/gt_simulation_hinrn": {
+    "source": "US Acura Integra Type R manufacturer redline",
+    "redline_rpm": 8400,
+    "references": [
+      "https://www.auto-brochures.com/makes/acura/integra/Acura_US%20Integra-R_1997.pdf#page=5",
+      "https://acuranews.com/en-US/releases/release-4daa514515b060f1fb5e0e004c34c986-1998-acura-integra-type-r-specifications"
+    ],
+    "evidence": {
+      "variant": "US Acura Integra Type R B18C5 five-speed, represented by 1997 production specifications",
+      "field_sources": {
+        "redline_rpm": "https://www.auto-brochures.com/makes/acura/integra/Acura_US%20Integra-R_1997.pdf#page=5"
+      },
+      "field_source_types": {
+        "redline_rpm": "manufacturer_document"
+      },
+      "redline_basis": "The 1997 brochure matches the US 195 SAE hp at 8000 rpm, 130 lb-ft at 7500 rpm, five forward ratios and 4.400 axle. It labels 8400 rpm redline and 8500 rpm fuel cutoff separately. The 1998 factory release confirms both numbers. The game omits model year. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
+    }
+  },
+  "gran-turismo/gt_simulation_hinsn": {
+    "source": "US Acura Integra GS-R manufacturer redline",
+    "redline_rpm": 8000,
+    "references": [
+      "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications",
+      "https://acuranews.com/en-US/releases/release-bb9bc17e55dea0697a6de8004c34ca1f-1994-acura-integra-specifications",
+      "https://acuranews.com/en-US/releases/release-25be7a7ab7e8ff73a28066004c34c967-1998-acura-integra-specifications"
+    ],
+    "evidence": {
+      "variant": "US Acura Integra GS-R B18C1 five-speed coupe",
+      "field_sources": {
+        "redline_rpm": "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications"
+      },
+      "field_source_types": {
+        "redline_rpm": "manufacturer_document"
+      },
+      "redline_basis": "Game grade, 170 SAE hp at 7600 rpm, 128 lb-ft at 6200 rpm, five forward ratios and 4.400 axle identify the US GS-R. The game omits model year. Acura publishes 8000 rpm redline and 8100 rpm fuel cutoff across 1994–1998 and 2000 releases for this grade. The simulator uses the published tach redline as the automatic shift ceiling and as the reference for its existing progressive torque fade."
+    }
+  },
   "gran-turismo-4/gt4_fiat0004": {
     "source": "Fiat Turbo Plus factory count + corroborated gearing estimate",
     "gear_count": 6,

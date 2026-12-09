@@ -1,6 +1,6 @@
 # Swiss Federal Roads Office type approvals
 
-The December 2026 FEDRO passenger-car workbook contains 128,608 German-language approval rows dated 1995–2026. The adapter evaluated all 1,262 catalog IDs. The commercial-name index associated 528 IDs with at least one candidate and retained 22,949 distinct approval revisions across those IDs. Nine catalog IDs passed the European identity and published-specification filters. Six already had the dimensions this adapter could corroborate. [FEDRO workbook](https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4300-Datensaetze/TAS_Personenwagen.xlsb) · [FEDRO vehicle data and coverage](https://www.astra.admin.ch/en/vehicle-data)
+The December 2026 FEDRO passenger-car workbook contains 128,608 German-language approval rows dated 1995–2026. The pinned study evaluated all 1,262 catalog IDs. Its commercial-name index associated 528 IDs with at least one candidate and retained 22,949 distinct approval revisions. Nine catalog IDs passed the European identity and published-specification filters. Six already had the dimensions this adapter could corroborate. [Pinned study projection](projection.json) · [FEDRO workbook](https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4300-Datensaetze/TAS_Personenwagen.xlsb) · [FEDRO vehicle data and coverage](https://www.astra.admin.ch/en/vehicle-data)
 
 | Catalog vehicle | Swiss approval and version | Additional geometry |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ uv run --no-project --python 3.12 --with python-calamine==0.10.0 python -B \
   tools/vehicle_specs/registry/roster.py
 ```
 
-Use `--check` to verify the existing accepted rows and projection against the cached workbook, catalog and profile inputs. Use `--refresh` to fetch the current monthly workbook and current individual approvals. Their hashes can legitimately differ from the checked-in evidence when FEDRO updates the source. Use `--full-candidates .afk/research/bulk-registry/roster-candidates.json` to retain the full optional candidate graph. It includes per-ID decision inputs, candidate revision IDs, field values and invariance. The checked-in projection keeps the counts, nine qualifying approval families, and official receipts for the seven added dimensions.
+Use `--check` with the cached workbook and the catalog and profile revisions identified by the projection hashes to verify the study. `--catalog` and `--profiles` select those input files. Use `--refresh` to retrieve the latest workbook and individual approvals. Use `--full-candidates .afk/research/bulk-registry/roster-candidates.json` to retain per-ID decisions, candidate revision IDs, field values and invariance. The checked-in projection keeps the study counts, nine qualifying approval families, and official receipts for the seven added dimensions. The release runs `check_receipts.py` to verify those accepted dimensions directly from their checked-in approval receipts.
 
 
 Run the focused matching checks with the same parser dependency.

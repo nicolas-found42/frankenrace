@@ -1,0 +1,309 @@
+[
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1994,
+    "url": "https://acuranews.com/en-US/releases/release-bb9bc17e55dea0697a6de8004c34ca1f-1994-acura-integra-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "c99ee850aefc954219cb39f9e12940157a56b7ee2fdc7576803b15f1de37331a",
+    "applications": {
+      "non-GS-R": {
+        "peak_power_rpm": 6300,
+        "peak_power_hp": 142,
+        "tach_redline_rpm": 6800,
+        "fuel_cutoff_rpm": 7000
+      },
+      "GS-R": {
+        "peak_power_rpm": 7600,
+        "peak_power_hp": 170,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8100
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1995,
+    "url": "https://acuranews.com/en-US/releases/release-6283b2b02a3a80cc1e0b08004c34ca11-1995-acura-integra-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "98f1e508076b370790241cef0dfd8a554e1fe6dc1b94930de7195ea4e932c9b9",
+    "applications": {
+      "non-GS-R": {
+        "peak_power_rpm": 6300,
+        "peak_power_hp": 142,
+        "tach_redline_rpm": 6800,
+        "fuel_cutoff_rpm": 7000
+      },
+      "GS-R": {
+        "peak_power_rpm": 7600,
+        "peak_power_hp": 170,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8100
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1996,
+    "url": "https://acuranews.com/en-US/releases/release-6b63042ee0312d5959491b004c34c9e9-1996-acura-integra-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "6f6b2d3b7d339395371821b237d5dcfcc6ace631066f5b2b5dbc5ff7de715545",
+    "applications": {
+      "non-GS-R": {
+        "peak_power_rpm": 6300,
+        "peak_power_hp": 142,
+        "tach_redline_rpm": 6800,
+        "fuel_cutoff_rpm": 7000
+      },
+      "GS-R": {
+        "peak_power_rpm": 7600,
+        "peak_power_hp": 170,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8100
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1997,
+    "url": "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "ac335a7706ef58ccaf2ff80b464f98c81794dbc9b0ca19e5c722fcaab9d25b32",
+    "applications": {
+      "non-GS-R": {
+        "peak_power_rpm": 6300,
+        "peak_power_hp": 140,
+        "tach_redline_rpm": 6800,
+        "fuel_cutoff_rpm": 7000
+      },
+      "GS-R": {
+        "peak_power_rpm": 7600,
+        "peak_power_hp": 170,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8100,
+        "peak_torque_lbft": 128,
+        "peak_torque_rpm": 6200
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1998,
+    "url": "https://acuranews.com/en-US/releases/release-25be7a7ab7e8ff73a28066004c34c967-1998-acura-integra-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "58f2b7aa1b3518669d32e3185fff3726571d5d843874ff8b145597f33e54ef76",
+    "applications": {
+      "non-GS-R": {
+        "peak_power_rpm": 6300,
+        "peak_power_hp": 140,
+        "tach_redline_rpm": 6800,
+        "fuel_cutoff_rpm": 7000
+      },
+      "GS-R": {
+        "peak_power_rpm": 7600,
+        "peak_power_hp": 170,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8100
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 2000,
+    "url": "https://acuranews.com/en-US/releases/release-516d49d9d1f53ced13279f004c34c93b-2000-acura-integra-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "f125c7e2137ad4f9a7c2af37ed3342d13e912c063daf103892929ad022cd66d4",
+    "applications": {
+      "non-GS-R": {
+        "peak_power_rpm": 6300,
+        "peak_power_hp": 140,
+        "tach_redline_rpm": 6800,
+        "fuel_cutoff_rpm": 7000
+      },
+      "GS-R": {
+        "peak_power_rpm": 7600,
+        "peak_power_hp": 170,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8100
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1998,
+    "url": "https://acuranews.com/en-US/releases/release-4daa514515b060f1fb5e0e004c34c986-1998-acura-integra-type-r-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "d64ba1ecf7ecc2029e5cce2ae896e5ca4ea80b6cf044cdf2b3aa66f840ff6904",
+    "applications": {
+      "Type R": {
+        "peak_power_rpm": 8000,
+        "peak_power_hp": 195,
+        "tach_redline_rpm": 8400,
+        "fuel_cutoff_rpm": 8500
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 2001,
+    "url": "https://acuranews.com/en-US/releases/2001-acura-integra-type-r-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "9eb7aabd2d261a5572bafe72a4419a5121f846a2be98829afa3a4480636c97dd",
+    "applications": {
+      "Type R": {
+        "peak_power_rpm": 8000,
+        "peak_power_hp": 195,
+        "tach_redline_rpm": 8400,
+        "fuel_cutoff_rpm": 8500
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "NSX",
+    "year": 1991,
+    "url": "https://acuranews.com/en-US/releases/1991-acura-nsx-specifications",
+    "locator": "engine specifications",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "d84f5ce5888124879ca030702c33d2fa908fc989c14ceb443303ebce937a60a9",
+    "applications": {
+      "5-speed": {
+        "peak_power_rpm": 7100,
+        "peak_power_hp": 270,
+        "tach_redline_rpm": 8000,
+        "fuel_cutoff_rpm": 8300
+      },
+      "Automatic": {
+        "peak_power_rpm": 6600,
+        "peak_power_hp": 252,
+        "tach_redline_rpm": 7500,
+        "fuel_cutoff_rpm": 7800
+      }
+    }
+  },
+  {
+    "publisher": "Honda",
+    "market": "JP",
+    "model": "Integra",
+    "year": 1996,
+    "url": "https://www.honda.co.jp/factbook/auto/INTEGRA/19950824/in95-003.html",
+    "locator": "B18C 96 spec.R engine table",
+    "source_hash_kind": "captured relevant-page Markdown",
+    "source_sha256": "77769645fe179d75542346f99ac5d352a2ee6be49bb3ef2d1e33612c01724fb5",
+    "applications": {
+      "JDM Type R | 96 spec.R | B18C": {
+        "maximum_permissible_rpm": 8400,
+        "peak_power_rpm": 8000,
+        "peak_power_ps": 200
+      }
+    }
+  },
+  {
+    "publisher": "Chevrolet",
+    "market": "US",
+    "model": "Corvette",
+    "year": 1996,
+    "url": "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46",
+    "locator": "PDF p. 46, printed p. 43, The key differences between the LT1 and LT4 engines",
+    "source_hash_kind": "PDF",
+    "source_sha256": "f122ff7e207a7cbcbc2b707d03bd4e67806870f5962d32d32b853ebd4d6934c4",
+    "applications": {
+      "LT4 6MT": {
+        "tach_redline_rpm": 6300,
+        "peak_power_rpm": 5800,
+        "peak_power_hp": 330,
+        "peak_torque_lbft": 340,
+        "peak_torque_rpm": 4500
+      },
+      "LT1 4AT": {
+        "tach_redline_rpm": 5700,
+        "peak_power_rpm": 5000,
+        "peak_power_hp": 300,
+        "peak_torque_lbft": 335,
+        "peak_torque_rpm": 4000
+      }
+    }
+  },
+  {
+    "publisher": "Chevrolet",
+    "market": "US",
+    "model": "Corvette",
+    "year": 1996,
+    "url": "https://www.dezosmanuals.com/wp-content/uploads/2021/07/1996-Chevrolet-Corvette.pdf#page=117",
+    "locator": "PDF p. 117, Tachometer",
+    "source_hash_kind": "PDF",
+    "source_sha256": "2a2f897b293b7ffaacd3581a2aaef8e7ec8258c6923f24d007c5be1fd37e30a2",
+    "applications": {
+      "LT4 6MT": {
+        "approximate_fuel_cutoff_rpm": 6400
+      },
+      "LT1 4AT": {
+        "approximate_fuel_cutoff_rpm": 5850
+      }
+    }
+  },
+  {
+    "publisher": "Acura",
+    "market": "US",
+    "model": "Integra",
+    "year": 1997,
+    "url": "https://www.auto-brochures.com/makes/acura/integra/Acura_US%20Integra-R_1997.pdf#page=5",
+    "locator": "PDF p. 5, Type-R Specifications and Powertrain",
+    "source_hash_kind": "PDF",
+    "source_sha256": "79e503994c9a63fe2c80f8ac294ffc6e9232ac115010ea30d28f240188b112af",
+    "applications": {
+      "Type R": {
+        "tach_redline_rpm": 8400,
+        "fuel_cutoff_rpm": 8500,
+        "peak_power_rpm": 8000,
+        "peak_power_hp": 195,
+        "peak_torque_lbft": 130,
+        "peak_torque_rpm": 7500
+      }
+    }
+  },
+  {
+    "publisher": "Dodge",
+    "market": "US",
+    "model": "Viper",
+    "year": 1997,
+    "url": "https://xr793.com/wp-content/uploads/2017/01/1997-Dodge.pdf#page=4",
+    "locator": "PDF p. 4, printed pp. 4–5, GTS Coupe Engine",
+    "source_hash_kind": "PDF",
+    "source_sha256": "d4b1ae627a86ebd1ed196b337a38bb1a86ef63f399207ba5d7dd855fd34422aa",
+    "applications": {
+      "GTS Coupe": {
+        "tach_redline_rpm": 6000,
+        "fuel_cutoff_rpm": 6200,
+        "peak_power_rpm": 5200,
+        "peak_power_hp": 450,
+        "peak_torque_lbft": 490,
+        "peak_torque_rpm": 3700
+      }
+    }
+  }
+]

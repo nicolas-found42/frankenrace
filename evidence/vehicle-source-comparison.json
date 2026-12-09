@@ -1132,7 +1132,7 @@
     "assets/cars/catalog.json": "5af372b15090fb2604dd3523a4a6c077a9347d101b2efab429002f50645a47c0",
     "assets/gt_stock.json": "819dbe31506bca64aa9c9dace7ef7537896a74ecf06b7433493f4760829d2d0c",
     "assets/mc3_handling.json": "a78901a39c490699ad35a5c22a642dd011a103f2a716ce810d2a7f50612086e7",
-    "assets/vehicle_specs.json": "5127cefbbbe95b790e21133bf2024162197b8845dc458049de585074c1696dd6"
+    "assets/vehicle_specs.json": "2ef00141515731e7c761c8641df67392d9345e3e774473979dfeba6d6e204957"
   },
   "lower_bound_checks": [
     {
@@ -12951,6 +12951,124 @@
             "signed_bias": 150
           }
         },
+        "gran-turismo": {
+          "class_fallback": {
+            "absolute_hit_rate_all": {
+              "250": 0.0,
+              "50": 0.0,
+              "500": 0.0
+            },
+            "absolute_hits": {
+              "250": 0,
+              "50": 0,
+              "500": 0
+            },
+            "absolute_precision_predicted": {
+              "250": 0.0,
+              "50": 0.0,
+              "500": 0.0
+            },
+            "abstain": 0,
+            "cluster_weighted_absolute_rate_all": {
+              "250": 0.0,
+              "50": 0.0,
+              "500": 0.0
+            },
+            "coverage": 1.0,
+            "distinct_reference_and_prediction_pairs": 3,
+            "duplicate_reference_prediction_rows": 1,
+            "mae": 1410.62,
+            "median_abs": 1310.62,
+            "n": 4,
+            "p90_abs": 1887.6,
+            "predicted": 4,
+            "reference_clusters": 3,
+            "relative_error_eligible": 4,
+            "relative_hits": {
+              "0.01": 0,
+              "0.03": 0,
+              "0.1": 0
+            },
+            "shape_mismatch": 0,
+            "signed_bias": -276.98
+          },
+          "exact_donor_id": {
+            "absolute_hit_rate_all": {
+              "250": 0.0,
+              "50": 0.0,
+              "500": 0.0
+            },
+            "absolute_hits": {
+              "250": 0,
+              "50": 0,
+              "500": 0
+            },
+            "absolute_precision_predicted": {
+              "250": null,
+              "50": null,
+              "500": null
+            },
+            "abstain": 4,
+            "cluster_weighted_absolute_rate_all": {
+              "250": 0.0,
+              "50": 0.0,
+              "500": 0.0
+            },
+            "coverage": 0.0,
+            "distinct_reference_and_prediction_pairs": 3,
+            "duplicate_reference_prediction_rows": 1,
+            "n": 4,
+            "predicted": 0,
+            "reference_clusters": 3,
+            "relative_error_eligible": 0,
+            "relative_hits": {
+              "0.01": 0,
+              "0.03": 0,
+              "0.1": 0
+            },
+            "shape_mismatch": 0
+          },
+          "held_out_name_neighbor": {
+            "absolute_hit_rate_all": {
+              "250": 0.25,
+              "50": 0.0,
+              "500": 0.25
+            },
+            "absolute_hits": {
+              "250": 1,
+              "50": 0,
+              "500": 1
+            },
+            "absolute_precision_predicted": {
+              "250": 0.333333,
+              "50": 0.0,
+              "500": 0.333333
+            },
+            "abstain": 1,
+            "cluster_weighted_absolute_rate_all": {
+              "250": 0.166667,
+              "50": 0.0,
+              "500": 0.166667
+            },
+            "coverage": 0.75,
+            "distinct_reference_and_prediction_pairs": 4,
+            "duplicate_reference_prediction_rows": 0,
+            "mae": 1600.0,
+            "median_abs": 2100,
+            "n": 4,
+            "p90_abs": 2500,
+            "predicted": 3,
+            "reference_clusters": 3,
+            "relative_error_eligible": 3,
+            "relative_hits": {
+              "0.01": 0,
+              "0.03": 0,
+              "0.1": 1
+            },
+            "shape_mismatch": 0,
+            "signed_bias": 1600.0
+          }
+        },
         "gran-turismo-4": {
           "class_fallback": {
             "absolute_hit_rate_all": {
@@ -13272,48 +13390,44 @@
           ]
         },
         "held_out_name_neighbor": {
-          "class_group": "MUSCLE",
-          "donor_source": "FR2 stock game data",
+          "class_group": "CULTURE",
+          "donor_source": "GT1 stock game data",
           "errors": {
             "class_fallback": {
-              "absolute": 1805.2399999999998,
-              "relative": 0.27772923076923073,
-              "signed": -1805.2399999999998
+              "absolute": 1487.5999999999995,
+              "relative": 0.18594999999999992,
+              "signed": -1487.5999999999995
             },
-            "exact_donor_id": {
-              "absolute": 500,
-              "relative": 0.07692307692307693,
-              "signed": 500
-            },
+            "exact_donor_id": null,
             "held_out_name_neighbor": {
-              "absolute": 500,
-              "relative": 0.07692307692307693,
-              "signed": 500
+              "absolute": 2500,
+              "relative": 0.3125,
+              "signed": 2500
             }
           },
           "family": [
-            "ford",
-            "svt"
+            "honda",
+            "integra"
           ],
-          "game": "ford-racing-2",
-          "id": "ford-racing-2/cobra",
-          "name": "SVT COBRA",
+          "game": "gran-turismo",
+          "id": "gran-turismo/gt_simulation_hinsn",
+          "name": "INTEGRA GS-R",
           "nearest_ids": [
-            "gran-turismo-4/gt4_ford0008"
+            "gran-turismo-4/gt4_spon0005"
           ],
           "nearest_names": [
-            "Ford MUSTANG SVT Cobra R '00"
+            "Spoon INTEGRA TYPE R (DC2) '99"
           ],
-          "nearest_score_or_status": "0.652381",
+          "nearest_score_or_status": "0.433333",
           "predictions": {
-            "class_fallback": 4694.76,
-            "exact_donor_id": 7000,
-            "held_out_name_neighbor": 7000
+            "class_fallback": 6512.400000000001,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": 10500
           },
-          "provenance": "primary",
-          "reference": 6500,
+          "provenance": "manufacturer_document",
+          "reference": 8000,
           "urls": [
-            "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
+            "https://acuranews.com/en-US/releases/release-1656ba0b4a4b69cbcbd1e0004c34c9a8-1997-acura-integra-specifications"
           ]
         }
       },
@@ -13341,28 +13455,28 @@
             "500": 0.0
           },
           "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 7,
-          "duplicate_reference_prediction_rows": 0,
-          "mae": 1336.50857143,
-          "median_abs": 1505.24,
-          "n": 7,
-          "p90_abs": 2487.6,
-          "predicted": 7,
-          "reference_clusters": 7,
-          "relative_error_eligible": 7,
+          "distinct_reference_and_prediction_pairs": 10,
+          "duplicate_reference_prediction_rows": 1,
+          "mae": 1363.45818182,
+          "median_abs": 1487.6,
+          "n": 11,
+          "p90_abs": 1887.6,
+          "predicted": 11,
+          "reference_clusters": 10,
+          "relative_error_eligible": 11,
           "relative_hits": {
             "0.01": 0,
             "0.03": 0,
             "0.1": 1
           },
           "shape_mismatch": 0,
-          "signed_bias": -1032.32571429
+          "signed_bias": -757.65454545
         },
         "exact_donor_id": {
           "absolute_hit_rate_all": {
-            "250": 0.142857,
+            "250": 0.090909,
             "50": 0.0,
-            "500": 0.571429
+            "500": 0.363636
           },
           "absolute_hits": {
             "250": 1,
@@ -13374,21 +13488,21 @@
             "50": 0.0,
             "500": 0.571429
           },
-          "abstain": 0,
+          "abstain": 4,
           "cluster_weighted_absolute_rate_all": {
-            "250": 0.142857,
+            "250": 0.1,
             "50": 0.0,
-            "500": 0.571429
+            "500": 0.4
           },
-          "coverage": 1.0,
-          "distinct_reference_and_prediction_pairs": 7,
-          "duplicate_reference_prediction_rows": 0,
+          "coverage": 0.636364,
+          "distinct_reference_and_prediction_pairs": 10,
+          "duplicate_reference_prediction_rows": 1,
           "mae": 571.42857143,
           "median_abs": 500,
-          "n": 7,
+          "n": 11,
           "p90_abs": 800,
           "predicted": 7,
-          "reference_clusters": 7,
+          "reference_clusters": 10,
           "relative_error_eligible": 7,
           "relative_hits": {
             "0.01": 0,
@@ -13400,43 +13514,43 @@
         },
         "held_out_name_neighbor": {
           "absolute_hit_rate_all": {
-            "250": 0.142857,
+            "250": 0.181818,
             "50": 0.0,
-            "500": 0.428571
+            "500": 0.363636
           },
           "absolute_hits": {
-            "250": 1,
+            "250": 2,
             "50": 0,
-            "500": 3
+            "500": 4
           },
           "absolute_precision_predicted": {
             "250": 0.333333,
             "50": 0.0,
-            "500": 1.0
+            "500": 0.666667
           },
-          "abstain": 4,
+          "abstain": 5,
           "cluster_weighted_absolute_rate_all": {
-            "250": 0.142857,
+            "250": 0.15,
             "50": 0.0,
-            "500": 0.428571
+            "500": 0.35
           },
-          "coverage": 0.428571,
-          "distinct_reference_and_prediction_pairs": 7,
+          "coverage": 0.545455,
+          "distinct_reference_and_prediction_pairs": 11,
           "duplicate_reference_prediction_rows": 0,
-          "mae": 400,
-          "median_abs": 500,
-          "n": 7,
-          "p90_abs": 500,
-          "predicted": 3,
-          "reference_clusters": 7,
-          "relative_error_eligible": 3,
+          "mae": 1000.0,
+          "median_abs": 500.0,
+          "n": 11,
+          "p90_abs": 2500,
+          "predicted": 6,
+          "reference_clusters": 10,
+          "relative_error_eligible": 6,
           "relative_hits": {
             "0.01": 0,
             "0.03": 1,
-            "0.1": 3
+            "0.1": 4
           },
           "shape_mismatch": 0,
-          "signed_bias": 266.66666667
+          "signed_bias": 933.33333333
         }
       },
       "same_support_vs_class": {
@@ -13546,66 +13660,148 @@
               "500": 0.0
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 3,
+            "distinct_reference_and_prediction_pairs": 6,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 1432.69333333,
-            "median_abs": 1805.24,
-            "n": 3,
-            "p90_abs": 1805.24,
-            "predicted": 3,
-            "reference_clusters": 3,
-            "relative_error_eligible": 3,
+            "mae": 1467.82,
+            "median_abs": 1646.42,
+            "n": 6,
+            "p90_abs": 1887.6,
+            "predicted": 6,
+            "reference_clusters": 6,
+            "relative_error_eligible": 6,
             "relative_hits": {
               "0.01": 0,
               "0.03": 0,
               "0.1": 1
             },
             "shape_mismatch": 0,
-            "signed_bias": -1432.69333333
+            "signed_bias": -1089.94
           },
           "held_out_name_neighbor": {
             "absolute_hit_rate_all": {
               "250": 0.333333,
               "50": 0.0,
-              "500": 1.0
+              "500": 0.666667
             },
             "absolute_hits": {
-              "250": 1,
+              "250": 2,
               "50": 0,
-              "500": 3
+              "500": 4
             },
             "absolute_precision_predicted": {
               "250": 0.333333,
               "50": 0.0,
-              "500": 1.0
+              "500": 0.666667
             },
             "abstain": 0,
             "cluster_weighted_absolute_rate_all": {
               "250": 0.333333,
               "50": 0.0,
-              "500": 1.0
+              "500": 0.666667
             },
             "coverage": 1.0,
-            "distinct_reference_and_prediction_pairs": 3,
+            "distinct_reference_and_prediction_pairs": 6,
             "duplicate_reference_prediction_rows": 0,
-            "mae": 400,
-            "median_abs": 500,
-            "n": 3,
-            "p90_abs": 500,
-            "predicted": 3,
-            "reference_clusters": 3,
-            "relative_error_eligible": 3,
+            "mae": 1000.0,
+            "median_abs": 500.0,
+            "n": 6,
+            "p90_abs": 2500,
+            "predicted": 6,
+            "reference_clusters": 6,
+            "relative_error_eligible": 6,
             "relative_hits": {
               "0.01": 0,
               "0.03": 1,
-              "0.1": 3
+              "0.1": 4
             },
             "shape_mismatch": 0,
-            "signed_bias": 266.66666667
+            "signed_bias": 933.33333333
           }
         }
       },
       "sample": [
+        {
+          "class_group": "PERFORMANCE",
+          "donor_source": "GT1 stock game data",
+          "errors": {
+            "class_fallback": {
+              "absolute": 1133.6400000000003,
+              "relative": 0.17994285714285718,
+              "signed": 1133.6400000000003
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": {
+              "absolute": 200.0,
+              "relative": 0.031746031746031744,
+              "signed": 200.0
+            }
+          },
+          "family": [
+            "chevrolet",
+            "corvette"
+          ],
+          "game": "gran-turismo",
+          "id": "gran-turismo/gt_simulation_ccrcn",
+          "name": "Corvette '96 COUPE",
+          "nearest_ids": [
+            "midnight-club-3-remix/mc3_vp_corvettez06_03"
+          ],
+          "nearest_names": [
+            "Corvettez06 '03"
+          ],
+          "nearest_score_or_status": "0.384000",
+          "predictions": {
+            "class_fallback": 7433.64,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": 6500.0
+          },
+          "provenance": "manufacturer_document",
+          "reference": 6300,
+          "urls": [
+            "https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1996-Chevrolet-Corvette.pdf#page=46"
+          ]
+        },
+        {
+          "class_group": "CULTURE",
+          "donor_source": "GT1 stock game data",
+          "errors": {
+            "class_fallback": {
+              "absolute": 1887.5999999999995,
+              "relative": 0.22471428571428564,
+              "signed": -1887.5999999999995
+            },
+            "exact_donor_id": null,
+            "held_out_name_neighbor": {
+              "absolute": 2100,
+              "relative": 0.25,
+              "signed": 2100
+            }
+          },
+          "family": [
+            "honda",
+            "integra"
+          ],
+          "game": "gran-turismo",
+          "id": "gran-turismo/gt_simulation_hinrn",
+          "name": "INTEGRA Type-R",
+          "nearest_ids": [
+            "gran-turismo-4/gt4_spon0005"
+          ],
+          "nearest_names": [
+            "Spoon INTEGRA TYPE R (DC2) '99"
+          ],
+          "nearest_score_or_status": "0.575439",
+          "predictions": {
+            "class_fallback": 6512.400000000001,
+            "exact_donor_id": null,
+            "held_out_name_neighbor": 10500
+          },
+          "provenance": "manufacturer_document",
+          "reference": 8400,
+          "urls": [
+            "https://www.auto-brochures.com/makes/acura/integra/Acura_US%20Integra-R_1997.pdf#page=5"
+          ]
+        },
         {
           "class_group": "MUSCLE",
           "donor_source": "GT4 stock game data + calibrated donor torque shape",
@@ -13649,80 +13845,6 @@
           "reference": 6500,
           "urls": [
             "https://www.terminator-cobra.com/2000%20SVT%20Mustang%20Cobra%20R%20Powertrain.pdf#page=1"
-          ]
-        },
-        {
-          "class_group": "SUV",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
-          "errors": {
-            "class_fallback": {
-              "absolute": 532.3200000000006,
-              "relative": 0.10139428571428583,
-              "signed": 532.3200000000006
-            },
-            "exact_donor_id": {
-              "absolute": 750,
-              "relative": 0.14285714285714285,
-              "signed": 750
-            },
-            "held_out_name_neighbor": null
-          },
-          "family": [
-            "ford",
-            "svt"
-          ],
-          "game": "gran-turismo-4",
-          "id": "gran-turismo-4/gt4_ford0012",
-          "name": "Ford SVT F-150 Lightning '03",
-          "nearest_ids": [],
-          "nearest_names": [],
-          "nearest_score_or_status": "no_cross_game_cross_family_name_candidate",
-          "predictions": {
-            "class_fallback": 5782.320000000001,
-            "exact_donor_id": 6000,
-            "held_out_name_neighbor": null
-          },
-          "provenance": "primary",
-          "reference": 5250,
-          "urls": [
-            "https://www.fordservicecontent.com/ford_content/catalog/owner_guides/03f12sv1e.pdf#page=7"
-          ]
-        },
-        {
-          "class_group": "MUSCLE",
-          "donor_source": "GT4 stock game data + calibrated donor torque shape",
-          "errors": {
-            "class_fallback": {
-              "absolute": 1505.2399999999998,
-              "relative": 0.24278064516129028,
-              "signed": -1505.2399999999998
-            },
-            "exact_donor_id": {
-              "absolute": 800,
-              "relative": 0.12903225806451613,
-              "signed": 800
-            },
-            "held_out_name_neighbor": null
-          },
-          "family": [
-            "ford",
-            "mustang"
-          ],
-          "game": "gran-turismo-4",
-          "id": "gran-turismo-4/gt4_ford0011",
-          "name": "Ford Mustang GT '05",
-          "nearest_ids": [],
-          "nearest_names": [],
-          "nearest_score_or_status": "no_cross_game_cross_family_name_candidate",
-          "predictions": {
-            "class_fallback": 4694.76,
-            "exact_donor_id": 7000,
-            "held_out_name_neighbor": null
-          },
-          "provenance": "primary",
-          "reference": 6200,
-          "urls": [
-            "https://www.crbscca.com/uploadedFiles/mvmaVTS/05%20Mustang%20GT.pdf#page=1"
           ]
         }
       ]
@@ -19785,16 +19907,16 @@
     "legacy_chevrolet_restoration_dimension": 39,
     "legacy_exact_nissan_heritage": 185,
     "legacy_unmixed_factory_reference": 156,
-    "manufacturer_document": 794,
+    "manufacturer_document": 798,
     "primary": 710
   },
-  "primary_point_pairs": 1891,
-  "primary_point_vehicle_ids": 305,
-  "published_profile_entries": 428,
+  "primary_point_pairs": 1895,
+  "primary_point_vehicle_ids": 309,
+  "published_profile_entries": 432,
   "reference_field_filter_counts": {
     "adjacent_or_representative_identity": 6,
     "donor_informed_identity": 3,
-    "primary_point": 1891,
+    "primary_point": 1895,
     "profile_specific_estimates_excluded": 29,
     "published_operating_interval": 4,
     "secondary": 3,
@@ -19808,7 +19930,7 @@
   "schema": 1,
   "test_vehicles_by_game": {
     "ford-racing-2": 16,
-    "gran-turismo": 3,
+    "gran-turismo": 7,
     "gran-turismo-4": 248,
     "midnight-club-3-remix": 15,
     "midnight-club-los-angeles": 23

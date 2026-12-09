@@ -19,7 +19,7 @@ The independent format check compared 108,968 numeric cells in the archive’s s
 
 ## Fleet benchmark
 
-The benchmark processes all 1,262 roster entries. The 40 archive years referenced by eligible roster dates contain 21,773 CVS rows. The checked-in projection distills 540 relevant candidates and loose controls. It keeps the annual member filename and ordinal, original numeric field, manufacturer and model, unit conventions, per-member hash, and the aggregate archive hash. The full ZIP is not required to replay this roster snapshot.
+The pinned study benchmark covers 1,262 roster entries. The 40 archive years referenced by eligible roster dates contain 21,773 CVS rows. The checked-in projection distills 540 relevant candidates and loose controls. It keeps the annual member filename and ordinal, original numeric field, manufacturer and model, unit conventions, per-member hash, and the aggregate archive hash. The compact projection can be replayed offline. The [benchmark](benchmark.json) records the catalog and profile inputs that produced the study counts below.
 
 The exact-name path preserves commercial grade, requires make and year, and checks documented body, door count, drivetrain and engine descriptors. Manufacturer is taken from an explicit game title or a unique manufacturer in an existing sourced profile. Ambiguous manufacturers and missing years abstain. A single matching commercial label can still omit body or engine specifics. The invariant path considers every plausible same-model or explicitly known body/grade candidate rather than selecting the nearest measurement. Any missing or disagreeing value prevents that dimension from qualifying by unanimity. Measurements are checked against independent native inputs and already cited geometry, with tolerances of 15 mm for length and 12 mm each for width and wheelbase. Both independent sources must agree where both provide the field. The loose comparison takes the first same-make, same-year row sharing the first model token and is used only as a baseline.
 
@@ -41,7 +41,7 @@ A new field requires independently established Canadian specification or indepen
 
 These commands use only the Python standard library and the checked-in numeric projection. They issue no network requests.
 
-    python3 tools/vehicle_specs/canada/adapter.py
+    python3 tools/vehicle_specs/canada/adapter.py --output /tmp/frankenrace-canada-replay
     python3 tools/vehicle_specs/canada/validate.py
 
 For a fresh projection, provide the downloaded distribution ZIP to `adapter.py --archive PATH`. The script requires the compact projection to reproduce all candidate decisions from the full archive before writing the evidence. `validate.py --archive PATH` adds the independent format check against the second archive encoding. Source members are never copied into the evidence directory. [Numeric projection](projection.json)

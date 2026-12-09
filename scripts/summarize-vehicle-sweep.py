@@ -57,7 +57,29 @@ CALIBRATION_TARGETS = {
     ):
         "This 153-ft stop was used to set the Z06's effective service-braking coefficient.",
 }
+# These nine observations were consulted when choosing between the incumbent
+# engine, native GT1 torque and a peak-scaled GT1 shape.
+ENGINE_SELECTION_ENDPOINTS = {
+    ("gran-turismo/gt_simulation_ccrvn",
+     "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/"):
+        {"0–60 mph", "0–100 mph", "quarter-mile elapsed", "top speed"},
+    ("gran-turismo/gt_simulation_ld7cn",
+     "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante"):
+        {"0–60 mph", "quarter-mile elapsed"},
+    ("gran-turismo/gt_simulation_dvpgn",
+     "https://www.motortrend.com/reviews/1997-dodge-viper-gts"):
+        {"0–60 mph", "quarter-mile elapsed", "top speed"},
+}
 MODEL_SCOPES = {
+    "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R": "representative_configuration",
+    "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ":
+        "partial_configuration_match",
+    "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51":
+        "partial_configuration_match",
+    "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain":
+        "representative_configuration",
+    "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7":
+        "representative_configuration",
     "exact model year, trim and transmission": "same_configuration",
     "same model year, LS7 Z06 trim and six-speed manual": "same_configuration",
     "same US model year and powertrain configuration": "same_configuration",
@@ -197,6 +219,9 @@ def reference_match(report, metric, simulation_protocol, result):
     }
     if calibration:
         comparison["calibration_note"] = calibration
+    elif name in ENGINE_SELECTION_ENDPOINTS.get((car_id, reference["source"]), ()):
+        comparison["comparison_role"] = "model_selection_control"
+        comparison["selection_note"] = "This observed endpoint informed the GT1 stock engine method comparison."
     if reference["kind"] == "electronic governor setting":
         comparison["simulated_governor_mph"] = report["top_speed"].get("vehicle_governor_mph")
     return observation, comparison

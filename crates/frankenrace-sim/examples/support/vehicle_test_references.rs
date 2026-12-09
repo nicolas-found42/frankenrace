@@ -159,6 +159,118 @@ const C4_ZR1_TEST: RoadTest = RoadTest {
     ],
 };
 
+const GT1_CD_PROTOCOL: &str = "Period instrumented test. Launch timing, rollout, quarter-mile speed window, weather and run-specific loading are unspecified.";
+
+const INTEGRA_GS_R_TEST: RoadTest = RoadTest {
+    configuration: "1994 US Acura Integra GS-R coupe, 1.8 L B18C1, 5MT, Michelin 195/55 XGT-V4, 2661 lb curb weight",
+    published: "Car and Driver, November 1994 issue, new-car results",
+    source: "https://www.caranddriver.com/reviews/a15142652/acura-integra-gs-r-archived-long-term-test-review/",
+    protocol: GT1_CD_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 6.9),
+        ("0–100 mph", 19.2),
+        ("quarter-mile elapsed", 15.4),
+        ("quarter-mile final 66-ft average", 92.0),
+        ("top speed", 135.0),
+        ("70–0 mph", 186.0),
+        ("300-ft skidpad", 0.81),
+    ],
+};
+
+const INTEGRA_TYPE_R_TEST: RoadTest = RoadTest {
+    configuration: "1997 US Acura Integra Type R coupe, 1.8 L B18C5, 5MT, 2560 lb curb weight",
+    published: "Car and Driver, March 1997 issue",
+    source: "https://www.caranddriver.com/reviews/a15141504/1997-acura-integra-type-r-archived-test-review/",
+    protocol: GT1_CD_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 6.6),
+        ("0–100 mph", 17.9),
+        ("quarter-mile elapsed", 15.2),
+        ("quarter-mile final 66-ft average", 93.0),
+    ],
+};
+
+const CORVETTE_GRAND_SPORT_MATCH: &str =
+    "same model year, Grand Sport coupe and LT4 six-speed; test car has optional Z51";
+
+const CORVETTE_GRAND_SPORT_TEST: RoadTest = RoadTest {
+    configuration: "1996 US Chevrolet Corvette Grand Sport C4 coupe, LT4, 6MT, Z51 Performance Handling Package",
+    published: "Car and Driver, January 1996 issue",
+    source: "https://www.caranddriver.com/reviews/a45192191/1996-chevrolet-corvette-grand-sport-archive-test/",
+    protocol: GT1_CD_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 5.1),
+        ("0–100 mph", 12.7),
+        ("quarter-mile elapsed", 13.7),
+        ("quarter-mile final 66-ft average", 104.0),
+        ("top speed", 168.0),
+        ("70–0 mph", 164.0),
+        ("300-ft skidpad", 0.89),
+    ],
+};
+
+const CORVETTE_GRAND_SPORT_RT_TEST: RoadTest = RoadTest {
+    configuration: CORVETTE_GRAND_SPORT_TEST.configuration,
+    published: "Road & Track, period Grand Sport road test",
+    source: "https://www.roadandtrack.com/new-cars/reviews/a9823/1996-chevrolet-corvette-grand-sport/",
+    protocol: "Instrumented test with an estimated 3530 lb test weight. Stopping distance is the published minimum. Launch timing, rollout and trap window are unspecified.",
+    endpoints: &[
+        ("0–30 mph", 2.2),
+        ("0–60 mph", 5.2),
+        ("0–100 mph", 12.4),
+        ("quarter-mile elapsed", 13.7),
+        ("quarter-mile final 66-ft average", 105.1),
+        ("60–0 mph", 121.0),
+        ("200-ft skidpad", 0.88),
+    ],
+};
+
+const VIPER_GTS_MATCH: &str =
+    "1997 US production GTS coupe represents the year-unspecified GT1 GTS with matching powertrain";
+
+const VIPER_GTS_MT_TEST: RoadTest = RoadTest {
+    configuration: "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, Michelin Pilot MXX3, 3375 lb curb weight",
+    published: "MotorTrend, May 1997 issue",
+    source: "https://www.motortrend.com/reviews/1997-dodge-viper-gts",
+    protocol: "Instrumented comparison; standing-start timing and trap window are unspecified. The quarter-mile speed and measured terminal speed are separate observations.",
+    endpoints: &[
+        ("0–60 mph", 4.0),
+        ("quarter-mile elapsed", 12.2),
+        ("quarter-mile final 66-ft average", 119.3),
+        ("top speed", 187.3),
+    ],
+};
+
+const VIPER_GTS_CD_TEST: RoadTest = RoadTest {
+    configuration: "1997 US Dodge Viper GTS coupe, 8.0 L V10, 6MT, 3410 lb test car",
+    published: "Car and Driver, July 1997 issue",
+    source: "https://www.caranddriver.com/reviews/a35728264/1997-dodge-viper-gts-vs-porsche-911-turbo-s-vs-acura-nsx-t-comparison-test/",
+    protocol: GT1_CD_PROTOCOL,
+    endpoints: &[
+        ("0–60 mph", 4.0),
+        ("0–100 mph", 8.8),
+        ("quarter-mile elapsed", 12.2),
+        ("quarter-mile final 66-ft average", 118.0),
+        ("top speed", 186.0),
+        ("70–0 mph", 177.0),
+        ("300-ft skidpad", 0.95),
+    ],
+};
+
+const DB7_COUPE_TEST: RoadTest = RoadTest {
+    configuration: "1997 US Aston Martin DB7 coupe, supercharged 3.2 L I6, 5MT, Bridgestone Expedia S-O1, 3804 lb base curb weight",
+    published: "MotorTrend, October 1996 issue",
+    source: "https://www.motortrend.com/reviews/aston-martin-db7-and-db7-volante",
+    protocol: "Instrumented coupe column and 0–30 mph in the test narrative. Exact timing, rollout, trap window and test load are unspecified. The article also supplies separately published static inputs for the simulated profile.",
+    endpoints: &[
+        ("0–30 mph", 2.1),
+        ("0–60 mph", 5.7),
+        ("quarter-mile elapsed", 14.3),
+        ("quarter-mile final 66-ft average", 98.1),
+        ("60–0 mph", 125.0),
+    ],
+};
+
 const VIPER_TEST: RoadTest = RoadTest {
     configuration: "2003 Dodge Viper SRT-10 roadster, 8.3 L V10, 6MT",
     published: "Car and Driver, November 2002 issue",
@@ -454,6 +566,37 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
             "manufacturer claim",
             RANGE_ROVER_UK_MATCH,
         ),
+        "gran-turismo/gt_simulation_hinsn" => (
+            &INTEGRA_GS_R_TEST,
+            "instrumented",
+            "1994 US five-speed GS-R coupe represents the year-unspecified GT1 GS-R",
+        ),
+        "gran-turismo/gt_simulation_hinrn" => (
+            &INTEGRA_TYPE_R_TEST,
+            "instrumented",
+            "US 1997 coupe acceleration proxy; GT1 ratings and gears match the US engine, while SPEC dimensions differ",
+        ),
+        "gran-turismo/gt_simulation_ccrvn" => (
+            match metric {
+                "0–30 mph" | "60–0 mph" | "200-ft skidpad" => &CORVETTE_GRAND_SPORT_RT_TEST,
+                _ => &CORVETTE_GRAND_SPORT_TEST,
+            },
+            "instrumented",
+            CORVETTE_GRAND_SPORT_MATCH,
+        ),
+        "gran-turismo/gt_simulation_dvpgn" => (
+            match metric {
+                "0–100 mph" | "70–0 mph" | "300-ft skidpad" => &VIPER_GTS_CD_TEST,
+                _ => &VIPER_GTS_MT_TEST,
+            },
+            "instrumented",
+            VIPER_GTS_MATCH,
+        ),
+        "gran-turismo/gt_simulation_ld7cn" => (
+            &DB7_COUPE_TEST,
+            "instrumented",
+            "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7",
+        ),
         "gran-turismo-4/gt4_chev0013" => (
             &C4_ZR1_TEST,
             "instrumented",
@@ -601,6 +744,14 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
 
 pub(super) fn additional_reference(id: &str, metric: &str) -> Option<Reference> {
     let (test, model_match) = match (id, metric) {
+        (
+            "gran-turismo/gt_simulation_ccrvn",
+            "0–60 mph" | "0–100 mph" | "quarter-mile elapsed" | "quarter-mile final 66-ft average",
+        ) => (&CORVETTE_GRAND_SPORT_RT_TEST, CORVETTE_GRAND_SPORT_MATCH),
+        (
+            "gran-turismo/gt_simulation_dvpgn",
+            "0–60 mph" | "quarter-mile elapsed" | "quarter-mile final 66-ft average" | "top speed",
+        ) => (&VIPER_GTS_CD_TEST, VIPER_GTS_MATCH),
         ("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", _) => {
             (&C6_REPEAT_TEST, "exact model year, trim and transmission")
         }
@@ -629,6 +780,13 @@ fn test_reference(
 ) -> Option<Reference> {
     let (_, value) = test.endpoints.iter().find(|(name, _)| *name == metric)?;
     let note = match (id, metric) {
+        ("gran-turismo/gt_simulation_hinsn", "top speed")
+        | ("gran-turismo/gt_simulation_ccrvn", "top speed") => Some(
+            "Published measured maximum. The venue, averaging interval and direction treatment are unspecified.",
+        ),
+        ("gran-turismo/gt_simulation_dvpgn", "top speed") => Some(
+            "Published measured maximum. The Car and Driver comparison reports gusts up to 12 mph during its top-speed runs.",
+        ),
         ("gran-turismo-4/gt4_acra0009", _) => Some(
             "The July 2002 test panel labels the car 2002. Its six-speed manual first went on sale in March 2002 for model year 2003 and matches the GT4 donor gearbox. The test car weighed 3481 lb versus the stock model's 3446 lb curb mass.",
         ),
@@ -781,7 +939,47 @@ fn terminal_reference(id: &str) -> Option<Reference> {
 
 #[cfg(test)]
 mod tests {
-    use super::{KMH_PER_MPH, reference};
+    use super::{KMH_PER_MPH, additional_reference, reference};
+
+    #[test]
+    fn gt1_period_tests_scope_their_variants_and_protocols() {
+        let grand_sport = "gran-turismo/gt_simulation_ccrvn";
+        let primary = reference(grand_sport, "0–60 mph").unwrap();
+        let repeat = additional_reference(grand_sport, "0–60 mph").unwrap();
+        assert_eq!((primary.value, repeat.value), (5.1, 5.2));
+        assert_ne!(primary.source, repeat.source);
+        assert!(primary.model_match.contains("optional Z51"));
+        assert_eq!(reference(grand_sport, "60–0 mph").unwrap().value, 121.0);
+        assert_eq!(reference(grand_sport, "70–0 mph").unwrap().value, 164.0);
+        assert!(reference("gran-turismo/gt_simulation_ccrcn", "0–60 mph").is_none());
+
+        let type_r = "gran-turismo/gt_simulation_hinrn";
+        assert!(
+            reference(type_r, "0–60 mph")
+                .unwrap()
+                .model_match
+                .contains("proxy")
+        );
+        assert!(reference(type_r, "70–0 mph").is_none());
+
+        let viper = "gran-turismo/gt_simulation_dvpgn";
+        assert_eq!(reference(viper, "top speed").unwrap().value, 187.3);
+        assert_eq!(
+            additional_reference(viper, "top speed").unwrap().value,
+            186.0
+        );
+        assert!(reference("gran-turismo/gt_simulation_d_pgr", "top speed").is_none());
+
+        let db7 = "gran-turismo/gt_simulation_ld7cn";
+        assert_eq!(reference(db7, "quarter-mile elapsed").unwrap().value, 14.3);
+        assert!(reference(db7, "top speed").is_none());
+        for other in [
+            "gran-turismo/gt_simulation_l_7cn",
+            "gran-turismo/gt_simulation_ld7vn",
+        ] {
+            assert!(reference(other, "0–60 mph").is_none());
+        }
+    }
 
     #[test]
     fn jazz_cvt_uses_only_the_european_se_sport_claims() {
