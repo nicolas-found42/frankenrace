@@ -61,6 +61,7 @@ impl Chassis {
             visible_width_m: 1.8,
             wheelbase_m: self.wheelbase,
             rear_track_m: self.track_rear,
+            steering_lock_rad: STEER_LIMIT_RAD,
             mass_kg: self.mass,
             is_motorcycle: false,
             motorcycle_fuel_l: 0.0,
@@ -333,7 +334,7 @@ fn run(
             input.handwheel_angle,
             &fixture.steering_handwheel_left_right_deg,
         )?;
-        car.steer = angle / STEER_LIMIT_RAD;
+        car.steer = angle / gear.steering_lock_rad;
         car.throttle = input.throttle / 100.0;
         car.brake = input.brake / 100.0;
         let prior_gear = car.dynamics.gear;

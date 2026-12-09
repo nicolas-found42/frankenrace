@@ -8094,7 +8094,8 @@
     "estimated": {
       "drag_area_m2": 0.6,
       "cg_height_m": 0.5,
-      "lateral_mu": 0.9
+      "lateral_mu": 0.9,
+      "steering_lock_rad": 0.59974
     },
     "notes": "Trim is absent from the asset name. Track coupe 6MT is the instrumented comparison. Published curb mass excludes any additional test payload. Radius is nominal unloaded size. EPA 2004 FE015 350Z M6 target road load 43.570, 0, 0.023320 in pound-force/mph units. Trim unspecified. Combined load replaces generic rolling and aerodynamic terms on level asphalt. Lateral friction fitted to the 200 ft skidpad at grip 1. Other maneuvers are comparisons.",
     "references": [
@@ -8102,7 +8103,9 @@
       "https://boredmder.com/FSMs/Nissan/350z/2004/GI.pdf#page=46",
       "https://boredmder.com/FSMs/Nissan/350z/2004/MT.pdf",
       "https://boredmder.com/FSMs/Nissan/350z/2004/RFD.pdf",
-      "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison"
+      "https://www.motortrend.com/reviews/2004-honda-s2000-vs-mazda-rx-8-vs-nissan-350z-compact-sport-coupe-comparison",
+      "https://www.350z.se/fsm/coupe/2004_Coupe%2BRoadster/PS.pdf#page=9",
+      "https://www.centuryu.com/uploads/1/4/4/6/144698822/2004_350z.pdf#page=19"
     ],
     "front_track_m": 1.535,
     "rear_track_m": 1.539,
@@ -8159,7 +8162,17 @@
         }
       ]
     },
-    "gear_count": 6
+    "gear_count": 6,
+    "evidence": {
+      "steering_lock": {
+        "inner_nominal_deg": 38.916666666666664,
+        "outer_nominal_deg": 30.666666666666668,
+        "wheelbase_m": 2.649,
+        "front_track_m": 1.534,
+        "method": "Convert both nominal road-wheel lock angles to ideal rear-axle turning radii, average the radii, then convert to an equivalent front-axle-center angle. The separately implied steering locks are 0.57946 and 0.62130 rad. Tire deformation and loaded alignment are unmeasured.",
+        "source": "https://www.350z.se/fsm/coupe/2004_Coupe%2BRoadster/PS.pdf#page=9"
+      }
+    }
   },
   "gran-turismo-4/gt4_niss0122": {
     "power_kw": 220.65,

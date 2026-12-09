@@ -745,7 +745,9 @@ impl WeekendSim {
                 self.audio.play_countdown_beep(true);
             }
             let gamepad = input.active_gamepad();
-            for car in &mut self.cars {
+            for i in 0..self.cars.len() {
+                let lock = self.car_model_for(self.cars[i].name).running_gear().steering_lock_rad;
+                let car = &mut self.cars[i];
                 if car.is_player && !self.auto_drive {
                     car.steer = gamepad.map_or_else(
                         || f64::from(input.right) - f64::from(input.left),
@@ -755,7 +757,11 @@ impl WeekendSim {
                 car.vx = 0.0;
                 car.vy = 0.0;
                 car.speed = 0.0;
-                car.wheel_angle = lerp(car.wheel_angle, car.steer * 0.48, (dt * 14.0).clamp(0.0, 1.0));
+                car.wheel_angle = lerp(
+                    car.wheel_angle,
+                    car.steer.clamp(-1.0, 1.0) * lock,
+                    (dt * 14.0).clamp(0.0, 1.0),
+                );
             }
             let pedal = self
                 .rt
@@ -1232,7 +1238,7 @@ impl WeekendSim {
                 target_speed,
                 wheelbase,
                 limit,
-                crate::dynamics::STEER_LIMIT_RAD,
+                gear.steering_lock_rad,
                 local_water,
                 forecast_mean,
                 remaining,
@@ -1262,7 +1268,7 @@ impl WeekendSim {
         let rear_share = (1.0 - gear.front_weight) / (1.0 - gear.front_drive_fraction).max(1e-6);
         let driven_grip = (longitudinal_tire_accel / SCALE) * front_share.min(rear_share);
         let lateral_demand = (c_speed / SCALE).powi(2)
-            * (steer * crate::dynamics::STEER_LIMIT_RAD).tan().abs()
+            * (steer * gear.steering_lock_rad).tan().abs()
             / gear.wheelbase_m;
         let lateral_fraction = lateral_demand / (lateral_tire_accel / SCALE);
         let remaining_grip = (1.0 - lateral_fraction.powi(2)).max(0.0).sqrt();

@@ -8,7 +8,7 @@ const GRAVITY: f64 = 9.81;
 const AIR_DENSITY: f64 = 1.225;
 const MAX_SUBSTEP_S: f64 = 1.0 / 240.0;
 const SLIP_SOFT_SPEED: f64 = 2.0;
-/// Maximum road-wheel angle corresponding to a normalized steering command of one.
+/// Default maximum virtual axle-center steering angle.
 pub const STEER_LIMIT_RAD: f64 = 0.46;
 const FRONT_BRAKE_FRACTION: f64 = 0.63;
 const IDLE_RPM: f64 = 850.0;
@@ -90,7 +90,7 @@ pub fn advance(
         drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
         speed_limit_mps,
     };
-    let steer_target = car.steer.clamp(-1.0, 1.0) * STEER_LIMIT_RAD;
+    let steer_target = car.steer.clamp(-1.0, 1.0) * spec.steering_lock_rad;
     for _ in 0..steps {
         car.wheel_angle += (steer_target - car.wheel_angle) * -(-15.0 * step_s).exp_m1();
         step_chassis(
@@ -348,7 +348,12 @@ fn drive_force(
         state.cvt_ratio = None;
         if state.reverse_selected {
             state.rpm = 0.0;
-            return hybrid.reverse_force(speed, throttle, spec.tire_radius_m, spec.drive_efficiency);
+            return hybrid.reverse_force(
+                speed,
+                throttle,
+                spec.tire_radius_m,
+                spec.drive_efficiency,
+            );
         }
         let (force, rpm) = hybrid.drive(speed, throttle);
         state.rpm = rpm;
@@ -595,6 +600,7 @@ mod tests {
             motorcycle_fluids_and_battery_kg: 0.0,
             wheelbase_m: 2.65,
             rear_track_m: 1.55,
+            steering_lock_rad: STEER_LIMIT_RAD,
             length_m: 4.25,
             width_m: 1.85,
             visible_width_m: 1.85,

@@ -21,6 +21,8 @@ pub struct RunningGear {
     pub visible_width_m: f64,
     pub wheelbase_m: f64,
     pub rear_track_m: f64,
+    /// Maximum virtual front axle-center steering angle in radians.
+    pub steering_lock_rad: f64,
     pub mass_kg: f64,
     pub is_motorcycle: bool,
     pub motorcycle_fuel_l: f64,
@@ -67,6 +69,7 @@ struct Fields {
     width_with_mirrors_m: Option<f64>,
     wheelbase_m: Option<f64>,
     rear_track_m: Option<f64>,
+    steering_lock_rad: Option<f64>,
     mass_kg: Option<f64>,
     motorcycle_fuel_l: Option<f64>,
     motorcycle_fluids_and_battery_kg: Option<f64>,
@@ -147,6 +150,7 @@ impl RunningGear {
             motorcycle_fluids_and_battery_kg: 0.0,
             wheelbase_m: car.length_m * 0.60,
             rear_track_m: 0.0,
+            steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
             front_weight: 0.52,
             cg_height_m: 0.50,
             front_drive_fraction: 0.0,
@@ -292,6 +296,12 @@ impl RunningGear {
         );
         if let Some(load) = f.road_load {
             self.road_load = Some(load);
+        }
+        if let Some(lock) = f
+            .steering_lock_rad
+            .filter(|lock| *lock > 0.0 && *lock < std::f64::consts::FRAC_PI_2)
+        {
+            self.steering_lock_rad = lock;
         }
         if let Some(cvt) = f.cvt.filter(|range| {
             range.min_ratio.is_finite()

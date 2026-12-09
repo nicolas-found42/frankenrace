@@ -5,7 +5,7 @@ mod vehicle_test_references;
 use frankenrace_runtimes::Runtimes;
 use frankenrace_sim::{
     CAR_DEFS, CarState, WORLD_UNITS_PER_METER, car_catalog,
-    dynamics::advance,
+    dynamics::{STEER_LIMIT_RAD, advance},
     physics::{create_car, norm_angle},
     vehicle::CvtRange,
 };
@@ -110,6 +110,7 @@ struct Skidpad {
     max_speed_mps: f64,
     turn_sign: f64,
     yaw_damping: f64,
+    steering_scale: f64,
     trace_name: &'static str,
 }
 
@@ -206,6 +207,7 @@ struct Report<'a> {
     car_id: &'a str,
     dt_s: f64,
     physical_profile: &'static str,
+    steering_lock_rad: f64,
     rpm_source: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     cvt_forward_ratio: Option<CvtRange>,
@@ -398,6 +400,7 @@ fn run(
             max_speed_mps: 24.0,
             turn_sign: 1.0,
             yaw_damping: 0.0,
+            steering_scale: STEER_LIMIT_RAD / gear.steering_lock_rad,
             trace_name: "skidpad",
         },
     )?;
@@ -451,6 +454,7 @@ fn run(
                     max_speed_mps: 30.0,
                     turn_sign,
                     yaw_damping: 0.4,
+                    steering_scale: STEER_LIMIT_RAD / gear.steering_lock_rad,
                     trace_name,
                 },
             )
@@ -484,6 +488,7 @@ fn run(
         car_id: id,
         dt_s: dt,
         physical_profile: gear.source,
+        steering_lock_rad: gear.steering_lock_rad,
         rpm_source: if gear.hybrid.is_some() {
             "estimated engine rpm from Toyota power-split envelope"
         } else if gear.electric_drive {
@@ -603,10 +608,10 @@ fn skidpad(
             steer_integral = (steer_integral + pad.turn_sign * 0.018 * radial_error * dt)
                 .clamp(steer_limits.0, steer_limits.1);
             let target_yaw_rate = pad.turn_sign * before.speed / pad.radius_m;
-            car.steer = (steer_integral
+            let steering_demand = steer_integral
                 + 2.1 * norm_angle(target_course - course)
-                + pad.yaw_damping * (target_yaw_rate - car.ang_vel))
-                .clamp(-1.0, 1.0);
+                + pad.yaw_damping * (target_yaw_rate - car.ang_vel);
+            car.steer = (steering_demand * pad.steering_scale).clamp(-1.0, 1.0);
             let speed_error = target - before.speed;
             speed_integral = (speed_integral + 0.24 * speed_error * dt).clamp(-0.3, 1.0);
             let effort = 0.55 * speed_error + speed_integral;
@@ -742,10 +747,102 @@ fn main() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::*;
 
+    const NISSAN_FRONT_TRACK_M: f64 = 1.534;
+
     fn initial_car() -> CarState {
         let mut runtimes = Runtimes::new(None).expect("load default track");
         let track = runtimes.build_track();
         create_car(&track, CAR_DEFS[3], 0)
+    }
+
+    fn turning_paths(
+        initial: &CarState,
+        spec: &frankenrace_sim::vehicle::RunningGear,
+        direction: f64,
+    ) -> [f64; 2] {
+        const DT: f64 = 1.0 / 240.0;
+        let mut car = initial.clone();
+        (car.x, car.y, car.angle) = (0.0, 0.0, 0.0);
+        car.steer = direction;
+        car.vx = WORLD_UNITS_PER_METER;
+        car.speed = car.vx;
+        car.v_fwd = car.vx;
+        let mut integral = 0.0;
+        let mut sweep = 0.0;
+        let mut lengths = [0.0; 2];
+        let points = |car: &CarState| {
+            let (sin, cos) = car.angle.sin_cos();
+            let state = State::read(car);
+            let rear = -spec.front_weight * spec.wheelbase_m;
+            let front = (1.0 - spec.front_weight) * spec.wheelbase_m;
+            let outside = -direction * NISSAN_FRONT_TRACK_M / 2.0;
+            [
+                (state.x + rear * cos, state.y + rear * sin),
+                (
+                    state.x + front * cos - outside * sin,
+                    state.y + front * sin + outside * cos,
+                ),
+            ]
+        };
+
+        for tick in 0..(60 * 240) {
+            let before = points(&car);
+            let heading = car.angle;
+            let speed_error = 1.0 - State::read(&car).speed;
+            integral = (integral + 0.4 * speed_error * DT).clamp(-0.2, 0.6);
+            let effort = integral + 0.55 * speed_error;
+            car.throttle = effort.clamp(0.0, 1.0);
+            car.brake = (-effort).clamp(0.0, 1.0);
+            advance(&mut car, spec, 1.0, false, 0.0, f64::INFINITY, DT);
+            if tick < 12 * 240 {
+                continue;
+            }
+
+            assert!(speed_error.abs() < 0.005);
+            assert!((car.wheel_angle - direction * spec.steering_lock_rad).abs() < 1e-9);
+            let step = direction * norm_angle(car.angle - heading);
+            assert!(step > 0.0);
+            let fraction = ((TAU - sweep) / step).min(1.0);
+            for (length, (a, b)) in lengths.iter_mut().zip(before.into_iter().zip(points(&car))) {
+                *length += (b.0 - a.0).hypot(b.1 - a.1) * fraction;
+            }
+            sweep += step;
+            if sweep >= TAU {
+                return lengths.map(|length| length / TAU);
+            }
+        }
+        panic!("fixed-steer test did not complete a full circle")
+    }
+
+    #[test]
+    fn measured_350z_steering_lock_matches_low_speed_turn_geometry() {
+        let initial = initial_car();
+        let mut spec = car_catalog().by_id(NISSAN).unwrap().running_gear();
+        let calibrated = spec.steering_lock_rad;
+        assert!((calibrated - 0.59974).abs() < 0.00001);
+        for lock in [STEER_LIMIT_RAD, calibrated] {
+            spec.steering_lock_rad = lock;
+            let rear_geometric = spec.wheelbase_m / lock.tan();
+            let outer_geometric = spec
+                .wheelbase_m
+                .hypot(rear_geometric + NISSAN_FRONT_TRACK_M / 2.0);
+            let counterclockwise = turning_paths(&initial, &spec, 1.0);
+            let clockwise = turning_paths(&initial, &spec, -1.0);
+            for (radii, direction) in [(counterclockwise, "CCW"), (clockwise, "CW")] {
+                let [rear_radius, outer_radius] = radii;
+                println!(
+                    "{lock:.5} rad {direction}: rear radius {rear_radius:.4}/{rear_geometric:.4} m; \
+                     outer front tire center diameter {:.4}/{:.4} m (integrated/geometric)",
+                    2.0 * outer_radius,
+                    2.0 * outer_geometric,
+                );
+                assert!((rear_radius - rear_geometric).abs() < 0.08);
+                assert!((outer_radius - outer_geometric).abs() < 0.08);
+            }
+            for (ccw, cw) in counterclockwise.into_iter().zip(clockwise) {
+                assert!((ccw - cw).abs() < 1e-8);
+            }
+        }
     }
 
     #[test]
