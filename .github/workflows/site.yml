@@ -32,7 +32,9 @@ jobs:
       - name: Install Trunk
         uses: jetli/trunk-action@v0.4.0
       - name: Build Rust + Vello WebGPU bundle for GitHub Pages
-        run: trunk build --release
+        run: |
+          mkdir -p target/trunk-dist
+          trunk build --release
       - name: Validate handbook, language manifest, and retained routes
         run: python3 -O scripts/check-docs.py
       - name: Stage GitHub Pages site
