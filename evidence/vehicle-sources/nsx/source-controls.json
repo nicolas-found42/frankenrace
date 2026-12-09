@@ -1,0 +1,39 @@
+{
+  "sources": {
+    "jp_1990_spec": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-036.html",
+    "jp_1990_engine": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-013.html",
+    "jp_1990_aero": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-031.html",
+    "jp_1995_tech": "https://www.honda.co.jp/factbook/auto/NSX/19950308/ns95-009.html",
+    "jp_1995_timeline": "https://www.honda.co.jp/factbook/auto/NSX/19950308/ns95-002.html",
+    "jp_type_r": "https://www.honda.co.jp/auto-archive/nsx/2001/shogenR93.html",
+    "us_1991_spec": "https://acuranews.com/en-US/releases/1991-acura-nsx-specifications"
+  },
+  "jp_type_approval": {
+    "body": "base fixed-roof E-NA1, 5MT",
+    "metric_power_ps": 280,
+    "power_rpm": 7300,
+    "torque_kgf_m": 30,
+    "torque_rpm": 5400,
+    "length_m": 4.43,
+    "width_m": 1.81,
+    "height_m": 1.17,
+    "wheelbase_m": 2.53,
+    "rear_track_m": 1.53,
+    "front_track_m": 1.51,
+    "mass_kg": 1350,
+    "ratios": [3.071, 1.952, 1.4, 1.033, 0.771],
+    "final_drive": 4.062,
+    "reverse_ratio": 3.186,
+    "tach_redzone_rpm": 8000,
+    "drag_area_m2": 0.57,
+    "drag_coefficient": 0.32,
+    "fuel_cutoff_rpm": null,
+    "road_speed_limiter_mps": null
+  },
+  "negative_checks": {
+    "jp_1990_4at": {"metric_power_ps": 265, "power_rpm": 6800, "ratios": [2.611, 1.466, 1.025, 0.777], "final_drive": 4.066},
+    "jp_1995_open_roof_5mt": {"mass_kg": 1400, "ratios": [3.071, 1.952, 1.4, 1.033, 0.771], "final_drive": 4.062},
+    "jp_1992_type_r_5mt": {"mass_kg": 1230, "ratios": [3.071, 1.952, 1.4, 1.033, 0.771], "final_drive": 4.235},
+    "us_1991_5mt": {"sae_power_hp": 270, "power_rpm": 7100, "torque_lb_ft": 210, "torque_rpm": 5300, "ratios": [3.071, 1.727, 1.23, 0.967, 0.771], "final_drive": 4.062, "tach_redzone_rpm": 8000, "fuel_cutoff_rpm": 8300}
+  }
+}

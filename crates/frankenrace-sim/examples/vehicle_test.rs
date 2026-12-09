@@ -53,8 +53,8 @@ Test mass sets total operating mass, including modeled occupants and fluids. An 
 static front weight fraction sets the longitudinal CG for that condition. The existing
 CG height, inertia model, axle hardware, tires and road-load coefficients still apply.
 Launch: full throttle from rest using native shifts, timed from the first command
-with zero rollout. The runner interpolates quarter-mile exit speed and speed-trap
-line crossings. It reports time to travel 1 ft and the average speed over the final
+with zero rollout. The runner interpolates the 400 m finish, quarter-mile exit speed
+and speed-trap line crossings. It reports time to travel 1 ft and the average speed over the final
 66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the
 first foot of motion when the published panel specifies this convention. A documented
 3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep
@@ -572,6 +572,7 @@ fn run(
     let mut times = [None; 6];
     let mut quarter = None;
     let mut trap_entry_s = None;
+    let mut standing_400_m_s = None;
     let mut brake_start = [None, None, None, None];
     let mut prebrake_start = None;
     let mut rolling_times = [None; 2];
@@ -616,20 +617,21 @@ fn run(
         {
             prebrake_start = Some(brake_from(&car, PREBRAKE_SPEED_MPS));
         }
-        if let (None, Some(fraction)) = (time_to_one_foot_s, rising_crossing(last.x, now.x, FOOT_M))
-        {
-            time_to_one_foot_s = Some(time - (1.0 - fraction) * dt);
+        for (crossing, distance_m) in [
+            (&mut time_to_one_foot_s, FOOT_M),
+            (&mut trap_entry_s, QUARTER_MILE_M - TRAP_LENGTH_M),
+            (&mut standing_400_m_s, 400.0),
+        ] {
+            if crossing.is_none()
+                && let Some(fraction) = rising_crossing(last.x, now.x, distance_m)
+            {
+                *crossing = Some(time - (1.0 - fraction) * dt);
+            }
         }
         if time_to_three_mph_s.is_none()
             && let Some(fraction) = rising_crossing(last.speed, now.speed, 3.0 * MPH)
         {
             time_to_three_mph_s = Some(time - (1.0 - fraction) * dt);
-        }
-        if let (None, Some(fraction)) = (
-            trap_entry_s,
-            rising_crossing(last.x, now.x, QUARTER_MILE_M - TRAP_LENGTH_M),
-        ) {
-            trap_entry_s = Some(time - (1.0 - fraction) * dt);
         }
         if let (None, Some(fraction)) = (quarter, rising_crossing(last.x, now.x, QUARTER_MILE_M)) {
             quarter = Some((
@@ -717,6 +719,7 @@ fn run(
                 .zip(rolling_times[1])
                 .map(|(start, end)| end - start),
         ),
+        metric("standing 400 m", "s", standing_400_m_s),
         metric("quarter-mile elapsed", "s", quarter.map(|(time, _)| time)),
         metric(
             "quarter-mile exit speed",
@@ -1309,6 +1312,26 @@ mod tests {
                 .iter()
                 .all(|name| reference("gran-turismo-4/gt4_ford0011", name).is_none())
         );
+    }
+
+    #[test]
+    fn standing_400_metres_finishes_before_the_quarter_mile() {
+        let mut initial = initial_car();
+        (initial.x, initial.y, initial.angle) = (0.0, 0.0, 0.0);
+        let report = run(
+            "gran-turismo-4/gt4_hond0073",
+            &initial,
+            RunOptions::default(),
+            &mut None,
+        )
+        .unwrap();
+        let value = |name| {
+            report.metrics.iter().find(|m| m.name == name).unwrap().value.unwrap()
+        };
+        let delta_s = value("quarter-mile elapsed") - value("standing 400 m");
+        let exit_mps = value("quarter-mile exit speed") * MPH;
+        // The NSX is accelerating over the final 2.336 m of this run.
+        assert!((delta_s * exit_mps - (QUARTER_MILE_M - 400.0)).abs() < 0.01);
     }
 
     #[test]

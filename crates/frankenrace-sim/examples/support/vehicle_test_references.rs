@@ -81,6 +81,14 @@ const S2000_CAR_AND_DRIVER: RoadTest = RoadTest {
     endpoints: &[("0–100 mph", 16.4)],
 };
 
+const NSX_JAPAN_LAUNCH: RoadTest = RoadTest {
+    configuration: "1990 Japanese-market Honda NSX E-NA1 fixed-roof coupe, C30A, five-speed manual",
+    published: "Honda Japan NSX launch factbook, September 1990",
+    source: "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-013.html",
+    protocol: "Honda reports standing 0–100 km/h and standing 400 m for the five-speed. Test load, rollout, surface and weather are unspecified.",
+    endpoints: &[("0–100 km/h", 5.5), ("standing 400 m", 13.6)],
+};
+
 const PRIUS_THS_TEST: RoadTest = RoadTest {
     configuration: "2002 US Toyota Prius sedan, first-generation THS",
     published: "MotorTrend, High-Mileage Hybrids",
@@ -640,6 +648,11 @@ pub(super) fn reference(id: &str, metric: &str) -> Option<Reference> {
         return Some(claim);
     }
     let (test, kind, model_match) = match id {
+        "gran-turismo-4/gt4_hond0073" => (
+            &NSX_JAPAN_LAUNCH,
+            "manufacturer claim",
+            "exact Japanese-market 1990 Honda NSX five-speed coupe",
+        ),
         "gran-turismo-4/gt4_acra0009" => (
             &ACURA_CL_TEST,
             "instrumented",
@@ -1171,6 +1184,26 @@ mod tests {
             "gran-turismo/gt_simulation_ld7vn",
         ] {
             assert!(reference(other, "0–60 mph").is_none());
+        }
+    }
+
+    #[test]
+    fn jdm_nsx_launch_uses_the_exact_coupe_and_metric_distance() {
+        let nsx = "gran-turismo-4/gt4_hond0073";
+        let speed = reference(nsx, "0–100 km/h").unwrap();
+        let distance = reference(nsx, "standing 400 m").unwrap();
+        assert_eq!((speed.value, distance.value), (5.5, 13.6));
+        assert_eq!(speed.kind, "manufacturer claim");
+        assert_eq!(distance.kind, "manufacturer claim");
+        assert_eq!(speed.source, distance.source);
+        assert!(reference(nsx, "quarter-mile elapsed").is_none());
+        for other in [
+            "gran-turismo-4/gt4_hond0074",
+            "gran-turismo-4/gt4_hond0037",
+            "gran-turismo-4/gt4_acra0003",
+            "gran-turismo/gt_simulation_hnsxn",
+        ] {
+            assert!(reference(other, "standing 400 m").is_none());
         }
     }
 

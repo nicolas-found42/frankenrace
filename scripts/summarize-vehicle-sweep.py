@@ -16,6 +16,7 @@ METRICS = (
     ("0–100 km/h", "s", "zero_to_100_kmh_s"),
     ("80–120 km/h", "s", "rolling_80_to_120_kmh_s"),
     ("0–100 mph", "s", "zero_to_100_mph_s"),
+    ("standing 400 m", "s", "standing_400_m_s"),
     ("quarter-mile elapsed", "s", "quarter_mile_s"),
     ("quarter-mile exit speed", "mph", "quarter_mile_exit_mph"),
     ("quarter-mile final 66-ft average", "mph", "quarter_mile_final_66_ft_mph"),
@@ -87,6 +88,7 @@ MODEL_SCOPES = {
     "US launch coupe with matching supercharged six and five-speed manual represents the year-unspecified GT1 DB7":
         "representative_configuration",
     "exact model year, trim and transmission": "same_configuration",
+    "exact Japanese-market 1990 Honda NSX five-speed coupe": "same_configuration",
     "same US model year, Northstar 4.6 L and five-speed automatic": "same_configuration",
     "same model year, LS7 Z06 trim and six-speed manual": "same_configuration",
     "same US model year and powertrain configuration": "same_configuration",
