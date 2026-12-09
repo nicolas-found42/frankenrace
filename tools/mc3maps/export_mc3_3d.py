@@ -62,37 +62,76 @@ def ensure_tools_path() -> None:
             sys.path.insert(0, p)
 
 
+_PSMT4_CT32_CACHE: dict[tuple[int, int], tuple[tuple[int, ...], tuple[int, ...]]] = {}
+
+
+def _psmt4_ct32_order(width: int, height: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Cached exact PCSX2 GS PSMCT32-upload -> PSMT4-sample nibble permutation table."""
+    key = (width, height)
+    cached = _PSMT4_CT32_CACHE.get(key)
+    if cached is not None:
+        return cached
+    from ps2_texture_indices import _xor_basis
+
+    block32 = (
+        0, 1, 4, 5, 16, 17, 20, 21,
+        2, 3, 6, 7, 18, 19, 22, 23,
+        8, 9, 12, 13, 24, 25, 28, 29,
+        10, 11, 14, 15, 26, 27, 30, 31,
+    )
+    col32 = (
+        0, 1, 4, 5, 8, 9, 12, 13,
+        2, 3, 6, 7, 10, 11, 14, 15,
+    )
+    block4 = (
+        0, 2, 8, 10,
+        1, 3, 9, 11,
+        4, 6, 12, 14,
+        5, 7, 13, 15,
+        16, 18, 24, 26,
+        17, 19, 25, 27,
+        20, 22, 28, 30,
+        21, 23, 29, 31,
+    )
+    uw, uh = width // 2, height // 4
+    dbw = max(1, uw // 64)
+    vram_map: dict[int, int] = {}
+    for y in range(uh):
+        for x in range(uw):
+            page = (y // 32) * dbw + (x // 64)
+            blk = block32[((y % 32) // 8) * 8 + ((x % 64) // 8)]
+            col = (y % 8) // 2
+            cw = col32[((y % 8) % 2) * 8 + (x % 8)]
+            word_addr = page * 2048 + blk * 64 + col * 16 + cw
+            src_byte = (y * uw + x) * 4
+            for k in range(4):
+                vram_map[word_addr * 4 + k] = src_byte + k
+
+    tbw = max(2, width // 64)
+    pages_wide = (tbw * 64) // 128
+    byte_idx = []
+    shift_bits = []
+    for y in range(height):
+        for x in range(width):
+            page = (y // 128) * pages_wide + (x // 128)
+            blk = block4[((y % 128) // 16) * 4 + ((x % 128) // 32)]
+            col_nib = _xor_basis((x % 32) | ((y % 16) << 5), (8, 32, 64, 2, 4, 16, 65, 192, 256))
+            nib_addr = page * 16384 + blk * 512 + col_nib
+            byte_idx.append(vram_map.get(nib_addr >> 1, 0))
+            shift_bits.append((nib_addr & 1) * 4)
+    res = (tuple(byte_idx), tuple(shift_bits))
+    _PSMT4_CT32_CACHE[key] = res
+    return res
+
+
 def unswizzle4_ps2(src: bytes, w: int, h: int) -> bytes:
-    """Fast PS2 PSMT4 4-bit texture unswizzle (matching bake_maps.py)."""
-    n = w * h
-    out = bytearray(n)
-    # Unpack nibbles first
-    nib = bytearray(n)
-    for i, b in enumerate(src[: n // 2]):
-        nib[i * 2] = b & 0x0F
-        nib[i * 2 + 1] = (b >> 4) & 0x0F
-    if w < 16 or h < 8:
-        return bytes(nib)
-    # Standard PS2 PSMT4 unswizzle
-    for y in range(h):
-        page_y = y // 32
-        ly = y & 31
-        block_y = ly // 4
-        py = ly & 3
-        for x in range(w):
-            page_x = x // 64
-            lx = x & 63
-            block_x = lx // 16
-            px = lx & 15
-            addr = (
-                (page_y * (w // 64) + page_x) * 2048
-                + (block_y * 4 + block_x) * 64
-                + py * 16
-                + px
-            )
-            if addr < n:
-                out[y * w + x] = nib[addr]
-    return bytes(out)
+    """Unswizzle MC3 PS2 PSMT4 uploaded as packed PSMCT32 (w/2 x h/4) -> 1 byte/pixel (0..15)."""
+    ensure_tools_path()
+    if w >= 16 and h >= 16 and (w % 16) == 0 and (h % 16) == 0:
+        b_idx, shifts = _psmt4_ct32_order(w, h)
+        n_src = len(src)
+        return bytes((src[bi] >> sh) & 15 if bi < n_src else 0 for bi, sh in zip(b_idx, shifts))
+    return bytes(n for b in src for n in (b & 15, b >> 4))[: w * h]
 
 
 def parse_global_lighting(arc, iso_code: str) -> list[tuple[float, float, float]]:
@@ -311,6 +350,7 @@ def export_city(iso_path: pathlib.Path, city: dict, force: bool) -> None:
 
     # Lazy texture decoder -> packs unique RGBA8 textures into `textures` list
     textures: list[tuple[int, int, bytes]] = []
+    tex_has_alpha: list[bool] = []
     mat_to_tex: dict[int, tuple[int, int, tuple[int, int, int, int]]] = {}
 
     def resolve_material(ti: int) -> tuple[int, int, tuple[int, int, int, int]]:
@@ -378,6 +418,8 @@ def export_city(iso_path: pathlib.Path, city: dict, force: bool) -> None:
         else:
             tex_idx = len(textures)
             textures.append((w, h, rgba))
+            has_cut = any(rgba[k] < 120 for k in range(3, len(rgba), 16))
+            tex_has_alpha.append(has_cut)
             res = (tex_idx, hv, tint)
         mat_to_tex[ti] = res
         return res
@@ -481,8 +523,8 @@ def export_city(iso_path: pathlib.Path, city: dict, force: bool) -> None:
     # Group -> list of packed 44-byte WorldVertex tuples (unindexed per-tri for crisp flat/face normals,
     # or shared per-vertex with accumulated smooth normals — we compute face normals per triangle
     # and accumulate smooth normals on shared vertices within each draw batch!).
-    # Key: (bucket, tex_idx) -> [verts_list, norms_list, uvs_list, cols_list, flags_val, indices_list]
-    grouped: dict[tuple[int, int], list] = {}
+    # Key: (bucket, tex_idx, flags) -> [verts_list, norms_list, uvs_list, cols_list, flags_val, indices_list]
+    grouped: dict[tuple[int, int, int], list] = {}
     road_cells_4m: set[tuple[int, int]] = set()
     sb_tri_counts = defaultdict(int)
 
@@ -495,19 +537,22 @@ def export_city(iso_path: pathlib.Path, city: dict, force: bool) -> None:
                 bucket = 5
             else:
                 bucket = sb
+            has_cut = tex_idx < len(tex_has_alpha) and tex_has_alpha[tex_idx]
             flags = bucket & 7
-            if hv == 0x7A1EF8:
-                flags |= 16  # native MC3 specular-alpha (opaque glass/chrome/buildings even in sb=4!)
+            # Only opaque/road meshes use MC3 0x7A1EF8 alpha as specular mask;
+            # sb=4 cutout foliage/trees/weeds/fences use alpha for transparency cutout!
+            if hv == 0x7A1EF8 and bucket != 4:
+                flags |= 16  # native MC3 specular-alpha
             if bucket == 3:
                 flags |= 32  # emissive neon boost
-            if hv == 0x7A1FC8:
+            if (hv == 0x7A1FC8 and has_cut) or (bucket == 4 and has_cut):
                 flags |= 64  # explicit alpha-cutout decal/wire/foliage
 
-            g = grouped.get((bucket, tex_idx))
+            g = grouped.get((bucket, tex_idx, flags))
             if g is None:
                 # [pos_list, nrm_acc_list, uv_list, col_list, flags, idx_list]
                 g = [[], [], [], [], flags, []]
-                grouped[(bucket, tex_idx)] = g
+                grouped[(bucket, tex_idx, flags)] = g
             gp, gn, guv, gcol, _, gidx = g
             off = len(gp)
 
@@ -600,7 +645,7 @@ def export_city(iso_path: pathlib.Path, city: dict, force: bool) -> None:
     total_verts = 0
     total_indices = 0
 
-    for (bucket, tex_idx), (gp, gn, guv, gcol, flags, gidx) in sorted(grouped.items()):
+    for (bucket, tex_idx, _flags_k), (gp, gn, guv, gcol, flags, gidx) in sorted(grouped.items()):
         if not gidx:
             continue
         v_base = total_verts
