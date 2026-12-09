@@ -93,6 +93,8 @@ The [window selector](../scripts/stanford/select_stanford_004_windows.py) scans 
 
 The [fit script](../scripts/stanford/fit_stanford_004.py) derives slip angles from measured steering, speed and yaw rate. It fits the two slopes and one lateral force limit against measured lateral acceleration and differentiated yaw rate, using the measured chassis mass, front axle load and wheelbase and the replay's estimated yaw inertia and CG height. The nominal fit had a scaled local Jacobian condition number of 2.39 and reached no bounds. Two of four starts settled at higher costs. Leaving out a training turn put the front slope between 13.68 and 20.51 rad⁻¹. A smooth saturation law returned 20.68 and 21.89 rad⁻¹ with a limit of 1.195. The values are therefore specific to this clipped-force model and three right-turn windows. The Python diagnostic conditions on recorded forward speed and acceleration. The Rust evaluation below runs both frozen fixtures using driver inputs and the ordinary forward solver.
 
+![Two measured and simulated Grand Sport trajectories in metres, with the same local-axis scale. Endpoint errors fall from 4.04 to 2.08 metres in session 02 and from 4.46 to 2.41 metres in session 01. The lower panels show signed lateral speed errors through each two-second pass.](stanford-replay-comparison.png)
+
 | Metric | Session 02 default | Session 02 fit | Session 01 default | Session 01 fit |
 |---|---:|---:|---:|---:|
 | Final position error (m) | 4.035 | 2.076 | 4.463 | 2.407 |
@@ -107,15 +109,24 @@ The [fit script](../scripts/stanford/fit_stanford_004.py) derives slip angles fr
 
 The fit reduced final position error by about 2 m on each test while the first pass's longitudinal acceleration and the second pass's heading became less accurate. The second pass's heading RMSE rose from 1.180° to 3.181°. Each run reported zero shifts. Driver, car and test corner are shared across both holdouts. Coverage of other drivers, opposite steering, other corners and tire conditions remains unmeasured.
 
-Both modes run offline using the checked-in fixtures.
+Both modes run offline using the checked-in fixtures. The commands below also write the four CSV files used in the comparison figure.
 
 ```sh
-for fixture in stanford-grandsport stanford-grandsport-same-turn-holdout; do
-  cargo run -q -p frankenrace-sim --example stanford_replay -- \
-    --input "evidence/fixtures/$fixture.json"
-  cargo run -q -p frankenrace-sim --example stanford_replay -- \
-    --input "evidence/fixtures/$fixture.json" --empirical-tires
+trace_dir=$(mktemp -d)
+for pass in grandsport grandsport-same-turn-holdout; do
+  cargo run -q --locked -p frankenrace-sim --example stanford_replay -- \
+    --input "evidence/fixtures/stanford-$pass.json" \
+    --trace-csv "$trace_dir/$pass-default.csv"
+  cargo run -q --locked -p frankenrace-sim --example stanford_replay -- \
+    --input "evidence/fixtures/stanford-$pass.json" --empirical-tires \
+    --trace-csv "$trace_dir/$pass-empirical.csv"
 done
+```
+
+With Matplotlib 3.11.2 installed in your Python environment, regenerate the PNG directly from the CSVs. The plotting script reads the measured coordinates and signed residuals from the replay output and computes the endpoint distances from the final coordinates.
+
+```sh
+python3 scripts/stanford/plot_held_out_replay.py "$trace_dir" /tmp/stanford-replay-comparison.png
 ```
 
 Rebuilding the fit is optional. It uses Python 3.13, NumPy 2.5.5 and SciPy 1.18.1. Fetching the source ranges uses curl 8.4 or later and downloads about 98 MB into a temporary directory. The selector fails on unexpected HTTP range, byte count or digest. The fitter verifies the pinned source digests and 100 Hz row continuity before estimating parameters. Both commands can use the verified cache on subsequent runs.
