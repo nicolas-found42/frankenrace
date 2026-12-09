@@ -29,6 +29,8 @@ The compiled chassis width is **1.904 m** excluding mirrors, visual width is **2
 
 ### Five additional US production vehicles
 
+The source scan covered 193 original assemblies from three games. The six matched factory controls and the cross-game Impala comparison quantify the limits of measuring height from geometry. [Original models and method comparison](other-games.md)
+
 | Catalog vehicle | Published height | Basis |
 | --- | ---: | --- |
 | Ford Racing 2 MY2002 Crown Victoria | 1.44272 m | Ford's 56.8 in curb height for the regular-wheelbase retail sedan |

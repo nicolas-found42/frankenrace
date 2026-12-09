@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "catalog_ids": 1262,
-  "catalog_ids_with_references": 40,
-  "catalog_ids_without_references": 1222,
-  "sources": 55,
-  "published_observations": 213,
+  "catalog_ids_with_references": 41,
+  "catalog_ids_without_references": 1221,
+  "sources": 56,
+  "published_observations": 215,
   "dt_s_counts": {
     "0.008333333333333333": 1262
   },
@@ -39,7 +39,7 @@
       "run": 1262,
       "available": 1256,
       "unavailable": 6,
-      "with_reference": 7
+      "with_reference": 8
     },
     "80–120 km/h": {
       "unit": "s",
@@ -47,6 +47,13 @@
       "available": 1249,
       "unavailable": 13,
       "with_reference": 2
+    },
+    "standing 400 m": {
+      "unit": "s",
+      "run": 1262,
+      "available": 1260,
+      "unavailable": 2,
+      "with_reference": 1
     },
     "quarter-mile elapsed": {
       "unit": "s",
@@ -212,11 +219,11 @@
       "scored_comparisons": 208
     },
     "manufacturer claim": {
-      "catalog_ids": 6,
-      "sources": 6,
-      "published_observations": 13,
-      "comparisons": 13,
-      "scored_comparisons": 13
+      "catalog_ids": 7,
+      "sources": 7,
+      "published_observations": 15,
+      "comparisons": 15,
+      "scored_comparisons": 15
     },
     "manufacturer test": {
       "catalog_ids": 5,
@@ -256,11 +263,11 @@
       "scored_comparisons": 9
     },
     "published_claim": {
-      "catalog_ids": 6,
-      "sources": 6,
-      "published_observations": 13,
-      "comparisons": 13,
-      "scored_comparisons": 13
+      "catalog_ids": 7,
+      "sources": 7,
+      "published_observations": 15,
+      "comparisons": 15,
+      "scored_comparisons": 15
     },
     "published_estimate": {
       "catalog_ids": 1,
@@ -307,11 +314,11 @@
       "scored_comparisons": 41
     },
     "same_configuration": {
-      "catalog_ids": 11,
-      "sources": 18,
-      "published_observations": 65,
-      "comparisons": 70,
-      "scored_comparisons": 70
+      "catalog_ids": 12,
+      "sources": 19,
+      "published_observations": 67,
+      "comparisons": 72,
+      "scored_comparisons": 72
     },
     "same_road_model_donor_inputs": {
       "catalog_ids": 11,
@@ -777,9 +784,9 @@
         "published_observations": 1,
         "catalog_ids": 1,
         "asset_comparisons": 1,
-        "mean_signed_error": 1.7675174554980515,
-        "mean_absolute_error": 1.7675174554980515,
-        "largest_asset_absolute_error": 1.7675174554980515
+        "mean_signed_error": 1.8717653476749234,
+        "mean_absolute_error": 1.8717653476749234,
+        "largest_asset_absolute_error": 1.8717653476749234
       },
       "200-ft skidpad": {
         "unit": "g",
@@ -831,36 +838,36 @@
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.5047206187801176,
-        "mean_absolute_error": 1.5047206187801176,
-        "largest_asset_absolute_error": 1.8350875425963604
+        "mean_signed_error": -1.569819485501661,
+        "mean_absolute_error": 1.569819485501661,
+        "largest_asset_absolute_error": 1.911362302998211
       },
       "80–120 km/h from gear 4": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.6462966663012808,
-        "mean_absolute_error": 1.6462966663012808,
-        "largest_asset_absolute_error": 2.7778899786047386
+        "mean_signed_error": -1.7701601950986476,
+        "mean_absolute_error": 1.7701601950986476,
+        "largest_asset_absolute_error": 2.9297867542688003
       },
       "80–120 km/h from gear 5": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.3304942583727142,
-        "mean_absolute_error": 1.3304942583727142,
-        "largest_asset_absolute_error": 2.09853779562248
+        "mean_signed_error": -1.5797166510507763,
+        "mean_absolute_error": 1.5797166510507763,
+        "largest_asset_absolute_error": 2.434374467968601
       },
       "80–120 km/h from gear 6": {
         "unit": "s",
         "published_observations": 2,
         "catalog_ids": 2,
         "asset_comparisons": 2,
-        "mean_signed_error": -1.347101556113194,
-        "mean_absolute_error": 1.347101556113194,
-        "largest_asset_absolute_error": 1.4607346479961265
+        "mean_signed_error": -1.8284423912762096,
+        "mean_absolute_error": 1.8284423912762096,
+        "largest_asset_absolute_error": 2.1480147175433153
       },
       "quarter-mile elapsed": {
         "unit": "s",
@@ -975,7 +982,7 @@
     }
   },
   "simulation_protocols": [
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds distributed body mass with the existing static front weight fraction.\nThe default is 0 kg. Yaw inertia scales with total mass and the original body dimensions.\nTest mass sets total operating mass, including modeled occupants and fluids. An optional\nstatic front weight fraction sets the longitudinal CG for that condition. The existing\nCG height, inertia model, axle hardware, tires and road-load coefficients still apply.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates quarter-mile exit speed and speed-trap\nline crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nRolling 80–120 km/h uses the two interpolated speed crossings on the full-throttle\nrun with the game's shifts. For 120–0 km/h, braking begins at 135 km/h and distance\nstarts at the descending 120 km/h crossing. An unreached setup speed gives null.\nA measured recovery starts at full throttle below 80 km/h in the stated gear.\nDuring that run only, an upshift is permitted at the engine limit. Both speed\ngates use interpolation, with time recorded in seconds.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
+    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]\nDefaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.\nSummary JSON goes to stdout. Unreached speed and distance targets are null.\nControls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.\nPayload adds distributed body mass with the existing static front weight fraction.\nThe default is 0 kg. Yaw inertia scales with total mass and the original body dimensions.\nTest mass sets total operating mass, including modeled occupants and fluids. An optional\nstatic front weight fraction sets the longitudinal CG for that condition. The existing\nCG height, inertia model, axle hardware, tires and road-load coefficients still apply.\nLaunch: full throttle from rest using native shifts, timed from the first command\nwith zero rollout. The runner interpolates the 400 m finish, quarter-mile exit speed\nand speed-trap line crossings. It reports time to travel 1 ft and the average speed over the final\n66 ft separately. Separate 1-ft rollout comparisons start the simulated clock at the\nfirst foot of motion when the published panel specifies this convention. A documented\n3-mph rollout comparison starts at the first interpolated 3 mph crossing. Both keep\nthe simulated quarter-mile finish at 1320 ft from rest. Period trap timing windows\nare unverified.\nBrake: initialize separate 60, 70 and 100 mph states from the launch, then apply full brakes\nwith zero throttle. Stops end at the interpolated crossing of 0.1 m/s.\nRolling 80–120 km/h uses the two interpolated speed crossings on the full-throttle\nrun with the game's shifts. For 120–0 km/h, braking begins at 135 km/h and distance\nstarts at the descending 120 km/h crossing. An unreached setup speed gives null.\nA measured recovery starts at full throttle below 80 km/h in the stated gear.\nDuring that run only, an upshift is permitted at the engine limit. Both speed\ngates use interpolation, with time recorded in seconds.\nVehicles with a published 200 km/h comparison also report time from rest to 200 km/h\nand time to brake from that exact speed, excluding the accelerator-to-brake transition.\nSkidpad: 8–24 m/s in 0.25 m/s increments on a 200-ft-diameter circle with\nsteering and speed feedback. A published 300-ft result also runs 8–30 m/s in both\ndirections at 300 ft and averages the two timing-derived roadholding readings.\nThe controller and lap qualification sample at 120 Hz. The requested timestep\nlimits physics-step size within each interval. The default chained start carries\nthe last qualifying lap into the next trial. Tangent independently initializes each\ntrial at target speed on the circle tangent, with yaw rate set to speed / radius\nin the direction of travel and fresh controller and powertrain state.\nA result needs a complete revolution after warmup with radius and speed each within\n2% of target. The highest qualifying speed is controller- and sweep-dependent.\nTop speed (optional): full throttle from rest on an unlimited straight. Two\nconsecutive 10 s blocks must span at most 1 mph together and differ by at most\n0.10 mph in mean speed. The run times out at 180 s. CSV terminal samples are at\napproximately 10 Hz, with a sample at each block end.\nReference deltas are simulated minus published. Reference metadata identifies claims,\nrepresentative or adjacent specifications, and the published timing protocol."
   ],
   "observations": [
     {
@@ -1247,8 +1254,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 4.825646305036125,
-          "delta": -1.1743536949638749
+          "simulated_value": 4.771723331994889,
+          "delta": -1.228276668005111
         }
       ]
     },
@@ -1275,8 +1282,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 6.385296646002177,
-          "delta": -0.514703353997823
+          "simulated_value": 6.289466364071505,
+          "delta": -0.610533635928495
         }
       ]
     },
@@ -1303,8 +1310,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 8.437549278877052,
-          "delta": -0.5624507211229481
+          "simulated_value": 8.274941165867048,
+          "delta": -0.7250588341329518
         }
       ]
     },
@@ -1331,8 +1338,8 @@
           "model_match": "The contemporary test identifies the 2004 163 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The specific tire option, occupied load and weather are unspecified.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.966531535769738,
-          "delta": -1.2334684642302616
+          "simulated_value": 11.691129934990895,
+          "delta": -1.5088700650091038
         }
       ]
     },
@@ -1359,8 +1366,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 5.464912457403639,
-          "delta": -1.8350875425963604
+          "simulated_value": 5.388637697001789,
+          "delta": -1.911362302998211
         }
       ]
     },
@@ -1387,8 +1394,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 54.76751745549805,
-          "delta": 1.7675174554980515
+          "simulated_value": 54.87176534767492,
+          "delta": 1.8717653476749234
         }
       ]
     },
@@ -1415,8 +1422,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 7.922110021395261,
-          "delta": -2.7778899786047386
+          "simulated_value": 7.770213245731199,
+          "delta": -2.9297867542688003
         }
       ]
     },
@@ -1443,8 +1450,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 11.90146220437752,
-          "delta": -2.09853779562248
+          "simulated_value": 11.5656255320314,
+          "delta": -2.434374467968601
         }
       ]
     },
@@ -1471,8 +1478,8 @@
           "model_match": "The contemporary test identifies the 2004 150 CV launch hatchback and manual transmission. The stock game's six forward gears and European BMW identity agree. The tested optional tire fit, occupied load, road and brake conditioning qualify all comparisons as conditional road-model measurements.",
           "match_scope": "same_road_model_donor_inputs",
           "comparison_role": "independent_measurement",
-          "simulated_value": 17.039265352003873,
-          "delta": -1.4607346479961265
+          "simulated_value": 16.351985282456685,
+          "delta": -2.1480147175433153
         }
       ]
     },
@@ -2711,6 +2718,50 @@
           "comparison_role": "published_claim",
           "simulated_value": 109.52167361249795,
           "delta": 10.102282854524518
+        }
+      ]
+    },
+    {
+      "metric": "0–100 km/h",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 5.5,
+      "configuration": "1990 Japanese-market Honda NSX E-NA1 fixed-roof coupe, C30A, five-speed manual",
+      "published": "Honda Japan NSX launch factbook, September 1990",
+      "source": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-013.html",
+      "reference_protocol": "Honda reports standing 0–100 km/h and standing 400 m for the five-speed. Test load, rollout, surface and weather are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0073",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact Japanese-market 1990 Honda NSX five-speed coupe",
+          "match_scope": "same_configuration",
+          "comparison_role": "published_claim",
+          "simulated_value": 5.495691107949045,
+          "delta": -0.00430889205095486
+        }
+      ]
+    },
+    {
+      "metric": "standing 400 m",
+      "unit": "s",
+      "reference_kind": "manufacturer claim",
+      "published_value": 13.6,
+      "configuration": "1990 Japanese-market Honda NSX E-NA1 fixed-roof coupe, C30A, five-speed manual",
+      "published": "Honda Japan NSX launch factbook, September 1990",
+      "source": "https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-013.html",
+      "reference_protocol": "Honda reports standing 0–100 km/h and standing 400 m for the five-speed. Test load, rollout, surface and weather are unspecified.",
+      "comparisons": [
+        {
+          "car_id": "gran-turismo-4/gt4_hond0073",
+          "physical_profile": "Published grade data + estimates",
+          "simulation_protocol": 0,
+          "model_match": "exact Japanese-market 1990 Honda NSX five-speed coupe",
+          "match_scope": "same_configuration",
+          "comparison_role": "published_claim",
+          "simulated_value": 13.584664596102606,
+          "delta": -0.015335403897394073
         }
       ]
     },

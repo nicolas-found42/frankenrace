@@ -4,6 +4,8 @@ Frankenrace advances every garage vehicle using its selected dimensions, mass an
 
 The bulk source comparison covers the full garage and includes false matches, withheld configurations, and a check of the exact inputs selected by the race. [Bulk vehicle audit](vehicle-sources/README.md)
 
+The garage and race recorder carry a nominal exterior height for 914 entries. Of these, 884 use the height from the original game's exact vehicle record and 30 use a published physical dimension. The other 348 entries have no qualified height. Each value retains its own source. The recorder also reports the center-of-gravity height used for load transfer. The 2008 Audi R8 illustrates how the quantities reach different parts of the game. Its chassis is 1.904 m wide, its artwork spans 2.029 m across the mirrors, and its unloaded exterior height is 1.252 m. [Original height records](vehicle-sources/gt-height/README.md) · [Physical dimensions and negative controls](vehicle-sources/physical-height/README.md)
+
 ## Look up a vehicle
 
 ```sh

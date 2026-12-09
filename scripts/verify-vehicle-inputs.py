@@ -14,6 +14,8 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 OVERHANG = "front_overhang_fraction"
 OVERHANG_SOURCE = "front_overhang_source"
 BODY_OFFSET = "body_center_offset_m"
+HEIGHT = "height_m"
+HEIGHT_SOURCE = "height_source"
 GT4_OVERHANG_SOURCE = "GT4 original render body LOD0 and native wheel layout"
 GT4_OVERHANG_PINS = {
     "disc_sha256": "efcb2ac8428be5f4c67f3d5e97f941f4c267015ab92ea0cc1c624d75cb830ef5",
@@ -124,6 +126,13 @@ def source_fields(car, handling, mc3_drivetrain, stock, bulk, published, hybrid)
                     continue
                 source = origin + " estimate" if layer.get(key + "_estimated") else label
                 fields[key] = (layer[key], source)
+            if HEIGHT in layer or HEIGHT_SOURCE in layer:
+                height, provenance = layer.get(HEIGHT), layer.get(HEIGHT_SOURCE)
+                if (type(height) not in (int, float) or not math.isfinite(height) or height <= 0
+                        or not isinstance(provenance, str) or not provenance.strip()):
+                    raise ValueError(f"{car['id']}: invalid exterior height or missing provenance in {label}")
+                fields[HEIGHT] = (height, label)
+                fields[HEIGHT_SOURCE] = (provenance, label)
             if OVERHANG in layer:
                 fraction = layer[OVERHANG]
                 if fraction is not None:
@@ -349,17 +358,17 @@ def check_gt4_overhang_receipt(runtime, assets=ASSETS, mutate=False):
 
 
 def expect_gt4_overhang_rejection(car, row, runtime_row, donor, message):
-    expect_overhang_rejection(check_gt4_overhang_row, (car, row, runtime_row, donor), message)
+    expect_rejection(check_gt4_overhang_row, (car, row, runtime_row, donor), message)
 
 
-def expect_overhang_rejection(check, args, message):
+def expect_rejection(check, args, message):
     try:
         check(*args)
     except ValueError as error:
         if message not in str(error):
             raise
     else:
-        raise ValueError(f"overhang mutation was not rejected ({message})")
+        raise ValueError(f"mutation was not rejected ({message})")
 
 
 def gt4_oem_oriented_extent(row):
@@ -529,19 +538,19 @@ def check_midnight_overhang_receipts(runtime, assets=ASSETS, mutate=False):
         for ident in orientation.values():
             args = (cars[ident], rows[ident], runtime[ident])
             swapped = donor[ident] | {OVERHANG: 1 - donor[ident][OVERHANG]}
-            expect_overhang_rejection(check_mc3_overhang_row, (*args, swapped), "differs from signed endpoints")
+            expect_rejection(check_mc3_overhang_row, (*args, swapped), "differs from signed endpoints")
         first, second = orientation.values()
-        expect_overhang_rejection(check_mc3_overhang_row, (cars[first], rows[second], runtime[first], donor[first]),
+        expect_rejection(check_mc3_overhang_row, (cars[first], rows[second], runtime[first], donor[first]),
                                   "unsupported MC3 geometry identity")
         resized = runtime[first] | {"length_m": runtime[first]["length_m"] + 0.1}
-        expect_overhang_rejection(check_mc3_overhang_row, (cars[first], rows[first], resized, donor[first]),
+        expect_rejection(check_mc3_overhang_row, (cars[first], rows[first], resized, donor[first]),
                                   "active MC3 dimensions disagree with the geometry receipt")
         standard = next(ident for ident in authored if cars[ident]["game"] == "midnight-club-los-angeles")
         dub = next(ident for ident in negatives if ident == standard + "_dub")
         args = (cars[standard], admissions[standard], controls[standard], runtime[standard])
         swapped = authored[standard] | {OVERHANG: 1 - authored[standard][OVERHANG]}
-        expect_overhang_rejection(check_midnight_oem_overhang_row, (*args, swapped), "differs from front/rear distances")
-        expect_overhang_rejection(check_midnight_oem_overhang_row,
+        expect_rejection(check_midnight_oem_overhang_row, (*args, swapped), "differs from front/rear distances")
+        expect_rejection(check_midnight_oem_overhang_row,
                                   (cars[dub], admissions[standard], controls[standard], runtime[dub], authored[standard]),
                                   "factory overhang identity differs")
     return {"native_mc3_ids": len(donor),
@@ -575,6 +584,8 @@ def compare(runtime, assets=ASSETS, field_rows=None):
     body_sources = Counter()
     body_weight_sources = Counter()
     body_methods_by_game = defaultdict(Counter)
+    height_sources = Counter()
+    height_layers_by_game = defaultdict(Counter)
     errors = []
     for car in cars:
         ident = car["id"]
@@ -592,6 +603,15 @@ def compare(runtime, assets=ASSETS, field_rows=None):
             body_sources[expected[OVERHANG_SOURCE][0] or "Unspecified overhang provenance"] += 1
             body_weight_sources[expected.get("front_weight", (None, "model fallback"))[1]] += 1
         errors.extend(body_errors)
+        height_layer = expected.get(HEIGHT, (None, "no qualified exterior height"))[1]
+        height_layers_by_game[car["game"]][height_layer] += 1
+        if HEIGHT in expected:
+            height_sources[expected[HEIGHT_SOURCE][0]] += 1
+        else:
+            for key in (HEIGHT, HEIGHT_SOURCE):
+                if key not in actual or actual[key] is not None:
+                    errors.append({"vehicle": ident, "field": key, "source": height_layer,
+                                   "expected": None, "actual": actual.get(key)})
         for key, (value, source) in expected.items():
             if key == OVERHANG_SOURCE:
                 continue
@@ -601,8 +621,9 @@ def compare(runtime, assets=ASSETS, field_rows=None):
             if key != OVERHANG and (key not in actual or not same(value, observed)):
                 errors.append({"vehicle": ident, "field": key, "source": source,
                                "expected": value, "actual": observed})
-            checks[source] += 1
-            by_field[key][source] += 1
+            if key != HEIGHT_SOURCE:
+                checks[source] += 1
+                by_field[key][source] += 1
         for key in ("brake_force_caps_n", "service_brake_mu", "gearset_reduction", "axle_lift_area_m2",
                     "cvt", "road_load", "hybrid", "governed_speed_mps", "front_track_m"):
             if key not in expected and actual.get(key) is not None:
@@ -611,7 +632,8 @@ def compare(runtime, assets=ASSETS, field_rows=None):
         if field_rows is not None:
             # Keep unchecked solver inputs in the export, including absent optional equipment.
             # The padded gearbox array only has gear_count active elements in the race.
-            for key in sorted((actual.keys() | expected.keys() | {OVERHANG, OVERHANG_SOURCE, BODY_OFFSET}) - {"source"}):
+            optional_fields = {OVERHANG, OVERHANG_SOURCE, BODY_OFFSET, HEIGHT, HEIGHT_SOURCE}
+            for key in sorted((actual.keys() | expected.keys() | optional_fields) - {"source"}):
                 value = actual.get(key)
                 if key == "gears" and isinstance(value, list):
                     value = value[:actual["gear_count"]]
@@ -628,6 +650,10 @@ def compare(runtime, assets=ASSETS, field_rows=None):
             "model_body_center_front_weight_sources": dict(sorted(body_weight_sources.items())),
             "model_body_center_checks_by_game": {
                 game: dict(sorted(methods.items())) for game, methods in sorted(body_methods_by_game.items())
+            },
+            "active_height_sources": dict(sorted(height_sources.items())),
+            "height_checks_by_game": {
+                game: dict(sorted(layers.items())) for game, layers in sorted(height_layers_by_game.items())
             },
             "mismatches": errors}
 
@@ -680,6 +706,29 @@ def challenge(runtime, assets=ASSETS):
     mutated[fallback_body][OVERHANG] = runtime[sourced_body][OVERHANG]
     mutated[fallback_body][BODY_OFFSET] = 0.1
     expected.update({(fallback_body, OVERHANG), (fallback_body, BODY_OFFSET)})
+    height_ids = [ident for ident, row in runtime.items() if row[HEIGHT] is not None]
+    fallback_height = next((ident for ident, row in runtime.items() if row[HEIGHT] is None), None)
+    if not height_ids or fallback_height is None:
+        raise ValueError("missing sourced and unknown exterior height mutation controls")
+    height_id = next(ident for ident in height_ids if not same(runtime[ident][HEIGHT], runtime[ident]["cg_height_m"]))
+    mutated[height_id][HEIGHT] = runtime[height_id]["cg_height_m"]
+    mutated[height_id][HEIGHT_SOURCE] = next(
+        (runtime[ident][HEIGHT_SOURCE] for ident in height_ids
+         if runtime[ident][HEIGHT_SOURCE] != runtime[height_id][HEIGHT_SOURCE]),
+        "Invented height provenance",
+    )
+    mutated[fallback_height][HEIGHT] = runtime[height_id][HEIGHT]
+    mutated[fallback_height][HEIGHT_SOURCE] = runtime[height_id][HEIGHT_SOURCE]
+    expected.update((ident, key) for ident in (height_id, fallback_height) for key in (HEIGHT, HEIGHT_SOURCE))
+    bulk_profiles = read(assets / "bulk_vehicle_specs.json")
+    mirror_ids = {ident for ident, profile in bulk_profiles.items()
+                  if {"width_m", "width_with_mirrors_m"} <= profile.keys()}
+    if not mirror_ids:
+        raise ValueError("missing independent body and mirror width mutation control")
+    for ident in mirror_ids:
+        row = mutated[ident]
+        row["width_m"], row["visible_width_m"] = row["visible_width_m"], row["width_m"]
+        expected.update((ident, key) for key in ("width_m", "visible_width_m"))
     reverse_ids = {
         ident for path in ("gt_stock.json", "bulk_vehicle_specs.json", "vehicle_specs.json")
         for ident, profile in read(assets / path).items() if "reverse_ratio" in profile
@@ -692,6 +741,16 @@ def challenge(runtime, assets=ASSETS):
     found = {(error["vehicle"], error["field"]) for error in compare(mutated, assets)["mismatches"]}
     if found != expected:
         raise ValueError(f"runtime mutation checks failed: expected {expected}, observed {found}")
+    for ident in (height_id, fallback_height):
+        incomplete = runtime.copy()
+        incomplete[ident] = {key: value for key, value in runtime[ident].items() if key not in (HEIGHT, HEIGHT_SOURCE)}
+        found = {(error["vehicle"], error["field"]) for error in compare(incomplete, assets)["mismatches"]}
+        if found != {(ident, HEIGHT), (ident, HEIGHT_SOURCE)}:
+            raise ValueError(f"{ident}: absent exterior height fields passed the runtime checks")
+    car = next(row for row in read(assets / "cars/catalog.json")["cars"] if row["id"] == height_id)
+    for invalid in ({HEIGHT: 1.4}, {HEIGHT_SOURCE: "test source"}, {HEIGHT: 1.4, HEIGHT_SOURCE: " "},
+                    {HEIGHT: float("inf"), HEIGHT_SOURCE: "test source"}, {HEIGHT: True, HEIGHT_SOURCE: "test source"}):
+        expect_rejection(source_fields, (car, {}, {}, {}, {}, invalid, None), "invalid exterior height")
     mutated.pop(next(iter(mutated)))
     try:
         compare(mutated, assets)
@@ -734,7 +793,7 @@ def main():
                     status = "mismatch"
                 elif key == BODY_OFFSET:
                     status = "model fallback" if layer == "CG-centered model fallback" else "model derived"
-                elif key == OVERHANG_SOURCE:
+                elif key in {OVERHANG_SOURCE, HEIGHT_SOURCE}:
                     status = "absent" if value == "null" else "provenance matched"
                 elif layer:
                     status = "matched"

@@ -46,6 +46,8 @@ jobs:
       - name: Verify every garage vehicle against its selected inputs
         run: |
           python3 tools/vehicle_specs/compile_profiles.py --check
+          python3 -B tools/vehicle_specs/height_sources.py --check
+          python3 -B tools/vehicle_specs/nsx.py --check
           python3 tools/vehicle_specs/check_federal_receipts.py
           python3 tools/vehicle_specs/redlines/check.py
           python3 tools/vehicle_specs/registry/check_receipts.py
@@ -54,7 +56,9 @@ jobs:
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
           python3 -m unittest discover -s tools/carmodels
+          python3 -B tools/carmodels/check_gt_height.py --receipt-only
           python3 -m unittest discover -s tools/vehicle_specs -p test_gt4_oem_overhangs.py
+          python3 -m unittest discover -s tools/vehicle_specs -p test_height_sources.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_japan_steering.py
           python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py
           python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py

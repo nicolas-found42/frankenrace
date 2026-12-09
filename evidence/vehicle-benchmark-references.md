@@ -13,7 +13,7 @@ cargo run --release -p frankenrace-sim --example vehicle_test -- --all --top-spe
 python3 scripts/summarize-vehicle-sweep.py /tmp/frankenrace-vehicle-sweep.json /tmp/frankenrace-vehicle-performance.csv
 ```
 
-The exporter verifies 1,262 distinct IDs in benchmark and catalog order before opening its destination. Each row contains the vehicle’s catalog name and game, applied physical profile source, integration step, acceleration and braking metrics, quarter-mile elapsed time and both speed fields, 200-ft skidpad lateral g, and the terminal speed and stop reason. A blank numeric cell carries the benchmark’s null result. For example, a timed-out top-speed test leaves the speed blank and preserves `time_limit` as its stop reason.
+The exporter verifies 1,262 distinct IDs in benchmark and catalog order before opening its destination. Each row contains the vehicle’s catalog name and game, applied physical profile source, integration step, acceleration and braking metrics, standing 400 m elapsed time, quarter-mile elapsed time and both speed fields, 200-ft skidpad lateral g, and the terminal speed and stop reason. A blank numeric cell carries the benchmark’s null result. For example, a timed-out top-speed test leaves the speed blank and preserves `time_limit` as its stop reason.
 
 | Asset benchmark | Original reference | Model match | Simulated / published 0–60 mph | Simulated / published braking |
 |---|---|---|---:|---:|
@@ -137,19 +137,21 @@ The flat-road runner accepts an absolute test mass and an optional measured fron
 
 ## Fleet reference coverage
 
-The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **40 IDs with a published reference** and **1,222 with simulated results only**. Its 213 distinct published observations from 55 source URLs produce 230 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
+The [full sweep](vehicle-performance.csv) evaluates **1,262 catalog IDs** at 120 Hz. The accompanying [reference report](vehicle-performance-validation.json) finds **41 IDs with a published reference** and **1,221 with simulated results only**. Its 215 distinct published observations from 56 source URLs produce 232 asset-to-reference comparisons. An observation is one published metric, unit and configuration in one source. The Ford GT and Cobra R comparisons each count a shared road-test endpoint once, even when it is attached to several game assets.
 
 | Original reference kind | Catalog IDs | Unique sources | Published observations | Asset comparisons |
 |---|---:|---:|---:|---:|
 | Instrumented | 33 | 44 | 193 | 208 |
 | Manufacturer test | 5 | 3 | 3 | 5 |
-| Manufacturer claim | 6 | 6 | 13 | 13 |
+| Manufacturer claim | 7 | 7 | 15 | 15 |
 | Publication estimate | 1 | 1 | 1 | 1 |
 | Electronic governor setting | 3 | 3 | 3 | 3 |
 
 The report includes **184 independent measured observations** from 47 sources across **34 IDs** and 201 comparisons. Nine additional GT1 observations informed engine model selection and have their own role in the report. Among the independent measurements, 63 comparisons across nine IDs share the documented road configuration. The GT4 Ford GT and Mustang GT comparisons link the same road model with donor-game inputs. The 2005 tC comparison uses the MC3 gear count to distinguish the manual. The simulated car reaches 60 mph in 7.747 s against 7.4 s measured and brakes from 70 mph in 158.91 ft against 179 ft measured. The Cobalt SS test is representative because the test car carried the optional limited-slip differential and the asset package is unknown. Each rollup counts its own distinct IDs and sources. [Road-test archive audit](vehicle-road-test-audit.md) · [Scion source records](vehicle-sources/scion-2005-tc.md)
 
-Two European period tests cover the 2004 BMW 120i and 120d. The full-throttle 80–120 km/h simulation takes 5.465 and 4.826 s, respectively, against 7.3 and 6.0 s measured. The 120i stops in 54.77 m against 53 m when full braking starts at 135 km/h and distance is counted from 120 km/h. Gear-specific recovery runs start under full throttle at 70 km/h and permit an upshift only at the engine limit. At catalog mass the 120d takes 6.39, 8.44 and 11.97 s from fourth, fifth and sixth gear, against 6.9, 9.0 and 13.2 s. The published operating load is unknown, and the 120i wore optional tires. These comparisons use the same road model with donor inputs. [km77 matching and source records](vehicle-sources/km77/README.md) · [Recovery measurements](vehicle-sources/km77/recovery.md)
+Two European period tests cover the 2004 BMW 120i and 120d. The full-throttle 80–120 km/h simulation takes 5.389 and 4.772 s, respectively, against 7.3 and 6.0 s measured. The 120i stops in 54.87 m against 53 m when full braking starts at 135 km/h and distance is counted from 120 km/h. Gear-specific recovery runs start under full throttle at 70 km/h and permit an upshift only at the engine limit. At catalog mass the 120d takes 6.29, 8.27 and 11.69 s from fourth, fifth and sixth gear, against 6.9, 9.0 and 13.2 s. The published operating load is unknown, and the 120i wore optional tires. Both profiles use BMW’s published 0.6479 m² drag area. The named-gear test engages the clutch at the specified rolling start. [km77 matching and source records](vehicle-sources/km77/README.md) · [Recovery measurements](vehicle-sources/km77/recovery.md)
+
+Honda’s 1990 Japanese NSX five-speed launch claims are 5.5 s to 100 km/h and 13.6 s over a standing 400 m. The simulation returned 5.496 s and 13.585 s. Its quarter-mile finish was 13.633 s at 402.336 m. The factory publication omits test load and rollout. Independent Swiss and US road cars reached lower terminal speeds than the simulation, even though the launch figures are close. [Honda launch and terminal comparison](vehicle-sources/nsx/README.md)
 
 The MotorWeek archive adds two independent tests. Its Scion tC took 7.6 s to 60 mph, covered the quarter in 15.9 s, and averaged 130 ft stopping from 60 mph. The simulation returned 7.747 s, 16.028 s and 117.21 ft. For the Cadillac XLR the simulated values were 5.894 s, 14.236 s and 117.31 ft against 6.5 s, 14.8 s and 121 ft measured. Both tests used US production cars. Their launch clock, occupied mass and speed-trap timing window are unspecified. Comparing only the elapsed times and stopping distances preserves those limits. [Archive screening and protocols](vehicle-sources/motorweek/README.md)
 
