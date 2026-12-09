@@ -1,0 +1,56 @@
+{
+  "gran-turismo-4/gt4_toyt0024": {
+    "field_sources": {
+      "length_m": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html — UA-NCP61-HHPGK — Length(mm)",
+      "mass_kg": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html — UA-NCP61-HHPGK — Curb mass(kg)",
+      "reverse_ratio": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/ — UA-NCP61 — 後退, dimensionless positive reverse magnitude",
+      "wheelbase_m": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html — UA-NCP61-HHPGK — Wheelbase(mm)",
+      "width_m": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html — UA-NCP61-HHPGK — Width(mm)"
+    },
+    "length_m": 3.855,
+    "mass_kg": 1020,
+    "references": [
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/",
+      "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html"
+    ],
+    "reverse_ratio": 2.343,
+    "source": "Toyota 75 Years JDM lineage and Toyota.jp model-grade specifications",
+    "wheelbase_m": 2.37,
+    "width_m": 1.695
+  },
+  "gran-turismo-4/gt4_toyt0050": {
+    "field_sources": {
+      "length_m": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html — UA-ZZE136-BHPNK — Length(mm)",
+      "mass_kg": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html — UA-ZZE136-BHPNK — Curb mass(kg)",
+      "reverse_ratio": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/ — UA-ZZE136 — 後退, dimensionless positive reverse magnitude",
+      "wheelbase_m": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html — UA-ZZE136-BHPNK — Wheelbase(mm)",
+      "width_m": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html — UA-ZZE136-BHPNK — Width(mm)"
+    },
+    "length_m": 4.365,
+    "mass_kg": 1250,
+    "references": [
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/",
+      "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html"
+    ],
+    "reverse_ratio": 3.272,
+    "source": "Toyota 75 Years JDM lineage and Toyota.jp model-grade specifications",
+    "wheelbase_m": 2.6,
+    "width_m": 1.775
+  },
+  "gran-turismo-4/gt4_toyt0054": {
+    "field_sources": {
+      "mass_kg": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003079/index.html — LA-ST246W-DWPZZ — Curb mass(kg)",
+      "reverse_ratio": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/ — LA-ST246W — 後退, dimensionless positive reverse magnitude"
+    },
+    "mass_kg": 1480,
+    "references": [
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/",
+      "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003079/index.html"
+    ],
+    "reverse_ratio": 3.141,
+    "source": "Toyota 75 Years JDM lineage and Toyota.jp model-grade specifications"
+  }
+}

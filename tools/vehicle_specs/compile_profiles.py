@@ -13,10 +13,13 @@ ADAPTERS = {
     "canada": (GEOMETRY, {"open.canada.ca", "carsp.ca"}),
     "epa": ({"road_load", "power_kw", "front_drive_fraction"}, {"www.epa.gov"}),
     "fuel-economy": ({"front_drive_fraction", "gear_count"}, {"www.fueleconomy.gov"}),
+    "japan-grades": ({"rear_track_m"}, {"www.honda.co.jp"}),
     "nissan": (GEOMETRY, {"www.nissan-global.com", "www2.nissan-global.com"}),
     "oem-engine": ({"power_rpm", "torque_nm", "torque_rpm", "redline_rpm", "front_drive_fraction", "mass_kg"},
                    {"static.nhtsa.gov", "news.chevrolet.com"}),
     "registry": (GEOMETRY, {"opendata.astra.admin.ch"}),
+    "toyota": ({"length_m", "width_m", "wheelbase_m", "mass_kg", "reverse_ratio"},
+               {"www.toyota-global.com", "toyota.jp"}),
 }
 # These broad envelopes for the garage catch mm-as-m or axle/unit mix-ups.
 METRE_LIMITS = {"length_m": (0.5, 25), "width_m": (0.25, 5),
@@ -62,6 +65,8 @@ def valid_value(field, value):
         return 0 < value < 10000
     if field == "mass_kg":
         return 25 < value < 20000
+    if field == "reverse_ratio":
+        return 0 < value < 20
     minimum, maximum = METRE_LIMITS[field]
     return minimum <= value <= maximum
 

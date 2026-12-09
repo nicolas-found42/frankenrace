@@ -1,0 +1,58 @@
+[
+  {
+    "make": "HONDA",
+    "family": "NSX",
+    "grade": "NSX Type R",
+    "edition": 200205,
+    "gear": "6MT",
+    "type": "LA-NA2",
+    "source_url": "https://www.honda.co.jp/factbook/auto/nsx-r/200205/11.html",
+    "receipt_scope": "Reviewed original 2002-05-23 Fact Book specification column. Japanese road-vehicle type approval figures. 1,270 kg is base specification; air conditioning and airbags raise it.",
+    "original_entries": {
+      "dimensions": "4.430/1.810/1.160 m",
+      "wheelbase": "2.530 m",
+      "front_and_rear_track": "1.510/1.540 m",
+      "base_vehicle_weight": "1,270 kg",
+      "power": "206[280]/7,300 kW[PS]/rpm",
+      "torque": "304[31.0]/5,300 N·m[kg·m]/rpm",
+      "reverse": "3.186",
+      "final": "4.235"
+    },
+    "values": {
+      "length_m": 4.43, "width_m": 1.81, "wheelbase_m": 2.53,
+      "front_track_m": 1.51, "rear_track_m": 1.54, "mass_kg": 1270,
+      "power_kw": 206, "power_rpm": 7300, "torque_nm": 304, "torque_rpm": 5300,
+      "reverse_ratio": 3.186, "final_drive": 4.235
+    },
+    "field_labels": {
+      "front_track_m": "主要諸元 / トレッド（m）前/後 / 1.510 m front",
+      "rear_track_m": "主要諸元 / トレッド（m）前/後 / 1.540 m rear"
+    }
+  },
+  {
+    "make": "MAZDA",
+    "family": "RX7",
+    "grade": "Spirit R Type A",
+    "edition": 200204,
+    "gear": "5MT",
+    "type": null,
+    "source_url": "https://newsroom.mazda.com/ja/publicity/release/2002/200203/0325.html",
+    "receipt_scope": "Manufacturer 2002-03-25 Japanese-market launch release; Type A, two seats, 5MT, 13B-REW, April 22 availability. Original table states peak power without rated RPM. No absolute curb mass or axle track in this document.",
+    "original_entries": {"maximum_output": "206kW (280PS)"},
+    "values": {"power_kw": 206},
+    "field_labels": {}
+  },
+  {
+    "make": "NISSAN",
+    "family": "SKYLINE",
+    "grade": "350GT-8",
+    "edition": 200202,
+    "gear": "CVT",
+    "type": null,
+    "source_url": "https://global.nissannews.com/ja-JP/releases/020131-01",
+    "receipt_scope": "Manufacturer 2002-01-31 launch release identifies 350GT-8 for February 19 and an Extroid CVT with eight manual positions. Identity and transmission type control only.",
+    "original_entries": {},
+    "values": {},
+    "field_labels": {}
+  }
+]

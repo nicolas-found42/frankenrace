@@ -1,0 +1,13 @@
+{
+  "gran-turismo-4/gt4_hond0031": {
+    "field_sources": {
+      "rear_track_m": "https://www.honda.co.jp/factbook/auto/nsx-r/200205/11.html — LA-NA2 — 主要諸元 / トレッド（m）前/後 / 1.540 m rear"
+    },
+    "rear_track_m": 1.54,
+    "references": [
+      "https://www.honda.co.jp/factbook/auto/nsx-r/200205/11.html",
+      "https://toyota.jp/ucar/catalog/brand-HONDA/car-NSX/200205/2003621/"
+    ],
+    "source": "Original OEM specification with Toyota U-Car grade corroboration"
+  }
+}

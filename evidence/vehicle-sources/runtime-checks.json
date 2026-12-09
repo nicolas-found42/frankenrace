@@ -1,17 +1,17 @@
 {
   "catalog_ids": 1262,
-  "field_checks": 19151,
+  "field_checks": 19154,
   "checks_by_input_layer": {
     "MC3": 374,
     "MC3 drivetrain": 47,
     "catalog": 1262,
-    "donor": 13134,
+    "donor": 13122,
     "external": 3431,
     "external estimate": 66,
     "hybrid chart": 2,
     "mesh": 782,
     "motorcycle constraint": 19,
-    "qualified bulk": 34
+    "qualified bulk": 49
   },
   "checks_by_field": {
     "cg_height_m": 2,
@@ -36,7 +36,7 @@
     "power_rpm": 1005,
     "rear_track_m": 1050,
     "redline_rpm": 863,
-    "reverse_ratio": 58,
+    "reverse_ratio": 61,
     "road_load": 18,
     "steering_lock_rad": 1,
     "tire_mu": 1,

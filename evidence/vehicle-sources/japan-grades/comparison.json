@@ -1,0 +1,6631 @@
+{
+  "by_make": {
+    "HONDA": {
+      "exact_grade": 22,
+      "family_outside_pilot_budget": 13,
+      "generation_or_edition": 16,
+      "more_than_one_grade_or_edition": 13,
+      "name_only": 65,
+      "name_only_outside_edition": 31,
+      "scoped": 85,
+      "strict_unique": 14,
+      "unlisted_family_alias": 7
+    },
+    "MAZDA": {
+      "exact_grade": 11,
+      "family_outside_pilot_budget": 4,
+      "generation_or_edition": 18,
+      "more_than_one_grade_or_edition": 5,
+      "name_only": 44,
+      "name_only_outside_edition": 18,
+      "scoped": 66,
+      "strict_unique": 10,
+      "unlisted_family_alias": 18
+    },
+    "NISSAN": {
+      "exact_grade": 14,
+      "family_outside_pilot_budget": 6,
+      "generation_or_edition": 29,
+      "more_than_one_grade_or_edition": 14,
+      "name_only": 83,
+      "name_only_outside_edition": 34,
+      "scoped": 115,
+      "strict_unique": 26,
+      "unlisted_family_alias": 26
+    }
+  },
+  "counts": {
+    "different_strict_choice": 20,
+    "exact_grade": 47,
+    "family_outside_pilot_budget": 23,
+    "generation_or_edition": 63,
+    "more_than_one_grade_or_edition": 32,
+    "name_only": 192,
+    "name_only_outside_edition": 83,
+    "strict_detail_available": 22,
+    "strict_detail_outside_budget_or_unavailable": 28,
+    "strict_unique": 50,
+    "unlisted_family_alias": 51
+  },
+  "decisions": {
+    "gran-turismo-4/gt4_hond0001": {
+      "body": "PRELUDE Type S  ",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda PRELUDE Type S '96",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001356/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 28
+      },
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_hond0002": {
+      "body": "CIVIC SiR-II    ",
+      "candidates": 293,
+      "chassis": [
+        "EG"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.4,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.4
+        },
+        "front_track_m": {
+          "native_donor_value": 1.475,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.475
+        },
+        "length_m": {
+          "native_donor_value": 4.07,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.07
+        },
+        "mass_kg": {
+          "native_donor_value": 1040,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1050.0
+        },
+        "power_kw": {
+          "native_donor_value": 125.034787,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 125.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.465,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.465
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.0
+        },
+        "torque_nm": {
+          "native_donor_value": 156.9064,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 156.9
+        },
+        "torque_rpm": {
+          "native_donor_value": 7300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7300
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.57,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.57
+        },
+        "width_m": {
+          "native_donor_value": 1.695,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.695
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda CIVIC SiR-II (EG) '91",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002029/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 10,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-CIVIC/199109/2002124/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199109/2002124/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_hond0003": {
+      "body": "CR-X del Sol SiR  ",
+      "candidates": 33,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CR-X del Sol SiR '92",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199203/2001905/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 14,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199203/2001905/",
+        "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199209/2003830/"
+      ],
+      "year": 1992
+    },
+    "gran-turismo-4/gt4_hond0004": {
+      "body": "NSX Type S Zero  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.062,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.062
+        },
+        "front_track_m": {
+          "native_donor_value": 1.51,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.51
+        },
+        "length_m": {
+          "native_donor_value": 4.43,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.43
+        },
+        "mass_kg": {
+          "native_donor_value": 1270,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1270.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7300
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.53,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.53
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.186
+        },
+        "torque_nm": {
+          "native_donor_value": 304.00615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 304.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 5300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 5300
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.53,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.53
+        },
+        "width_m": {
+          "native_donor_value": 1.81,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.81
+        }
+      },
+      "gear_count": 6,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda NSX Type S Zero '97",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001369/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001369/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/199702/2001369/"
+      ],
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_hond0006": {
+      "body": "BALLADE SPORTS CR-X 1.5i  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda BALLADE SPORTS CR-X 1.5i '83",
+      "reason": "unlisted_family_alias",
+      "year": 1983
+    },
+    "gran-turismo-4/gt4_hond0007": {
+      "body": "CITY Turbo II  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CITY Turbo II '83",
+      "reason": "family_outside_pilot_budget",
+      "year": 1983
+    },
+    "gran-turismo-4/gt4_hond0008": {
+      "body": "CR-X SiR  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CR-X SiR '90",
+      "reason": "family_outside_pilot_budget",
+      "year": 1990
+    },
+    "gran-turismo-4/gt4_hond0009": {
+      "body": "1300 Coupe 9 S  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda 1300 Coupe 9 S '70",
+      "reason": "unlisted_family_alias",
+      "year": 1970
+    },
+    "gran-turismo-4/gt4_hond0011": {
+      "body": "BEAT  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda BEAT '91",
+      "reason": "family_outside_pilot_budget",
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_hond0012": {
+      "body": "Insight  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda Insight '99",
+      "reason": "family_outside_pilot_budget",
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_hond0013": {
+      "body": "N360  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda N360 '67",
+      "reason": "unlisted_family_alias",
+      "year": 1967
+    },
+    "gran-turismo-4/gt4_hond0014": {
+      "body": "PRELUDE SiR  ",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda PRELUDE SiR '96",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001353/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 28
+      },
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_hond0015": {
+      "body": "S800  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda S800 '66",
+      "reason": "unlisted_family_alias",
+      "year": 1966
+    },
+    "gran-turismo-4/gt4_hond0016": {
+      "body": "TODAY G  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda TODAY G '85",
+      "reason": "family_outside_pilot_budget",
+      "year": 1985
+    },
+    "gran-turismo-4/gt4_hond0018": {
+      "body": "CIVIC TYPE R    ",
+      "candidates": 293,
+      "chassis": [
+        "EK"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CIVIC TYPE R (EK) '98",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 20,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/",
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199809/2001465/"
+      ],
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_hond0019": {
+      "body": "INTEGRA TYPE R    ",
+      "candidates": 223,
+      "chassis": [
+        "DC2"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda INTEGRA TYPE R (DC2) '98",
+      "name_only": "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001618/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 13,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/199609/2003842/",
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/199801/2001345/"
+      ],
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_hond0021": {
+      "body": "Odyssey  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda Odyssey '03",
+      "reason": "family_outside_pilot_budget",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_hond0029": {
+      "body": "Jazz 1.4 dsi Se Sp  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 2,
+      "make": "HONDA",
+      "name": "Honda Jazz 1.4 dsi Se Sp '01",
+      "reason": "family_outside_pilot_budget",
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0030": {
+      "body": "S2000  ",
+      "candidates": 18,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda HONDA S2000 '03",
+      "name_only": "/ucar/catalog/brand-HONDA/car-S2000/199904/2001469/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 6
+      },
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_hond0031": {
+      "body": "NSX Type R  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "final_drive": {
+          "oem": 4.235,
+          "status": "missing_from_ucar_detail"
+        },
+        "front_track_m": {
+          "native_donor_value": 1.51,
+          "oem": 1.51,
+          "status": "corroborated_outside_compiler_scope",
+          "ucar": 1.51
+        },
+        "length_m": {
+          "native_donor_value": 4.43,
+          "oem": 4.43,
+          "status": "already_authored",
+          "ucar": 4.43
+        },
+        "mass_kg": {
+          "native_donor_value": 1270,
+          "oem": 1270.0,
+          "status": "already_authored",
+          "ucar": 1270.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": 206,
+          "status": "already_authored",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7300,
+          "oem": 7300,
+          "status": "already_authored",
+          "ucar": 7300
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.54,
+          "oem": 1.54,
+          "status": "accepted",
+          "ucar": 1.54
+        },
+        "reverse_ratio": {
+          "oem": 3.186,
+          "status": "missing_from_ucar_detail"
+        },
+        "torque_nm": {
+          "native_donor_value": 304.00615,
+          "oem": 304,
+          "status": "already_authored",
+          "ucar": 304.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 5300,
+          "oem": 5300,
+          "status": "already_authored",
+          "ucar": 5300
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.53,
+          "oem": 2.53,
+          "status": "already_authored",
+          "ucar": 2.53
+        },
+        "width_m": {
+          "native_donor_value": 1.81,
+          "oem": 1.81,
+          "status": "already_authored",
+          "ucar": 1.81
+        }
+      },
+      "gear_count": 6,
+      "independent_url": "https://www.honda.co.jp/factbook/auto/nsx-r/200205/11.html",
+      "make": "HONDA",
+      "name": "Honda NSX Type R '02",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199211/2001771/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 6,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-NSX/200205/2003621/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/200205/2003621/"
+      ],
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_hond0032": {
+      "body": "CIVIC SiR-II    ",
+      "candidates": 293,
+      "chassis": [
+        "EG"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "field_results": {
+        "front_track_m": {
+          "native_donor_value": 1.475,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.475
+        },
+        "length_m": {
+          "native_donor_value": 4.07,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.07
+        },
+        "mass_kg": {
+          "native_donor_value": 1040,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1050.0
+        },
+        "power_kw": {
+          "native_donor_value": 125.034787,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 125.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.465,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.465
+        },
+        "torque_nm": {
+          "native_donor_value": 156.9064,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 156.9
+        },
+        "torque_rpm": {
+          "native_donor_value": 7300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7300
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.57,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.57
+        },
+        "width_m": {
+          "native_donor_value": 1.695,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.695
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda CIVIC SiR-II (EG) '95",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002029/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 15,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-CIVIC/199309/2002240/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199309/2002240/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_hond0034": {
+      "body": "DUALNOTE  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda DUALNOTE '01",
+      "reason": "unlisted_family_alias",
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0036": {
+      "body": "INTEGRA TYPE R    ",
+      "candidates": 223,
+      "chassis": [
+        "DC5"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda INTEGRA TYPE R (DC5) '03",
+      "name_only": "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001618/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 10,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/200107/2003368/",
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/200309/10012552/"
+      ],
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_hond0037": {
+      "body": "NSX Type R  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.235,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.235
+        },
+        "front_track_m": {
+          "native_donor_value": 1.51,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.51
+        },
+        "length_m": {
+          "native_donor_value": 4.43,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.43
+        },
+        "mass_kg": {
+          "native_donor_value": 1230,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1230.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7300
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.53,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.53
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.186
+        },
+        "torque_nm": {
+          "native_donor_value": 294.1995,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 294.2
+        },
+        "torque_rpm": {
+          "native_donor_value": 5400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 5400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.53,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.53
+        },
+        "width_m": {
+          "native_donor_value": 1.81,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.81
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda NSX Type R '92",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199211/2001771/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 3,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-NSX/199211/2001771/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/199211/2001771/"
+      ],
+      "year": 1992
+    },
+    "gran-turismo-4/gt4_hond0038": {
+      "body": "PRELUDE Si VTEC  ",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda PRELUDE Si VTEC '91",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199109/2002536/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 23,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-PRELUDE/199109/2002536/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-PRELUDE/199109/2002536/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_hond0039": {
+      "body": "Z ACT  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda Z ACT '70",
+      "reason": "family_outside_pilot_budget",
+      "year": 1970
+    },
+    "gran-turismo-4/gt4_hond0043": {
+      "body": "CIVIC 1500 3door 25i  ",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CIVIC 1500 3door 25i '83",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199509/2001535/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.285714,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1983
+    },
+    "gran-turismo-4/gt4_hond0044": {
+      "body": "PRELUDE SiR S spec  ",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda PRELUDE SiR S spec '98",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001355/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 21,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001355/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001355/"
+      ],
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_hond0045": {
+      "body": "PRELUDE Type S  ",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda PRELUDE Type S '98",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001356/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 21,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001356/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001356/"
+      ],
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_hond0049": {
+      "body": "S2000  ",
+      "candidates": 18,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda HONDA S2000 '99",
+      "name_only": "/ucar/catalog/brand-HONDA/car-S2000/199904/2001469/",
+      "name_similarity": 0.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 1
+      },
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_hond0052": {
+      "body": "S2000 Type V  ",
+      "candidates": 18,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda HONDA S2000 Type V '00",
+      "name_only": "/ucar/catalog/brand-HONDA/car-S2000/200007/2002949/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 4,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-S2000/200007/2002949/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-S2000/200007/2002949/"
+      ],
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_hond0055": {
+      "body": "S2000 Type V  ",
+      "candidates": 18,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda HONDA S2000 Type V '01",
+      "name_only": "/ucar/catalog/brand-HONDA/car-S2000/200007/2002949/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 4,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-S2000/200007/2002949/",
+        "/ucar/catalog/brand-HONDA/car-S2000/200109/2003477/"
+      ],
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0057": {
+      "body": "S2000  ",
+      "candidates": 18,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda HONDA S2000 '01",
+      "name_only": "/ucar/catalog/brand-HONDA/car-S2000/199904/2001469/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 4
+      },
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0059": {
+      "body": "ACCORD Euro-R  ",
+      "candidates": 193,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda ACCORD Euro-R '02",
+      "name_only": "/ucar/catalog/brand-HONDA/car-ACCORD/200205/2003660/",
+      "name_similarity": 0.315789,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 29
+      },
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_hond0062": {
+      "body": "ELEMENT  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda ELEMENT '03",
+      "reason": "family_outside_pilot_budget",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_hond0063": {
+      "body": "LIFE STEP VAN  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda LIFE STEP VAN '72",
+      "reason": "family_outside_pilot_budget",
+      "year": 1972
+    },
+    "gran-turismo-4/gt4_hond0064": {
+      "body": "CIVIC TYPE R    ",
+      "candidates": 293,
+      "chassis": [
+        "EP"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.764,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.764
+        },
+        "front_track_m": {
+          "native_donor_value": 1.47,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.47
+        },
+        "length_m": {
+          "native_donor_value": 4.135,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.135
+        },
+        "mass_kg": {
+          "native_donor_value": 1190,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1190.0
+        },
+        "power_kw": {
+          "native_donor_value": 147.09975,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 158.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 8000
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.47,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.47
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.583
+        },
+        "torque_nm": {
+          "native_donor_value": 196.133,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 202.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 6500,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7000
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.57,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.57
+        },
+        "width_m": {
+          "native_donor_value": 1.695,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.695
+        }
+      },
+      "gear_count": 6,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda CIVIC TYPE R (EP) '01",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 1,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-CIVIC/200112/2003492/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/200112/2003492/"
+      ],
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0065": {
+      "body": "INTEGRA TYPE R    ",
+      "candidates": 223,
+      "chassis": [
+        "DC2"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.4,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.4
+        },
+        "front_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.38,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.38
+        },
+        "mass_kg": {
+          "native_donor_value": 1060,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1060.0
+        },
+        "power_kw": {
+          "native_donor_value": 147.09975,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 147.0
+        },
+        "power_rpm": {
+          "native_donor_value": 8000,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 8000
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.47,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.47
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.0
+        },
+        "torque_nm": {
+          "native_donor_value": 181.423025,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 181.4
+        },
+        "torque_rpm": {
+          "native_donor_value": 7500,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7500
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.57,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.57
+        },
+        "width_m": {
+          "native_donor_value": 1.695,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.695
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda INTEGRA TYPE R (DC2) '95",
+      "name_only": "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001618/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001619/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001619/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_hond0066": {
+      "body": "S500  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda S500 '63",
+      "reason": "unlisted_family_alias",
+      "year": 1963
+    },
+    "gran-turismo-4/gt4_hond0067": {
+      "body": "S600  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "Honda S600 '64",
+      "reason": "unlisted_family_alias",
+      "year": 1964
+    },
+    "gran-turismo-4/gt4_hond0069": {
+      "body": "BEAT Version F  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda BEAT Version F '92",
+      "reason": "family_outside_pilot_budget",
+      "year": 1992
+    },
+    "gran-turismo-4/gt4_hond0070": {
+      "body": "BEAT Version Z  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda BEAT Version Z '93",
+      "reason": "family_outside_pilot_budget",
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_hond0071": {
+      "body": "CIVIC SiR-II    ",
+      "candidates": 293,
+      "chassis": [
+        "EG"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CIVIC SiR-II (EG) '92",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002029/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 23,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199109/2002124/",
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199210/2003981/"
+      ],
+      "year": 1992
+    },
+    "gran-turismo-4/gt4_hond0072": {
+      "body": "CIVIC SiR-II    ",
+      "candidates": 293,
+      "chassis": [
+        "EG"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CIVIC SiR-II (EG) '93",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002029/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 28,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199210/2003981/",
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199309/2002240/"
+      ],
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_hond0073": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda NSX '90",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 2
+      },
+      "year": 1990
+    },
+    "gran-turismo-4/gt4_hond0074": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda NSX '93",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 5
+      },
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_hond0075": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda NSX '95",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 7
+      },
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_hond0076": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda NSX '97",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 10
+      },
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_hond0077": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda NSX '99",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 12
+      },
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_hond0078": {
+      "body": "NSX Type S  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.062,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.062
+        },
+        "front_track_m": {
+          "native_donor_value": 1.51,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.51
+        },
+        "length_m": {
+          "native_donor_value": 4.43,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.43
+        },
+        "mass_kg": {
+          "native_donor_value": 1320,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1320.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 7300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7300
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.53,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.53
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.186
+        },
+        "torque_nm": {
+          "native_donor_value": 304.00615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 304.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 5300,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 5300
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.53,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.53
+        },
+        "width_m": {
+          "native_donor_value": 1.81,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.81
+        }
+      },
+      "gear_count": 6,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda NSX Type S '97",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/"
+      ],
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_hond0079": {
+      "body": "NSX Type S  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda NSX Type S '99",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 12,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/",
+        "/ucar/catalog/brand-HONDA/car-NSX/199909/2002443/"
+      ],
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_hond0080": {
+      "body": "NSX Type S Zero  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda NSX Type S Zero '99",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001369/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 12,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/199702/2001369/",
+        "/ucar/catalog/brand-HONDA/car-NSX/199909/2002444/"
+      ],
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_hond0081": {
+      "body": "INTEGRA TYPE R    ",
+      "candidates": 223,
+      "chassis": [
+        "DC2"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda INTEGRA TYPE R (DC2) '99",
+      "name_only": "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001618/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 11,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/199801/2001345/",
+        "/ucar/catalog/brand-HONDA/car-INTEGRA/199907/2002615/"
+      ],
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_hond0082": {
+      "body": "CIVIC TYPE R    ",
+      "candidates": 293,
+      "chassis": [
+        "EK"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.4,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.4
+        },
+        "front_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.18,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.18
+        },
+        "mass_kg": {
+          "native_donor_value": 1050,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1070.0
+        },
+        "power_kw": {
+          "native_donor_value": 136.067269,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 136.0
+        },
+        "power_rpm": {
+          "native_donor_value": 8200,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 8200
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.0
+        },
+        "torque_nm": {
+          "native_donor_value": 159.848395,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 160.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 7500,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 7500
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.62,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.62
+        },
+        "width_m": {
+          "native_donor_value": 1.695,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.695
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "HONDA",
+      "name": "Honda CIVIC TYPE R (EK) '97",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/"
+      ],
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_hond0083": {
+      "body": "ACCORD Euro-R  ",
+      "candidates": 193,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda ACCORD Euro-R '00",
+      "name_only": "/ucar/catalog/brand-HONDA/car-ACCORD/200205/2003660/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.315789,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 27
+      },
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_hond0084": {
+      "body": "CIVIC TYPE R    ",
+      "candidates": 293,
+      "chassis": [
+        "EP"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda CIVIC TYPE R (EP) '04",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199708/2003826/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 3,
+        "generation_or_edition": 3,
+        "stock_drive": 3,
+        "stock_gear": 3
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-CIVIC/200112/2003492/",
+        "/ucar/catalog/brand-HONDA/car-CIVIC/200401/10015723/",
+        "/ucar/catalog/brand-HONDA/car-CIVIC/200404/10019098/"
+      ],
+      "year": 2004
+    },
+    "gran-turismo-4/gt4_hond0086": {
+      "body": "S2000 Type V  ",
+      "candidates": 18,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda HONDA S2000 Type V '03",
+      "name_only": "/ucar/catalog/brand-HONDA/car-S2000/200007/2002949/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 6,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-S2000/200109/2003477/",
+        "/ucar/catalog/brand-HONDA/car-S2000/200310/10013001/"
+      ],
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_hond0087": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda NSX '01",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 11
+      },
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0088": {
+      "body": "NSX Type S  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "Honda NSX Type S '01",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 11,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-NSX/200004/2002908/",
+        "/ucar/catalog/brand-HONDA/car-NSX/200112/2003556/"
+      ],
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_hond0089": {
+      "body": "CIVIC 1500 3door CX  ",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "Honda CIVIC 1500 3door CX '79",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002000/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.285714,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1979
+    },
+    "gran-turismo-4/gt4_mazd0004": {
+      "body": "Familia Sedan Sport 20  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "Mazda Familia Sedan Sport 20 '02",
+      "reason": "family_outside_pilot_budget",
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_mazd0006": {
+      "body": "KUSABI  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda KUSABI '03",
+      "reason": "unlisted_family_alias",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_mazd0007": {
+      "body": "RX-7 Spirit R Type A    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.3,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.3
+        },
+        "front_track_m": {
+          "native_donor_value": 1.46,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.46
+        },
+        "length_m": {
+          "native_donor_value": 4.285,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.285
+        },
+        "mass_kg": {
+          "native_donor_value": 1270,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1270.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": 206,
+          "status": "already_authored",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6500,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6500
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.46,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.46
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.288
+        },
+        "torque_nm": {
+          "native_donor_value": 313.8128,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 314.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 5000,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 5000
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.425,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.425
+        },
+        "width_m": {
+          "native_donor_value": 1.76,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.76
+        }
+      },
+      "gear_count": 5,
+      "independent_url": "https://newsroom.mazda.com/ja/publicity/release/2002/200203/0325.html",
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Spirit R Type A (FD) '02",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-RX7/200204/2502954/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 11,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-RX7/200204/2502954/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-RX7/200204/2502954/"
+      ],
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_mazd0008": {
+      "body": "RX-8 Type S    ",
+      "candidates": 44,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda RX-8 Type S (J) '03",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003877/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 4,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003877/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003877/"
+      ],
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_mazd0011": {
+      "body": "Mazda2  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda Mazda2 '03",
+      "reason": "family_outside_pilot_budget",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_mazd0012": {
+      "body": "MX-5    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 (NA) '89",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/199801/2500947/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1989
+    },
+    "gran-turismo-4/gt4_mazd0015": {
+      "body": "Carol 360 Deluxe  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "Mazda Carol 360 Deluxe '62",
+      "reason": "family_outside_pilot_budget",
+      "year": 1962
+    },
+    "gran-turismo-4/gt4_mazd0017": {
+      "body": "RX-7 INFINI III    ",
+      "candidates": 61,
+      "chassis": [
+        "FC"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 INFINI III (FC, J) '90",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/199006/2502478/",
+      "name_similarity": 0.571429,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 21
+      },
+      "year": 1990
+    },
+    "gran-turismo-4/gt4_mazd0021": {
+      "body": "Autozam AZ-1  ",
+      "candidates": 3,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda Autozam AZ-1 '92",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-AUTOZAM_AZ1/199210/2501730/",
+      "name_similarity": 0.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 1
+      },
+      "year": 1992
+    },
+    "gran-turismo-4/gt4_mazd0023": {
+      "body": "RX-7 Type R Bathurst R    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type R Bathurst R (FD) '01",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.6,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 8
+      },
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_mazd0024": {
+      "body": "RX-7 Type RZ    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RZ (FD) '00",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 11,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-RX7/200010/2502441/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-RX7/200010/2502441/"
+      ],
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_mazd0025": {
+      "body": "RX-7 Type RS    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RS (FD) '98",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 1
+      },
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_mazd0027": {
+      "body": "RX-7 Type RS    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RS (FD) '00",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 11,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-RX7/199901/2500970/",
+        "/ucar/catalog/brand-MAZDA/car-RX7/200010/2502436/"
+      ],
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_mazd0028": {
+      "body": "RX-8 Type E    ",
+      "candidates": 44,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "Mazda RX-8 Type E (J) '03",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003876/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 4,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003876/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003876/"
+      ],
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_mazd0029": {
+      "body": "RX-8  ",
+      "candidates": 44,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-8 '03",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-RX8/200304/10003874/",
+      "name_similarity": 0.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 4
+      },
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_mazd0040": {
+      "body": "MX-5 S-Special Type I    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 S-Special Type I (NA, J) '95",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/201505/10097415/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.615385,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_mazd0042": {
+      "body": "MX-5 J-Limited    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 J-Limited (NA, J) '91",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/200001/2502088/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.823529,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_mazd0044": {
+      "body": "MX-5 J-Limited II    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 J-Limited II (NA, J) '93",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/200001/2502088/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.736842,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_mazd0046": {
+      "body": "MX-5 V-Special Type II    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 V-Special Type II (NA, J) '93",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/199801/2500947/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.538462,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_mazd0048": {
+      "body": "MX-5 VR-Limited    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 VR-Limited (NA, J) '95",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/200001/2502088/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.888889,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_mazd0050": {
+      "body": "MX-5 SR-Limited    ",
+      "candidates": 270,
+      "chassis": [
+        "NA"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 SR-Limited (NA, J) '97",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/200001/2502088/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.888889,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_mazd0053": {
+      "body": "Mazda6 MPS  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda Mazda6 MPS '05",
+      "reason": "unlisted_family_alias",
+      "year": 2005
+    },
+    "gran-turismo-4/gt4_mazd0055": {
+      "body": "Mazda6 5-door  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda Mazda6 5-door '03",
+      "reason": "unlisted_family_alias",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_mazd0057": {
+      "body": "DEMIO    ",
+      "candidates": 479,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda DEMIO (J) '99",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-DEMIO/199608/2501224/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 34
+      },
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_mazd0058": {
+      "body": "110S    ",
+      "chassis": [
+        "L10A"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "Mazda 110S (L10A) '67",
+      "reason": "unlisted_family_alias",
+      "year": 1967
+    },
+    "gran-turismo-4/gt4_mazd0059": {
+      "body": "110S    ",
+      "chassis": [
+        "L10B"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda 110S (L10B) '68",
+      "reason": "unlisted_family_alias",
+      "year": 1968
+    },
+    "gran-turismo-4/gt4_mazd0060": {
+      "body": "MX-5 1.8 RS    ",
+      "candidates": 270,
+      "chassis": [
+        "NB"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 1.8 RS (NB, J) '98",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/199801/2500971/",
+      "name_similarity": 0.666667,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 10
+      },
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_mazd0062": {
+      "body": "MX-5 1800 RS    ",
+      "candidates": 270,
+      "chassis": [
+        "NB"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 1800 RS (NB, J) '00",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/199801/2500971/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.5,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 24
+      },
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_mazd0064": {
+      "body": "RX-7 GT-X    ",
+      "candidates": 61,
+      "chassis": [
+        "FC"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 GT-X (FC, J) '90",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/198904/2501608/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 21,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/198904/2501608/",
+        "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/199006/2501795/"
+      ],
+      "year": 1990
+    },
+    "gran-turismo-4/gt4_mazd0065": {
+      "body": "RX-7 GT-Limited    ",
+      "candidates": 61,
+      "chassis": [
+        "FC"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 GT-Limited (FC, J) '85",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/198904/2501610/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1985
+    },
+    "gran-turismo-4/gt4_mazd0074": {
+      "body": "RX-7 Type RS-R    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RS-R (FD) '97",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-RX7/199710/2502193/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 7,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-RX7/199710/2502193/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-RX7/199710/2502193/"
+      ],
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_mazd0076": {
+      "body": "RX-7 Type R    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type R (FD, J) '91",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199112/2501590/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 5,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199112/2501590/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199112/2501590/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_mazd0077": {
+      "body": "RX-7 Type RZ    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "front_track_m": {
+          "native_donor_value": 1.46,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.46
+        },
+        "length_m": {
+          "native_donor_value": 4.295,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.295
+        },
+        "power_kw": {
+          "native_donor_value": 187.552181,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 188.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6500,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6500
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.46,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.46
+        },
+        "torque_nm": {
+          "native_donor_value": 294.1995,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 294.2
+        },
+        "torque_rpm": {
+          "native_donor_value": 5000,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 5000
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.425,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.425
+        },
+        "width_m": {
+          "native_donor_value": 1.76,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.76
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RZ (FD, J) '92",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 6,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/"
+      ],
+      "year": 1992
+    },
+    "gran-turismo-4/gt4_mazd0078": {
+      "body": "RX-7 Type RZ    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "field_results": {
+        "front_track_m": {
+          "native_donor_value": 1.46,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.46
+        },
+        "length_m": {
+          "native_donor_value": 4.28,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.295
+        },
+        "power_kw": {
+          "native_donor_value": 187.552181,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 188.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6500,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6500
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.46,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.46
+        },
+        "torque_nm": {
+          "native_donor_value": 294.1995,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 294.2
+        },
+        "torque_rpm": {
+          "native_donor_value": 5000,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 5000
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.425,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.425
+        },
+        "width_m": {
+          "native_donor_value": 1.76,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.76
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RZ (FD, J) '93",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/"
+      ],
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_mazd0079": {
+      "body": "RX-7 Type R    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type R (FD, J) '93",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199112/2501590/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 10,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199112/2501590/",
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199308/2501180/"
+      ],
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_mazd0080": {
+      "body": "RX-7 Type RZ    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RZ (FD, J) '95",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501184/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501184/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_mazd0081": {
+      "body": "RX-7 Type R-S    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type R-S (FD, J) '95",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 10,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_mazd0082": {
+      "body": "RX-7 Type RZ    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RZ (FD, J) '96",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 10,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501184/",
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199601/2503202/"
+      ],
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_mazd0083": {
+      "body": "RX-7 Type RS    ",
+      "candidates": 61,
+      "chassis": [
+        "FD"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda RX-7 Type RS (FD, J) '96",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 10,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199503/2501185/",
+        "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199601/2503201/"
+      ],
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_mazd0084": {
+      "body": "323F  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda Mazda 323F '93",
+      "reason": "unlisted_family_alias",
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_mazd0086": {
+      "body": "MX-5 1800 RS    ",
+      "candidates": 270,
+      "chassis": [
+        "NB"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 1800 RS (NB, J) '04",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/199801/2500971/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.5,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 24
+      },
+      "year": 2004
+    },
+    "gran-turismo-4/gt4_mazd0089": {
+      "body": "MX-5 1600 NR-A    ",
+      "candidates": 270,
+      "chassis": [
+        "NB"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "Mazda MX-5 1600 NR-A (NB, J) '04",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-ROADSTER/200112/2502929/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.6,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 24
+      },
+      "year": 2004
+    },
+    "gran-turismo-4/gt4_mazd0092": {
+      "body": "MX-Crossport  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "Mazda MX-Crossport '05",
+      "reason": "unlisted_family_alias",
+      "year": 2005
+    },
+    "gran-turismo-4/gt4_niss0003": {
+      "body": "300ZX 2seater    ",
+      "chassis": [
+        "Z32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan 300ZX 2seater (Z32) '98",
+      "reason": "unlisted_family_alias",
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_niss0004": {
+      "body": "350Z    ",
+      "chassis": [
+        "Z33"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan 350Z (Z33) '03",
+      "reason": "unlisted_family_alias",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_niss0005": {
+      "body": "SILVIA K's    ",
+      "candidates": 157,
+      "chassis": [
+        "S13"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA K's (S13) '88",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502083/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 13,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502085/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502085/"
+      ],
+      "year": 1988
+    },
+    "gran-turismo-4/gt4_niss0007": {
+      "body": "SKYLINE GT-R Vspec II    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec II (R32) '94",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199402/1501403/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 3,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199402/1501403/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199402/1501403/"
+      ],
+      "year": 1994
+    },
+    "gran-turismo-4/gt4_niss0016": {
+      "body": "SKYLINE GTS-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R31"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GTS-R (R31) '87",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501454/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.857143,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1987
+    },
+    "gran-turismo-4/gt4_niss0018": {
+      "body": "BLUEBIRD 1600 Deluxe    ",
+      "candidates": 356,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "NISSAN",
+      "name": "Nissan BLUEBIRD 1600 Deluxe (510) '69",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-BLUEBIRD/199109/1501727/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.705882,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1969
+    },
+    "gran-turismo-4/gt4_niss0019": {
+      "body": "CUBE EX    ",
+      "candidates": 349,
+      "chassis": [],
+      "cvt": true,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "NISSAN",
+      "name": "Nissan CUBE EX (FF/CVT) '02",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-CUBE/200210/1507405/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 3,
+        "generation_or_edition": 50,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-CUBE/200210/1507406/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-CUBE/200210/1507406/"
+      ],
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_niss0020": {
+      "body": "March G#  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan March G# '99",
+      "reason": "family_outside_pilot_budget",
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0021": {
+      "body": "SKYLINE GT-R V-spec II Nur    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R V-spec II Nur (R34) '02",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505773/",
+      "name_similarity": 0.88,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 6
+      },
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_niss0022": {
+      "body": "SKYLINE COUPE 350GT  ",
+      "candidates": 570,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE COUPE 350GT '03",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200301/10001361/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 34,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200302/10001367/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200302/10001367/"
+      ],
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_niss0028": {
+      "body": "mm-R Cup Car  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan mm-R Cup Car '01",
+      "reason": "unlisted_family_alias",
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_niss0030": {
+      "body": "200SX    ",
+      "chassis": [
+        "S14"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan 200SX (S14) '96",
+      "reason": "unlisted_family_alias",
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_niss0031": {
+      "body": "240ZG    ",
+      "chassis": [
+        "HS30"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan 240ZG (HS30) '71",
+      "reason": "unlisted_family_alias",
+      "year": 1971
+    },
+    "gran-turismo-4/gt4_niss0032": {
+      "body": "350Z Roadster    ",
+      "chassis": [
+        "Z33"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan 350Z Roadster (Z33) '03",
+      "reason": "unlisted_family_alias",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_niss0033": {
+      "body": "MICRA  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan MICRA '03",
+      "reason": "unlisted_family_alias",
+      "year": 2003
+    },
+    "gran-turismo-4/gt4_niss0034": {
+      "body": "CUBE X  ",
+      "candidates": 349,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "NISSAN",
+      "name": "Nissan CUBE X '98",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-CUBE/199802/1504698/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 10,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-CUBE/199802/1504698/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-CUBE/199802/1504698/"
+      ],
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_niss0035": {
+      "body": "Be-1  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan Be-1 '87",
+      "reason": "unlisted_family_alias",
+      "year": 1987
+    },
+    "gran-turismo-4/gt4_niss0037": {
+      "body": "SILVIA K's    ",
+      "candidates": 157,
+      "chassis": [
+        "S13"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA K's (S13) '91",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502083/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 33,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502085/",
+        "/ucar/catalog/brand-NISSAN/car-SILVIA/199101/1502068/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_niss0038": {
+      "body": "SKYLINE GTS-t Type M    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GTS-t Type M (R32) '91",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501453/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 8,
+        "generation_or_edition": 55,
+        "stock_drive": 8,
+        "stock_gear": 4
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501466/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501484/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199108/1501439/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199108/1501529/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_niss0040": {
+      "body": "SKYLINE Hard Top 2000 RS-X Turbo C    ",
+      "candidates": 570,
+      "chassis": [
+        "R30"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE Hard Top 2000 RS-X Turbo C (R30) '84",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199805/1501410/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.466667,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1984
+    },
+    "gran-turismo-4/gt4_niss0041": {
+      "body": "SKYLINE Hard Top 2000 Turbo RS    ",
+      "candidates": 570,
+      "chassis": [
+        "R30"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE Hard Top 2000 Turbo RS (R30) '83",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199805/1501407/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.444444,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1983
+    },
+    "gran-turismo-4/gt4_niss0042": {
+      "body": "EXA CANOPY L.A.Version Type S    ",
+      "chassis": [
+        "N13"
+      ],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan EXA CANOPY L.A.Version Type S (N13) '88",
+      "reason": "family_outside_pilot_budget",
+      "year": 1988
+    },
+    "gran-turismo-4/gt4_niss0045": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R34) '99",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 32,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1501420/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1501420/"
+      ],
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0046": {
+      "body": "SKYLINE GT-R V-spec    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R V-spec (R34) '99",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 32,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1501419/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1501419/"
+      ],
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0047": {
+      "body": "SKYLINE GT-R V-spec N1    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R V-spec N1 (R34) '99",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1505317/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 32,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1505317/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1505317/"
+      ],
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0048": {
+      "body": "SKYLINE GT-R Special Color Midnight Purple II    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Special Color Midnight Purple II (R34) '99",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199902/1501422/",
+      "name_similarity": 0.468085,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 32
+      },
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0049": {
+      "body": "SKYLINE GT-R Special Color Midnight Purple III    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Special Color Midnight Purple III (R34) '00",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199902/1501422/",
+      "name_similarity": 0.458333,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 57
+      },
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_niss0050": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R34) '00",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 57,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1501420/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505774/"
+      ],
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_niss0051": {
+      "body": "SKYLINE GT-R V-spec II    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R V-spec II (R34) '00",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199402/1501403/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 57,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505772/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505772/"
+      ],
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_niss0052": {
+      "body": "SKYLINE GT-R V-spec II N1    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R V-spec II N1 (R34) '00",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505773/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 57,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505773/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505773/"
+      ],
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_niss0053": {
+      "body": "SKYLINE GT-R M-spec    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R M-spec (R34) '01",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200105/1506674/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 22,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200105/1506674/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200105/1506674/"
+      ],
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_niss0054": {
+      "body": "SKYLINE GT-R M-spec Nur    ",
+      "candidates": 570,
+      "chassis": [
+        "R34"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R M-spec Nur (R34) '02",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200105/1506674/",
+      "name_similarity": 0.842105,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 6
+      },
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_niss0055": {
+      "body": "Fairlady 2000    ",
+      "chassis": [
+        "SR311"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan Fairlady 2000 (SR311) '68",
+      "reason": "unlisted_family_alias",
+      "year": 1968
+    },
+    "gran-turismo-4/gt4_niss0056": {
+      "body": "SILVIA Spec R AERO    ",
+      "candidates": 157,
+      "chassis": [
+        "S15"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Spec R AERO (S15) '99",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/199901/1502035/",
+      "name_similarity": 0.714286,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 17
+      },
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0057": {
+      "body": "SILVIA Spec S AERO    ",
+      "candidates": 157,
+      "chassis": [
+        "S15"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Spec S AERO (S15) '99",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/199901/1502000/",
+      "name_similarity": 0.714286,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 17
+      },
+      "year": 1999
+    },
+    "gran-turismo-4/gt4_niss0058": {
+      "body": "SILVIA Varietta    ",
+      "candidates": 157,
+      "chassis": [
+        "S15"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Varietta (S15) '00",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/199710/1502007/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.32,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 30
+      },
+      "year": 2000
+    },
+    "gran-turismo-4/gt4_niss0059": {
+      "body": "Fairlady Z 280Z-L 2seater    ",
+      "candidates": 316,
+      "chassis": [
+        "S130"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan Fairlady Z 280Z-L 2seater (S130) '78",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/200310/10012667/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.4,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1978
+    },
+    "gran-turismo-4/gt4_niss0060": {
+      "body": "SKYLINE Sport Coupe    ",
+      "candidates": 570,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE Sport Coupe (BLRA-3) '62",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501447/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.444444,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1962
+    },
+    "gran-turismo-4/gt4_niss0061": {
+      "body": "SKYLINE 1500Deluxe    ",
+      "candidates": 570,
+      "chassis": [
+        "S50D"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 3,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE 1500Deluxe (S50D-1) '63",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200106/1506716/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.375,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1963
+    },
+    "gran-turismo-4/gt4_niss0062": {
+      "body": "SKYLINE 2000GT-B    ",
+      "candidates": 570,
+      "chassis": [
+        "S54A"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE 2000GT-B (S54A) '67",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/201406/10091011/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.769231,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1967
+    },
+    "gran-turismo-4/gt4_niss0063": {
+      "body": "Fairlady Z Version ST   Option Wheel  ",
+      "candidates": 316,
+      "chassis": [
+        "Z33"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan Fairlady Z Version ST (Z33) Option Wheel '02",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/200601/10031882/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.647059,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 6
+      },
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_niss0064": {
+      "body": "SILVIA 240RS    ",
+      "candidates": 157,
+      "chassis": [
+        "S100"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA 240RS (S100) '83",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502050/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.285714,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1983
+    },
+    "gran-turismo-4/gt4_niss0065": {
+      "body": "SILVIA    ",
+      "candidates": 157,
+      "chassis": [
+        "CSP311"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA (CSP311) '65",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502050/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1965
+    },
+    "gran-turismo-4/gt4_niss0066": {
+      "body": "PAO  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan PAO '89",
+      "reason": "family_outside_pilot_budget",
+      "year": 1989
+    },
+    "gran-turismo-4/gt4_niss0068": {
+      "body": "SKYLINE Hard Top 2000GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "KPGC10"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE Hard Top 2000GT-R (KPGC10) '70",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/201406/10091011/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.5,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1970
+    },
+    "gran-turismo-4/gt4_niss0069": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.675,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.675
+        },
+        "mass_kg": {
+          "native_donor_value": 1530,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1530.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.49,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.49
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 367.749375,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 367.7
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.72,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.72
+        },
+        "width_m": {
+          "native_donor_value": 1.78,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.78
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R33) '95",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 52,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501496/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501496/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_niss0070": {
+      "body": "SKYLINE GT-R Vspec    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.675,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.675
+        },
+        "mass_kg": {
+          "native_donor_value": 1540,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1540.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.49,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.49
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 367.749375,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 367.7
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.72,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.72
+        },
+        "width_m": {
+          "native_donor_value": 1.78,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.78
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec (R33) '95",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 52,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501495/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501495/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_niss0071": {
+      "body": "SKYLINE GT-R N1    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R N1 (R33) '95",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.75,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 52
+      },
+      "year": 1995
+    },
+    "gran-turismo-4/gt4_niss0072": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R33) '96",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 64,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501496/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199601/1501469/"
+      ],
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_niss0073": {
+      "body": "SKYLINE GT-R Vspec    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec (R33) '96",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 64,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501495/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199601/1501468/"
+      ],
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_niss0074": {
+      "body": "SKYLINE GT-R Vspec LM Limited    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec LM Limited (R33) '96",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199605/1506409/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 64,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199605/1506409/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199605/1506409/"
+      ],
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_niss0075": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R33) '97",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 45,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199601/1501469/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199702/1501429/"
+      ],
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_niss0076": {
+      "body": "SKYLINE GT-R Vspec    ",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec (R33) '97",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 45,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199601/1501468/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199702/1501428/"
+      ],
+      "year": 1997
+    },
+    "gran-turismo-4/gt4_niss0077": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.545,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.545
+        },
+        "mass_kg": {
+          "native_donor_value": 1430,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1430.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 353.0394,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 353.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.615
+        },
+        "width_m": {
+          "native_donor_value": 1.755,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.755
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R32) '89",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 25,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/"
+      ],
+      "year": 1989
+    },
+    "gran-turismo-4/gt4_niss0078": {
+      "body": "SKYLINE GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.545,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.545
+        },
+        "mass_kg": {
+          "native_donor_value": 1480,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1430.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 353.0394,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 353.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.615
+        },
+        "width_m": {
+          "native_donor_value": 1.755,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.755
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R (R32) '91",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 55,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_niss0079": {
+      "body": "SKYLINE GT-R N1    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R N1 (R32) '91",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 0.75,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 55
+      },
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_niss0080": {
+      "body": "SKYLINE GT-R Vspec    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec (R32) '93",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 40,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199308/1501470/"
+      ],
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_niss0081": {
+      "body": "SKYLINE GT-R Vspec N1    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GT-R Vspec N1 (R32) '93",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199901/1505317/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 40
+      },
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_niss0083": {
+      "body": "SKYLINE GTS-t Type M    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GTS-t Type M (R32) '89",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501453/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 25,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501466/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501484/"
+      ],
+      "year": 1989
+    },
+    "gran-turismo-4/gt4_niss0084": {
+      "body": "SKYLINE GTS25 Type S    ",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE GTS25 Type S (R32) '91",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199108/1501513/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 55,
+        "stock_drive": 2,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199108/1501513/",
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199108/1501514/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_niss0085": {
+      "body": "PRIMERA 20V  ",
+      "candidates": 228,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan PRIMERA 20V '01",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-PRIMERA/200108/1506721/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 25,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-PRIMERA/200108/1506721/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/200108/1506721/"
+      ],
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_niss0086": {
+      "body": "SKYLINE SEDAN 300GT  ",
+      "candidates": 570,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE SEDAN 300GT '01",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200106/1506710/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 32,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200106/1506710/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200106/1506710/"
+      ],
+      "year": 2001
+    },
+    "gran-turismo-4/gt4_niss0087": {
+      "body": "SKYLINE SEDAN 350GT-8  ",
+      "candidates": 570,
+      "chassis": [],
+      "cvt": true,
+      "drive": "rwd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 3.692,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.692
+        },
+        "front_track_m": {
+          "native_donor_value": 1.5,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.5
+        },
+        "length_m": {
+          "native_donor_value": 4.675,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.675
+        },
+        "mass_kg": {
+          "native_donor_value": 1550,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1550.0
+        },
+        "power_kw": {
+          "native_donor_value": 200.05566,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 200.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6000,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6000
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.505,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.505
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.957
+        },
+        "torque_nm": {
+          "native_donor_value": 353.0394,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 353.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 4800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4800
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.85,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.85
+        },
+        "width_m": {
+          "native_donor_value": 1.75,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.75
+        }
+      },
+      "gear_count": 8,
+      "independent_url": "https://global.nissannews.com/ja-JP/releases/020131-01",
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE SEDAN 350GT-8 '02",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200202/1507031/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 27,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/200202/1507031/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/200202/1507031/"
+      ],
+      "year": 2002
+    },
+    "gran-turismo-4/gt4_niss0090": {
+      "body": "STAGEA 25t RS FOUR S  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan STAGEA 25t RS FOUR S '98",
+      "reason": "family_outside_pilot_budget",
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_niss0091": {
+      "body": "STAGEA 260RS AutechVersion  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan STAGEA 260RS AutechVersion '98",
+      "reason": "family_outside_pilot_budget",
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_niss0092": {
+      "body": "BLUEBIRD Hardtop 1800SSS    ",
+      "candidates": 356,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": null,
+      "make": "NISSAN",
+      "name": "Nissan BLUEBIRD Hardtop 1800SSS (910) '79",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-BLUEBIRD/198910/1501543/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.666667,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1979
+    },
+    "gran-turismo-4/gt4_niss0093": {
+      "body": "Fairlady Z 300ZX    ",
+      "candidates": 316,
+      "chassis": [
+        "Z31"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan Fairlady Z 300ZX (Z31) '83",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/199410/1501110/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.588235,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1983
+    },
+    "gran-turismo-4/gt4_niss0095": {
+      "body": "300ZX 2seater    ",
+      "chassis": [
+        "Z32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan 300ZX 2seater (Z32) '89",
+      "reason": "unlisted_family_alias",
+      "year": 1989
+    },
+    "gran-turismo-4/gt4_niss0098": {
+      "body": "300ZX 2by2    ",
+      "chassis": [
+        "Z32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan 300ZX 2by2 (Z32) '98",
+      "reason": "unlisted_family_alias",
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_niss0099": {
+      "body": "OPTION Stream Z  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan OPTION Stream Z '04",
+      "reason": "unlisted_family_alias",
+      "year": 2004
+    },
+    "gran-turismo-4/gt4_niss0101": {
+      "body": "SILVIA Q's    ",
+      "candidates": 157,
+      "chassis": [
+        "S13"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Q's (S13) '88",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502050/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 13,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502052/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502052/"
+      ],
+      "year": 1988
+    },
+    "gran-turismo-4/gt4_niss0102": {
+      "body": "SILVIA Q's    ",
+      "candidates": 157,
+      "chassis": [
+        "S13"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Q's (S13) '91",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502050/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 33,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SILVIA/198805/1502052/",
+        "/ucar/catalog/brand-NISSAN/car-SILVIA/199101/1502077/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo-4/gt4_niss0104": {
+      "body": "200SX  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan 200SX '96",
+      "reason": "unlisted_family_alias",
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_niss0105": {
+      "body": "SILVIA Q's AERO    ",
+      "candidates": 157,
+      "chassis": [
+        "S14"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Q's AERO (S14) '93",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/199805/1502087/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.6,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 14
+      },
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_niss0106": {
+      "body": "SILVIA K's AERO    ",
+      "candidates": 157,
+      "chassis": [
+        "S14"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA K's AERO (S14) '93",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/199901/1502035/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.545455,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 14
+      },
+      "year": 1993
+    },
+    "gran-turismo-4/gt4_niss0107": {
+      "body": "SILVIA Q's AERO    ",
+      "candidates": 157,
+      "chassis": [
+        "S14"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SILVIA Q's AERO (S14) '96",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SILVIA/199805/1502087/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.6,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 32
+      },
+      "year": 1996
+    },
+    "gran-turismo-4/gt4_niss0109": {
+      "body": "SKYLINE 2000GT-R    ",
+      "candidates": 570,
+      "chassis": [
+        "KPGC110"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan SKYLINE 2000GT-R (KPGC110) '73",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/201406/10091011/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.769231,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": 1973
+    },
+    "gran-turismo-4/gt4_niss0114": {
+      "body": "R390 GT1 Road Car  ",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "NISSAN",
+      "name": "Nissan R390 GT1 Road Car '98",
+      "reason": "unlisted_family_alias",
+      "year": 1998
+    },
+    "gran-turismo-4/gt4_niss0116": {
+      "body": "PRIMERA 2.0Te    ",
+      "candidates": 228,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "Nissan PRIMERA 2.0Te (J) '90",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-PRIMERA/199002/1502117/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 22,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/199002/1502117/",
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/199010/1500097/"
+      ],
+      "year": 1990
+    },
+    "gran-turismo/gt_simulation_a_emn": {
+      "body": "DEMIO A spec",
+      "candidates": 479,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "DEMIO A spec",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-DEMIO/200009/2502403/",
+      "name_similarity": 0.571429,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_a_ian": {
+      "body": "EUNOS ROADSTER",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_acoen": {
+      "body": "EUNOS COSMO 20BTYPE-ECCS",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "EUNOS COSMO 20BTYPE-ECCS",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_acosn": {
+      "body": "EUNOS COSMO 13BTYPE-SCCS",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "EUNOS COSMO 13BTYPE-SCCS",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_ademn": {
+      "body": "DEMIO GL-X",
+      "candidates": 479,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "DEMIO GL-X",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-DEMIO/199608/2501224/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_adgln": {
+      "body": "DEMIO GL",
+      "candidates": 479,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "DEMIO GL",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-DEMIO/199608/2501227/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_adlxn": {
+      "body": "DEMIO LX G package",
+      "candidates": 479,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "DEMIO LX G package",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-DEMIO/200111/2502823/",
+      "name_similarity": 0.5,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_afa7n": {
+      "body": "RX-7 FD A spec",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "RX-7 FD A spec",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-RX7/200204/2502956/",
+      "name_similarity": 0.421053,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_afb7n": {
+      "body": "RX-7 FD Type-RB",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "RX-7 FD Type-RB",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199601/2503199/",
+      "name_similarity": 0.857143,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_afc7n": {
+      "body": "RX-7 FC lll",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "RX-7 FC lll",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/199006/2502478/",
+      "name_similarity": 0.2,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_afd7n": {
+      "body": "RX-7 FD Type-RZ",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "RX-7 FD Type-RZ",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199210/2502419/",
+      "name_similarity": 0.857143,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_afo7n": {
+      "body": "RX-7 FD   Type-R",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "RX-7 FD '91 Type-R",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-EFINI_RX7/199112/2501590/",
+      "name_similarity": 0.833333,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 17
+      },
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_afr7n": {
+      "body": "RX-7 FC GT-X",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "RX-7 FC GT-X",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/198904/2501608/",
+      "name_similarity": 0.75,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_afx7n": {
+      "body": "RX-7 FD TouringX",
+      "candidates": 61,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 4,
+      "make": "MAZDA",
+      "name": "RX-7 FD TouringX",
+      "name_only": "/ucar/catalog/brand-MAZDA/car-SAVANNA_RX7/199006/2502478/",
+      "name_similarity": 0.4,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_altsn": {
+      "body": "LANTIS 2000Type-R",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "LANTIS 2000Type-R",
+      "reason": "family_outside_pilot_budget",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_amian": {
+      "body": "EUNOS ROADSTER ARCADE",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER ARCADE",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_aminn": {
+      "body": "EUNOS ROADSTER NORMAL",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER NORMAL",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_amisn": {
+      "body": "EUNOS ROADSTER S-SPECIAL",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER S-SPECIAL",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_amivn": {
+      "body": "EUNOS ROADSTER V-SPECIAL",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER V-SPECIAL",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_an16n": {
+      "body": "EUNOS ROADSTER   NORMAL",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER '89 NORMAL",
+      "reason": "unlisted_family_alias",
+      "year": 1989
+    },
+    "gran-turismo/gt_simulation_arodn": {
+      "body": "EUNOS ROADSTER RS",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER RS",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_as16n": {
+      "body": "EUNOS ROADSTER   S-SPECIAL",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER '92 S-SPECIAL",
+      "reason": "unlisted_family_alias",
+      "year": 1992
+    },
+    "gran-turismo/gt_simulation_av16n": {
+      "body": "EUNOS ROADSTER   V-SPECIAL",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "MAZDA",
+      "name": "EUNOS ROADSTER '90 V-SPECIAL",
+      "reason": "unlisted_family_alias",
+      "year": 1990
+    },
+    "gran-turismo/gt_simulation_h_rxn": {
+      "body": "CIVIC CR-X   Si",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC CR-X '91 Si",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002011/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.571429,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 62
+      },
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_h_vrn": {
+      "body": "CIVIC  ",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC (Racer)",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198903/2003056/",
+      "name_similarity": 0.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hacsn": {
+      "body": "ACCORD Sedan",
+      "candidates": 193,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "ACCORD Sedan",
+      "name_only": "/ucar/catalog/brand-HONDA/car-ACCORD/198909/2002089/",
+      "name_similarity": 0.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hacwn": {
+      "body": "ACCORD Wagon",
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 4,
+      "make": "HONDA",
+      "name": "ACCORD Wagon",
+      "reason": "family_outside_pilot_budget",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hcfnn": {
+      "body": "CIVIC Sedan",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC Sedan",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199003/2002977/",
+      "name_similarity": 0.421053,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hcfon": {
+      "body": "CIVIC   Sedan",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC '93 Sedan",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199003/2002977/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.421053,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 28
+      },
+      "year": 1993
+    },
+    "gran-turismo/gt_simulation_hcrxn": {
+      "body": "CIVIC CR-X   Si",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC CR-X '91 Si",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002011/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.571429,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 62
+      },
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_hcvnn": {
+      "body": "CIVIC 3 Door",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC 3 Door",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/199509/2001535/",
+      "name_similarity": 0.285714,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hcvon": {
+      "body": "CIVIC   3Door Si",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC '93 3Door Si",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198909/2002011/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.444444,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 28
+      },
+      "year": 1993
+    },
+    "gran-turismo/gt_simulation_hcvrn": {
+      "body": "CIVIC  ",
+      "candidates": 293,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "CIVIC (Racer)",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CIVIC/198903/2003056/",
+      "name_similarity": 0.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hdegn": {
+      "body": "del Sol VGi",
+      "candidates": 33,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "del Sol VGi",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199510/2002481/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hdeln": {
+      "body": "del Sol   S",
+      "candidates": 33,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "del Sol '93 S",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199203/2001905/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.5,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 8
+      },
+      "year": 1993
+    },
+    "gran-turismo/gt_simulation_hdern": {
+      "body": "del Sol   Si",
+      "candidates": 33,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "del Sol '93 Si",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199203/2001905/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.8,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 8
+      },
+      "year": 1993
+    },
+    "gran-turismo/gt_simulation_hdesn": {
+      "body": "del Sol Si-R",
+      "candidates": 33,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "del Sol Si-R",
+      "name_only": "/ucar/catalog/brand-HONDA/car-CRX_DELSOL/199203/2001905/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hinrn": {
+      "body": "INTEGRA Type-R",
+      "candidates": 223,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "INTEGRA Type-R",
+      "name_only": "/ucar/catalog/brand-HONDA/car-INTEGRA/199510/2001618/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hinsn": {
+      "body": "INTEGRA GS-R",
+      "candidates": 223,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "INTEGRA GS-R",
+      "name_only": "/ucar/catalog/brand-HONDA/car-INTEGRA/199509/2001592/",
+      "name_similarity": 0.666667,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hnsbn": {
+      "body": "NSX",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "NSX",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hnsnn": {
+      "body": "NSX TypeS Zero",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "NSX TypeS Zero",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001369/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hnsrn": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "NSX '93",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 5
+      },
+      "year": 1993
+    },
+    "gran-turismo/gt_simulation_hnssn": {
+      "body": "NSX TypeS",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 6,
+      "make": "HONDA",
+      "name": "NSX TypeS",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199702/2001366/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hnsxn": {
+      "body": "NSX  ",
+      "candidates": 59,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "NSX '91",
+      "name_only": "/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/",
+      "name_similarity": 1.0,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 2
+      },
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_hpnen": {
+      "body": "PRELUDE",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "PRELUDE",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/198808/2002286/",
+      "name_similarity": 0.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hpnvn": {
+      "body": "PRELUDE Type-SH",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "PRELUDE Type-SH",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199809/2001356/",
+      "name_similarity": 0.909091,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_hpren": {
+      "body": "PRELUDE   Si",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "PRELUDE '93 Si",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/198912/2002275/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 12,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-HONDA/car-PRELUDE/199309/2001748/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-HONDA/car-PRELUDE/199309/2001748/"
+      ],
+      "year": 1993
+    },
+    "gran-turismo/gt_simulation_hprvn": {
+      "body": "PRELUDE   VTEC",
+      "candidates": 94,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "HONDA",
+      "name": "PRELUDE '94 VTEC",
+      "name_only": "/ucar/catalog/brand-HONDA/car-PRELUDE/199109/2002536/",
+      "name_only_outside_edition": true,
+      "name_similarity": 0.8,
+      "reason": "exact_grade",
+      "stages": {
+        "exact_grade": 0,
+        "generation_or_edition": 19
+      },
+      "year": 1994
+    },
+    "gran-turismo/gt_simulation_n180n": {
+      "body": "180SX   TypeX",
+      "candidates": 62,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "180SX '94 TypeX",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-180SX/199401/1501937/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 2,
+        "generation_or_edition": 20,
+        "stock_drive": 2,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-180SX/199401/1501971/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-180SX/199401/1501971/"
+      ],
+      "year": 1994
+    },
+    "gran-turismo/gt_simulation_n18nn": {
+      "body": "180SX TypeX",
+      "candidates": 62,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "180SX TypeX",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-180SX/199401/1501937/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_n18sn": {
+      "body": "180SX TypeS",
+      "candidates": 62,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "180SX TypeS",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-180SX/199608/1501952/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_n432n": {
+      "body": "SKYLINE GTS4",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R32SKYLINE GTS4",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501473/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_n_00n": {
+      "body": "NISMO 400R",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "NISMO 400R",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_n_13n": {
+      "body": "S13 SILVIA Q's 1800cc",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S13 SILVIA Q's 1800cc",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_n_18n": {
+      "body": "SILEIGHTY",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "SILEIGHTY",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_n_32n": {
+      "body": "SKYLINE   GT-R",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.545,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.545
+        },
+        "mass_kg": {
+          "native_donor_value": 1480,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1430.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 353.0394,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 353.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.615
+        },
+        "width_m": {
+          "native_donor_value": 1.755,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.755
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "R32SKYLINE '91 GT-R",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 55,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_n_33n": {
+      "body": "NISMO GT-R LM",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "NISMO GT-R LM",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nm32n": {
+      "body": "SKYLINE GTS25 TypeS",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R32SKYLINE GTS25 TypeS",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199108/1501513/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nn32n": {
+      "body": "SKYLINE GT-R NISMO",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R32SKYLINE GT-R NISMO",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501454/",
+      "name_similarity": 0.545455,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nplon": {
+      "body": "PULSAR   GTi-R",
+      "chassis": [],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "PULSAR '91 GTi-R",
+      "reason": "family_outside_pilot_budget",
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_nprin": {
+      "body": "PRIMERA   2.0Te",
+      "candidates": 228,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "PRIMERA '95 2.0Te",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-PRIMERA/199002/1502117/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 36,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/199409/1502183/",
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/199509/1502200/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo/gt_simulation_npron": {
+      "body": "PRIMERA   2.0Te",
+      "candidates": 228,
+      "chassis": [],
+      "cvt": false,
+      "drive": "ff",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "PRIMERA '90 2.0Te",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-PRIMERA/199002/1502117/",
+      "name_similarity": 1.0,
+      "reason": "more_than_one_grade_or_edition",
+      "stages": {
+        "exact_grade": 4,
+        "generation_or_edition": 22,
+        "stock_drive": 4,
+        "stock_gear": 2
+      },
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/199002/1502117/",
+        "/ucar/catalog/brand-NISSAN/car-PRIMERA/199010/1500097/"
+      ],
+      "year": 1990
+    },
+    "gran-turismo/gt_simulation_nq13n": {
+      "body": "S13 SILVIA   Q's 1800cc",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S13 SILVIA '88 Q's 1800cc",
+      "reason": "unlisted_family_alias",
+      "year": 1988
+    },
+    "gran-turismo/gt_simulation_nq14n": {
+      "body": "S14 SILVIA   Q's",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S14 SILVIA '95 Q's",
+      "reason": "unlisted_family_alias",
+      "year": 1995
+    },
+    "gran-turismo/gt_simulation_nq15n": {
+      "body": "S14 SILVIA Q's",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S14 SILVIA Q's",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nq23n": {
+      "body": "S13 SILVIA   Q's 2000cc",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S13 SILVIA '91 Q's 2000cc",
+      "reason": "unlisted_family_alias",
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_nr02n": {
+      "body": "SKYLINE   GT-R",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.545,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.545
+        },
+        "mass_kg": {
+          "native_donor_value": 1430,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1430.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 353.0394,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 353.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.615
+        },
+        "width_m": {
+          "native_donor_value": 1.755,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.755
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "R32SKYLINE '89 GT-R",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 25,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/"
+      ],
+      "year": 1989
+    },
+    "gran-turismo/gt_simulation_nr32n": {
+      "body": "SKYLINE   GT-R",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.545,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.545
+        },
+        "mass_kg": {
+          "native_donor_value": 1480,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1430.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.48,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 353.0394,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 353.0
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.615,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.615
+        },
+        "width_m": {
+          "native_donor_value": 1.755,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.755
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "R32SKYLINE '91 GT-R",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 55,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/"
+      ],
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_nr33n": {
+      "body": "SKYLINE   GT-R",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.675,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.675
+        },
+        "mass_kg": {
+          "native_donor_value": 1530,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1530.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.49,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.49
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 367.749375,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 367.7
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.72,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.72
+        },
+        "width_m": {
+          "native_donor_value": 1.78,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.78
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "R33SKYLINE '95 GT-R",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 52,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501496/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501496/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo/gt_simulation_nr34n": {
+      "body": "SKYLINE GT-R",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R33SKYLINE GT-R",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_ns13n": {
+      "body": "S13 SILVIA   K's 1800cc",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S13 SILVIA '88 K's 1800cc",
+      "reason": "unlisted_family_alias",
+      "year": 1988
+    },
+    "gran-turismo/gt_simulation_ns14n": {
+      "body": "S14 SILVIA   K's",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S14 SILVIA '95 K's",
+      "reason": "unlisted_family_alias",
+      "year": 1995
+    },
+    "gran-turismo/gt_simulation_ns15n": {
+      "body": "S14 SILVIA K's",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S14 SILVIA K's",
+      "reason": "unlisted_family_alias",
+      "year": null
+    },
+    "gran-turismo/gt_simulation_ns23n": {
+      "body": "S13 SILVIA   K's 2000cc",
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "S13 SILVIA '91 K's 2000cc",
+      "reason": "unlisted_family_alias",
+      "year": 1991
+    },
+    "gran-turismo/gt_simulation_nt32n": {
+      "body": "SKYLINE GTS-t TypeM",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R32SKYLINE GTS-t TypeM",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/198905/1501453/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nt33n": {
+      "body": "SKYLINE GTS25t TypeM",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R33SKYLINE GTS25t TypeM",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199308/1501451/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nv12n": {
+      "body": "SKYLINE GT-R Vspec",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R32SKYLINE GT-R Vspec",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nv22n": {
+      "body": "SKYLINE GT-R Vspec II",
+      "candidates": 570,
+      "chassis": [
+        "R32"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R32SKYLINE GT-R Vspec II",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199402/1501403/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nv33n": {
+      "body": "SKYLINE   GT-R Vspec",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "field_results": {
+        "final_drive": {
+          "native_donor_value": 4.111,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.111
+        },
+        "front_track_m": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.48
+        },
+        "length_m": {
+          "native_donor_value": 4.675,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4.675
+        },
+        "mass_kg": {
+          "native_donor_value": 1540,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1540.0
+        },
+        "power_kw": {
+          "native_donor_value": 205.93965,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 206.0
+        },
+        "power_rpm": {
+          "native_donor_value": 6800,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 6800
+        },
+        "rear_track_m": {
+          "native_donor_value": 1.49,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.49
+        },
+        "reverse_ratio": {
+          "native_donor_value": null,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 3.369
+        },
+        "torque_nm": {
+          "native_donor_value": 367.749375,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 367.7
+        },
+        "torque_rpm": {
+          "native_donor_value": 4400,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 4400
+        },
+        "wheelbase_m": {
+          "native_donor_value": 2.72,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 2.72
+        },
+        "width_m": {
+          "native_donor_value": 1.78,
+          "oem": null,
+          "status": "no_independent_exact_field",
+          "ucar": 1.78
+        }
+      },
+      "gear_count": 5,
+      "independent_url": null,
+      "make": "NISSAN",
+      "name": "R33SKYLINE '95 GT-R Vspec",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_only_outside_edition": true,
+      "name_similarity": 1.0,
+      "stages": {
+        "exact_grade": 1,
+        "generation_or_edition": 52,
+        "stock_drive": 1,
+        "stock_gear": 1
+      },
+      "strict": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501495/",
+      "surviving_ids": [
+        "/ucar/catalog/brand-NISSAN/car-SKYLINE/199501/1501495/"
+      ],
+      "year": 1995
+    },
+    "gran-turismo/gt_simulation_nv34n": {
+      "body": "SKYLINE GT-R Vspec",
+      "candidates": 570,
+      "chassis": [
+        "R33"
+      ],
+      "cvt": false,
+      "drive": "4wd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "R33SKYLINE GT-R Vspec",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-SKYLINE/199302/1507323/",
+      "name_similarity": 1.0,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nzx2n": {
+      "body": "FAIRLADY Z Version S TwinTurbo 2by2",
+      "candidates": 316,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "FAIRLADY Z Version S TwinTurbo 2by2",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/199410/1501100/",
+      "name_similarity": 0.875,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nzx3n": {
+      "body": "FAIRLADY Z Version S 2seater",
+      "candidates": 316,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "FAIRLADY Z Version S 2seater",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/200207/1507191/",
+      "name_similarity": 0.75,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nzxsn": {
+      "body": "FAIRLADY Z Version S TwinTurbo 2seater",
+      "candidates": 316,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "FAIRLADY Z Version S TwinTurbo 2seater",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/199410/1501100/",
+      "name_similarity": 0.745098,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    },
+    "gran-turismo/gt_simulation_nzxvn": {
+      "body": "FAIRLADY Z Version S 2by2",
+      "candidates": 316,
+      "chassis": [],
+      "cvt": false,
+      "drive": "rwd",
+      "gear_count": 5,
+      "make": "NISSAN",
+      "name": "FAIRLADY Z Version S 2by2",
+      "name_only": "/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/199410/1501067/",
+      "name_similarity": 0.8,
+      "reason": "generation_or_edition",
+      "stages": {
+        "generation_or_edition": 0
+      },
+      "year": null
+    }
+  },
+  "field_counts": {
+    "accepted": 1,
+    "already_authored": 9,
+    "corroborated_outside_compiler_scope": 1,
+    "missing_from_ucar_detail": 2,
+    "no_independent_exact_field": 243
+  },
+  "market_or_body_exclusions": {
+    "HONDA": 44,
+    "MAZDA": 31,
+    "NISSAN": 59
+  },
+  "oem_controls_sha256": "d49942a078babf42e0aee8fa2294bd43360f27b2d06d7fce7208b3e292c5dd27",
+  "population": 266,
+  "projection_sha256": "26bf531071642e415680f9d1b7867fc1f569d5aed5226ba419e1b3111bfe18bd",
+  "schema": 1
+}

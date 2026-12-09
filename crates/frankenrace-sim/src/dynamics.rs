@@ -967,6 +967,33 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::approx_constant,
+        reason = "Toyota specifies a reverse ratio of 3.141 for the Caldina"
+    )]
+    fn stock_toyotas_use_the_reverse_gear_at_the_driven_wheels() {
+        let catalog = crate::car_catalog::car_catalog();
+        for (id, reverse_ratio) in [
+            ("gran-turismo-4/gt4_toyt0024", 2.343),
+            ("gran-turismo-4/gt4_toyt0050", 3.272),
+            ("gran-turismo-4/gt4_toyt0054", 3.141),
+        ] {
+            let spec = catalog.by_id(id).unwrap().running_gear();
+            let mut state = DynamicsState {
+                reverse_selected: true,
+                ..Default::default()
+            };
+            // This wheel speed is above the modeled launch-clutch range for all three.
+            let speed = -12.0;
+            let force = drive_force(&mut state, &spec, speed, 1.0, MAX_SUBSTEP_S, speed);
+            let wheel_rpm = 60.0 * speed.abs() / (TAU * spec.tire_radius_m);
+            let shaft_rpm = wheel_rpm * spec.final_drive * reverse_ratio;
+            assert!((state.rpm - shaft_rpm).abs() < 1e-8, "{id}");
+            assert!(force < 0.0, "{id}");
+        }
+    }
+
+    #[test]
     fn factory_governor_uses_forward_road_speed_and_cuts_only_propulsion() {
         let unrestricted = fixture();
         let mut limited = unrestricted;

@@ -162,8 +162,16 @@ def challenge(runtime):
                 row[field] += 1.0
             expected.add((ident, field))
             break
+    if len(expected) != 4:
+        raise ValueError("one or more mutation controls have no runtime examples")
+    for ident, profile in read(ASSETS / "bulk_vehicle_specs.json").items():
+        if "reverse_ratio" in profile:
+            row = mutated[ident]
+            if row["reverse_ratio"] != row["gears"][0]:
+                row["reverse_ratio"] = row["gears"][0]
+                expected.add((ident, "reverse_ratio"))
     found = {(error["vehicle"], error["field"]) for error in compare(mutated)["mismatches"]}
-    if len(expected) != 4 or found != expected:
+    if found != expected:
         raise ValueError(f"runtime mutation checks failed: expected {expected}, observed {found}")
     mutated.pop(next(iter(mutated)))
     try:

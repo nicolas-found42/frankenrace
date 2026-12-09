@@ -77,6 +77,8 @@ cmp /tmp/additional_stock.json assets/additional_stock.json
 
 ## Limits of the comparison
 
+The NIKE One 2022 in the garage has no physical road-test target. Designer Phil Frank identifies it as a digital concept created for Gran Turismo 4. The licensed GT4 guide records an in-game lap for it, which can be used to compare donor behavior. [Designer interview](https://soec.org/cv-northwest-phil-frank-interview/) · [Licensed GT4 guide, Infineon Raceway](https://www.piggyback.com/en/wp-content/uploads/sites/7/2020/04/GT4_E_SamplePages.pdf#page=6)
+
 Available measurements cover a small subset of the roster and driving conditions. Tire temperature, compound-specific forces, transient slip, damper motion, differential behavior and motorcycle rider inputs have incomplete or absent measurements. Body deformation, steering feedback, a surveyed driving surface and full suspension geometry would require additional models and inputs. The game’s original Dijon loop measures 636.987 m along its sampled centerline. The actual circuit measures 3,801 m. An elevation profile for real Dijon requires an aligned road surface before it can be used to validate grade or camber here. [Circuit geometry](../languages/c/track.c) · [Dijon race briefing](https://www.funcup.net/wp-content/uploads/2025/04/LONG-VERSION-BRIEFING-FC-FRANCE-DIJON-2025.pdf#page=7)
 
 ### Experiments with wheel rotation and suspension

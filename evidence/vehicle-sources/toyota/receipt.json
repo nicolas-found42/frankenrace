@@ -1,0 +1,1878 @@
+{
+  "detail_pages": {
+    "60000221": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1020",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.5_VVT-i_1.5S",
+          "Height(mm)": "1530",
+          "Length(mm)": "3855",
+          "Max. output kW(PS)/r.p.m.": "80/109/6000",
+          "Model type": "UA-NCP61-HHPGK",
+          "Wheelbase(mm)": "2370",
+          "Width(mm)": "1695"
+        },
+        {
+          "Curb mass(kg)": "1000",
+          "Displacement(cm3)": "1298",
+          "Engine code": "2NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.3 VVT-i_1.3F",
+          "Height(mm)": "1530",
+          "Length(mm)": "3855",
+          "Max. output kW(PS)/r.p.m.": "64/87/6000",
+          "Model type": "UA-NCP60-HHPNK",
+          "Wheelbase(mm)": "2370",
+          "Width(mm)": "1695"
+        },
+        {
+          "Curb mass(kg)": "1100",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.5_VVT-i_1.5S",
+          "Height(mm)": "1535",
+          "Length(mm)": "3855",
+          "Max. output kW(PS)/r.p.m.": "77/105/6000",
+          "Model type": "UA-NCP65-HHPGK",
+          "Wheelbase(mm)": "2370",
+          "Width(mm)": "1695"
+        }
+      ],
+      "detail_release": "Released date : 2002/ 5/ 8",
+      "launch": "200205",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are NCP61(1500), NCP60(1300), NCP65(1500)."
+      ],
+      "sha256": "34d4b92efd0f025926b913bdf74758c85b323252900d65f16e7a281b8748988d",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html"
+    },
+    "60000312": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1140",
+          "Displacement(cm3)": "1794",
+          "Engine code": "1ZZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve",
+          "Grade": "1ZZ-FE_1.8VVT-i_2WD",
+          "Height(mm)": "1430",
+          "Length(mm)": "4385",
+          "Max. output kW(PS)/r.p.m.": "100/136/6000",
+          "Model type": "TA-ZZE127-AHPNK",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1720"
+        },
+        {
+          "Curb mass(kg)": "1190",
+          "Displacement(cm3)": "1795",
+          "Engine code": "2ZZ-GE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve",
+          "Grade": "2ZZ-GE_1.8VVTL-i_2WD",
+          "Height(mm)": "1430",
+          "Length(mm)": "4385",
+          "Max. output kW(PS)/r.p.m.": "140/190/7600",
+          "Model type": "TA-ZZE128-AHPNF",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1720"
+        },
+        {
+          "Curb mass(kg)": "1220",
+          "Displacement(cm3)": "1794",
+          "Engine code": "1ZZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve",
+          "Grade": "1ZZ-FE_1.8VVT-i_4WD",
+          "Height(mm)": "1440",
+          "Length(mm)": "4385",
+          "Max. output kW(PS)/r.p.m.": "92/125/6000",
+          "Model type": "TA-ZZE129-AHPNK",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1720"
+        }
+      ],
+      "detail_release": "Released date : 2001/ 4/ 6",
+      "launch": "200104",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are ZZE127(1800), ZZE128(1800), ZZE129(1800)."
+      ],
+      "sha256": "cb68c4d3cbbc797920c3dcb7755965870243a96971ed3a61183fbd2a4b6445b3",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000312/index.html"
+    },
+    "60000430": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1250",
+          "Displacement(cm3)": "1794",
+          "Engine code": "1ZZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "2WD_1.8_S",
+          "Height(mm)": "1605",
+          "Length(mm)": "4365",
+          "Max. output kW(PS)/r.p.m.": "97/132/6000",
+          "Model type": "UA-ZZE136-BHPNK",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1775"
+        },
+        {
+          "Curb mass(kg)": "1290",
+          "Displacement(cm3)": "1795",
+          "Engine code": "2ZZ-GE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "2WD_1.8_Z",
+          "Height(mm)": "1605",
+          "Length(mm)": "4365",
+          "Max. output kW(PS)/r.p.m.": "140/190/7600",
+          "Model type": "TA-ZZE137-BHPSF",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1775"
+        },
+        {
+          "Curb mass(kg)": "1320",
+          "Displacement(cm3)": "1794",
+          "Engine code": "1ZZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "4WD_1.8_S",
+          "Height(mm)": "1615",
+          "Length(mm)": "4365",
+          "Max. output kW(PS)/r.p.m.": "92/125/6000",
+          "Model type": "UA-ZZE138-BHPNK",
+          "Wheelbase(mm)": "2600",
+          "Width(mm)": "1775"
+        }
+      ],
+      "detail_release": "Released date : 2002/ 8/20",
+      "launch": "200208",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are ZZE136(1800), ZZE137(1800), ZZE138(1800)."
+      ],
+      "sha256": "73c387798f8b785dfdc3f32875c024809a77f191458ac03860127e7b5143d9ff",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html"
+    },
+    "60002789": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1250",
+          "Displacement(cm3)": "1998",
+          "Engine code": "3S-GE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "2000 Twin Cam_G-Limited",
+          "Height(mm)": "1315",
+          "Length(mm)": "4485",
+          "Max. output kW(PS)/r.p.m.": "-/165/6800",
+          "Model type": "E-ST183-CTMVF",
+          "Wheelbase(mm)": "2525",
+          "Width(mm)": "1690"
+        },
+        {
+          "Curb mass(kg)": "1200",
+          "Displacement(cm3)": "1998",
+          "Engine code": "3S-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "2000_16valve_2.0X",
+          "Height(mm)": "1315",
+          "Length(mm)": "4485",
+          "Max. output kW(PS)/r.p.m.": "-/125/5600",
+          "Model type": "E-ST183-CTMGK",
+          "Wheelbase(mm)": "2525",
+          "Width(mm)": "1690"
+        },
+        {
+          "Curb mass(kg)": "1170",
+          "Displacement(cm3)": "1838",
+          "Engine code": "4S-Fi",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1800_16valve_1.8X",
+          "Height(mm)": "1315",
+          "Length(mm)": "4485",
+          "Max. output kW(PS)/r.p.m.": "-/105/5600",
+          "Model type": "E-ST181-CTMGM",
+          "Wheelbase(mm)": "2525",
+          "Width(mm)": "1690"
+        }
+      ],
+      "detail_release": "Released date : 1989/ 9/ 6",
+      "launch": "198909",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are ST183(2000), ST182(2000), ST181(1800), ST180(1800)."
+      ],
+      "sha256": "3f983c7a06fae7cc5aa662e16918419e6fca9446157d0ad6edecdd123aaebbfc",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60002789/index.html"
+    },
+    "60003079": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1480",
+          "Displacement(cm3)": "1998",
+          "Engine code": "3S-GTE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve, turbo-charged",
+          "Grade": "4WD_2.0 Twin Cam_16 turbo_GT-FOUR",
+          "Height(mm)": "1445",
+          "Length(mm)": "4510",
+          "Max. output kW(PS)/r.p.m.": "191/260/6200",
+          "Model type": "LA-ST246W-DWPZZ",
+          "Wheelbase(mm)": "2700",
+          "Width(mm)": "1740"
+        },
+        {
+          "Curb mass(kg)": "1390",
+          "Displacement(cm3)": "1998",
+          "Engine code": "1AZ-FSE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve",
+          "Grade": "4WD_2.0_16valve_VVT-i_ZT",
+          "Height(mm)": "1445",
+          "Length(mm)": "4510",
+          "Max. output kW(PS)/r.p.m.": "110/150/6000",
+          "Model type": "TA-AZT246W-DWPVH",
+          "Wheelbase(mm)": "2700",
+          "Width(mm)": "1740"
+        },
+        {
+          "Curb mass(kg)": "1250",
+          "Displacement(cm3)": "1794",
+          "Engine code": "1ZZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC, 16valve",
+          "Grade": "2WD_1.8_16valve_VVT-i_Z",
+          "Height(mm)": "1445",
+          "Length(mm)": "4510",
+          "Max. output kW(PS)/r.p.m.": "97/132/6000",
+          "Model type": "UA-ZZT241W-DWPGK",
+          "Wheelbase(mm)": "2700",
+          "Width(mm)": "1740"
+        }
+      ],
+      "detail_release": "Released date : 2002/ 9/13",
+      "launch": "200209",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are ST246W(2000), AZT246W(2000), AZT241W(2000), ZZT241W(1800)."
+      ],
+      "sha256": "af505bbbf528ed5e25f0a9dbf9bc4b41b696c21a4d22ede936925e5be08ae603",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003079/index.html"
+    },
+    "60003763": {
+      "columns": [
+        {
+          "Curb mass(kg)": "960",
+          "Displacement(cm3)": "1587",
+          "Engine code": "4A-GEU",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC",
+          "Grade": "3door_1600_GT APEX",
+          "Height(mm)": "1335",
+          "Length(mm)": "4200",
+          "Max. output kW(PS)/r.p.m.": "(Gross) -/130/6600",
+          "Model type": "E-AE86-ECMVF",
+          "Wheelbase(mm)": "2400",
+          "Width(mm)": "1625"
+        },
+        {
+          "Curb mass(kg)": "940",
+          "Displacement(cm3)": "1587",
+          "Engine code": "4A-GEU",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC",
+          "Grade": "3door_1600_GTV",
+          "Height(mm)": "1335",
+          "Length(mm)": "4200",
+          "Max. output kW(PS)/r.p.m.": "(Gross) -/130/6600",
+          "Model type": "E-AE86-ECMQF",
+          "Wheelbase(mm)": "2400",
+          "Width(mm)": "1625"
+        },
+        {
+          "Curb mass(kg)": "880",
+          "Displacement(cm3)": "1452",
+          "Engine code": "3A-U",
+          "Engine type": "Water-cooled, in-line 4-cylinder, OHC",
+          "Grade": "2door_1500_SE",
+          "Height(mm)": "1335",
+          "Length(mm)": "4200",
+          "Max. output kW(PS)/r.p.m.": "(Gross) -/85/5600",
+          "Model type": "E-AE85-ESMES",
+          "Wheelbase(mm)": "2400",
+          "Width(mm)": "1625"
+        }
+      ],
+      "detail_release": "Released date : 1983/ 5/12",
+      "launch": "198305",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are AE85(1500), AE86(1600)."
+      ],
+      "sha256": "c6b043360a0d8d95ae12b218a0e64204dd49c89bcfeee1ed1b3e6b24fbfc5c12",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003763/index.html"
+    },
+    "60009017": {
+      "columns": [
+        {
+          "Curb mass(kg)": "580",
+          "Displacement(cm3)": "790",
+          "Engine code": "U",
+          "Engine type": "Air-cooled, horizontally opposed 2-cylinder, twin-carburetor",
+          "Grade": "Toyota Sports 800",
+          "Height(mm)": "1175",
+          "Length(mm)": "3580",
+          "Max. output kW(PS)/r.p.m.": "-/45/5400",
+          "Model type": "UP15",
+          "Wheelbase(mm)": "2000",
+          "Width(mm)": "1465"
+        }
+      ],
+      "detail_release": "Released date : 1965/ 4/ 1",
+      "launch": "196504",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are UP15(800)."
+      ],
+      "sha256": "170a70daab6a5169978aabb9a8fa89afb96574ccb457fa842ddc9e54eb4375f1",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60009017/index.html"
+    },
+    "60009032": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1215",
+          "Displacement(cm3)": "1587",
+          "Engine code": "4A-GEU",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC",
+          "Grade": "3door_1600_GT APEX",
+          "Height(mm)": "1335",
+          "Length(mm)": "4205",
+          "Max. output kW(PS)/r.p.m.": "-/130/6600",
+          "Model type": "E-AE86-FCMVF",
+          "Wheelbase(mm)": "2400",
+          "Width(mm)": "1625"
+        },
+        {
+          "Curb mass(kg)": "1160",
+          "Displacement(cm3)": "1452",
+          "Engine code": "3A-U",
+          "Engine type": "Water-cooled, in-line 4-cylinder, OHC",
+          "Grade": "3door_1500_SR",
+          "Height(mm)": "1335",
+          "Length(mm)": "4205",
+          "Max. output kW(PS)/r.p.m.": "-/83/5600",
+          "Model type": "E-AE85-FCMXS",
+          "Wheelbase(mm)": "2400",
+          "Width(mm)": "1625"
+        },
+        {
+          "Curb mass(kg)": "1200",
+          "Displacement(cm3)": "1587",
+          "Engine code": "4A-GEU",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC",
+          "Grade": "2door_1600_GT APEX",
+          "Height(mm)": "1335",
+          "Length(mm)": "4205",
+          "Max. output kW(PS)/r.p.m.": "-/130/6600",
+          "Model type": "E-AE86-FSMVF",
+          "Wheelbase(mm)": "2400",
+          "Width(mm)": "1625"
+        }
+      ],
+      "detail_release": "Released date : 1983/ 5/12",
+      "launch": "198305",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are AE86(1600), AE85(1500)."
+      ],
+      "sha256": "ce471d078c81eb78121b67028e9f19fb5707103a329897f61084e03d9c2e7dfa",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60009032/index.html"
+    },
+    "60009901": {
+      "columns": [
+        {
+          "Curb mass(kg)": "880",
+          "Displacement(cm3)": "1588",
+          "Engine code": "2T",
+          "Engine type": "Water-cooled, in-line 4-cylinder, OHV",
+          "Grade": "1600_LT",
+          "Height(mm)": "1310",
+          "Length(mm)": "4165",
+          "Max. output kW(PS)/r.p.m.": "-/100/6000",
+          "Model type": "TA22-M",
+          "Wheelbase(mm)": "2425",
+          "Width(mm)": "1600"
+        },
+        {
+          "Curb mass(kg)": "885",
+          "Displacement(cm3)": "1588",
+          "Engine code": "2T-B",
+          "Engine type": "Water-cooled, in-line 4-cylinder, OHV",
+          "Grade": "1600_Twin Cab_Standard",
+          "Height(mm)": "1310",
+          "Length(mm)": "4165",
+          "Max. output kW(PS)/r.p.m.": "-/105/6000",
+          "Model type": "TA22-MZ",
+          "Wheelbase(mm)": "2425",
+          "Width(mm)": "1600"
+        },
+        {
+          "Curb mass(kg)": "940",
+          "Displacement(cm3)": "1588",
+          "Engine code": "2T-G",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC",
+          "Grade": "1600_DOHC_GT",
+          "Height(mm)": "1310",
+          "Length(mm)": "4165",
+          "Max. output kW(PS)/r.p.m.": "-/115/6400",
+          "Model type": "TA-MQ",
+          "Wheelbase(mm)": "2425",
+          "Width(mm)": "1600"
+        }
+      ],
+      "detail_release": "Released date : 1970/12/ 1",
+      "launch": "197012",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are TA20(1400), TA22(1600)."
+      ],
+      "sha256": "af1aa14382cf7379d80ac738621b9f8597966e3e00da56a942dc26c8c711f907",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60009901/index.html"
+    },
+    "60010216": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1165",
+          "Displacement(cm3)": "1988",
+          "Engine code": "1G-EU",
+          "Engine type": "In-line 6-cylinder, OHC",
+          "Grade": "L_2000",
+          "Height(mm)": "1315",
+          "Length(mm)": "4660",
+          "Max. output kW(PS)/r.p.m.": "-/125/5400",
+          "Model type": "E-GA61-BLMNE",
+          "Wheelbase(mm)": "2615",
+          "Width(mm)": "1685"
+        },
+        {
+          "Curb mass(kg)": "1180",
+          "Displacement(cm3)": "1988",
+          "Engine code": "1G-EU",
+          "Engine type": "In-line 6-cylinder, OHC",
+          "Grade": "S_2000",
+          "Height(mm)": "1315",
+          "Length(mm)": "4660",
+          "Max. output kW(PS)/r.p.m.": "-/125/5400",
+          "Model type": "E-GA61-BLMSE",
+          "Wheelbase(mm)": "2615",
+          "Width(mm)": "1685"
+        },
+        {
+          "Curb mass(kg)": "1235",
+          "Displacement(cm3)": "2759",
+          "Engine code": "5M-GEU",
+          "Engine type": "In-line 6-cylinder, DOHC",
+          "Grade": "GT_2800",
+          "Height(mm)": "1315",
+          "Length(mm)": "4660",
+          "Max. output kW(PS)/r.p.m.": "-/170/5600",
+          "Model type": "E-MA61-BLMQF",
+          "Wheelbase(mm)": "2615",
+          "Width(mm)": "1685"
+        }
+      ],
+      "detail_release": "Released date : 1981/ 7/ 2",
+      "launch": "198107",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are MA61(2800), GA61(2000)."
+      ],
+      "sha256": "7d1cdc9d277e7887f5cd1bf05d2cc24c909909c4b1ebc49fe3c810f478439767",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60010216/index.html"
+    },
+    "60012257": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1040",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.5_\"X Version\"_2WD",
+          "Height(mm)": "1640",
+          "Length(mm)": "3845",
+          "Max. output kW(PS)/r.p.m.": "81/110/6000",
+          "Model type": "NCP31-DHSGKX",
+          "Wheelbase(mm)": "2500",
+          "Width(mm)": "1690"
+        },
+        {
+          "Curb mass(kg)": "1040",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.5_Z_2WD",
+          "Height(mm)": "1640",
+          "Length(mm)": "3825",
+          "Max. output kW(PS)/r.p.m.": "81/110/6000",
+          "Model type": "NCP31-DHSGK",
+          "Wheelbase(mm)": "2500",
+          "Width(mm)": "1690"
+        },
+        {
+          "Curb mass(kg)": "1030",
+          "Displacement(cm3)": "1298",
+          "Engine code": "2NZ-FE",
+          "Engine type": "In-line 4-cylinder, DOHC",
+          "Grade": "1.3_\"X Version_2WD\"",
+          "Height(mm)": "1640",
+          "Length(mm)": "3845",
+          "Max. output kW(PS)/r.p.m.": "65/88/6000",
+          "Model type": "NCP30-DHSNK",
+          "Wheelbase(mm)": "2500",
+          "Width(mm)": "1690"
+        }
+      ],
+      "detail_release": "Released date : 2000/ 2/ 3",
+      "launch": "200002",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are NCP35(1500), NCP31(1500), NCP30(1300)."
+      ],
+      "sha256": "50582394100dac06e6e38fd633a6dc9a53be88a9b8ed0a3a11c3d307a59ec15d",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012257/index.html"
+    },
+    "60012399": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1250",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FXE",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC (transverse engine)",
+          "Grade": "S",
+          "Height(mm)": "1490",
+          "Length(mm)": "4445",
+          "Max. output kW(PS)/r.p.m.": "57/77/5000",
+          "Model type": "ZA-NHW20-AHEEB",
+          "Wheelbase(mm)": "2700",
+          "Width(mm)": "1725"
+        },
+        {
+          "Curb mass(kg)": "1270",
+          "Displacement(cm3)": "1496",
+          "Engine code": "1NZ-FXE",
+          "Engine type": "Water-cooled, in-line 4-cylinder, DOHC (transverse engine)",
+          "Grade": "G",
+          "Height(mm)": "1490",
+          "Length(mm)": "4445",
+          "Max. output kW(PS)/r.p.m.": "57/77/5000",
+          "Model type": "ZA-NHW20-AHEGB",
+          "Wheelbase(mm)": "2700",
+          "Width(mm)": "1725"
+        }
+      ],
+      "detail_release": "Released date : 2003/ 9/ 1",
+      "launch": "200309",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are NHW20(1500)."
+      ],
+      "sha256": "59c3c9e2cd27f93c944ce020501cb970ce6b9c1efc0f9240dd3031c59de10e17",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012399/index.html"
+    },
+    "60012817": {
+      "columns": [
+        {
+          "Curb mass(kg)": "1120",
+          "Displacement(cm3)": "1988",
+          "Engine code": "3M",
+          "Engine type": "Water-cooled, in-line 6-cylinder, DOHC",
+          "Grade": "Toyota 2000GT",
+          "Height(mm)": "1160",
+          "Length(mm)": "4175",
+          "Max. output kW(PS)/r.p.m.": "-/150/6600",
+          "Model type": "MF10",
+          "Wheelbase(mm)": "2330",
+          "Width(mm)": "1600"
+        }
+      ],
+      "detail_release": "Released date : 1967/ 5/16",
+      "launch": "196705",
+      "maker": "Toyota",
+      "market": "Japan",
+      "notes": [
+        "* The specifications are those of representative model grades.",
+        "* Max. output represents a net rating. In the above table, digits separated by slashes ( / / ) stand for kW, PS, and r.p.m., respectively.",
+        "* The model numbers of these vehicles are MF10."
+      ],
+      "sha256": "a535fe9c4a7790c3a6cd5f22769373624a2a44ee171bce413644431c76e5083a",
+      "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012817/index.html"
+    }
+  },
+  "grade_registries": {
+    "2000GT": {
+      "rows": [],
+      "sha256": "cedbcf2cdff0c2b5e5429c29a22f4549cdf3286752ede95a5e087685d55796d5",
+      "source_grade_rows": 0,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-2000GT/"
+    },
+    "Caldina": {
+      "rows": [
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "ＧＴ－ＦＯＵＲ Ｎエディション",
+          "month": "200209",
+          "type": "LA-ST246W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011574/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "ＧＴ－ＦＯＵＲ",
+          "month": "200209",
+          "type": "LA-ST246W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "ＧＴ－ＦＯＵＲ Ｃエディション",
+          "month": "200209",
+          "type": "LA-ST246W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011576/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "ＺＴ",
+          "month": "200209",
+          "type": "TA-AZT246W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011577/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "Ｚ",
+          "month": "200209",
+          "type": "TA-AZT246W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011578/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "ＺＴ",
+          "month": "200209",
+          "type": "TA-AZT241W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011579/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｚ",
+          "month": "200209",
+          "type": "TA-AZT241W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011580/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｚ",
+          "month": "200209",
+          "type": "UA-ZZT241W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011581/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｘ",
+          "month": "200209",
+          "type": "UA-ZZT241W",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011582/"
+        }
+      ],
+      "sha256": "f7a7cd5f6c54b035099fc069a667325098aa78371fd1a9ace2f057424e2d55df",
+      "source_grade_rows": 231,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/"
+    },
+    "Carina ED": {
+      "rows": [
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｆ",
+          "month": "198909",
+          "type": "E-ST180",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001928/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｆ",
+          "month": "198909",
+          "type": "E-ST180",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001929/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｓ",
+          "month": "198909",
+          "type": "E-ST180",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001936/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｓ",
+          "month": "198909",
+          "type": "E-ST180",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001937/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｓ デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST181",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001942/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｓ デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST181",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001966/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｇリミテッド デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST183",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001967/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｇリミテッド デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST183",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001968/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｇリミテッド",
+          "month": "198909",
+          "type": "E-ST182",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001972/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｓリミテッド",
+          "month": "198909",
+          "type": "E-ST182",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001976/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "２．０Ｘ",
+          "month": "198909",
+          "type": "E-ST182",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001977/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｓリミテッド",
+          "month": "198909",
+          "type": "E-ST182",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001980/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "２．０Ｘ デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST183",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001981/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "２．０Ｘ デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST183",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001983/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "Ｓリミテッド デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST183",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001984/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｓリミテッド デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST183",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001985/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．８Ｘ デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST181",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001986/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "１．８Ｘ デュアルモード４ＷＳ装着車",
+          "month": "198909",
+          "type": "E-ST181",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001987/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "２．０Ｘ",
+          "month": "198909",
+          "type": "E-ST182",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001988/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｇリミテッド",
+          "month": "198909",
+          "type": "E-ST182",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001989/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．８Ｘ",
+          "month": "198909",
+          "type": "E-ST180",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001990/"
+        },
+        {
+          "doors": "4",
+          "drive": "FF",
+          "gearbox": "5MT",
+          "grade": "１．８Ｘ",
+          "month": "198909",
+          "type": "E-ST180",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/198909/1001991/"
+        }
+      ],
+      "sha256": "f11dfedfadd93c099c827d21ed42041ee3b1c217056ad3a48d2a61d7fbdd8428",
+      "source_grade_rows": 132,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CARINA_ED/"
+    },
+    "Celica": {
+      "rows": [],
+      "sha256": "11acd12cdc6645b237fb5eee3e902c6cb4bbb7673e631a61d589aef3502759b2",
+      "source_grade_rows": 143,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA/"
+    },
+    "Celica XX": {
+      "rows": [],
+      "sha256": "d87172e2b6a5a15fb0d3ee6584b82103c48d956488910b5e4dfcb0b960804ac4",
+      "source_grade_rows": 0,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA_XX/"
+    },
+    "Corolla Levin": {
+      "rows": [],
+      "sha256": "ae9fc38c86ce1b18f3fe47cb9881439777401fd0555fd539f24b6dc1845b04cd",
+      "source_grade_rows": 111,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-COROLLA_LEVIN/"
+    },
+    "Prius": {
+      "rows": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "CVT",
+          "grade": "Ｓ",
+          "month": "200309",
+          "type": "ZA-NHW20",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012141/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "CVT",
+          "grade": "Ｓツーリングセレクション",
+          "month": "200309",
+          "type": "ZA-NHW20",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012142/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "CVT",
+          "grade": "Ｇ",
+          "month": "200309",
+          "type": "ZA-NHW20",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012143/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "CVT",
+          "grade": "Ｇツーリングセレクション",
+          "month": "200309",
+          "type": "ZA-NHW20",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+        }
+      ],
+      "sha256": "a37b469fc95196904d359f815d53a9f1978826c5cd4e867fae6af094acdcbcaa",
+      "source_grade_rows": 202,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/"
+    },
+    "Sports 800": {
+      "rows": [],
+      "sha256": "0ac84f880876814adb591d69c98b47c1f709652b4fe4cbe0d422ecfb2c18480a",
+      "source_grade_rows": 0,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPORTS_800/"
+    },
+    "Sprinter Trueno": {
+      "rows": [],
+      "sha256": "feb20c3e2646c946d2a755ab9df2a6b2e6d202fa266eca237b38f4cb9076747b",
+      "source_grade_rows": 111,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/"
+    },
+    "Voltz": {
+      "rows": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｓ",
+          "month": "200208",
+          "type": "UA-ZZE136",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "Ｚ",
+          "month": "200208",
+          "type": "TA-ZZE137",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011483/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "6MT",
+          "grade": "Ｚ",
+          "month": "200208",
+          "type": "TA-ZZE137",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011484/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "Ｓ",
+          "month": "200208",
+          "type": "UA-ZZE138",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/"
+        }
+      ],
+      "sha256": "863420de3c12edfc38fba1209c8f4602744a2f7412a1eea29e359f3bc406e082",
+      "source_grade_rows": 10,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/"
+    },
+    "WiLL VS": {
+      "rows": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１ＺＺ－ＦＥ １．８ＶＶＴ－ｉ ２ＷＤ",
+          "month": "200104",
+          "type": "TA-ZZE127",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-WILL_VS/200104/1009826/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "２ＺＺ－ＧＥ １．８ＶＶＴＬ－ｉ ２ＷＤ",
+          "month": "200104",
+          "type": "TA-ZZE128",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-WILL_VS/200104/1009827/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１ＺＺ－ＦＥ １．８ＶＶＴ－ｉ ４ＷＤ",
+          "month": "200104",
+          "type": "TA-ZZE129",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-WILL_VS/200104/1009828/"
+        }
+      ],
+      "sha256": "d491bc8c65fb39954bb51e79a3aff38b66dfb266eb8aaf8ad625c6985e474bc1",
+      "source_grade_rows": 17,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-WILL_VS/"
+    },
+    "bB": {
+      "rows": [],
+      "sha256": "062f413dc09edc8b78f364e05c03c2f5d71e5d9a21ad041ca30c425b52d5f15a",
+      "source_grade_rows": 0,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-BB/"
+    },
+    "ist": {
+      "rows": [
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ アクアバージョン",
+          "month": "200212",
+          "type": "UA-NCP61",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003321/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．３Ｆ アクアバージョン",
+          "month": "200212",
+          "type": "UA-NCP60",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003322/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ アクアバージョン",
+          "month": "200212",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003323/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｆ アクアバージョン",
+          "month": "200212",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003324/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ アクアバージョン Ｌエディション",
+          "month": "200212",
+          "type": "UA-NCP61",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003325/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．３Ｆ アクアバージョン Ｌエディション",
+          "month": "200212",
+          "type": "UA-NCP60",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003326/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ アクアバージョン Ｌエディション",
+          "month": "200212",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003327/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｆ アクアバージョン Ｌエディション",
+          "month": "200212",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200212/10003328/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ Ｌエディション",
+          "month": "200205",
+          "type": "UA-NCP61",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011142/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ",
+          "month": "200205",
+          "type": "UA-NCP61",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．３Ｆ Ｌエディション",
+          "month": "200205",
+          "type": "UA-NCP60",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011144/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．３Ｆ",
+          "month": "200205",
+          "type": "UA-NCP60",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011145/"
+        },
+        {
+          "doors": "5",
+          "drive": "FF",
+          "gearbox": "4AT",
+          "grade": "１．３Ｆ Ｅエディション",
+          "month": "200205",
+          "type": "UA-NCP60",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011146/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ Ｌエディション",
+          "month": "200205",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011147/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｓ",
+          "month": "200205",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011148/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｆ Ｌエディション",
+          "month": "200205",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011149/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｆ",
+          "month": "200205",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011150/"
+        },
+        {
+          "doors": "5",
+          "drive": "フルタイム４WD",
+          "gearbox": "4AT",
+          "grade": "１．５Ｆ Ｅエディション",
+          "month": "200205",
+          "type": "UA-NCP65",
+          "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011151/"
+        }
+      ],
+      "sha256": "f527255c63103e25415402bd833f377c6034ee3bd2594725aa2aaf8175e9702a",
+      "source_grade_rows": 116,
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/"
+    }
+  },
+  "index": {
+    "bytes": 289521,
+    "sha256": "575b5754667501285a219c0ac4d5eb3deaeb6902c08a92f4b513c162d311a3d7",
+    "total_nodes": 627,
+    "url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/family_tree/js/family_tree.js"
+  },
+  "matching_nodes": [
+    {
+      "bunrui": "1",
+      "from": "199810",
+      "id": "60000174",
+      "name": {
+        "en": "Altezza",
+        "ja": "アルテッツァ"
+      },
+      "search_name": [
+        "Altezza"
+      ],
+      "to": "200507"
+    },
+    {
+      "bunrui": "1",
+      "from": "198508",
+      "id": "60002754",
+      "name": {
+        "en": "Carina ED",
+        "ja": "カリーナED"
+      },
+      "search_name": [
+        "Carina ED"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198909",
+      "id": "60002789",
+      "name": {
+        "en": "Carina ED",
+        "ja": "カリーナED"
+      },
+      "search_name": [
+        "Carina ED"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199310",
+      "id": "60002820",
+      "name": {
+        "en": "Carina ED",
+        "ja": "カリーナED"
+      },
+      "search_name": [
+        "Carina ED"
+      ],
+      "to": "199804"
+    },
+    {
+      "bunrui": "1",
+      "from": "199211",
+      "id": "60003001",
+      "name": {
+        "en": "Caldina",
+        "ja": "カルディナ"
+      },
+      "search_name": [
+        "Caldina"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199709",
+      "id": "60003059",
+      "name": {
+        "en": "Caldina",
+        "ja": "カルディナ"
+      },
+      "search_name": [
+        "Caldina"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "200209",
+      "id": "60003079",
+      "name": {
+        "en": "Caldina",
+        "ja": "カルディナ"
+      },
+      "search_name": [
+        "Caldina"
+      ],
+      "to": "200706"
+    },
+    {
+      "bunrui": "1",
+      "from": "199712",
+      "id": "60012360",
+      "name": {
+        "en": "Prius",
+        "ja": "プリウス"
+      },
+      "search_name": [
+        "Prius"
+      ],
+      "to": "200302"
+    },
+    {
+      "bunrui": "1",
+      "from": "200309",
+      "id": "60012399",
+      "name": {
+        "en": "Prius",
+        "ja": "プリウス"
+      },
+      "search_name": [
+        "Prius"
+      ],
+      "to": "201112"
+    },
+    {
+      "bunrui": "1",
+      "from": "200905",
+      "id": "60000972",
+      "name": {
+        "en": "Prius",
+        "ja": "プリウス"
+      },
+      "search_name": [
+        "Prius"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198305",
+      "id": "60003763",
+      "name": {
+        "en": "Corolla Levin",
+        "ja": "カローラ レビン"
+      },
+      "search_name": [
+        "Corolla Levin",
+        "Levin"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198705",
+      "id": "60003784",
+      "name": {
+        "en": "Corolla Levin",
+        "ja": "カローラ レビン"
+      },
+      "search_name": [
+        "Corolla Levin",
+        "Levin"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199106",
+      "id": "60003913",
+      "name": {
+        "en": "Corolla Levin",
+        "ja": "カローラ レビン"
+      },
+      "search_name": [
+        "Corolla Levin",
+        "Levin"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199505",
+      "id": "60004085B",
+      "name": {
+        "en": "Corolla Levin",
+        "ja": "カローラ レビン"
+      },
+      "search_name": [
+        "Corolla Levin",
+        "Levin"
+      ],
+      "to": "200007"
+    },
+    {
+      "bunrui": "1",
+      "from": "200101",
+      "id": "60004276",
+      "name": {
+        "en": "Corolla Runx",
+        "ja": "カローラ ランクス"
+      },
+      "search_name": [
+        "Corolla Runx",
+        "Runx"
+      ],
+      "to": "200609"
+    },
+    {
+      "bunrui": "1",
+      "from": "198305",
+      "id": "60009032",
+      "name": {
+        "en": "Sprinter Trueno",
+        "ja": "スプリンター トレノ"
+      },
+      "search_name": [
+        "Sprinter Trueno"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198705",
+      "id": "60009147",
+      "name": {
+        "en": "Sprinter Trueno",
+        "ja": "スプリンター トレノ"
+      },
+      "search_name": [
+        "Sprinter Trueno"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199106",
+      "id": "60009233B",
+      "name": {
+        "en": "Sprinter Trueno",
+        "ja": "スプリンター トレノ"
+      },
+      "search_name": [
+        "Sprinter Trueno"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199505",
+      "id": "60009347",
+      "name": {
+        "en": "Sprinter Trueno",
+        "ja": "スプリンター トレノ"
+      },
+      "search_name": [
+        "Sprinter Trueno"
+      ],
+      "to": "200007"
+    },
+    {
+      "bunrui": "1",
+      "from": "200208",
+      "id": "60000430",
+      "name": {
+        "en": "Voltz",
+        "ja": "ヴォルツ"
+      },
+      "search_name": [
+        "Voltz"
+      ],
+      "to": "200405"
+    },
+    {
+      "bunrui": "1",
+      "from": "197802",
+      "id": "60006941",
+      "name": {
+        "en": "Starlet",
+        "ja": "スターレット"
+      },
+      "search_name": [
+        "Starlet"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198410",
+      "id": "60007017",
+      "name": {
+        "en": "Starlet",
+        "ja": "スターレット"
+      },
+      "search_name": [
+        "Starlet"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198912",
+      "id": "60007105",
+      "name": {
+        "en": "Starlet",
+        "ja": "スターレット"
+      },
+      "search_name": [
+        "Starlet"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199601",
+      "id": "60007154",
+      "name": {
+        "en": "Starlet",
+        "ja": "スターレット"
+      },
+      "search_name": [
+        "Starlet"
+      ],
+      "to": "199908"
+    },
+    {
+      "bunrui": "1",
+      "from": "196705",
+      "id": "60012817",
+      "name": {
+        "en": "Toyota 2000GT",
+        "ja": "トヨタ 2000GT"
+      },
+      "search_name": [
+        "Toyota 2000GT",
+        "2000GT"
+      ],
+      "to": "197010"
+    },
+    {
+      "bunrui": "1",
+      "from": "196504",
+      "id": "60009017",
+      "name": {
+        "en": "Toyota Sports 800",
+        "ja": "トヨタ スポーツ800"
+      },
+      "search_name": [
+        "Toyota Sports 800",
+        "S800"
+      ],
+      "to": "196912"
+    },
+    {
+      "bunrui": "1",
+      "from": "198602",
+      "id": "60006816",
+      "name": {
+        "en": "Supra",
+        "ja": "スープラ"
+      },
+      "search_name": [
+        "Supra"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "199305",
+      "id": "60006850",
+      "name": {
+        "en": "Supra",
+        "ja": "スープラ"
+      },
+      "search_name": [
+        "Supra"
+      ],
+      "to": "200207"
+    },
+    {
+      "bunrui": "1",
+      "from": "197012",
+      "id": "60009901",
+      "name": {
+        "en": "Celica",
+        "ja": "セリカ"
+      },
+      "search_name": [
+        "Celica"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "197708",
+      "id": "60009986A",
+      "name": {
+        "en": "Celica",
+        "ja": "セリカ"
+      },
+      "search_name": [
+        "Celica"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198107",
+      "id": "60010026A",
+      "name": {
+        "en": "Celica",
+        "ja": "セリカ"
+      },
+      "search_name": [
+        "Celica"
+      ],
+      "to": "198508"
+    },
+    {
+      "bunrui": "1",
+      "from": "197804",
+      "id": "60010185",
+      "name": {
+        "en": "Celica XX",
+        "ja": "セリカXX"
+      },
+      "search_name": [
+        "Celica XX"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198107",
+      "id": "60010216",
+      "name": {
+        "en": "Celica XX",
+        "ja": "セリカXX"
+      },
+      "search_name": [
+        "Celica XX"
+      ],
+      "to": "198602"
+    },
+    {
+      "bunrui": "1",
+      "from": "198406",
+      "id": "60000661",
+      "name": {
+        "en": "MR2",
+        "ja": "MR2"
+      },
+      "search_name": [
+        "MR2"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "198910",
+      "id": "60000728",
+      "name": {
+        "en": "MR2",
+        "ja": "MR2"
+      },
+      "search_name": [
+        "MR2"
+      ],
+      "to": "199910"
+    },
+    {
+      "bunrui": "1",
+      "from": "199003",
+      "id": "60009860",
+      "name": {
+        "en": "SERA",
+        "ja": "セラ"
+      },
+      "search_name": [
+        "SERA"
+      ],
+      "to": "199512"
+    },
+    {
+      "bunrui": "1",
+      "from": "200002",
+      "id": "60012257",
+      "name": {
+        "en": "bB",
+        "ja": "bB"
+      },
+      "search_name": [
+        "bB"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "200512",
+      "id": "60012274",
+      "name": {
+        "en": "bB",
+        "ja": "bB"
+      },
+      "search_name": [
+        "bB"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "200205",
+      "id": "60000221",
+      "name": {
+        "en": "ist",
+        "ja": "ist"
+      },
+      "search_name": [
+        "ist"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "200707",
+      "id": "60007699",
+      "name": {
+        "en": "ist",
+        "ja": "ist"
+      },
+      "search_name": [
+        "ist"
+      ]
+    },
+    {
+      "bunrui": "1",
+      "from": "200104",
+      "id": "60000312",
+      "name": {
+        "en": "WiLL VS",
+        "ja": "WiLL VS"
+      },
+      "search_name": [
+        "WiLL VS"
+      ],
+      "to": "200404"
+    },
+    {
+      "bunrui": "1",
+      "from": "195405",
+      "id": "70000029",
+      "name": {
+        "en": "Model BB Bus",
+        "ja": "BB型バス"
+      },
+      "search_name": [
+        "Model BB Bus",
+        "BB"
+      ],
+      "to": "195507"
+    }
+  ],
+  "retail_detail_pages": {
+    "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/": {
+      "curb_mass": "1480kg",
+      "doors": "5ドア",
+      "drive": "フルタイム４WD",
+      "final_drive": "2.814",
+      "grade": "ＧＴ－ＦＯＵＲ",
+      "month": "200209",
+      "reverse_ratio": "3.141",
+      "sha256": "f315f277a9e30a6a48e6318c17139f017fd0816dfa664b449fc1be045c5f7903",
+      "tracks_mm": "1505/1505mm",
+      "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "type": "LA-ST246W",
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/"
+    },
+    "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/": {
+      "curb_mass": "1020kg",
+      "doors": "5ドア",
+      "drive": "FF",
+      "final_drive": "4.237",
+      "grade": "１．５Ｓ",
+      "month": "200205",
+      "reverse_ratio": "2.343",
+      "sha256": "dee2416a99c4984fd2c46f639d887955094b6b639248067fa29e793d6f68c552",
+      "tracks_mm": "1455/1435mm",
+      "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "type": "UA-NCP61",
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/"
+    },
+    "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011148/": {
+      "curb_mass": "1100kg",
+      "doors": "5ドア",
+      "drive": "フルタイム４WD",
+      "final_drive": "4.237",
+      "grade": "１．５Ｓ",
+      "month": "200205",
+      "reverse_ratio": "2.343",
+      "sha256": "59923ce48ad2cc0e69de141288a889ee1ea6d2ae62dcbadc539d109e68d1d20b",
+      "tracks_mm": "1450/1420mm",
+      "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "type": "UA-NCP65",
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011148/"
+    },
+    "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/": {
+      "curb_mass": "1250kg",
+      "doors": "5ドア",
+      "drive": "FF",
+      "final_drive": "2.962",
+      "grade": "Ｓ",
+      "month": "200208",
+      "reverse_ratio": "3.272",
+      "sha256": "0d54cb4ba47493f4cd6cb254bd447950a74f8237cf7f25c0528d13d687c97672",
+      "tracks_mm": "1515/1495mm",
+      "transmission": "電子制御式4速オートマチック(ECT)",
+      "type": "UA-ZZE136",
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/"
+    },
+    "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/": {
+      "curb_mass": "1320kg",
+      "doors": "5ドア",
+      "drive": "フルタイム４WD",
+      "final_drive": "4.237",
+      "grade": "Ｓ",
+      "month": "200208",
+      "reverse_ratio": "2.343",
+      "sha256": "309aaaee6adc92c29e8c6164392e980698b465a0d480b7abaa20ea2af748a78d",
+      "tracks_mm": "1515/1500mm",
+      "transmission": "スーパーインテリジェント4速オートマチック(Super ECT)",
+      "type": "UA-ZZE138",
+      "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011485/"
+    }
+  }
+}
