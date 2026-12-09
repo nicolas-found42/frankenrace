@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from height_sources import HEIGHT_AUTHORITIES, SUPPLEMENT, resolve_heights
 from toyota.lineage import STEERING_FIELD
 from toyota.lineage import replay as replay_toyota
 
@@ -16,6 +17,7 @@ ADAPTERS = {
     "canada": (GEOMETRY, {"open.canada.ca", "carsp.ca"}),
     "epa": ({"road_load", "power_kw", "front_drive_fraction"}, {"www.epa.gov"}),
     "fuel-economy": ({"front_drive_fraction", "gear_count"}, {"www.fueleconomy.gov"}),
+    "physical-height": ({"height_m", "width_m", "width_with_mirrors_m"}, HEIGHT_AUTHORITIES),
     "japan-grades": ({"rear_track_m"}, {"www.honda.co.jp"}),
     "nissan": (GEOMETRY, {"www.nissan-global.com", "www2.nissan-global.com"}),
     "oem-engine": ({"power_rpm", "torque_nm", "torque_rpm", "redline_rpm", "front_drive_fraction", "mass_kg"},
@@ -26,7 +28,8 @@ ADAPTERS = {
 }
 # These broad envelopes for the garage catch mm-as-m or axle/unit mix-ups.
 METRE_LIMITS = {"length_m": (0.5, 25), "width_m": (0.25, 5),
-                "wheelbase_m": (0.5, 20), "rear_track_m": (0.25, 5)}
+                "wheelbase_m": (0.5, 20), "rear_track_m": (0.25, 5), "height_m": (0.5, 4.0),
+                "width_with_mirrors_m": (0.25, 5)}
 OEM_UNITS = {"power_rpm": "rpm", "torque_rpm": "rpm", "redline_rpm": "rpm",
              "torque_nm": "N·m", "front_drive_fraction": "fraction", "mass_kg": "kg"}
 
@@ -98,13 +101,15 @@ def check_steering(ident, value, receipt, references, steering_authority):
         raise ValueError(f"toyota/{ident}: steering source references differ from the exact-grade receipt")
 
 
-def compile_profiles(catalog, published, adapters, steering_authority=None):
+def compile_profiles(catalog, published, adapters, steering_authority=None, height_authority=None):
     ids = {car["id"] for car in catalog}
     if len(ids) != len(catalog):
         raise ValueError("duplicate catalog ID")
     result = {}
     for adapter, rows in adapters:
         allowed_fields, authorities = ADAPTERS[adapter]
+        if adapter == "physical-height" and rows != height_authority:
+            raise ValueError("physical-height: published rows differ from independently resolved source receipts")
         if adapter == "toyota" and steering_authority is not None:
             supplied_locks = {ident for ident, row in rows.items() if STEERING_FIELD in row}
             expected_locks = {ident for ident, row in steering_authority.items() if STEERING_FIELD in row}
@@ -146,6 +151,8 @@ def compile_profiles(catalog, published, adapters, steering_authority=None):
                     raise ValueError(f"{adapter}/{ident}: sources disagree on {field}")
                 entry[field] = value
                 entry["field_sources"].setdefault(field, {})[adapter] = receipt
+                if field == "height_m":
+                    entry["height_source"] = receipt["height_source"]
             entry["references"] = sorted(set(entry["references"]) | set(references))
             sources = entry.setdefault("sources", [])
             if row["source"] not in sources:
@@ -171,10 +178,12 @@ def main():
         catalog, read(toyota_evidence / "receipt.json"), read(assets / "gt_stock.json"), published,
         read(toyota_evidence / "steering-controls.json")["same_market_period_radius_checks"],
     )
+    height = resolve_heights(read(evidence / "physical-height/receipt.json"), catalog, read(SUPPLEMENT))
     profiles = compile_profiles(
         catalog, published,
         [(name, read(evidence / name / "accepted.json")) for name in ADAPTERS],
         steering,
+        height,
     )
     output = assets / "bulk_vehicle_specs.json"
     encoded = json.dumps(profiles, indent=2, sort_keys=True, ensure_ascii=False) + "\n"

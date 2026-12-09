@@ -1,0 +1,184 @@
+{
+  "held": {
+    "ford-racing-2/explorer": {
+      "catalog_label": "EXPLORER SPORT TRAC XLT",
+      "code": "roof_rack_and_drive_variant",
+      "reason": "Ford distinguishes 4x2 and 4x4 and includes roof rack where applicable. No matching exact wheel/roof package selector."
+    },
+    "ford-racing-2/ford_gt": {
+      "catalog_label": "FORD GT",
+      "code": "prototype_year_mismatch",
+      "reason": "Ford GT manual represents production MY2005; native 2004 catalog car configuration predates the proven production application. Retain comparison only."
+    },
+    "ford-racing-2/thunderbird_2002": {
+      "catalog_label": "THUNDERBIRD CONVERTIBLE",
+      "code": "roof_configuration_unresolved",
+      "reason": "Ford manual nominal overall height 1323 mm. Coupe/roadster roof state and its applicability to current open/closed assembly unresolved."
+    },
+    "midnight-club-3-remix/mc3_vp_d_magnum_05": {
+      "catalog_label": "Magnum '05",
+      "code": "conflicting_published_units",
+      "reason": "One Chrysler cell prints both 58.4 in and 1481 mm. Those figures disagree beyond their nominal rounding."
+    },
+    "midnight-club-3-remix/mc3_vp_impalass_96": {
+      "catalog_label": "Impalass '96",
+      "code": "different_load_convention",
+      "reason": "GM AAMA H101 1389 mm at EPA loaded vehicle weight. Exclude as a curb/nominal value and keep as a game-method challenge."
+    },
+    "midnight-club-3-remix/mc3_vp_impalass_cop_a_96": {
+      "catalog_label": "Impalass COP A '96",
+      "code": "distinct_native_police_body",
+      "reason": "The WX3 stock-road GM height does not apply to separately configured police body."
+    },
+    "midnight-club-3-remix/mc3_vp_viper_03": {
+      "catalog_label": "Viper '03",
+      "code": "roof_configuration_unresolved",
+      "reason": "Dodge roadster factory overall height 1234 mm. Table does not identify roof state or prove same ride configuration in the assembly."
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_corvettez06_07": {
+      "catalog_label": "2007 Z06",
+      "code": "adjacent_year_only",
+      "reason": "Original 2006 order-guide table Z06 is an adjacent year. The exact 2007 PDF title alone does not supply an admissible height cell."
+    },
+    "midnight-club-los-angeles/mcla_vp_chv_impala_96": {
+      "catalog_label": "1996 IMPALA SS",
+      "code": "different_load_convention",
+      "reason": "Same GM AAMA H101 1389 mm loaded reference. MCLA stock mesh gives a materially different envelope even from the other game."
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_s600_07_dub": {
+      "catalog_label": "2006 S600 \"DUB EDITION\"",
+      "code": "distinct_native_dub_body",
+      "reason": "The stock W221 S600 brochure does not cover the separate DUB body and suspension configuration."
+    }
+  },
+  "positive": {
+    "ford-racing-2/crown_victoria": {
+      "basis": "manufacturer_curb",
+      "body_group": "ford-racing-2/crown_victoria",
+      "catalog_class": "sedan",
+      "catalog_code": "CROWN_VICTORIA",
+      "catalog_label": "CROWN VICTORIA",
+      "condition": "Ford US MY2002 retail Crown Victoria standard-wheelbase four-door sedan. Ford calls the exterior dimension curb height.",
+      "height_mm": 1442.72,
+      "height_source": "Ford period brochure overall height",
+      "maker": "FORD",
+      "original_cell": {
+        "page": 12,
+        "pdf_sha256": "e3e0eb30bc995c262f25607f9cf5181f9102a11c2938ad3114fd5423df0131a1",
+        "quantity": "Curb height",
+        "unit": "in",
+        "value": "56.8"
+      },
+      "production_trim": "Crown Victoria",
+      "source_type": "Ford period brochure",
+      "source_urls": [
+        "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12"
+      ],
+      "year": "2002"
+    },
+    "midnight-club-3-remix/mc3_vp_chrysler300c_05": {
+      "basis": "manufacturer_curb",
+      "body_group": "midnight-club-3-remix/mc3_vp_chrysler300c_05",
+      "catalog_class": "luxury",
+      "catalog_code": "MC3_VP_CHRYSLER300C_05",
+      "catalog_label": "Chrysler300C '05",
+      "condition": "US MY2005 Chrysler 300C 5.7 RWD. Exterior sheet specifies curb weight and standard tires for the measurements.",
+      "height_mm": 1483.0,
+      "height_source": "Chrysler manufacturer specifications overall height",
+      "maker": "CHRYSLER",
+      "original_cell": {
+        "page": 3,
+        "pdf_sha256": "9013bc1b4073266aae186a478f3851bca3b6f53296f0d06f305ff91a0c6edabb",
+        "quantity": "Overall Height",
+        "unit": "mm",
+        "value": "1483"
+      },
+      "production_trim": "300C RWD",
+      "source_type": "Chrysler manufacturer specifications",
+      "source_urls": [
+        "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2005300Specs.pdf#page=3"
+      ],
+      "year": "2005"
+    },
+    "midnight-club-3-remix/mc3_vp_d_scion_tc_05": {
+      "basis": "manufacturer_nominal_setup_unspecified",
+      "body_group": "midnight-club-3-remix/mc3_vp_d_scion_tc_05",
+      "catalog_class": "culture",
+      "catalog_code": "MC3_VP_D_SCION_TC_05",
+      "catalog_label": "Scion TC '05",
+      "condition": "US MY2005 production Scion tC liftback. Scion publishes one exterior height across the transmissions on the same sheet. Load unspecified.",
+      "height_mm": 1414.78,
+      "height_source": "Scion period brochure overall height",
+      "maker": "SCION",
+      "original_cell": {
+        "page": 10,
+        "pdf_sha256": "112d9e60816c7adb53e8fa85ec0f42378d96c925eb531ea8624c9dbe7332eadc",
+        "quantity": "Overall height",
+        "unit": "in",
+        "value": "55.7"
+      },
+      "production_trim": "tC",
+      "source_type": "Scion period brochure",
+      "source_urls": [
+        "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10"
+      ],
+      "year": "2005"
+    },
+    "midnight-club-los-angeles/mcla_vp_dge_charger_06": {
+      "basis": "manufacturer_curb",
+      "body_group": "midnight-club-los-angeles/mcla_vp_dge_charger_06",
+      "catalog_class": "stock",
+      "catalog_code": "MCLA_VP_DGE_CHARGER_06",
+      "catalog_label": "CHARGER SRT-8",
+      "condition": "US MY2006 stock Dodge Charger SRT8 6.1 HEMI four-door sedan. Curb weight and standard tires.",
+      "height_mm": 1479.0,
+      "height_source": "Chrysler manufacturer specifications overall height",
+      "maker": "DODGE",
+      "original_cell": {
+        "page": 1,
+        "pdf_sha256": "8cd716c882eb23bd601e1cb8686f88432d50b610fd67ae9a5d75c088a6d3947f",
+        "quantity": "Overall Height",
+        "unit": "mm",
+        "value": "1479"
+      },
+      "production_trim": "Charger SRT8",
+      "source_type": "Chrysler manufacturer specifications",
+      "source_urls": [
+        "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf#page=1"
+      ],
+      "year": ""
+    },
+    "midnight-club-los-angeles/mcla_vp_mbz_s600_07": {
+      "basis": "manufacturer_nominal_setup_unspecified",
+      "body_group": "midnight-club-los-angeles/mcla_vp_mbz_s600_07",
+      "catalog_class": "stock",
+      "catalog_code": "MCLA_VP_MBZ_S600_07",
+      "catalog_label": "2006 S600",
+      "condition": "US MY2007 W221 long-wheelbase S600 stock sedan. Catalog display says 2006 S600. Native vroot vp_mbz_s600_07 and the 124.6-inch W221 wheelbase and side-elevation geometry independently identify this body. Common S550/S600/S65 height cell. Suspension setting and load unspecified.",
+      "height_mm": 1473.2,
+      "height_source": "Mercedes-Benz period brochure overall height",
+      "identity_witness": {
+        "excludes": "vp_mbz_s600_07_dub",
+        "original_body_code": "vp_mbz_s600_07",
+        "pressed_shape": "W221 long-wheelbase",
+        "side_elevation_url": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=43",
+        "wheelbase_in": 124.6
+      },
+      "maker": "MERCEDES-BENZ",
+      "original_cell": {
+        "page": 40,
+        "pdf_sha256": "8cd8fc12cccdb2bc72c9615d825abe64e2fd25e02557701aec82c792d4867c60",
+        "quantity": "Overall height",
+        "unit": "in",
+        "value": "58.0"
+      },
+      "production_trim": "S600 W221 long wheelbase",
+      "source_type": "Mercedes-Benz period brochure",
+      "source_urls": [
+        "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40"
+      ],
+      "year": ""
+    }
+  },
+  "schema": 1
+}

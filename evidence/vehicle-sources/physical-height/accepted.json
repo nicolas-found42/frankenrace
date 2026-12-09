@@ -1,0 +1,582 @@
+{
+  "ford-racing-2/crown_victoria": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_curb",
+        "condition": "Ford US MY2002 retail Crown Victoria standard-wheelbase four-door sedan. Ford calls the exterior dimension curb height.",
+        "height_source": "Ford period brochure overall height",
+        "source_type": "Ford period brochure",
+        "source_url": "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12",
+        "unit": "m",
+        "value": 1.44272
+      }
+    },
+    "height_m": 1.44272,
+    "references": [
+      "https://dgv4.xr793.org/wp-content/uploads/2019/03/2002-Ford-Crown-Victoria.pdf#page=12"
+    ],
+    "source": "Ford period brochure overall height"
+  },
+  "gran-turismo-4/gt4_acra0003": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "American market 1991 production Acura NSX coupe overall height, same for the stated transmissions. Setup conditions unstated.",
+        "height_source": "Acura US press-kit nominal overall height",
+        "source_type": "Acura original press kit",
+        "source_url": "https://acuranews.com/en-US/releases/1991-acura-nsx-specifications",
+        "unit": "m",
+        "value": 1.17
+      }
+    },
+    "height_m": 1.17,
+    "references": [
+      "https://acuranews.com/en-US/releases/1991-acura-nsx-specifications"
+    ],
+    "source": "Acura US press-kit nominal overall height"
+  },
+  "gran-turismo-4/gt4_bmw_0002": {
+    "field_sources": {
+      "height_m": {
+        "basis": "unladen_running_order_approval",
+        "condition": "Nominal Swiss approval height, unladen running order under VTS Arts. 6–7. No individual suspension or accessory selector for approval intervals.",
+        "height_source": "Swiss type approval nominal exterior height",
+        "source_type": "Swiss type approval",
+        "source_url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB269.json",
+        "unit": "m",
+        "value": 1.43
+      }
+    },
+    "height_m": 1.43,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB269.json",
+      "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4425_4425_4425/20030401/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4425_4425_4425-20030401-de-pdf-a.pdf#page=6"
+    ],
+    "source": "Swiss type approval nominal exterior height"
+  },
+  "gran-turismo-4/gt4_bmw_0006": {
+    "field_sources": {
+      "height_m": {
+        "basis": "unladen_running_order_approval",
+        "condition": "Nominal Swiss approval height, unladen running order under VTS Arts. 6–7. No individual suspension or accessory selector for approval intervals.",
+        "height_source": "Swiss type approval nominal exterior height",
+        "source_type": "Swiss type approval",
+        "source_url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB268.json",
+        "unit": "m",
+        "value": 1.43
+      }
+    },
+    "height_m": 1.43,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB268.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB270.json",
+      "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4425_4425_4425/20030401/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4425_4425_4425-20030401-de-pdf-a.pdf#page=6"
+    ],
+    "source": "Swiss type approval nominal exterior height"
+  },
+  "gran-turismo-4/gt4_bmw_0014": {
+    "field_sources": {
+      "height_m": {
+        "basis": "unladen_running_order_approval",
+        "condition": "Nominal Swiss approval height, unladen running order under VTS Arts. 6–7. No individual suspension or accessory selector for approval intervals. BMW independently quotes 1469 mm for 2005 sedan EU unladen and 1512 mm for later Touring.",
+        "height_source": "Swiss type approval nominal exterior height",
+        "source_type": "Swiss type approval",
+        "source_url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB271.json",
+        "unit": "m",
+        "value": 1.469
+      }
+    },
+    "height_m": 1.469,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1BB271.json",
+      "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4425_4425_4425/20030401/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4425_4425_4425-20030401-de-pdf-a.pdf#page=6",
+      "https://www.press.bmwgroup.com/deutschland/article/attachment/T0178809DE/265156#page=18"
+    ],
+    "source": "Swiss type approval nominal exterior height"
+  },
+  "gran-turismo-4/gt4_chev0013": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Period Chevrolet US ZR-1 brochure height, roof in place, loading unstated",
+        "height_source": "Chevrolet period brochure overall height",
+        "source_type": "Chevrolet period manufacturer kit",
+        "source_url": "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155",
+        "unit": "m",
+        "value": 1.18872
+      }
+    },
+    "height_m": 1.18872,
+    "references": [
+      "https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1990-Chevrolet-Corvette.pdf#page=155"
+    ],
+    "source": "Chevrolet period brochure overall height"
+  },
+  "gran-turismo-4/gt4_fdeu0005": {
+    "field_sources": {
+      "height_m": {
+        "basis": "unladen_running_order_approval",
+        "condition": "Nominal Swiss approval height, unladen running order under VTS Arts. 6–7. No individual suspension or accessory selector for approval intervals.",
+        "height_source": "Swiss type approval nominal exterior height",
+        "source_type": "Swiss type approval",
+        "source_url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json",
+        "unit": "m",
+        "value": 1.44
+      }
+    },
+    "height_m": 1.44,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH263.json",
+      "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4425_4425_4425/20030401/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4425_4425_4425-20030401-de-pdf-a.pdf#page=6"
+    ],
+    "source": "Swiss type approval nominal exterior height"
+  },
+  "gran-turismo-4/gt4_fdeu0007": {
+    "field_sources": {
+      "height_m": {
+        "basis": "unladen_running_order_approval",
+        "condition": "Nominal Swiss approval height, unladen running order under VTS Arts. 6–7. No individual suspension or accessory selector for approval intervals.",
+        "height_source": "Swiss type approval nominal exterior height",
+        "source_type": "Swiss type approval",
+        "source_url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+        "unit": "m",
+        "value": 1.486
+      }
+    },
+    "height_m": 1.486,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH231.json",
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1FH232.json",
+      "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4425_4425_4425/20030401/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4425_4425_4425-20030401-de-pdf-a.pdf#page=6"
+    ],
+    "source": "Swiss type approval nominal exterior height"
+  },
+  "gran-turismo-4/gt4_hond0031": {
+    "field_sources": {
+      "height_m": {
+        "basis": "japanese_approval_nominal",
+        "condition": "Japanese NSX-R 2002 exact grade approval dimensions (not the ordinary NSX).",
+        "height_source": "Honda Japanese Fact Book nominal overall height",
+        "source_type": "Honda manufacturer Fact Book",
+        "source_url": "https://www.honda.co.jp/factbook/auto/nsx-r/200205/11.html",
+        "unit": "m",
+        "value": 1.16
+      }
+    },
+    "height_m": 1.16,
+    "references": [
+      "https://www.honda.co.jp/factbook/auto/nsx-r/200205/11.html"
+    ],
+    "source": "Honda Japanese Fact Book nominal overall height"
+  },
+  "gran-turismo-4/gt4_mazd0008": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Exact Japanese 2003 Type S 6MT 250 PS column. Mazda gives common whole-vehicle height for all three original domestic grades.",
+        "height_source": "Mazda Japanese launch nominal overall height",
+        "source_type": "Mazda Japanese launch specifications",
+        "source_url": "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+        "unit": "m",
+        "value": 1.34
+      }
+    },
+    "height_m": 1.34,
+    "references": [
+      "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+      "https://www.mlit.go.jp/jidosha/kijyun/saimokukokuji/saikoku_162_00.pdf#page=1"
+    ],
+    "source": "Mazda Japanese launch nominal overall height"
+  },
+  "gran-turismo-4/gt4_mazd0013": {
+    "field_sources": {
+      "height_m": {
+        "basis": "race_configuration_setup_unspecified",
+        "condition": "1991 787B race car overall height. Setup conditions unstated.",
+        "height_source": "Mazda 787B published overall height",
+        "source_type": "Mazda manufacturer motorsport heritage",
+        "source_url": "https://www.mazda.com/en/experience/mspr/motorsports/lemans/mazda787b/",
+        "unit": "m",
+        "value": 1.003
+      }
+    },
+    "height_m": 1.003,
+    "references": [
+      "https://www.mazda.com/en/experience/mspr/motorsports/lemans/mazda787b/"
+    ],
+    "source": "Mazda 787B published overall height"
+  },
+  "gran-turismo-4/gt4_mazd0028": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Exact Japanese 2003 Type E 4AT 210 PS column. Mazda gives common whole-vehicle height for all three original domestic grades.",
+        "height_source": "Mazda Japanese launch nominal overall height",
+        "source_type": "Mazda Japanese launch specifications",
+        "source_url": "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+        "unit": "m",
+        "value": 1.34
+      }
+    },
+    "height_m": 1.34,
+    "references": [
+      "https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html",
+      "https://www.mlit.go.jp/jidosha/kijyun/saimokukokuji/saikoku_162_00.pdf#page=1"
+    ],
+    "source": "Mazda Japanese launch nominal overall height"
+  },
+  "gran-turismo-4/gt4_niss0004": {
+    "field_sources": {
+      "height_m": {
+        "basis": "unladen_running_order_approval",
+        "condition": "Nominal Swiss approval height, unladen running order under VTS Arts. 6–7. No individual suspension or accessory selector for approval intervals.",
+        "height_source": "Swiss type approval nominal exterior height",
+        "source_type": "Swiss type approval",
+        "source_url": "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json",
+        "unit": "m",
+        "value": 1.315
+      }
+    },
+    "height_m": 1.315,
+    "references": [
+      "https://opendata.astra.admin.ch/ivzod/4000-Typengenehmigungen_TAS/4100-json-Files/MV_1NA259.json",
+      "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4425_4425_4425/20030401/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4425_4425_4425-20030401-de-pdf-a.pdf#page=6"
+    ],
+    "source": "Swiss type approval nominal exterior height"
+  },
+  "gran-turismo-4/gt4_niss0022": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/497_skyline_coupe_350gt.html",
+        "unit": "m",
+        "value": 1.395
+      }
+    },
+    "height_m": 1.395,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/497_skyline_coupe_350gt.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_niss0051": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html",
+        "unit": "m",
+        "value": 1.36
+      }
+    },
+    "height_m": 1.36,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_niss0066": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Pao.html",
+        "unit": "m",
+        "value": 1.48
+      }
+    },
+    "height_m": 1.48,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/Pao.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_niss0076": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html",
+        "unit": "m",
+        "value": 1.36
+      }
+    },
+    "height_m": 1.36,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/211_skyline_gt-r_v-spec.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_niss0077": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "unit": "m",
+        "value": 1.34
+      }
+    },
+    "height_m": 1.34,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_niss0101": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html",
+        "unit": "m",
+        "value": 1.29
+      }
+    },
+    "height_m": 1.29,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/silvia_qs.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_niss0109": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html",
+        "unit": "m",
+        "value": 1.38
+      }
+    },
+    "height_m": 1.38,
+    "references": [
+      "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html",
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/069_skyline_2000gtr.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "gran-turismo-4/gt4_toyt0008": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "2003 unmodified Japanese G Touring Selection release includes 195/55R16 grade, factory nominal height.",
+        "height_source": "Toyota Japanese launch nominal overall height",
+        "source_type": "Toyota manufacturer launch release",
+        "source_url": "https://global.toyota/jp/newsroom/toyota/21784409.html",
+        "unit": "m",
+        "value": 1.49
+      }
+    },
+    "height_m": 1.49,
+    "references": [
+      "https://global.toyota/jp/newsroom/toyota/21784409.html",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-PRIUS/200309/10012144/"
+    ],
+    "source": "Toyota Japanese launch nominal overall height"
+  },
+  "gran-turismo-4/gt4_toyt0024": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Exact selected stock grade among complete enumerated launch-year types. Factory nominal listed height. MLIT unladen height excludes flexible antenna, but source table does not independently specify measurement setup.",
+        "height_source": "Toyota Japanese grade nominal overall height",
+        "source_type": "Toyota manufacturer representative-grade table",
+        "source_url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html",
+        "unit": "m",
+        "value": 1.53
+      }
+    },
+    "height_m": 1.53,
+    "references": [
+      "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000221/index.html",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-IST/200205/1011143/"
+    ],
+    "source": "Toyota Japanese grade nominal overall height"
+  },
+  "gran-turismo-4/gt4_toyt0050": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Exact selected stock grade among complete enumerated launch-year types. Factory nominal listed height. MLIT unladen height excludes flexible antenna, but source table does not independently specify measurement setup.",
+        "height_source": "Toyota Japanese grade nominal overall height",
+        "source_type": "Toyota manufacturer representative-grade table",
+        "source_url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html",
+        "unit": "m",
+        "value": 1.605
+      }
+    },
+    "height_m": 1.605,
+    "references": [
+      "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60000430/index.html",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-VOLTZ/200208/1011482/"
+    ],
+    "source": "Toyota Japanese grade nominal overall height"
+  },
+  "gran-turismo-4/gt4_toyt0054": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Exact selected stock grade among complete enumerated launch-year types. Factory nominal listed height. MLIT unladen height excludes flexible antenna, but source table does not independently specify measurement setup.",
+        "height_source": "Toyota Japanese grade nominal overall height",
+        "source_type": "Toyota manufacturer representative-grade table",
+        "source_url": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003079/index.html",
+        "unit": "m",
+        "value": 1.445
+      }
+    },
+    "height_m": 1.445,
+    "references": [
+      "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003079/index.html",
+      "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CALDINA/200209/1011575/"
+    ],
+    "source": "Toyota Japanese grade nominal overall height"
+  },
+  "gran-turismo/gt_simulation_nr02n": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "Published selected road exhibit Overall height. The exhibit table does not state loading, antenna condition, or measurement procedure.",
+        "height_source": "Nissan Heritage published overall height",
+        "source_type": "Nissan manufacturer exhibit",
+        "source_url": "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html",
+        "unit": "m",
+        "value": 1.34
+      }
+    },
+    "height_m": 1.34,
+    "references": [
+      "https://www2.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html"
+    ],
+    "source": "Nissan Heritage published overall height"
+  },
+  "midnight-club-3-remix/mc3_vp_chrysler300c_05": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_curb",
+        "condition": "US MY2005 Chrysler 300C 5.7 RWD. Exterior sheet specifies curb weight and standard tires for the measurements.",
+        "height_source": "Chrysler manufacturer specifications overall height",
+        "source_type": "Chrysler manufacturer specifications",
+        "source_url": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2005300Specs.pdf#page=3",
+        "unit": "m",
+        "value": 1.483
+      }
+    },
+    "height_m": 1.483,
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2005300Specs.pdf#page=3"
+    ],
+    "source": "Chrysler manufacturer specifications overall height"
+  },
+  "midnight-club-3-remix/mc3_vp_d_scion_tc_05": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "US MY2005 production Scion tC liftback. Scion publishes one exterior height across the transmissions on the same sheet. Load unspecified.",
+        "height_source": "Scion period brochure overall height",
+        "source_type": "Scion period brochure",
+        "source_url": "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10",
+        "unit": "m",
+        "value": 1.41478
+      }
+    },
+    "height_m": 1.41478,
+    "references": [
+      "https://xr793.com/wp-content/uploads/2022/01/2005-Scion-tC.pdf#page=10"
+    ],
+    "source": "Scion period brochure overall height"
+  },
+  "midnight-club-los-angeles/mcla_vp_aud_r8_08": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_unladen",
+        "condition": "US MY2008 production V8 coupé owner’s manual unloaded overall height. Audi Canada brochure and German unladen production sheet agree. Model-year identity is explicit in the original display label and archive code, but exact game market and the choice of 6MT or R tronic are unconfirmed. The dimensions agree across both transmissions and the verified markets.",
+        "height_source": "Audi 2008 4.2 FSI coupé published unloaded height",
+        "source_type": "Audi 2008 production specifications",
+        "source_url": "https://www.manualslib.com/manual/3383062/Audi-R8-2008.html?page=256",
+        "unit": "m",
+        "value": 1.252
+      },
+      "width_m": {
+        "basis": "excludes_exterior_mirrors",
+        "condition": "Audi Canada MY2008 production V8 coupe body drawing, both transmissions. Same US brochure dimensions within inch rounding.",
+        "source_type": "Audi 2008 production specifications",
+        "source_url": "https://www.centuryu.com/uploads/1/4/4/6/144698822/2008_r8.pdf#page=4",
+        "unit": "m",
+        "value": 1.904
+      },
+      "width_with_mirrors_m": {
+        "basis": "includes_exterior_mirrors",
+        "condition": "Audi Canada MY2008 production V8 coupe body drawing, both transmissions. Same US brochure dimensions within inch rounding.",
+        "source_type": "Audi 2008 production specifications",
+        "source_url": "https://www.centuryu.com/uploads/1/4/4/6/144698822/2008_r8.pdf#page=4",
+        "unit": "m",
+        "value": 2.029
+      }
+    },
+    "height_m": 1.252,
+    "references": [
+      "https://www.manualslib.com/manual/3383062/Audi-R8-2008.html?page=256",
+      "https://www.centuryu.com/uploads/1/4/4/6/144698822/2008_r8.pdf#page=4",
+      "https://www.ausmotive.com/downloads/Audi/R8-tech-data.pdf#page=1",
+      "https://xr793.com/wp-content/uploads/2024/01/2008-Audi-R8.pdf#page=31",
+      "https://ir.take2games.com/static-files/9d696ccf-8bd0-4920-8f03-63f8d7a7f449#page=1",
+      "https://www.audiusa.com/en/models/r8/r8-heritage/2024/overview/",
+      "https://static.nhtsa.gov/nhtsa/downloads/MfrMail/ORG10544.pdf"
+    ],
+    "source": "Audi 2008 4.2 FSI coupé published unloaded height",
+    "width_m": 1.904,
+    "width_with_mirrors_m": 2.029
+  },
+  "midnight-club-los-angeles/mcla_vp_dge_charger_06": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_curb",
+        "condition": "US MY2006 stock Dodge Charger SRT8 6.1 HEMI four-door sedan. Curb weight and standard tires.",
+        "height_source": "Chrysler manufacturer specifications overall height",
+        "source_type": "Chrysler manufacturer specifications",
+        "source_url": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf#page=1",
+        "unit": "m",
+        "value": 1.479
+      }
+    },
+    "height_m": 1.479,
+    "references": [
+      "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2006DodgeChargerSRT8Specs.pdf#page=1"
+    ],
+    "source": "Chrysler manufacturer specifications overall height"
+  },
+  "midnight-club-los-angeles/mcla_vp_mbz_s600_07": {
+    "field_sources": {
+      "height_m": {
+        "basis": "manufacturer_nominal_setup_unspecified",
+        "condition": "US MY2007 W221 long-wheelbase S600 stock sedan. Catalog display says 2006 S600. Native vroot vp_mbz_s600_07 and the 124.6-inch W221 wheelbase and side-elevation geometry independently identify this body. Common S550/S600/S65 height cell. Suspension setting and load unspecified.",
+        "height_source": "Mercedes-Benz period brochure overall height",
+        "source_type": "Mercedes-Benz period brochure",
+        "source_url": "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40",
+        "unit": "m",
+        "value": 1.4732
+      }
+    },
+    "height_m": 1.4732,
+    "references": [
+      "https://www.auto-brochures.com/makes/Mercedes_Benz/S-Class/Mercedes%20Benz_US%20S-Class_2007_2.pdf#page=40"
+    ],
+    "source": "Mercedes-Benz period brochure overall height"
+  }
+}

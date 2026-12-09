@@ -1,0 +1,250 @@
+{
+  "delta_mm": {
+    "gran-turismo-4/gt4_acra0003": {
+      "car4_collision_span_y_mm": -163.52538600000003,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -163.5
+    },
+    "gran-turismo-4/gt4_bmw_0002": {
+      "car4_collision_span_y_mm": 190.8634380000001,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": 190.9000000000001
+    },
+    "gran-turismo-4/gt4_bmw_0006": {
+      "car4_collision_span_y_mm": 190.8634380000001,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": 190.9000000000001
+    },
+    "gran-turismo-4/gt4_bmw_0014": {
+      "car4_collision_span_y_mm": -120.54898200000002,
+      "display_height_mm": 21,
+      "height_mm": 21,
+      "variation_model_height_mm": -120.5
+    },
+    "gran-turismo-4/gt4_chev0001": {
+      "car4_collision_span_y_mm": -117.99786900000004,
+      "display_height_mm": 13.059999999999945,
+      "height_mm": 13.059999999999945,
+      "variation_model_height_mm": -117.94000000000005
+    },
+    "gran-turismo-4/gt4_chev0002": {
+      "car4_collision_span_y_mm": 163.30507500000022,
+      "display_height_mm": -0.11999999999989086,
+      "height_mm": -0.11999999999989086,
+      "variation_model_height_mm": 163.3800000000001
+    },
+    "gran-turismo-4/gt4_chev0003": {
+      "car4_collision_span_y_mm": -68.64057000000003,
+      "display_height_mm": -0.03999999999996362,
+      "height_mm": -0.03999999999996362,
+      "variation_model_height_mm": -68.63999999999987
+    },
+    "gran-turismo-4/gt4_chev0013": {
+      "car4_collision_span_y_mm": -164.4477969999998,
+      "display_height_mm": -2.7199999999998,
+      "height_mm": -2.7199999999998,
+      "variation_model_height_mm": -164.41999999999985
+    },
+    "gran-turismo-4/gt4_chev0014": {
+      "car4_collision_span_y_mm": -117.99786900000004,
+      "display_height_mm": -2.9400000000000546,
+      "height_mm": -2.9400000000000546,
+      "variation_model_height_mm": -117.94000000000005
+    },
+    "gran-turismo-4/gt4_fdeu0005": {
+      "car4_collision_span_y_mm": -142.92747000000008,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -142.9000000000001
+    },
+    "gran-turismo-4/gt4_fdeu0007": {
+      "car4_collision_span_y_mm": -159.7638710000001,
+      "display_height_mm": -6,
+      "height_mm": -6,
+      "variation_model_height_mm": -159.70000000000005
+    },
+    "gran-turismo-4/gt4_hond0031": {
+      "car4_collision_span_y_mm": -129.06757399999992,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -129.0
+    },
+    "gran-turismo-4/gt4_mazd0008": {
+      "car4_collision_span_y_mm": -133.75910799999997,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -133.70000000000005
+    },
+    "gran-turismo-4/gt4_mazd0013": {
+      "car4_collision_span_y_mm": -140.72493599999996,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -140.70000000000005
+    },
+    "gran-turismo-4/gt4_mazd0028": {
+      "car4_collision_span_y_mm": -133.75910799999997,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -133.70000000000005
+    },
+    "gran-turismo-4/gt4_niss0004": {
+      "car4_collision_span_y_mm": -80.04027799999994,
+      "display_height_mm": 3,
+      "height_mm": 3,
+      "variation_model_height_mm": -80.0
+    },
+    "gran-turismo-4/gt4_niss0022": {
+      "car4_collision_span_y_mm": -132.34462299999996,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -132.29999999999995
+    },
+    "gran-turismo-4/gt4_niss0051": {
+      "car4_collision_span_y_mm": -116.08587299999999,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -116.09999999999991
+    },
+    "gran-turismo-4/gt4_niss0066": {
+      "car4_collision_span_y_mm": -186.0135600000001,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -186.0
+    },
+    "gran-turismo-4/gt4_niss0076": {
+      "car4_collision_span_y_mm": -157.31237899999996,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -157.29999999999995
+    },
+    "gran-turismo-4/gt4_niss0077": {
+      "car4_collision_span_y_mm": -130.7400130000001,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -130.70000000000005
+    },
+    "gran-turismo-4/gt4_niss0101": {
+      "car4_collision_span_y_mm": -201.0285040000001,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -201.0
+    },
+    "gran-turismo-4/gt4_niss0109": {
+      "car4_collision_span_y_mm": -170.48371300000008,
+      "display_height_mm": 0.0,
+      "height_mm": 0.0,
+      "variation_model_height_mm": -170.5
+    },
+    "gran-turismo-4/gt4_toyt0008": {
+      "car4_collision_span_y_mm": -150.65907500000003,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -150.5999999999999
+    },
+    "gran-turismo-4/gt4_toyt0024": {
+      "car4_collision_span_y_mm": -193.3062359999999,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -193.29999999999995
+    },
+    "gran-turismo-4/gt4_toyt0050": {
+      "car4_collision_span_y_mm": -178.1881860000001,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -178.20000000000005
+    },
+    "gran-turismo-4/gt4_toyt0054": {
+      "car4_collision_span_y_mm": -94.58787000000007,
+      "display_height_mm": 0,
+      "height_mm": 0,
+      "variation_model_height_mm": -94.59999999999991
+    },
+    "gran-turismo/gt_simulation_nr02n": {
+      "height_mm": 0.0
+    }
+  },
+  "interval_candidates": {
+    "gran-turismo-4/gt4_bmw_0010": {
+      "contains_native": false,
+      "external_candidates_mm": [
+        [
+          1363,
+          1363
+        ],
+        [
+          1372,
+          1377
+        ]
+      ],
+      "native_mm": 1383
+    },
+    "gran-turismo-4/gt4_mbnz0007": {
+      "contains_native": true,
+      "external_candidates_mm": [
+        [
+          1390,
+          1410
+        ]
+      ],
+      "native_mm": 1398
+    },
+    "gran-turismo-4/gt4_mbnz0008": {
+      "contains_native": true,
+      "external_candidates_mm": [
+        [
+          1366,
+          1384
+        ]
+      ],
+      "native_mm": 1371
+    },
+    "gran-turismo-4/gt4_niss0035": {
+      "contains_native": true,
+      "external_candidates_mm": [
+        [
+          1370.0,
+          1370.0
+        ],
+        [
+          1395.0,
+          1395.0
+        ]
+      ],
+      "native_mm": 1395
+    }
+  },
+  "metrics": {
+    "car4_collision_span_y_mm": {
+      "body_groups": 24,
+      "ids": 27,
+      "mae_mm": 145.265099,
+      "max_error_mm": 201.028504,
+      "signed_mean_error_mm": -115.751057
+    },
+    "display_height_mm": {
+      "body_groups": 24,
+      "ids": 27,
+      "mae_mm": 1.703333,
+      "max_error_mm": 21,
+      "signed_mean_error_mm": 0.840833
+    },
+    "height_mm": {
+      "body_groups": 24,
+      "ids": 28,
+      "mae_mm": 1.703333,
+      "max_error_mm": 21,
+      "signed_mean_error_mm": 0.840833
+    },
+    "variation_model_height_mm": {
+      "body_groups": 24,
+      "ids": 27,
+      "mae_mm": 145.245,
+      "max_error_mm": 201.0,
+      "signed_mean_error_mm": -115.721667
+    }
+  },
+  "native_sha256": "7cec4dc8f7efb903f5b301f26caf3e3c9bf2bb3d9faba8a7e35328250a0ca8a7"
+}
