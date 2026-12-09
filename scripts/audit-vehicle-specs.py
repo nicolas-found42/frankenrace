@@ -12,7 +12,7 @@ MCLA_MASS_COMPARISONS = ASSETS.parent / "evidence/vehicle-sources/mcla-mass/phys
 
 
 PHYSICAL_FIELDS = (
-    "length_m", "width_m", "width_with_mirrors_m", "wheelbase_m", "front_track_m", "rear_track_m",
+    "length_m", "width_m", "height_m", "width_with_mirrors_m", "wheelbase_m", "front_track_m", "rear_track_m",
     "front_overhang_fraction",
     "mass_kg", "front_weight", "cg_height_m", "front_drive_fraction", "power_kw", "power_rpm",
     "torque_nm", "torque_rpm", "redline_rpm", "gears", "gear_count", "final_drive",
@@ -54,6 +54,12 @@ def check_published(identifier, record):
     if not record.get("source") or not record.get("references"):
         raise ValueError(f"{identifier}: missing source attribution")
     for layer in (record, record.get("estimated", {})):
+        if "height_m" in layer or "height_source" in layer:
+            height = layer.get("height_m")
+            source = layer.get("height_source")
+            if (type(height) not in (int, float) or not math.isfinite(height) or height <= 0
+                    or not isinstance(source, str) or not source.strip()):
+                raise ValueError(f"{identifier}: overall height needs a positive measurement and source")
         if "front_overhang_fraction" in layer:
             fraction = layer["front_overhang_fraction"]
             if type(fraction) not in (int, float) or not 0 < fraction < 1:
@@ -109,6 +115,8 @@ def field_sources(car, game, published, game_sources):
             source[key] = "CG-centered model fallback without positive total overhang"
         elif key == "front_overhang_fraction" and key in published:
             source[key] = published.get("front_overhang_source", "Authored overhang with unspecified field provenance")
+        elif key == "height_m" and key in overrides:
+            source[key] = overrides["height_source"]
         elif active_cvt and key in ("gears", "gear_count"):
             source[key] = "Single Drive slot using the selected CVT's maximum launch reduction"
         elif key == "cvt" and replaced_cvt and not active_cvt:
@@ -141,6 +149,8 @@ def field_sources(car, game, published, game_sources):
             source[key] = "MC3 game data"
         elif key == "front_track_m":
             source[key] = "No sourced front track"
+        elif key == "height_m":
+            source[key] = "No sourced overall height"
         elif key == "front_overhang_fraction":
             source[key] = "No sourced front-overhang split; CG-centered model fallback"
         elif key == "governed_speed_mps":
@@ -186,7 +196,9 @@ def main():
     supplemental_fields = collections.Counter()
     published_fields = collections.Counter()
     bulk_fields = collections.Counter()
-    missing_inputs = collections.Counter(dict.fromkeys(("wheelbase_m", "mass_kg", "power_kw", "gears"), 0))
+    missing_inputs = collections.Counter(dict.fromkeys(
+        ("wheelbase_m", "height_m", "mass_kg", "power_kw", "gears"), 0
+    ))
     missing_forward_transmission = 0
     listings = {}
     for car in cars:
@@ -230,7 +242,10 @@ def main():
             coverage["class estimate only"] += 1
         # MC3 provides base horsepower and mass but only a count of forward gears.
         game_fields = {**donor, **{key: imported[key] for key in imported.get("field_sources", {})}}
-        game_sources.update({key: imported["source"] for key in imported.get("field_sources", {})})
+        game_sources.update({
+            key: imported["height_source"] if key == "height_m" else imported["source"]
+            for key in imported.get("field_sources", {})
+        })
         external_fields = records or {}
         if (identifier not in hybrid
                 and not any(key in layer for layer in (game_fields, external_fields) for key in ("gears", "cvt"))):
@@ -243,7 +258,10 @@ def main():
             listings[identifier] = layers
         if identifier == args.car:
             comparisons = json.loads(MCLA_MASS_COMPARISONS.read_text()).get(identifier, {})
+            selected = {**car, **game_fields, **external_fields.get("estimated", {}), **external_fields}
+            dimensions = {key: selected.get(key) for key in ("length_m", "width_m", "height_m", "wheelbase_m")}
             print(json.dumps({"catalog": car, "base": base, "game_record": donor,
+                              "dimensions_m": dimensions,
                               "published_record": records, "bulk_record": imported,
                               "mc3_drivetrain": drivetrain, "hybrid_wheel_force_record": hybrid.get(identifier),
                               "physical_source_comparisons": comparisons,

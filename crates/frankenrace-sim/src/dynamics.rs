@@ -855,6 +855,8 @@ mod tests {
             steering_lock_rad: STEER_LIMIT_RAD,
             length_m: 4.25,
             width_m: 1.85,
+            height_m: None,
+            height_source: None,
             visible_width_m: 1.85,
             cg_height_m: 0.48,
             front_weight: 0.53,

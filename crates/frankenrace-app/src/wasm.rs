@@ -957,11 +957,10 @@ fn sync_garage_dom(doc: &web_sys::Document, st: &WasmState) {
             format!("{} matches", matches.len())
         };
         info.set_text_content(Some(&format!(
-            "{} · {} · {:.2} m × {:.2} m · {mass_label} · {:.0} kW · {} gears · {} · {note}",
+            "{} · {} · {} · {mass_label} · {:.0} kW · {} gears · {} · {note}",
             ROSTER[slot],
             spec.name,
-            running_gear.length_m,
-            running_gear.width_m,
+            running_gear.exterior_dimensions_label(),
             running_gear.power_kw,
             running_gear.gear_count,
             running_gear.source,

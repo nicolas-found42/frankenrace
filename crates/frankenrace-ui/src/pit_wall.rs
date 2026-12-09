@@ -679,10 +679,17 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
 
     let running_gear = active_spec.running_gear();
     let preview_title = format!("{} · {}", active_spec.game_short, active_spec.vehicle_class);
-    let preview_alt = format!(
-        "{} top-down studio preview. {:.2} metres long and {:.2} metres wide.",
-        active_spec.name, running_gear.length_m, running_gear.width_m,
-    );
+    let dimensions = match running_gear.height_m {
+        Some(height) => format!(
+            "{:.3} metres long, {:.3} metres wide and {height:.3} metres high",
+            running_gear.length_m, running_gear.width_m
+        ),
+        None => format!(
+            "{:.2} metres long and {:.2} metres wide",
+            running_gear.length_m, running_gear.width_m
+        ),
+    };
+    let preview_alt = format!("{} top-down studio preview. {dimensions}.", active_spec.name);
     let mass_label = if running_gear.is_motorcycle {
         format!("{:.0} kg base", running_gear.mass_kg)
     } else {

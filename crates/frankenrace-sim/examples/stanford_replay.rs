@@ -59,6 +59,8 @@ impl Chassis {
             source: "Stanford Revs Corvette 004; measured setup and explicit estimates",
             length_m: 4.4,
             width_m: 1.8,
+            height_m: None,
+            height_source: None,
             visible_width_m: 1.8,
             wheelbase_m: self.wheelbase,
             front_overhang_fraction: None,

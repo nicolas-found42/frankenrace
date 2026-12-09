@@ -32,6 +32,9 @@ pub struct RunningGear {
     pub source: &'static str,
     pub length_m: f64,
     pub width_m: f64,
+    /// Nominal overall vehicle height as defined by the selected source (metres).
+    pub height_m: Option<f64>,
+    pub height_source: Option<&'static str>,
     pub visible_width_m: f64,
     pub wheelbase_m: f64,
     /// Front bumper-to-axle share of the total front and rear overhang.
@@ -95,6 +98,8 @@ pub struct RunningGear {
 struct Fields {
     length_m: Option<f64>,
     width_m: Option<f64>,
+    height_m: Option<f64>,
+    height_source: Option<String>,
     width_with_mirrors_m: Option<f64>,
     wheelbase_m: Option<f64>,
     front_overhang_fraction: Option<f64>,
@@ -199,6 +204,8 @@ impl RunningGear {
             },
             length_m: car.length_m,
             width_m: car.width_m,
+            height_m: None,
+            height_source: None,
             visible_width_m: car.width_m,
             mass_kg: donor_handling.mass_kg,
             is_motorcycle: car.is_bike(),
@@ -312,6 +319,13 @@ impl RunningGear {
             v.reverse_ratio = v.gears[0];
         }
         v
+    }
+
+    pub fn exterior_dimensions_label(&self) -> String {
+        match self.height_m {
+            Some(height) => format!("{:.3} × {:.3} × {height:.3}\u{a0}m", self.length_m, self.width_m),
+            None => format!("{:.2} m × {:.2} m", self.length_m, self.width_m),
+        }
     }
 
     /// The vehicle mass used by the solver and contacts, with a nominal rider on bikes.
@@ -486,6 +500,12 @@ impl RunningGear {
             self.lift_area_m2 = total;
             self.axle_lift_area_m2 = None;
         }
+        if let (Some(height), Some(source)) = (f.height_m, f.height_source.as_deref())
+            && height.is_finite() && height > 0.0 && !source.trim().is_empty()
+        {
+            self.height_m = Some(height);
+            self.height_source = Some(source);
+        }
         if let Some(areas) = f.axle_lift_area_m2 {
             self.lift_area_m2 = areas[0] + areas[1];
             self.axle_lift_area_m2 = Some(areas);
@@ -574,6 +594,41 @@ impl RunningGear {
 mod tests {
     use super::*;
     use crate::car_catalog;
+
+    #[test]
+    fn exterior_height_needs_a_source_and_only_changes_the_body_dimensions() {
+        let mut gear = car_catalog()
+            .by_id("gran-turismo-4/gt4_mazd0013")
+            .unwrap()
+            .running_gear();
+        let initial = gear;
+        for (height, source) in [
+            (Some(1.32), None),
+            (None, Some("dimension sheet")),
+            (Some(1.32), Some(" ")),
+            (Some(0.0), Some("dimension sheet")),
+            (Some(f64::NAN), Some("dimension sheet")),
+        ] {
+            gear.overlay(Box::leak(Box::new(Fields {
+                height_m: height,
+                height_source: source.map(str::to_owned),
+                ..Fields::default()
+            })));
+            assert_eq!((gear.height_m, gear.height_source), (initial.height_m, initial.height_source));
+        }
+        gear.overlay(Box::leak(Box::new(Fields {
+            height_m: Some(1.32),
+            height_source: Some("dimension sheet".into()),
+            ..Fields::default()
+        })));
+        assert_eq!((gear.height_m, gear.height_source), (Some(1.32), Some("dimension sheet")));
+        assert!(gear.exterior_dimensions_label().ends_with("× 1.320\u{a0}m"));
+        assert_eq!(gear.operating_cg_height_m(), initial.operating_cg_height_m());
+        assert_eq!(gear.yaw_inertia_kg_m2(), initial.yaw_inertia_kg_m2());
+        assert_eq!(gear.drag_area_m2, initial.drag_area_m2);
+        gear.height_m = None;
+        assert_eq!(gear.exterior_dimensions_label().matches('×').count(), 1);
+    }
 
     #[test]
     fn sourced_body_reach_is_measured_from_the_same_cg_as_wheel_and_steering_geometry() {

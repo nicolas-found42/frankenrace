@@ -517,10 +517,7 @@ pub fn render_garage_preview<S: PaintSink + ?Sized>(
         painter,
         font_cx,
         layout_cx,
-        &format!(
-            "{:.2} m × {:.2} m",
-            running_gear.length_m, running_gear.width_m
-        ),
+        &running_gear.exterior_dimensions_label(),
         w - 10.0,
         15.0,
         10.0,
