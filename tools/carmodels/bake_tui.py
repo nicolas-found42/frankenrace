@@ -277,9 +277,29 @@ def render_car_halfblocks(webp_path: pathlib.Path, cols: int, rows: int) -> tupl
     return lines, src_size
 
 
+_META_VER_CACHE: dict[tuple[str, float], str] = {}
+
+
+def meta_bake_version(g_slug: str, stem: str) -> str:
+    mp = CACHE_DIR / "meta" / g_slug / f"{stem}.json"
+    try:
+        mt = mp.stat().st_mtime
+    except OSError:
+        return ""
+    key = (str(mp), mt)
+    ver = _META_VER_CACHE.get(key)
+    if ver is None:
+        try:
+            ver = str(json.loads(mp.read_text()).get("bake_version") or "")
+        except Exception:
+            ver = ""
+        _META_VER_CACHE[key] = ver
+    return ver
+
+
 def scan_state() -> dict:
     """Scan assets/cars, bake_cache, blender worker processes, and QA/Jev reports."""
-    # Check live Blender processes via ps first so we know if a live --force re-bake is active
+    # Check live Blender processes via ps first so we know if a live bake is active
     blender_procs = []
     try:
         out = subprocess.check_output(
@@ -299,14 +319,19 @@ def scan_state() -> dict:
         pass
 
     force_since: float | None = None
+    target_version: str | None = None
     run_state_path = CACHE_DIR / "run_state.json"
     if run_state_path.is_file():
         try:
             rs = json.loads(run_state_path.read_text())
-            if rs.get("force") and not rs.get("done") and (
+            is_live = not rs.get("done") and (
                 blender_procs or (time.time() - float(rs.get("started_at", 0.0))) < 20.0
-            ):
-                force_since = float(rs.get("started_at", 0.0)) - 0.5
+            )
+            if is_live:
+                if rs.get("force"):
+                    force_since = float(rs.get("started_at", 0.0)) - 0.5
+                elif rs.get("bake_version"):
+                    target_version = str(rs["bake_version"])
         except Exception:
             pass
 
@@ -325,6 +350,8 @@ def scan_state() -> dict:
                 except OSError:
                     continue
                 if force_since is not None and st.st_mtime < force_since:
+                    continue
+                if target_version is not None and meta_bake_version(g_slug, p.stem) != target_version:
                     continue
                 by_game[g_slug].append((st.st_mtime, p, st.st_size))
                 all_files.append((st.st_mtime, g_slug, p, st.st_size))
@@ -350,6 +377,9 @@ def scan_state() -> dict:
                         if op.stat().st_mtime < force_since:
                             continue
                     except OSError:
+                        continue
+                elif target_version is not None:
+                    if meta_bake_version(item["game"], op.stem) != target_version:
                         continue
                 done_in_shard += 1
             workers.append((wi, done_in_shard, len(shard)))

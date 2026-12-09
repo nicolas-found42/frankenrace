@@ -250,7 +250,7 @@ def run_blender_worker(manifest_path: str) -> None:
             dev.use = dev.type == "METAL"
         sc.cycles.samples = 96
         sc.cycles.use_adaptive_sampling = True
-        sc.cycles.adaptive_threshold = 0.008
+        sc.cycles.adaptive_threshold = 0.01
         sc.cycles.use_denoising = True
         sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
         if hasattr(sc.cycles, "denoising_prefilter"):
@@ -1188,6 +1188,7 @@ def run_coordinator(args: argparse.Namespace) -> None:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         run_state_path.write_text(json.dumps({
             "started_at": t_start,
+            "bake_version": BAKE_VERSION,
             "force": bool(args.force),
             "total": len(jobs),
             "workers": n_workers,
@@ -1224,6 +1225,7 @@ def run_coordinator(args: argparse.Namespace) -> None:
         finally:
             run_state_path.write_text(json.dumps({
                 "started_at": t_start,
+                "bake_version": BAKE_VERSION,
                 "force": bool(args.force),
                 "total": len(jobs),
                 "workers": n_workers,
