@@ -127,16 +127,16 @@ impl CameraRig3d {
             }
             Camera3dMode::Bonnet => {
                 let eye = car.pos_m
-                    + fwd * (car.length_m * 0.12)
-                    + Vec3::Y * (car.height_m * 0.82);
+                    + fwd * (car.length_m * 0.14)
+                    + Vec3::Y * (car.height_m * 1.06 + 0.06);
                 let target = car.pos_m
-                    + fwd * 22.0
-                    + Vec3::Y * (car.height_m * 0.72 + car.road_pitch_rad.sin() * 22.0);
+                    + fwd * 24.0
+                    + Vec3::Y * (car.height_m * 0.92 + car.road_pitch_rad.sin() * 24.0);
                 (eye, target, 64.0 + (speed * 0.20).min(10.0))
             }
             Camera3dMode::Bumper => {
-                let eye = car.pos_m + fwd * (car.length_m * 0.48) + Vec3::Y * 0.56;
-                let target = car.pos_m + fwd * 26.0 + Vec3::Y * (0.56 + car.road_pitch_rad.sin() * 26.0);
+                let eye = car.pos_m + fwd * (car.length_m * 0.56 + 0.10) + Vec3::Y * 0.62;
+                let target = car.pos_m + fwd * 28.0 + Vec3::Y * (0.62 + car.road_pitch_rad.sin() * 28.0);
                 (eye, target, 68.0 + (speed * 0.22).min(11.0))
             }
             Camera3dMode::Orbit | Camera3dMode::GarageShowroom => {

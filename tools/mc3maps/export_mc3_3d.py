@@ -500,6 +500,8 @@ def export_city(iso_path: pathlib.Path, city: dict, force: bool) -> None:
                 flags |= 16  # native MC3 specular-alpha (opaque glass/chrome/buildings even in sb=4!)
             if bucket == 3:
                 flags |= 32  # emissive neon boost
+            if hv == 0x7A1FC8:
+                flags |= 64  # explicit alpha-cutout decal/wire/foliage
 
             g = grouped.get((bucket, tex_idx))
             if g is None:
