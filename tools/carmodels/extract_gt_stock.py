@@ -188,6 +188,13 @@ def gt4_mtrc_motor_map(engine):
     # The three lowest observed points sit on a plateau. Extend it to rest
     # since the donor table does not expose lower-speed data.
     knots.insert(0, (0, knots[0][1]))
+    return {
+        "source": "GT4 stock MTRC motor map + zero-speed torque estimate",
+        **gt4_map_ratings(knots),
+    }
+
+
+def gt4_map_ratings(knots):
     power_candidates = [(rpm * torque, rpm) for rpm, torque in knots]
     for (r0, t0), (r1, t1) in zip(knots, knots[1:]):
         slope = (t1 - t0) / (r1 - r0)
@@ -198,13 +205,41 @@ def gt4_mtrc_motor_map(engine):
     power, rpm = max(power_candidates)
     peak_torque = max(torque for _, torque in knots)
     return {
-        "source": "GT4 stock MTRC motor map + zero-speed torque estimate",
         "power_kw": round(power * math.tau / 60_000, 6),
         "power_rpm": round(rpm, 6),
         "torque_nm": round(peak_torque, 6),
         "torque_rpm": next(rpm for rpm, torque in knots if torque == peak_torque),
         "torque_curve": [[rpm, round(torque, 6)] for rpm, torque in knots],
     }
+
+
+def gt4_unrated_engine_map(engine):
+    """Return peak estimates over the stock ENGINE samples through the limiter."""
+    count = engine[84]
+    rev_limit = engine[81] * 100
+    multiplier = engine[111] * NM_PER_KGFM / 10_000
+    if not 2 <= count <= 24 or multiplier <= 0:
+        return None
+
+    knots = [
+        (rpm * 100, torque * multiplier)
+        for rpm, torque in zip(engine[85:85 + count], struct.unpack_from("<24h", engine, 30)[:count])
+    ]
+    if not 0 < knots[0][0] < rev_limit <= knots[-1][0]:
+        return None
+    if any(r0 >= r1 for (r0, _), (r1, _) in zip(knots, knots[1:])):
+        return None
+    if any(torque <= 0 for _, torque in knots):
+        return None
+
+    end = bisect_right([rpm for rpm, _ in knots], rev_limit)
+    if knots[end - 1][0] < rev_limit:
+        low_rpm, low_torque = knots[end - 1]
+        high_rpm, high_torque = knots[end]
+        fraction = (rev_limit - low_rpm) / (high_rpm - low_rpm)
+        knots[end] = (rev_limit, low_torque + (high_torque - low_torque) * fraction)
+        end += 1
+    return gt4_map_ratings(knots[:end])
 
 
 def gt4_spring_rate(rate, lever):
@@ -218,7 +253,7 @@ def gt4_spring_rate(rate, lever):
     return truncate_f32(rate_n_m * lever_factor)
 
 
-def read_gt4(carmodels):
+def read_gt4(carmodels, published_ratings):
     from gt4_specdb import Table, car_specs, strings
 
     folder = carmodels / GT4_SPECDB
@@ -316,6 +351,16 @@ def read_gt4(carmodels):
         elif curve is not None:
             profile["source"] = "GT4 stock game data + calibrated donor torque shape"
             profile["torque_curve"] = curve
+        elif (
+            power == torque == 0
+            and text[power_rpm_id] == text[torque_rpm_id] == "-"
+            and code != "nike0001"  # Independent electric drivetrain donor.
+            and code not in published_ratings
+        ):
+            estimate = gt4_unrated_engine_map(engine)
+            if estimate is not None:
+                profile.update(estimate)
+                profile["source"] = "GT4 stock game data + native engine map peak estimates"
         if final_drive > 0:
             profile["final_drive"] = final_drive / 1000
         if not 1 <= gear_count <= 8:
@@ -334,11 +379,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--carmodels", type=Path, default=REPO.parent / "carmodels")
     parser.add_argument("--catalog", type=Path, default=REPO / "assets/cars/catalog.json")
+    parser.add_argument("--published", type=Path, default=REPO / "assets/vehicle_specs.json")
     parser.add_argument("--output", type=Path, default=REPO / "assets/gt_stock.json")
     args = parser.parse_args()
     sys.path.insert(0, str(args.carmodels.resolve() / "tools"))
 
-    source = {GT1: read_gt1(args.carmodels), GT4: read_gt4(args.carmodels)}
+    published_ratings = {
+        car_id.removeprefix(f"{GT4}/gt4_")
+        for car_id, profile in json.loads(args.published.read_text()).items()
+        if car_id.startswith(f"{GT4}/gt4_")
+        and any(profile.get(field, 0) > 0 for field in ("power_kw", "torque_nm"))
+    }
+    source = {
+        GT1: read_gt1(args.carmodels),
+        GT4: read_gt4(args.carmodels, published_ratings),
+    }
     profiles = {}
     for car in json.loads(args.catalog.read_text())["cars"]:
         profile = source.get(car["game"], {}).get(car["code"])
