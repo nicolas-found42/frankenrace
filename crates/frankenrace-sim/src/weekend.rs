@@ -495,6 +495,35 @@ impl WeekendSim {
         }
     }
 
+    fn ambient_tire_temp_c(&self) -> f64 {
+        let base = match self.light {
+            LightMode::Day => 54.0,
+            LightMode::Dusk => 44.0,
+            LightMode::Night => 36.0,
+        };
+        let wet_cool = self.max_water.clamp(0.0, 1.0) * 14.0;
+        (base - wet_cool).clamp(22.0, 60.0)
+    }
+
+    fn seed_ambient_tire_temps(&mut self) {
+        let amb_temp = self.ambient_tire_temp_c();
+        for i in 0..self.cars.len() {
+            let front_frac = self.effective_running_gear(self.cars[i].name).front_drive_fraction;
+            self.cars[i].dynamics.seed_ambient_tires(amb_temp, front_frac);
+        }
+    }
+
+    pub fn set_weather_preset(&mut self, wet: f64, rain: f64) {
+        let w = wet.clamp(0.0, 1.0);
+        let r = rain.clamp(0.0, 1.0);
+        self.water = [w; 6];
+        self.showers = [r; 6];
+        self.max_water = w;
+        if self.phase == RacePhase::Countdown && self.race_time <= 0.01 {
+            self.seed_ambient_tire_temps();
+        }
+    }
+
     pub fn start_from_grid(&mut self) {
         if self.started {
             return;
@@ -778,6 +807,7 @@ impl WeekendSim {
             car.road_pitch_rad = pitch;
             car.road_roll_rad = roll;
         }
+        self.seed_ambient_tire_temps();
         let (px, py) = {
             let player = self.player();
             (player.x, player.y)
@@ -923,12 +953,18 @@ impl WeekendSim {
             }
             if self.green {
                 self.phase = RacePhase::Racing;
-                self.go_banner_timer = 1.05;
+                self.race_time = 0.0;
+                for c in &mut self.cars {
+                    c.lap_start_time = 0.0;
+                }
+                self.go_banner_timer = 0.65;
                 self.audio.play_countdown_beep(true);
             }
+            let amb_temp = self.ambient_tire_temp_c();
             let gamepad = input.active_gamepad();
             for i in 0..self.cars.len() {
                 let lock = self.effective_running_gear(self.cars[i].name).steering_lock_rad;
+                let front_frac = self.effective_running_gear(self.cars[i].name).front_drive_fraction;
                 let car = &mut self.cars[i];
                 if car.is_player && !self.auto_drive {
                     car.steer = gamepad.map_or_else(
@@ -939,6 +975,7 @@ impl WeekendSim {
                 car.vx = 0.0;
                 car.vy = 0.0;
                 car.speed = 0.0;
+                car.dynamics.seed_ambient_tires(amb_temp, front_frac);
                 car.wheel_angle = lerp(
                     car.wheel_angle,
                     car.steer.clamp(-1.0, 1.0) * lock,

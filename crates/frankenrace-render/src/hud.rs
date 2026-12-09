@@ -187,6 +187,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     );
     let cleared = if finished {
         SECTOR_COUNT as i32
+    } else if sim.phase == RacePhase::Countdown {
+        -1
     } else {
         (if next_cp == 0 {
             SECTOR_COUNT as i32
@@ -194,16 +196,30 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             next_cp
         }) - 1
     };
-    for s in 0..SECTOR_COUNT as i32 {
-        let col = if s < cleared {
-            Color::from_rgb8(0x00, 0xd4, 0xff)
-        } else {
-            Color::from_rgba8(255, 255, 255, 36)
-        };
-        let sx = 32.0 + f64::from(s) * 29.0;
-        painter
-            .fill(RoundedRect::new(sx, 86.0, sx + 24.0, 92.0, 3.0), col)
-            .draw();
+    let active_sector = if sim.phase == RacePhase::Racing && !finished {
+        cleared.clamp(0, SECTOR_COUNT as i32 - 1)
+    } else {
+        -1
+    };
+    if sim.phase != RacePhase::Countdown {
+        for s in 0..SECTOR_COUNT as i32 {
+            let sx = 32.0 + f64::from(s) * 29.0;
+            let bar = RoundedRect::new(sx, 86.0, sx + 24.0, 92.0, 3.0);
+            if s < cleared {
+                painter.fill(bar, Color::from_rgb8(0x00, 0xd4, 0xff)).draw();
+            } else if s == active_sector {
+                painter
+                    .fill(bar, Color::from_rgba8(0, 212, 255, 95))
+                    .draw();
+                painter
+                    .stroke(bar, &Stroke::new(1.1), Color::from_rgb8(0x7d, 0xd3, 0xfc))
+                    .draw();
+            } else {
+                painter
+                    .fill(bar, Color::from_rgba8(255, 255, 255, 30))
+                    .draw();
+            }
+        }
     }
 
     // 1b. Active City & Street Circuit badge (below Position card)
@@ -652,7 +668,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         let mut any_lock = false;
         for (i, &(tx, ty)) in tire_coords.iter().enumerate() {
             let w = d.wheels[i];
-            let temp = if w.temp_c > 1.0 { w.temp_c } else { 85.0 };
+            let temp = if w.temp_c > 1.0 { w.temp_c } else { 35.0 };
             max_temp = max_temp.max(temp);
             any_abs |= w.abs_active;
             any_lock |= w.locked;
@@ -919,74 +935,82 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         }
     }
 
-    // 6. Countdown lights overlay (Verilog gantry lamps)
+    // 6. Countdown lights overlay (Verilog gantry lamps) — crisp text-only GO! with zero murky modal box
     if sim.started && (sim.phase == RacePhase::Countdown || sim.go_banner_timer > 0.0) {
-        let cw = 250.0;
-        let cx = (vw - cw) * 0.5;
-        let cy = 24.0;
-        let alpha = if sim.phase == RacePhase::Countdown {
-            1.0
-        } else {
-            (sim.go_banner_timer * 1.3).clamp(0.0, 1.0)
-        } as f32;
-        let comp = Composite::new(BlendMode::default(), alpha);
-        let rr = RoundedRect::new(cx, cy, cx + cw, cy + 104.0, 14.0);
-        painter
-            .fill(rr, Color::from_rgba8(12, 15, 23, 235))
-            .composite(comp)
-            .draw();
-        painter
-            .stroke(rr, &Stroke::new(2.0), Color::from_rgba8(255, 255, 255, 51))
-            .composite(comp)
-            .draw();
-        let lit_red = sim.red_count();
         let is_go = sim.phase != RacePhase::Countdown;
-        for i in 0..3 {
-            let lx = cx + 65.0 + f64::from(i) * 60.0;
-            let ly = cy + 36.0;
-            let col = if is_go {
-                Color::from_rgb8(0x38, 0xef, 0x7d)
-            } else if i < lit_red {
-                Color::from_rgb8(0xff, 0x2a, 0x54)
-            } else {
-                Color::from_rgb8(0x25, 0x2a, 0x38)
-            };
+        if is_go {
+            let alpha = (sim.go_banner_timer / 0.65).clamp(0.0, 1.0).powf(0.75);
+            let a_u8 = (alpha * 255.0) as u8;
+            let sh_u8 = (alpha * 200.0) as u8;
+            // Clean drop-shadowed emerald GO! text directly over the track (no murky gray box)
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                "GO!",
+                vw * 0.5 + 2.0,
+                88.0 + 2.0,
+                46.0,
+                FontWeight::BLACK,
+                Color::from_rgba8(6, 12, 18, sh_u8),
+                TextAlign::Center,
+                FontKind::Display,
+            );
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                "GO!",
+                vw * 0.5,
+                88.0,
+                46.0,
+                FontWeight::BLACK,
+                Color::from_rgba8(0x38, 0xef, 0x7d, a_u8),
+                TextAlign::Center,
+                FontKind::Display,
+            );
+        } else {
+            let cw = 236.0;
+            let cx = (vw - cw) * 0.5;
+            let cy = 22.0;
+            let rr = RoundedRect::new(cx, cy, cx + cw, cy + 96.0, 14.0);
+            painter.fill(rr, Color::from_rgba8(12, 15, 23, 224)).draw();
             painter
-                .fill(Circle::new((lx, ly), 17.0), col)
-                .composite(comp)
+                .stroke(rr, &Stroke::new(1.5), Color::from_rgba8(255, 255, 255, 48))
                 .draw();
-            painter
-                .stroke(
-                    Circle::new((lx, ly), 17.0),
-                    &Stroke::new(2.0),
-                    Color::from_rgba8(255, 255, 255, 64),
-                )
-                .composite(comp)
-                .draw();
+            let lit_red = sim.red_count();
+            for i in 0..3 {
+                let lx = cx + 58.0 + f64::from(i) * 60.0;
+                let ly = cy + 34.0;
+                let col = if i < lit_red {
+                    Color::from_rgb8(0xff, 0x2a, 0x54)
+                } else {
+                    Color::from_rgb8(0x25, 0x2a, 0x38)
+                };
+                painter.fill(Circle::new((lx, ly), 16.0), col).draw();
+                painter
+                    .stroke(
+                        Circle::new((lx, ly), 16.0),
+                        &Stroke::new(1.8),
+                        Color::from_rgba8(255, 255, 255, 64),
+                    )
+                    .draw();
+            }
+            let msg = (sim.countdown_timer.ceil() as i32).clamp(1, 3).to_string();
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                &msg,
+                vw * 0.5,
+                cy + 84.0,
+                26.0,
+                FontWeight::BLACK,
+                Color::from_rgb8(0xf8, 0xfa, 0xfc),
+                TextAlign::Center,
+                FontKind::Display,
+            );
         }
-        let msg = if is_go {
-            "GO!".to_string()
-        } else {
-            (sim.countdown_timer.ceil() as i32).clamp(1, 3).to_string()
-        };
-        let col = if is_go {
-            Color::from_rgba8(0x38, 0xef, 0x7d, (alpha * 255.0) as u8)
-        } else {
-            Color::from_rgba8(0xf8, 0xfa, 0xfc, (alpha * 255.0) as u8)
-        };
-        draw_text(
-            painter,
-            font_cx,
-            layout_cx,
-            &msg,
-            vw * 0.5,
-            cy + 90.0,
-            28.0,
-            FontWeight::BLACK,
-            col,
-            TextAlign::Center,
-            FontKind::Display,
-        );
     }
 
     // 7. Lap / Wrong-way alerts
