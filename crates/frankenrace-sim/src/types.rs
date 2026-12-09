@@ -376,6 +376,12 @@ pub struct CarState {
     pub impact_gain: f64,
     pub on_kerb_last: bool,
     pub roof_signal: i32,
+    // Full 3D world-mesh coupling (`*_bnd.pck` / GT4 `RNW4`)
+    pub elev_m: f64,
+    pub road_pitch_rad: f64,
+    pub road_roll_rad: f64,
+    pub surface_id: u32,
+    pub surface_name: &'static str,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

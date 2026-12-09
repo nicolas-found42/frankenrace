@@ -260,6 +260,11 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         impact_gain: 0.0,
         on_kerb_last: false,
         roof_signal: 0,
+        elev_m: 0.0,
+        road_pitch_rad: 0.0,
+        road_roll_rad: 0.0,
+        surface_id: 17,
+        surface_name: "road",
     }
 }
 

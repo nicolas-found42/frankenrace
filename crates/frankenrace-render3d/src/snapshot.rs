@@ -341,15 +341,21 @@ impl Visual3dTracker {
             let gear = sim.effective_running_gear(car.name);
             let slot = frankenrace_sim::roster_slot(car.name).min(3);
 
-            let (elev_m, grade) = route
-                .elevation_and_grade_at(car.s)
-                .unwrap_or((0.0, 0.0));
+            let (elev_m, road_pitch_rad, road_roll_rad) = if sim.world_collider.is_some() {
+                (
+                    car.elev_m as f32,
+                    car.road_pitch_rad as f32,
+                    car.road_roll_rad as f32,
+                )
+            } else {
+                let (e, g) = route.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+                (e as f32, g.atan() as f32, 0.0)
+            };
             let pos_m = Vec3::new(
                 (car.x / WORLD_UNITS_PER_METER) as f32,
-                elev_m as f32,
+                elev_m,
                 (car.y / WORLD_UNITS_PER_METER) as f32,
             );
-            let road_pitch_rad = grade.atan() as f32;
 
             let wheel_positions = frankenrace_sim::chassis_suspension::wheel_body_positions(
                 gear.wheelbase_m,
@@ -428,7 +434,7 @@ impl Visual3dTracker {
                 pos_m,
                 heading_rad: car.angle as f32,
                 road_pitch_rad,
-                road_roll_rad: 0.0,
+                road_roll_rad,
                 roll_rad: car.dynamics.attitude.roll_rad as f32,
                 pitch_rad: car.dynamics.attitude.pitch_rad as f32,
                 heave_m: car.dynamics.attitude.heave_m as f32,

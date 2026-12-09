@@ -341,8 +341,8 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
         }
     }
 
-    // Alpha cutout foliage (`sb=4`)
-    if (bucket == 4u && alpha < 0.42) {
+    // Alpha cutout foliage (`sb=4`, skip discard on opaque specular-alpha `0x7A1EF8` buildings!)
+    if (bucket == 4u && !has_spec_alpha && alpha < 0.42) {
         discard;
     }
 

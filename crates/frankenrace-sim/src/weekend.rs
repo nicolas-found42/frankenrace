@@ -35,6 +35,8 @@ pub struct WeekendSim {
     pub track: TrackData,
     pub barriers: Barriers,
     pub active_route_id: String,
+    pub world_collider: Option<crate::WorldCollider>,
+    pub free_roam: bool,
     pub logo_path: Vec<([f64; 2], [f64; 2])>,
     pub manifest: Vec<LanguageEntry>,
     pub fx: Effects,
@@ -226,6 +228,8 @@ impl WeekendSim {
             track,
             barriers,
             active_route_id: DIJON_ROUTE_ID.to_string(),
+            world_collider: None,
+            free_roam: false,
             logo_path,
             manifest,
             fx: Effects::default(),
@@ -414,8 +418,15 @@ impl WeekendSim {
         self.active_route_id = route.id.clone();
         if let Some(city) = cat.city_by_id(&route.city_id) {
             self.light = city.default_light;
+            self.world_collider = crate::WorldCollider::load_for_city(&city.id);
         } else {
             self.light = LightMode::Day;
+            self.world_collider = if route.is_dijon() {
+                None
+            } else {
+                crate::WorldCollider::load_for_gt4_course(&route.id)
+            };
+            self.free_roam = false;
         }
         self.started = false;
         self.reset_race();
@@ -691,6 +702,32 @@ impl WeekendSim {
             let player = self.player();
             (player.x, player.y)
         };
+        // Seed initial 3D elevation from active route + `*_bnd.pck` world collider
+        let route_ref = self.active_route();
+        for car in &mut self.cars {
+            let (mut elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+            let mut pitch = grade.atan();
+            let mut roll = 0.0;
+            if let Some(col) = &self.world_collider
+                && let Some(hit) = col.sample_ground(
+                    (car.x / crate::WORLD_UNITS_PER_METER) as f32,
+                    (car.y / crate::WORLD_UNITS_PER_METER) as f32,
+                    elev as f32,
+                )
+            {
+                elev = f64::from(hit.height_m);
+                let (ca, sa) = (car.angle.cos(), car.angle.sin());
+                let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
+                let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
+                pitch = (-fwd_n).asin().clamp(-0.45, 0.45);
+                roll = right_n.asin().clamp(-0.45, 0.45);
+                car.surface_id = hit.surface.id;
+                car.surface_name = hit.surface.name;
+            }
+            car.elev_m = elev;
+            car.road_pitch_rad = pitch;
+            car.road_roll_rad = roll;
+        }
         self.cam_x = px;
         self.cam_y = py;
         self.cam_zoom = 1.0;
@@ -1188,7 +1225,45 @@ impl WeekendSim {
                     frame.speed_cap,
                     h,
                 );
-                resolve_wall_pose(car, &self.track, &self.barriers, &frame.gear, &basis);
+                if !self.free_roam || self.world_collider.is_none() {
+                    resolve_wall_pose(car, &self.track, &self.barriers, &frame.gear, &basis);
+                }
+                // Full 3D `*_bnd.pck` per-wheel ground elevation, slope, 29-surface physics & building wall collision
+                if let Some(col) = &self.world_collider {
+                    let x_m = (car.x / scale) as f32;
+                    let z_m = (car.y / scale) as f32;
+                    if let Some(hit) = col.sample_ground(x_m, z_m, car.elev_m as f32) {
+                        car.elev_m = f64::from(hit.height_m);
+                        let (ca, sa) = (car.angle.cos(), car.angle.sin());
+                        let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
+                        let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
+                        car.road_pitch_rad = (-fwd_n).asin().clamp(-0.45, 0.45);
+                        car.road_roll_rad = right_n.asin().clamp(-0.45, 0.45);
+                        car.surface_id = hit.surface.id;
+                        car.surface_name = hit.surface.name;
+                        car.on_grass = hit.surface.is_offroad;
+                        // Apply 29-surface rolling drag & off-road damping
+                        if hit.surface.rolling_drag > 0.005 && car.speed > 1.0 {
+                            let drag = (1.0 - hit.surface.rolling_drag * h * 4.5).clamp(0.75, 1.0);
+                            car.vx *= drag;
+                            car.vy *= drag;
+                        }
+                    }
+                    let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;
+                    if let Some(wall) = col.resolve_wall_circle(x_m, car.elev_m as f32, z_m, car_rad) {
+                        car.x += f64::from(wall.push_xz[0]) * scale;
+                        car.y += f64::from(wall.push_xz[1]) * scale;
+                        let nx = f64::from(wall.normal_xz[0]);
+                        let nz = f64::from(wall.normal_xz[1]);
+                        let vn = car.vx * nx + car.vy * nz;
+                        if vn < 0.0 {
+                            car.vx -= 1.25 * vn * nx;
+                            car.vy -= 1.25 * vn * nz;
+                            car.vx *= 0.88;
+                            car.vy *= 0.88;
+                        }
+                    }
+                }
                 if let Some(strike) = car.dynamics.wall_strike
                     && frame
                         .strongest_wall

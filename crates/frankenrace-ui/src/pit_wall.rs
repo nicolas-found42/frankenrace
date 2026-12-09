@@ -142,6 +142,23 @@ fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> 
                 .flex(1.0),
             ))
             .gap(5.px()),
+            state.sim.world_collider.is_some().then(|| {
+                let is_free = state.sim.free_roam;
+                let surf = state.sim.player().surface_name;
+                let elev = state.sim.player().elev_m;
+                flex_row((
+                    text_button(
+                        if is_free { "Mode: Free Roam" } else { "Mode: Circuit Race" },
+                        |state: &mut AppState| {
+                            state.sim.free_roam = !state.sim.free_roam;
+                        },
+                    )
+                    .flex(1.0),
+                    mono_text(format!("{surf} · {elev:+.1}m"), ACCENT_GOLD),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(6.px())
+            }),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(5.px()),

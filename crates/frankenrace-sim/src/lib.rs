@@ -13,6 +13,7 @@ pub mod track_catalog;
 pub mod types;
 pub mod vehicle;
 pub mod weekend;
+pub mod world_collider;
 
 pub use car_catalog::{CarCatalog, CarModelSpec, GameFilter, WORLD_UNITS_PER_METER, car_catalog, roster_slot};
 pub use mc3_handling::{
@@ -24,3 +25,6 @@ pub use track_catalog::{
 pub use types::*;
 pub use vehicle::{AbsMode, DriverAssists, GarageSetup};
 pub use weekend::WeekendSim;
+pub use world_collider::{
+    GroundSample, SURFACE_MATERIALS, SurfaceMaterial, WallHit3d, WorldCollider, surface_material,
+};
