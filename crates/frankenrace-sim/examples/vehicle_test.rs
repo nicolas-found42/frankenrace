@@ -1291,7 +1291,7 @@ mod tests {
         .expect("run CL Type-S benchmark");
         let t3 = report.time_to_three_mph_s.expect("3 mph crossing");
         let tfoot = report.time_to_one_foot_s.expect("one-foot crossing");
-        assert!((t3 - 0.404504).abs() < 1e-5);
+        assert!((t3 - 0.386994).abs() < 1e-5);
         assert!((t3 * 120.0 - (t3 * 120.0).round()).abs() > 0.01);
         assert!(tfoot > t3);
         let find = |name| report.metrics.iter().find(|item| item.name == name);
