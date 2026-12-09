@@ -364,9 +364,10 @@ pub fn step_wheel_rotation(
         } else {
             free_omega
         };
-        // Bound extreme burnout overspeed to realistic physical tire-slip envelope.
+        // Bound extreme burnout overspeed to realistic physical tire-slip envelope
+        // only when drive torque is actively accelerating the wheel in its spin direction.
         let max_burnout_omega = (v_long.abs() + 1.35 * v_ref) / r;
-        if effective_drive.abs() > 0.0 {
+        if effective_drive * next_omega > 0.0 {
             let ceiling = if max_drive_omega_rad_s.is_finite() && max_drive_omega_rad_s > 0.0 {
                 max_burnout_omega.min(max_drive_omega_rad_s * 1.02)
             } else {
