@@ -412,6 +412,14 @@ def read_gt4(carmodels, published_ratings, gt4_iso=None):
     iso_ctx = load_specdb_context(open_iso_specdb(gt4_iso)) if gt4_iso is not None else None
     iso_source_tag = f" ({iso_ctx['src'].disc_id} ISO)" if iso_ctx is not None else ""
 
+    try:
+        return _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, iso_source_tag, car_specs, strings)
+    finally:
+        if iso_ctx is not None:
+            iso_ctx["src"].close()
+
+
+def _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, iso_source_tag, car_specs, strings):
     cars = tables["GENERIC_CAR"].by_label()
     parts = tables["DEFAULT_PARTS"].by_id()
     engines = tables["ENGINE"].by_id()

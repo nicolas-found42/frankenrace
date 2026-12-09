@@ -1106,4 +1106,60 @@ mod tests {
         assert!((2.0 * y / scale * aston.width_m - gear.visible_width_m).abs() < 1e-10);
         assert!((crate::KMH_PER_UNIT * crate::WORLD_UNITS_PER_METER - 3.6).abs() < 1e-12);
     }
+
+    #[test]
+    fn rear_steering_validates_bounds_and_interpolates_phase_symmetrically() {
+        let valid = RearSteering {
+            max_angle_rad: 5.0_f64.to_radians(),
+            counter_phase_end_mps: 10.0 / 3.6,
+            crossover_speed_mps: 40.0 / 3.6,
+            in_phase_full_mps: 70.0 / 3.6,
+        };
+        assert!(valid.is_valid());
+
+        for bad in [
+            RearSteering { max_angle_rad: 0.0, ..valid },
+            RearSteering { max_angle_rad: -0.05, ..valid },
+            RearSteering { max_angle_rad: std::f64::consts::FRAC_PI_4, ..valid },
+            RearSteering { max_angle_rad: f64::NAN, ..valid },
+            RearSteering { counter_phase_end_mps: -1.0, ..valid },
+            RearSteering { crossover_speed_mps: valid.counter_phase_end_mps, ..valid },
+            RearSteering { in_phase_full_mps: valid.crossover_speed_mps, ..valid },
+            RearSteering { in_phase_full_mps: f64::INFINITY, ..valid },
+        ] {
+            assert!(!bad.is_valid(), "expected invalid rear steering: {bad:?}");
+            assert_eq!(bad.rear_angle_rad(0.5, 0.5, 1.0), 0.0);
+        }
+
+        // Invalid overlays must be ignored rather than corrupting RunningGear.
+        let mut gear = car_catalog()
+            .by_id("gran-turismo-4/gt4_toyt0049")
+            .unwrap()
+            .running_gear();
+        let original = gear.rear_steering.expect("ST183 Celica 4WS");
+        gear.overlay(Box::leak(Box::new(Fields {
+            rear_steering: Some(RearSteering { max_angle_rad: -0.1, ..valid }),
+            ..Fields::default()
+        })));
+        assert_eq!(gear.rear_steering, Some(original));
+
+        // Guard rails on non-finite or non-positive inputs.
+        assert_eq!(valid.rear_angle_rad(f64::NAN, 0.5, 1.0), 0.0);
+        assert_eq!(valid.rear_angle_rad(0.5, 0.0, 1.0), 0.0);
+        assert_eq!(valid.rear_angle_rad(0.5, 0.5, f64::INFINITY), 0.0);
+
+        // Full counter-phase at low speed (including reverse via speed.abs()) and clamping.
+        let lock = 0.58;
+        assert!((valid.rear_angle_rad(lock, lock, 0.0) + valid.max_angle_rad).abs() < 1e-12);
+        assert!((valid.rear_angle_rad(lock * 2.0, lock, -2.0) + valid.max_angle_rad).abs() < 1e-12);
+        assert!((valid.rear_angle_rad(-lock, lock, 2.0) - valid.max_angle_rad).abs() < 1e-12);
+
+        // Zero rear angle at crossover; midpoint counter/in-phase; full in-phase above upper knee.
+        assert!(valid.rear_angle_rad(lock, lock, valid.crossover_speed_mps).abs() < 1e-12);
+        let mid_low = 0.5 * (valid.counter_phase_end_mps + valid.crossover_speed_mps);
+        let mid_high = 0.5 * (valid.crossover_speed_mps + valid.in_phase_full_mps);
+        assert!((valid.rear_angle_rad(lock, lock, mid_low) + 0.5 * valid.max_angle_rad).abs() < 1e-12);
+        assert!((valid.rear_angle_rad(lock, lock, mid_high) - 0.5 * valid.max_angle_rad).abs() < 1e-12);
+        assert!((valid.rear_angle_rad(lock, lock, 30.0) - valid.max_angle_rad).abs() < 1e-12);
+    }
 }

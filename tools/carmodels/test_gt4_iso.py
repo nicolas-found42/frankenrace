@@ -1,10 +1,12 @@
 """Verify the complete GT4 ISO specification extract and live ISO parity."""
 
 import json
+import struct
 import unittest
 from pathlib import Path
 
-from gt4_iso import extract_catalog_specs, open_iso_specdb
+from extract_gt_stock import drive_fields, gt4_native_engine_map, gt4_rpm_value
+from gt4_iso import open_iso_specdb
 
 ROOT = Path(__file__).resolve().parents[2]
 ISO_PATH = ROOT / "reference/gt4.iso"
@@ -75,6 +77,44 @@ class Gt4IsoSpecsTests(unittest.TestCase):
             if "torque_curve" not in self.stock[cid]
         ]
         self.assertEqual(missing, ["gran-turismo-4/gt4_nike0001"])
+
+    def test_gt4_stock_helper_edge_cases(self):
+        self.assertEqual(gt4_rpm_value("6000"), 6000)
+        self.assertEqual(gt4_rpm_value("3500-5500"), 4500)
+        self.assertIsNone(gt4_rpm_value("5500-3500"))
+        self.assertIsNone(gt4_rpm_value("-"))
+        self.assertIsNone(gt4_rpm_value(""))
+
+        self.assertEqual(drive_fields("4WD", 30), {"front_drive_fraction": 0.3})
+        self.assertEqual(
+            drive_fields("4WD", 0),
+            {"front_drive_fraction": 0.5, "front_drive_fraction_estimated": True},
+        )
+        self.assertEqual(drive_fields("FF"), {"front_drive_fraction": 1.0})
+        self.assertEqual(drive_fields("FR"), {"front_drive_fraction": 0.0})
+
+        # Synthetic 113-byte ENGINE row: revlimit 7500 rpm, 3 knots up to 8000 rpm, torquevol 100%.
+        engine = bytearray(113)
+        engine[81] = 75
+        engine[84] = 3
+        engine[85:88] = bytes([20, 50, 80])
+        struct.pack_into("<3h", engine, 30, 2000, 2500, 1900)
+        engine[111] = 100
+        # Existing profile display ratings are preserved while adding the clipped curve.
+        existing = {"power_kw": 150.0, "power_rpm": 6500}
+        mapped = gt4_native_engine_map(bytes(engine), existing)
+        self.assertIsNotNone(mapped)
+        self.assertEqual(mapped["torque_curve"][-1][0], 7500)
+        self.assertNotIn("power_kw", mapped)
+        self.assertNotIn("power_rpm", mapped)
+        self.assertIn("torque_nm", mapped)
+        self.assertIn("torque_rpm", mapped)
+
+        # Fallback path when map ends below rev_limit (like gt4_hond0061).
+        engine[81] = 95
+        mapped_short = gt4_native_engine_map(bytes(engine), {})
+        self.assertIsNotNone(mapped_short)
+        self.assertEqual(mapped_short["torque_curve"][-1][0], 8000)
 
     def test_live_iso_table_hashes_match_when_iso_present(self):
         if not ISO_PATH.exists():
