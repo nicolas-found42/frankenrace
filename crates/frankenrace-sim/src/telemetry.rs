@@ -26,10 +26,15 @@ impl RaceRecorder {
             }
             let d = car.dynamics;
             let sector = sector_of(car.s);
+            let model = sim.car_model_for(car.name);
+            let mass = model.running_gear().operating_mass_kg();
+            let [free_vx, free_vy, free_yaw] = d.pre_contact_velocity;
+            let vx = car.vx / WORLD_UNITS_PER_METER;
+            let vy = car.vy / WORLD_UNITS_PER_METER;
             let sample = json!({
                 "frame": frame, "session": sim.session.name(), "time_s": sim.race_time,
                 "route": sim.active_route_id, "driver": car.name,
-                "vehicle_id": sim.car_model_for(car.name).id, "lap": car.lap,
+                "vehicle_id": model.id, "lap": car.lap,
                 "manual": car.is_player && !sim.auto_drive, "sector": sector + 1,
                 "water": sim.water[sector], "compound": car.compound, "grip": car.grip,
                 "grass": car.on_grass, "yellow": sim.flags[sector] != 0,
@@ -37,8 +42,10 @@ impl RaceRecorder {
                              "handbrake": car.handbrake, "reverse": d.reverse_selected},
                 "pose": {"x_m": car.x / WORLD_UNITS_PER_METER, "y_m": car.y / WORLD_UNITS_PER_METER,
                          "heading_rad": car.angle, "yaw_rate_rad_s": car.ang_vel,
-                         "vx_world_mps": car.vx / WORLD_UNITS_PER_METER,
-                         "vy_world_mps": car.vy / WORLD_UNITS_PER_METER},
+                         "vx_world_mps": vx, "vy_world_mps": vy},
+                "contact": {"net_impulse_world_x_ns": mass * (vx - free_vx),
+                            "net_impulse_world_y_ns": mass * (vy - free_vy),
+                            "delta_yaw_rate_rad_s": car.ang_vel - free_yaw},
                 "chassis": {"gear": d.gear, "rpm": d.rpm, "steer_rad": car.wheel_angle,
                             "ax_mps2": d.ax_mps2, "ay_mps2": d.ay_mps2, "lean_rad": d.lean_rad,
                             "drive_request_n": d.drive_request_n,
@@ -82,6 +89,10 @@ mod tests {
         for frame in 1..600 {
             sim.step(1.0 / 60.0, InputState::default(), 800.0, 600.0);
             if sim.race_time > 1.0 {
+                // A known post-chassis change isolates the impulse reported by the recorder.
+                let car = &mut sim.cars[0];
+                car.vx = (car.dynamics.pre_contact_velocity[0] + 2.0) * WORLD_UNITS_PER_METER;
+                car.ang_vel = car.dynamics.pre_contact_velocity[2] - 0.125;
                 recorder.frame(frame, &sim).unwrap();
                 break;
             }
@@ -93,6 +104,26 @@ mod tests {
             .map(|line| serde_json::from_str(line).unwrap())
             .collect();
         assert_eq!(samples.len(), sim.cars.len());
+        let mass = sim
+            .car_model_for(sim.cars[0].name)
+            .running_gear()
+            .operating_mass_kg();
+        assert!(
+            (samples[0]["contact"]["net_impulse_world_x_ns"]
+                .as_f64()
+                .unwrap()
+                - mass * 2.0)
+                .abs()
+                < 1e-9
+        );
+        assert!(
+            (samples[0]["contact"]["delta_yaw_rate_rad_s"]
+                .as_f64()
+                .unwrap()
+                + 0.125)
+                .abs()
+                < 1e-12
+        );
         for (row, car) in samples.iter().zip(sim.cars.iter()) {
             assert_eq!(row["vehicle_id"], sim.car_model_for(car.name).id);
             assert!(row["chassis"]["front_axle"]["load_n"].as_f64().unwrap() > 0.0);

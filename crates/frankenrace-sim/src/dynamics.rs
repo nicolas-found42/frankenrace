@@ -36,6 +36,8 @@ pub struct DynamicsState {
     pub rear_axle: AxleForces,
     /// Longitudinal force requested by the driveline before tire limits or brakes.
     pub drive_request_n: f64,
+    /// World X/Y velocity (m/s) and yaw rate (rad/s) immediately before contact resolution.
+    pub pre_contact_velocity: [f64; 3],
     shift_remaining_s: f64,
     shift_cooldown_s: f64,
     load_acceleration: f64,
@@ -105,6 +107,7 @@ pub fn advance(
         car.y += motion.vy * WORLD_UNITS_PER_METER * step_s;
     }
 
+    state.pre_contact_velocity = [motion.vx, motion.vy, motion.yaw_rate];
     car.dynamics = state;
     car.angle = motion.heading;
     car.ang_vel = motion.yaw_rate;
