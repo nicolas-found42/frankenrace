@@ -138,6 +138,17 @@ def calibrated_gt4_curve(engine, profile):
     return curve
 
 
+def gt4_spring_rate(rate, lever):
+    """0x360b60 multiplies three positive binary32 operands toward zero."""
+    def truncate_f32(value):
+        fraction, exponent = math.frexp(value)
+        return math.ldexp(math.trunc(math.ldexp(fraction, 24)), exponent - 24)
+
+    rate_n_m = truncate_f32(rate * float.fromhex("0x1.e9fffcp+9"))
+    lever_factor = truncate_f32(lever * float.fromhex("0x1.47ae14p-7"))
+    return truncate_f32(rate_n_m * lever_factor)
+
+
 def read_gt4(carmodels):
     from gt4_specdb import Table, car_specs, strings
 
@@ -145,6 +156,7 @@ def read_gt4(carmodels):
     expected_sizes = {
         "GENERIC_CAR": 24, "DEFAULT_PARTS": 208, "ENGINE": 113,
         "DRIVETRAIN": 21, "GEAR": 45, "CHASSIS": 37, "RACINGMODIFY": 29,
+        "SUSPENSION": 111,
     }
     tables = {name: Table(folder, name) for name in expected_sizes}
     if any(tables[name].row_size != size for name, size in expected_sizes.items()):
@@ -157,6 +169,7 @@ def read_gt4(carmodels):
     gears = tables["GEAR"].by_id()
     chassis_parts = tables["CHASSIS"].by_id()
     racing_parts = tables["RACINGMODIFY"].by_id()
+    suspensions = tables["SUSPENSION"].by_id()
     text = strings(folder / "UnistrDB.sdb")
     profiles = {}
     for code, spec in car_specs(folder).items():
@@ -167,6 +180,7 @@ def read_gt4(carmodels):
         gear = gears[keys[tables["GEAR"].table_id]]
         chassis = chassis_parts[keys[tables["CHASSIS"].table_id]]
         racing = racing_parts[keys[tables["RACINGMODIFY"].table_id]]
+        suspension = suspensions[keys[tables["SUSPENSION"].table_id]]
         layout = DRIVE_LAYOUTS[drivetrain[16]]
         power, torque = struct.unpack_from("<2h", engine, 26)
         power_rpm_id, torque_rpm_id = struct.unpack_from("<2i", engine, 16)
@@ -191,6 +205,24 @@ def read_gt4(carmodels):
             profile["front_track_m"] = front_track_mm / 1000
         if rear_track_mm > 0:
             profile["rear_track_m"] = rear_track_mm / 1000
+        standard_wheels = (
+            chassis[31] == 0
+            and min(front_track_mm, rear_track_mm) > 0
+            and max(spec["front_tire"]["rim_inches"], spec["rear_tire"]["rim_inches"]) <= 24
+        )
+        if standard_wheels:
+            # DRIVETRAIN iwheelF/R are per-wheel inertia in hundredths of kg·m².
+            # SUSPENSION default rates and lever factors form the per-wheel spring
+            # coefficient used at each axle before nonlinear spring additions.
+            front_inertia, rear_inertia = struct.unpack_from("<2h", drivetrain, 4)
+            front_rate, rear_rate = suspension[54], suspension[57]
+            front_lever, rear_lever = suspension[58:60]
+            if min(front_inertia, rear_inertia) > 0:
+                profile["front_wheel_inertia_kg_m2"] = front_inertia / 100
+                profile["rear_wheel_inertia_kg_m2"] = rear_inertia / 100
+            if min(front_rate, rear_rate, front_lever, rear_lever) > 0:
+                profile["front_spring_rate_n_m"] = gt4_spring_rate(front_rate, front_lever)
+                profile["rear_spring_rate_n_m"] = gt4_spring_rate(rear_rate, rear_lever)
         # The solver has one effective driven-wheel radius. Use the nominal radius
         # on the front axle for FF and on the rear axle for the other layouts.
         tire = spec["front_tire"] if layout == "FF" else spec["rear_tire"]
