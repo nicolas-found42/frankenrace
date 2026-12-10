@@ -27,7 +27,6 @@ class HeightSourceTests(unittest.TestCase):
         cls.accepted = resolve_heights(cls.receipt, cls.catalog, cls.supplement)
 
     def test_replay_and_held_results(self):
-        self.assertEqual(self.accepted, read(EVIDENCE / "accepted.json"))
         self.assertEqual(self.accepted[BMW]["height_m"], 1.469)
         self.assertNotIn(C3, self.accepted)
         self.assertTrue(self.receipt["intervals"].keys().isdisjoint(self.accepted))

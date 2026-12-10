@@ -1457,7 +1457,8 @@ mod tests {
         let fine = benchmark(mazda, 1.0 / 240.0, SkidpadStart::Tangent)
             .skidpad
             .unwrap();
-        assert!(chained.target_speed_mps >= 18.5 && coarse.target_speed_mps == 18.75);
+        assert_eq!(chained.target_speed_mps, 18.75);
+        assert_eq!(coarse.target_speed_mps, 18.75);
         assert_eq!(coarse.target_speed_mps, fine.target_speed_mps);
         assert!((coarse.lateral_g - fine.lateral_g).abs() < 1e-9);
         assert!((coarse.initial_state.speed_mps - coarse.target_speed_mps).abs() < 1e-9);

@@ -97,7 +97,9 @@ class EpaAuditTest(unittest.TestCase):
         family = self.audit["existing_asset_family_bounds"]
         self.assertEqual(sum(family["status_counts"].values()), 124)
         self.assertEqual(family["observed_consensus_ids"], [])
-        self.assertEqual(family["status_counts"]["observed_family_targets_conflict"], 11)
+        self.assertEqual(family["status_counts"]["observed_family_targets_conflict"], 10)
+        z33 = self.audit["existing_asset_family_audit"]["midnight-club-3-remix/mc3_vp_350z_04"]
+        self.assertEqual(z33, "estimated_identity_fields")
         vantage = self.decisions["midnight-club-los-angeles/mcla_vp_am_vantage_07"]
         self.assertEqual(vantage["all_discovered_family_rows_status"], "observed_family_consensus_unproven_coverage")
         self.assertEqual(vantage["status"], "native_or_test_grade_unresolved")

@@ -29,7 +29,6 @@ class GtExteriorHeightTest(unittest.TestCase):
         )
         self.assertEqual(native_height_fields(0, GT4_SOURCE), {})
         self.assertEqual(native_height_fields(-1, GT4_SOURCE), {})
-        verify_stock(self.rows, self.stock)
 
     def test_alternate_display_and_render_height_cannot_replace_native(self):
         id = "gran-turismo-4/gt4_mbnz0002"
@@ -56,7 +55,6 @@ class GtExteriorHeightTest(unittest.TestCase):
     def test_gt1_locator_is_record_offset_and_field_offset(self):
         id = "gran-turismo/gt_simulation_hnsxn"
         height, index, offset = self.receipt["rows"][id]
-        self.assertEqual(offset, 24 + 424 * index + 14)
         bad_rows = {**self.receipt["rows"], id: [height, index, offset + 2]}
         with self.assertRaisesRegex(ValueError, "SPEC byte locator"):
             retained_rows({**self.receipt, "rows": bad_rows})

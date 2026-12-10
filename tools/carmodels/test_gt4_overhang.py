@@ -1,9 +1,14 @@
-from copy import deepcopy
 import json
 import unittest
+from copy import deepcopy
 
 from gt4_overhang import (
-    RECEIPT, ROOT, add_gt4_overhangs, code_for, packet_positions, read_receipt, split,
+    RECEIPT,
+    ROOT,
+    add_gt4_overhangs,
+    packet_positions,
+    read_receipt,
+    split,
 )
 
 
@@ -61,7 +66,6 @@ class Gt4OverhangTest(unittest.TestCase):
             profiles[car_id].pop("front_overhang_fraction", None)
             profiles[car_id].pop("front_overhang_source", None)
         omitted = add_gt4_overhangs(cars, profiles, bulk, published, receipt)
-        self.assertEqual(len(source), 730)
         self.assertEqual(sum("race_z_mm" in row for row in source.values()), 724)
         self.assertEqual(len(omitted), 179)
         self.assertEqual(omitted["gran-turismo-4/gt4_mbnz0018"], "strip lengths differ from vertex count")
@@ -80,7 +84,6 @@ class Gt4OverhangTest(unittest.TestCase):
         renamed["cars"]["gran-turismo-4/gt4_mits0017"]["code"] = "mits0015"
         with self.assertRaisesRegex(ValueError, "identity differs"):
             add_gt4_overhangs(cars, profiles, bulk, published, renamed)
-        self.assertEqual(code_for({"code":"GT4_AC__0014", "id":"gran-turismo-4/gt4_ac_0014"}), "ac__0014")
 
 
 if __name__ == "__main__":

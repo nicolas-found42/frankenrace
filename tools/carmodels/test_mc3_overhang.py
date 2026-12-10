@@ -46,9 +46,8 @@ class StockOverhangs(unittest.TestCase):
         self.assertEqual(actual["native_index_sha256"], receipt["native_index_sha256"])
         self.assertEqual(actual["preview_index_sha256"], receipt["preview_index_sha256"])
         generated = receipt["donor_fractions"]
-        self.assertEqual(len(generated), 53)
-        for ident, expected_frac in generated.items():
-            self.assertEqual(actual["donor_fractions"].get(ident), expected_frac)
+        self.assertEqual(len(generated), 66)
+        self.assertEqual(actual["donor_fractions"], generated)
         self.assertEqual(generated.keys(), receipt["admitted_geometry"].keys())
         for ident, row in receipt["admitted_geometry"].items():
             with self.subTest(ident=ident):
