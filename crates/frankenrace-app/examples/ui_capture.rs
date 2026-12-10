@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex};
 
 use frankenrace_render3d::{FrankenraceRenderer, shared_stage_3d};
 use frankenrace_sim::{InputState, LAB_FIXED_DT};
+use frankenrace_ui::theme::frankenrace_property_set;
 use frankenrace_ui::{AppState, PitTab, SharedControl, app_view};
 use masonry::app::{RenderRoot, RenderRootOptions, RenderRootSignal, VisualLayerKind, WindowSizePolicy};
 use masonry::core::{ErasedAction, PointerEvent, PointerInfo, PointerState, PointerType, ScrollDelta, WidgetId};
@@ -24,7 +25,6 @@ use masonry::imaging::Painter;
 use masonry::imaging::record::{Scene, replay_transformed};
 use masonry::kurbo::{Affine, Rect};
 use masonry::peniko::Color;
-use masonry::theme::default_property_set;
 use xilem::core::{DynMessage, MessageCtx, MessageResult, ProxyError, RawProxy, SendMessage, View, ViewId, ViewPathTracker};
 use xilem::{MasonryRoot, ViewCtx};
 
@@ -115,7 +115,7 @@ fn render_state_to_png(
             }
         },
         RenderRootOptions {
-            default_properties: default_property_set().into(),
+            default_properties: frankenrace_property_set().into(),
             use_system_fonts: true,
             size_policy: WindowSizePolicy::User,
             size: PhysicalSize::new(width, height),

@@ -7,10 +7,10 @@ mod desktop {
     use std::sync::{Arc, Mutex};
 
     use frankenrace_render3d::FrankenraceRenderer;
+    use frankenrace_ui::theme::frankenrace_property_set;
     use frankenrace_ui::{AppState, KeyCommand, SharedControl, app_view};
     use masonry::dpi::LogicalSize;
     use masonry::peniko::Color;
-    use masonry::theme::default_property_set;
     use masonry_winit::app::{AppDriver, MasonryState, MasonryUserEvent, WgpuLimits};
     use winit::application::ApplicationHandler;
     use winit::error::EventLoopError;
@@ -362,7 +362,7 @@ mod desktop {
             event_loop.create_proxy(),
             event_loop.owned_display_handle(),
             windows,
-            default_property_set(),
+            frankenrace_property_set(),
         );
         masonry_state.set_wgpu_device_options(
             wgpu::Features::TEXTURE_BINDING_ARRAY
@@ -394,12 +394,12 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use frankenrace_render3d::{FrankenraceRenderer, shared_stage_3d};
+    use frankenrace_ui::theme::frankenrace_property_set;
     use frankenrace_ui::{AppState, SharedControl};
     use masonry::app::{RenderRoot, RenderRootOptions, VisualLayerKind, WindowSizePolicy};
     use masonry::dpi::PhysicalSize;
     use masonry::imaging::record::{Scene, replay_transformed};
     use masonry::kurbo::{Affine, Rect};
-    use masonry::theme::default_property_set;
 
     fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
         pollster::block_on(async {
@@ -460,7 +460,7 @@ mod tests {
             win.root_widget,
             |_| {},
             RenderRootOptions {
-                default_properties: default_property_set().into(),
+                default_properties: frankenrace_property_set().into(),
                 use_system_fonts: true,
                 size_policy: WindowSizePolicy::User,
                 size: PhysicalSize::new(width, height),
@@ -571,7 +571,7 @@ mod tests {
             win.root_widget,
             |_| {},
             RenderRootOptions {
-                default_properties: default_property_set().into(),
+                default_properties: frankenrace_property_set().into(),
                 use_system_fonts: true,
                 size_policy: WindowSizePolicy::User,
                 size: PhysicalSize::new(width, height),
