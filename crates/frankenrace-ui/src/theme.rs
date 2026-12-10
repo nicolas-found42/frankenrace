@@ -350,9 +350,33 @@ pub fn pill_button(
     active: bool,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
-    let fg = if active { ACCENT_CYAN } else { TEXT_SECONDARY };
-    let bg = if active { ACCENT_CYAN_SOFT } else { BG_WELL };
-    let border = if active {
+    pill_button_dis(title, active, false, on_click)
+}
+
+/// Filter/stepper pill button supporting explicit disabled state without pure-black collapse.
+pub fn pill_button_dis(
+    title: impl Into<String>,
+    active: bool,
+    disabled: bool,
+    on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
+) -> impl WidgetView<AppState> {
+    let fg = if disabled {
+        TEXT_DIM
+    } else if active {
+        ACCENT_CYAN
+    } else {
+        TEXT_SECONDARY
+    };
+    let bg = if disabled {
+        BG_CONTROL_DISABLED
+    } else if active {
+        ACCENT_CYAN_SOFT
+    } else {
+        BG_WELL
+    };
+    let border = if disabled {
+        BORDER_SUBTLE
+    } else if active {
         ACCENT_CYAN_BORDER
     } else {
         BORDER_SUBTLE
@@ -368,6 +392,7 @@ pub fn pill_button(
             .color(fg),
         on_click,
     )
+    .disabled(disabled)
     .padding(Padding::from_vh(4.px(), 7.px()))
     .background_color(bg)
     .border(border, 1.px())

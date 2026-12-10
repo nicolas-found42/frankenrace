@@ -17,7 +17,9 @@ use std::sync::{Arc, Mutex};
 use frankenrace_render3d::{FrankenraceRenderer, shared_stage_3d};
 use frankenrace_sim::{InputState, LAB_FIXED_DT};
 use frankenrace_ui::theme::frankenrace_property_set;
-use frankenrace_ui::{AppState, PitTab, SharedControl, app_view};
+use frankenrace_ui::{
+    AppState, GarageSubTab, LAB_DOCK_HEIGHT_PX, PIT_WALL_WIDTH_PX, PitTab, SharedControl, app_view,
+};
 use masonry::app::{RenderRoot, RenderRootOptions, RenderRootSignal, VisualLayerKind, WindowSizePolicy};
 use masonry::core::{ErasedAction, PointerEvent, PointerInfo, PointerState, PointerType, ScrollDelta, WidgetId};
 use masonry::dpi::PhysicalSize;
@@ -73,8 +75,16 @@ fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
 }
 
 fn set_viewport_for_state(state: &mut AppState, width: u32, height: u32) {
-    let rail_w = if state.pit_wall_open { 348.0 } else { 0.0 };
-    let bar_h = if state.sim.is_lab_mode() { 34.0 } else { 0.0 };
+    let rail_w = if state.pit_wall_open {
+        PIT_WALL_WIDTH_PX
+    } else {
+        0.0
+    };
+    let bar_h = if state.sim.is_lab_mode() {
+        LAB_DOCK_HEIGHT_PX
+    } else {
+        0.0
+    };
     state.window_width = f64::from(width);
     state.viewport = (
         (f64::from(width) - rail_w).max(320.0),
@@ -288,6 +298,7 @@ fn main() {
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
+        state.garage_subtab = GarageSubTab::Catalog;
         state.visual3d.showroom_scene_id = Some("ss_shibuya".into());
         render_state_to_png(
             &mut renderer,
@@ -300,10 +311,11 @@ fn main() {
         );
     }
 
-    // 4. Garage Tuning (1360x820) — baseline scrolls rail to reveal tuning sliders
+    // 4. Garage Tuning (1360x820)
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
+        state.garage_subtab = GarageSubTab::Tuning;
         state.visual3d.showroom_scene_id = Some("ss_sanmarco".into());
         render_state_to_png(
             &mut renderer,
@@ -311,7 +323,7 @@ fn main() {
             &mut state,
             1360,
             820,
-            -420.0,
+            0.0,
             &out_dir.join("04_garage_tuning_1360x820.png"),
         );
     }
@@ -320,6 +332,7 @@ fn main() {
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
+        state.garage_subtab = GarageSubTab::Showroom;
         state.visual3d.showroom_scene_id = Some("ss_times".into());
         state.visual3d.orbit_yaw_rad = 1.1;
         render_state_to_png(
