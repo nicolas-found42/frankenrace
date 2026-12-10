@@ -406,14 +406,24 @@ pub(crate) fn step_car_on_surface_with_trace(
             {
                 let wx_m = wx / WORLD_UNITS_PER_METER;
                 let wy_m = wy / WORLD_UNITS_PER_METER;
-                let wave = (wx_m * 3.1 + wy_m * 2.7).sin();
+                let pave_jitter_m = if hit.surface.id == 1 {
+                    // Deterministic multi-octave ISO 8608 Class E/F micro-roughness overlay (±18 mm)
+                    let o1 = (wx_m * 5.23 + wy_m * 3.17).sin();
+                    let o2 = (wx_m * 11.7 - wy_m * 8.41).cos();
+                    let o3 = (wx_m * 19.3 + wy_m * 14.9).sin();
+                    0.008 * o1 + 0.006 * o2 + 0.004 * o3
+                } else {
+                    0.0
+                };
+                let road_height_m =
+                    (f64::from(hit.height_m) - car.elev_m + pave_jitter_m).clamp(-0.35, 0.35);
                 corners[i] = crate::dynamics::CornerSurface {
                     on_grass: hit.surface.is_offroad,
                     on_curb: hit.surface.is_curb,
                     grip_multiplier: hit.surface.grip_mul.clamp(0.08, 1.35),
                     rolling_multiplier: (1.0 + hit.surface.rolling_drag * 18.0).clamp(1.0, 6.0),
-                    curb_bump_mps2: (wave * hit.surface.bump_amp_m * 140.0 * speed_scale)
-                        .clamp(-18.0, 18.0),
+                    curb_bump_mps2: 0.0,
+                    road_height_m,
                     surface_id: hit.surface.id,
                     water_depth_mm: if hit.surface.is_water {
                         8.0
@@ -433,6 +443,7 @@ pub(crate) fn step_car_on_surface_with_trace(
                         grip_multiplier: tires.grass_grip_scale,
                         rolling_multiplier: 3.0,
                         curb_bump_mps2: 0.0,
+                        road_height_m: 0.0,
                         surface_id: 8,
                         water_depth_mm: surface.water_depth_mm,
                     }
@@ -443,6 +454,7 @@ pub(crate) fn step_car_on_surface_with_trace(
                         grip_multiplier: 0.90,
                         rolling_multiplier: 1.25,
                         curb_bump_mps2: (q.s * 0.55).sin() * 2.2 * speed_scale,
+                        road_height_m: 0.0,
                         surface_id: 18,
                         water_depth_mm: surface.water_depth_mm,
                     }
@@ -461,6 +473,7 @@ pub(crate) fn step_car_on_surface_with_trace(
                         grip_multiplier: tires.grass_grip_scale,
                         rolling_multiplier: 3.0,
                         curb_bump_mps2: 0.0,
+                        road_height_m: 0.0,
                         surface_id: 8,
                         water_depth_mm: surface.water_depth_mm,
                     }
@@ -471,6 +484,7 @@ pub(crate) fn step_car_on_surface_with_trace(
                         grip_multiplier: 0.92,
                         rolling_multiplier: 1.20,
                         curb_bump_mps2: (q.s * 0.45).sin() * 1.5 * speed_scale,
+                        road_height_m: 0.0,
                         surface_id: 18,
                         water_depth_mm: surface.water_depth_mm,
                     }

@@ -3136,7 +3136,11 @@ impl WeekendSim {
         self.lab.paused = false;
 
         let scale = crate::WORLD_UNITS_PER_METER;
-        let (x, y, ang) = self.lane_at(spec.station_s, 0.0);
+        let (x, y, ang) = if let Some([xm, zm, hdg]) = spec.spawn_pose {
+            (xm * scale, zm * scale, hdg)
+        } else {
+            self.lane_at(spec.station_s, 0.0)
+        };
         let speed_wu = spec.initial_speed_mps * scale;
         let gear = self.effective_running_gear("YOU");
         let omega = spec.initial_speed_mps / gear.tire_radius_m.max(0.05);

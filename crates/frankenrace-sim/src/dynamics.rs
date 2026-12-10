@@ -105,6 +105,8 @@ pub struct DynamicsState {
     shift_cooldown_s: f64,
     load_acceleration: f64,
     load_lat_acceleration: f64,
+    prev_road_heights_m: [f64; 4],
+    road_heights_initialized: bool,
     wheels_initialized: bool,
 }
 
@@ -298,6 +300,8 @@ pub(crate) struct CornerSurface {
     pub rolling_multiplier: f64,
     /// Vertical curb-rumble excitation acceleration (m/s²).
     pub curb_bump_mps2: f64,
+    /// Per-wheel ground vertical displacement relative to car-center elevation (m, +up).
+    pub road_height_m: f64,
     pub surface_id: u32,
     pub water_depth_mm: f64,
 }
@@ -310,6 +314,7 @@ impl Default for CornerSurface {
             grip_multiplier: 1.0,
             rolling_multiplier: 1.0,
             curb_bump_mps2: 0.0,
+            road_height_m: 0.0,
             surface_id: 17,
             water_depth_mm: 0.0,
         }
@@ -656,16 +661,31 @@ fn step_chassis_with_trace(
         state.wheels_initialized = true;
     }
 
-    // Optional curb-rumble excitation across left/right and front/rear corners.
-    let (curb_pitch_ax, curb_roll_ay) = if let Some(corners) = road.corners {
+    // Optional curb-rumble & 4-wheel road-height excitation across corners.
+    let (curb_pitch_ax, curb_roll_ay, road_heights_m) = if let Some(corners) = road.corners {
         let front_bump = 0.5 * (corners[FL].curb_bump_mps2 + corners[FR].curb_bump_mps2);
         let rear_bump = 0.5 * (corners[RL].curb_bump_mps2 + corners[RR].curb_bump_mps2);
         let left_bump = 0.5 * (corners[FL].curb_bump_mps2 + corners[RL].curb_bump_mps2);
         let right_bump = 0.5 * (corners[FR].curb_bump_mps2 + corners[RR].curb_bump_mps2);
-        (front_bump - rear_bump, right_bump - left_bump)
+        let heights = [
+            corners[FL].road_height_m,
+            corners[FR].road_height_m,
+            corners[RL].road_height_m,
+            corners[RR].road_height_m,
+        ];
+        (front_bump - rear_bump, right_bump - left_bump, heights)
     } else {
-        (0.0, 0.0)
+        (0.0, 0.0, [0.0; 4])
     };
+    let road_velocities_mps = if state.road_heights_initialized && dt > 0.0 {
+        std::array::from_fn(|i| {
+            ((road_heights_m[i] - state.prev_road_heights_m[i]) / dt).clamp(-6.0, 6.0)
+        })
+    } else {
+        [0.0; 4]
+    };
+    state.prev_road_heights_m = road_heights_m;
+    state.road_heights_initialized = true;
 
     // Advance 6-DOF body roll/pitch/heave and compute exact 4-corner vertical loads.
     let (corner_loads, susp_diag) = crate::chassis_suspension::step_suspension_and_loads_detailed(
@@ -685,11 +705,14 @@ fn step_chassis_with_trace(
         rear_aero,
         state.load_acceleration + curb_pitch_ax,
         state.load_lat_acceleration + curb_roll_ay,
+        road_heights_m,
+        road_velocities_mps,
         dt,
     );
     let wheel_susp_travel: [f64; 4] = std::array::from_fn(|i| {
         let [wx, wy] = wheel_pos[i];
         state.attitude.heave_m + state.attitude.pitch_rad * wx - state.attitude.roll_rad * wy
+            + road_heights_m[i]
     });
     let front_load = corner_loads[FL] + corner_loads[FR];
     let rear_load = corner_loads[RL] + corner_loads[RR];

@@ -142,6 +142,13 @@ impl LabVideoEncoder {
         }
     }
 
+    pub fn send_blocking(&self, msg: CaptureFrameMsg) -> bool {
+        let Some(tx) = &self.tx else {
+            return false;
+        };
+        tx.send(msg).is_ok()
+    }
+
     pub fn dropped_count(&self) -> u64 {
         self.dropped_frames.load(Ordering::Relaxed)
     }

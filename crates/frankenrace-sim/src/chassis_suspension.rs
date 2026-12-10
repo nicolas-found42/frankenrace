@@ -270,6 +270,8 @@ pub fn step_suspension_and_loads(
         rear_aero_n,
         ground_ax_mps2,
         ground_ay_mps2,
+        [0.0; 4],
+        [0.0; 4],
         dt,
     )
     .0
@@ -293,6 +295,8 @@ pub fn step_suspension_and_loads_detailed(
     rear_aero_n: f64,
     ground_ax_mps2: f64,
     ground_ay_mps2: f64,
+    road_heights_m: [f64; 4],
+    road_velocities_mps: [f64; 4],
     dt: f64,
 ) -> ([f64; 4], SuspensionStepDiag) {
     let total_aero = front_aero_n + rear_aero_n;
@@ -350,10 +354,59 @@ pub fn step_suspension_and_loads_detailed(
     let roll_moment = mass_kg * ground_ay_mps2 * cg_height_m;
     let pitch_moment = -mass_kg * ground_ax_mps2 * cg_height_m;
 
+    let has_road_input = road_heights_m.iter().any(|&z| z != 0.0)
+        || road_velocities_mps.iter().any(|&v| v != 0.0);
+    let mean_track = 0.5 * (front_track_m + rear_track_m).max(0.5);
+    let (z_h, zd_h, theta_r, theta_rd, phi_r, phi_rd, z_warp, zd_warp) = if has_road_input {
+        let z_h = 0.25 * (road_heights_m[FL] + road_heights_m[FR] + road_heights_m[RL] + road_heights_m[RR]);
+        let zd_h = 0.25
+            * (road_velocities_mps[FL]
+                + road_velocities_mps[FR]
+                + road_velocities_mps[RL]
+                + road_velocities_mps[RR]);
+        let z_f = 0.5 * (road_heights_m[FL] + road_heights_m[FR]);
+        let z_r = 0.5 * (road_heights_m[RL] + road_heights_m[RR]);
+        let zd_f = 0.5 * (road_velocities_mps[FL] + road_velocities_mps[FR]);
+        let zd_r = 0.5 * (road_velocities_mps[RL] + road_velocities_mps[RR]);
+        let wb = wheelbase_m.max(0.5);
+        let theta_r = (z_f - z_r) / wb;
+        let theta_rd = (zd_f - zd_r) / wb;
+        let z_left = 0.5 * (road_heights_m[FL] + road_heights_m[RL]);
+        let z_right = 0.5 * (road_heights_m[FR] + road_heights_m[RR]);
+        let zd_left = 0.5 * (road_velocities_mps[FL] + road_velocities_mps[RL]);
+        let zd_right = 0.5 * (road_velocities_mps[FR] + road_velocities_mps[RR]);
+        let phi_r = (z_right - z_left) / mean_track;
+        let phi_rd = (zd_right - zd_left) / mean_track;
+        let z_warp = 0.25 * (road_heights_m[FL] - road_heights_m[FR] - road_heights_m[RL] + road_heights_m[RR]);
+        let zd_warp = 0.25
+            * (road_velocities_mps[FL] - road_velocities_mps[FR] - road_velocities_mps[RL]
+                + road_velocities_mps[RR]);
+        (z_h, zd_h, theta_r, theta_rd, phi_r, phi_rd, z_warp, zd_warp)
+    } else {
+        (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    };
+
+    let road_roll_torque = if has_road_input {
+        -(k_roll * phi_r + c_roll * phi_rd).clamp(-8.0 * static_load_n * mean_track, 8.0 * static_load_n * mean_track)
+    } else {
+        0.0
+    };
+    let road_pitch_torque = if has_road_input {
+        -(k_pitch * theta_r + c_pitch * theta_rd)
+            .clamp(-8.0 * static_load_n * wheelbase_m.max(0.5), 8.0 * static_load_n * wheelbase_m.max(0.5))
+    } else {
+        0.0
+    };
+    let road_heave_force = if has_road_input {
+        -(k_heave * z_h + c_heave * zd_h).clamp(-3.0 * static_load_n, 3.0 * static_load_n)
+    } else {
+        0.0
+    };
+
     let (next_roll, next_roll_rate) = step_implicit_oscillator(
         attitude.roll_rad,
         attitude.roll_rate_rad_s,
-        ELASTIC_SHARE * roll_moment,
+        ELASTIC_SHARE * roll_moment + road_roll_torque,
         i_roll,
         c_roll,
         k_roll,
@@ -362,7 +415,7 @@ pub fn step_suspension_and_loads_detailed(
     let (next_pitch, next_pitch_rate) = step_implicit_oscillator(
         attitude.pitch_rad,
         attitude.pitch_rate_rad_s,
-        ELASTIC_SHARE * pitch_moment,
+        ELASTIC_SHARE * pitch_moment + road_pitch_torque,
         i_pitch,
         c_pitch,
         k_pitch,
@@ -371,7 +424,7 @@ pub fn step_suspension_and_loads_detailed(
     let (next_heave, next_heave_rate) = step_implicit_oscillator(
         attitude.heave_m,
         attitude.heave_rate_mps,
-        total_aero,
+        total_aero + road_heave_force,
         sprung_mass,
         c_heave,
         k_heave,
@@ -393,35 +446,53 @@ pub fn step_suspension_and_loads_detailed(
     attitude.heave_m = next_heave.clamp(-heave_limit_m, heave_limit_m);
     attitude.heave_rate_mps = next_heave_rate;
 
-    // Longitudinal axle load transfer: geometric link transfer + sprung pitch spring/damper torque.
-    let elastic_pitch_torque = k_pitch * attitude.pitch_rad + c_pitch * attitude.pitch_rate_rad_s;
+    // Total vertical tire load (includes road-induced dynamic heave modulation when bumps are active).
+    let dynamic_heave_delta_n = if has_road_input {
+        (k_heave * z_h + c_heave * zd_h).clamp(-0.95 * tyre_load, 1.8 * tyre_load)
+    } else {
+        0.0
+    };
+    let effective_tyre_load = (tyre_load + dynamic_heave_delta_n).max(0.0);
+
+    // Longitudinal axle load transfer: geometric link transfer + sprung pitch spring/damper torque + road pitch gradient.
+    let elastic_pitch_torque =
+        k_pitch * (attitude.pitch_rad + theta_r) + c_pitch * (attitude.pitch_rate_rad_s + theta_rd);
     let total_pitch_torque = GEOMETRIC_SHARE * pitch_moment + elastic_pitch_torque;
     let delta_nx = total_pitch_torque / wheelbase_m.max(0.5);
 
-    let front_base = static_load_n * front_weight + front_aero_n;
+    let front_base = (static_load_n + dynamic_heave_delta_n) * front_weight + front_aero_n;
     let front_axle_unclamped = front_base + delta_nx;
-    let front_axle_load = front_axle_unclamped.clamp(0.0, tyre_load);
-    let rear_axle_load = tyre_load - front_axle_load;
+    let front_axle_load = front_axle_unclamped.clamp(0.0, effective_tyre_load);
+    let rear_axle_load = effective_tyre_load - front_axle_load;
 
     // Lateral load transfer per axle: geometric share proportional to static axle weight,
     // elastic share split by each axle's roll spring + ARB + roll damper stiffness!
     let front_roll_torque =
         GEOMETRIC_SHARE * roll_moment * front_weight
-            + k_roll_f * attitude.roll_rad
-            + c_roll_f * attitude.roll_rate_rad_s;
+            + k_roll_f * (attitude.roll_rad + phi_r)
+            + c_roll_f * (attitude.roll_rate_rad_s + phi_rd);
     let rear_roll_torque =
         GEOMETRIC_SHARE * roll_moment * (1.0 - front_weight)
-            + k_roll_r * attitude.roll_rad
-            + c_roll_r * attitude.roll_rate_rad_s;
+            + k_roll_r * (attitude.roll_rad + phi_r)
+            + c_roll_r * (attitude.roll_rate_rad_s + phi_rd);
 
     let delta_ny_f = front_roll_torque / front_track_m.max(0.5);
     let delta_ny_r = rear_roll_torque / rear_track_m.max(0.5);
 
+    // Diagonal cross-axle warp stiffness transfer (Twist Ditch articulation).
+    let k_warp = (k_roll_f + k_roll_r) / (mean_track * mean_track);
+    let c_warp = c_roll / (mean_track * mean_track);
+    let f_warp = if has_road_input {
+        k_warp * z_warp + c_warp * zd_warp
+    } else {
+        0.0
+    };
+
     // Positive roll_moment (left turn, ay > 0) loads RIGHT wheels (FR, RR) and unloads LEFT (FL, RL).
-    let n_fl_unclamped = 0.5 * front_axle_load - delta_ny_f;
+    let n_fl_unclamped = 0.5 * front_axle_load - delta_ny_f + f_warp;
     let n_fl = n_fl_unclamped.clamp(0.0, front_axle_load);
     let n_fr = front_axle_load - n_fl;
-    let n_rl_unclamped = 0.5 * rear_axle_load - delta_ny_r;
+    let n_rl_unclamped = 0.5 * rear_axle_load - delta_ny_r - f_warp;
     let n_rl = n_rl_unclamped.clamp(0.0, rear_axle_load);
     let n_rr = rear_axle_load - n_rl;
 
@@ -587,15 +658,63 @@ mod tests {
         for _ in 0..120 {
             (_, diag_low) = step_suspension_and_loads_detailed(
                 &mut att_low, &low_susp, 1400.0, 4.4, 1.8, 1.35, 2.7, 0.52, 0.50,
-                1.55, 1.55, 1400.0 * 9.81, 4000.0, 4000.0, 0.0, 0.0, 1.0 / 120.0,
+                1.55, 1.55, 1400.0 * 9.81, 4000.0, 4000.0, 0.0, 0.0, [0.0; 4], [0.0; 4], 1.0 / 120.0,
             );
             (_, diag_high) = step_suspension_and_loads_detailed(
                 &mut att_high, &high_susp, 1400.0, 4.4, 1.8, 1.35, 2.7, 0.52, 0.50,
-                1.55, 1.55, 1400.0 * 9.81, 4000.0, 4000.0, 0.0, 0.0, 1.0 / 120.0,
+                1.55, 1.55, 1400.0 * 9.81, 4000.0, 4000.0, 0.0, 0.0, [0.0; 4], [0.0; 4], 1.0 / 120.0,
             );
         }
         assert!(diag_low.heave_bump_stop, "55 mm ride height should bottom under 8 kN aero");
         assert!(!diag_high.heave_bump_stop, "150 mm ride height should stay off heave stops");
         assert!(att_low.heave_m < att_high.heave_m);
+    }
+
+    #[test]
+    fn road_heave_and_cross_axle_warp_excite_body_and_unload_diagonal_wheels() {
+        let susp = SuspensionSpec::default_for_chassis(1570.0, 0.50);
+        let mut att_bump = BodyAttitude::default();
+        let mut max_abs_heave = 0.0f64;
+        for step in 0..40 {
+            let z = if (5..20).contains(&step) { 0.075 } else { 0.0 };
+            let zd = if step == 5 { 1.5 } else if step == 20 { -1.5 } else { 0.0 };
+            let _ = step_suspension_and_loads_detailed(
+                &mut att_bump, &susp, 1570.0, 4.49, 1.78, 1.38, 2.73, 0.50, 0.48,
+                1.51, 1.52, 1570.0 * 9.81, 0.0, 0.0, 0.0, 0.0,
+                [z; 4], [zd; 4], 1.0 / 120.0,
+            );
+            max_abs_heave = max_abs_heave.max(att_bump.heave_m.abs());
+        }
+        assert!(max_abs_heave > 0.015, "symmetric 75mm road bump must excite heave: {max_abs_heave}");
+
+        // Diagonal 160 mm twist ditch lifts FL and RR high, unloading FR and RL toward zero.
+        let mut att_warp = BodyAttitude::default();
+        let loads = step_suspension_and_loads(
+            &mut att_warp, &susp, 1570.0, 4.49, 1.78, 1.38, 2.73, 0.50, 0.48,
+            1.51, 1.52, 1570.0 * 9.81, 0.0, 0.0, 0.0, 0.0, 1.0 / 120.0,
+        );
+        assert!((loads[FL] - loads[FR]).abs() < 1e-9);
+        let (warp_loads, _) = step_suspension_and_loads_detailed(
+            &mut att_warp, &susp, 1570.0, 4.49, 1.78, 1.38, 2.73, 0.50, 0.48,
+            1.51, 1.52, 1570.0 * 9.81, 0.0, 0.0, 0.0, 0.0,
+            [0.08, -0.08, -0.08, 0.08], [0.0; 4], 1.0 / 120.0,
+        );
+        assert!(warp_loads[FL] > warp_loads[FR] + 7000.0);
+        assert!(warp_loads[RR] > warp_loads[RL] + 7000.0);
+        assert!(warp_loads[FR] < 350.0 && warp_loads[RL] < 350.0, "diagonal drop corners should unload sharply: {warp_loads:?}");
+
+        let sport_susp = SuspensionSpec {
+            front_stabilizer: 4.0,
+            rear_stabilizer: 4.0,
+            ..susp
+        };
+        let mut att_sport = BodyAttitude::default();
+        let (sport_warp_loads, _) = step_suspension_and_loads_detailed(
+            &mut att_sport, &sport_susp, 1570.0, 4.49, 1.78, 1.38, 2.73, 0.50, 0.48,
+            1.51, 1.52, 1570.0 * 9.81, 0.0, 0.0, 0.0, 0.0,
+            [0.08, -0.08, -0.08, 0.08], [0.0; 4], 1.0 / 120.0,
+        );
+        assert_eq!(sport_warp_loads[FR], 0.0);
+        assert_eq!(sport_warp_loads[RL], 0.0);
     }
 }

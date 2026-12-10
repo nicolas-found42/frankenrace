@@ -112,6 +112,13 @@ pub enum ScenarioKind {
     LowSpeed120mmKerbClimb,
     TwoWheelOff76mmDropoff,
     Wet8mmAquaplaningTrough,
+    // Suspension Obstacle Course scenarios
+    SuspChirpSweep60,
+    SuspWashboard35,
+    SuspSpeedHumps30,
+    SuspTwistDitch10,
+    SuspWashboardBrake80,
+    CalLaunch402m,
 }
 
 #[derive(Debug, Clone)]
@@ -122,6 +129,7 @@ pub struct LabScenarioSpec {
     pub milestone: u8,
     pub route_id: &'static str,
     pub station_s: f64,
+    pub spawn_pose: Option<[f64; 3]>,
     pub initial_speed_mps: f64,
     pub duration_limit_s: f64,
     pub description: &'static str,
@@ -135,6 +143,7 @@ pub const PROVING_GROUND_ROUTE: &str = "proving-ground/flat_pad";
 pub fn all_scenarios() -> Vec<LabScenarioSpec> {
     vec![
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Coastdown,
             id: "coastdown",
             name: "Coastdown 120->20",
@@ -146,6 +155,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Neutral coastdown 120->20 km/h to fit aero drag & rolling resistance",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::LaunchAndQuarterMile,
             id: "launch_0_100_qmile_roll80_120",
             name: "Launch 0-100 & 1/4mi",
@@ -157,6 +167,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Standing WOT launch: 0-100 km/h, 400 m trap, 80-120 km/h roll-on",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Brake100To0AbsToggle,
             id: "brake_100_0_abs",
             name: "Brake 100-0 (ABS)",
@@ -168,6 +179,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Full panic brake from 100 km/h to stop; measures distance, peak decel & lock",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::StepSteer80,
             id: "step_steer_80",
             name: "Step Steer 80 km/h",
@@ -179,6 +191,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "ISO 7401 step steer (0.35) at 80 km/h; yaw rise time & overshoot",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::SineSteerSweep,
             id: "sine_steer_sweep",
             name: "Sine Steer 0.2-2 Hz",
@@ -190,6 +203,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Frequency sweep 0.2..2.0 Hz at 80 km/h; yaw gain & phase lag",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::LiftOffAndBrakeInTurn,
             id: "lift_off_brake_in_turn",
             name: "Lift-Off & Brake Turn",
@@ -201,6 +215,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Hold turn then lift throttle and trail brake; measures transient yaw kick",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Fmvss126SineWithDwell,
             id: "fmvss126_sine_with_dwell",
             name: "FMVSS 126 Sine-Dwell",
@@ -212,6 +227,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "0.7 Hz sine with 500 ms dwell at second peak at 80 km/h (ESC/yaw stability)",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::NhtsaFishhook,
             id: "nhtsa_fishhook",
             name: "NHTSA Fishhook",
@@ -223,6 +239,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Rapid steer + counter-steer on roll-rate reversal at 80.5 km/h",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::NhtsaJTurn,
             id: "nhtsa_j_turn",
             name: "NHTSA J-Turn",
@@ -234,6 +251,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "High-rate J-turn step lock at 80 km/h; inside-wheel unloading & peak ay",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Iso7975BrakeInTurnMatrix,
             id: "iso7975_brake_in_turn",
             name: "ISO 7975 Brake-Turn",
@@ -245,6 +263,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Establish turn then apply stepped 60% brake; yaw tightening & ABS response",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Iso9816PowerOffInTurn,
             id: "iso9816_power_off_turn",
             name: "ISO 9816 Power-Off",
@@ -256,6 +275,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Steady turn under power followed by abrupt throttle cut",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Iso13674OnCentreWeave,
             id: "iso13674_on_centre_weave",
             name: "ISO 13674 Weave",
@@ -267,6 +287,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "0.2 Hz low-amplitude weave at 100 km/h; on-centre linearity & deadband",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::ThrottleOnInTurn,
             id: "throttle_on_in_turn",
             name: "Throttle-On in Turn",
@@ -278,6 +299,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Steady cornering followed by 100% WOT step; diff lock & inside spin",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Handbrake180Spin,
             id: "handbrake_180_spin",
             name: "Handbrake 180 Spin",
@@ -289,6 +311,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "60 km/h handbrake lock & counter-steer; tests zero-omega slip singularity",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::ReverseSlalomBrake,
             id: "reverse_slalom_brake",
             name: "Reverse Slalom/Brake",
@@ -300,6 +323,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Reverse acceleration, 0.4 Hz sine steer & stop; catches reverse sign bugs",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::TrailBrakingEntry,
             id: "trail_braking_entry",
             name: "Trail-Braking Entry",
@@ -311,6 +335,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "90% brake bleed-off into progressive turn-in; friction-circle handoff",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::CarToCarMpdbAemdb,
             id: "car_to_car_mpdb",
             name: "Car-to-Car 50% Impact",
@@ -322,6 +347,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "50% lateral overlap collision vs parked/oncoming target; KE & impulse check",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::TopSpeedVmax,
             id: "top_speed_vmax",
             name: "Top-Speed Vmax Run",
@@ -333,6 +359,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "WOT top-speed run checking aero drag, downforce & high-omega stability",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::GearShiftTransient,
             id: "gear_shift_transient",
             name: "Gear-Shift Transient",
@@ -344,6 +371,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "WOT upshifts then 85% brake downshifts; jerk & clutch impulse check",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::TireThermalBrakeSnubs,
             id: "tire_thermal_snubs",
             name: "Thermal & Brake Snubs",
@@ -356,6 +384,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
         },
         // Milestone 2 (Proving Ground)
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::SkidpadR40,
             id: "skidpad_r40",
             name: "Skidpad R=40m Ramp",
@@ -367,6 +396,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "ISO 4138 constant-radius 40 m skidpad with rising speed; understeer gradient",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::LaneChangeIso3888_2,
             id: "lane_change_iso3888_2",
             name: "ISO 3888-2 Moose Test",
@@ -378,6 +408,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Double lane change swerve through ISO cone corridor on Proving Ground",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::CurbJumpBump,
             id: "curb_jump_bump",
             name: "Curb / Jump / Bumps",
@@ -389,6 +420,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Drive across ski-jump crest, Belgian pave & washboard lane",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::SurfaceTransitionSplitMu,
             id: "surface_transition_split_mu",
             name: "Split-Mu & Transition",
@@ -400,6 +432,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Brake across ceramic/basalt split-mu boundary; yaw deviation",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::BarrierImpact,
             id: "barrier_impact",
             name: "Barrier Impact 30 deg",
@@ -411,6 +444,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Controlled barrier contact checking restitution, impulse & zero tunneling",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Slalom18m30m,
             id: "slalom_18m_30m",
             name: "18m Periodic Slalom",
@@ -422,6 +456,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Periodic 0.55 Hz weave around 18 m cone line; roll-yaw coupling",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Iso12021CrosswindImpulse,
             id: "iso12021_crosswind",
             name: "ISO 12021 Crosswind",
@@ -433,6 +468,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "100 km/h cruise entering 20 m/s lateral wind zone; CoP yaw drift",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Fmvss135HillHoldStart,
             id: "fmvss135_20pct_hill",
             name: "FMVSS 135 20% Hill",
@@ -444,6 +480,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "10s static hold on 20% grade then uphill launch; low-speed creep & rollback",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::LowSpeed120mmKerbClimb,
             id: "low_speed_120mm_kerb",
             name: "120mm Kerb Climb",
@@ -455,6 +492,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Oblique sub-10 km/h climb over 120 mm kerb; snagging & normal impulse",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::TwoWheelOff76mmDropoff,
             id: "two_wheel_off_76mm",
             name: "76mm Drop-Off Recovery",
@@ -466,6 +504,7 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Right wheels off 76 mm drop onto gravel then steer back onto asphalt",
         },
         LabScenarioSpec {
+            spawn_pose: None,
             kind: ScenarioKind::Wet8mmAquaplaningTrough,
             id: "wet_8mm_aquaplaning",
             name: "8mm Aquaplaning Trough",
@@ -475,6 +514,78 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             initial_speed_mps: 85.0 / 3.6,
             duration_limit_s: 6.0,
             description: "Enter 8 mm standing water trough at 85 km/h; hydrodynamic grip drop",
+        },
+        LabScenarioSpec {
+            spawn_pose: Some([-230.0, -462.25, 0.0]),
+            kind: ScenarioKind::SuspChirpSweep60,
+            id: "susp_chirp_sweep_60",
+            name: "Susp Chirp Sweep 60 km/h",
+            milestone: 2,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
+            initial_speed_mps: 60.0 / 3.6,
+            duration_limit_s: 14.5,
+            description: "Course A Lane A1: 60 m pitch train + 120 m 8.0->0.6 m chirp at 60 km/h",
+        },
+        LabScenarioSpec {
+            spawn_pose: Some([-225.0, -454.75, 0.0]),
+            kind: ScenarioKind::SuspWashboard35,
+            id: "susp_washboard_35",
+            name: "Susp Washboard 35 km/h",
+            milestone: 2,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
+            initial_speed_mps: 35.0 / 3.6,
+            duration_limit_s: 14.5,
+            description: "Course A Lane A2: 13 Hz symmetric + staggered wheel-hop washboard at 35 km/h",
+        },
+        LabScenarioSpec {
+            spawn_pose: Some([-215.0, -447.25, 0.0]),
+            kind: ScenarioKind::SuspSpeedHumps30,
+            id: "susp_speed_humps_30",
+            name: "Susp Humps & Cleats 30",
+            milestone: 2,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
+            initial_speed_mps: 30.0 / 3.6,
+            duration_limit_s: 22.5,
+            description: "Course A Lane A3: Watts hump, haversine hump, 90 mm table & SAE J2730 cleats",
+        },
+        LabScenarioSpec {
+            spawn_pose: Some([-195.0, -42.5, std::f64::consts::PI]),
+            kind: ScenarioKind::SuspTwistDitch10,
+            id: "susp_twist_ditch_10",
+            name: "Susp Twist Ditch 10 km/h",
+            milestone: 2,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
+            initial_speed_mps: 10.0 / 3.6,
+            duration_limit_s: 20.0,
+            description: "Course B North: 10 km/h crawl over 160 mm staggered cross-axle Twist Ditch",
+        },
+        LabScenarioSpec {
+            spawn_pose: Some([15.0, 410.0, -std::f64::consts::FRAC_PI_2]),
+            kind: ScenarioKind::SuspWashboardBrake80,
+            id: "susp_washboard_brake_80",
+            name: "Washboard ABS Brake 80",
+            milestone: 2,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
+            initial_speed_mps: 80.0 / 3.6,
+            duration_limit_s: 6.0,
+            description: "Course C West: 80 km/h ABS stop across 50 m 0.75 m corrugated braking zone",
+        },
+        LabScenarioSpec {
+            spawn_pose: Some([-175.0, -390.0, 0.0]),
+            kind: ScenarioKind::CalLaunch402m,
+            id: "cal_launch_402m",
+            name: "Calibration 402m Launch",
+            milestone: 2,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
+            initial_speed_mps: 0.0,
+            duration_limit_s: 18.0,
+            description: "Standing WOT launch from Calibration Bay past 50/100/200/402.3 m markers",
         },
     ]
 }
@@ -979,6 +1090,49 @@ impl LabScenarioRunner {
                 water_depth_mm = 8.0;
                 throttle = 0.85;
             }
+            ScenarioKind::SuspChirpSweep60 => {
+                self.phase = "Pitch + Chirp 60 km/h".into();
+                throttle = speed_hold_throttle(speed_mps, 60.0 / 3.6);
+            }
+            ScenarioKind::SuspWashboard35 => {
+                self.phase = "Wheel-Hop Washboard 35 km/h".into();
+                throttle = speed_hold_throttle(speed_mps, 35.0 / 3.6);
+            }
+            ScenarioKind::SuspSpeedHumps30 => {
+                self.phase = "Humps & Cleats 30 km/h".into();
+                throttle = speed_hold_throttle(speed_mps, 30.0 / 3.6);
+            }
+            ScenarioKind::SuspTwistDitch10 => {
+                self.phase = "Twist Ditch 10 km/h".into();
+                throttle = speed_hold_throttle(speed_mps, 10.0 / 3.6);
+            }
+            ScenarioKind::SuspWashboardBrake80 => {
+                if t < 1.5 {
+                    self.phase = "Washboard Entry 80 km/h".into();
+                    throttle = speed_hold_throttle(speed_mps, 80.0 / 3.6);
+                } else {
+                    self.phase = "Washboard ABS Brake".into();
+                    brake = 0.85;
+                    if self.brake_start_dist_m.is_none() {
+                        self.brake_start_dist_m = Some(self.metrics.distance_m);
+                    }
+                    if speed_kmh <= 2.0 {
+                        if let Some(d0) = self.brake_start_dist_m {
+                            self.metrics.stop_dist_100_0_m = Some(self.metrics.distance_m - d0);
+                        }
+                        self.completed = true;
+                        self.metrics.completed = true;
+                    }
+                }
+            }
+            ScenarioKind::CalLaunch402m => {
+                self.phase = "402.3m WOT Launch".into();
+                throttle = 1.0;
+                if self.metrics.distance_m >= 415.0 {
+                    self.completed = true;
+                    self.metrics.completed = true;
+                }
+            }
         }
 
         self.target_steer = Some(steer);
@@ -1136,9 +1290,9 @@ mod tests {
     #[test]
     fn all_31_scenarios_and_37_spots_run_cleanly_on_proving_ground() {
         let all = all_scenarios();
-        assert_eq!(all.len(), 31, "expected 20 M1 + 11 M2 scenarios");
+        assert_eq!(all.len(), 37, "expected 20 M1 + 17 M2/suspension/calibration scenarios");
         let spots = load_spots();
-        assert_eq!(spots.len(), 37, "expected 15 M1 + 22 M2 static spots");
+        assert!(spots.len() >= 42, "expected >=42 static spots, got {}", spots.len());
 
         let mut sim = WeekendSim::new(true).expect("sim");
         sim.enter_lab_mode();

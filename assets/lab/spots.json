@@ -389,12 +389,12 @@
       "name": "PG Twist-Ditch Moguls",
       "category": "proving_ground",
       "route_id": "proving-ground/flat_pad",
-      "x_m": -220.0,
-      "z_m": -82.0,
-      "heading_rad": 1.5708,
-      "speed_mps": 5.0,
+      "x_m": -195.0,
+      "z_m": -42.5,
+      "heading_rad": 3.14159,
+      "speed_mps": 3.0,
       "spawn_parked_cars": 0,
-      "note": "Alternating L/R diagonal articulation humps"
+      "note": "Course B North: 160 mm staggered cross-axle articulation moguls"
     },
     {
       "id": "pg_wet_basalt_pad",
@@ -443,6 +443,66 @@
       "speed_mps": 8.0,
       "spawn_parked_cars": 0,
       "note": "3-turn helical ramp climbing 0->10.5 m with multi-deck collider"
+    },
+    {
+      "id": "pg_ride_straight_entry",
+      "name": "PG Ride & Resonance Straight",
+      "category": "proving_ground",
+      "route_id": "proving-ground/flat_pad",
+      "x_m": -280.0,
+      "z_m": -451.0,
+      "heading_rad": 0.0,
+      "speed_mps": 10.0,
+      "spawn_parked_cars": 0,
+      "note": "Course A west apron facing Pitch/Chirp, Washboard, Speed Humps, and Belgian Pave lanes"
+    },
+    {
+      "id": "pg_twist_ditch_entry",
+      "name": "PG Twist Ditch Entry",
+      "category": "proving_ground",
+      "route_id": "proving-ground/flat_pad",
+      "x_m": -195.0,
+      "z_m": -42.5,
+      "heading_rad": 3.14159,
+      "speed_mps": 3.0,
+      "spawn_parked_cars": 0,
+      "note": "Course B North 10 m ahead of 160 mm staggered cross-axle Twist Ditch"
+    },
+    {
+      "id": "pg_pothole_kerb_entry",
+      "name": "PG Pothole & Kerb Gauntlet",
+      "category": "proving_ground",
+      "route_id": "proving-ground/flat_pad",
+      "x_m": -325.0,
+      "z_m": -132.5,
+      "heading_rad": 0.0,
+      "speed_mps": 8.0,
+      "spawn_parked_cars": 0,
+      "note": "Course B South ahead of 25/100 mm square potholes and 125 mm 90/45 deg kerbs"
+    },
+    {
+      "id": "pg_rough_handling_entry",
+      "name": "PG Rough-Road Handling Circuit",
+      "category": "proving_ground",
+      "route_id": "proving-ground/flat_pad",
+      "x_m": 40.0,
+      "z_m": 270.0,
+      "heading_rad": 0.0,
+      "speed_mps": 18.0,
+      "spawn_parked_cars": 0,
+      "note": "Course C South straight leading into chatter hairpin, off-camber S-bend, and washboard brake"
+    },
+    {
+      "id": "pg_calibration_bay",
+      "name": "PG Metric Calibration Bay (450m)",
+      "category": "proving_ground",
+      "route_id": "proving-ground/flat_pad",
+      "x_m": -175.0,
+      "z_m": -390.0,
+      "heading_rad": 0.0,
+      "speed_mps": 0.0,
+      "spawn_parked_cars": 0,
+      "note": "3D metric ruler cage (0.25m height bands, 0.5m floor grid) + 450 m distance-marked launch straight"
     }
   ]
 }

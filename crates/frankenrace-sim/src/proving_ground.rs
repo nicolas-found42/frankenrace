@@ -284,8 +284,20 @@ fn overlaps_special_zone(x0: f32, x1: f32, z0: f32, z1: f32) -> bool {
     if (100.0..=220.0).contains(&cx) && (-190.0..=-110.0).contains(&cz) {
         return true;
     }
-    // Twist ditch: X in [-265, -175], Z in [-85, +5]
-    if (-265.0..=-175.0).contains(&cx) && (-85.0..=5.0).contains(&cz) {
+    // Course A: Ride & Resonance Straight (X in [-290, +290], Z in [-470, -430])
+    if (-290.0..=290.0).contains(&cx) && (-470.0..=-430.0).contains(&cz) {
+        return true;
+    }
+    // Calibration Bay & 450m Distance Straight (X in [-210, +290], Z in [-410, -370])
+    if (-210.0..=290.0).contains(&cx) && (-410.0..=-370.0).contains(&cz) {
+        return true;
+    }
+    // Course B: Low-Speed Articulation & Impact Loop (X in [-350, -170], Z in [-150, -30])
+    if (-350.0..=-170.0).contains(&cx) && (-150.0..=-30.0).contains(&cz) {
+        return true;
+    }
+    // Course C: High-Speed Rough-Road Handling Circuit (X in [-10, +390], Z in [+250, +450])
+    if (-10.0..=390.0).contains(&cx) && (250.0..=450.0).contains(&cz) {
         return true;
     }
     // 10% and 30% auxiliary hills: X in [370, 480], Z in [-110, +90]
@@ -293,6 +305,621 @@ fn overlaps_special_zone(x0: f32, x1: f32, z0: f32, z1: f32) -> bool {
         return true;
     }
     false
+}
+
+/// Tiles an axis-aligned flat rectangle `[x0, x1] x [z0, z1]` at height `y` with `<= 10 m` cells.
+#[allow(clippy::too_many_arguments)]
+fn push_flat_rect(
+    quads: &mut Vec<ProvingGroundQuad>,
+    x0: f32,
+    x1: f32,
+    z0: f32,
+    z1: f32,
+    y: f32,
+    color: [u8; 4],
+    surface_id: Option<u32>,
+) {
+    let step = 10.0f32;
+    let mut x = x0;
+    while x < x1 - 1e-4 {
+        let nx = (x + step).min(x1);
+        let mut z = z0;
+        while z < z1 - 1e-4 {
+            let nz = (z + step).min(z1);
+            push_ground_quad(
+                quads,
+                [x, y, z],
+                [nx, y, z],
+                [nx, y, nz],
+                [x, y, nz],
+                color,
+                surface_id,
+                1,
+            );
+            z = nz;
+        }
+        x = nx;
+    }
+}
+
+/// Course A: Ride & Resonance Straight (`X in [-290, +290], Z in [-470, -430]`).
+/// Four parallel `4.5 m` lanes with `80 m` flat west run-up and `80 m` east run-out:
+/// - Lane A1 (`Z in [-464.5, -460.0]`): `60 m` haversine pitch train + `120 m` chirp (`8.0 -> 0.6 m`)
+/// - Lane A2 (`Z in [-457.0, -452.5]`): `45 m` sym washboard (`0.75 m`) + `45 m` staggered (`1.0 m`)
+/// - Lane A3 (`Z in [-449.5, -445.0]`): Watts hump, haversine hump, flat-top speed table, 4 SAE J2730 cleats
+/// - Lane A4 (`Z in [-442.0, -437.5]`): `140 m` Belgian pave + `50 m` smooth ABS brake box
+fn push_course_a_ride_straight(quads: &mut Vec<ProvingGroundQuad>) {
+    let asphalt = [56, 60, 66, 255];
+    let shoulder = [46, 50, 56, 255];
+    // West (`-290..-210`) & East (`+210..+290`) full-width aprons + shoulders & medians
+    push_flat_rect(quads, -290.0, -210.0, -470.0, -430.0, 0.0, asphalt, Some(17));
+    push_flat_rect(quads, 210.0, 290.0, -470.0, -430.0, 0.0, asphalt, Some(17));
+    push_flat_rect(quads, -210.0, 210.0, -470.0, -464.5, 0.0, shoulder, Some(17));
+    push_flat_rect(quads, -210.0, 210.0, -460.0, -457.0, 0.0, shoulder, Some(17));
+    push_flat_rect(quads, -210.0, 210.0, -452.5, -449.5, 0.0, shoulder, Some(17));
+    push_flat_rect(quads, -210.0, 210.0, -445.0, -442.0, 0.0, shoulder, Some(17));
+    push_flat_rect(quads, -210.0, 210.0, -437.5, -430.0, 0.0, shoulder, Some(17));
+
+    // Visual white lane entry markers at x = -210
+    for zc in [-462.25f32, -454.75, -447.25, -439.75] {
+        push_ground_quad(
+            quads,
+            [-210.5, 0.015, zc - 2.0],
+            [-210.0, 0.015, zc - 2.0],
+            [-210.0, 0.015, zc + 2.0],
+            [-210.5, 0.015, zc + 2.0],
+            [240, 244, 248, 255],
+            None,
+            1,
+        );
+    }
+
+    // Lane A1 (`Z in [-464.5, -460.0]`): Pitch Train (`-210..-150`) + Chirp (`-120..0`)
+    {
+        let (z0, z1) = (-464.5f32, -460.0f32);
+        // 10 cycles of lambda=6.0 m, H=0.075 m haversine
+        let n_pitch = 120usize; // dx = 0.5 m
+        for i in 0..n_pitch {
+            let x0 = -210.0 + (i as f32) * 0.5;
+            let x1 = x0 + 0.5;
+            let h = |x: f32| {
+                let u = ((x + 210.0) / 6.0) * (TAU as f32);
+                0.0375 * (1.0 - u.cos())
+            };
+            push_ground_quad(
+                quads,
+                [x0, h(x0), z0],
+                [x1, h(x1), z0],
+                [x1, h(x1), z1],
+                [x0, h(x0), z1],
+                [82, 88, 96, 255],
+                Some(17),
+                1,
+            );
+        }
+        push_flat_rect(quads, -150.0, -120.0, z0, z1, 0.0, asphalt, Some(17));
+        // 120 m linear frequency chirp: lambda sweeps 8.0 m -> 0.6 m, A_pp = 0.030 m
+        // Taper amplitude in/out on the first & last 2.0 m so ends sit flush at y = 0.
+        let mut x = -120.0f32;
+        let mut phase = 0.0f64;
+        while x < -1e-4 {
+            let progress = ((x + 120.0) / 120.0).clamp(0.0, 1.0);
+            let lam = 8.0 - 7.4 * progress;
+            let dx = (lam / 8.0).clamp(0.075, 0.4).min(-x);
+            let x1 = (x + dx).min(0.0);
+            let mid_progress = ((0.5 * (x + x1) + 120.0) / 120.0).clamp(0.0, 1.0);
+            let lam_mid = f64::from(8.0 - 7.4 * mid_progress);
+            let dphi = TAU * f64::from(x1 - x) / lam_mid;
+            let next_phase = phase + dphi;
+            let env0 = (((x + 120.0) / 2.0).clamp(0.0, 1.0)) * (((-x) / 2.0).clamp(0.0, 1.0));
+            let env1 = (((x1 + 120.0) / 2.0).clamp(0.0, 1.0)) * (((-x1) / 2.0).clamp(0.0, 1.0));
+            let y0 = 0.015 * env0 * (1.0 - (phase as f32).cos());
+            let y1 = 0.015 * env1 * (1.0 - (next_phase as f32).cos());
+            push_ground_quad(
+                quads,
+                [x, y0, z0],
+                [x1, y1, z0],
+                [x1, y1, z1],
+                [x, y0, z1],
+                [88, 92, 102, 255],
+                Some(17),
+                1,
+            );
+            phase = next_phase;
+            x = x1;
+        }
+        push_flat_rect(quads, 0.0, 210.0, z0, z1, 0.0, asphalt, Some(17));
+    }
+
+    // Lane A2 (`Z in [-457.0, -452.5]`): Sym Washboard (`-210..-165`) + Staggered (`-135..-90`)
+    {
+        let (z0, z1) = (-457.0f32, -452.5f32);
+        let zc = 0.5 * (z0 + z1);
+        // 45 m symmetric washboard: lambda = 0.75 m, A_pp = 0.030 m, dx = 0.125 m (360 quads)
+        for i in 0..360usize {
+            let x0 = -210.0 + (i as f32) * 0.125;
+            let x1 = x0 + 0.125;
+            let h = |x: f32| 0.015 * (1.0 - ((x + 210.0) / 0.75 * (TAU as f32)).cos());
+            push_ground_quad(
+                quads,
+                [x0, h(x0), z0],
+                [x1, h(x1), z0],
+                [x1, h(x1), z1],
+                [x0, h(x0), z1],
+                [96, 98, 104, 255],
+                Some(17),
+                1,
+            );
+        }
+        push_flat_rect(quads, -165.0, -135.0, z0, z1, 0.0, asphalt, Some(17));
+        // 45 m staggered 180-deg L/R washboard: lambda = 1.0 m, A_pp = 0.035 m, dx = 0.125 m
+        for i in 0..360usize {
+            let x0 = -135.0 + (i as f32) * 0.125;
+            let x1 = x0 + 0.125;
+            let ramp = |x: f32| {
+                let d_in = ((x + 135.0) / 1.0).clamp(0.0, 1.0);
+                let d_out = ((-90.0 - x) / 1.0).clamp(0.0, 1.0);
+                d_in * d_out
+            };
+            let hl = |x: f32| 0.0175 * ramp(x) * (1.0 - ((x + 135.0) * (TAU as f32)).cos());
+            let hr = |x: f32| 0.0175 * ramp(x) * (1.0 + ((x + 135.0) * (TAU as f32)).cos());
+            push_ground_quad(
+                quads,
+                [x0, hl(x0), z0],
+                [x1, hl(x1), z0],
+                [x1, hl(x1), zc],
+                [x0, hl(x0), zc],
+                [106, 98, 92, 255],
+                Some(17),
+                1,
+            );
+            push_ground_quad(
+                quads,
+                [x0, hr(x0), zc],
+                [x1, hr(x1), zc],
+                [x1, hr(x1), z1],
+                [x0, hr(x0), z1],
+                [92, 100, 108, 255],
+                Some(17),
+                1,
+            );
+        }
+        push_flat_rect(quads, -90.0, 210.0, z0, z1, 0.0, asphalt, Some(17));
+    }
+
+    // Lane A3 (`Z in [-449.5, -445.0]`): Watts Hump, Haversine Hump, Speed Table, 4 SAE J2730 Cleats
+    {
+        let (z0, z1) = (-449.5f32, -445.0f32);
+        let mut cursor = -210.0f32;
+        let emit_profile = |quads: &mut Vec<ProvingGroundQuad>,
+                            x_start: f32,
+                            len: f32,
+                            steps: usize,
+                            col: [u8; 4],
+                            f: &dyn Fn(f32) -> f32| {
+            let dx = len / (steps as f32);
+            for s in 0..steps {
+                let u0 = (s as f32) / (steps as f32);
+                let u1 = ((s + 1) as f32) / (steps as f32);
+                let xa = x_start + (s as f32) * dx;
+                let xb = xa + dx;
+                let y0 = f(u0);
+                let y1 = f(u1);
+                push_ground_quad(
+                    quads,
+                    [xa, y0, z0],
+                    [xb, y1, z0],
+                    [xb, y1, z1],
+                    [xa, y0, z1],
+                    col,
+                    Some(18),
+                    1,
+                );
+            }
+        };
+
+        // 1) Watts parabolic hump: x = -195 .. -191.3 (L = 3.7 m, H = 0.075 m)
+        push_flat_rect(quads, cursor, -195.0, z0, z1, 0.0, asphalt, Some(17));
+        emit_profile(quads, -195.0, 3.7, 16, [224, 178, 56, 255], &|u| {
+            let d = 2.0 * u - 1.0;
+            0.075 * (1.0 - d * d).max(0.0)
+        });
+        cursor = -191.3;
+
+        // 2) Sinusoidal (haversine) hump: x = -165 .. -161.3 (L = 3.7 m, H = 0.075 m)
+        push_flat_rect(quads, cursor, -165.0, z0, z1, 0.0, asphalt, Some(17));
+        emit_profile(quads, -165.0, 3.7, 16, [212, 134, 48, 255], &|u| {
+            0.0375 * (1.0 - (TAU as f32 * u).cos())
+        });
+        cursor = -161.3;
+
+        // 3) Flat-top speed table: x = -135 .. -128.3 (L = 6.7 m: 1.83 m ramps + 3.04 m plateau, H = 0.090 m)
+        push_flat_rect(quads, cursor, -135.0, z0, z1, 0.0, asphalt, Some(17));
+        emit_profile(quads, -135.0, 6.7, 24, [198, 198, 184, 255], &|u| {
+            let x = u * 6.7;
+            if x < 1.83 {
+                0.045 * (1.0 - (std::f32::consts::PI * x / 1.83).cos())
+            } else if x <= 4.87 {
+                0.090
+            } else {
+                let r = ((6.7 - x) / 1.83).clamp(0.0, 1.0);
+                0.045 * (1.0 - (std::f32::consts::PI * r).cos())
+            }
+        });
+        cursor = -128.3;
+
+        // 4) 4 SAE J2730 20 mm cleats: two 90-deg at -95, -75 and two 45-deg oblique at -55, -35
+        for &cx in &[-95.0f32, -75.0] {
+            push_flat_rect(quads, cursor, cx - 0.15, z0, z1, 0.0, asphalt, Some(17));
+            push_ground_quad(quads, [cx - 0.15, 0.0, z0], [cx - 0.05, 0.020, z0], [cx - 0.05, 0.020, z1], [cx - 0.15, 0.0, z1], [230, 232, 236, 255], Some(18), 1);
+            push_ground_quad(quads, [cx - 0.05, 0.020, z0], [cx + 0.05, 0.020, z0], [cx + 0.05, 0.020, z1], [cx - 0.05, 0.020, z1], [230, 232, 236, 255], Some(18), 1);
+            push_ground_quad(quads, [cx + 0.05, 0.020, z0], [cx + 0.15, 0.0, z0], [cx + 0.15, 0.0, z1], [cx + 0.05, 0.020, z1], [230, 232, 236, 255], Some(18), 1);
+            cursor = cx + 0.15;
+        }
+        for &cx in &[-55.0f32, -35.0] {
+            let half_x = 2.5f32;
+            push_flat_rect(quads, cursor, cx - half_x, z0, z1, 0.0, asphalt, Some(17));
+            let nx = 40usize;
+            let nz = 12usize;
+            let dx = (2.0 * half_x) / (nx as f32);
+            let dz = (z1 - z0) / (nz as f32);
+            let zc = 0.5 * (z0 + z1);
+            let h_oblique = |x: f32, z: f32| -> f32 {
+                let d = ((x - cx) - 0.8 * (z - zc)).abs();
+                if d < 0.06 {
+                    0.020
+                } else if d < 0.22 {
+                    0.020 * (1.0 - (d - 0.06) / 0.16)
+                } else {
+                    0.0
+                }
+            };
+            for ix in 0..nx {
+                let xa = (cx - half_x) + (ix as f32) * dx;
+                let xb = xa + dx;
+                for iz in 0..nz {
+                    let za = z0 + (iz as f32) * dz;
+                    let zb = za + dz;
+                    let y00 = h_oblique(xa, za);
+                    let y10 = h_oblique(xb, za);
+                    let y11 = h_oblique(xb, zb);
+                    let y01 = h_oblique(xa, zb);
+                    let col = if y00 > 0.002 || y10 > 0.002 || y11 > 0.002 || y01 > 0.002 {
+                        [230, 232, 236, 255]
+                    } else {
+                        asphalt
+                    };
+                    let surf = if y00 > 0.002 || y10 > 0.002 || y11 > 0.002 || y01 > 0.002 {
+                        Some(18)
+                    } else {
+                        Some(17)
+                    };
+                    push_ground_quad(quads, [xa, y00, za], [xb, y10, za], [xb, y11, zb], [xa, y01, zb], col, surf, 1);
+                }
+            }
+            cursor = cx + half_x;
+        }
+        push_flat_rect(quads, cursor, 210.0, z0, z1, 0.0, asphalt, Some(17));
+    }
+
+    // Lane A4 (`Z in [-442.0, -437.5]`): 140 m Belgian Pave (id=1 + ISO 8608 Class E/F physics overlay) + 50 m Brake Box
+    {
+        let (z0, z1) = (-442.0f32, -437.5f32);
+        let zc = 0.5 * (z0 + z1);
+        for i in 0..70usize {
+            let x0 = -210.0 + (i as f32) * 2.0;
+            let x1 = x0 + 2.0;
+            let c_a = if i % 2 == 0 { [116, 108, 98, 255] } else { [98, 90, 82, 255] };
+            let c_b = if i % 2 == 0 { [98, 90, 82, 255] } else { [116, 108, 98, 255] };
+            push_ground_quad(quads, [x0, 0.0, z0], [x1, 0.0, z0], [x1, 0.0, zc], [x0, 0.0, zc], c_a, Some(1), 1);
+            push_ground_quad(quads, [x0, 0.0, zc], [x1, 0.0, zc], [x1, 0.0, z1], [x0, 0.0, z1], c_b, Some(1), 1);
+        }
+        // Brake line marker at x = -70
+        push_ground_quad(quads, [-70.3, 0.015, z0], [-69.7, 0.015, z0], [-69.7, 0.015, z1], [-70.3, 0.015, z1], [238, 68, 68, 255], None, 1);
+        push_flat_rect(quads, -70.0, 210.0, z0, z1, 0.0, asphalt, Some(17));
+    }
+}
+
+/// Course B: Low-Speed Articulation & Impact Loop (`X in [-350, -170], Z in [-150, -30]`).
+/// Contains North 45 m Twist Ditch (H = 0.160 m, lambda = 4.5 m), West alternating 25 mm cleats,
+/// South 25/100 mm square-edge potholes + 125 mm 90/45 deg kerb slab, and clean flat surrounding infill.
+fn push_course_b_articulation_loop(quads: &mut Vec<ProvingGroundQuad>) {
+    let apron = [62, 66, 72, 255];
+    let lane = [52, 56, 62, 255];
+
+    // Watertight flat apron around the 3 obstacle strips so the full [-350, -170] x [-150, -30] zone has zero holes:
+    push_flat_rect(quads, -350.0, -170.0, -40.0, -30.0, 0.0, apron, Some(17)); // north margin
+    push_flat_rect(quads, -205.0, -170.0, -45.0, -40.0, 0.0, lane, Some(17));  // twist-ditch east run-in
+    push_flat_rect(quads, -350.0, -250.0, -45.0, -40.0, 0.0, lane, Some(17));  // twist-ditch west run-out
+    push_flat_rect(quads, -338.0, -170.0, -129.0, -45.0, 0.0, apron, Some(17)); // central courtyard infill
+    push_flat_rect(quads, -350.0, -345.0, -129.0, -45.0, 0.0, lane, Some(17)); // west shoulder
+    push_flat_rect(quads, -350.0, -170.0, -150.0, -136.0, 0.0, apron, Some(17)); // south margin
+    push_flat_rect(quads, -350.0, -320.0, -136.0, -129.0, 0.0, lane, Some(17)); // south-west corner
+    push_flat_rect(quads, -205.0, -170.0, -136.0, -129.0, 0.0, lane, Some(17)); // south-east corner
+
+    // 1) North Twist Ditch (`X in [-250, -205], Z in [-45.0, -40.0]`): 10 cycles @ lambda=4.5 m, H=0.160 m
+    // Split down centerline Z = -42.5 with 180-deg L/R phase offset and smooth ends at x = -205, -250.
+    {
+        let (z0, zc, z1) = (-45.0f32, -42.5f32, -40.0f32);
+        for i in 0..100usize {
+            let x0 = -250.0 + (i as f32) * 0.45;
+            let x1 = x0 + 0.45;
+            let env = |x: f32| (((x + 250.0) / 1.5).clamp(0.0, 1.0)) * (((-205.0 - x) / 1.5).clamp(0.0, 1.0));
+            let hl = |x: f32| 0.080 * env(x) * (1.0 - (((x + 250.0) / 4.5) * (TAU as f32)).cos());
+            let hr = |x: f32| 0.080 * env(x) * (1.0 + (((x + 250.0) / 4.5) * (TAU as f32)).cos());
+            push_ground_quad(quads, [x0, hl(x0), z0], [x1, hl(x1), z0], [x1, hl(x1), zc], [x0, hl(x0), zc], [104, 94, 82, 255], Some(18), 1);
+            push_ground_quad(quads, [x0, hr(x0), zc], [x1, hr(x1), zc], [x1, hr(x1), z1], [x0, hr(x0), z1], [86, 94, 102, 255], Some(18), 1);
+        }
+    }
+
+    // 2) West Asymmetric Single-Wheel Cleats (`X in [-345.0, -338.0], Z in [-129.0, -45.0]`)
+    {
+        let (x0, xc, x1) = (-345.0f32, -341.5f32, -338.0f32);
+        let cleats = [(-62.0f32, true), (-77.0, false), (-92.0, true), (-107.0, false)];
+        let mut cur_z = -45.0f32;
+        for (cz, left_side) in cleats {
+            push_flat_rect(quads, x0, x1, cz + 0.25, cur_z, 0.0, lane, Some(17));
+            let (ax0, ax1, bx0, bx1) = if left_side { (xc, x1, x0, xc) } else { (x0, xc, xc, x1) };
+            // Flat opposing half
+            push_ground_quad(quads, [bx0, 0.0, cz - 0.25], [bx1, 0.0, cz - 0.25], [bx1, 0.0, cz + 0.25], [bx0, 0.0, cz + 0.25], lane, Some(17), 1);
+            // 25 mm bump half
+            push_ground_quad(quads, [ax0, 0.0, cz + 0.08], [ax1, 0.0, cz + 0.08], [ax1, 0.0, cz + 0.25], [ax0, 0.0, cz + 0.25], [220, 176, 62, 255], Some(18), 1);
+            push_ground_quad(quads, [ax0, 0.025, cz - 0.08], [ax1, 0.025, cz - 0.08], [ax1, 0.0, cz + 0.08], [ax0, 0.0, cz + 0.08], [220, 176, 62, 255], Some(18), 1);
+            push_ground_quad(quads, [ax0, 0.0, cz - 0.25], [ax1, 0.0, cz - 0.25], [ax1, 0.025, cz - 0.08], [ax0, 0.025, cz - 0.08], [220, 176, 62, 255], Some(18), 1);
+            cur_z = cz - 0.25;
+        }
+        push_flat_rect(quads, x0, x1, -129.0, cur_z, 0.0, lane, Some(17));
+    }
+
+    // 3) South Potholes & Kerb Island (`X in [-320.0, -205.0], Z in [-136.0, -129.0]`)
+    {
+        let (z0, z1) = (-136.0f32, -129.0f32);
+        let mut cursor = -320.0f32;
+        // Three single-wheel potholes (two 25 mm at x=-305, -285 and one 100 mm misuse pothole at x=-265)
+        for (px, pz0, pz1, depth) in [
+            (-305.0f32, -131.6f32, -130.9f32, 0.025f32),
+            (-285.0, -134.1, -133.4, 0.025),
+            (-265.0, -131.6, -130.9, 0.100),
+        ] {
+            push_flat_rect(quads, cursor, px, z0, z1, 0.0, lane, Some(17));
+            let px1 = px + 0.80;
+            push_ground_quad(quads, [px, 0.0, z0], [px1, 0.0, z0], [px1, 0.0, pz0], [px, 0.0, pz0], lane, Some(17), 1);
+            push_ground_quad(quads, [px, 0.0, pz1], [px1, 0.0, pz1], [px1, 0.0, z1], [px, 0.0, z1], lane, Some(17), 1);
+            // Pothole recessed floor + sloped/stepped entry/exit lips
+            let rim = 0.06f32;
+            push_ground_quad(quads, [px, 0.0, pz0], [px + rim, -depth, pz0], [px + rim, -depth, pz1], [px, 0.0, pz1], [86, 48, 44, 255], Some(9), 1);
+            push_ground_quad(quads, [px + rim, -depth, pz0], [px1 - rim, -depth, pz0], [px1 - rim, -depth, pz1], [px + rim, -depth, pz1], [44, 38, 36, 255], Some(9), 1);
+            push_ground_quad(quads, [px1 - rim, -depth, pz0], [px1, 0.0, pz0], [px1, 0.0, pz1], [px1 - rim, -depth, pz1], [86, 48, 44, 255], Some(9), 1);
+            cursor = px1;
+        }
+        // Raised 125 mm kerb slab (`X in [-240, -220], Z in [-134.0, -130.5]`): 90-deg west entry, 45-deg east ramp
+        push_flat_rect(quads, cursor, -240.0, z0, z1, 0.0, lane, Some(17));
+        push_ground_quad(quads, [-240.0, 0.0, z0], [-216.0, 0.0, z0], [-216.0, 0.0, -134.0], [-240.0, 0.0, -134.0], lane, Some(17), 1);
+        push_ground_quad(quads, [-240.0, 0.0, -130.5], [-216.0, 0.0, -130.5], [-216.0, 0.0, z1], [-240.0, 0.0, z1], lane, Some(17), 1);
+        // 90-deg steep climb (0.08 m ramp -> 0.125 m plateau) + 45-deg oblique exit
+        push_ground_quad(quads, [-240.0, 0.0, -134.0], [-239.9, 0.125, -134.0], [-239.9, 0.125, -130.5], [-240.0, 0.0, -130.5], [204, 206, 210, 255], Some(21), 1);
+        push_flat_rect(quads, -239.9, -220.0, -134.0, -130.5, 0.125, [188, 192, 198, 255], Some(21));
+        push_ground_quad(quads, [-220.0, 0.125, -134.0], [-219.9, 0.0, -134.0], [-216.0, 0.0, -130.5], [-220.0, 0.125, -130.5], [204, 206, 210, 255], Some(21), 1);
+        push_ground_quad(quads, [-219.9, 0.0, -134.0], [-216.0, 0.0, -134.0], [-216.0, 0.0, -130.5], [-216.0, 0.0, -130.5], lane, Some(17), 1);
+        push_flat_rect(quads, -216.0, -205.0, z0, z1, 0.0, lane, Some(17));
+    }
+}
+
+/// Course C: High-Speed Rough-Road Handling Circuit (`X in [-10, +390], Z in [+250, +450]`).
+/// South straight (`Z ~ 270`), East R=45 m Turn 1 w/ radial apex chatter, North off-camber rough S-bend,
+/// and West 50 m washboard braking zone into Turn 2 (`X ~ 15`). Watertight infill fills the rectangle.
+fn push_course_c_rough_handling(quads: &mut Vec<ProvingGroundQuad>) {
+    let apron = [62, 66, 72, 255];
+    let road = [52, 56, 62, 255];
+
+    // Perimeter infill borders around active strips (`[-10, 390] x [250, 450]`)
+    push_flat_rect(quads, -10.0, 390.0, 250.0, 265.0, 0.0, apron, Some(17));
+    push_flat_rect(quads, -10.0, 390.0, 435.0, 450.0, 0.0, apron, Some(17));
+    push_flat_rect(quads, -10.0, 10.0, 265.0, 435.0, 0.0, apron, Some(17));
+    push_flat_rect(quads, 370.0, 390.0, 265.0, 435.0, 0.0, apron, Some(17));
+    // Inner courtyard (`X in [20, 315], Z in [275, 420]`) + West return lane outside washboard
+    push_flat_rect(quads, 20.0, 315.0, 275.0, 420.0, 0.0, apron, Some(17));
+    push_flat_rect(quads, 20.0, 315.0, 265.0, 275.0, 0.0, road, Some(17));
+    push_flat_rect(quads, 10.0, 20.0, 265.0, 275.0, 0.0, road, Some(17));
+    push_flat_rect(quads, 10.0, 20.0, 375.0, 435.0, 0.0, road, Some(17));
+    push_flat_rect(quads, 10.0, 20.0, 275.0, 325.0, 0.0, road, Some(17));
+    push_flat_rect(quads, 20.0, 60.0, 420.0, 435.0, 0.0, road, Some(17));
+    push_flat_rect(quads, 270.0, 315.0, 420.0, 435.0, 0.0, road, Some(17));
+
+    // 1) West 50 m Washboard Braking Zone (`X in [10, 20], Z in [325, 375]` heading -Z)
+    // lambda = 0.75 m, A_pp = 0.025 m, dz = 0.125 m (400 quads)
+    for i in 0..400usize {
+        let z0 = 325.0 + (i as f32) * 0.125;
+        let z1 = z0 + 0.125;
+        let env = |z: f32| (((z - 325.0) / 1.0).clamp(0.0, 1.0)) * (((375.0 - z) / 1.0).clamp(0.0, 1.0));
+        let h = |z: f32| 0.0125 * env(z) * (1.0 - (((z - 325.0) / 0.75) * (TAU as f32)).cos());
+        push_ground_quad(quads, [10.0, h(z0), z0], [20.0, h(z0), z0], [20.0, h(z1), z1], [10.0, h(z1), z1], [96, 98, 106, 255], Some(17), 1);
+    }
+
+    // 2) North Crested & 4% Off-Camber Rough S-Bend (`X in [60, 270], Z in [420, 435]`, id=1 cobblestone)
+    // Crest waves (lambda=14.0 m, H=0.120 m) + 4% adverse cross-slope on the inner edge
+    for i in 0..210usize {
+        let x0 = 60.0 + (i as f32);
+        let x1 = x0 + 1.0;
+        let env = |x: f32| (((x - 60.0) / 6.0).clamp(0.0, 1.0)) * (((270.0 - x) / 6.0).clamp(0.0, 1.0));
+        let crest = |x: f32| 0.060 * env(x) * (1.0 - (((x - 60.0) / 14.0) * (TAU as f32)).cos());
+        let camber = |x: f32| 0.30 * env(x) * (((x - 60.0) / 35.0) * (TAU as f32)).sin().abs();
+        let y0_in = crest(x0);
+        let y0_out = crest(x0) + camber(x0);
+        let y1_in = crest(x1);
+        let y1_out = crest(x1) + camber(x1);
+        let col = if (i / 2) % 2 == 0 { [108, 102, 94, 255] } else { [92, 86, 80, 255] };
+        push_ground_quad(quads, [x0, y0_in, 420.0], [x1, y1_in, 420.0], [x1, y1_out, 435.0], [x0, y0_out, 435.0], col, Some(1), 1);
+    }
+
+    // 3) East Turn 1 Chatter Apron (`X in [315, 370], Z in [265, 435]`) with radial chatter waves on inner half
+    {
+        let mut z = 265.0f32;
+        while z < 435.0 - 1e-4 {
+            let dz = if (295.0..=405.0).contains(&z) { 0.40f32 } else { 5.0 };
+            let nz = (z + dz).min(435.0);
+            let env = |zv: f32| (((zv - 295.0) / 2.0).clamp(0.0, 1.0)) * (((405.0 - zv) / 2.0).clamp(0.0, 1.0));
+            let ch = |zv: f32| 0.010 * env(zv) * (1.0 - (((zv - 295.0) / 0.80) * (TAU as f32)).cos());
+            // Outer lane (`342.5..370`) flat; inner apex lane (`315..342.5`) chatter-rippled at R_apex
+            push_ground_quad(quads, [315.0, ch(z), z], [328.75, ch(z), z], [328.75, ch(nz), nz], [315.0, ch(nz), nz], [88, 92, 98, 255], Some(17), 1);
+            push_ground_quad(quads, [328.75, ch(z), z], [342.5, ch(z), z], [342.5, ch(nz), nz], [328.75, ch(nz), nz], [88, 92, 98, 255], Some(17), 1);
+            push_ground_quad(quads, [342.5, 0.0, z], [356.25, 0.0, z], [356.25, 0.0, nz], [342.5, 0.0, nz], road, Some(17), 1);
+            push_ground_quad(quads, [356.25, 0.0, z], [370.0, 0.0, z], [370.0, 0.0, nz], [356.25, 0.0, nz], road, Some(17), 1);
+            z = nz;
+        }
+    }
+}
+
+/// 3D Metric Calibration Bay centered at `(-175.0, -390.0)` + 450 m Distance-Marked Launch Straight
+/// (`X in [-210, +290], Z in [-410, -370]`). Non-colliding visual rulers allow exact 1:1 visual checks
+/// of length, width, height, track width, wheelbase, ground clearance, and 50/100/200/402.3 m acceleration.
+fn push_calibration_bay_and_straight(quads: &mut Vec<ProvingGroundQuad>) {
+    let asphalt = [54, 58, 64, 255];
+    push_flat_rect(quads, -210.0, 290.0, -410.0, -370.0, 0.0, asphalt, Some(17));
+
+    let (bx, bz) = (-175.0f32, -390.0f32);
+
+    // 1) Calibration bay floor metric grid (`X in [bx-3.5 .. bx+3.5]`, `Z in [bz-2.5 .. bz+2.5]`)
+    for i in -7..=7 {
+        let off = (i as f32) * 0.5;
+        let is_major = i % 2 == 0;
+        let hw = if i == 0 { 0.035f32 } else if is_major { 0.025 } else { 0.012 };
+        let col = if i == 0 {
+            [250, 204, 21, 255]
+        } else if is_major {
+            [226, 232, 240, 255]
+        } else {
+            [110, 122, 136, 255]
+        };
+        push_ground_quad(
+            quads,
+            [bx + off - hw, 0.012, bz - 2.5],
+            [bx + off + hw, 0.012, bz - 2.5],
+            [bx + off + hw, 0.012, bz + 2.5],
+            [bx + off - hw, 0.012, bz + 2.5],
+            col,
+            None,
+            1,
+        );
+    }
+    for j in -5..=5 {
+        let off = (j as f32) * 0.5;
+        let is_major = j % 2 == 0;
+        let hw = if j == 0 { 0.035f32 } else if is_major { 0.025 } else { 0.012 };
+        let col = if j == 0 {
+            [56, 189, 248, 255]
+        } else if is_major {
+            [226, 232, 240, 255]
+        } else {
+            [110, 122, 136, 255]
+        };
+        push_ground_quad(
+            quads,
+            [bx - 3.5, 0.013, bz + off - hw],
+            [bx + 3.5, 0.013, bz + off - hw],
+            [bx + 3.5, 0.013, bz + off + hw],
+            [bx - 3.5, 0.013, bz + off + hw],
+            col,
+            None,
+            1,
+        );
+    }
+
+    // 2) Side-profile height & length ruler wall behind car at Z = -393.5 (non-colliding)
+    // 8 bands of 0.25 m height up to 2.00 m, with bright contrast at 0.5 m / 1.0 m / 1.5 m / 2.0 m
+    let wall_z = bz - 3.5;
+    for band in 0..8 {
+        let y0 = (band as f32) * 0.25;
+        let col = match band {
+            0 => [44, 48, 56, 255],
+            1 => [234, 179, 8, 255],  // top edge = 0.50 m
+            2 => [52, 58, 68, 255],
+            3 => [239, 68, 68, 255],  // top edge = 1.00 m
+            4 => [44, 48, 56, 255],
+            5 => [56, 189, 248, 255], // top edge = 1.50 m
+            6 => [52, 58, 68, 255],
+            _ => [248, 250, 252, 255], // top edge = 2.00 m
+        };
+        push_wall_quad(
+            quads,
+            [bx - 4.0, y0, wall_z],
+            [bx + 4.0, y0, wall_z],
+            0.25,
+            col,
+            false,
+        );
+    }
+    // Vertical 0.5 m & 1.0 m length ruler posts in front of backdrop wall (`Z = wall_z + 0.05`)
+    for i in -6..=6 {
+        let px = bx + (i as f32) * 0.5;
+        let col = if i == 0 {
+            [250, 204, 21, 255]
+        } else if i % 2 == 0 {
+            [248, 250, 252, 255]
+        } else {
+            [148, 163, 184, 255]
+        };
+        let half = if i % 2 == 0 { 0.025f32 } else { 0.012 };
+        push_wall_quad(
+            quads,
+            [px - half, 0.0, wall_z + 0.04],
+            [px + half, 0.0, wall_z + 0.04],
+            2.05,
+            col,
+            false,
+        );
+    }
+
+    // 3) Rear width & height gate for front-elevation view (`X = bx - 4.5`, non-colliding)
+    // Brackets ±1.0 m (2.0 m car width reference) and ±1.25 m (2.5 m wide gate)
+    let gate_x = bx - 4.5;
+    for &(z_off, col_a, col_b) in &[
+        (-1.0f32, [239, 68, 68, 255], [248, 250, 252, 255]),
+        (1.0f32, [239, 68, 68, 255], [248, 250, 252, 255]),
+        (-1.25f32, [56, 189, 248, 255], [30, 41, 59, 255]),
+        (1.25f32, [56, 189, 248, 255], [30, 41, 59, 255]),
+    ] {
+        for b in 0..4 {
+            let col = if b % 2 == 0 { col_a } else { col_b };
+            push_box_prop(quads, gate_x, (b as f32) * 0.5, bz + z_off, 0.04, 0.5, 0.04, col, false);
+        }
+    }
+    // Crossbars at 1.0 m, 1.5 m, and 2.0 m on the rear width gate
+    for &(y_bar, col) in &[(1.0f32, [239, 68, 68, 255]), (1.5, [56, 189, 248, 255]), (2.0, [248, 250, 252, 255])] {
+        push_box_prop(quads, gate_x, y_bar, bz, 0.03, 0.04, 1.25, col, false);
+    }
+
+    // 4) 450 m Distance-Marked Straight from X = -175 (0 m) to +275 (450 m)
+    for &(dist_m, hw, col) in &[
+        (0.0f32, 0.12f32, [250, 204, 21, 255]),
+        (10.0, 0.08, [148, 163, 184, 255]),
+        (25.0, 0.08, [148, 163, 184, 255]),
+        (50.0, 0.14, [248, 250, 252, 255]),
+        (100.0, 0.18, [56, 189, 248, 255]),
+        (150.0, 0.14, [248, 250, 252, 255]),
+        (200.0, 0.18, [56, 189, 248, 255]),
+        (250.0, 0.14, [248, 250, 252, 255]),
+        (300.0, 0.18, [56, 189, 248, 255]),
+        (350.0, 0.14, [248, 250, 252, 255]),
+        (400.0, 0.14, [248, 250, 252, 255]),
+        (402.336, 0.25, [239, 68, 68, 255]),
+    ] {
+        let mx = bx + dist_m;
+        push_ground_quad(
+            quads,
+            [mx - hw, 0.014, bz - 6.0],
+            [mx + hw, 0.014, bz - 6.0],
+            [mx + hw, 0.014, bz + 6.0],
+            [mx - hw, 0.014, bz + 6.0],
+            col,
+            None,
+            1,
+        );
+        if dist_m >= 49.0 {
+            push_box_prop(quads, mx, 0.0, bz - 6.8, 0.15, 1.8, 0.15, col, false);
+            push_box_prop(quads, mx, 0.0, bz + 6.8, 0.15, 1.8, 0.15, col, false);
+        }
+    }
 }
 
 /// Builds the complete Proving Ground geometry (all 11 M2 perimeter zones + 11 interior zones,
@@ -623,38 +1250,11 @@ pub fn build_proving_ground_geometry() -> ProvingGroundGeometry {
         }
     }
 
-    // 10. Interior Zone: Twist-Ditch Articulation Moguls (X in [-265, -175], Z in [-85, +5])
-    {
-        let mut z = -85.0f32;
-        let mut row = 0usize;
-        while z < 5.0 {
-            let z1 = (z + 15.0).min(5.0);
-            let h_l = if row % 2 == 0 { 0.22f32 } else { 0.0 };
-            let h_r = if row % 2 == 1 { 0.22f32 } else { 0.0 };
-            push_ground_quad(
-                &mut quads,
-                [-265.0, 0.0, z],
-                [-220.0, h_l, z],
-                [-220.0, h_l, z1],
-                [-265.0, 0.0, z1],
-                [88, 84, 78, 255],
-                Some(18),
-                1,
-            );
-            push_ground_quad(
-                &mut quads,
-                [-220.0, h_l, z],
-                [-175.0, h_r, z],
-                [-175.0, h_r, z1],
-                [-220.0, h_l, z1],
-                [88, 84, 78, 255],
-                Some(18),
-                1,
-            );
-            z = z1;
-            row += 1;
-        }
-    }
+    // 10. Interior Suspension Obstacle Courses (Courses A, B, C — exact 20 m non-overlapping grid zones)
+    push_course_a_ride_straight(&mut quads);
+    push_course_b_articulation_loop(&mut quads);
+    push_course_c_rough_handling(&mut quads);
+    push_calibration_bay_and_straight(&mut quads);
 
     // 11. Interior Zone: 10% and 30% Parallel Gradient Test Hills (X in [370, 480], Z in [-110, +90])
     for (x0, x1, grade) in [(370.0f32, 420.0f32, 0.30f32), (430.0f32, 480.0f32, 0.10f32)] {
@@ -771,4 +1371,86 @@ pub fn build_proving_ground_collider() -> WorldCollider {
         }
     }
     WorldCollider::from_triangles("proving-ground".to_string(), tris)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn suspension_obstacle_courses_sample_expected_profiles_without_holes() {
+        let col = build_proving_ground_collider();
+
+        // Course A: Watts speed hump peak at x = -195 + 1.85 = -193.15, z = -447.25 (~0.075 m)
+        let watts = col.sample_ground(-193.15, -447.25, 0.1).expect("watts hump");
+        assert!((watts.height_m - 0.075).abs() < 0.008, "watts={}", watts.height_m);
+
+        // Course A: Speed table flat plateau at x = -131.65, z = -447.25 (~0.090 m)
+        let table = col.sample_ground(-131.65, -447.25, 0.1).expect("speed table");
+        assert!((table.height_m - 0.090).abs() < 0.006, "table={}", table.height_m);
+
+        // Course A: Symmetric washboard peak (~0.030 m at x = -210 + 0.375)
+        let wb = col.sample_ground(-209.625, -454.75, 0.1).expect("washboard");
+        assert!((wb.height_m - 0.030).abs() < 0.005, "washboard={}", wb.height_m);
+
+        // Course B: Twist ditch half-lanes have opposite height (~0.160 m vs ~0.000 m)
+        let td_l = col.sample_ground(-227.5, -43.75, 0.1).expect("twist left");
+        let td_r = col.sample_ground(-227.5, -41.25, 0.1).expect("twist right");
+        assert!(
+            (td_l.height_m - td_r.height_m).abs() > 0.12,
+            "twist diff too small: L={} R={}",
+            td_l.height_m,
+            td_r.height_m
+        );
+
+        // Course B: 100 mm deep square-edge pothole floor
+        let ph = col.sample_ground(-264.6, -131.25, 0.0).expect("pothole");
+        assert!((ph.height_m + 0.100).abs() < 0.006, "pothole={}", ph.height_m);
+
+        // Course B: 125 mm raised kerb slab top
+        let kerb = col.sample_ground(-230.0, -132.25, 0.15).expect("kerb");
+        assert!((kerb.height_m - 0.125).abs() < 0.006, "kerb={}", kerb.height_m);
+
+        // Course C: S-bend crest & West braking washboard
+        let sbend = col.sample_ground(109.0, 427.5, 0.15).expect("sbend");
+        assert!(sbend.height_m > 0.05, "sbend={}", sbend.height_m);
+        let cwb = col.sample_ground(15.0, 350.0, 0.1).expect("course c washboard");
+        assert!(cwb.height_m >= 0.0 && cwb.height_m <= 0.030);
+
+        // Watertight ground check across all 3 zone grids (no gaps)
+        for z in (-469..=-431).step_by(5) {
+            for x in (-289..=289).step_by(10) {
+                assert!(
+                    col.sample_ground(x as f32, z as f32, 0.2).is_some(),
+                    "Course A hole at ({x}, {z})"
+                );
+            }
+        }
+        for z in (-149..=-31).step_by(5) {
+            for x in (-349..=-171).step_by(10) {
+                assert!(
+                    col.sample_ground(x as f32, z as f32, 0.2).is_some(),
+                    "Course B hole at ({x}, {z})"
+                );
+            }
+        }
+        for z in (251..=449).step_by(10) {
+            for x in (-9..=389).step_by(10) {
+                assert!(
+                    col.sample_ground(x as f32, z as f32, 0.5).is_some(),
+                    "Course C hole at ({x}, {z})"
+                );
+            }
+        }
+        // Calibration Bay & 450 m straight (`[-210, +290] x [-410, -370]`)
+        assert!(col.sample_ground(-175.0, -390.0, 0.1).is_some());
+        for z in (-409..=-371).step_by(5) {
+            for x in (-209..=289).step_by(10) {
+                assert!(
+                    col.sample_ground(x as f32, z as f32, 0.2).is_some(),
+                    "Calibration Bay hole at ({x}, {z})"
+                );
+            }
+        }
+    }
 }
