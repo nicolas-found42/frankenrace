@@ -1,0 +1,429 @@
+//! Headless composited UI/UX screenshot harness for Frankenrace Desktop (Metal 3D + Masonry + Vello).
+//!
+//! Renders real composited screenshots offscreen (100% headless & muted, zero OS windows)
+//! across Lab, Garage, Race, overlays, and narrow/wide viewports, pumping Masonry's
+//! `CanvasSizeChanged` action cycle so the Vello HUD and telemetry plots render faithfully.
+//!
+//! Usage:
+//!   cargo run -p frankenrace-app --example ui_capture -- --out-dir <dir>
+
+use std::cell::RefCell;
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+
+use frankenrace_render3d::{FrankenraceRenderer, shared_stage_3d};
+use frankenrace_sim::{InputState, LAB_FIXED_DT};
+use frankenrace_ui::{AppState, PitTab, SharedControl, app_view};
+use masonry::app::{RenderRoot, RenderRootOptions, RenderRootSignal, VisualLayerKind, WindowSizePolicy};
+use masonry::core::{ErasedAction, PointerEvent, PointerInfo, PointerState, PointerType, ScrollDelta, WidgetId};
+use masonry::dpi::PhysicalSize;
+use masonry::imaging::Painter;
+use masonry::imaging::record::{Scene, replay_transformed};
+use masonry::kurbo::{Affine, Rect};
+use masonry::peniko::Color;
+use masonry::theme::default_property_set;
+use xilem::core::{DynMessage, MessageCtx, MessageResult, ProxyError, RawProxy, SendMessage, View, ViewId, ViewPathTracker};
+use xilem::{MasonryRoot, ViewCtx};
+
+#[derive(Debug)]
+struct NoopProxy;
+
+impl RawProxy for NoopProxy {
+    fn send_message(&self, _path: Arc<[ViewId]>, _message: SendMessage) -> Result<(), ProxyError> {
+        Ok(())
+    }
+
+    fn dyn_debug(&self) -> &dyn std::fmt::Debug {
+        self
+    }
+}
+
+fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
+    pollster::block_on(async {
+        let instance =
+            wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+        let adapter = instance
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                power_preference: wgpu::PowerPreference::HighPerformance,
+                compatible_surface: None,
+                force_fallback_adapter: false,
+                apply_limit_buckets: false,
+            })
+            .await
+            .expect("Metal GPU adapter");
+        let want = wgpu::Features::TEXTURE_BINDING_ARRAY
+            | wgpu::Features::SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING;
+        let required_features = adapter.features() & want;
+        let (device, queue) = adapter
+            .request_device(&wgpu::DeviceDescriptor {
+                label: Some("frankenrace-ui-capture-metal"),
+                required_features,
+                required_limits: adapter.limits(),
+                memory_hints: wgpu::MemoryHints::Performance,
+                trace: wgpu::Trace::Off,
+                experimental_features: wgpu::ExperimentalFeatures::disabled(),
+            })
+            .await
+            .expect("Metal GPU device");
+        (adapter, device, queue)
+    })
+}
+
+fn set_viewport_for_state(state: &mut AppState, width: u32, height: u32) {
+    let rail_w = if state.pit_wall_open { 348.0 } else { 0.0 };
+    let bar_h = if state.sim.is_lab_mode() { 34.0 } else { 0.0 };
+    state.window_width = f64::from(width);
+    state.viewport = (
+        (f64::from(width) - rail_w).max(320.0),
+        (f64::from(height) - bar_h).max(240.0),
+    );
+}
+
+fn render_state_to_png(
+    renderer: &mut FrankenraceRenderer,
+    runtime: &Arc<xilem::tokio::runtime::Runtime>,
+    state: &mut AppState,
+    width: u32,
+    height: u32,
+    scroll_rail_y: f64,
+    out_path: &Path,
+) {
+    set_viewport_for_state(state, width, height);
+    state.advance_fixed_frame(1.0 / 60.0);
+
+    let snap = shared_stage_3d()
+        .lock()
+        .expect("stage lock")
+        .latest
+        .clone();
+
+    let actions: Rc<RefCell<Vec<(ErasedAction, WidgetId)>>> = Rc::new(RefCell::new(Vec::new()));
+    let actions_sink = Rc::clone(&actions);
+
+    let mut view_ctx = ViewCtx::new(Arc::new(NoopProxy), Arc::clone(runtime));
+    let mut root_view = MasonryRoot::new(app_view(state));
+    let (initial_root, mut view_state) = root_view.build(&mut view_ctx, state);
+
+    let mut render_root = RenderRoot::new(
+        initial_root.0.new_widget.erased(),
+        move |sig| {
+            if let RenderRootSignal::Action(action, widget_id) = sig {
+                actions_sink.borrow_mut().push((action, widget_id));
+            }
+        },
+        RenderRootOptions {
+            default_properties: default_property_set().into(),
+            use_system_fonts: true,
+            size_policy: WindowSizePolicy::User,
+            size: PhysicalSize::new(width, height),
+            scale_factor: 1.0,
+            test_font: None,
+        },
+    );
+
+    // Pump layout -> CanvasSizeChanged -> rebuild -> redraw so Vello HUD & canvases paint!
+    let mut visual_layers = render_root.redraw().0;
+    for _pass in 0..4 {
+        let batch: Vec<(ErasedAction, WidgetId)> = actions.borrow_mut().drain(..).collect();
+        if batch.is_empty() {
+            break;
+        }
+        let mut need_logic_rebuild = false;
+        let mut need_canvas_rebuild = false;
+        for (action, widget_id) in batch {
+            let Some(path) = view_ctx.get_id_path(widget_id).cloned() else {
+                continue;
+            };
+            let mut msg_ctx = MessageCtx::new(
+                std::mem::take(view_ctx.environment()),
+                path,
+                DynMessage(action),
+            );
+            let res = root_view.message(&mut view_state, &mut msg_ctx, &mut render_root, state);
+            *view_ctx.environment() = msg_ctx.finish().0;
+            match res {
+                MessageResult::Action(()) => need_logic_rebuild = true,
+                MessageResult::RequestRebuild => need_canvas_rebuild = true,
+                MessageResult::Nop | MessageResult::Stale => {}
+            }
+        }
+        if need_logic_rebuild {
+            let next_view = MasonryRoot::new(app_view(state));
+            next_view.rebuild(&root_view, &mut view_state, &mut view_ctx, &mut render_root, state);
+            root_view = next_view;
+        } else if need_canvas_rebuild {
+            root_view.rebuild(&root_view, &mut view_state, &mut view_ctx, &mut render_root, state);
+        }
+        visual_layers = render_root.redraw().0;
+    }
+
+    if scroll_rail_y.abs() > 0.5 && state.pit_wall_open {
+        let mut ps = PointerState::default();
+        ps.position = masonry::dpi::PhysicalPosition::new(
+            f64::from(width) - 160.0,
+            f64::from(height) * 0.5,
+        );
+        let wheel_ev = PointerEvent::Scroll(masonry::core::PointerScrollEvent {
+            pointer: PointerInfo {
+                pointer_id: None,
+                persistent_device_id: None,
+                pointer_type: PointerType::Mouse,
+            },
+            delta: ScrollDelta::PixelDelta(masonry::dpi::PhysicalPosition::new(0.0, scroll_rail_y)),
+            state: ps,
+        });
+        let _ = render_root.handle_pointer_event(wheel_ev);
+        visual_layers = render_root.redraw().0;
+    }
+
+    let root_layer = visual_layers.root_layer().expect("root layer");
+    let VisualLayerKind::Scene(root_scene) = &root_layer.kind else {
+        panic!("expected Scene root layer");
+    };
+
+    let mut composed = Scene::new();
+    {
+        let mut painter = Painter::new(&mut composed);
+        painter.fill_rect(
+            Rect::new(0.0, 0.0, f64::from(width), f64::from(height)),
+            Color::TRANSPARENT,
+        );
+        replay_transformed(root_scene, &mut composed, Affine::IDENTITY);
+    }
+
+    let rgba = renderer
+        .render_composited_rgba8(&snap, &mut composed, width, height)
+        .expect("render composited frame");
+    let img = image::RgbaImage::from_raw(width, height, rgba).expect("rgba image");
+    img.save(out_path).expect("save screenshot");
+    println!("Captured {}", out_path.display());
+}
+
+fn new_headless_state() -> AppState {
+    let control = Arc::new(Mutex::new(SharedControl::default()));
+    let mut state = AppState::new(true, control).expect("AppState");
+    if !state.sim.audio.is_muted() {
+        state.sim.audio.toggle_mute();
+    }
+    state.visual3d.time_of_day_hours = 11.0;
+    state.visual3d.auto_time_cycle = false;
+    state
+}
+
+fn drive_lab_ticks(state: &mut AppState, ticks: usize, throttle: bool, left: bool) {
+    let input = InputState {
+        throttle,
+        left,
+        ..Default::default()
+    };
+    for _ in 0..ticks {
+        state.visual3d.record_fixed_step(&state.sim);
+        let (vw, vh) = state.viewport;
+        state.sim.step_fixed(LAB_FIXED_DT, input, vw.max(320.0), vh.max(240.0));
+    }
+}
+
+fn main() {
+    let mut args = env::args().skip(1);
+    let mut out_dir = PathBuf::from("ui_captures");
+    while let Some(arg) = args.next() {
+        if arg == "--out-dir"
+            && let Some(dir) = args.next()
+        {
+            out_dir = PathBuf::from(dir);
+        }
+    }
+    fs::create_dir_all(&out_dir).expect("create out dir");
+
+    let runtime = Arc::new(xilem::tokio::runtime::Runtime::new().expect("tokio runtime"));
+    let (adapter, device, queue) = create_headless_metal();
+    let mut renderer = FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
+
+    // 1. Lab default (1360x820): BMW M3 driving through proving ground twist/open test
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        set_viewport_for_state(&mut state, 1360, 820);
+        state.sim.start_lab_scenario("susp_twist_ditch_10");
+        drive_lab_ticks(&mut state, 140, false, false);
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("01_lab_default_1360x820.png"),
+        );
+    }
+
+    // 2. Lab active recording state (1360x820)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        set_viewport_for_state(&mut state, 1360, 820);
+        state.sim.start_lab_scenario("low_speed_120mm_kerb");
+        let rec_dir = state.sim.start_lab_recording().ok();
+        drive_lab_ticks(&mut state, 160, false, false);
+        let _ = state.sim.drop_lab_marker();
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("02_lab_recording_1360x820.png"),
+        );
+        let _ = state.sim.stop_lab_recording(false);
+        if let Some(dir) = rec_dir {
+            let _ = fs::remove_dir_all(dir);
+        }
+    }
+
+    // 3. Garage Catalog (1360x820)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Garage);
+        state.visual3d.showroom_scene_id = Some("ss_shibuya".into());
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("03_garage_catalog_1360x820.png"),
+        );
+    }
+
+    // 4. Garage Tuning (1360x820) — baseline scrolls rail to reveal tuning sliders
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Garage);
+        state.visual3d.showroom_scene_id = Some("ss_sanmarco".into());
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            -420.0,
+            &out_dir.join("04_garage_tuning_1360x820.png"),
+        );
+    }
+
+    // 5. Garage Showroom (1360x820)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Garage);
+        state.visual3d.showroom_scene_id = Some("ss_times".into());
+        state.visual3d.orbit_yaw_rad = 1.1;
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("05_garage_showroom_1360x820.png"),
+        );
+    }
+
+    // 6. Race Pit Wall live (1360x820)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Race);
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        state.sim.start_from_grid();
+        set_viewport_for_state(&mut state, 1360, 820);
+        for _ in 0..45 {
+            state.tick_frame();
+        }
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("06_race_pit_wall_1360x820.png"),
+        );
+    }
+
+    // 7. Race Grid overlay (1360x820)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Race);
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("07_race_grid_overlay_1360x820.png"),
+        );
+    }
+
+    // 8. Race Collapsed rail (1360x820)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Race);
+        state.pit_wall_open = false;
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        state.sim.start_from_grid();
+        set_viewport_for_state(&mut state, 1360, 820);
+        for _ in 0..45 {
+            state.tick_frame();
+        }
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("08_race_collapsed_1360x820.png"),
+        );
+    }
+
+    // 9. Narrow Lab viewport (1024x680)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        set_viewport_for_state(&mut state, 1024, 680);
+        drive_lab_ticks(&mut state, 90, true, false);
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1024,
+            680,
+            0.0,
+            &out_dir.join("09_lab_narrow_1024x680.png"),
+        );
+    }
+
+    // 10. Wide Lab viewport (1600x960)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        set_viewport_for_state(&mut state, 1600, 960);
+        state.sim.start_lab_scenario("skidpad_r40");
+        drive_lab_ticks(&mut state, 180, false, false);
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1600,
+            960,
+            0.0,
+            &out_dir.join("10_lab_wide_1600x960.png"),
+        );
+    }
+}
