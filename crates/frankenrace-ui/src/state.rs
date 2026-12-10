@@ -12,7 +12,9 @@ use frankenrace_sim::{
 use masonry::peniko::{Blob, ImageAlphaType, ImageBrush, ImageData, ImageFormat};
 
 pub const PIT_WALL_WIDTH_PX: f64 = 368.0;
-pub const LAB_DOCK_HEIGHT_PX: f64 = 44.0;
+pub const PIT_WALL_OVERLAY_WIDTH_PX: f64 = 340.0;
+pub const PIT_WALL_OVERLAY_BREAKPOINT_PX: f64 = 1280.0;
+pub const LAB_DOCK_HEIGHT_PX: f64 = 60.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
@@ -43,6 +45,7 @@ pub struct SharedControl {
     pub cam_drag_dx: f32,
     pub cam_drag_dy: f32,
     pub cam_scroll_delta: f32,
+    pub window_width: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -506,23 +509,39 @@ impl AppState {
 
         self.sim.poll_lab_report_status();
 
-        let (pending, cam_drag_dx, cam_drag_dy, cam_scroll) =
+        let (pending, cam_drag_dx, cam_drag_dy, cam_scroll, live_win_w) =
             if let Ok(mut guard) = self.control.lock() {
                 self.input = guard.input;
                 let cmds = std::mem::take(&mut guard.commands);
                 let dx = std::mem::take(&mut guard.cam_drag_dx);
                 let dy = std::mem::take(&mut guard.cam_drag_dy);
                 let scroll = std::mem::take(&mut guard.cam_scroll_delta);
-                (cmds, dx, dy, scroll)
+                let ww = guard.window_width;
+                (cmds, dx, dy, scroll, ww)
             } else {
-                (Vec::new(), 0.0, 0.0, 0.0)
+                (Vec::new(), 0.0, 0.0, 0.0, 0.0)
             };
 
+        if live_win_w > 100.0 {
+            self.window_width = live_win_w;
+        }
         if cam_drag_dx.abs() > 1e-4 || cam_drag_dy.abs() > 1e-4 {
-            self.visual3d.apply_camera_drag(cam_drag_dx, cam_drag_dy);
+            if self.active_tab == PitTab::Garage {
+                self.visual3d.orbit_yaw_rad = (self.visual3d.orbit_yaw_rad + cam_drag_dx * 0.006)
+                    .rem_euclid(std::f32::consts::TAU);
+                self.visual3d.orbit_pitch_rad =
+                    (self.visual3d.orbit_pitch_rad + cam_drag_dy * 0.005).clamp(0.06, 1.15);
+            } else {
+                self.visual3d.apply_camera_drag(cam_drag_dx, cam_drag_dy);
+            }
         }
         if cam_scroll.abs() > 1e-4 {
-            self.visual3d.apply_camera_zoom(cam_scroll);
+            if self.active_tab == PitTab::Garage {
+                self.visual3d.orbit_distance_m =
+                    (self.visual3d.orbit_distance_m - cam_scroll * 0.45).clamp(2.4, 14.0);
+            } else {
+                self.visual3d.apply_camera_zoom(cam_scroll);
+            }
         }
 
         for cmd in pending {
@@ -711,11 +730,11 @@ impl AppState {
         self.frame_counter = self.frame_counter.wrapping_add(1);
 
         // Publish immutable 3D render snapshot for shared-device `FrankenraceRenderer`
-        let stage_frac = if self.pit_wall_open {
+        let stage_frac = if !self.pit_wall_open || self.is_rail_overlay() {
+            [0.0, 1.0]
+        } else {
             let total = (vw + PIT_WALL_WIDTH_PX).max(640.0);
             [0.0, (vw / total).clamp(0.4, 0.92) as f32]
-        } else {
-            [0.0, 1.0]
         };
         let showroom_slot = if self.active_tab == PitTab::Garage {
             Some(self.garage_slot)
@@ -758,6 +777,10 @@ impl AppState {
             guard.lab_drag_enabled =
                 self.sim.is_lab_mode() || self.active_tab == PitTab::Garage;
         }
+    }
+
+    pub fn is_rail_overlay(&self) -> bool {
+        self.window_width < PIT_WALL_OVERLAY_BREAKPOINT_PX
     }
 
     /// True when keyboard input should be routed to UI text controls or modals

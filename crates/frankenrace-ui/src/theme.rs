@@ -1,8 +1,12 @@
+use frankenrace_render::format::{draw_chamfered_plate, homologation_colors};
 use masonry::core::{DefaultProperties, PropertySet, PropertyStack, Selector};
+use masonry::imaging::Painter;
+use masonry::imaging::record::Scene;
+use masonry::kurbo::{BezPath, Size, Stroke};
 use masonry::layout::AsUnit;
 use masonry::parley::{FontFamily, FontFamilyName, FontWeight, GenericFamily};
 use masonry::peniko::Color;
-use masonry::properties::types::MainAxisAlignment;
+use masonry::properties::types::{CrossAxisAlignment, MainAxisAlignment};
 use masonry::properties::{
     Background, BorderColor, BorderWidth, CaretColor, CheckmarkColor, CheckmarkStrokeWidth,
     Collapsible, ContentColor, CornerRadius, Padding, PlaceholderColor, SelectionColor, ThumbColor,
@@ -11,73 +15,58 @@ use masonry::properties::{
 use masonry::theme::default_property_set;
 use masonry::widgets::{Button, Checkbox, Label, ScrollBar, Slider, Switch, TextInput};
 use xilem::style::Style as _;
-use xilem::view::{button, flex_col, flex_row, label, sized_box};
-use xilem::WidgetView;
+use xilem::view::{
+    FlexExt as _, button, canvas, flex_col, flex_row, label, sized_box, zstack,
+};
+use xilem::{AnyWidgetView, WidgetView};
 
 use crate::state::AppState;
 
-// Core Obsidian Motorsport Studio Palette
-pub const BG_ROOT: Color = Color::from_rgb8(0x09, 0x0c, 0x12);
-pub const BG_RAIL: Color = Color::from_rgb8(0x0e, 0x13, 0x1c);
-pub const BG_CARD: Color = Color::from_rgb8(0x13, 0x19, 0x26);
-pub const BG_CARD_ELEVATED: Color = Color::from_rgb8(0x17, 0x1f, 0x2f);
-pub const BG_WELL: Color = Color::from_rgb8(0x09, 0x0d, 0x14);
-pub const BG_CONTROL: Color = Color::from_rgb8(0x1a, 0x23, 0x34);
-pub const BG_CONTROL_HOVER: Color = Color::from_rgb8(0x22, 0x2d, 0x42);
-pub const BG_CONTROL_ACTIVE: Color = Color::from_rgb8(0x2a, 0x37, 0x52);
-pub const BG_CONTROL_DISABLED: Color = Color::from_rgb8(0x10, 0x15, 0x1f);
-pub const BG_OVERLAY: Color = Color::from_rgba8(10, 14, 21, 240);
+// Re-export spec color tokens from `frankenrace_render::format`
+pub use frankenrace_render::format::{
+    ACCENT_AMBER, ACCENT_AMBER_BORDER, ACCENT_AMBER_SOFT, ACCENT_AMBER_TEXT, ACCENT_XENON,
+    BG_CONTROL, BG_CONTROL_ACTIVE, BG_CONTROL_DISABLED, BG_CONTROL_HOVER, BG_ELEVATED, BG_PLATE,
+    BG_PLATE_OPAQUE, BG_ROW_ALT, BG_ROW_EVEN, BG_WELL, BORDER_BEVEL_HI, BORDER_BEVEL_LO,
+    BORDER_HAIRLINE, TELEM_COLD, TELEM_OPTIMAL, TELEM_PURPLE, TELEM_REDLINE, TELEM_REDLINE_BORDER,
+    TELEM_REDLINE_SOFT, TEXT_DIM, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
+};
 
-pub const BORDER_SUBTLE: Color = Color::from_rgba8(255, 255, 255, 18);
-pub const BORDER_CARD: Color = Color::from_rgba8(255, 255, 255, 28);
-pub const BORDER_STRONG: Color = Color::from_rgba8(255, 255, 255, 58);
-pub const BORDER_ACCENT: Color = Color::from_rgba8(0, 212, 255, 120);
+// Semantic color aliases (zero cyan; mapped cleanly to amber / xenon / telemetry tokens)
+pub const BG_ROOT: Color = BG_WELL;
+pub const BG_RAIL: Color = Color::from_rgba8(20, 22, 26, 240);
+pub const BG_RAIL_OVERLAY: Color = Color::from_rgba8(20, 22, 26, 228); // <1280px translucent drawer
+pub const BG_OVERLAY: Color = Color::from_rgba8(14, 16, 20, 244);
 
-pub const TEXT_PRIMARY: Color = Color::from_rgb8(0xf1, 0xf5, 0xf9);
-pub const TEXT_SECONDARY: Color = Color::from_rgb8(0xcb, 0xd5, 0xe1);
-pub const TEXT_MUTED: Color = Color::from_rgb8(0x94, 0xa3, 0xb8);
-pub const TEXT_DIM: Color = Color::from_rgb8(0x64, 0x74, 0x8b);
+// Three-Tier Font Stack (Tier 1: Display, Tier 2: UI Controls, Tier 3: Digital VFD Mono)
+pub fn display_font() -> FontFamily<'static> {
+    FontFamily::Source("Barlow Condensed, sans-serif".into())
+}
 
-pub const ACCENT_CYAN: Color = Color::from_rgb8(0x00, 0xd4, 0xff);
-pub const ACCENT_CYAN_SOFT: Color = Color::from_rgba8(0, 212, 255, 26);
-pub const ACCENT_CYAN_BRIGHT: Color = Color::from_rgba8(0, 212, 255, 44);
-pub const ACCENT_CYAN_BORDER: Color = Color::from_rgba8(0, 212, 255, 145);
-
-pub const ACCENT_GOLD: Color = Color::from_rgb8(0xf5, 0xc4, 0x51);
-pub const ACCENT_GOLD_SOFT: Color = Color::from_rgba8(245, 196, 81, 28);
-pub const ACCENT_GOLD_BORDER: Color = Color::from_rgba8(245, 196, 81, 130);
-
-pub const ACCENT_GREEN: Color = Color::from_rgb8(0x38, 0xef, 0x7d);
-pub const ACCENT_GREEN_SOFT: Color = Color::from_rgba8(56, 239, 125, 26);
-pub const ACCENT_GREEN_BORDER: Color = Color::from_rgba8(56, 239, 125, 120);
-
-pub const ACCENT_RED: Color = Color::from_rgb8(0xff, 0x4d, 0x6d);
-pub const ACCENT_RED_SOLID: Color = Color::from_rgb8(0xdc, 0x26, 0x26);
-pub const ACCENT_RED_SOFT: Color = Color::from_rgba8(239, 68, 68, 34);
-pub const ACCENT_RED_BORDER: Color = Color::from_rgba8(239, 68, 68, 150);
-
-pub const FLAG_YELLOW: Color = Color::from_rgb8(0xfb, 0xbf, 0x24);
+pub fn ui_font() -> FontFamily<'static> {
+    FontFamily::Single(FontFamilyName::Generic(GenericFamily::SansSerif))
+}
 
 pub fn mono_font() -> FontFamily<'static> {
     FontFamily::Single(FontFamilyName::Generic(GenericFamily::Monospace))
 }
 
-/// Tree-wide Masonry `DefaultProperties` tuned for the obsidian motorsport studio UI.
+/// Tree-wide Masonry `DefaultProperties` for the mid-2000s machined console UI.
 ///
-/// Replaces Masonry's pure-black disabled buttons, generic dark-grey inputs,
-/// and constantly-visible white scrollbar with subtle dark-glass studio defaults.
+/// Enforces hard 0–2px industrial corners, recessed `#0A0B0D` wells, subtle hairlines,
+/// halogen-amber slider tracks and focus highlights, and auto-collapsing scrollbars.
 pub fn frankenrace_property_set() -> DefaultProperties {
     let mut properties = default_property_set();
 
-    // Auto-collapse scrollbars at rest so a bright bar doesn't bisect the dark cockpit.
     properties.insert::<ScrollBar, _>(Collapsible(true));
 
-    // Refined studio buttons (obsidian slate, crisp hairline borders, non-black disabled).
-    properties.insert::<Button, _>(Padding::from_vh(5.px(), 9.px()));
-    properties.insert::<Button, _>(CornerRadius { radius: 6.px() });
+    // Machined square/2px industrial buttons (never pure-black disabled)
+    properties.insert::<Button, _>(Padding::from_vh(4.px(), 8.px()));
+    properties.insert::<Button, _>(CornerRadius { radius: 2.px() });
     properties.insert::<Button, _>(BorderWidth { width: 1.px() });
     properties.insert::<Button, _>(Background::Color(BG_CONTROL));
-    properties.insert::<Button, _>(BorderColor { color: BORDER_CARD });
+    properties.insert::<Button, _>(BorderColor {
+        color: BORDER_HAIRLINE,
+    });
     {
         let mut stack = PropertyStack::new();
         stack.push_layer(
@@ -85,12 +74,14 @@ pub fn frankenrace_property_set() -> DefaultProperties {
             PropertySet::new()
                 .with(Background::Color(BG_CONTROL_HOVER))
                 .with(BorderColor {
-                    color: BORDER_STRONG,
+                    color: BORDER_BEVEL_HI,
                 }),
         );
         stack.push_layer(
             Selector::new().with_focused(true),
-            BorderColor { color: ACCENT_CYAN },
+            BorderColor {
+                color: ACCENT_AMBER,
+            },
         );
         stack.push_layer(
             Selector::new().with_active(true),
@@ -101,23 +92,25 @@ pub fn frankenrace_property_set() -> DefaultProperties {
             PropertySet::new()
                 .with(Background::Color(BG_CONTROL_DISABLED))
                 .with(BorderColor {
-                    color: BORDER_SUBTLE,
+                    color: BORDER_HAIRLINE,
                 }),
         );
         properties.insert_stack::<Button>(stack);
     }
 
-    // Recessed dark text inputs with cyan focus highlight.
-    properties.insert::<TextInput, _>(Padding::from_vh(6.px(), 10.px()));
-    properties.insert::<TextInput, _>(CornerRadius { radius: 6.px() });
+    // Recessed input wells (`#0A0B0D`, 1px hairline, amber caret & focus)
+    properties.insert::<TextInput, _>(Padding::from_vh(5.px(), 8.px()));
+    properties.insert::<TextInput, _>(CornerRadius { radius: 1.px() });
     properties.insert::<TextInput, _>(BorderWidth { width: 1.px() });
-    properties.insert::<TextInput, _>(BorderColor { color: BORDER_CARD });
+    properties.insert::<TextInput, _>(BorderColor {
+        color: BORDER_HAIRLINE,
+    });
     properties.insert::<TextInput, _>(PlaceholderColor::new(TEXT_DIM));
     properties.insert::<TextInput, _>(CaretColor {
-        color: ACCENT_CYAN,
+        color: ACCENT_AMBER,
     });
     properties.insert::<TextInput, _>(SelectionColor {
-        color: ACCENT_CYAN_BRIGHT,
+        color: ACCENT_AMBER_SOFT,
     });
     properties.insert::<TextInput, _>(Background::Color(BG_WELL));
     {
@@ -128,7 +121,9 @@ pub fn frankenrace_property_set() -> DefaultProperties {
         );
         stack.push_layer(
             Selector::new().with_focused(true),
-            BorderColor { color: ACCENT_CYAN },
+            BorderColor {
+                color: ACCENT_AMBER,
+            },
         );
         stack.push_layer(
             Selector::new().with_disabled(true),
@@ -137,41 +132,47 @@ pub fn frankenrace_property_set() -> DefaultProperties {
         properties.insert_stack::<TextInput>(stack);
     }
 
-    // Sliders: cyan precision track + clean light thumb.
-    properties.insert::<Slider, _>(TrackThickness(4.px()));
+    // Precision sliders: flat ruler-like track + sharp halogen-amber marker thumb
+    properties.insert::<Slider, _>(TrackThickness(3.px()));
     properties.insert::<Slider, _>(TrackColor {
-        active: ACCENT_CYAN,
-        inactive: BG_CONTROL,
+        active: ACCENT_AMBER,
+        inactive: BORDER_HAIRLINE,
     });
-    properties.insert::<Slider, _>(ThumbColor(TEXT_PRIMARY));
-    properties.insert::<Slider, _>(ThumbRadius(6.5.px()));
+    properties.insert::<Slider, _>(ThumbColor(ACCENT_AMBER));
+    properties.insert::<Slider, _>(ThumbRadius(4.5.px()));
     {
         let mut stack = PropertyStack::new();
         stack.push_layer(
             Selector::new().with_hovered(true),
-            ThumbColor(ACCENT_CYAN),
+            ThumbColor(ACCENT_XENON),
         );
         properties.insert_stack::<Slider>(stack);
     }
 
-    // Checkboxes & switches
-    properties.insert::<Checkbox, _>(CornerRadius { radius: 4.px() });
+    // Industrial 1px-square checkboxes
+    properties.insert::<Checkbox, _>(CornerRadius { radius: 1.px() });
     properties.insert::<Checkbox, _>(BorderWidth { width: 1.px() });
     properties.insert::<Checkbox, _>(Background::Color(BG_WELL));
     properties.insert::<Checkbox, _>(BorderColor {
-        color: BORDER_STRONG,
+        color: BORDER_BEVEL_HI,
     });
     properties.insert::<Checkbox, _>(CheckmarkStrokeWidth { width: 2.0 });
-    properties.insert::<Checkbox, _>(CheckmarkColor { color: ACCENT_CYAN });
+    properties.insert::<Checkbox, _>(CheckmarkColor {
+        color: ACCENT_AMBER,
+    });
     {
         let mut stack = PropertyStack::new();
         stack.push_layer(
             Selector::new().with_hovered(true),
-            BorderColor { color: ACCENT_CYAN },
+            BorderColor {
+                color: ACCENT_AMBER,
+            },
         );
         stack.push_layer(
             Selector::new().with_focused(true),
-            BorderColor { color: ACCENT_CYAN },
+            BorderColor {
+                color: ACCENT_AMBER,
+            },
         );
         stack.push_layer(
             Selector::new().with_active(true),
@@ -187,12 +188,14 @@ pub fn frankenrace_property_set() -> DefaultProperties {
     }
 
     properties.insert::<Switch, _>(Background::Color(BG_CONTROL));
-    properties.insert::<Switch, _>(BorderColor { color: BORDER_CARD });
+    properties.insert::<Switch, _>(BorderColor {
+        color: BORDER_HAIRLINE,
+    });
     {
         let mut stack = PropertyStack::new();
         stack.push_layer(
             Selector::classes(&["#toggled"]),
-            Background::Color(ACCENT_CYAN),
+            Background::Color(ACCENT_AMBER),
         );
         stack.push_layer(
             Selector::new().with_disabled(true),
@@ -201,7 +204,6 @@ pub fn frankenrace_property_set() -> DefaultProperties {
         properties.insert_stack::<Switch>(stack);
     }
 
-    // Readable disabled label color
     properties.insert::<Label, _>(ContentColor::new(TEXT_PRIMARY));
     {
         let mut stack = PropertyStack::new();
@@ -215,31 +217,151 @@ pub fn frankenrace_property_set() -> DefaultProperties {
     properties
 }
 
-pub fn section_heading(text: impl Into<String>) -> impl WidgetView<AppState> {
-    label(text.into())
-        .text_size(10.5)
-        .weight(FontWeight::EXTRA_BOLD)
-        .color(ACCENT_CYAN)
+/// Full-width 24px gunmetal section bar (`#1F2229`, 3px left amber stripe, uppercase bold label).
+/// Replaces nested rounded cards across the Pit Wall rail.
+pub fn section_bar(
+    title: impl Into<String>,
+    right_note: Option<String>,
+) -> impl WidgetView<AppState> {
+    let right_view = right_note.map(|txt| {
+        label(txt)
+            .text_size(10.0)
+            .font(mono_font())
+            .color(TEXT_MUTED)
+    });
+    sized_box(
+        flex_row((
+            sized_box(label(""))
+                .width(3.px())
+                .height(24.px())
+                .background_color(ACCENT_AMBER),
+            flex_row((
+                label(title.into().to_ascii_uppercase())
+                    .text_size(11.0)
+                    .font(ui_font())
+                    .weight(FontWeight::BOLD)
+                    .color(TEXT_PRIMARY),
+                right_view,
+            ))
+            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .padding(Padding::from_vh(0.px(), 8.px()))
+            .flex(1.0),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Center),
+    )
+    .height(24.px())
+    .background_color(BG_ELEVATED)
+    .border(BORDER_HAIRLINE, 1.px())
+    .corner_radius(0.px())
 }
 
-pub fn section_header(
-    title: impl Into<String>,
-    badge: Option<(&'static str, Color, Color, Color)>,
+/// 1px flush horizontal section divider (`#2C3038`).
+pub fn hairline_divider() -> impl WidgetView<AppState> {
+    sized_box(label(""))
+        .height(1.px())
+        .background_color(BORDER_HAIRLINE)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChevronDir {
+    Left,
+    Right,
+    Down,
+}
+
+/// Crisp geometric Vello vector chevron/triangle (never falls back to missing-glyph tofu boxes).
+pub fn vector_chevron(
+    dir: ChevronDir,
+    size_px: f64,
+    color: Color,
+) -> impl WidgetView<AppState> + use<> {
+    sized_box(
+        canvas(move |_state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
+            let mut painter = Painter::new(scene);
+            let cx = size.width * 0.5;
+            let cy = size.height * 0.5;
+            let r = (size.width.min(size.height) * 0.34).max(2.0);
+            let mut p = BezPath::new();
+            match dir {
+                ChevronDir::Right => {
+                    p.move_to((cx - r * 0.55, cy - r * 0.85));
+                    p.line_to((cx + r * 0.65, cy));
+                    p.line_to((cx - r * 0.55, cy + r * 0.85));
+                    p.close_path();
+                }
+                ChevronDir::Left => {
+                    p.move_to((cx + r * 0.55, cy - r * 0.85));
+                    p.line_to((cx - r * 0.65, cy));
+                    p.line_to((cx + r * 0.55, cy + r * 0.85));
+                    p.close_path();
+                }
+                ChevronDir::Down => {
+                    p.move_to((cx - r * 0.85, cy - r * 0.45));
+                    p.line_to((cx + r * 0.85, cy - r * 0.45));
+                    p.line_to((cx, cy + r * 0.65));
+                    p.close_path();
+                }
+            }
+            painter.fill(&p, color).draw();
+            let _ = Stroke::new(1.0);
+        })
+        .alt_text("Directional vector chevron"),
+    )
+    .dims((size_px.px(), size_px.px()))
+}
+
+/// Compact square/rectangular icon button containing a crisp geometric vector chevron.
+pub fn chevron_button(
+    dir: ChevronDir,
+    disabled: bool,
+    on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
-    flex_row((
-        section_heading(title),
-        badge.map(|(txt, bg, border, fg)| status_badge(txt, bg, border, fg)),
-    ))
-    .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-    .cross_axis_alignment(masonry::properties::types::CrossAxisAlignment::Center)
+    let fg = if disabled { TEXT_DIM } else { TEXT_PRIMARY };
+    button(vector_chevron(dir, 11.0, fg), on_click)
+        .disabled(disabled)
+        .padding(Padding::from_vh(4.px(), 6.px()))
+        .background_color(if disabled {
+            BG_CONTROL_DISABLED
+        } else {
+            BG_CONTROL
+        })
+        .border(BORDER_HAIRLINE, 1.px())
+        .corner_radius(1.px())
+}
+
+/// Rectangular 2px-radius 42px metallic donor homologation decal (`GT4`, `GT1`, `MC3`, `MCLA`, `FR2`).
+pub fn homologation_stamp(game_short: &str) -> impl WidgetView<AppState> {
+    let code = game_short.trim().to_ascii_uppercase();
+    let (bg, border, fg) = homologation_colors(&code);
+    sized_box(
+        flex_row((label(code)
+            .text_size(9.5)
+            .font(ui_font())
+            .weight(FontWeight::EXTRA_BOLD)
+            .color(fg),))
+        .main_axis_alignment(MainAxisAlignment::Center)
+        .cross_axis_alignment(CrossAxisAlignment::Center),
+    )
+    .dims((42.px(), 18.px()))
+    .background_color(bg)
+    .border(border, 1.px())
+    .corner_radius(2.px())
 }
 
 pub fn body_text(text: impl Into<String>) -> impl WidgetView<AppState> {
-    label(text.into()).text_size(12.0).color(TEXT_PRIMARY)
+    label(text.into())
+        .text_size(12.5)
+        .font(ui_font())
+        .weight(FontWeight::MEDIUM)
+        .color(TEXT_PRIMARY)
 }
 
 pub fn muted_text(text: impl Into<String>) -> impl WidgetView<AppState> {
-    label(text.into()).text_size(11.0).color(TEXT_MUTED)
+    label(text.into())
+        .text_size(11.0)
+        .font(ui_font())
+        .color(TEXT_MUTED)
 }
 
 pub fn mono_text(text: impl Into<String>, color: Color) -> impl WidgetView<AppState> {
@@ -249,6 +371,7 @@ pub fn mono_text(text: impl Into<String>, color: Color) -> impl WidgetView<AppSt
         .color(color)
 }
 
+/// Hard-edged 2px industrial telemetry badge (no oversized rounded pills).
 pub fn status_badge(
     text: impl Into<String>,
     bg: Color,
@@ -262,99 +385,204 @@ pub fn status_badge(
             .weight(FontWeight::BOLD)
             .color(fg),
     )
-    .padding(Padding::from_vh(2.px(), 6.px()))
+    .padding(Padding::from_vh(2.px(), 5.px()))
     .background_color(bg)
     .border(border, 1.px())
-    .corner_radius(4.px())
+    .corner_radius(1.px())
 }
 
-pub fn card_box<V: WidgetView<AppState>>(child: V) -> impl WidgetView<AppState> {
-    sized_box(child)
-        .padding(Padding::all(10.px()))
-        .background_color(BG_CARD)
-        .border(BORDER_SUBTLE, 1.px())
-        .corner_radius(8.px())
-}
-
+/// Recessed well container (`#0A0B0D`, 0px corners, 1px hairline).
 pub fn well_box<V: WidgetView<AppState>>(child: V) -> impl WidgetView<AppState> {
     sized_box(child)
-        .padding(Padding::all(8.px()))
+        .padding(Padding::all(6.px()))
         .background_color(BG_WELL)
-        .border(BORDER_SUBTLE, 1.px())
-        .corner_radius(6.px())
+        .border(BORDER_HAIRLINE, 1.px())
+        .corner_radius(0.px())
 }
 
-pub fn metric_tile(
+/// Flush 45° chamfered smoked-asphalt plate backed by Vello CRT scanlines & 1px directional bevels.
+pub fn chamfered_plate<V: WidgetView<AppState> + 'static>(
+    cut: f64,
+    with_scanlines: bool,
+    child: V,
+) -> impl WidgetView<AppState> {
+    zstack((
+        canvas(
+            move |_state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
+                let mut painter = Painter::new(scene);
+                draw_chamfered_plate(
+                    &mut painter,
+                    0.5,
+                    0.5,
+                    (size.width - 1.0).max(1.0),
+                    (size.height - 1.0).max(1.0),
+                    cut,
+                    BG_PLATE,
+                    BORDER_BEVEL_HI,
+                    BORDER_BEVEL_LO,
+                    with_scanlines,
+                );
+            },
+        )
+        .alt_text("Chamfered smoked-asphalt console plate"),
+        child,
+    ))
+}
+
+/// Horizontal hairline-separated spec strip (`252 kW | 1,570 kg | RWD | 6MT`), zero middle dots.
+pub fn spec_hairline_strip(items: &[String]) -> impl WidgetView<AppState> + use<> {
+    let mut children: Vec<Box<AnyWidgetView<AppState>>> = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        if i > 0 {
+            children.push(Box::new(
+                sized_box(label(""))
+                    .dims((1.px(), 11.px()))
+                    .background_color(BORDER_HAIRLINE),
+            ));
+        }
+        children.push(Box::new(
+            label(item.clone())
+                .text_size(10.5)
+                .font(mono_font())
+                .weight(FontWeight::BOLD)
+                .color(TEXT_SECONDARY),
+        ));
+    }
+    flex_row(children)
+        .cross_axis_alignment(CrossAxisAlignment::Center)
+        .gap(6.px())
+}
+
+/// Borderless VFD digital readout column used inside a unified 4-col strip.
+pub fn vfd_cell(
     title: impl Into<String>,
     value: impl Into<String>,
     value_color: Color,
 ) -> impl WidgetView<AppState> {
-    sized_box(
-        flex_col((
-            label(title.into())
-                .text_size(9.0)
-                .weight(FontWeight::BOLD)
-                .color(TEXT_DIM),
-            label(value.into())
-                .text_size(13.5)
-                .font(mono_font())
-                .weight(FontWeight::BOLD)
-                .color(value_color),
-        ))
-        .cross_axis_alignment(masonry::properties::types::CrossAxisAlignment::Start)
-        .gap(2.px()),
-    )
-    .padding(Padding::from_vh(6.px(), 8.px()))
-    .background_color(BG_WELL)
-    .border(BORDER_SUBTLE, 1.px())
-    .corner_radius(6.px())
+    flex_col((
+        label(title.into())
+            .text_size(9.0)
+            .font(ui_font())
+            .weight(FontWeight::BOLD)
+            .color(TEXT_MUTED),
+        label(value.into())
+            .text_size(14.5)
+            .font(mono_font())
+            .weight(FontWeight::BOLD)
+            .color(value_color),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Center)
+    .gap(1.px())
 }
 
-/// Segmented navigation tab button (uses visual active glow, never `.disabled(true)`).
-pub fn tab_button(
-    title: impl Into<String>,
+/// Flush 26px/28px striped list row; active state fills solid Halogen Amber (`#FFB000`) with `#0B0C0E` text.
+pub fn console_row_button<V: WidgetView<AppState> + 'static>(
     active: bool,
+    alt_stripe: bool,
+    height_px: f64,
+    content: V,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
-    let fg = if active { ACCENT_CYAN } else { TEXT_MUTED };
     let bg = if active {
-        ACCENT_CYAN_SOFT
+        ACCENT_AMBER
+    } else if alt_stripe {
+        BG_ROW_ALT
     } else {
-        Color::TRANSPARENT
+        BG_ROW_EVEN
     };
     let border = if active {
-        ACCENT_CYAN_BORDER
+        ACCENT_AMBER
     } else {
-        Color::TRANSPARENT
+        BORDER_HAIRLINE
     };
-    button(
-        label(title.into())
-            .text_size(12.0)
-            .weight(if active {
-                FontWeight::BOLD
-            } else {
-                FontWeight::MEDIUM
-            })
-            .color(fg),
-        on_click,
+    sized_box(
+        button(content, on_click)
+            .padding(Padding::from_vh(2.px(), 8.px()))
+            .background_color(bg)
+            .border(border, 1.px())
+            .corner_radius(0.px()),
     )
-    .padding(Padding::from_vh(6.px(), 8.px()))
-    .background_color(bg)
-    .border(border, 1.px())
-    .corner_radius(6.px())
+    .height(height_px.px())
 }
 
-/// Compact filter/mode pill button with unambiguous cyan selection state.
-pub fn pill_button(
+/// Top-level `LAB | GARAGE | RACE` 36px metallic tab with solid 3px amber underline when active.
+pub fn mode_tab_button(
     title: impl Into<String>,
     active: bool,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
-    pill_button_dis(title, active, false, on_click)
+    let title_str = title.into().to_ascii_uppercase();
+    let fg = if active { TEXT_PRIMARY } else { TEXT_MUTED };
+    let bg = if active { BG_ELEVATED } else { BG_WELL };
+    let bar_col = if active {
+        ACCENT_AMBER
+    } else {
+        BORDER_HAIRLINE
+    };
+    sized_box(
+        flex_col((
+            button(
+                label(title_str)
+                    .text_size(11.5)
+                    .font(display_font())
+                    .weight(FontWeight::BOLD)
+                    .color(fg),
+                on_click,
+            )
+            .padding(Padding::from_vh(4.px(), 6.px()))
+            .background_color(bg)
+            .border(Color::TRANSPARENT, 0.px())
+            .corner_radius(0.px())
+            .flex(1.0),
+            sized_box(label(""))
+                .height(3.px())
+                .background_color(bar_col),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .gap(0.px()),
+    )
+    .height(36.px())
 }
 
-/// Filter/stepper pill button supporting explicit disabled state without pure-black collapse.
-pub fn pill_button_dis(
+/// Compact underlined micro-tab (`All | Susp | Handle | Accel | Spots` or Garage sub-tabs).
+pub fn micro_tab_button(
+    title: impl Into<String>,
+    active: bool,
+    on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
+) -> impl WidgetView<AppState> {
+    let fg = if active { ACCENT_AMBER } else { TEXT_MUTED };
+    let bar_col = if active {
+        ACCENT_AMBER
+    } else {
+        Color::TRANSPARENT
+    };
+    flex_col((
+        button(
+            label(title.into())
+                .text_size(10.5)
+                .font(ui_font())
+                .weight(if active {
+                    FontWeight::BOLD
+                } else {
+                    FontWeight::MEDIUM
+                })
+                .color(fg),
+            on_click,
+        )
+        .padding(Padding::from_vh(3.px(), 4.px()))
+        .background_color(if active { BG_ELEVATED } else { Color::TRANSPARENT })
+        .border(Color::TRANSPARENT, 0.px())
+        .corner_radius(0.px()),
+        sized_box(label(""))
+            .height(2.px())
+            .background_color(bar_col),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+    .gap(0.px())
+}
+
+/// Recessed machined button with clean 1px bevel (`0px–2px` industrial corners).
+pub fn console_button(
     title: impl Into<String>,
     active: bool,
     disabled: bool,
@@ -363,27 +591,26 @@ pub fn pill_button_dis(
     let fg = if disabled {
         TEXT_DIM
     } else if active {
-        ACCENT_CYAN
+        ACCENT_AMBER_TEXT
     } else {
-        TEXT_SECONDARY
+        TEXT_PRIMARY
     };
     let bg = if disabled {
         BG_CONTROL_DISABLED
     } else if active {
-        ACCENT_CYAN_SOFT
+        ACCENT_AMBER
     } else {
-        BG_WELL
+        BG_CONTROL
     };
-    let border = if disabled {
-        BORDER_SUBTLE
-    } else if active {
-        ACCENT_CYAN_BORDER
+    let border = if active {
+        ACCENT_AMBER
     } else {
-        BORDER_SUBTLE
+        BORDER_HAIRLINE
     };
     button(
         label(title.into())
             .text_size(10.5)
+            .font(ui_font())
             .weight(if active {
                 FontWeight::BOLD
             } else {
@@ -396,52 +623,71 @@ pub fn pill_button_dis(
     .padding(Padding::from_vh(4.px(), 7.px()))
     .background_color(bg)
     .border(border, 1.px())
-    .corner_radius(5.px())
+    .corner_radius(1.px())
 }
 
-/// Primary high-emphasis CTA button (e.g., Drive in Lab, Start Race, Box This Lap).
+pub fn pill_button(
+    title: impl Into<String>,
+    active: bool,
+    on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
+) -> impl WidgetView<AppState> {
+    console_button(title, active, false, on_click)
+}
+
+pub fn pill_button_dis(
+    title: impl Into<String>,
+    active: bool,
+    disabled: bool,
+    on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
+) -> impl WidgetView<AppState> {
+    console_button(title, active, disabled, on_click)
+}
+
+/// Solid Halogen Amber primary CTA (`#FFB000` fill, `#0A0B0D` bold uppercase text).
 pub fn primary_button(
     title: impl Into<String>,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
     button(
-        label(title.into())
-            .text_size(11.5)
-            .weight(FontWeight::BOLD)
-            .color(TEXT_PRIMARY),
+        label(title.into().to_ascii_uppercase())
+            .text_size(11.0)
+            .font(display_font())
+            .weight(FontWeight::BLACK)
+            .color(ACCENT_AMBER_TEXT),
         on_click,
     )
-    .padding(Padding::from_vh(6.px(), 10.px()))
-    .background_color(ACCENT_CYAN_BRIGHT)
-    .border(ACCENT_CYAN_BORDER, 1.px())
-    .corner_radius(6.px())
+    .padding(Padding::from_vh(5.px(), 10.px()))
+    .background_color(ACCENT_AMBER)
+    .border(ACCENT_XENON, 1.px())
+    .corner_radius(1.px())
 }
 
-/// Recording toggle CTA with crimson live state vs crimson-accented armed state.
+/// Recording toggle CTA with crimson live state vs recessed gunmetal armed state.
 pub fn record_button(
     recording: bool,
     title: impl Into<String>,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
     let (bg, border, fg) = if recording {
-        (ACCENT_RED_SOLID, ACCENT_RED, TEXT_PRIMARY)
+        (TELEM_REDLINE, ACCENT_XENON, Color::WHITE)
     } else {
-        (ACCENT_RED_SOFT, ACCENT_RED_BORDER, ACCENT_RED)
+        (TELEM_REDLINE_SOFT, TELEM_REDLINE_BORDER, TELEM_REDLINE)
     };
     button(
         label(title.into())
-            .text_size(11.0)
+            .text_size(10.5)
+            .font(ui_font())
             .weight(FontWeight::EXTRA_BOLD)
             .color(fg),
         on_click,
     )
-    .padding(Padding::from_vh(5.px(), 9.px()))
+    .padding(Padding::from_vh(4.px(), 8.px()))
     .background_color(bg)
     .border(border, 1.px())
-    .corner_radius(6.px())
+    .corner_radius(1.px())
 }
 
-/// Subtle quiet utility button (Hide, Clear, Reset, directional steppers).
+/// Quiet utility square/micro button (`[-]`, `[+]`, `Clear`, header icons).
 pub fn ghost_button(
     title: impl Into<String>,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
@@ -449,48 +695,77 @@ pub fn ghost_button(
     button(
         label(title.into())
             .text_size(10.5)
+            .font(ui_font())
             .weight(FontWeight::MEDIUM)
-            .color(TEXT_MUTED),
+            .color(TEXT_SECONDARY),
         on_click,
     )
-    .padding(Padding::from_vh(4.px(), 8.px()))
-    .background_color(Color::TRANSPARENT)
-    .border(BORDER_SUBTLE, 1.px())
-    .corner_radius(5.px())
+    .padding(Padding::from_vh(3.px(), 7.px()))
+    .background_color(BG_WELL)
+    .border(BORDER_HAIRLINE, 1.px())
+    .corner_radius(1.px())
 }
 
-/// Full-width collapsible disclosure header button with `▾` / `▸` and right summary.
+/// Full-width 24px gunmetal disclosure bar (geometric vector chevron + 3px amber left stripe).
 pub fn collapsible_bar(
     title: impl Into<String>,
     summary: impl Into<String>,
     open: bool,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
-    let prefix = if open { "▾" } else { "▸" };
-    let title_str = format!("{prefix}  {}", title.into());
+    let title_str = title.into().to_ascii_uppercase();
     let summary_str = summary.into();
-    button(
+    let chevron_dir = if open {
+        ChevronDir::Down
+    } else {
+        ChevronDir::Right
+    };
+    let chevron_col = if open { ACCENT_AMBER } else { TEXT_MUTED };
+    sized_box(
         flex_row((
-            label(title_str)
-                .text_size(10.5)
-                .weight(FontWeight::EXTRA_BOLD)
-                .color(if open { ACCENT_CYAN } else { TEXT_SECONDARY }),
-            label(summary_str)
-                .text_size(10.0)
-                .font(mono_font())
-                .color(TEXT_MUTED),
+            sized_box(label(""))
+                .width(3.px())
+                .height(24.px())
+                .background_color(if open {
+                    ACCENT_AMBER
+                } else {
+                    BORDER_HAIRLINE
+                }),
+            button(
+                flex_row((
+                    flex_row((
+                        vector_chevron(chevron_dir, 9.0, chevron_col),
+                        label(title_str)
+                            .text_size(10.5)
+                            .font(ui_font())
+                            .weight(FontWeight::BOLD)
+                            .color(if open { TEXT_PRIMARY } else { TEXT_SECONDARY }),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(5.px()),
+                    label(summary_str)
+                        .text_size(10.0)
+                        .font(mono_font())
+                        .color(if open { ACCENT_AMBER } else { TEXT_MUTED }),
+                ))
+                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+                .cross_axis_alignment(CrossAxisAlignment::Center),
+                on_click,
+            )
+            .padding(Padding::from_vh(3.px(), 8.px()))
+            .background_color(if open { BG_ELEVATED } else { BG_PLATE_OPAQUE })
+            .border(Color::TRANSPARENT, 0.px())
+            .corner_radius(0.px())
+            .flex(1.0),
         ))
-        .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-        .cross_axis_alignment(masonry::properties::types::CrossAxisAlignment::Center),
-        on_click,
+        .cross_axis_alignment(CrossAxisAlignment::Center),
     )
-    .padding(Padding::from_vh(6.px(), 8.px()))
-    .background_color(if open { BG_CARD_ELEVATED } else { BG_WELL })
-    .border(if open { BORDER_CARD } else { BORDER_SUBTLE }, 1.px())
-    .corner_radius(6.px())
+    .height(24.px())
+    .border(BORDER_HAIRLINE, 1.px())
+    .corner_radius(0.px())
 }
 
-/// Transport dock button with tiny bordered keycap badge + crisp label.
+/// Transport button with dark beveled keycap badge + crisp label.
 pub fn keycap_button(
     key: &'static str,
     title: impl Into<String>,
@@ -501,37 +776,38 @@ pub fn keycap_button(
     let fg = if disabled {
         TEXT_DIM
     } else if active {
-        ACCENT_CYAN
+        ACCENT_AMBER_TEXT
     } else {
         TEXT_PRIMARY
     };
     let bg = if active {
-        ACCENT_CYAN_SOFT
+        ACCENT_AMBER
     } else if disabled {
         BG_CONTROL_DISABLED
     } else {
         BG_CONTROL
     };
     let border = if active {
-        ACCENT_CYAN_BORDER
+        ACCENT_AMBER
     } else {
-        BORDER_SUBTLE
+        BORDER_HAIRLINE
     };
     button(
         flex_row((
             sized_box(
                 label(key)
-                    .text_size(9.5)
+                    .text_size(9.0)
                     .font(mono_font())
                     .weight(FontWeight::BOLD)
-                    .color(if disabled { TEXT_DIM } else { ACCENT_GOLD }),
+                    .color(if disabled { TEXT_DIM } else { ACCENT_AMBER }),
             )
             .padding(Padding::from_vh(1.px(), 4.px()))
             .background_color(BG_WELL)
-            .border(BORDER_CARD, 1.px())
-            .corner_radius(3.px()),
+            .border(BORDER_BEVEL_HI, 1.px())
+            .corner_radius(1.px()),
             label(title.into())
-                .text_size(11.0)
+                .text_size(10.5)
+                .font(ui_font())
                 .weight(if active {
                     FontWeight::BOLD
                 } else {
@@ -539,13 +815,13 @@ pub fn keycap_button(
                 })
                 .color(fg),
         ))
-        .cross_axis_alignment(masonry::properties::types::CrossAxisAlignment::Center)
+        .cross_axis_alignment(CrossAxisAlignment::Center)
         .gap(5.px()),
         on_click,
     )
     .disabled(disabled)
-    .padding(Padding::from_vh(4.px(), 7.px()))
+    .padding(Padding::from_vh(3.px(), 6.px()))
     .background_color(bg)
     .border(border, 1.px())
-    .corner_radius(6.px())
+    .corner_radius(1.px())
 }

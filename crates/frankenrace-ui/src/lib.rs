@@ -8,7 +8,7 @@ pub mod theme;
 
 use std::time::Duration;
 
-use frankenrace_render::render_hud_overlay;
+use frankenrace_render::{HudMode, HudRenderOptions, render_hud_overlay_with_options};
 use masonry::imaging::record::Scene;
 use masonry::kurbo::Size;
 use masonry::layout::{AsUnit, UnitPoint};
@@ -22,67 +22,115 @@ use xilem::view::{
     FlexExt as _, ZStackExt as _, button, canvas, flex_col, flex_row, label, sized_box, task_raw,
     zstack,
 };
-use xilem::WidgetView;
+use xilem::{AnyWidgetView, WidgetView};
 
 use crate::lab_panel::lab_bottom_bar;
-use crate::overlays::{grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay};
+use crate::overlays::{
+    dealership_banner_overlay, grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay,
+};
 use crate::pit_wall::pit_wall_rail;
-use crate::theme::{ACCENT_CYAN_BORDER, BG_OVERLAY, TEXT_PRIMARY, mono_font};
+use crate::theme::{
+    ACCENT_AMBER, ChevronDir, TEXT_PRIMARY, chamfered_plate, display_font, vector_chevron,
+};
 
 pub use state::{
-    AppState, GarageSubTab, KeyCommand, LAB_DOCK_HEIGHT_PX, LabScenarioFilter, PIT_WALL_WIDTH_PX,
-    PitTab, SharedControl,
+    AppState, GarageSubTab, KeyCommand, LAB_DOCK_HEIGHT_PX, LabScenarioFilter,
+    PIT_WALL_OVERLAY_BREAKPOINT_PX, PIT_WALL_OVERLAY_WIDTH_PX, PIT_WALL_WIDTH_PX, PitTab,
+    SharedControl,
 };
 
 pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
     let grid = grid_sheet_overlay(state);
     let result = result_sheet_overlay(state);
     let replay_bar = replay_controls_overlay(state);
+    let dealership_banner = dealership_banner_overlay(state);
     let pit_wall_open = state.pit_wall_open;
+    let is_overlay_rail = state.is_rail_overlay();
+    let active_tab = state.active_tab;
+    let hide_tach_cluster = active_tab == PitTab::Lab && state.lab_open_telemetry;
+
+    let drawer_pill_top = if active_tab == PitTab::Garage {
+        76.px()
+    } else {
+        94.px()
+    };
 
     let drawer_pill = (!pit_wall_open).then(|| {
         sized_box(
-            sized_box(
+            sized_box(chamfered_plate(
+                8.0,
+                true,
                 button(
-                    label("● Studio [Tab]")
-                        .text_size(11.5)
-                        .font(mono_font())
-                        .weight(FontWeight::BOLD)
-                        .color(TEXT_PRIMARY),
+                    flex_row((
+                        vector_chevron(ChevronDir::Left, 9.0, ACCENT_AMBER),
+                        label("PIT WALL [TAB]")
+                            .text_size(11.0)
+                            .font(display_font())
+                            .weight(FontWeight::BOLD)
+                            .color(ACCENT_AMBER),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(5.px()),
                     |state: &mut AppState| {
                         state.pit_wall_open = true;
                     },
                 )
-                .padding(Padding::from_vh(5.px(), 10.px()))
-                .background_color(BG_OVERLAY)
-                .border(ACCENT_CYAN_BORDER, 1.px())
-                .corner_radius(7.px()),
-            )
-            .dims((132.px(), 30.px())),
+                .padding(Padding::from_vh(4.px(), 10.px()))
+                .background_color(masonry::peniko::Color::TRANSPARENT)
+                .border(masonry::peniko::Color::TRANSPARENT, 0.px())
+                .corner_radius(0.px()),
+            ))
+            .dims((142.px(), 28.px())),
         )
         .padding(Padding {
             left: 0.px(),
             right: 18.px(),
-            top: 118.px(),
+            top: drawer_pill_top,
             bottom: 0.px(),
         })
         .alignment(UnitPoint::TOP_RIGHT)
     });
 
     let race_stage = zstack((
-        canvas(|state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
+        canvas(move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
             state.viewport = (size.width, size.height);
+            let mode = match state.active_tab {
+                PitTab::Lab => HudMode::Lab,
+                PitTab::Garage => HudMode::Garage,
+                PitTab::Race => HudMode::Race,
+            };
+            let opts = HudRenderOptions {
+                mode,
+                hide_tach_cluster: state.active_tab == PitTab::Lab && state.lab_open_telemetry,
+                pit_wall_open: state.pit_wall_open,
+                right_inset: if is_overlay_rail && state.pit_wall_open {
+                    crate::state::PIT_WALL_OVERLAY_WIDTH_PX
+                } else {
+                    0.0
+                },
+            };
             let (font_cx, layout_cx) = ctx.text_contexts();
-            render_hud_overlay(
+            render_hud_overlay_with_options(
                 &mut state.sim,
                 &mut state.resources,
                 font_cx,
                 layout_cx,
                 scene,
                 size,
+                opts,
             );
         })
         .alt_text("Frankenrace 3D Metal viewport & Vello HUD"),
+        dealership_banner.map(|b| {
+            sized_box(b)
+                .padding(Padding {
+                    left: 16.px(),
+                    right: 16.px(),
+                    top: 14.px(),
+                    bottom: 0.px(),
+                })
+                .alignment(UnitPoint::TOP)
+        }),
         drawer_pill,
         grid,
         result,
@@ -95,13 +143,22 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
 
     let rail = pit_wall_open.then(|| pit_wall_rail(state));
 
-    // NOTE: No opaque `.background_color(BG_ROOT)` here so the full-bleed Metal 3D scene
-    // renders cleanly behind the transparent Vello HUD while `pit_wall_rail` stays opaque!
-    let layout = flex_row((left_stage.flex(1.0), rail))
-        .cross_axis_alignment(CrossAxisAlignment::Stretch);
+    let _ = (hide_tach_cluster, TEXT_PRIMARY);
+
+    // At widths < 1280px, render the Pit Wall as a 340px translucent slide-over overlay
+    // anchored to the right edge so the 3D car camera framing never shifts or gets crushed.
+    let root_layout: Box<AnyWidgetView<AppState>> = if is_overlay_rail {
+        let overlay_rail = rail.map(|r| r.alignment(UnitPoint::RIGHT));
+        Box::new(zstack((left_stage, overlay_rail)))
+    } else {
+        Box::new(
+            xilem::view::flex_row((left_stage.flex(1.0), rail))
+                .cross_axis_alignment(CrossAxisAlignment::Stretch),
+        )
+    };
 
     fork(
-        layout,
+        root_layout,
         task_raw(
             |proxy, state: &mut AppState| {
                 let in_flight = std::sync::Arc::clone(&state.tick_in_flight);

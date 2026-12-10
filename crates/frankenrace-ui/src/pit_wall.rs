@@ -1,11 +1,19 @@
+use frankenrace_render::format::{
+    ACCENT_AMBER, ACCENT_AMBER_TEXT, ACCENT_XENON, BG_ELEVATED, BG_ROW_ALT, BG_ROW_EVEN,
+    BG_WELL, BORDER_BEVEL_HI, BORDER_HAIRLINE, TELEM_COLD, TELEM_OPTIMAL, TELEM_REDLINE, TEXT_DIM, TEXT_MUTED,
+    TEXT_PRIMARY, TEXT_SECONDARY, clean_car_title, clean_catalog_columns, display_driver_name,
+    sanitize_scenario_title,
+};
 use frankenrace_render::render_lap_plot;
 use frankenrace_sim::{
     CityFilter, GameFilter, GarageSetup, ROSTER, SECTOR_COUNT, car_catalog, track_catalog,
 };
+use masonry::imaging::Painter;
 use masonry::imaging::record::Scene;
-use masonry::kurbo::Size;
+use masonry::kurbo::{BezPath, Line, Rect, Size, Stroke};
 use masonry::layout::AsUnit;
 use masonry::parley::FontWeight;
+use masonry::peniko::Color;
 use masonry::properties::Padding;
 use masonry::properties::types::{CrossAxisAlignment, MainAxisAlignment};
 use xilem::style::Style as _;
@@ -16,13 +24,15 @@ use xilem::view::{
 use xilem::{AnyWidgetView, WidgetView};
 
 use crate::lab_panel::lab_tab;
-use crate::state::{AppState, GarageSubTab, PIT_WALL_WIDTH_PX, PitTab};
+use crate::state::{
+    AppState, GarageSubTab, PIT_WALL_OVERLAY_WIDTH_PX, PIT_WALL_WIDTH_PX, PitTab,
+};
 use crate::theme::{
-    ACCENT_CYAN, ACCENT_CYAN_BORDER, ACCENT_CYAN_SOFT, ACCENT_GOLD, ACCENT_GOLD_BORDER,
-    ACCENT_GOLD_SOFT, ACCENT_GREEN, BG_RAIL, BG_WELL, BORDER_CARD, BORDER_SUBTLE, FLAG_YELLOW,
-    TEXT_DIM, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, body_text, card_box, collapsible_bar,
-    ghost_button, metric_tile, mono_font, mono_text, muted_text, pill_button, pill_button_dis,
-    primary_button, section_heading, status_badge, tab_button, well_box,
+    BG_RAIL, BG_RAIL_OVERLAY, ChevronDir, body_text, chamfered_plate, collapsible_bar,
+    console_row_button, display_font, ghost_button, hairline_divider, homologation_stamp,
+    micro_tab_button, mode_tab_button, mono_font, mono_text, muted_text, pill_button,
+    pill_button_dis, primary_button, section_bar, spec_hairline_strip, status_badge, ui_font,
+    vector_chevron, well_box,
 };
 
 fn trim_chars(input: &str, max_chars: usize) -> String {
@@ -35,40 +45,145 @@ fn trim_chars(input: &str, max_chars: usize) -> String {
     }
 }
 
-fn timing_tower_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+fn next_city_filter(cur: CityFilter) -> CityFilter {
+    let idx = CityFilter::ALL
+        .iter()
+        .position(|c| *c == cur)
+        .unwrap_or(0);
+    CityFilter::ALL[(idx + 1) % CityFilter::ALL.len()]
+}
+
+// --- Custom Calibrated Ruler & Bipolar Toe Bar Renderer (Vello) ---
+
+fn render_ruler_track_canvas(
+    scene: &mut Scene,
+    size: Size,
+    min: f64,
+    max: f64,
+    value: f64,
+    bipolar_zero: bool,
+) {
+    let w = size.width.max(1.0);
+    let h = size.height.max(1.0);
+    let mut painter = Painter::new(scene);
+
+    let bg = Rect::new(0.0, 0.0, w, h);
+    painter.fill(bg, BG_WELL).draw();
+    painter.stroke(bg, &Stroke::new(1.0), BORDER_HAIRLINE).draw();
+
+    let span = (max - min).max(1e-6);
+    let norm = ((value - min) / span).clamp(0.0, 1.0);
+    let cur_x = 2.0 + norm * (w - 4.0);
+
+    // Fill track: center-origin if bipolar (Toe), else left-origin
+    if bipolar_zero {
+        let zero_norm = ((0.0 - min) / span).clamp(0.0, 1.0);
+        let zx = 2.0 + zero_norm * (w - 4.0);
+        let (x0, x1) = if cur_x >= zx {
+            (zx, cur_x)
+        } else {
+            (cur_x, zx)
+        };
+        if (x1 - x0) > 0.5 {
+            painter
+                .fill(
+                    Rect::new(x0, 3.0, x1, h - 3.0),
+                    ACCENT_AMBER.with_alpha(0.36),
+                )
+                .draw();
+        }
+        // Center 0.00° datum mark
+        painter
+            .stroke(
+                Line::new((zx, 1.0), (zx, h - 1.0)),
+                &Stroke::new(1.5),
+                ACCENT_XENON,
+            )
+            .draw();
+    } else if norm > 0.005 {
+        painter
+            .fill(
+                Rect::new(2.0, 3.0, cur_x, h - 3.0),
+                ACCENT_AMBER.with_alpha(0.28),
+            )
+            .draw();
+    }
+
+    // Calibrated ruler tick marks
+    const TICKS: usize = 16;
+    for i in 1..TICKS {
+        let tx = 2.0 + (i as f64 / TICKS as f64) * (w - 4.0);
+        let major = i % 4 == 0;
+        let th = if major { h * 0.48 } else { h * 0.28 };
+        painter
+            .stroke(
+                Line::new((tx, h - th), (tx, h - 1.0)),
+                &Stroke::new(1.0),
+                Color::from_rgba8(255, 255, 255, if major { 64 } else { 28 }),
+            )
+            .draw();
+    }
+
+    // Sharp 4px x 14px amber vertical slider cursor + FM2/GT4 downward pointer triangle
+    let cx0 = (cur_x - 2.0).clamp(1.0, (w - 5.0).max(1.0));
+    painter
+        .fill(Rect::new(cx0, 2.0, cx0 + 4.0, (h - 1.0).max(3.0)), ACCENT_AMBER)
+        .draw();
+    let mut ptr = BezPath::new();
+    ptr.move_to((cur_x - 3.5, 1.0));
+    ptr.line_to((cur_x + 3.5, 1.0));
+    ptr.line_to((cur_x, 5.5));
+    ptr.close_path();
+    painter.fill(&ptr, ACCENT_XENON).draw();
+}
+
+// --- Timing Tower & Race Panel ---
+
+fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let rows: Vec<_> = if state.sim.tower.is_empty() {
         state
             .sim
             .cars
             .iter()
-            .map(|c| {
+            .enumerate()
+            .map(|(i, c)| {
                 let comp = if c.compound == 1 { "W" } else { "S" };
                 let pos_col = match c.rank {
-                    1 => ACCENT_GOLD,
+                    1 => ACCENT_AMBER,
                     2 => TEXT_PRIMARY,
-                    3 => FLAG_YELLOW,
+                    3 => Color::from_rgb8(0xcd, 0x7f, 0x32),
                     _ => TEXT_MUTED,
                 };
-                flex_row((
-                    label(format!("P{}", c.rank))
-                        .text_size(11.0)
-                        .font(mono_font())
-                        .weight(FontWeight::BLACK)
-                        .color(pos_col),
-                    label(format!("{:<4}", c.name))
-                        .text_size(11.0)
-                        .font(mono_font())
-                        .weight(FontWeight::BOLD)
-                        .color(if c.is_player {
-                            ACCENT_CYAN
-                        } else {
-                            TEXT_PRIMARY
-                        })
-                        .flex(1.0),
-                    mono_text(format!("[{comp}] · L{}", c.lap), TEXT_MUTED),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(6.px())
+                let driver_label = display_driver_name(c.name);
+                sized_box(
+                    flex_row((
+                        label(format!("P{}", c.rank))
+                            .text_size(11.0)
+                            .font(mono_font())
+                            .weight(FontWeight::BLACK)
+                            .color(pos_col),
+                        label(driver_label.to_string())
+                            .text_size(11.5)
+                            .font(ui_font())
+                            .weight(if c.is_player {
+                                FontWeight::BOLD
+                            } else {
+                                FontWeight::MEDIUM
+                            })
+                            .color(if c.is_player {
+                                ACCENT_AMBER
+                            } else {
+                                TEXT_PRIMARY
+                            })
+                            .flex(1.0),
+                        mono_text(format!("[{comp}] L{}", c.lap), TEXT_MUTED),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(6.px()),
+                )
+                .height(24.px())
+                .padding(Padding::from_vh(2.px(), 6.px()))
+                .background_color(if i % 2 == 1 { BG_ROW_ALT } else { BG_ROW_EVEN })
             })
             .collect()
     } else {
@@ -86,135 +201,159 @@ fn timing_tower_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     format!("+{:.2}s", (row.elapsed - leader_elapsed).max(0.0))
                 };
                 let pos_col = match idx {
-                    0 => ACCENT_GOLD,
+                    0 => ACCENT_AMBER,
                     1 => TEXT_PRIMARY,
-                    2 => FLAG_YELLOW,
+                    2 => Color::from_rgb8(0xcd, 0x7f, 0x32),
                     _ => TEXT_MUTED,
                 };
-                flex_row((
-                    label(format!("P{}", idx + 1))
-                        .text_size(11.0)
-                        .font(mono_font())
-                        .weight(FontWeight::BLACK)
-                        .color(pos_col),
-                    label(format!("{:<4}", row.driver))
-                        .text_size(11.0)
-                        .font(mono_font())
-                        .weight(FontWeight::BOLD)
-                        .color(if is_you { ACCENT_CYAN } else { TEXT_PRIMARY })
-                        .flex(1.0),
-                    mono_text(
-                        format!("L{} S{} · {:>5.1}s · {gap}", row.lap, row.sector, row.duration),
-                        if is_you { ACCENT_GOLD } else { TEXT_MUTED },
-                    ),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(6.px())
+                sized_box(
+                    flex_row((
+                        label(format!("P{}", idx + 1))
+                            .text_size(11.0)
+                            .font(mono_font())
+                            .weight(FontWeight::BLACK)
+                            .color(pos_col),
+                        label(display_driver_name(&row.driver).to_string())
+                            .text_size(11.5)
+                            .font(ui_font())
+                            .weight(if is_you {
+                                FontWeight::BOLD
+                            } else {
+                                FontWeight::MEDIUM
+                            })
+                            .color(if is_you { ACCENT_AMBER } else { TEXT_PRIMARY })
+                            .flex(1.0),
+                        mono_text(
+                            format!("L{}S{} {:.1}s {gap}", row.lap, row.sector, row.duration),
+                            if is_you { ACCENT_XENON } else { TEXT_MUTED },
+                        ),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(6.px()),
+                )
+                .height(24.px())
+                .padding(Padding::from_vh(2.px(), 6.px()))
+                .background_color(if idx % 2 == 1 { BG_ROW_ALT } else { BG_ROW_EVEN })
             })
             .collect()
     };
 
-    card_box(
-        flex_col((
-            flex_row((
-                section_heading("TIMING TOWER"),
-                status_badge(
-                    format!("{} CARS", state.sim.cars.len()),
-                    BG_WELL,
-                    BORDER_SUBTLE,
-                    TEXT_MUTED,
-                ),
-            ))
-            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-            .cross_axis_alignment(CrossAxisAlignment::Center),
-            well_box(
-                flex_col(rows)
-                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                    .gap(4.px()),
-            ),
-        ))
-        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .gap(6.px()),
-    )
+    flex_col((
+        section_bar("TIMING TOWER", Some(format!("{} CARS", state.sim.cars.len()))),
+        flex_col(rows)
+            .cross_axis_alignment(CrossAxisAlignment::Stretch)
+            .padding(Padding::from_vh(4.px(), 4.px()))
+            .gap(1.px()),
+        hairline_divider(),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
-fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+fn race_grid_assignment_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    let slot = state.garage_slot.min(ROSTER.len() - 1);
+    let slot_buttons: Vec<_> = ROSTER
+        .iter()
+        .enumerate()
+        .map(|(i, drv)| {
+            let short_lbl = if *drv == "YOU" {
+                "YOU"
+            } else {
+                display_driver_name(drv)
+            };
+            pill_button(trim_chars(short_lbl, 10), i == slot, move |s: &mut AppState| {
+                s.garage_slot = i;
+            })
+            .flex(1.0)
+        })
+        .collect();
+
+    let spec = state.sim.car_model_for(ROSTER[slot]);
+
+    flex_col((
+        section_bar("DRIVER & OPPONENT SLOTS", None),
+        flex_col((
+            flex_row(slot_buttons).gap(3.px()),
+            flex_row((
+                homologation_stamp(&spec.game_short),
+                body_text(trim_chars(&clean_car_title(spec), 24)).flex(1.0),
+                ghost_button("Swap", |s: &mut AppState| {
+                    s.garage_subtab = GarageSubTab::Catalog;
+                    s.switch_tab(PitTab::Garage);
+                }),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(6.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(6.px(), 6.px()))
+        .gap(5.px()),
+        hairline_divider(),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+}
+
+fn circuit_selector_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let cat = track_catalog();
     let active = state.sim.active_route();
     let filter = state.track_city_filter;
+    let count = cat.count_by_city(filter);
+    let series_lbl = format!("Series: {} ({count})", filter.label());
     let city_name = state
         .sim
         .active_city()
         .map_or("Classic Circuit", |c| c.name.as_str());
-    let route_line = trim_chars(&format!("{} · {}", city_name, active.name), 34);
-    let route_meta = format!(
-        "{:.2} km · {} · {}% sky",
-        active.length_m / 1000.0,
-        active.source_badge(),
-        (active.sky_clear * 100.0).round() as i32
+    let route_line = trim_chars(
+        &format!(
+            "{} | {}",
+            sanitize_scenario_title(city_name),
+            sanitize_scenario_title(&active.name)
+        ),
+        34,
     );
+    let meta_items = vec![
+        format!("{:.2} km", active.length_m / 1000.0),
+        active.source_badge().to_string(),
+        format!("{}% sky", (active.sky_clear * 100.0).round() as i32),
+    ];
 
-    let city_btn = |cf: CityFilter| {
-        let count = cat.count_by_city(cf);
-        let lbl = format!("{} ({count})", cf.short_label());
-        pill_button(lbl, filter == cf, move |state: &mut AppState| {
-            state.track_city_filter = cf;
-            if let Some(slug) = cf.slug()
-                && state.sim.active_route().city_id != slug
-            {
-                let cat_now = track_catalog();
-                let matches = cat_now.filter_routes(cf);
-                if let Some(&first_idx) = matches.first() {
-                    let id = cat_now.routes[first_idx].id.clone();
-                    state.sim.set_track(&id);
-                }
-            }
-        })
-        .flex(1.0)
-    };
-
-    card_box(
+    flex_col((
+        section_bar("CIRCUIT & EVENT", Some(format!("{} tracks", cat.routes.len()))),
         flex_col((
-            flex_row((
-                section_heading("CIRCUIT & EVENT"),
-                mono_text(format!("{} tracks", cat.routes.len()), TEXT_MUTED),
-            ))
-            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-            .cross_axis_alignment(CrossAxisAlignment::Center),
             well_box(
                 flex_col((
                     body_text(route_line),
-                    mono_text(route_meta, ACCENT_CYAN),
+                    spec_hairline_strip(&meta_items),
                 ))
                 .cross_axis_alignment(CrossAxisAlignment::Start)
-                .gap(2.px()),
+                .gap(3.px()),
             ),
+            pill_button(series_lbl, filter != CityFilter::All, |state: &mut AppState| {
+                let next = next_city_filter(state.track_city_filter);
+                state.track_city_filter = next;
+                if let Some(slug) = next.slug()
+                    && state.sim.active_route().city_id != slug
+                {
+                    let cat_now = track_catalog();
+                    let matches = cat_now.filter_routes(next);
+                    if let Some(&first_idx) = matches.first() {
+                        let id = cat_now.routes[first_idx].id.clone();
+                        state.sim.set_track(&id);
+                    }
+                }
+            }),
             flex_row((
-                city_btn(CityFilter::All),
-                city_btn(CityFilter::SanDiego),
-                city_btn(CityFilter::Atlanta),
-            ))
-            .gap(4.px()),
-            flex_row((
-                city_btn(CityFilter::Detroit),
-                city_btn(CityFilter::Tokyo),
-                city_btn(CityFilter::Gt4),
-                city_btn(CityFilter::Dijon),
-            ))
-            .gap(4.px()),
-            flex_row((
-                pill_button("‹ Prev Route", false, |state: &mut AppState| {
+                pill_button("< Prev Route", false, |state: &mut AppState| {
                     let f = state.track_city_filter;
                     state.sim.cycle_track(f, -1);
                 })
                 .flex(1.0),
-                pill_button("Next Route ›", false, |state: &mut AppState| {
+                pill_button("Next Route >", false, |state: &mut AppState| {
                     let f = state.track_city_filter;
                     state.sim.cycle_track(f, 1);
                 })
                 .flex(1.0),
             ))
-            .gap(5.px()),
+            .gap(4.px()),
             state.sim.world_collider.is_some().then(|| {
                 let is_free = state.sim.free_roam;
                 let surf = state.sim.player().surface_name;
@@ -228,18 +367,94 @@ fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> 
                         },
                     )
                     .flex(1.0),
-                    mono_text(format!("{surf} · {elev:+.1}m"), ACCENT_GOLD),
+                    mono_text(format!("{surf} | {elev:+.1}m"), ACCENT_AMBER),
                 ))
                 .cross_axis_alignment(CrossAxisAlignment::Center)
                 .gap(6.px())
             }),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
         .gap(5.px()),
-    )
+        hairline_divider(),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
-fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+fn conditions_and_pit_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    let weather_now = state.sim.weather_label.clone();
+    let tire_status = state.sim.tire_status.clone();
+    let pit_label = state.sim.pit_call_label.clone();
+    let can_pit = state.sim.can_request_pit();
+    let tire_choice = state.sim.tire_choice;
+
+    // Compact 6-cell horizontal sector bar (replaces 6 floating pills)
+    let sector_cells: Vec<_> = (0..SECTOR_COUNT)
+        .map(|i| {
+            let pct = (state.sim.water[i] * 100.0).round() as i32;
+            let yellow = state.sim.flags[i] != 0;
+            let (bg, fg) = if yellow {
+                (ACCENT_AMBER, ACCENT_AMBER_TEXT)
+            } else if pct > 35 {
+                (TELEM_COLD, Color::WHITE)
+            } else {
+                (BG_ROW_ALT, TEXT_MUTED)
+            };
+            sized_box(
+                flex_col((
+                    label(format!("S{}", i + 1))
+                        .text_size(8.0)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(fg),
+                    label(format!("{pct}%"))
+                        .text_size(8.5)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(if yellow { ACCENT_AMBER_TEXT } else { TEXT_PRIMARY }),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(1.px()),
+            )
+            .padding(Padding::from_vh(2.px(), 2.px()))
+            .background_color(bg)
+            .border(BORDER_HAIRLINE, 1.px())
+            .flex(1.0)
+        })
+        .collect();
+
+    flex_col((
+        section_bar("TIRE STRATEGY & PIT", None),
+        flex_col((
+            flex_row((body_text(weather_now), mono_text(tire_status, ACCENT_AMBER)))
+                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+                .cross_axis_alignment(CrossAxisAlignment::Center),
+            flex_row(sector_cells).gap(0.px()),
+            flex_row((
+                pill_button("Slicks [S]", tire_choice == 0, |state: &mut AppState| {
+                    state.sim.tire_choice = 0;
+                })
+                .flex(1.0),
+                pill_button("Wets [W]", tire_choice == 1, |state: &mut AppState| {
+                    state.sim.tire_choice = 1;
+                })
+                .flex(1.0),
+            ))
+            .gap(4.px()),
+            pill_button_dis(pit_label, can_pit, !can_pit, |state: &mut AppState| {
+                let comp = state.sim.tire_choice;
+                state.sim.request_pit(comp);
+            }),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
+        .gap(5.px()),
+        hairline_divider(),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+}
+
+fn track_controls_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let cam_lbl = format!("Camera [C]: {}", state.visual3d.camera_mode.label());
     let tod_h = state.visual3d.time_of_day_hours;
     let tod_hr = tod_h.floor() as u32 % 24;
@@ -264,16 +479,16 @@ fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
         .flex(1.0)
     };
 
-    card_box(
+    flex_col((
+        section_bar("CAMERA & ENVIRONMENT", None),
         flex_col((
-            section_heading("CAMERA & ENVIRONMENT"),
             pill_button(cam_lbl, false, |state: &mut AppState| {
                 state.visual3d.camera_mode = state.visual3d.camera_mode.next_driving();
                 state.visual3d.reset_camera_drag();
             }),
             flex_row((
                 muted_text("Time of Day"),
-                mono_text(tod_lbl, ACCENT_GOLD),
+                mono_text(tod_lbl, ACCENT_AMBER),
             ))
             .main_axis_alignment(MainAxisAlignment::SpaceBetween)
             .cross_axis_alignment(CrossAxisAlignment::Center),
@@ -294,91 +509,43 @@ fn track_controls_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     state.sim.set_weather_mode(next);
                 })
                 .flex(1.0),
-                checkbox("Auto Sky", auto_tod, |state: &mut AppState, v| {
-                    state.visual3d.auto_time_cycle = v;
-                }),
+                pill_button(
+                    if auto_tod {
+                        "Auto Sky: ON"
+                    } else {
+                        "Auto Sky: OFF"
+                    },
+                    auto_tod,
+                    |state: &mut AppState| {
+                        state.visual3d.auto_time_cycle = !state.visual3d.auto_time_cycle;
+                    },
+                )
+                .flex(1.0),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
-            .gap(6.px()),
-            checkbox("AI Driver Assist", auto_drive, |state: &mut AppState, v| {
-                state.sim.auto_drive = v;
-            }),
+            .gap(4.px()),
             flex_row((
-                checkbox("Car Labels", show_labels, |state: &mut AppState, v| {
+                checkbox("AI Assist", auto_drive, |state: &mut AppState, v| {
+                    state.sim.auto_drive = v;
+                }),
+                checkbox("Labels", show_labels, |state: &mut AppState, v| {
                     state.sim.show_labels = v;
                 }),
-                checkbox("Viewport HUD", show_hud, |state: &mut AppState, v| {
+                checkbox("HUD", show_hud, |state: &mut AppState, v| {
                     state.sim.show_hud = v;
                 }),
             ))
-            .gap(12.px()),
+            .gap(10.px()),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
         .gap(5.px()),
-    )
+        hairline_divider(),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
-fn conditions_and_pit_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
-    let weather_now = state.sim.weather_label.clone();
-    let tire_status = state.sim.tire_status.clone();
-    let pit_label = state.sim.pit_call_label.clone();
-    let can_pit = state.sim.can_request_pit();
-    let tire_choice = state.sim.tire_choice;
-
-    let sector_badge = |i: usize| {
-        let pct = (state.sim.water[i] * 100.0).round() as i32;
-        let yellow = state.sim.flags[i] != 0;
-        let (bg, border, fg) = if yellow {
-            (ACCENT_GOLD_SOFT, ACCENT_GOLD_BORDER, FLAG_YELLOW)
-        } else if pct > 35 {
-            (ACCENT_CYAN_SOFT, ACCENT_CYAN_BORDER, ACCENT_CYAN)
-        } else {
-            (BG_WELL, BORDER_SUBTLE, TEXT_MUTED)
-        };
-        status_badge(
-            format!("S{}:{}%{}", i + 1, pct, if yellow { "!" } else { "" }),
-            bg,
-            border,
-            fg,
-        )
-    };
-    let sectors_top: Vec<_> = (0..3.min(SECTOR_COUNT)).map(&sector_badge).collect();
-    let sectors_bot: Vec<_> = (3..SECTOR_COUNT).map(&sector_badge).collect();
-
-    card_box(
-        flex_col((
-            section_heading("TIRE STRATEGY & PIT"),
-            flex_row((body_text(weather_now), mono_text(tire_status, ACCENT_CYAN)))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-            flex_row(sectors_top)
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .gap(4.px()),
-            flex_row(sectors_bot)
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .gap(4.px()),
-            flex_row((
-                pill_button("Slicks [S]", tire_choice == 0, |state: &mut AppState| {
-                    state.sim.tire_choice = 0;
-                })
-                .flex(1.0),
-                pill_button("Wets [W]", tire_choice == 1, |state: &mut AppState| {
-                    state.sim.tire_choice = 1;
-                })
-                .flex(1.0),
-            ))
-            .gap(5.px()),
-            pill_button_dis(pit_label, can_pit, !can_pit, |state: &mut AppState| {
-                let comp = state.sim.tire_choice;
-                state.sim.request_pit(comp);
-            }),
-        ))
-        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .gap(5.px()),
-    )
-}
-
-fn race_desk_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+fn race_desk_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let radio = state.sim.radio_msg.clone();
     let target = state.sim.target_kmh;
     let actual = state.sim.actual_kmh;
@@ -392,33 +559,33 @@ fn race_desk_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .leaders
             .iter()
             .take(5)
-            .map(|r| format!("L{}:{}", r.lap, r.driver))
+            .map(|r| format!("L{}:{}", r.lap, display_driver_name(&r.driver)))
             .collect::<Vec<_>>()
-            .join(" · ")
+            .join(" | ")
     };
 
-    card_box(
-        flex_col((
-            section_heading("RACE ENGINEER"),
-            well_box(
-                flex_col((
-                    prose(radio).text_size(11.5).text_color(TEXT_PRIMARY),
-                    mono_text(
-                        format!("Target {target} km/h · Actual {actual} km/h"),
-                        ACCENT_GREEN,
-                    ),
-                    prose(format!("Steward: {ruling}"))
-                        .text_size(10.5)
-                        .text_color(TEXT_MUTED),
-                    mono_text(leaders_line, TEXT_DIM),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                .gap(3.px()),
-            ),
-        ))
+    flex_col((
+        section_bar("RACE ENGINEER", None),
+        flex_col((well_box(
+            flex_col((
+                prose(radio).text_size(11.5).text_color(TEXT_PRIMARY),
+                mono_text(
+                    format!("Target {target} km/h | Actual {actual} km/h"),
+                    TELEM_OPTIMAL,
+                ),
+                prose(format!("Steward: {ruling}"))
+                    .text_size(10.5)
+                    .text_color(TEXT_MUTED),
+                mono_text(leaders_line, TEXT_DIM),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Stretch)
+            .gap(3.px()),
+        ),))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .gap(5.px()),
-    )
+        .padding(Padding::from_vh(5.px(), 6.px())),
+        hairline_divider(),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
 fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
@@ -445,10 +612,11 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let lap_dist = f64::from(state.sim.lap_distance);
     let dart_readout = state.sim.dart_plot.readout.clone();
 
-    let drv_name = ROSTER
+    let drv_raw = ROSTER
         .get(state.sim.coach_driver)
         .copied()
         .unwrap_or("YOU");
+    let drv_name = display_driver_name(drv_raw).to_string();
     let sec_lbl = if state.sim.coach_sector == 0 {
         "All".to_string()
     } else {
@@ -473,191 +641,242 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .iter()
             .map(|r| {
                 Box::new(mono_text(
-                    format!("{} {:<4} {:>3} pts ({}W)", r.place, r.name, r.points, r.wins),
-                    if r.name == "YOU" { ACCENT_GOLD } else { TEXT_PRIMARY },
+                    format!(
+                        "P{} {:<11} {:>3} pts ({}W)",
+                        r.place,
+                        display_driver_name(&r.name),
+                        r.points,
+                        r.wins
+                    ),
+                    if r.name == "YOU" {
+                        ACCENT_AMBER
+                    } else {
+                        TEXT_PRIMARY
+                    },
                 )) as Box<AnyWidgetView<AppState>>
             })
             .collect()
     };
     let save_state = state.sim.save_state.clone();
 
-    card_box(
-        flex_col((
-            collapsible_bar(
-                "ENGINEERING WORKSPACE",
-                format!("{lap_count} laps"),
-                open,
-                |s: &mut AppState| s.open_race_workshop = !s.open_race_workshop,
-            ),
-            open.then(|| {
-                flex_col((
-                    collapsible_bar(
-                        "Cornering Drills",
-                        if drill_wet { "Wet" } else { "Dry" },
-                        open_drills,
-                        |s: &mut AppState| s.open_drills = !s.open_drills,
-                    ),
-                    open_drills.then(|| {
-                        flex_col((
-                            flex_row((
-                                pill_button(
-                                    if drill_wet { "Surface: Wet" } else { "Surface: Dry" },
-                                    drill_wet,
-                                    |state: &mut AppState| {
-                                        state.sim.drill_weather_wet = !state.sim.drill_weather_wet;
-                                    },
-                                )
-                                .flex(1.0),
-                                primary_button("Run Drill", |state: &mut AppState| {
-                                    let wet = state.sim.drill_weather_wet;
-                                    state.sim.start_corner_drill(wet);
-                                })
-                                .flex(1.0),
-                            ))
-                            .gap(6.px()),
-                            muted_text(drill_state),
-                        ))
-                        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                        .gap(5.px())
-                    }),
-                    collapsible_bar(
-                        "Lap Comparison",
-                        format!("{lap_count} recorded"),
-                        open_laps,
-                        |state: &mut AppState| {
-                            state.open_laps = !state.open_laps;
-                            if state.open_laps {
-                                state.sim.refresh_dart_plot();
-                            }
-                        },
-                    ),
-                    open_laps.then(|| {
-                        flex_col((
-                            flex_row((
-                                pill_button_dis(lap_a_label, false, lap_count == 0, |state: &mut AppState| {
-                                    if !state.sim.laps.is_empty() {
-                                        state.sim.lap_a = (state.sim.lap_a + 1) % state.sim.laps.len();
-                                        state.sim.refresh_dart_plot();
-                                    }
-                                })
-                                .flex(1.0),
-                                pill_button_dis(lap_b_label, false, lap_count == 0, |state: &mut AppState| {
-                                    if !state.sim.laps.is_empty() {
-                                        state.sim.lap_b = (state.sim.lap_b + 1) % state.sim.laps.len();
-                                        state.sim.refresh_dart_plot();
-                                    }
-                                })
-                                .flex(1.0),
-                            ))
-                            .gap(5.px()),
-                            sized_box(
-                                canvas(|state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
-                                    render_lap_plot(&state.sim.dart_plot, scene, size);
-                                })
-                                .alt_text("Lap telemetry speed comparison chart"),
+    flex_col((
+        collapsible_bar(
+            "ENGINEERING WORKSPACE",
+            format!("{lap_count} laps"),
+            open,
+            |s: &mut AppState| s.open_race_workshop = !s.open_race_workshop,
+        ),
+        open.then(|| {
+            flex_col((
+                collapsible_bar(
+                    "Cornering Drills",
+                    if drill_wet { "Wet" } else { "Dry" },
+                    open_drills,
+                    |s: &mut AppState| s.open_drills = !s.open_drills,
+                ),
+                open_drills.then(|| {
+                    flex_col((
+                        flex_row((
+                            pill_button(
+                                if drill_wet { "Surface: Wet" } else { "Surface: Dry" },
+                                drill_wet,
+                                |state: &mut AppState| {
+                                    state.sim.drill_weather_wet = !state.sim.drill_weather_wet;
+                                },
                             )
-                            .height(104.px()),
-                            slider(0.0, 100.0, lap_dist, |state: &mut AppState, v| {
-                                state.sim.lap_distance = v.round() as i32;
-                                state.sim.refresh_dart_plot();
+                            .flex(1.0),
+                            primary_button("Run Drill", |state: &mut AppState| {
+                                let wet = state.sim.drill_weather_wet;
+                                state.sim.start_corner_drill(wet);
                             })
-                            .step(1.0),
-                            mono_text(dart_readout, ACCENT_CYAN),
+                            .flex(1.0),
                         ))
-                        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                        .gap(5.px())
-                    }),
-                    collapsible_bar(
-                        "Consistency Analysis",
-                        drv_name,
-                        open_consistency,
-                        |state: &mut AppState| {
-                            state.open_consistency = !state.open_consistency;
-                            if state.open_consistency {
+                        .gap(5.px()),
+                        muted_text(drill_state),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .padding(Padding::from_vh(4.px(), 6.px()))
+                    .gap(5.px())
+                }),
+                collapsible_bar(
+                    "Lap Comparison",
+                    format!("{lap_count} recorded"),
+                    open_laps,
+                    |state: &mut AppState| {
+                        state.open_laps = !state.open_laps;
+                        if state.open_laps {
+                            state.sim.refresh_dart_plot();
+                        }
+                    },
+                ),
+                open_laps.then(|| {
+                    flex_col((
+                        flex_row((
+                            pill_button_dis(lap_a_label, false, lap_count == 0, |state: &mut AppState| {
+                                if !state.sim.laps.is_empty() {
+                                    state.sim.lap_a = (state.sim.lap_a + 1) % state.sim.laps.len();
+                                    state.sim.refresh_dart_plot();
+                                }
+                            })
+                            .flex(1.0),
+                            pill_button_dis(lap_b_label, false, lap_count == 0, |state: &mut AppState| {
+                                if !state.sim.laps.is_empty() {
+                                    state.sim.lap_b = (state.sim.lap_b + 1) % state.sim.laps.len();
+                                    state.sim.refresh_dart_plot();
+                                }
+                            })
+                            .flex(1.0),
+                        ))
+                        .gap(5.px()),
+                        sized_box(
+                            canvas(|state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
+                                render_lap_plot(&state.sim.dart_plot, scene, size);
+                            })
+                            .alt_text("Lap telemetry speed comparison chart"),
+                        )
+                        .height(104.px()),
+                        slider(0.0, 100.0, lap_dist, |state: &mut AppState, v| {
+                            state.sim.lap_distance = v.round() as i32;
+                            state.sim.refresh_dart_plot();
+                        })
+                        .step(1.0),
+                        mono_text(dart_readout, ACCENT_XENON),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .padding(Padding::from_vh(4.px(), 6.px()))
+                    .gap(5.px())
+                }),
+                collapsible_bar(
+                    "Consistency Analysis",
+                    drv_name.clone(),
+                    open_consistency,
+                    |state: &mut AppState| {
+                        state.open_consistency = !state.open_consistency;
+                        if state.open_consistency {
+                            state.sim.update_coach();
+                        }
+                    },
+                ),
+                open_consistency.then(|| {
+                    flex_col((
+                        flex_row((
+                            pill_button(drv_name, false, |state: &mut AppState| {
+                                state.sim.coach_driver =
+                                    (state.sim.coach_driver + 1) % ROSTER.len();
                                 state.sim.update_coach();
-                            }
-                        },
-                    ),
-                    open_consistency.then(|| {
-                        flex_col((
-                            flex_row((
-                                pill_button(drv_name, false, |state: &mut AppState| {
-                                    state.sim.coach_driver =
-                                        (state.sim.coach_driver + 1) % ROSTER.len();
-                                    state.sim.update_coach();
-                                })
-                                .flex(1.0),
-                                pill_button(sec_lbl, false, |state: &mut AppState| {
-                                    state.sim.coach_sector = (state.sim.coach_sector + 1) % 7;
-                                    state.sim.update_coach();
-                                })
-                                .flex(1.0),
-                                pill_button(surf_lbl, false, |state: &mut AppState| {
-                                    state.sim.coach_surface = (state.sim.coach_surface + 1) % 3;
-                                    state.sim.update_coach();
-                                })
-                                .flex(1.0),
-                            ))
-                            .gap(4.px()),
-                            muted_text(coach_text),
+                            })
+                            .flex(1.0),
+                            pill_button(sec_lbl, false, |state: &mut AppState| {
+                                state.sim.coach_sector = (state.sim.coach_sector + 1) % 7;
+                                state.sim.update_coach();
+                            })
+                            .flex(1.0),
+                            pill_button(surf_lbl, false, |state: &mut AppState| {
+                                state.sim.coach_surface = (state.sim.coach_surface + 1) % 3;
+                                state.sim.update_coach();
+                            })
+                            .flex(1.0),
                         ))
-                        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                        .gap(5.px())
-                    }),
-                    collapsible_bar(
-                        "Championship & Save",
-                        format!("{} pts entries", state.sim.standings.len()),
-                        open_season,
-                        |state: &mut AppState| state.open_season = !state.open_season,
-                    ),
-                    open_season.then(|| {
-                        flex_col((
-                            flex_col(standings_rows)
-                                .cross_axis_alignment(CrossAxisAlignment::Start)
-                                .gap(3.px()),
-                            flex_row((
-                                pill_button("Export JSON", false, |state: &mut AppState| {
-                                    state.export_season_file();
-                                })
-                                .flex(1.0),
-                                pill_button("Import JSON", false, |state: &mut AppState| {
-                                    state.import_season_file();
-                                })
-                                .flex(1.0),
-                            ))
-                            .gap(6.px()),
-                            muted_text(save_state),
+                        .gap(4.px()),
+                        muted_text(coach_text),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .padding(Padding::from_vh(4.px(), 6.px()))
+                    .gap(5.px())
+                }),
+                collapsible_bar(
+                    "Championship & Save",
+                    format!("{} pts", state.sim.standings.len()),
+                    open_season,
+                    |state: &mut AppState| state.open_season = !state.open_season,
+                ),
+                open_season.then(|| {
+                    flex_col((
+                        flex_col(standings_rows)
+                            .cross_axis_alignment(CrossAxisAlignment::Start)
+                            .gap(3.px()),
+                        flex_row((
+                            pill_button("Export JSON", false, |state: &mut AppState| {
+                                state.export_season_file();
+                            })
+                            .flex(1.0),
+                            pill_button("Import JSON", false, |state: &mut AppState| {
+                                state.import_season_file();
+                            })
+                            .flex(1.0),
                         ))
-                        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                        .gap(5.px())
-                    }),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                .gap(5.px())
-            }),
-        ))
-        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .gap(6.px()),
-    )
+                        .gap(5.px()),
+                        muted_text(save_state),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .padding(Padding::from_vh(4.px(), 6.px()))
+                    .gap(5.px())
+                }),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Stretch)
+            .padding(Padding::from_vh(4.px(), 4.px()))
+            .gap(4.px())
+        }),
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
-fn tune_slider(
+// --- Garage: Catalog / Calibrated Tuning / Direct Showroom ---
+
+#[allow(clippy::too_many_arguments)]
+fn tune_calibrated_row(
     title: impl Into<String>,
     readout: impl Into<String>,
     min: f64,
     max: f64,
     step: f64,
     value: f64,
-    apply: impl Fn(&mut GarageSetup, f64) + Send + Sync + 'static,
+    bipolar_zero: bool,
+    apply: impl Fn(&mut GarageSetup, f64) + Send + Sync + Clone + 'static,
 ) -> Box<AnyWidgetView<AppState>> {
     let title = title.into();
     let readout = readout.into();
+    let apply_dec = apply.clone();
+    let apply_inc = apply.clone();
+    let val_clamped = value.clamp(min, max);
+
     Box::new(
         flex_col((
-            flex_row((muted_text(title), mono_text(readout, ACCENT_CYAN)))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-            slider(min, max, value.clamp(min, max), move |state: &mut AppState, v| {
+            flex_row((
+                muted_text(title).flex(1.0),
+                flex_row((
+                    ghost_button("-", move |state: &mut AppState| {
+                        let slot = state.garage_slot.min(ROSTER.len() - 1);
+                        let mut setup = state.sim.slot_setup(slot);
+                        apply_dec(&mut setup, (val_clamped - step).clamp(min, max));
+                        setup.customized = true;
+                        state.sim.set_slot_setup(slot, setup);
+                    }),
+                    sized_box(mono_text(readout, ACCENT_AMBER))
+                        .padding(Padding::from_vh(2.px(), 6.px()))
+                        .background_color(BG_WELL)
+                        .border(BORDER_HAIRLINE, 1.px()),
+                    ghost_button("+", move |state: &mut AppState| {
+                        let slot = state.garage_slot.min(ROSTER.len() - 1);
+                        let mut setup = state.sim.slot_setup(slot);
+                        apply_inc(&mut setup, (val_clamped + step).clamp(min, max));
+                        setup.customized = true;
+                        state.sim.set_slot_setup(slot, setup);
+                    }),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(4.px()),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(6.px()),
+            sized_box(
+                canvas(move |_state: &mut AppState, _ctx, scene: &mut Scene, size: Size| {
+                    render_ruler_track_canvas(scene, size, min, max, val_clamped, bipolar_zero);
+                })
+                .alt_text("Calibrated mechanical tuning ruler scale"),
+            )
+            .height(14.px()),
+            slider(min, max, val_clamped, move |state: &mut AppState, v| {
                 let slot = state.garage_slot.min(ROSTER.len() - 1);
                 let mut setup = state.sim.slot_setup(slot);
                 apply(&mut setup, v);
@@ -671,136 +890,8 @@ fn tune_slider(
     )
 }
 
-fn garage_hero_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
-    let slot = state.garage_slot.min(ROSTER.len() - 1);
-    let active_spec = state.sim.car_model_for(ROSTER[slot]);
-    let setup = state.sim.slot_setup(slot);
-    let running_gear = state.sim.effective_running_gear_for_slot(slot);
-
-    let slot_buttons: Vec<_> = ROSTER
-        .iter()
-        .enumerate()
-        .map(|(i, drv)| {
-            pill_button(*drv, i == slot, move |s: &mut AppState| {
-                s.garage_slot = i;
-            })
-            .flex(1.0)
-        })
-        .collect();
-
-    let dimensions = match running_gear.height_m {
-        Some(height) => format!(
-            "{:.2} m L × {:.2} m W × {:.2} m H",
-            running_gear.length_m, running_gear.width_m, height
-        ),
-        None => format!(
-            "{:.2} m L × {:.2} m W",
-            running_gear.length_m, running_gear.width_m
-        ),
-    };
-    let layout_str = if running_gear.is_motorcycle {
-        format!("Moto · {}G", running_gear.gear_count)
-    } else if running_gear.hybrid.is_some() {
-        "Hybrid".to_string()
-    } else if running_gear.cvt.is_some() {
-        "CVT".to_string()
-    } else if running_gear.is_awd() {
-        format!("AWD · {}G", running_gear.gear_count)
-    } else if running_gear.front_drive_fraction > 0.55 {
-        format!("FWD · {}G", running_gear.gear_count)
-    } else {
-        format!("RWD · {}G", running_gear.gear_count)
-    };
-
-    card_box(
-        flex_col((
-            flex_row((
-                flex_row((
-                    status_badge(
-                        active_spec.game_short.clone(),
-                        ACCENT_CYAN_SOFT,
-                        ACCENT_CYAN_BORDER,
-                        ACCENT_CYAN,
-                    ),
-                    status_badge(
-                        trim_chars(&active_spec.vehicle_class.to_uppercase(), 14),
-                        BG_WELL,
-                        BORDER_SUBTLE,
-                        TEXT_SECONDARY,
-                    ),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(4.px()),
-                status_badge(
-                    if setup.customized { "CUSTOM" } else { "STOCK" },
-                    if setup.customized {
-                        ACCENT_GOLD_SOFT
-                    } else {
-                        BG_WELL
-                    },
-                    if setup.customized {
-                        ACCENT_GOLD_BORDER
-                    } else {
-                        BORDER_SUBTLE
-                    },
-                    if setup.customized {
-                        ACCENT_GOLD
-                    } else {
-                        TEXT_DIM
-                    },
-                ),
-            ))
-            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-            .cross_axis_alignment(CrossAxisAlignment::Center),
-            flex_row(slot_buttons).gap(4.px()),
-            label(trim_chars(&active_spec.name, 30))
-                .text_size(14.0)
-                .weight(FontWeight::BOLD)
-                .color(TEXT_PRIMARY),
-            flex_row((
-                metric_tile("POWER", format!("{:.0} kW", running_gear.power_kw), ACCENT_CYAN)
-                    .flex(1.0),
-                metric_tile(
-                    "MASS",
-                    format!("{:.0} kg", running_gear.operating_mass_kg()),
-                    ACCENT_GOLD,
-                )
-                .flex(1.0),
-                metric_tile("LAYOUT", layout_str, ACCENT_GREEN).flex(1.0),
-            ))
-            .gap(4.px()),
-            mono_text(dimensions, TEXT_MUTED),
-            flex_row((
-                pill_button("‹ Prev", false, |state: &mut AppState| {
-                    let s = state.garage_slot.min(ROSTER.len() - 1);
-                    let f = state.garage_filter;
-                    state.sim.cycle_slot_model(s, f, -1);
-                })
-                .flex(1.0),
-                pill_button("Next ›", false, |state: &mut AppState| {
-                    let s = state.garage_slot.min(ROSTER.len() - 1);
-                    let f = state.garage_filter;
-                    state.sim.cycle_slot_model(s, f, 1);
-                })
-                .flex(1.0),
-                pill_button("Shuffle", false, |state: &mut AppState| {
-                    let f = state.garage_filter;
-                    state.sim.shuffle_grid_models(f);
-                })
-                .flex(1.0),
-                primary_button("Test in Lab →", |state: &mut AppState| {
-                    state.switch_tab(PitTab::Lab);
-                }),
-            ))
-            .gap(4.px()),
-        ))
-        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .gap(5.px()),
-    )
-}
-
-fn garage_catalog_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
-    const PAGE_SIZE: usize = 9;
+fn garage_catalog_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    const PAGE_SIZE: usize = 16;
     let cat = car_catalog();
     let slot = state.garage_slot.min(ROSTER.len() - 1);
     let filter = state.garage_filter;
@@ -815,47 +906,54 @@ fn garage_catalog_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let page_end = (page_start + PAGE_SIZE).min(total_matches);
     let page_indices: Vec<usize> = matches[page_start..page_end].to_vec();
 
-    let filter_btn = |gf: GameFilter| {
-        let count = cat.count_by_game(gf);
-        let lbl = format!("{} ({count})", gf.short_label());
-        pill_button(lbl, filter == gf, move |state: &mut AppState| {
-            state.garage_filter = gf;
-            state.garage_page = 0;
-        })
-        .flex(1.0)
-    };
+    let filter_count = cat.count_by_game(filter);
+    let filter_lbl = format!("{} ({filter_count})", filter.short_label());
 
     let car_rows: Vec<_> = if page_indices.is_empty() {
         vec![Box::new(muted_text("No matching vehicles found.")) as Box<AnyWidgetView<AppState>>]
     } else {
         page_indices
             .iter()
-            .map(|&idx| {
+            .enumerate()
+            .map(|(row_i, &idx)| {
                 let car = &cat.cars[idx];
                 let id = car.id.clone();
                 let is_equipped = car.id == active_model_id;
-                let badge = car.game_short.clone();
-                let title = trim_chars(&car.short_display(), 32);
-                let row = button(
+                let (year, model) = clean_catalog_columns(car);
+                let row = console_row_button(
+                    is_equipped,
+                    row_i % 2 == 1,
+                    26.0,
                     flex_row((
-                        label(if is_equipped { "▶" } else { badge.as_str() })
-                            .text_size(9.5)
+                        homologation_stamp(&car.game_short),
+                        label(trim_chars(&year, 4))
+                            .text_size(11.0)
                             .font(mono_font())
-                            .weight(FontWeight::BOLD)
-                            .color(if is_equipped { ACCENT_CYAN } else { TEXT_DIM }),
-                        label(title)
-                            .text_size(11.5)
                             .weight(if is_equipped {
                                 FontWeight::BOLD
                             } else {
                                 FontWeight::MEDIUM
                             })
                             .color(if is_equipped {
-                                TEXT_PRIMARY
+                                ACCENT_AMBER_TEXT
                             } else {
-                                TEXT_SECONDARY
+                                TEXT_MUTED
+                            }),
+                        label(trim_chars(&model, 30))
+                            .text_size(11.5)
+                            .font(ui_font())
+                            .weight(if is_equipped {
+                                FontWeight::BOLD
+                            } else {
+                                FontWeight::MEDIUM
+                            })
+                            .color(if is_equipped {
+                                ACCENT_AMBER_TEXT
+                            } else {
+                                TEXT_PRIMARY
                             })
                             .flex(1.0),
+                        is_equipped.then(|| vector_chevron(ChevronDir::Right, 9.0, ACCENT_AMBER_TEXT)),
                     ))
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(6.px()),
@@ -863,50 +961,17 @@ fn garage_catalog_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
                         let target_slot = state.garage_slot.min(ROSTER.len() - 1);
                         state.sim.set_car_model(target_slot, &id);
                     },
-                )
-                .padding(Padding::from_vh(5.px(), 8.px()))
-                .background_color(if is_equipped {
-                    ACCENT_CYAN_SOFT
-                } else {
-                    BG_WELL
-                })
-                .border(
-                    if is_equipped {
-                        ACCENT_CYAN_BORDER
-                    } else {
-                        BORDER_SUBTLE
-                    },
-                    1.px(),
-                )
-                .corner_radius(5.px());
+                );
                 Box::new(row) as Box<AnyWidgetView<AppState>>
             })
             .collect()
     };
 
-    let lineup_rows: Vec<_> = ROSTER
-        .iter()
-        .enumerate()
-        .map(|(i, drv)| {
-            let spec = state.sim.car_model_for(drv);
-            mono_text(
-                format!("{:<4} [{}] {}", drv, spec.game_short, trim_chars(&spec.name, 22)),
-                if i == slot {
-                    ACCENT_GOLD
-                } else if i == 0 {
-                    ACCENT_CYAN
-                } else {
-                    TEXT_MUTED
-                },
-            )
-        })
-        .collect();
-
     let range_text = if total_matches == 0 {
-        "0 matching vehicles".to_string()
+        "0 matches".to_string()
     } else {
         format!(
-            "{}–{} of {} · {}/{}",
+            "{}–{} of {} | {}/{}",
             page_start + 1,
             page_end,
             total_matches,
@@ -917,88 +982,138 @@ fn garage_catalog_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let has_query = !query.is_empty();
 
     flex_col((
-        card_box(
-            flex_col((
-                flex_row((
-                    section_heading("VEHICLE CATALOG"),
-                    mono_text(format!("{} total", cat.cars.len()), TEXT_MUTED),
-                ))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-                flex_row((
-                    filter_btn(GameFilter::All),
-                    filter_btn(GameFilter::GranTurismo4),
-                    filter_btn(GameFilter::GranTurismo),
-                ))
-                .gap(4.px()),
-                flex_row((
-                    filter_btn(GameFilter::MidnightClub3),
-                    filter_btn(GameFilter::MidnightClubLA),
-                    filter_btn(GameFilter::FordRacing2),
-                ))
-                .gap(4.px()),
-                flex_row((
-                    text_input(query, |state: &mut AppState, val| {
-                        state.garage_query = val;
-                        state.garage_page = 0;
-                    })
-                    .placeholder("Search car, year, code (e.g. m3, r34, 787b)…")
-                    .flex(1.0),
-                    has_query.then(|| {
-                        ghost_button("Clear", |state: &mut AppState| {
-                            state.garage_query.clear();
-                            state.garage_page = 0;
-                        })
-                    }),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(4.px()),
-                flex_row((
-                    muted_text(range_text),
+        section_bar("VEHICLE CATALOG", Some(format!("{} total", cat.cars.len()))),
+        flex_col((
+            // Inline class dropdown attached cleanly left of search input (saves ~80px height)
+            flex_row((
+                button(
                     flex_row((
-                        pill_button_dis("<", false, page == 0, |state: &mut AppState| {
-                            state.garage_page = state.garage_page.saturating_sub(1);
-                        }),
-                        pill_button_dis(
-                            ">",
-                            false,
-                            page + 1 >= total_pages,
-                            |state: &mut AppState| {
-                                state.garage_page += 1;
+                        label(filter_lbl)
+                            .text_size(10.5)
+                            .font(ui_font())
+                            .weight(if filter != GameFilter::All {
+                                FontWeight::BOLD
+                            } else {
+                                FontWeight::MEDIUM
+                            })
+                            .color(if filter != GameFilter::All {
+                                ACCENT_AMBER_TEXT
+                            } else {
+                                TEXT_PRIMARY
+                            }),
+                        vector_chevron(
+                            ChevronDir::Down,
+                            8.0,
+                            if filter != GameFilter::All {
+                                ACCENT_AMBER_TEXT
+                            } else {
+                                TEXT_MUTED
                             },
                         ),
                     ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(4.px()),
+                    |state: &mut AppState| {
+                        state.garage_filter = state.garage_filter.next();
+                        state.garage_page = 0;
+                    },
+                )
+                .padding(Padding::from_vh(4.px(), 7.px()))
+                .background_color(if filter != GameFilter::All {
+                    ACCENT_AMBER
+                } else {
+                    crate::theme::BG_CONTROL
+                })
+                .border(
+                    if filter != GameFilter::All {
+                        ACCENT_AMBER
+                    } else {
+                        BORDER_HAIRLINE
+                    },
+                    1.px(),
+                )
+                .corner_radius(1.px()),
+                text_input(query, |state: &mut AppState, val| {
+                    state.garage_query = val;
+                    state.garage_page = 0;
+                })
+                .placeholder("Search make, model, year…")
+                .flex(1.0),
+                has_query.then(|| {
+                    ghost_button("X", |state: &mut AppState| {
+                        state.garage_query.clear();
+                        state.garage_page = 0;
+                    })
+                }),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(4.px()),
+            // 3-column flush header strip (STAMP | YEAR | MAKE & MODEL)
+            sized_box(
+                flex_row((
+                    sized_box(
+                        label("ORIGIN")
+                            .text_size(9.0)
+                            .font(ui_font())
+                            .weight(FontWeight::BOLD)
+                            .color(TEXT_DIM),
+                    )
+                    .width(42.px()),
+                    sized_box(
+                        label("YEAR")
+                            .text_size(9.0)
+                            .font(ui_font())
+                            .weight(FontWeight::BOLD)
+                            .color(TEXT_DIM),
+                    )
+                    .width(34.px()),
+                    label("MAKE & MODEL")
+                        .text_size(9.0)
+                        .font(ui_font())
+                        .weight(FontWeight::BOLD)
+                        .color(TEXT_DIM)
+                        .flex(1.0),
                 ))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-                flex_col(car_rows)
-                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                    .gap(3.px()),
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(6.px()),
+            )
+            .padding(Padding::from_vh(2.px(), 8.px()))
+            .background_color(BG_ELEVATED)
+            .border(BORDER_HAIRLINE, 1.px()),
+            flex_col(car_rows)
+                .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                .gap(1.px()),
+            flex_row((
+                muted_text(range_text),
+                flex_row((
+                    pill_button_dis("< Prev", false, page == 0, |state: &mut AppState| {
+                        state.garage_page = state.garage_page.saturating_sub(1);
+                    }),
+                    pill_button_dis(
+                        "Next >",
+                        false,
+                        page + 1 >= total_pages,
+                        |state: &mut AppState| {
+                            state.garage_page += 1;
+                        },
+                    ),
+                ))
+                .gap(4.px()),
             ))
-            .cross_axis_alignment(CrossAxisAlignment::Stretch)
-            .gap(6.px()),
-        ),
-        card_box(
-            flex_col((
-                section_heading("GRID LINEUP"),
-                well_box(
-                    flex_col(lineup_rows)
-                        .cross_axis_alignment(CrossAxisAlignment::Start)
-                        .gap(3.px()),
-                ),
-            ))
-            .cross_axis_alignment(CrossAxisAlignment::Stretch)
-            .gap(5.px()),
-        ),
+            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .padding(Padding::from_vh(2.px(), 0.px())),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
+        .gap(4.px()),
     ))
     .cross_axis_alignment(CrossAxisAlignment::Stretch)
-    .gap(8.px())
 }
 
-fn tuning_garage_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+fn tuning_garage_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let slot = state.garage_slot.min(ROSTER.len() - 1);
-    let slot_name = ROSTER[slot];
+    let slot_display = display_driver_name(ROSTER[slot]).to_ascii_uppercase();
     let setup = state.sim.slot_setup(slot);
     let gear = state.sim.effective_running_gear_for_slot(slot);
     let susp = gear.effective_suspension();
@@ -1008,7 +1123,11 @@ fn tuning_garage_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
         format!("TCS: {}", setup.assists.tcs_clamped())
     };
     let abs_label = format!("ABS: {}", setup.assists.abs_mode.label());
-    let asm_enabled = setup.assists.asm_enabled;
+    let asm_label = if setup.assists.asm_enabled {
+        "ASM: ON".to_string()
+    } else {
+        "ASM: OFF".to_string()
+    };
 
     let mut tune_rows: Vec<Box<AnyWidgetView<AppState>>> = Vec::new();
     if gear.is_motorcycle {
@@ -1016,180 +1135,182 @@ fn tuning_garage_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
             "Chassis spring, alignment, and LSD tuning applies to 4-wheel vehicles.",
         ))));
     } else {
-        tune_rows.push(Box::new(section_heading("SUSPENSION & ANTI-ROLL")));
-        tune_rows.push(tune_slider(
+        tune_rows.push(Box::new(section_bar("SUSPENSION & ANTI-ROLL", None)));
+        tune_rows.push(tune_calibrated_row(
             "Front Springs",
-            format!(
-                "{:.1} kN/m ({:.0}%)",
-                susp.front_spring_rate_n_m / 1000.0,
-                setup.front_spring_scale * 100.0
-            ),
+            format!("{:.1} kN/m ({:.0}%)", susp.front_spring_rate_n_m / 1000.0, setup.front_spring_scale * 100.0),
             0.5,
             2.0,
             0.05,
             setup.front_spring_scale,
+            false,
             |s, v| s.front_spring_scale = v,
         ));
-        tune_rows.push(tune_slider(
+        tune_rows.push(tune_calibrated_row(
             "Rear Springs",
-            format!(
-                "{:.1} kN/m ({:.0}%)",
-                susp.rear_spring_rate_n_m / 1000.0,
-                setup.rear_spring_scale * 100.0
-            ),
+            format!("{:.1} kN/m ({:.0}%)", susp.rear_spring_rate_n_m / 1000.0, setup.rear_spring_scale * 100.0),
             0.5,
             2.0,
             0.05,
             setup.rear_spring_scale,
+            false,
             |s, v| s.rear_spring_scale = v,
         ));
-        tune_rows.push(tune_slider(
+        tune_rows.push(tune_calibrated_row(
             "Front ARB",
             format!("{:.1} / 7", setup.front_stabilizer),
             0.0,
             7.0,
             0.5,
             setup.front_stabilizer,
+            false,
             |s, v| s.front_stabilizer = v,
         ));
-        tune_rows.push(tune_slider(
+        tune_rows.push(tune_calibrated_row(
             "Rear ARB",
             format!("{:.1} / 7", setup.rear_stabilizer),
             0.0,
             7.0,
             0.5,
             setup.rear_stabilizer,
+            false,
             |s, v| s.rear_stabilizer = v,
         ));
 
-        tune_rows.push(Box::new(section_heading("WHEEL ALIGNMENT")));
-        tune_rows.push(tune_slider(
+        tune_rows.push(Box::new(section_bar("WHEEL ALIGNMENT", None)));
+        let fmt_camber = |v: f64| {
+            if v.abs() < 0.05 {
+                "0.0°".to_string()
+            } else {
+                format!("-{v:.1}°")
+            }
+        };
+        tune_rows.push(tune_calibrated_row(
             "Front Camber",
-            format!("-{:.1}°", setup.camber_front_deg),
+            fmt_camber(setup.camber_front_deg),
             0.0,
             4.5,
             0.1,
             setup.camber_front_deg,
+            false,
             |s, v| s.camber_front_deg = v,
         ));
-        tune_rows.push(tune_slider(
+        tune_rows.push(tune_calibrated_row(
             "Rear Camber",
-            format!("-{:.1}°", setup.camber_rear_deg),
+            fmt_camber(setup.camber_rear_deg),
             0.0,
             4.5,
             0.1,
             setup.camber_rear_deg,
+            false,
             |s, v| s.camber_rear_deg = v,
         ));
-        tune_rows.push(tune_slider(
+        tune_rows.push(tune_calibrated_row(
             "Front Toe",
             format!("{:+.2}°", setup.toe_front_deg),
             -0.5,
             0.5,
             0.05,
             setup.toe_front_deg,
+            true,
             |s, v| s.toe_front_deg = v,
         ));
-        tune_rows.push(tune_slider(
+        tune_rows.push(tune_calibrated_row(
             "Rear Toe",
             format!("{:+.2}°", setup.toe_rear_deg),
             -0.5,
             0.5,
             0.05,
             setup.toe_rear_deg,
+            true,
             |s, v| s.toe_rear_deg = v,
         ));
 
-        tune_rows.push(Box::new(section_heading("DIFFERENTIAL & DRIVETRAIN")));
+        tune_rows.push(Box::new(section_bar("DIFFERENTIAL & DRIVETRAIN", None)));
         if gear.front_drive_fraction > 0.05 {
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "Front LSD Init",
                 format!("{:.0}", setup.lsd_front_initial),
                 0.0,
                 60.0,
                 2.0,
                 setup.lsd_front_initial,
+                false,
                 |s, v| s.lsd_front_initial = v,
             ));
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "Front LSD Accel",
                 format!("{:.0}", setup.lsd_front_accel),
                 0.0,
                 60.0,
                 2.0,
                 setup.lsd_front_accel,
+                false,
                 |s, v| s.lsd_front_accel = v,
             ));
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "Front LSD Decel",
                 format!("{:.0}", setup.lsd_front_decel),
                 0.0,
                 60.0,
                 2.0,
                 setup.lsd_front_decel,
+                false,
                 |s, v| s.lsd_front_decel = v,
             ));
         }
         if gear.front_drive_fraction < 0.95 {
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "Rear LSD Init",
                 format!("{:.0}", setup.lsd_rear_initial),
                 0.0,
                 60.0,
                 2.0,
                 setup.lsd_rear_initial,
+                false,
                 |s, v| s.lsd_rear_initial = v,
             ));
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "Rear LSD Accel",
                 format!("{:.0}", setup.lsd_rear_accel),
                 0.0,
                 60.0,
                 2.0,
                 setup.lsd_rear_accel,
+                false,
                 |s, v| s.lsd_rear_accel = v,
             ));
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "Rear LSD Decel",
                 format!("{:.0}", setup.lsd_rear_decel),
                 0.0,
                 60.0,
                 2.0,
                 setup.lsd_rear_decel,
+                false,
                 |s, v| s.lsd_rear_decel = v,
             ));
         }
         if gear.is_awd() {
             let f_pct = setup.awd_front_pct.round() as i32;
             let r_pct = 100 - f_pct;
-            tune_rows.push(tune_slider(
+            tune_rows.push(tune_calibrated_row(
                 "AWD Torque Split",
                 format!("{f_pct}% F / {r_pct}% R"),
                 10.0,
                 50.0,
                 5.0,
                 setup.awd_front_pct,
+                false,
                 |s, v| s.awd_front_pct = v,
             ));
         }
     }
 
-    card_box(
+    flex_col((
+        section_bar(format!("HARDWARE ASSISTS | {slot_display}"), None),
         flex_col((
-            flex_row((
-                section_heading(format!("ASSISTS & SETUP · {slot_name}")),
-                pill_button_dis(
-                    "Reset Stock",
-                    false,
-                    !setup.customized,
-                    |state: &mut AppState| {
-                        let s = state.garage_slot.min(ROSTER.len() - 1);
-                        state.sim.reset_slot_setup(s);
-                    },
-                ),
-            ))
-            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-            .cross_axis_alignment(CrossAxisAlignment::Center),
+            // 3-Column Hardware Toggle Group (ABS | TCS | ASM) + Reset Stock
             flex_row((
                 pill_button(abs_label, setup.assists.abs_mode.label() != "OFF", |state: &mut AppState| {
                     let s = state.garage_slot.min(ROSTER.len() - 1);
@@ -1205,31 +1326,69 @@ fn tuning_garage_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     state.sim.set_slot_assists(s, assists);
                 })
                 .flex(1.0),
+                pill_button(asm_label, setup.assists.asm_enabled, |state: &mut AppState| {
+                    let s = state.garage_slot.min(ROSTER.len() - 1);
+                    let mut assists = state.sim.slot_assists[s];
+                    assists.asm_enabled = !assists.asm_enabled;
+                    state.sim.set_slot_assists(s, assists);
+                })
+                .flex(1.0),
             ))
-            .gap(5.px()),
-            checkbox("ASM Stability Control", asm_enabled, |state: &mut AppState, val| {
-                let s = state.garage_slot.min(ROSTER.len() - 1);
-                let mut assists = state.sim.slot_assists[s];
-                assists.asm_enabled = val;
-                state.sim.set_slot_assists(s, assists);
-            }),
+            .gap(4.px()),
+            flex_row((
+                mono_text(
+                    if setup.customized {
+                        "SETUP: CUSTOMIZED"
+                    } else {
+                        "SETUP: FACTORY STOCK"
+                    },
+                    if setup.customized {
+                        ACCENT_AMBER
+                    } else {
+                        TEXT_MUTED
+                    },
+                ),
+                pill_button_dis(
+                    "Reset Stock",
+                    false,
+                    !setup.customized,
+                    |state: &mut AppState| {
+                        let s = state.garage_slot.min(ROSTER.len() - 1);
+                        state.sim.reset_slot_setup(s);
+                    },
+                ),
+            ))
+            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+            .cross_axis_alignment(CrossAxisAlignment::Center),
             flex_col(tune_rows)
                 .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                .gap(5.px()),
+                .gap(6.px()),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
         .gap(6.px()),
-    )
+    ))
+    .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
-fn garage_showroom_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
+fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let slot = state.garage_slot.min(ROSTER.len() - 1);
+    let spec = state.sim.car_model_for(ROSTER[slot]);
     let running_gear = state.sim.effective_running_gear_for_slot(slot);
-    let orbit_yaw_deg = state.visual3d.orbit_yaw_rad.to_degrees().rem_euclid(360.0);
-    let orbit_dist = state.visual3d.orbit_distance_m;
+    let yaw_cur = state.visual3d.orbit_yaw_rad;
     let active_showroom = state.visual3d.showroom_scene_id.clone();
 
-    let showroom_btn = |lbl: &'static str, sid: Option<&'static str>| {
+    let preset_btn = |lbl: &'static str, yaw: f32, pitch: f32, dist: f32| {
+        let active = (yaw_cur - yaw).abs() < 0.15;
+        pill_button(lbl, active, move |state: &mut AppState| {
+            state.visual3d.orbit_yaw_rad = yaw;
+            state.visual3d.orbit_pitch_rad = pitch;
+            state.visual3d.orbit_distance_m = dist;
+        })
+        .flex(1.0)
+    };
+
+    let loc_tile = |lbl: &'static str, sid: Option<&'static str>| {
         let is_active = active_showroom.as_deref() == sid;
         pill_button(lbl, is_active, move |state: &mut AppState| {
             state.visual3d.showroom_scene_id = sid.map(str::to_string);
@@ -1259,233 +1418,294 @@ fn garage_showroom_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
         .unwrap_or("Stock Aero")
         .to_string();
 
+    let plaque_title = format!(
+        "CHASSIS HOMOLOGATION PLAQUE // {}",
+        spec.game_short.to_ascii_uppercase()
+    );
+    let plaque_code = format!(
+        "CODE {} | {} | {:.2}x{:.2}m",
+        spec.code, spec.vehicle_class, running_gear.length_m, running_gear.width_m
+    );
+    let plaque_src = running_gear.source.to_string();
+
     flex_col((
-        card_box(
-            flex_col((
-                flex_row((
-                    section_heading("SHOWROOM STAGING"),
-                    ghost_button("Reset Orbit", |s: &mut AppState| {
-                        s.visual3d.orbit_yaw_rad = 0.56;
-                        s.visual3d.orbit_distance_m = 5.8;
-                    }),
-                ))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-                flex_row((
-                    muted_text("Orbit Angle"),
-                    mono_text(format!("{orbit_yaw_deg:.0}°"), ACCENT_GOLD),
-                ))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-                slider(0.0, 360.0, f64::from(orbit_yaw_deg), |state: &mut AppState, v| {
-                    state.visual3d.orbit_yaw_rad = (v as f32).to_radians();
-                }),
-                flex_row((
-                    muted_text("Camera Distance"),
-                    mono_text(format!("{orbit_dist:.1} m"), ACCENT_CYAN),
-                ))
-                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .cross_axis_alignment(CrossAxisAlignment::Center),
-                slider(3.6, 9.0, f64::from(orbit_dist), |state: &mut AppState, v| {
-                    state.visual3d.orbit_distance_m = v as f32;
-                }),
-                section_heading("BACKDROP LOCATION"),
-                flex_row((
-                    showroom_btn("Track", None),
-                    showroom_btn("Shibuya", Some("ss_shibuya")),
-                    showroom_btn("Times Sq", Some("ss_times")),
-                ))
-                .gap(4.px()),
-                flex_row((
-                    showroom_btn("San Marco", Some("ss_sanmarco")),
-                    showroom_btn("Gion", Some("ss_gion")),
-                ))
-                .gap(4.px()),
+        section_bar("VIEWPORT CAMERA PRESETS", None),
+        flex_col((
+            muted_text("Left-drag 3D stage to orbit, scroll wheel to zoom."),
+            // 4-Button Camera Preset Strip (no orbit/distance sliders)
+            flex_row((
+                preset_btn("3/4 Front", 0.56, 0.22, 5.6),
+                preset_btn("Side Profile", 1.57, 0.14, 5.8),
+                preset_btn("Rear", 3.14, 0.20, 5.4),
+                preset_btn("Wheel", 1.15, 0.10, 3.2),
             ))
-            .cross_axis_alignment(CrossAxisAlignment::Stretch)
+            .gap(4.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
+        .gap(5.px()),
+        section_bar("BACKDROP LOCATION", None),
+        flex_col((
+            flex_row((
+                loc_tile("Track", None),
+                loc_tile("Shibuya", Some("ss_shibuya")),
+                loc_tile("Times Sq", Some("ss_times")),
+            ))
+            .gap(4.px()),
+            flex_row((
+                loc_tile("San Marco", Some("ss_sanmarco")),
+                loc_tile("Gion", Some("ss_gion")),
+            ))
+            .gap(4.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
+        .gap(4.px()),
+        section_bar("PAINT, WHEELS & AERO", None),
+        flex_col((
+            flex_row((
+                muted_text("Body Paint").flex(1.0),
+                pill_button(p_lbl, paint_idx != 0, move |state: &mut AppState| {
+                    let s = state.garage_slot.min(3);
+                    state.visual3d.slot_paint_index[s] =
+                        (state.visual3d.slot_paint_index[s] + 1) % 9;
+                })
+                .flex(1.6),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(6.px()),
-        ),
-        card_box(
-            flex_col((
-                section_heading("PAINT, WHEELS & AERO"),
-                flex_row((
-                    muted_text("Body Paint").flex(1.0),
-                    pill_button(p_lbl, paint_idx != 0, move |state: &mut AppState| {
+            flex_row((
+                muted_text("Wheel Style").flex(1.0),
+                pill_button(
+                    rim_lbl,
+                    state.visual3d.slot_custom_rim[slot].is_some(),
+                    move |state: &mut AppState| {
                         let s = state.garage_slot.min(3);
-                        state.visual3d.slot_paint_index[s] =
-                            (state.visual3d.slot_paint_index[s] + 1) % 9;
-                    })
-                    .flex(1.6),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(6.px()),
-                flex_row((
-                    muted_text("Wheel Style").flex(1.0),
-                    pill_button(
-                        rim_lbl,
-                        state.visual3d.slot_custom_rim[slot].is_some(),
-                        move |state: &mut AppState| {
-                            let s = state.garage_slot.min(3);
-                            state.visual3d.slot_custom_rim[s] =
-                                match state.visual3d.slot_custom_rim[s].as_deref() {
-                                    None => Some("Gold Mesh".into()),
-                                    Some("Gold Mesh") => Some("Bronze TE37".into()),
-                                    Some("Bronze TE37") => Some("Gunmetal".into()),
-                                    _ => None,
-                                };
-                        },
-                    )
-                    .flex(1.6),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(6.px()),
-                flex_row((
-                    muted_text("Rear Wing").flex(1.0),
-                    pill_button(
-                        wing_lbl,
-                        state.visual3d.slot_custom_wing[slot].is_some(),
-                        move |state: &mut AppState| {
-                            let s = state.garage_slot.min(3);
-                            state.visual3d.slot_custom_wing[s] =
-                                if state.visual3d.slot_custom_wing[s].is_some() {
-                                    None
-                                } else {
-                                    Some("Carbon GT".into())
-                                };
-                        },
-                    )
-                    .flex(1.6),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(6.px()),
-                well_box(
-                    prose(format!("Source: {}", running_gear.source))
-                        .text_size(10.5)
-                        .text_color(TEXT_MUTED),
-                ),
+                        state.visual3d.slot_custom_rim[s] =
+                            match state.visual3d.slot_custom_rim[s].as_deref() {
+                                None => Some("Gold Mesh".into()),
+                                Some("Gold Mesh") => Some("Bronze TE37".into()),
+                                Some("Bronze TE37") => Some("Gunmetal".into()),
+                                _ => None,
+                            };
+                    },
+                )
+                .flex(1.6),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(6.px()),
+            flex_row((
+                muted_text("Rear Wing").flex(1.0),
+                pill_button(
+                    wing_lbl,
+                    state.visual3d.slot_custom_wing[slot].is_some(),
+                    move |state: &mut AppState| {
+                        let s = state.garage_slot.min(3);
+                        state.visual3d.slot_custom_wing[s] =
+                            if state.visual3d.slot_custom_wing[s].is_some() {
+                                None
+                            } else {
+                                Some("Carbon GT".into())
+                            };
+                    },
+                )
+                .flex(1.6),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(6.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch)
+        .padding(Padding::from_vh(5.px(), 6.px()))
+        .gap(5.px()),
+        // Stamped Metallic Chassis Homologation Plaque at bottom of bay
+        sized_box(
+            flex_col((
+                label(plaque_title)
+                    .text_size(9.5)
+                    .font(display_font())
+                    .weight(FontWeight::BLACK)
+                    .color(ACCENT_AMBER),
+                mono_text(plaque_code, TEXT_PRIMARY),
+                prose(plaque_src).text_size(10.0).text_color(TEXT_MUTED),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Stretch)
-            .gap(6.px()),
-        ),
+            .gap(3.px()),
+        )
+        .padding(Padding::all(8.px()))
+        .background_color(BG_WELL)
+        .border(BORDER_BEVEL_HI, 1.px())
+        .corner_radius(1.px()),
     ))
     .cross_axis_alignment(CrossAxisAlignment::Stretch)
-    .gap(8.px())
+    .gap(2.px())
 }
 
 fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let sub = state.garage_subtab;
     let sub_body: Box<AnyWidgetView<AppState>> = match sub {
-        GarageSubTab::Catalog => Box::new(garage_catalog_card(state)),
-        GarageSubTab::Tuning => Box::new(tuning_garage_card(state)),
-        GarageSubTab::Showroom => Box::new(garage_showroom_card(state)),
+        GarageSubTab::Catalog => Box::new(garage_catalog_section(state)),
+        GarageSubTab::Tuning => Box::new(tuning_garage_section(state)),
+        GarageSubTab::Showroom => Box::new(garage_showroom_section(state)),
     };
 
     flex_col((
-        garage_hero_card(state),
         sized_box(
             flex_row((
-                tab_button("Catalog", sub == GarageSubTab::Catalog, |s: &mut AppState| {
+                micro_tab_button("Catalog", sub == GarageSubTab::Catalog, |s: &mut AppState| {
                     s.garage_subtab = GarageSubTab::Catalog;
                 })
                 .flex(1.0),
-                tab_button("Tuning", sub == GarageSubTab::Tuning, |s: &mut AppState| {
+                micro_tab_button("Tuning", sub == GarageSubTab::Tuning, |s: &mut AppState| {
                     s.garage_subtab = GarageSubTab::Tuning;
                 })
                 .flex(1.0),
-                tab_button("Showroom", sub == GarageSubTab::Showroom, |s: &mut AppState| {
+                micro_tab_button("Showroom", sub == GarageSubTab::Showroom, |s: &mut AppState| {
                     s.garage_subtab = GarageSubTab::Showroom;
                 })
                 .flex(1.0),
             ))
-            .gap(4.px()),
+            .gap(2.px()),
         )
-        .padding(Padding::all(3.px()))
+        .padding(Padding::from_vh(3.px(), 4.px()))
         .background_color(BG_WELL)
-        .border(BORDER_SUBTLE, 1.px())
-        .corner_radius(7.px()),
+        .border(BORDER_HAIRLINE, 1.px()),
         sub_body,
     ))
     .cross_axis_alignment(CrossAxisAlignment::Stretch)
-    .gap(8.px())
+    .gap(4.px())
 }
 
 pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let tab = state.active_tab;
-    let mode_badge = if state.sim.is_lab_mode() && tab == PitTab::Lab {
-        ("LAB", ACCENT_CYAN_SOFT, ACCENT_CYAN_BORDER, ACCENT_CYAN)
-    } else if tab == PitTab::Garage {
-        ("GARAGE", ACCENT_GOLD_SOFT, ACCENT_GOLD_BORDER, ACCENT_GOLD)
-    } else {
-        ("RACE", ACCENT_CYAN_SOFT, ACCENT_CYAN_BORDER, ACCENT_GOLD)
-    };
     let muted = state.sim.audio.is_muted();
     let show_hud = state.sim.show_hud;
+    let is_overlay = state.is_rail_overlay();
+    let rail_w = if is_overlay {
+        PIT_WALL_OVERLAY_WIDTH_PX
+    } else {
+        PIT_WALL_WIDTH_PX
+    };
+    let portal_w = rail_w - 22.0;
+    let rail_bg = if is_overlay { BG_RAIL_OVERLAY } else { BG_RAIL };
+
+    // Hide Race Pit Wall Timing Tower when Pre-Race Starting Grid overlay is open
+    // so driver lists never duplicate side-by-side.
+    let grid_overlay_visible = !state.sim.is_lab_mode()
+        && !state.sim.started
+        && !state.sim.ended
+        && !state.sim.replay_open;
 
     let tab_body: Box<AnyWidgetView<AppState>> = match tab {
         PitTab::Lab => Box::new(lab_tab(state)),
         PitTab::Garage => Box::new(garage_tab(state)),
         PitTab::Race => Box::new(
             flex_col((
-                timing_tower_card(state),
-                circuit_selector_card(state),
-                conditions_and_pit_card(state),
-                track_controls_card(state),
-                race_desk_card(state),
+                (!grid_overlay_visible).then(|| timing_tower_section(state)),
+                race_grid_assignment_section(state),
+                circuit_selector_section(state),
+                conditions_and_pit_section(state),
+                track_controls_section(state),
+                race_desk_section(state),
                 workshop_section(state),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Stretch)
-            .gap(8.px()),
+            .gap(0.px()),
         ),
     };
 
+    let header_plate = sized_box(chamfered_plate(
+        8.0,
+        true,
+        flex_row((
+            flex_row((
+                label("PIT WALL")
+                    .text_size(14.5)
+                    .font(display_font())
+                    .weight(FontWeight::BLACK)
+                    .color(TEXT_PRIMARY),
+                status_badge("TELEM", BG_ELEVATED, BORDER_HAIRLINE, ACCENT_AMBER),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(6.px())
+            .flex(1.0),
+            // Utility Header Icon Toggles: Audio [M], HUD [H], Collapse [TAB]
+            flex_row((
+                button(
+                    label(if muted { "MUTE [M]" } else { "AUD [M]" })
+                        .text_size(9.5)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(if muted { TELEM_REDLINE } else { ACCENT_AMBER }),
+                    |s: &mut AppState| s.sim.audio.toggle_mute(),
+                )
+                .padding(Padding::from_vh(3.px(), 6.px()))
+                .background_color(BG_WELL)
+                .border(if muted { TELEM_REDLINE } else { BORDER_HAIRLINE }, 1.px())
+                .corner_radius(1.px()),
+                button(
+                    label("HUD [H]")
+                        .text_size(9.5)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(if show_hud { TEXT_PRIMARY } else { TEXT_DIM }),
+                    |s: &mut AppState| s.sim.show_hud = !s.sim.show_hud,
+                )
+                .padding(Padding::from_vh(3.px(), 6.px()))
+                .background_color(BG_WELL)
+                .border(BORDER_HAIRLINE, 1.px())
+                .corner_radius(1.px()),
+                button(
+                    flex_row((
+                        label("TAB")
+                            .text_size(9.5)
+                            .font(mono_font())
+                            .weight(FontWeight::BOLD)
+                            .color(TEXT_SECONDARY),
+                        vector_chevron(ChevronDir::Right, 8.0, TEXT_SECONDARY),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(3.px()),
+                    |s: &mut AppState| s.pit_wall_open = false,
+                )
+                .padding(Padding::from_vh(3.px(), 6.px()))
+                .background_color(BG_WELL)
+                .border(BORDER_HAIRLINE, 1.px())
+                .corner_radius(1.px()),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(4.px()),
+        ))
+        .cross_axis_alignment(CrossAxisAlignment::Center)
+        .padding(Padding::from_vh(6.px(), 8.px())),
+    ))
+    .height(34.px());
+
     sized_box(
         flex_col((
-            // Studio Header
+            header_plate,
+            // Flush 36px Mode Switcher (LAB | GARAGE | RACE) with 3px solid bottom amber bar
             flex_row((
-                flex_row((
-                    label("FRANKENRACE")
-                        .text_size(14.0)
-                        .weight(FontWeight::BLACK)
-                        .color(TEXT_PRIMARY),
-                    status_badge(mode_badge.0, mode_badge.1, mode_badge.2, mode_badge.3),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(7.px()),
-                ghost_button("Hide", |state: &mut AppState| {
-                    state.pit_wall_open = false;
-                }),
+                mode_tab_button("Lab", tab == PitTab::Lab, |s: &mut AppState| {
+                    s.switch_tab(PitTab::Lab);
+                })
+                .flex(1.0),
+                mode_tab_button("Garage", tab == PitTab::Garage, |s: &mut AppState| {
+                    s.switch_tab(PitTab::Garage);
+                })
+                .flex(1.0),
+                mode_tab_button("Race", tab == PitTab::Race, |s: &mut AppState| {
+                    s.switch_tab(PitTab::Race);
+                })
+                .flex(1.0),
             ))
-            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-            .cross_axis_alignment(CrossAxisAlignment::Center),
-            // Recessed Segmented Navigation Bar
-            sized_box(
-                flex_row((
-                    tab_button("Lab", tab == PitTab::Lab, |state: &mut AppState| {
-                        state.switch_tab(PitTab::Lab);
-                    })
-                    .flex(1.0),
-                    tab_button("Garage", tab == PitTab::Garage, |state: &mut AppState| {
-                        state.switch_tab(PitTab::Garage);
-                    })
-                    .flex(1.0),
-                    tab_button("Race", tab == PitTab::Race, |state: &mut AppState| {
-                        state.switch_tab(PitTab::Race);
-                    })
-                    .flex(1.0),
-                ))
-                .gap(4.px()),
-            )
-            .padding(Padding::all(3.px()))
-            .background_color(BG_WELL)
-            .border(BORDER_SUBTLE, 1.px())
-            .corner_radius(7.px()),
-            // Scrollable Studio Content
+            .gap(2.px()),
+            // Scrollable Studio Content (zero persistent 3-button bottom footer)
             portal(
                 sized_box(tab_body)
-                    .width(346.px())
+                    .width(portal_w.px())
                     .padding(Padding {
                         left: 0.px(),
-                        right: 12.px(),
+                        right: 10.px(),
                         top: 0.px(),
                         bottom: 4.px(),
                     }),
@@ -1493,42 +1713,13 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .constrain_horizontal(true)
             .must_fill(true)
             .flex(1.0),
-            // Slim Footer Utility Bar
-            flex_row((
-                pill_button(
-                    if muted { "Audio: OFF" } else { "Audio: ON" },
-                    !muted,
-                    |state: &mut AppState| {
-                        state.sim.audio.toggle_mute();
-                    },
-                )
-                .flex(1.0),
-                pill_button(
-                    if show_hud { "HUD: ON" } else { "HUD: OFF" },
-                    show_hud,
-                    |state: &mut AppState| {
-                        state.sim.show_hud = !state.sim.show_hud;
-                    },
-                )
-                .flex(1.0),
-                pill_button("Reset [R]", false, |state: &mut AppState| {
-                    if state.sim.is_lab_mode() {
-                        state.sim.reset_active_lab_item();
-                    } else {
-                        state.sim.reset_race();
-                        state.sim.start_from_grid();
-                    }
-                    state.visual3d.snap_interpolation();
-                })
-                .flex(1.0),
-            ))
-            .gap(5.px()),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .gap(8.px()),
+        .gap(5.px()),
     )
-    .width(PIT_WALL_WIDTH_PX.px())
-    .padding(Padding::all(10.px()))
-    .background_color(BG_RAIL)
-    .border(BORDER_CARD, 1.px())
+    .width(rail_w.px())
+    .padding(Padding::all(8.px()))
+    .background_color(rail_bg)
+    .border(BORDER_HAIRLINE, 1.px())
+    .corner_radius(0.px())
 }

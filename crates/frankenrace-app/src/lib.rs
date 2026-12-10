@@ -208,6 +208,11 @@ mod desktop {
                 WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                     self.scale_factor = (*scale_factor).max(0.5);
                 }
+                WindowEvent::Resized(phys_size) => {
+                    if let Ok(mut ctrl) = self.control.lock() {
+                        ctrl.window_width = f64::from(phys_size.width) / self.scale_factor.max(0.5);
+                    }
+                }
                 WindowEvent::CursorMoved { position, .. } => {
                     let lx = position.x / self.scale_factor.max(0.5);
                     let ly = position.y / self.scale_factor.max(0.5);

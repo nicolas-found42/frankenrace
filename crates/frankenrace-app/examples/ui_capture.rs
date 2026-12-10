@@ -75,7 +75,8 @@ fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
 }
 
 fn set_viewport_for_state(state: &mut AppState, width: u32, height: u32) {
-    let rail_w = if state.pit_wall_open {
+    state.window_width = f64::from(width);
+    let rail_w = if state.pit_wall_open && !state.is_rail_overlay() {
         PIT_WALL_WIDTH_PX
     } else {
         0.0
@@ -85,7 +86,6 @@ fn set_viewport_for_state(state: &mut AppState, width: u32, height: u32) {
     } else {
         0.0
     };
-    state.window_width = f64::from(width);
     state.viewport = (
         (f64::from(width) - rail_w).max(320.0),
         (f64::from(height) - bar_h).max(240.0),
@@ -252,13 +252,13 @@ fn main() {
     let (adapter, device, queue) = create_headless_metal();
     let mut renderer = FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
 
-    // 1. Lab default (1360x820): BMW M3 driving through proving ground twist/open test
+    // 1. Lab default (1360x820): flattened sections, sanitized scenario title, expanded 10s trace deck, HUD tach auto-hidden
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Lab);
         set_viewport_for_state(&mut state, 1360, 820);
         state.sim.start_lab_scenario("susp_twist_ditch_10");
-        drive_lab_ticks(&mut state, 140, false, false);
+        drive_lab_ticks(&mut state, 220, true, false);
         render_state_to_png(
             &mut renderer,
             &runtime,
@@ -270,14 +270,16 @@ fn main() {
         );
     }
 
-    // 2. Lab active recording state (1360x820)
+    // 2. Lab HUD Tachometer visible (1360x820): sidebar telemetry collapsed -> bottom-right GT4/MC3/Enthusia cluster active
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Lab);
+        state.lab_open_telemetry = false;
+        state.lab_open_camera = true;
         set_viewport_for_state(&mut state, 1360, 820);
         state.sim.start_lab_scenario("low_speed_120mm_kerb");
         let rec_dir = state.sim.start_lab_recording().ok();
-        drive_lab_ticks(&mut state, 160, false, false);
+        drive_lab_ticks(&mut state, 240, true, true);
         let _ = state.sim.drop_lab_marker();
         render_state_to_png(
             &mut renderer,
@@ -286,7 +288,7 @@ fn main() {
             1360,
             820,
             0.0,
-            &out_dir.join("02_lab_recording_1360x820.png"),
+            &out_dir.join("02_lab_hud_tach_1360x820.png"),
         );
         let _ = state.sim.stop_lab_recording(false);
         if let Some(dir) = rec_dir {
@@ -294,7 +296,7 @@ fn main() {
         }
     }
 
-    // 3. Garage Catalog (1360x820)
+    // 3. Garage Catalog (1360x820): Dealership top banner, unobstructed 3D showroom floor, inline filter + 16-row table
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
@@ -311,11 +313,16 @@ fn main() {
         );
     }
 
-    // 4. Garage Tuning (1360x820)
+    // 4. Garage Tuning (1360x820): calibrated ruler tracks, bipolar 0.00° Toe sliders, ABS|TCS|ASM toggles
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
         state.garage_subtab = GarageSubTab::Tuning;
+        let mut setup = state.sim.slot_setup(0);
+        setup.toe_front_deg = -0.25;
+        setup.toe_rear_deg = 0.20;
+        setup.customized = true;
+        state.sim.set_slot_setup(0, setup);
         state.visual3d.showroom_scene_id = Some("ss_sanmarco".into());
         render_state_to_png(
             &mut renderer,
@@ -328,13 +335,13 @@ fn main() {
         );
     }
 
-    // 5. Garage Showroom (1360x820)
+    // 5. Garage Showroom (1360x820): 4 camera presets, beveled backdrop tiles, Chassis Homologation Plaque
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
         state.garage_subtab = GarageSubTab::Showroom;
         state.visual3d.showroom_scene_id = Some("ss_times".into());
-        state.visual3d.orbit_yaw_rad = 1.1;
+        state.visual3d.orbit_yaw_rad = 0.56;
         render_state_to_png(
             &mut renderer,
             &runtime,
@@ -346,14 +353,30 @@ fn main() {
         );
     }
 
-    // 6. Race Pit Wall live (1360x820)
+    // 6. Race Grid Overlay (1360x820): chamfered P1-P4 leaderboard, amber START GRAND PRIX, Timing Tower hidden
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Race);
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            1360,
+            820,
+            0.0,
+            &out_dir.join("06_race_grid_overlay_1360x820.png"),
+        );
+    }
+
+    // 7. Race Countdown 5-Lamp Gantry (1360x820)
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Race);
         state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
         state.sim.start_from_grid();
         set_viewport_for_state(&mut state, 1360, 820);
-        for _ in 0..45 {
+        for _ in 0..40 {
             state.tick_frame();
         }
         render_state_to_png(
@@ -363,15 +386,21 @@ fn main() {
             1360,
             820,
             0.0,
-            &out_dir.join("06_race_pit_wall_1360x820.png"),
+            &out_dir.join("07_race_countdown_gantry_1360x820.png"),
         );
     }
 
-    // 7. Race Grid overlay (1360x820)
+    // 8. Race Live HUD & Unified Cluster (1360x820)
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Race);
         state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        state.sim.start_from_grid();
+        state.sim.auto_drive = true;
+        set_viewport_for_state(&mut state, 1360, 820);
+        for _ in 0..240 {
+            state.advance_fixed_frame(1.0 / 60.0);
+        }
         render_state_to_png(
             &mut renderer,
             &runtime,
@@ -379,20 +408,21 @@ fn main() {
             1360,
             820,
             0.0,
-            &out_dir.join("07_race_grid_overlay_1360x820.png"),
+            &out_dir.join("08_race_live_hud_1360x820.png"),
         );
     }
 
-    // 8. Race Collapsed rail (1360x820)
+    // 9. Race Collapsed Pit Wall tab (1360x820)
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Race);
         state.pit_wall_open = false;
         state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
         state.sim.start_from_grid();
+        state.sim.auto_drive = true;
         set_viewport_for_state(&mut state, 1360, 820);
-        for _ in 0..45 {
-            state.tick_frame();
+        for _ in 0..240 {
+            state.advance_fixed_frame(1.0 / 60.0);
         }
         render_state_to_png(
             &mut renderer,
@@ -401,16 +431,16 @@ fn main() {
             1360,
             820,
             0.0,
-            &out_dir.join("08_race_collapsed_1360x820.png"),
+            &out_dir.join("09_race_collapsed_1360x820.png"),
         );
     }
 
-    // 9. Narrow Lab viewport (1024x680)
+    // 10. Narrow Responsive Slide-Over Overlay (<1280px, 1024x680)
     {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Lab);
         set_viewport_for_state(&mut state, 1024, 680);
-        drive_lab_ticks(&mut state, 90, true, false);
+        drive_lab_ticks(&mut state, 160, true, false);
         render_state_to_png(
             &mut renderer,
             &runtime,
@@ -418,25 +448,7 @@ fn main() {
             1024,
             680,
             0.0,
-            &out_dir.join("09_lab_narrow_1024x680.png"),
-        );
-    }
-
-    // 10. Wide Lab viewport (1600x960)
-    {
-        let mut state = new_headless_state();
-        state.switch_tab(PitTab::Lab);
-        set_viewport_for_state(&mut state, 1600, 960);
-        state.sim.start_lab_scenario("skidpad_r40");
-        drive_lab_ticks(&mut state, 180, false, false);
-        render_state_to_png(
-            &mut renderer,
-            &runtime,
-            &mut state,
-            1600,
-            960,
-            0.0,
-            &out_dir.join("10_lab_wide_1600x960.png"),
+            &out_dir.join("10_narrow_overlay_1024x680.png"),
         );
     }
 }
