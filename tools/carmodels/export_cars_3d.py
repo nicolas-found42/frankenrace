@@ -187,26 +187,37 @@ def classify_node(name: str) -> int | None:
     lo = name.lower()
     if "drop_shadow" in lo or "dropshadow" in lo or lo == "shadow" or "_shadow" in lo:
         return None
-    is_wheel = (
-        any(k in lo for k in ("wheel", "tire", "tyre", "rim", "whl"))
-        and "steer" not in lo
-        and "well" not in lo
-        and "spare" not in lo
+    tokens = re.findall(r"[a-z0-9]+", lo)
+    tok_set = set(tokens)
+    # Exclude non-wheel body/exhaust/brake parts whose names can contain wheel-adjacent
+    # substrings (e.g. "exst_primary" contains "rim", "steer_whl", "wheel_well", "wheel_family").
+    if (tok_set & {"steer", "well", "spare", "family", "exhaust"}) or any(
+        t.startswith(("exh", "exst", "steer", "calip", "brake")) for t in tokens
+    ):
+        return 0
+    is_wheel = any(
+        t in {"wheel", "wheels", "tire", "tires", "tyre", "tyres", "rim", "rims", "whl"}
+        or t.startswith(("wheel", "tire", "tyre", "whl"))
+        for t in tokens
     )
     if is_wheel:
-        is_front = any(k in lo for k in ("front", "_f_", "_fl", "_fr", "fl_", "fr_", "whl_f"))
-        is_rear = any(k in lo for k in ("rear", "back", "_r_", "_rl", "_rr", "rl_", "rr_", "whl_r"))
-        is_left = any(k in lo for k in ("left", "_l", "fl", "rl"))
-        is_right = any(k in lo for k in ("right", "_r", "fr", "rr"))
-        if is_front and is_left:
+        # MCLA shared axle nodes (`@axl_0..3`) carry their exact 3D placement in node transforms;
+        # always assign them via geometric quadrant so vehicle slugs (`frd`, `r8`, etc.) never collide.
+        if "axl" in tok_set or "@axl_" in lo:
+            return -1
+        is_front = bool(tok_set & {"front", "fl", "fr"})
+        is_rear = bool(tok_set & {"rear", "back", "rl", "rr"})
+        is_left = bool(tok_set & {"left", "fl", "rl"})
+        is_right = bool(tok_set & {"right", "fr", "rr"})
+        if is_front and not is_rear and is_left and not is_right:
             return 1
-        if is_front and is_right:
+        if is_front and not is_rear and is_right and not is_left:
             return 2
-        if is_rear and is_left:
+        if is_rear and not is_front and is_left and not is_right:
             return 3
-        if is_rear and is_right:
+        if is_rear and not is_front and is_right and not is_left:
             return 4
-        # Fallback: will classify by geometric quadrant after transform!
+        # Fallback: classify by geometric quadrant after transform!
         return -1
     return 0
 

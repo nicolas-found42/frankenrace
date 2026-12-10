@@ -109,6 +109,7 @@ fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> 
             }
         })
         .disabled(filter == cf)
+        .padding(Padding::from_vh(5.px(), 4.px()))
         .flex(1.0)
     };
 
@@ -147,18 +148,17 @@ fn circuit_selector_card(state: &AppState) -> impl WidgetView<AppState> + use<> 
                 let is_free = state.sim.free_roam;
                 let surf = state.sim.player().surface_name;
                 let elev = state.sim.player().elev_m;
-                flex_row((
+                flex_col((
                     text_button(
                         if is_free { "Mode: Free Roam" } else { "Mode: Circuit Race" },
                         |state: &mut AppState| {
                             state.sim.free_roam = !state.sim.free_roam;
                         },
-                    )
-                    .flex(1.0),
-                    mono_text(format!("{surf} · {elev:+.1}m"), ACCENT_GOLD),
+                    ),
+                    mono_text(format!("Surface: {surf} · {elev:+.1}m"), ACCENT_GOLD),
                 ))
-                .cross_axis_alignment(CrossAxisAlignment::Center)
-                .gap(6.px())
+                .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                .gap(4.px())
             }),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
@@ -238,32 +238,35 @@ fn conditions_and_pit_card(state: &AppState) -> impl WidgetView<AppState> + use<
     let can_pit = state.sim.can_request_pit();
     let tire_choice = state.sim.tire_choice;
 
-    let sectors: Vec<_> = (0..SECTOR_COUNT)
-        .map(|i| {
-            let pct = (state.sim.water[i] * 100.0).round() as i32;
-            let yellow = state.sim.flags[i] != 0;
-            let col = if yellow {
-                FLAG_YELLOW
-            } else if pct > 35 {
-                ACCENT_CYAN
-            } else {
-                TEXT_MUTED
-            };
-            mono_text(
-                format!("S{}:{}%{}", i + 1, pct, if yellow { "Y" } else { "" }),
-                col,
-            )
-        })
-        .collect();
+    let sector_badge = |i: usize| {
+        let pct = (state.sim.water[i] * 100.0).round() as i32;
+        let yellow = state.sim.flags[i] != 0;
+        let col = if yellow {
+            FLAG_YELLOW
+        } else if pct > 35 {
+            ACCENT_CYAN
+        } else {
+            TEXT_MUTED
+        };
+        label(format!("S{}:{}%{}", i + 1, pct, if yellow { "Y" } else { "" }))
+            .text_size(10.5)
+            .font(crate::theme::mono_font())
+            .color(col)
+    };
+    let sectors_top: Vec<_> = (0..3.min(SECTOR_COUNT)).map(&sector_badge).collect();
+    let sectors_bot: Vec<_> = (3..SECTOR_COUNT).map(&sector_badge).collect();
 
     card_box(
         flex_col((
             section_heading("CONDITIONS & PIT · PY / LUA / C#"),
             flex_row((body_text(weather_now), muted_text(tire_status)))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween),
-            flex_row(sectors)
+            flex_row(sectors_top)
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-                .gap(2.px()),
+                .gap(4.px()),
+            flex_row(sectors_bot)
+                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+                .gap(4.px()),
             flex_row((
                 text_button(
                     if tire_choice == 0 { "[Slicks]" } else { "Slicks" },
@@ -314,13 +317,18 @@ fn race_desk_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
     card_box(
         flex_col((
             section_heading("RACE DESK · RUBY / FORTRAN / PROLOG"),
-            body_text(format!("Radio: {radio}")),
-            mono_text(
-                format!("Corner target {target} km/h · actual {actual} km/h"),
-                ACCENT_GREEN,
-            ),
-            muted_text(format!("Steward: {ruling}")),
-            mono_text(leaders_line, TEXT_MUTED),
+            prose(format!("Radio: {radio}"))
+                .text_size(12.0)
+                .text_color(TEXT_PRIMARY),
+            prose(format!("Corner target {target} km/h · actual {actual} km/h"))
+                .text_size(11.0)
+                .text_color(ACCENT_GREEN),
+            prose(format!("Steward: {ruling}"))
+                .text_size(11.0)
+                .text_color(TEXT_MUTED),
+            prose(leaders_line)
+                .text_size(11.0)
+                .text_color(TEXT_MUTED),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(5.px()),
@@ -1265,12 +1273,14 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .gap(5.px()),
             // Scrollable pit wall content
             portal(
-                sized_box(tab_body).padding(Padding {
-                    left: 0.px(),
-                    right: 14.px(),
-                    top: 0.px(),
-                    bottom: 0.px(),
-                }),
+                sized_box(tab_body)
+                    .width(326.px())
+                    .padding(Padding {
+                        left: 0.px(),
+                        right: 14.px(),
+                        top: 0.px(),
+                        bottom: 0.px(),
+                    }),
             )
             .constrain_horizontal(true)
             .must_fill(true)

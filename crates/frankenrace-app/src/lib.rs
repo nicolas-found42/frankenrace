@@ -9,6 +9,7 @@ mod desktop {
     use frankenrace_render3d::FrankenraceRenderer;
     use frankenrace_ui::{AppState, KeyCommand, SharedControl, app_view};
     use masonry::dpi::LogicalSize;
+    use masonry::peniko::Color;
     use masonry::theme::default_property_set;
     use masonry_winit::app::{AppDriver, MasonryState, MasonryUserEvent, WgpuLimits};
     use winit::application::ApplicationHandler;
@@ -225,20 +226,30 @@ mod desktop {
         }
     }
 
+    pub(super) fn build_desktop_driver_and_windows(
+        state: AppState,
+        send_event: impl Fn(MasonryUserEvent) -> Result<(), MasonryUserEvent> + Send + Sync + 'static,
+    ) -> (Box<dyn AppDriver>, Vec<masonry_winit::app::NewWindow>) {
+        let window_options = WindowOptions::new("Frankenrace — 30-Language Native Motorsport")
+            .with_initial_inner_size(LogicalSize::new(1360.0, 820.0))
+            .with_min_inner_size(LogicalSize::new(960.0, 620.0));
+
+        let xilem = Xilem::new_simple(state, app_view, window_options)
+            .with_default_base_color(Color::TRANSPARENT);
+        let (driver, windows) = xilem.into_driver_and_windows(send_event);
+        (Box::new(driver), windows)
+    }
+
     pub fn run_desktop() -> Result<(), EventLoopError> {
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let state = AppState::new(false, Arc::clone(&control))
             .expect("Failed to initialize Frankenrace 30-language runtime hub");
 
-        let window_options = WindowOptions::new("Frankenrace — 30-Language Native Motorsport")
-            .with_initial_inner_size(LogicalSize::new(1360.0, 820.0))
-            .with_min_inner_size(LogicalSize::new(960.0, 620.0));
-
-        let xilem = Xilem::new_simple(state, app_view, window_options);
         let event_loop = EventLoop::with_user_event().build()?;
         let proxy = event_loop.create_proxy();
-        let (driver, windows) =
-            xilem.into_driver_and_windows(move |ev| proxy.send_event(ev).map_err(|err| err.0));
+        let (driver, windows) = build_desktop_driver_and_windows(state, move |ev| {
+            proxy.send_event(ev).map_err(|err| err.0)
+        });
         let mut masonry_state = MasonryState::new::<FrankenraceRenderer>(
             event_loop.create_proxy(),
             event_loop.owned_display_handle(),
@@ -253,7 +264,7 @@ mod desktop {
 
         let mut app = FrankenraceApp {
             masonry_state,
-            app_driver: Box::new(driver),
+            app_driver: driver,
             control,
             #[cfg(target_os = "macos")]
             focused: false,
@@ -265,3 +276,151 @@ mod desktop {
 }
 
 pub use desktop::run_desktop;
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+
+    use frankenrace_render3d::{FrankenraceRenderer, shared_stage_3d};
+    use frankenrace_ui::{AppState, SharedControl};
+    use masonry::app::{RenderRoot, RenderRootOptions, VisualLayerKind, WindowSizePolicy};
+    use masonry::dpi::PhysicalSize;
+    use masonry::imaging::record::{Scene, replay_transformed};
+    use masonry::kurbo::{Affine, Rect};
+    use masonry::theme::default_property_set;
+
+    fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
+        pollster::block_on(async {
+            let instance =
+                wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+            let adapter = instance
+                .request_adapter(&wgpu::RequestAdapterOptions {
+                    power_preference: wgpu::PowerPreference::HighPerformance,
+                    compatible_surface: None,
+                    force_fallback_adapter: false,
+                    apply_limit_buckets: false,
+                })
+                .await
+                .expect("Metal GPU adapter");
+            let want = wgpu::Features::TEXTURE_BINDING_ARRAY
+                | wgpu::Features::SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING;
+            let required_features = adapter.features() & want;
+            let (device, queue) = adapter
+                .request_device(&wgpu::DeviceDescriptor {
+                    label: Some("frankenrace-app-test-metal"),
+                    required_features,
+                    required_limits: adapter.limits(),
+                    memory_hints: wgpu::MemoryHints::Performance,
+                    trace: wgpu::Trace::Off,
+                    experimental_features: wgpu::ExperimentalFeatures::disabled(),
+                })
+                .await
+                .expect("Metal GPU device");
+            (adapter, device, queue)
+        })
+    }
+
+    #[test]
+    fn desktop_compositor_shows_3d_scene_through_masonry_ui() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        state.sim.start_from_grid();
+        state.visual3d.time_of_day_hours = 10.5;
+        state.visual3d.auto_time_cycle = false;
+        state.viewport = (1012.0, 820.0);
+        for _ in 0..30 {
+            state.tick_frame();
+        }
+        let snap = shared_stage_3d()
+            .lock()
+            .expect("stage lock")
+            .latest
+            .clone();
+
+        let (_driver, mut windows) =
+            super::desktop::build_desktop_driver_and_windows(state, |_| Ok(()));
+        let win = windows.remove(0);
+
+        let width = 1360u32;
+        let height = 820u32;
+        let mut render_root = RenderRoot::new(
+            win.root_widget,
+            |_| {},
+            RenderRootOptions {
+                default_properties: default_property_set().into(),
+                use_system_fonts: true,
+                size_policy: WindowSizePolicy::User,
+                size: PhysicalSize::new(width, height),
+                scale_factor: 1.0,
+                test_font: None,
+            },
+        );
+        let (visual_layers, _) = render_root.redraw();
+        let root_layer = visual_layers.root_layer().expect("root layer");
+        let VisualLayerKind::Scene(root_scene) = &root_layer.kind else {
+            panic!("expected Scene root layer");
+        };
+
+        // Replicate masonry_winit's exact composition in event_loop_runner.rs:
+        // fill full window with `window.base_color`, then replay root_scene.
+        let mut composed = Scene::new();
+        {
+            let mut painter = imaging::Painter::new(&mut composed);
+            painter.fill_rect(
+                Rect::new(0.0, 0.0, f64::from(width), f64::from(height)),
+                win.base_color,
+            );
+            replay_transformed(root_scene, &mut composed, Affine::IDENTITY);
+        }
+
+        let (adapter, device, queue) = create_headless_metal();
+        let mut renderer =
+            FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
+        let rgba = renderer
+            .render_composited_rgba8(&snap, &mut composed, width, height)
+            .expect("render composited frame");
+
+        if let Ok(out_path) = std::env::var("FRANKENRACE_TEST_OUT") {
+            let img = image::RgbaImage::from_raw(width, height, rgba.clone()).expect("image");
+            img.save(&out_path).expect("save test screenshot");
+        }
+
+        // Sample the central 3D stage region (away from HUD cards and right Pit Wall rail)
+        let mut non_bg_pixels = 0usize;
+        let mut total_pixels = 0usize;
+        let mut luma_sum = 0.0f64;
+        let mut luma_sq_sum = 0.0f64;
+        for y in 200..540 {
+            for x in 260..760 {
+                let idx = ((y * width + x) * 4) as usize;
+                let (r, g, b) = (rgba[idx], rgba[idx + 1], rgba[idx + 2]);
+                if r.abs_diff(0x1d) > 3 || g.abs_diff(0x1d) > 3 || b.abs_diff(0x1d) > 3 {
+                    non_bg_pixels += 1;
+                }
+                let luma = 0.299 * f64::from(r) + 0.587 * f64::from(g) + 0.114 * f64::from(b);
+                luma_sum += luma;
+                luma_sq_sum += luma * luma;
+                total_pixels += 1;
+            }
+        }
+        let non_bg_ratio = non_bg_pixels as f64 / total_pixels as f64;
+        let mean_luma = luma_sum / total_pixels as f64;
+        let variance = (luma_sq_sum / total_pixels as f64) - mean_luma * mean_luma;
+
+        assert!(
+            non_bg_ratio > 0.5,
+            "3D viewport occluded by Masonry base_color ({:?}): only {:.1}% non-#1d1d1d pixels (mean_luma={:.1}, var={:.1})",
+            win.base_color,
+            non_bg_ratio * 100.0,
+            mean_luma,
+            variance
+        );
+        assert!(
+            variance > 50.0,
+            "3D viewport looks flat/blank (mean_luma={:.1}, var={:.1})",
+            mean_luma,
+            variance
+        );
+    }
+}

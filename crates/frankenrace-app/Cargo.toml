@@ -47,3 +47,7 @@ objc2-game-controller = { version = "0.3.2", default-features = false, features 
     "GCRacingWheelInput",
     "GCSteeringWheelElement",
 ] }
+
+[dev-dependencies]
+pollster.workspace = true
+image.workspace = true

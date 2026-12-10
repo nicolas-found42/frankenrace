@@ -1319,11 +1319,21 @@ impl WeekendSim {
                 if !self.free_roam || self.world_collider.is_none() {
                     resolve_wall_pose(car, &self.track, &self.barriers, &frame.gear, &basis);
                 }
-                // Full 3D `*_bnd.pck` per-wheel ground elevation, slope, 29-surface physics & building wall collision
+                // Full 3D ground elevation, slope, 29-surface physics & building wall collision
                 if let Some(col) = &self.world_collider {
                     let x_m = (car.x / scale) as f32;
                     let z_m = (car.y / scale) as f32;
-                    if let Some(hit) = col.sample_ground(x_m, z_m, car.elev_m as f32) {
+                    let route_elev_grade = (!self.free_roam)
+                        .then(|| route.elevation_and_grade_at(car.s))
+                        .flatten();
+                    let ref_y_m = route_elev_grade.map_or(car.elev_m as f32, |(ry, _)| ry as f32);
+                    let hit = col.sample_ground(x_m, z_m, ref_y_m).filter(|h| {
+                        // In Circuit Race mode, never let cars sink onto bay water underneath a bridge deck
+                        self.free_roam
+                            || (!h.surface.is_water
+                                && (f64::from(h.height_m) - f64::from(ref_y_m)).abs() <= 2.4)
+                    });
+                    if let Some(hit) = hit {
                         car.elev_m = f64::from(hit.height_m);
                         let (ca, sa) = (car.angle.cos(), car.angle.sin());
                         let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
@@ -1342,6 +1352,10 @@ impl WeekendSim {
                                 car.vy *= drag;
                             }
                         }
+                    } else if let Some((ry, grade)) = route_elev_grade {
+                        car.elev_m = ry;
+                        car.road_pitch_rad = grade.atan().clamp(-0.45, 0.45);
+                        car.road_roll_rad = 0.0;
                     }
                     if self.free_roam {
                         let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;

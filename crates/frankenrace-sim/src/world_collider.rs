@@ -137,7 +137,7 @@ impl WorldCollider {
         if !path.is_file() {
             return None;
         }
-        Self::load_from_fr3d(city_id, &path).ok()
+        Self::load_from_fr3d_with_options(city_id, &path, true).ok()
     }
 
     pub fn load_for_gt4_course(route_id: &str) -> Option<Self> {
@@ -146,10 +146,18 @@ impl WorldCollider {
         if !path.is_file() {
             return None;
         }
-        Self::load_from_fr3d(route_id, &path).ok()
+        Self::load_from_fr3d_with_options(route_id, &path, false).ok()
     }
 
     pub fn load_from_fr3d(city_id: &str, path: &Path) -> Result<Self, String> {
+        Self::load_from_fr3d_with_options(city_id, path, false)
+    }
+
+    fn load_from_fr3d_with_options(
+        city_id: &str,
+        path: &Path,
+        include_visual_ground: bool,
+    ) -> Result<Self, String> {
         let mut f = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
         let mut magic = [0u8; 8];
         f.read_exact(&mut magic)
@@ -164,20 +172,105 @@ impl WorldCollider {
         let l_count = u64::from(read_u32_le(&mut f)?);
         let c_count = read_u32_le(&mut f)? as usize;
 
-        // Skip lighting anchors (36 bytes), vertices, indices, groups, and streetlamps directly!
-        let skip = 36
-            + v_count * WORLD_VERTEX_BYTES
-            + i_count * 4
-            + g_count * WORLD_GROUP_BYTES
-            + l_count * STREETLAMP_BYTES;
-        f.seek(SeekFrom::Current(skip as i64))
-            .map_err(|e| format!("seek collision chunk: {e}"))?;
+        let mut tris = Vec::with_capacity(c_count);
+
+        if include_visual_ground {
+            // Skip 36 bytes of lighting anchors, then read visual vertices, indices, and groups.
+            // MC3's `*_bnd.pck` omits many flat city road strips while keeping a bay-wide water
+            // plane at -2.85 m, so we merge upward-facing visual roadbed (bucket 1) and opaque
+            // ground (bucket 0) triangles to guarantee continuous, hole-free ground collision.
+            f.seek(SeekFrom::Current(36))
+                .map_err(|e| format!("seek visual chunk: {e}"))?;
+            let v_bytes = (v_count * WORLD_VERTEX_BYTES) as usize;
+            let i_bytes = (i_count * 4) as usize;
+            let g_bytes = (g_count * WORLD_GROUP_BYTES) as usize;
+            let mut v_raw = vec![0u8; v_bytes];
+            let mut i_raw = vec![0u8; i_bytes];
+            let mut g_raw = vec![0u8; g_bytes];
+            f.read_exact(&mut v_raw)
+                .map_err(|e| format!("read visual verts: {e}"))?;
+            f.read_exact(&mut i_raw)
+                .map_err(|e| format!("read visual indices: {e}"))?;
+            f.read_exact(&mut g_raw)
+                .map_err(|e| format!("read visual groups: {e}"))?;
+            f.seek(SeekFrom::Current((l_count * STREETLAMP_BYTES) as i64))
+                .map_err(|e| format!("seek streetlamps: {e}"))?;
+
+            let read_pos = |vi: usize| -> [f32; 3] {
+                let o = vi * (WORLD_VERTEX_BYTES as usize);
+                [
+                    f32::from_le_bytes(v_raw[o..o + 4].try_into().unwrap()),
+                    f32::from_le_bytes(v_raw[o + 4..o + 8].try_into().unwrap()),
+                    f32::from_le_bytes(v_raw[o + 8..o + 12].try_into().unwrap()),
+                ]
+            };
+            let v_len = v_count as usize;
+            let i_len = i_count as usize;
+            for g in g_raw.as_chunks::<32>().0 {
+                let bucket = u32::from_le_bytes(g[0..4].try_into().unwrap());
+                if bucket != 0 && bucket != 1 {
+                    continue;
+                }
+                let first_index = u32::from_le_bytes(g[4..8].try_into().unwrap()) as usize;
+                let index_count = u32::from_le_bytes(g[8..12].try_into().unwrap()) as usize;
+                let end = (first_index + index_count).min(i_len);
+                let mut t = first_index;
+                while t + 2 < end {
+                    let i0 = u32::from_le_bytes(i_raw[t * 4..t * 4 + 4].try_into().unwrap()) as usize;
+                    let i1 = u32::from_le_bytes(i_raw[(t + 1) * 4..(t + 1) * 4 + 4].try_into().unwrap()) as usize;
+                    let i2 = u32::from_le_bytes(i_raw[(t + 2) * 4..(t + 2) * 4 + 4].try_into().unwrap()) as usize;
+                    t += 3;
+                    if i0 >= v_len || i1 >= v_len || i2 >= v_len {
+                        continue;
+                    }
+                    let v0 = read_pos(i0);
+                    let v1 = read_pos(i1);
+                    let v2 = read_pos(i2);
+                    let e1 = [v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]];
+                    let e2 = [v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]];
+                    let nx = e1[1] * e2[2] - e1[2] * e2[1];
+                    let ny = e1[2] * e2[0] - e1[0] * e2[2];
+                    let nz = e1[0] * e2[1] - e1[1] * e2[0];
+                    let len = (nx * nx + ny * ny + nz * nz).sqrt();
+                    if len < 1e-5 {
+                        continue;
+                    }
+                    let nyn = ny / len;
+                    let min_ny = if bucket == 1 { 0.45 } else { 0.65 };
+                    if nyn < min_ny {
+                        continue;
+                    }
+                    let avg_y = (v0[1] + v1[1] + v2[1]) * (1.0 / 3.0);
+                    if bucket == 0 && avg_y < -1.2 {
+                        continue;
+                    }
+                    let surface_id = if bucket == 1 { 17 } else { 21 };
+                    tris.push(ColliderTri {
+                        v0,
+                        v1,
+                        v2,
+                        normal: [nx / len, nyn, nz / len],
+                        surface_id,
+                        min_y: v0[1].min(v1[1]).min(v2[1]),
+                        max_y: v0[1].max(v1[1]).max(v2[1]),
+                    });
+                }
+            }
+        } else {
+            // Skip lighting anchors (36 bytes), vertices, indices, groups, and streetlamps directly!
+            let skip = 36
+                + v_count * WORLD_VERTEX_BYTES
+                + i_count * 4
+                + g_count * WORLD_GROUP_BYTES
+                + l_count * STREETLAMP_BYTES;
+            f.seek(SeekFrom::Current(skip as i64))
+                .map_err(|e| format!("seek collision chunk: {e}"))?;
+        }
 
         let mut raw = vec![0u8; c_count * COLLISION_TRI_BYTES];
         f.read_exact(&mut raw)
             .map_err(|e| format!("read collision tris: {e}"))?;
 
-        let mut tris = Vec::with_capacity(c_count);
         for chunk in raw.as_chunks::<COLLISION_TRI_BYTES>().0 {
             let f32_at = |o: usize| f32::from_le_bytes(chunk[o..o + 4].try_into().unwrap());
             let v0 = [f32_at(0), f32_at(4), f32_at(8)];
@@ -258,12 +351,16 @@ impl WorldCollider {
 
     /// Queries the ground triangle directly beneath `(x_m, z_m)` closest to `ref_y_m`
     /// (handling multi-level bridges, overpasses, and tunnels cleanly).
+    ///
+    /// Always prefers solid drivable surfaces over water planes below bridges so a car
+    /// crossing a bridge seam can never snap down onto bay water underneath.
     pub fn sample_ground(&self, x_m: f32, z_m: f32, ref_y_m: f32) -> Option<GroundSample> {
         let gx = (x_m / CELL_SIZE_M).floor() as i32;
         let gz = (z_m / CELL_SIZE_M).floor() as i32;
         let list = self.ground_grid.get(&(gx, gz))?;
 
-        let mut best: Option<(f32, GroundSample)> = None;
+        let mut best_solid: Option<(f32, GroundSample)> = None;
+        let mut best_water: Option<(f32, GroundSample)> = None;
         for &idx in list {
             let t = &self.ground_tris[idx as usize];
             if ref_y_m < t.min_y - 3.0 || ref_y_m > t.max_y + 3.5 {
@@ -271,19 +368,33 @@ impl WorldCollider {
             }
             if let Some(y_hit) = point_in_tri_xz_height(x_m, z_m, t.v0, t.v1, t.v2) {
                 let dy = (y_hit - ref_y_m).abs();
-                if dy <= 3.2 && best.is_none_or(|(bd, _)| dy < bd) {
-                    best = Some((
-                        dy,
-                        GroundSample {
-                            height_m: y_hit,
-                            normal: t.normal,
-                            surface: surface_material(t.surface_id),
-                        },
-                    ));
+                if dy <= 3.2 {
+                    let surface = surface_material(t.surface_id);
+                    let sample = GroundSample {
+                        height_m: y_hit,
+                        normal: t.normal,
+                        surface,
+                    };
+                    if surface.is_water {
+                        if best_water.is_none_or(|(bd, _)| dy < bd) {
+                            best_water = Some((dy, sample));
+                        }
+                    } else {
+                        // Slightly prefer road/fwy over sidewalk/generic at nearly identical heights
+                        let road_bonus = if matches!(t.surface_id, 17 | 7) {
+                            0.25
+                        } else {
+                            0.0
+                        };
+                        let score = (dy - road_bonus).max(0.0);
+                        if best_solid.is_none_or(|(bs, _)| score < bs) {
+                            best_solid = Some((score, sample));
+                        }
+                    }
                 }
             }
         }
-        best.map(|(_, s)| s)
+        best_solid.or(best_water).map(|(_, s)| s)
     }
 
     /// Resolves horizontal penetration of a car bounding circle `(x_m, y_m, z_m, radius_m)`
@@ -454,5 +565,70 @@ mod tests {
                 col.wall_triangle_count()
             );
         }
+    }
+
+    #[test]
+    fn sample_ground_prefers_bridge_deck_over_water_below() {
+        let water = ColliderTri {
+            v0: [-10.0, -2.85, -10.0],
+            v1: [-10.0, -2.85, 10.0],
+            v2: [10.0, -2.85, 10.0],
+            normal: [0.0, 1.0, 0.0],
+            surface_id: 26,
+            min_y: -2.85,
+            max_y: -2.85,
+        };
+        let road = ColliderTri {
+            v0: [-10.0, 0.2, -10.0],
+            v1: [-10.0, 0.2, 10.0],
+            v2: [10.0, 0.2, 10.0],
+            normal: [0.0, 1.0, 0.0],
+            surface_id: 17,
+            min_y: 0.2,
+            max_y: 0.2,
+        };
+        let col = WorldCollider::from_triangles("test".into(), vec![water, road]);
+        let hit = col.sample_ground(2.0, 2.0, -1.4).expect("ground hit");
+        assert_eq!(hit.surface.name, "road");
+        assert!((hit.height_m - 0.2).abs() < 0.01);
+    }
+
+    #[test]
+    fn san_diego_bay_bridge_stays_on_road_deck_and_never_drops_to_water() {
+        let Some(col) = WorldCollider::load_for_city("san-diego") else {
+            return;
+        };
+        let route = crate::track_catalog()
+            .route_by_id("san-diego/sd_circuit_med_bay_race01")
+            .expect("san diego bay route");
+        let mut ref_y = route.elevation_m[0] as f32;
+        let mut water_hits = 0usize;
+        let mut misses = 0usize;
+        let mut max_y = f32::NEG_INFINITY;
+        for i in 0..route.pts_x_m.len() {
+            let x = route.pts_x_m[i] as f32;
+            let z = route.pts_z_m[i] as f32;
+            if let Some(hit) = col.sample_ground(x, z, ref_y) {
+                ref_y = hit.height_m;
+                max_y = max_y.max(ref_y);
+                if hit.surface.is_water {
+                    water_hits += 1;
+                }
+            } else {
+                misses += 1;
+            }
+        }
+        assert_eq!(
+            water_hits, 0,
+            "San Diego Bay Circuit dropped onto water at {water_hits} route stations (max_y={max_y:.2}m)"
+        );
+        assert_eq!(
+            misses, 0,
+            "San Diego Bay Circuit had {misses} missing ground collider stations"
+        );
+        assert!(
+            max_y > 6.0,
+            "Expected San Diego Bay bridge deck elevation > 6.0m, got max_y={max_y:.2}m"
+        );
     }
 }
