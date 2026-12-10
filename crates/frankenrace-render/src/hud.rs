@@ -1,4 +1,4 @@
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::PI;
 
 use frankenrace_sim::{
     COUNTDOWN_SECONDS, CarState, KMH_PER_UNIT, RacePhase, SECTOR_COUNT, WeekendSim, format_time,
@@ -964,23 +964,42 @@ fn draw_pedal_bar<S: PaintSink + ?Sized>(
     frac: f64,
     fill_color: Color,
 ) {
-    painter.fill(Rect::new(x, y, x + w, y + h), BG_WELL).draw();
+    let clamped = frac.clamp(0.0, 1.0);
+    // Recessed vertical trough
+    painter
+        .fill(Rect::new(x, y, x + w, y + h), Color::from_rgb8(0x07, 0x08, 0x0a))
+        .draw();
     painter
         .stroke(Rect::new(x, y, x + w, y + h), &Stroke::new(1.0), BORDER_HAIRLINE)
         .draw();
+    // 50% calibration side tick
+    let mid_y = y + h * 0.5;
+    painter
+        .stroke(
+            Line::new((x - 1.5, mid_y), (x + w + 1.5, mid_y)),
+            &Stroke::new(0.8),
+            Color::from_rgba8(255, 255, 255, 48),
+        )
+        .draw();
 
-    const SEGMENTS: usize = 12;
-    let seg_h = (h - 2.0) / SEGMENTS as f64;
-    let active_segs = ((frac.clamp(0.0, 1.0) * SEGMENTS as f64).round() as usize).min(SEGMENTS);
+    const SEGMENTS: usize = 14;
+    let inner_h = h - 3.0;
+    let seg_h = inner_h / SEGMENTS as f64;
+    let active_segs = ((clamped * SEGMENTS as f64).round() as usize).min(SEGMENTS);
     for s in 0..SEGMENTS {
         let sy1 = y + h - 1.5 - (s as f64) * seg_h;
-        let sy0 = sy1 - (seg_h - 1.5);
+        let sy0 = sy1 - (seg_h - 1.4);
         let col = if s < active_segs {
-            fill_color
+            if s + 1 == active_segs {
+                // Bright leading peak segment cap
+                Color::from_rgba8(255, 255, 255, 235)
+            } else {
+                fill_color
+            }
         } else {
             Color::from_rgba8(255, 255, 255, 16)
         };
-        painter.fill(Rect::new(x + 1.0, sy0, x + w - 1.0, sy1), col).draw();
+        painter.fill(Rect::new(x + 1.2, sy0, x + w - 1.2, sy1), col).draw();
     }
 }
 
@@ -990,41 +1009,66 @@ fn draw_assist_stencil<S: PaintSink + ?Sized>(
     layout_cx: &mut LayoutContext<BrushIndex>,
     x: f64,
     y: f64,
+    w: f64,
+    h: f64,
     label: &str,
     armed: bool,
     active: bool,
+    sc_f: f32,
 ) {
     let fg = if active {
-        ACCENT_AMBER
+        Color::from_rgb8(0x0b, 0x0c, 0x0e)
     } else if armed {
-        TEXT_PRIMARY
+        ACCENT_XENON
     } else {
-        Color::from_rgb8(0x3a, 0x3f, 0x48)
+        Color::from_rgb8(0x46, 0x4c, 0x58)
     };
     let bg = if active {
-        Color::from_rgba8(255, 176, 0, 42)
-    } else {
-        BG_WELL
-    };
-    let border = if active {
         ACCENT_AMBER
     } else if armed {
-        BORDER_BEVEL_HI
+        Color::from_rgb8(0x16, 0x19, 0x20)
+    } else {
+        Color::from_rgb8(0x0b, 0x0c, 0x0f)
+    };
+    let border = if active {
+        Color::WHITE
+    } else if armed {
+        Color::from_rgba8(220, 232, 255, 120)
+    } else {
+        Color::from_rgba8(255, 255, 255, 20)
+    };
+    let r = RoundedRect::new(x, y, x + w, y + h, 1.5);
+    if active {
+        painter
+            .fill(
+                RoundedRect::new(x - 1.0, y - 1.0, x + w + 1.0, y + h + 1.0, 2.0),
+                Color::from_rgba8(255, 176, 0, 75),
+            )
+            .draw();
+    }
+    painter.fill(r, bg).draw();
+    painter.stroke(r, &Stroke::new(1.0), border).draw();
+    // Top micro status slit inside lens
+    let slit_col = if active {
+        Color::from_rgb8(0x0b, 0x0c, 0x0e)
+    } else if armed {
+        ACCENT_AMBER
     } else {
         Color::from_rgba8(255, 255, 255, 16)
     };
-    let r = Rect::new(x, y, x + 32.0, y + 13.0);
-    painter.fill(r, bg).draw();
-    painter.stroke(r, &Stroke::new(1.0), border).draw();
+    painter
+        .fill(Rect::new(x + 4.0, y + 1.8, x + w - 4.0, y + 2.8), slit_col)
+        .draw();
+
     draw_text(
         painter,
         font_cx,
         layout_cx,
         label,
-        x + 16.0,
-        y + 9.8,
-        8.0,
-        FontWeight::BOLD,
+        x + w * 0.5,
+        y + h - 3.3 * f64::from(sc_f),
+        7.8 * sc_f,
+        FontWeight::EXTRA_BOLD,
         fg,
         TextAlign::Center,
         FontKind::Mono,
@@ -1042,9 +1086,11 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     vh: f64,
     lab_mode: bool,
 ) {
-    // Spec 3.4: 280x124px max footprint chamfered instrument housing (uses 276x122px)
-    let cl_w = 276.0;
-    let cl_h = 122.0;
+    // Machined Asymmetric Instrument Cluster (308x134 standard; 286x124 compact on <760px viewports).
+    let sc: f64 = if vw < 760.0 { 286.0 / 308.0 } else { 1.0 };
+    let sc_f: f32 = sc as f32;
+    let cl_w = (308.0 * sc).round();
+    let cl_h = (134.0 * sc).round();
     let cl_x = (vw - cl_w - 16.0).max(8.0);
     let cl_y = if lab_mode {
         vh - cl_h - 14.0
@@ -1058,31 +1104,41 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         cl_y,
         cl_w,
         cl_h,
-        10.0,
-        Color::from_rgba8(16, 18, 22, 240),
-        BORDER_BEVEL_HI,
-        BORDER_BEVEL_LO,
+        11.0 * sc,
+        Color::from_rgba8(14, 16, 20, 244),
+        Color::from_rgba8(255, 255, 255, 48),
+        Color::from_rgba8(0, 0, 0, 235),
         true,
     );
 
-    // Subtle interior divider separating Tach+Pedals (left 168px) from VGS 4-corner diagram (right 108px)
-    let div_x = cl_x + 168.0;
+    // Subtle machined inner metallic frame rim & amber telemetry keyline notch at top-left
+    painter
+        .fill(
+            Rect::new(cl_x + 12.0 * sc, cl_y + 1.0, cl_x + 42.0 * sc, cl_y + 3.0),
+            ACCENT_AMBER,
+        )
+        .draw();
+
+    // Brushed interior divider separating Analog/VFD Left Bay from Enthusia VGS Right Bay
+    let div_x = cl_x + 190.0 * sc;
     painter
         .stroke(
-            Line::new((div_x, cl_y + 8.0), (div_x, cl_y + cl_h - 8.0)),
+            Line::new((div_x, cl_y + 9.0 * sc), (div_x, cl_y + cl_h - 9.0 * sc)),
             &Stroke::new(1.0),
             BORDER_HAIRLINE,
         )
         .draw();
 
-    // --- 1. Flanking Vertical Pedal Meters (6px x 72px) ---
-    let pedal_y = cl_y + 20.0;
+    // --- 1. Flanking Segmented Pedal Meters (Brake left, Throttle right) ---
+    let pedal_y = cl_y + 13.0 * sc;
+    let pedal_h = 88.0 * sc;
+    let b_x = cl_x + 9.0 * sc;
     draw_pedal_bar(
         painter,
-        cl_x + 8.0,
+        b_x,
         pedal_y,
-        6.0,
-        72.0,
+        7.0 * sc,
+        pedal_h,
         player.brake,
         TELEM_REDLINE,
     );
@@ -1091,20 +1147,22 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         "B",
-        cl_x + 11.0,
-        pedal_y + 82.0,
-        7.5,
-        FontWeight::BOLD,
-        if player.brake > 0.05 { TELEM_REDLINE } else { TEXT_DIM },
+        b_x + 3.5 * sc,
+        pedal_y + pedal_h + 11.5 * sc,
+        8.0 * sc_f,
+        FontWeight::EXTRA_BOLD,
+        if player.brake > 0.05 { TELEM_REDLINE } else { TEXT_SECONDARY },
         TextAlign::Center,
         FontKind::Mono,
     );
+
+    let t_x = div_x - 16.0 * sc;
     draw_pedal_bar(
         painter,
-        div_x - 14.0,
+        t_x,
         pedal_y,
-        6.0,
-        72.0,
+        7.0 * sc,
+        pedal_h,
         player.throttle,
         TELEM_OPTIMAL,
     );
@@ -1113,43 +1171,99 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         "T",
-        div_x - 11.0,
-        pedal_y + 82.0,
-        7.5,
-        FontWeight::BOLD,
-        if player.throttle > 0.05 { TELEM_OPTIMAL } else { TEXT_DIM },
+        t_x + 3.5 * sc,
+        pedal_y + pedal_h + 11.5 * sc,
+        8.0 * sc_f,
+        FontWeight::EXTRA_BOLD,
+        if player.throttle > 0.05 { TELEM_OPTIMAL } else { TEXT_SECONDARY },
         TextAlign::Center,
         FontKind::Mono,
     );
 
-    // --- 2. 210° Swept Tachometer (0..=9 ×1000 RPM) + Needle + Octagonal Shift Lamp ---
-    let t_cx = cl_x + 84.0;
-    let t_cy = cl_y + 62.0;
-    let t_r = 46.0;
-    let start_a = PI * (165.0 / 180.0); // lower-left (-195° from +x -> 165° in screen y-down)
-    let sweep_a = PI * (210.0 / 180.0); // 210° clockwise
+    // --- 2. Open-Cutout 215° Chrono Tachometer (145° -> 360°, zero numeral/LCD/tail overlap) ---
+    let t_cx = cl_x + 76.0 * sc;
+    let t_cy = cl_y + 60.0 * sc;
+    let t_r = 46.5 * sc;
+    let start_a = PI * (145.0 / 180.0); // lower-left (0 RPM clear left of LCD)
+    let sweep_a = PI * (215.0 / 180.0); // terminates at 360° (horizontal right, clear above LCD)
     let redline_rpm = player_gear.redline_rpm.max(2000.0);
     let max_k = (redline_rpm / 1000.0).ceil().clamp(9.0, 12.0);
     let max_dial_rpm = max_k * 1000.0;
     let red_start_k = (redline_rpm / 1000.0 - 0.5).clamp(6.5, max_k - 1.0);
+    let red_start_frac = (red_start_k / max_k).clamp(0.0, 1.0);
+    let rpm_frac = (player.dynamics.rpm / max_dial_rpm).clamp(0.0, 1.0);
+    let near_shift = player.dynamics.rpm >= redline_rpm * 0.88;
 
-    // Outer subtle arc track
+    // Recessed circular dial bowl (layered concentric carbon dish + outer metallic bezel)
+    painter
+        .fill(
+            Circle::new((t_cx, t_cy), t_r + 5.0 * sc),
+            Color::from_rgb8(0x0b, 0x0d, 0x10),
+        )
+        .draw();
+    painter
+        .fill(
+            Circle::new((t_cx, t_cy), t_r - 2.0 * sc),
+            Color::from_rgb8(0x10, 0x13, 0x18),
+        )
+        .draw();
     painter
         .stroke(
             Arc::new(
                 Point::new(t_cx, t_cy),
-                Vec2::new(t_r, t_r),
+                Vec2::new(t_r + 4.5 * sc, t_r + 4.5 * sc),
+                start_a - 0.04,
+                sweep_a + 0.08,
+                0.0,
+            ),
+            &Stroke::new(1.5 * sc),
+            Color::from_rgba8(200, 214, 232, 65),
+        )
+        .draw();
+    // Subtle top-left crystal specular arc
+    painter
+        .stroke(
+            Arc::new(
+                Point::new(t_cx, t_cy),
+                Vec2::new(t_r + 1.5 * sc, t_r + 1.5 * sc),
+                PI * 1.05,
+                PI * 0.42,
+                0.0,
+            ),
+            &Stroke::new(1.2 * sc),
+            Color::from_rgba8(255, 255, 255, 28),
+        )
+        .draw();
+
+    // Dark recessed scale track groove
+    painter
+        .stroke(
+            Arc::new(
+                Point::new(t_cx, t_cy),
+                Vec2::new(t_r - 1.5 * sc, t_r - 1.5 * sc),
                 start_a,
                 sweep_a,
                 0.0,
             ),
-            &Stroke::new(2.0),
-            BORDER_HAIRLINE,
+            &Stroke::new(5.0 * sc),
+            Color::from_rgba8(255, 255, 255, 16),
         )
         .draw();
 
-    // Redline arc highlight
-    let red_start_frac = (red_start_k / max_k).clamp(0.0, 1.0);
+    // Redline radial zone glow + crisp rim band
+    painter
+        .stroke(
+            Arc::new(
+                Point::new(t_cx, t_cy),
+                Vec2::new(t_r - 2.0 * sc, t_r - 2.0 * sc),
+                start_a + sweep_a * red_start_frac,
+                sweep_a * (1.0 - red_start_frac),
+                0.0,
+            ),
+            &Stroke::new(6.0 * sc),
+            Color::from_rgba8(230, 46, 58, 75),
+        )
+        .draw();
     painter
         .stroke(
             Arc::new(
@@ -1159,12 +1273,73 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
                 sweep_a * (1.0 - red_start_frac),
                 0.0,
             ),
-            &Stroke::new(3.0),
+            &Stroke::new(2.2 * sc),
             TELEM_REDLINE,
         )
         .draw();
 
-    // Major & Minor calibrated ticks (0..=9)
+    // Luminous swept RPM ribbon trailing needle (MCLA/MC3 inspired progressive ribbon)
+    if rpm_frac > 0.005 {
+        let normal_end = rpm_frac.min(red_start_frac);
+        if normal_end > 0.0 {
+            painter
+                .stroke(
+                    Arc::new(
+                        Point::new(t_cx, t_cy),
+                        Vec2::new(t_r - 2.0 * sc, t_r - 2.0 * sc),
+                        start_a,
+                        sweep_a * normal_end,
+                        0.0,
+                    ),
+                    &Stroke::new(5.5 * sc),
+                    Color::from_rgba8(255, 176, 0, 56),
+                )
+                .draw();
+            painter
+                .stroke(
+                    Arc::new(
+                        Point::new(t_cx, t_cy),
+                        Vec2::new(t_r, t_r),
+                        start_a,
+                        sweep_a * normal_end,
+                        0.0,
+                    ),
+                    &Stroke::new(2.0 * sc),
+                    ACCENT_AMBER,
+                )
+                .draw();
+        }
+        if rpm_frac > red_start_frac {
+            painter
+                .stroke(
+                    Arc::new(
+                        Point::new(t_cx, t_cy),
+                        Vec2::new(t_r - 2.0 * sc, t_r - 2.0 * sc),
+                        start_a + sweep_a * red_start_frac,
+                        sweep_a * (rpm_frac - red_start_frac),
+                        0.0,
+                    ),
+                    &Stroke::new(6.0 * sc),
+                    Color::from_rgba8(230, 46, 58, 130),
+                )
+                .draw();
+            painter
+                .stroke(
+                    Arc::new(
+                        Point::new(t_cx, t_cy),
+                        Vec2::new(t_r, t_r),
+                        start_a + sweep_a * red_start_frac,
+                        sweep_a * (rpm_frac - red_start_frac),
+                        0.0,
+                    ),
+                    &Stroke::new(2.5 * sc),
+                    Color::from_rgb8(0xff, 0x52, 0x5c),
+                )
+                .draw();
+        }
+    }
+
+    // Calibrated major (1000 RPM) & minor (500 RPM) radial ticks + clean numerals inside cut arc
     let total_half_steps = (max_k as i32) * 2;
     for step in 0..=total_half_steps {
         let k_val = f64::from(step) * 0.5;
@@ -1172,122 +1347,161 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         let ang = start_a + sweep_a * frac;
         let is_major = step % 2 == 0;
         let is_red = k_val >= red_start_k;
-        let r_in = if is_major { t_r - 7.0 } else { t_r - 4.0 };
+        let lit = rpm_frac >= frac - 0.01;
+        let r_in = if is_major { t_r - 7.5 * sc } else { t_r - 4.0 * sc };
+        let r_out = t_r + 1.2 * sc;
         let tick_col = if is_red {
             TELEM_REDLINE
+        } else if is_major && lit {
+            ACCENT_AMBER
         } else if is_major {
             TEXT_PRIMARY
         } else {
-            TEXT_DIM
+            TEXT_MUTED
         };
         painter
             .stroke(
                 Line::new(
                     (t_cx + ang.cos() * r_in, t_cy + ang.sin() * r_in),
-                    (t_cx + ang.cos() * (t_r + 1.0), t_cy + ang.sin() * (t_r + 1.0)),
+                    (t_cx + ang.cos() * r_out, t_cy + ang.sin() * r_out),
                 ),
-                &Stroke::new(if is_major { 1.6 } else { 0.9 }),
+                &Stroke::new((if is_major { 1.7 } else { 0.9 }) * sc),
                 tick_col,
             )
             .draw();
 
         if is_major {
-            let num_r = t_r - 14.0;
+            let num_r = t_r - 13.5 * sc;
             draw_text(
                 painter,
                 font_cx,
                 layout_cx,
-                &format!("{}", (step / 2)),
+                &format!("{}", step / 2),
                 t_cx + ang.cos() * num_r,
-                t_cy + ang.sin() * num_r + 3.0,
-                7.5,
-                FontWeight::BOLD,
-                if is_red { TELEM_REDLINE } else { TEXT_MUTED },
+                t_cy + ang.sin() * num_r + 2.8 * sc,
+                7.6 * sc_f,
+                FontWeight::EXTRA_BOLD,
+                if is_red {
+                    Color::from_rgb8(0xff, 0x62, 0x6b)
+                } else if lit {
+                    TEXT_PRIMARY
+                } else {
+                    TEXT_SECONDARY
+                },
                 TextAlign::Center,
                 FontKind::Mono,
             );
         }
     }
 
-    // RPM needle (Xenon / Amber glow)
-    let rpm_frac = (player.dynamics.rpm / max_dial_rpm).clamp(0.0, 1.0);
-    let needle_ang = start_a + sweep_a * rpm_frac;
-    let near_shift = player.dynamics.rpm >= redline_rpm * 0.90;
-    let needle_col = if near_shift {
-        TELEM_REDLINE
-    } else {
-        ACCENT_AMBER
-    };
+    // Dial engraving below 12 o'clock (clear of center hub & LCD)
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "x1000 r/min",
+        t_cx,
+        t_cy - 16.5 * sc,
+        6.2 * sc_f,
+        FontWeight::BOLD,
+        TEXT_DIM,
+        TextAlign::Center,
+        FontKind::Mono,
+    );
+
+    // Recessed Curved 7-LED Progressive Shift-Light Pod along upper-right dial shoulder
+    let lr = t_r + 7.5 * sc;
+    let pod_start = PI * (294.0 / 180.0);
+    let pod_sweep = PI * (58.0 / 180.0);
     painter
         .stroke(
-            Line::new(
-                (t_cx - needle_ang.cos() * 6.0, t_cy - needle_ang.sin() * 6.0),
-                (
-                    t_cx + needle_ang.cos() * (t_r - 3.0),
-                    t_cy + needle_ang.sin() * (t_r - 3.0),
-                ),
+            Arc::new(
+                Point::new(t_cx, t_cy),
+                Vec2::new(lr, lr),
+                pod_start,
+                pod_sweep,
+                0.0,
             ),
-            &Stroke::new(2.2).with_caps(Cap::Round),
-            needle_col,
+            &Stroke::new(9.6 * sc).with_caps(Cap::Round),
+            Color::from_rgb8(0x2c, 0x32, 0x3d),
         )
         .draw();
-    painter.fill(Circle::new((t_cx, t_cy), 4.0), BG_ELEVATED).draw();
     painter
-        .stroke(Circle::new((t_cx, t_cy), 4.0), &Stroke::new(1.2), ACCENT_XENON)
+        .stroke(
+            Arc::new(
+                Point::new(t_cx, t_cy),
+                Vec2::new(lr, lr),
+                pod_start,
+                pod_sweep,
+                0.0,
+            ),
+            &Stroke::new(7.4 * sc).with_caps(Cap::Round),
+            Color::from_rgb8(0x07, 0x09, 0x0c),
+        )
         .draw();
 
-    // Octagonal shift-light LED
-    let sx = cl_x + 142.0;
-    let sy = cl_y + 15.0;
-    let oct_r = 5.5;
-    let mut oct = BezPath::new();
-    for k in 0..8 {
-        let a = PI * 0.125 + (k as f64) * (TAU / 8.0);
-        let p = (sx + a.cos() * oct_r, sy + a.sin() * oct_r);
-        if k == 0 {
-            oct.move_to(p);
+    let shift_flash = (sim.race_time * 16.0).sin() > -0.15;
+    let red_ratio = (player.dynamics.rpm / redline_rpm).clamp(0.0, 1.15);
+    for led_idx in 0..7 {
+        let led_ang = PI * ((296.0 + f64::from(led_idx) * 9.0) / 180.0);
+        let lx = t_cx + led_ang.cos() * lr;
+        let ly = t_cy + led_ang.sin() * lr;
+        let thresh = 0.70 + f64::from(led_idx) * 0.042;
+        let active_led = red_ratio >= thresh && (red_ratio < 0.95 || shift_flash || led_idx < 5);
+        let on_col = match led_idx {
+            0..=1 => TELEM_OPTIMAL,
+            2..=4 => ACCENT_AMBER,
+            _ => TELEM_REDLINE,
+        };
+        let fill_c = if active_led {
+            on_col
         } else {
-            oct.line_to(p);
+            Color::from_rgb8(0x28, 0x2e, 0x38)
+        };
+        if active_led {
+            painter
+                .fill(Circle::new((lx, ly), 3.8 * sc), on_col.with_alpha(0.40))
+                .draw();
         }
+        painter.fill(Circle::new((lx, ly), 2.1 * sc), fill_c).draw();
+        painter
+            .stroke(
+                Circle::new((lx, ly), 2.1 * sc),
+                &Stroke::new(0.75),
+                if active_led {
+                    Color::WHITE
+                } else {
+                    Color::from_rgba8(255, 255, 255, 54)
+                },
+            )
+            .draw();
     }
-    oct.close_path();
-    let shift_flash = near_shift && ((sim.race_time * 16.0).sin() > -0.2);
-    painter
-        .fill(
-            &oct,
-            if shift_flash {
-                TELEM_REDLINE
-            } else if near_shift {
-                Color::from_rgb8(0x6e, 0x16, 0x1e)
-            } else {
-                Color::from_rgb8(0x22, 0x25, 0x2c)
-            },
-        )
-        .draw();
-    painter
-        .stroke(
-            &oct,
-            &Stroke::new(1.0),
-            if shift_flash { ACCENT_XENON } else { BORDER_HAIRLINE },
-        )
-        .draw();
 
-    // --- 3. Chamfered Amber-Backlit Recessed LCD Gear & Speed Core ---
-    let lcd_x = cl_x + 36.0;
-    let lcd_y = cl_y + 66.0;
-    let lcd_w = 98.0;
-    let lcd_h = 34.0;
+    // --- 3. Sunken Dual-Cell VFD Digital Gear & Speed Core (clean bottom-right cutout) ---
+    let lcd_x = cl_x + 74.0 * sc;
+    let lcd_y = cl_y + 79.0 * sc;
+    let lcd_w = 91.0 * sc;
+    let lcd_h = 39.0 * sc;
+    let lcd_rect = RoundedRect::new(lcd_x, lcd_y, lcd_x + lcd_w, lcd_y + lcd_h, 2.0);
+    // Recessed smoked glass LCD pocket
+    painter
+        .fill(lcd_rect, Color::from_rgba8(9, 11, 14, 248))
+        .draw();
     painter
         .fill(
-            Rect::new(lcd_x, lcd_y, lcd_x + lcd_w, lcd_y + lcd_h),
-            Color::from_rgba8(255, 176, 0, 26),
+            Rect::new(lcd_x + 1.0, lcd_y + 1.0, lcd_x + lcd_w - 1.0, lcd_y + 16.0 * sc),
+            Color::from_rgba8(255, 255, 255, 9),
         )
         .draw();
     painter
         .stroke(
-            Rect::new(lcd_x, lcd_y, lcd_x + lcd_w, lcd_y + lcd_h),
-            &Stroke::new(1.0),
-            Color::from_rgba8(255, 176, 0, 130),
+            lcd_rect,
+            &Stroke::new(1.1),
+            if near_shift {
+                Color::from_rgba8(230, 46, 58, 195)
+            } else {
+                Color::from_rgba8(255, 176, 0, 145)
+            },
         )
         .draw();
 
@@ -1302,34 +1516,59 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     };
     let kmh = (player.speed * KMH_PER_UNIT).round() as i32;
 
-    // Gear well inside left of LCD
-    painter
-        .fill(
-            Rect::new(lcd_x + 3.0, lcd_y + 3.0, lcd_x + 28.0, lcd_y + lcd_h - 3.0),
-            ACCENT_AMBER,
-        )
-        .draw();
-    draw_text(
+    // Left Gear Monolith Block (shifts urgent crimson near redline)
+    let gear_bg = if near_shift { TELEM_REDLINE } else { ACCENT_AMBER };
+    let gear_fg = if near_shift {
+        Color::WHITE
+    } else {
+        Color::from_rgb8(0x0b, 0x0c, 0x0e)
+    };
+    let g_box = RoundedRect::new(
+        lcd_x + 3.5 * sc,
+        lcd_y + 3.5 * sc,
+        lcd_x + 30.5 * sc,
+        lcd_y + lcd_h - 3.5 * sc,
+        1.5,
+    );
+    painter.fill(g_box, gear_bg).draw();
+    draw_text_skewed(
         painter,
         font_cx,
         layout_cx,
         &gear_str,
-        lcd_x + 15.5,
-        lcd_y + 26.5,
-        25.0,
+        lcd_x + 17.0 * sc,
+        lcd_y + 28.5 * sc,
+        24.5 * sc_f,
         FontWeight::BLACK,
-        Color::from_rgb8(0x0b, 0x0c, 0x0e),
+        gear_fg,
+        None,
         TextAlign::Center,
         FontKind::Display,
+        -8.0,
+    );
+
+    // Subtle VFD ghost "888" segments behind active km/h digits
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "888",
+        lcd_x + lcd_w - 6.0 * sc,
+        lcd_y + 26.5 * sc,
+        24.0 * sc_f,
+        FontWeight::BLACK,
+        Color::from_rgba8(255, 176, 0, 18),
+        TextAlign::Right,
+        FontKind::Mono,
     );
     draw_text(
         painter,
         font_cx,
         layout_cx,
         &format!("{kmh:>3}"),
-        lcd_x + lcd_w - 6.0,
-        lcd_y + 24.5,
-        24.0,
+        lcd_x + lcd_w - 6.0 * sc,
+        lcd_y + 26.5 * sc,
+        24.0 * sc_f,
         FontWeight::BLACK,
         TEXT_PRIMARY,
         TextAlign::Right,
@@ -1339,54 +1578,118 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         painter,
         font_cx,
         layout_cx,
-        "km/h",
-        lcd_x + lcd_w - 6.0,
-        lcd_y + 32.5,
-        7.5,
-        FontWeight::BOLD,
+        "KM/H",
+        lcd_x + lcd_w - 6.0 * sc,
+        lcd_y + 36.8 * sc,
+        7.5 * sc_f,
+        FontWeight::EXTRA_BOLD,
         ACCENT_AMBER,
         TextAlign::Right,
-        FontKind::Sans,
+        FontKind::Mono,
     );
 
-    // Assist Stencil Lamps below LCD
+    // Sculpted Tapered Racing Needle + 3-Ring Machined Center Hub (drawn AFTER dial & rim)
+    let needle_ang = start_a + sweep_a * rpm_frac;
+    let dir = Vec2::new(needle_ang.cos(), needle_ang.sin());
+    let perp = Vec2::new(-dir.y, dir.x);
+    let tail = -5.5 * sc;
+    let tip = t_r - 2.2 * sc;
+    let w_tail = 2.4 * sc;
+    let w_tip = 0.65 * sc;
+
+    let make_needle = |dx: f64, dy: f64| {
+        let c = Vec2::new(t_cx + dx, t_cy + dy);
+        let p0 = c + dir * tail + perp * w_tail;
+        let p1 = c + dir * tip + perp * w_tip;
+        let p2 = c + dir * tip - perp * w_tip;
+        let p3 = c + dir * tail - perp * w_tail;
+        let mut path = BezPath::new();
+        path.move_to((p0.x, p0.y));
+        path.line_to((p1.x, p1.y));
+        path.line_to((p2.x, p2.y));
+        path.line_to((p3.x, p3.y));
+        path.close_path();
+        path
+    };
+
+    // Drop shadow
+    painter
+        .fill(&make_needle(1.5 * sc, 2.0 * sc), Color::from_rgba8(0, 0, 0, 165))
+        .draw();
+    let needle_body_col = if near_shift {
+        TELEM_REDLINE
+    } else {
+        ACCENT_AMBER
+    };
+    painter.fill(&make_needle(0.0, 0.0), needle_body_col).draw();
+    // Fine luminous xenon spine down center of needle
+    painter
+        .stroke(
+            Line::new(
+                (t_cx + dir.x * (5.0 * sc), t_cy + dir.y * (5.0 * sc)),
+                (t_cx + dir.x * (tip - 0.5 * sc), t_cy + dir.y * (tip - 0.5 * sc)),
+            ),
+            &Stroke::new(1.1 * sc).with_caps(Cap::Round),
+            Color::WHITE,
+        )
+        .draw();
+    // 3-ring machined aluminum center hub
+    painter
+        .fill(Circle::new((t_cx, t_cy), 6.2 * sc), Color::from_rgb8(0x1b, 0x1e, 0x25))
+        .draw();
+    painter
+        .stroke(
+            Circle::new((t_cx, t_cy), 5.6 * sc),
+            &Stroke::new(1.4 * sc),
+            Color::from_rgb8(0xd4, 0xdc, 0xe8),
+        )
+        .draw();
+    painter
+        .fill(Circle::new((t_cx, t_cy), 2.3 * sc), Color::from_rgb8(0x0b, 0x0d, 0x10))
+        .draw();
+
+    // --- 4. Right Bay: Enthusia VGS 4-Corner Chassis + Calibrated G-Bullseye + Stencil Assist Lenses ---
     let d = &player.dynamics;
-    let any_abs = d.wheels.iter().any(|w| w.abs_active);
-    let abs_resolved = player_gear.assists.abs_mode.resolve(player_gear.abs_enabled);
-    let abs_armed = abs_resolved[0] || abs_resolved[1];
-    let tcs_lvl = player_gear.assists.tcs_clamped();
-    let assist_y = cl_y + cl_h - 17.5;
-    draw_assist_stencil(painter, font_cx, layout_cx, cl_x + 34.0, assist_y, "ABS", abs_armed, any_abs);
-    draw_assist_stencil(
-        painter,
-        font_cx,
-        layout_cx,
-        cl_x + 69.0,
-        assist_y,
-        "TCS",
-        tcs_lvl > 0,
-        d.tcs_active,
-    );
-    draw_assist_stencil(
-        painter,
-        font_cx,
-        layout_cx,
-        cl_x + 104.0,
-        assist_y,
-        "ASM",
-        player_gear.assists.asm_enabled,
-        d.asm_active,
-    );
-
-    // --- 4. Right Subpanel: Enthusia VGS 4-Corner Tire & Suspension Mini-Diagram + 0.57G Crosshair ---
-    let rx = div_x + 8.0;
-    let ry = cl_y + 10.0;
+    let rx = div_x + 7.0 * sc;
+    let ry = cl_y + 10.0 * sc;
+    // Subtle chassis axle & spine linkage connecting the 4 corners
+    let strut_col = Color::from_rgb8(0x28, 0x2e, 0x3a);
+    let axle_cx = rx + 22.0 * sc;
+    let front_ay = ry + 14.5 * sc;
+    let rear_ay = ry + 47.5 * sc;
+    painter
+        .stroke(
+            Line::new((rx + 12.0 * sc, front_ay), (rx + 32.0 * sc, front_ay)),
+            &Stroke::new(1.5),
+            strut_col,
+        )
+        .draw();
+    painter
+        .stroke(
+            Line::new((rx + 12.0 * sc, rear_ay), (rx + 32.0 * sc, rear_ay)),
+            &Stroke::new(1.5),
+            strut_col,
+        )
+        .draw();
+    painter
+        .stroke(
+            Line::new((axle_cx, front_ay), (axle_cx, rear_ay)),
+            &Stroke::new(1.5),
+            strut_col,
+        )
+        .draw();
+    painter
+        .fill(
+            Circle::new((axle_cx, (front_ay + rear_ay) * 0.5), 2.0 * sc),
+            Color::from_rgb8(0x4a, 0x52, 0x64),
+        )
+        .draw();
     // Sim wheels: [0: FR, 1: FL, 2: RR, 3: RL] -> render [FL, FR, RL, RR]
     let corner_layout = [
-        (1usize, rx + 6.0, ry + 6.0, rx + 1.0),   // FL
-        (0usize, rx + 26.0, ry + 6.0, rx + 40.0), // FR
-        (3usize, rx + 6.0, ry + 38.0, rx + 1.0),  // RL
-        (2usize, rx + 26.0, ry + 38.0, rx + 40.0), // RR
+        (1usize, rx + 6.0 * sc, ry + 3.0 * sc, rx + 1.0 * sc),   // FL
+        (0usize, rx + 26.0 * sc, ry + 3.0 * sc, rx + 40.0 * sc), // FR
+        (3usize, rx + 6.0 * sc, ry + 36.0 * sc, rx + 1.0 * sc),  // RL
+        (2usize, rx + 26.0 * sc, ry + 36.0 * sc, rx + 40.0 * sc), // RR
     ];
     let mut max_temp = 0.0_f64;
     for (wi, tx, ty, sx_bar) in corner_layout {
@@ -1395,15 +1698,22 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         max_temp = max_temp.max(temp);
         let t_col = tire_temp_color(temp);
 
-        // 12x22 proportional treaded silhouette
-        let t_rect = Rect::new(tx, ty, tx + 12.0, ty + 22.0);
+        let tw = 12.5 * sc;
+        let th = 23.0 * sc;
+        let t_rect = RoundedRect::new(tx, ty, tx + tw, ty + th, 1.5);
         painter.fill(t_rect, t_col).draw();
-        // Subtle tread groove lines
-        let groove_c = Color::from_rgba8(10, 11, 13, 140);
-        for gy in [ty + 5.0, ty + 11.0, ty + 17.0] {
+        // Top highlight rim + subtle recessed tread grooves
+        painter
+            .fill(
+                Rect::new(tx + 1.5, ty + 1.5, tx + tw - 1.5, ty + 3.5),
+                Color::from_rgba8(255, 255, 255, 70),
+            )
+            .draw();
+        let groove_c = Color::from_rgba8(10, 11, 13, 145);
+        for gy in [ty + 6.0 * sc, ty + 11.5 * sc, ty + 17.0 * sc] {
             painter
                 .stroke(
-                    Line::new((tx + 2.0, gy), (tx + 10.0, gy)),
+                    Line::new((tx + 2.0, gy), (tx + tw - 2.0, gy)),
                     &Stroke::new(1.0),
                     groove_c,
                 )
@@ -1414,62 +1724,104 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         } else if w.abs_active {
             ACCENT_AMBER
         } else {
-            Color::from_rgba8(255, 255, 255, 110)
+            Color::from_rgba8(255, 255, 255, 130)
         };
         painter.stroke(t_rect, &Stroke::new(1.0), border_c).draw();
 
-        // Flanking 3px vertical suspension-compression bar
-        let s_rect = Rect::new(sx_bar, ty, sx_bar + 3.0, ty + 22.0);
+        // Flanking 3.2px vertical suspension compression + load meter
+        let s_rect = Rect::new(sx_bar, ty, sx_bar + 3.2 * sc, ty + th);
         painter.fill(s_rect, BG_WELL).draw();
-        let comp = ((w.susp_travel_m / 0.08).clamp(0.0, 1.0)) * 22.0;
+        let comp = ((w.susp_travel_m / 0.08).clamp(0.0, 1.0)) * th;
         if comp > 0.5 {
             painter
                 .fill(
-                    Rect::new(sx_bar, ty + 22.0 - comp, sx_bar + 3.0, ty + 22.0),
-                    ACCENT_XENON,
+                    Rect::new(sx_bar, ty + th - comp, sx_bar + 3.2 * sc, ty + th),
+                    if comp > th * 0.78 {
+                        ACCENT_AMBER
+                    } else {
+                        ACCENT_XENON
+                    },
                 )
                 .draw();
         }
     }
 
-    // Compact Enthusia-style VGS G-Force crosshair ring
-    let g_cx = rx + 70.0;
-    let g_cy = ry + 32.0;
-    let g_r = 17.5;
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &format!("{max_temp:.0}°C"),
+        rx + 22.0 * sc,
+        ry + 73.0 * sc,
+        9.0 * sc_f,
+        FontWeight::BOLD,
+        tire_temp_color(max_temp),
+        TextAlign::Center,
+        FontKind::Mono,
+    );
+
+    // Calibrated Enthusia VGS G-Force Bullseye (0.5G / 1.0G / 1.5G rings + vector tether)
+    let g_cx = rx + 76.0 * sc;
+    let g_cy = ry + 32.0 * sc;
+    let g_r = 21.5 * sc;
     painter.fill(Circle::new((g_cx, g_cy), g_r), BG_WELL).draw();
     painter
-        .stroke(Circle::new((g_cx, g_cy), g_r), &Stroke::new(1.0), BORDER_HAIRLINE)
+        .stroke(Circle::new((g_cx, g_cy), g_r), &Stroke::new(1.1), BORDER_BEVEL_HI)
         .draw();
     painter
         .stroke(
-            Circle::new((g_cx, g_cy), g_r * 0.52),
+            Circle::new((g_cx, g_cy), g_r * 0.66),
             &Stroke::new(0.8),
-            Color::from_rgba8(255, 255, 255, 26),
+            Color::from_rgba8(255, 255, 255, 34),
+        )
+        .draw();
+    painter
+        .stroke(
+            Circle::new((g_cx, g_cy), g_r * 0.33),
+            &Stroke::new(0.8),
+            Color::from_rgba8(255, 255, 255, 24),
         )
         .draw();
     painter
         .stroke(
             Line::new((g_cx - g_r + 2.0, g_cy), (g_cx + g_r - 2.0, g_cy)),
             &Stroke::new(0.8),
-            Color::from_rgba8(255, 255, 255, 34),
+            Color::from_rgba8(255, 255, 255, 38),
         )
         .draw();
     painter
         .stroke(
             Line::new((g_cx, g_cy - g_r + 2.0), (g_cx, g_cy + g_r - 2.0)),
             &Stroke::new(0.8),
-            Color::from_rgba8(255, 255, 255, 34),
+            Color::from_rgba8(255, 255, 255, 38),
         )
         .draw();
+    // Cardinal perimeter calibration ticks (N/S/E/W at rim)
+    for (dx, dy) in [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
+        painter
+            .stroke(
+                Line::new(
+                    (g_cx + dx * (g_r - 3.5), g_cy + dy * (g_r - 3.5)),
+                    (g_cx + dx * g_r, g_cy + dy * g_r),
+                ),
+                &Stroke::new(1.2),
+                Color::from_rgba8(255, 255, 255, 90),
+            )
+            .draw();
+    }
 
     let ax_g = d.ax_mps2 / 9.81;
     let ay_g = d.ay_mps2 / 9.81;
     let px = g_cx + (ay_g / 1.5).clamp(-1.0, 1.0) * (g_r - 3.5);
     let py = g_cy - (ax_g / 1.5).clamp(-1.0, 1.0) * (g_r - 3.5);
     painter
-        .stroke(Line::new((g_cx, g_cy), (px, py)), &Stroke::new(1.3), ACCENT_AMBER)
+        .stroke(Line::new((g_cx, g_cy), (px, py)), &Stroke::new(1.6 * sc), ACCENT_AMBER)
         .draw();
-    painter.fill(Circle::new((px, py), 3.0), ACCENT_AMBER).draw();
+    painter
+        .fill(Circle::new((px, py), 4.5 * sc), Color::from_rgba8(255, 176, 0, 70))
+        .draw();
+    painter.fill(Circle::new((px, py), 2.8 * sc), ACCENT_AMBER).draw();
+    painter.fill(Circle::new((px, py), 1.1 * sc), Color::WHITE).draw();
 
     let g_total = ax_g.hypot(ay_g).min(4.0);
     draw_text(
@@ -1478,25 +1830,61 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         layout_cx,
         &format!("{g_total:.2}G"),
         g_cx,
-        ry + 62.0,
-        9.5,
+        ry + 68.0 * sc,
+        9.2 * sc_f,
         FontWeight::BOLD,
-        ACCENT_XENON,
+        if g_total >= 0.80 { ACCENT_AMBER } else { ACCENT_XENON },
         TextAlign::Center,
         FontKind::Mono,
     );
-    draw_text(
+
+    // Backlit Dashboard Assist Stencil Lenses (ABS | TCS | ASM) cleanly aligned at Right Bay base
+    let any_abs = d.wheels.iter().any(|w| w.abs_active);
+    let abs_resolved = player_gear.assists.abs_mode.resolve(player_gear.abs_enabled);
+    let abs_armed = abs_resolved[0] || abs_resolved[1];
+    let tcs_lvl = player_gear.assists.tcs_clamped();
+    let assist_y = cl_y + cl_h - 23.0 * sc;
+    let lens_w = 32.0 * sc;
+    let lens_h = 15.0 * sc;
+    let lens_gap = 2.5 * sc;
+    draw_assist_stencil(
         painter,
         font_cx,
         layout_cx,
-        &format!("{max_temp:.0}°C"),
-        rx + 22.0,
-        ry + 73.0,
-        9.0,
-        FontWeight::BOLD,
-        tire_temp_color(max_temp),
-        TextAlign::Center,
-        FontKind::Mono,
+        rx,
+        assist_y,
+        lens_w,
+        lens_h,
+        "ABS",
+        abs_armed,
+        any_abs,
+        sc_f,
+    );
+    draw_assist_stencil(
+        painter,
+        font_cx,
+        layout_cx,
+        rx + lens_w + lens_gap,
+        assist_y,
+        lens_w,
+        lens_h,
+        "TCS",
+        tcs_lvl > 0,
+        d.tcs_active,
+        sc_f,
+    );
+    draw_assist_stencil(
+        painter,
+        font_cx,
+        layout_cx,
+        rx + (lens_w + lens_gap) * 2.0,
+        assist_y,
+        lens_w,
+        lens_h,
+        "ASM",
+        player_gear.assists.asm_enabled,
+        d.asm_active,
+        sc_f,
     );
 }
 

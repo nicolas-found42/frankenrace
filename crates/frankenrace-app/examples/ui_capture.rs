@@ -92,15 +92,14 @@ fn set_viewport_for_state(state: &mut AppState, width: u32, height: u32) {
     );
 }
 
-fn render_state_to_png(
+fn render_state_image(
     renderer: &mut FrankenraceRenderer,
     runtime: &Arc<xilem::tokio::runtime::Runtime>,
     state: &mut AppState,
     width: u32,
     height: u32,
     scroll_rail_y: f64,
-    out_path: &Path,
-) {
+) -> image::RgbaImage {
     set_viewport_for_state(state, width, height);
     state.advance_fixed_frame(1.0 / 60.0);
 
@@ -207,9 +206,63 @@ fn render_state_to_png(
     let rgba = renderer
         .render_composited_rgba8(&snap, &mut composed, width, height)
         .expect("render composited frame");
-    let img = image::RgbaImage::from_raw(width, height, rgba).expect("rgba image");
+    image::RgbaImage::from_raw(width, height, rgba).expect("rgba image")
+}
+
+fn render_state_to_png(
+    renderer: &mut FrankenraceRenderer,
+    runtime: &Arc<xilem::tokio::runtime::Runtime>,
+    state: &mut AppState,
+    width: u32,
+    height: u32,
+    scroll_rail_y: f64,
+    out_path: &Path,
+) {
+    let img = render_state_image(renderer, runtime, state, width, height, scroll_rail_y);
     img.save(out_path).expect("save screenshot");
     println!("Captured {}", out_path.display());
+}
+
+fn save_cluster_closeup(
+    renderer: &mut FrankenraceRenderer,
+    runtime: &Arc<xilem::tokio::runtime::Runtime>,
+    state: &mut AppState,
+    out_path: &Path,
+) {
+    let full = render_state_image(renderer, runtime, state, 1360, 820, 0.0);
+    let (vw, vh) = state.viewport;
+    let lab_mode = state.sim.is_lab_mode();
+    let sc: f64 = if vw < 760.0 { 286.0 / 308.0 } else { 1.0 };
+    let cl_w = (308.0 * sc).round();
+    let cl_h = (134.0 * sc).round();
+    let cl_x = (vw - cl_w - 16.0).max(8.0);
+    let cl_y = if lab_mode {
+        vh - cl_h - 14.0
+    } else {
+        vh - cl_h - 40.0
+    };
+    let pad = 12.0;
+    let x0 = (cl_x - pad).max(0.0).floor() as u32;
+    let y0 = (cl_y - pad).max(0.0).floor() as u32;
+    let cw = ((cl_w + pad * 2.0).ceil() as u32).min(1360 - x0);
+    let ch = ((cl_h + pad * 2.0).ceil() as u32).min(820 - y0);
+    let cropped = image::imageops::crop_imm(&full, x0, y0, cw, ch).to_image();
+    let zoomed = image::imageops::resize(
+        &cropped,
+        cw * 3,
+        ch * 3,
+        image::imageops::FilterType::CatmullRom,
+    );
+    zoomed.save(out_path).expect("save closeup screenshot");
+    println!("Captured closeup {}", out_path.display());
+}
+
+fn step_lab_with_input(state: &mut AppState, ticks: usize, input: InputState) {
+    for _ in 0..ticks {
+        state.visual3d.record_fixed_step(&state.sim);
+        let (vw, vh) = state.viewport;
+        state.sim.step_fixed(LAB_FIXED_DT, input, vw.max(320.0), vh.max(240.0));
+    }
 }
 
 fn new_headless_state() -> AppState {
@@ -449,6 +502,101 @@ fn main() {
             680,
             0.0,
             &out_dir.join("10_narrow_overlay_1024x680.png"),
+        );
+    }
+
+    // 11. Tachometer 3x Closeup — Idle / Low Cruise (~2000-2800 RPM)
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        state.lab_open_telemetry = false;
+        set_viewport_for_state(&mut state, 1360, 820);
+        step_lab_with_input(&mut state, 90, InputState::default());
+        save_cluster_closeup(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            &out_dir.join("11_tachometer_idle_closeup.png"),
+        );
+    }
+
+    // 12. Tachometer 3x Closeup — High RPM / Redline Shift Zone + Throttle Load
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        state.lab_open_telemetry = false;
+        set_viewport_for_state(&mut state, 1360, 820);
+        let redline = state
+            .sim
+            .cars
+            .iter()
+            .position(|c| c.is_player)
+            .map(|i| state.sim.effective_running_gear(state.sim.cars[i].name).redline_rpm)
+            .unwrap_or(8000.0);
+        let throttle_input = InputState {
+            throttle: true,
+            ..Default::default()
+        };
+        let mut best_rpm = 0.0_f64;
+        for t in 0..900 {
+            let cur_rpm = state
+                .sim
+                .cars
+                .iter()
+                .find(|c| c.is_player)
+                .map(|p| p.dynamics.rpm)
+                .unwrap_or(0.0);
+            let input = InputState {
+                throttle: true,
+                right: cur_rpm >= redline * 0.86,
+                ..Default::default()
+            };
+            step_lab_with_input(&mut state, 1, input);
+            if let Some(p) = state.sim.cars.iter().find(|c| c.is_player) {
+                best_rpm = best_rpm.max(p.dynamics.rpm);
+                if t > 60 && p.dynamics.rpm >= redline * 0.90 {
+                    state.control.lock().expect("ctrl").input = input;
+                    break;
+                }
+            }
+            if t == 899 {
+                state.control.lock().expect("ctrl").input = throttle_input;
+            }
+        }
+        save_cluster_closeup(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            &out_dir.join("12_tachometer_redline_closeup.png"),
+        );
+    }
+
+    // 13. Tachometer 3x Closeup — Hard Threshold Braking + ABS Engagement
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Lab);
+        state.lab_open_telemetry = false;
+        set_viewport_for_state(&mut state, 1360, 820);
+        step_lab_with_input(
+            &mut state,
+            320,
+            InputState {
+                throttle: true,
+                ..Default::default()
+            },
+        );
+        let brake_input = InputState {
+            brake: true,
+            left: true,
+            ..Default::default()
+        };
+        step_lab_with_input(&mut state, 35, brake_input);
+        state.control.lock().expect("ctrl").input = brake_input;
+        save_cluster_closeup(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            &out_dir.join("13_tachometer_braking_closeup.png"),
         );
     }
 }
