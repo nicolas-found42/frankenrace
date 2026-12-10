@@ -8,7 +8,6 @@ pub mod asset_format;
 pub mod camera;
 pub mod lab_capture;
 pub mod masonry_bridge;
-pub mod procedural_car;
 pub mod procedural_track;
 pub mod renderer;
 pub mod sky;

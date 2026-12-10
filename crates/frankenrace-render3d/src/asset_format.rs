@@ -123,18 +123,7 @@ pub struct BakedCar3d {
 
 /// Locate the untracked local `assets3d/` cache directory.
 pub fn find_assets3d_dir() -> Option<PathBuf> {
-    if let Ok(env_dir) = std::env::var("FRANKENRACE_ASSETS3D_DIR") {
-        let p = PathBuf::from(env_dir);
-        if p.is_dir() {
-            return Some(p);
-        }
-    }
-    [
-        PathBuf::from("assets3d"),
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets3d"),
-    ]
-    .into_iter()
-    .find(|cand| cand.is_dir())
+    frankenrace_sim::world_collider::find_assets3d_dir()
 }
 
 fn read_u32(data: &[u8], off: &mut usize) -> Result<u32, String> {

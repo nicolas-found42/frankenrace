@@ -17,7 +17,6 @@ use crate::asset_format::{
     WorldDrawGroup, WorldVertex, find_assets3d_dir,
 };
 use crate::camera::CameraRig3d;
-use crate::procedural_car::build_procedural_car;
 use crate::procedural_track::build_procedural_track;
 use crate::sky::evaluate_atmosphere;
 use crate::snapshot::{Camera3dMode, CarSnapshot3d, RenderSnapshot3d};
@@ -1446,12 +1445,7 @@ impl Renderer3d {
         if self.cars.contains_key(&car.model_id) {
             return;
         }
-        let baked = find_assets3d_dir()
-            .and_then(|root| {
-                let p = root.join("cars").join(format!("{}.fr3d", car.model_id));
-                BakedCar3d::load_file(&p).ok()
-            })
-            .unwrap_or_else(|| build_procedural_car(car));
+        let baked = load_baked_car_from(find_assets3d_dir(), &car.model_id);
 
         let vbuf = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("3d-car-vbuf"),
@@ -2706,5 +2700,39 @@ fn build_gt_wing_gpu(device: &wgpu::Device) -> GpuCar {
             pivot: [0.0; 3],
         }],
         tex_bind_group: None,
+    }
+}
+
+fn load_baked_car_from(root: Option<std::path::PathBuf>, model_id: &str) -> BakedCar3d {
+    let root = root.unwrap_or_else(|| {
+        panic!(
+            "cannot load 3D car mesh '{model_id}': could not locate assets3d/cars/ directory \
+             (set FRANKENRACE_ASSETS3D_DIR or populate assets3d/)"
+        )
+    });
+    let path = root.join("cars").join(format!("{model_id}.fr3d"));
+    BakedCar3d::load_file(&path).unwrap_or_else(|err| {
+        panic!(
+            "failed to load 3D car mesh '{model_id}' from {}: {err}",
+            path.display()
+        )
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "could not locate assets3d/cars/ directory")]
+    fn load_baked_car_panics_when_assets3d_missing() {
+        let _ = load_baked_car_from(None, "gran-turismo-4/alfa_romeo_147_gta_02");
+    }
+
+    #[test]
+    #[should_panic(expected = "failed to load 3D car mesh")]
+    fn load_baked_car_panics_when_mesh_file_missing() {
+        let missing_root = std::env::temp_dir().join("frankenrace-nonexistent-assets3d");
+        let _ = load_baked_car_from(Some(missing_root), "missing/car");
     }
 }

@@ -122,19 +122,57 @@ pub struct WorldCollider {
     wall_grid: HashMap<(i32, i32), Vec<u32>>,
 }
 
-fn find_assets3d_dir() -> Option<PathBuf> {
+fn resolve_main_worktree_assets3d(worktree_root: &Path) -> Option<PathBuf> {
+    let dot_git = worktree_root.join(".git");
+    if !dot_git.is_file() {
+        return None;
+    }
+    let dot_git_contents = std::fs::read_to_string(&dot_git).ok()?;
+    let gitdir_raw = dot_git_contents
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("gitdir:").map(str::trim))?;
+    let gitdir_path = Path::new(gitdir_raw);
+    let gitdir = if gitdir_path.is_relative() {
+        worktree_root.join(gitdir_path)
+    } else {
+        gitdir_path.to_path_buf()
+    };
+
+    let commondir_raw = std::fs::read_to_string(gitdir.join("commondir")).ok()?;
+    let commondir_trimmed = commondir_raw.trim();
+    if commondir_trimmed.is_empty() {
+        return None;
+    }
+    let commondir_path = Path::new(commondir_trimmed);
+    let common_git_dir = if commondir_path.is_relative() {
+        gitdir.join(commondir_path)
+    } else {
+        commondir_path.to_path_buf()
+    };
+
+    let canonical_common_git = std::fs::canonicalize(common_git_dir).ok()?;
+    let main_root = canonical_common_git.parent()?;
+    let assets3d = main_root.join("assets3d");
+    assets3d.is_dir().then_some(assets3d)
+}
+
+/// Locate the untracked local `assets3d/` cache directory, including via git worktree commondir.
+pub fn find_assets3d_dir() -> Option<PathBuf> {
     if let Ok(env_dir) = std::env::var("FRANKENRACE_ASSETS3D_DIR") {
         let p = PathBuf::from(env_dir);
         if p.is_dir() {
             return Some(p);
         }
     }
+    let manifest_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     [
         PathBuf::from("assets3d"),
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets3d"),
+        manifest_root.join("assets3d"),
     ]
     .into_iter()
     .find(|p| p.is_dir())
+    .or_else(|| resolve_main_worktree_assets3d(Path::new(".")))
+    .or_else(|| resolve_main_worktree_assets3d(&manifest_root))
 }
 
 fn read_u32_le(r: &mut impl Read) -> Result<u32, String> {
@@ -780,5 +818,44 @@ mod tests {
         let hit = col.sample_ground(2.0, 2.0, 0.02).expect("kerb hit");
         assert_eq!(hit.surface.id, 21, "raised kerb should beat buried road");
         assert!((hit.height_m - 0.14).abs() < 1e-4, "height_m={}", hit.height_m);
+    }
+
+    #[test]
+    fn resolve_main_worktree_assets3d_finds_primary_checkout_cache() {
+        let unique = format!(
+            "frankenrace-wt-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        );
+        let root = std::env::temp_dir().join(unique);
+        let main_repo = root.join("main-repo");
+        let worktree_gitdir = main_repo.join(".git/worktrees/wt-check");
+        let worktree_dir = root.join("worktrees/wt-check");
+        let main_assets3d = main_repo.join("assets3d");
+
+        std::fs::create_dir_all(&worktree_gitdir).unwrap();
+        std::fs::create_dir_all(&worktree_dir).unwrap();
+        std::fs::create_dir_all(&main_assets3d).unwrap();
+        std::fs::write(
+            worktree_dir.join(".git"),
+            format!("gitdir: {}\n", worktree_gitdir.display()),
+        )
+        .unwrap();
+        std::fs::write(worktree_gitdir.join("commondir"), "../..\n").unwrap();
+
+        let resolved = resolve_main_worktree_assets3d(&worktree_dir)
+            .expect("should resolve main repo assets3d from linked worktree");
+        assert_eq!(
+            std::fs::canonicalize(&resolved).unwrap(),
+            std::fs::canonicalize(&main_assets3d).unwrap()
+        );
+
+        std::fs::remove_dir_all(&main_assets3d).unwrap();
+        assert!(resolve_main_worktree_assets3d(&worktree_dir).is_none());
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
