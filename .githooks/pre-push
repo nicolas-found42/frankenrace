@@ -14,18 +14,54 @@ if [[ "$HAS_NON_DELETE" -eq 0 ]]; then
   exit 0
 fi
 
-if [[ "${FRANKEN_SKIP_SWEEP:-0}" == "1" ]]; then
-  echo "Skipping 120 Hz release vehicle sweep (FRANKEN_SKIP_SWEEP=1)."
+if [[ "${FRANKEN_SKIP_PRE_PUSH:-0}" == "1" ]]; then
+  echo "Skipping local pre-push macOS checks (FRANKEN_SKIP_PRE_PUSH=1)."
   exit 0
 fi
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-echo "Running 120 Hz release vehicle sweep (1,262 vehicles) before push..."
-cargo build --release -p frankenrace-sim --example vehicle_test
-TMP_SWEEP="$(mktemp -t frankenrace-vehicle-sweep.XXXXXX.json)"
-trap 'rm -f "$TMP_SWEEP"' EXIT
-./target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$TMP_SWEEP"
-python3 -O scripts/summarize-vehicle-sweep.py "$TMP_SWEEP" evidence/vehicle-performance.csv \
+TMP_DIR="$(mktemp -d -t frankenrace-pre-push.XXXXXX)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+echo "[pre-push] 1/6 Running Clippy lints..."
+cargo clippy --workspace --all-targets -- -D warnings
+
+echo "[pre-push] 2/6 Running workspace release tests..."
+if cargo nextest --version >/dev/null 2>&1; then
+  PAGER=cat cargo nextest run --release --workspace --no-fail-fast
+else
+  cargo test --release --workspace
+fi
+
+echo "[pre-push] 3/6 Running vehicle_test & cold_stop_replay protocol tests..."
+cargo test --release -p frankenrace-sim --example vehicle_test --example cold_stop_replay
+
+echo "[pre-push] 4/6 Building release binary and sim tools..."
+cargo build --release --bin frankenrace
+cargo build --release -p frankenrace-sim --example vehicle_test --example vehicle_inputs
+
+echo "[pre-push] 5/6 Smoke-checking vehicle_inputs and replaying road-test loads..."
+./target/release/examples/vehicle_inputs | python3 -c '
+import json, sys
+rows = json.load(sys.stdin)
+assert isinstance(rows, dict) and len(rows) == 1262, f"expected 1262 entries, got {len(rows)}"
+print(f"Verified {len(rows)} vehicle_inputs entries")
+'
+python3 -O tools/vehicle_specs/road_tests/check_test_loads.py target/release/examples/vehicle_test --include-estimated > "$TMP_DIR/road-test-loads.json" &
+pid1=$!
+python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py target/release/examples/vehicle_test > "$TMP_DIR/rolling-road-tests.json" &
+pid2=$!
+wait "$pid1"
+wait "$pid2"
+
+if [[ "${FRANKEN_SKIP_SWEEP:-0}" == "1" ]]; then
+  echo "[pre-push] 6/6 Skipping 120 Hz vehicle sweep (FRANKEN_SKIP_SWEEP=1)."
+  exit 0
+fi
+
+echo "[pre-push] 6/6 Running 120 Hz release vehicle sweep (1,262 vehicles)..."
+./target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$TMP_DIR/vehicle-sweep.json"
+python3 -O scripts/summarize-vehicle-sweep.py "$TMP_DIR/vehicle-sweep.json" evidence/vehicle-performance.csv \
   --reference-report evidence/vehicle-performance-validation.json --check

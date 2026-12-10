@@ -139,102 +139,11 @@ jobs:
               sys.exit(1)
           PY
 
-  macos-core:
-    needs: changes
-    if: needs.changes.outputs.runtime == 'true'
-    timeout-minutes: 35
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-      - uses: taiki-e/install-action@nextest
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
-      - uses: actions/cache@v4
-        id: polyglot-cache
-        with:
-          path: ~/.cache/franken-polyglot
-          key: polyglot-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('languages/**', 'crates/frankenrace-runtimes/build.rs') }}
-      - name: Set up Go
-        if: steps.polyglot-cache.outputs.cache-hit != 'true'
-        uses: actions/setup-go@v5
-        with:
-          go-version: stable
-      - name: Install runtime-only polyglot dependencies via Homebrew (cache hit)
-        if: steps.polyglot-cache.outputs.cache-hit == 'true'
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-        run: |
-          brew install gnucobol r
-          command -v ffmpeg >/dev/null || brew install ffmpeg
-      - name: Install all polyglot compilers and runtimes via Homebrew (cache miss)
-        if: steps.polyglot-cache.outputs.cache-hit != 'true'
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-        run: |
-          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r
-          command -v ffmpeg >/dev/null || brew install ffmpeg
-      - uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: "release-test"
-      - name: Run full 30-language workspace test suite with nextest
-        run: |
-          export FRANKENRACE_ASSETS3D_DIR="$RUNNER_TEMP/frankenrace-test-assets"
-          python3 scripts/create-render-test-assets.py "$FRANKENRACE_ASSETS3D_DIR"
-          FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo nextest run --release --workspace --no-fail-fast
-      - name: Check the road-test measurement protocol
-        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo test --release -p frankenrace-sim --example vehicle_test --example cold_stop_replay
-      - name: Run Clippy lints
-        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo clippy --workspace --all-targets -- -D warnings
-      - name: Build release native binary
-        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release --bin frankenrace
-      - name: Build release sim tools
-        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release -p frankenrace-sim --example vehicle_test --example vehicle_inputs
-      - name: Smoke-check vehicle_inputs for all catalog vehicles
-        run: |
-          FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot" FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE" \
-            target/release/examples/vehicle_inputs | python3 -c '
-          import json, sys
-          rows = json.load(sys.stdin)
-          assert isinstance(rows, dict) and len(rows) == 1262, f"expected 1262 vehicle_inputs entries, got {type(rows).__name__} len={len(rows)}"
-          print(f"Verified {len(rows)} vehicle_inputs entries")
-          '
-      - name: Replay published road-test loads and rolling traces in parallel
-        run: |
-          export FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot"
-          export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
-          python3 -O tools/vehicle_specs/road_tests/check_test_loads.py target/release/examples/vehicle_test --include-estimated > "$RUNNER_TEMP/road-test-loads.json" &
-          pid1=$!
-          python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py target/release/examples/vehicle_test > "$RUNNER_TEMP/rolling-road-tests.json" &
-          pid2=$!
-          wait "$pid1"
-          wait "$pid2"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frankenrace-macos-arm64
-          path: target/release/frankenrace
-          if-no-files-found: error
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        with:
-          name: road-test-loads
-          path: ${{ runner.temp }}/road-test-loads.json
-          if-no-files-found: error
-          retention-days: 7
-
   macos-native:
     if: always()
     needs:
       - changes
       - vehicle-spec-python
-      - macos-core
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
@@ -243,28 +152,18 @@ jobs:
           CHANGES_RESULT: ${{ needs.changes.result }}
           RUNTIME_NEEDED: ${{ needs.changes.outputs.runtime }}
           PYTHON_RESULT: ${{ needs.vehicle-spec-python.result }}
-          MACOS_CORE_RESULT: ${{ needs.macos-core.result }}
         run: |
           if [[ "$CHANGES_RESULT" != "success" ]]; then
             echo "changes job result: $CHANGES_RESULT"
             exit 1
           fi
-          for pair in \
-            "vehicle-spec-python:$PYTHON_RESULT" \
-            "macos-core:$MACOS_CORE_RESULT"
-          do
-            name="${pair%%:*}"
-            res="${pair#*:}"
-            echo "$name: $res (runtime_needed=$RUNTIME_NEEDED)"
-            if [[ "$RUNTIME_NEEDED" == "true" ]]; then
-              if [[ "$res" != "success" ]]; then
-                echo "Gate failed (runtime changes require success): $name ($res)"
-                exit 1
-              fi
-            else
-              if [[ "$res" != "success" && "$res" != "skipped" ]]; then
-                echo "Gate failed: $name ($res)"
-                exit 1
-              fi
+          echo "vehicle-spec-python: $PYTHON_RESULT (runtime_needed=$RUNTIME_NEEDED)"
+          if [[ "$RUNTIME_NEEDED" == "true" ]]; then
+            if [[ "$PYTHON_RESULT" != "success" ]]; then
+              echo "Gate failed (runtime changes require success): vehicle-spec-python ($PYTHON_RESULT)"
+              exit 1
             fi
-          done
+          elif [[ "$PYTHON_RESULT" != "success" && "$PYTHON_RESULT" != "skipped" ]]; then
+            echo "Gate failed: vehicle-spec-python ($PYTHON_RESULT)"
+            exit 1
+          fi
