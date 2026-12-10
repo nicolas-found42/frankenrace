@@ -905,4 +905,25 @@ mod tests {
         assert_eq!(state.visual3d.cam_drag_pitch_rad, 0.0);
         assert_eq!(state.visual3d.cam_zoom_scale, 1.0);
     }
+
+    #[test]
+    fn lab_scenario_filter_partitions_scenarios_and_spots() {
+        for spec in all_scenarios() {
+            assert!(LabScenarioFilter::All.matches_kind(spec.kind));
+            assert!(!LabScenarioFilter::Spots.matches_kind(spec.kind));
+            let cat_hits = [
+                LabScenarioFilter::Suspension.matches_kind(spec.kind),
+                LabScenarioFilter::Handling.matches_kind(spec.kind),
+                LabScenarioFilter::AccelBrake.matches_kind(spec.kind),
+            ]
+            .into_iter()
+            .filter(|hit| *hit)
+            .count();
+            assert_eq!(
+                cat_hits, 1,
+                "Scenario {} must belong to exactly one primary category",
+                spec.id
+            );
+        }
+    }
 }

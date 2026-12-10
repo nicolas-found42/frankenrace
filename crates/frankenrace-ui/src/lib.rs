@@ -12,13 +12,14 @@ use frankenrace_render::render_hud_overlay;
 use masonry::imaging::record::Scene;
 use masonry::kurbo::Size;
 use masonry::layout::{AsUnit, UnitPoint};
+use masonry::parley::FontWeight;
 use masonry::properties::Padding;
 use masonry::properties::types::CrossAxisAlignment;
 use xilem::core::fork;
 use xilem::style::Style as _;
 use xilem::tokio::time;
 use xilem::view::{
-    FlexExt as _, ZStackExt as _, canvas, flex_col, flex_row, sized_box, task_raw, text_button,
+    FlexExt as _, ZStackExt as _, button, canvas, flex_col, flex_row, label, sized_box, task_raw,
     zstack,
 };
 use xilem::WidgetView;
@@ -26,6 +27,7 @@ use xilem::WidgetView;
 use crate::lab_panel::lab_bottom_bar;
 use crate::overlays::{grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay};
 use crate::pit_wall::pit_wall_rail;
+use crate::theme::{ACCENT_CYAN_BORDER, BG_OVERLAY, TEXT_PRIMARY, mono_font};
 
 pub use state::{
     AppState, GarageSubTab, KeyCommand, LAB_DOCK_HEIGHT_PX, LabScenarioFilter, PIT_WALL_WIDTH_PX,
@@ -40,11 +42,30 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
 
     let drawer_pill = (!pit_wall_open).then(|| {
         sized_box(
-            text_button("Pit Wall [Tab]", |state: &mut AppState| {
-                state.pit_wall_open = true;
-            }),
+            sized_box(
+                button(
+                    label("● Studio [Tab]")
+                        .text_size(11.5)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(TEXT_PRIMARY),
+                    |state: &mut AppState| {
+                        state.pit_wall_open = true;
+                    },
+                )
+                .padding(Padding::from_vh(5.px(), 10.px()))
+                .background_color(BG_OVERLAY)
+                .border(ACCENT_CYAN_BORDER, 1.px())
+                .corner_radius(7.px()),
+            )
+            .dims((132.px(), 30.px())),
         )
-        .padding(Padding::all(14.px()))
+        .padding(Padding {
+            left: 0.px(),
+            right: 18.px(),
+            top: 118.px(),
+            bottom: 0.px(),
+        })
         .alignment(UnitPoint::TOP_RIGHT)
     });
 

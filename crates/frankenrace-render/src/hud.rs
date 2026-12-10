@@ -81,10 +81,21 @@ fn draw_panel<S: PaintSink + ?Sized>(
     border_alpha: u8,
 ) {
     let rr = RoundedRect::new(x, y, x + w, y + h, radius);
-    painter.fill(rr, Color::from_rgba8(13, 17, 26, 214)).draw();
+    painter.fill(rr, Color::from_rgba8(10, 14, 21, 224)).draw();
     painter
-        .stroke(rr, &Stroke::new(1.5), Color::from_rgba8(255, 255, 255, border_alpha))
+        .stroke(rr, &Stroke::new(1.2), Color::from_rgba8(255, 255, 255, border_alpha))
         .draw();
+}
+
+fn draw_panel_accent_rule<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    x: f64,
+    y: f64,
+    w: f64,
+    color: Color,
+) {
+    let rule = RoundedRect::new(x + 12.0, y, x + w - 12.0, y + 2.0, 1.0);
+    painter.fill(rule, color).draw();
 }
 
 pub fn draw_hud<S: PaintSink + ?Sized>(
@@ -112,10 +123,21 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     let on_grass = sim.cars[player_idx].on_grass;
 
     // 1. Position card (top-left) — in Lab mode, show PHYSICS LAB · FREE ROAM card
-    let tl_w = 224.0;
+    let tl_w = 246.0;
     let label_c = Color::from_rgb8(0x94, 0xa3, 0xb8);
     let lab_mode = sim.is_lab_mode();
-    draw_panel(painter, 18.0, 18.0, tl_w, 86.0, 12.0, 36);
+    draw_panel(painter, 18.0, 18.0, tl_w, 86.0, 10.0, 34);
+    draw_panel_accent_rule(
+        painter,
+        18.0,
+        18.0,
+        tl_w,
+        if lab_mode {
+            Color::from_rgba8(0, 212, 255, 190)
+        } else {
+            Color::from_rgba8(245, 196, 81, 190)
+        },
+    );
     if lab_mode {
         draw_text(
             painter,
@@ -124,25 +146,25 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             "PHYSICS LAB · FREE ROAM",
             30.0,
             37.0,
-            10.5,
+            10.0,
             FontWeight::EXTRA_BOLD,
             Color::from_rgb8(0x00, 0xd4, 0xff),
             TextAlign::Left,
             FontKind::Mono,
         );
         if sim.lab_recorder.is_some() {
-            let rec_rr = RoundedRect::new(tl_w - 40.0, 24.0, tl_w + 8.0, 42.0, 4.0);
+            let rec_rr = RoundedRect::new(tl_w - 36.0, 24.0, tl_w + 8.0, 41.0, 4.0);
             painter
-                .fill(rec_rr, Color::from_rgba8(220, 38, 38, 220))
+                .fill(rec_rr, Color::from_rgba8(220, 38, 38, 225))
                 .draw();
             draw_text(
                 painter,
                 font_cx,
                 layout_cx,
                 "● REC",
-                tl_w - 16.0,
-                36.5,
-                9.0,
+                tl_w - 14.0,
+                36.0,
+                8.5,
                 FontWeight::BLACK,
                 Color::WHITE,
                 TextAlign::Center,
@@ -307,17 +329,23 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         }
     }
 
-    // 1b. Active City & Street Circuit badge (flush width with Position card directly above)
+    // 1b. Active City & Street Circuit badge (widened cleanly so full route name fits)
     let route = sim.active_route();
     let city_tag = sim
         .active_city()
         .map_or("CLASSIC", |c| c.name.as_str());
+    let clean_name = route
+        .name
+        .split(" (")
+        .next()
+        .unwrap_or(&route.name);
     let raw_badge = format!(
         "{} · {}",
         city_tag.to_uppercase(),
-        route.name.to_uppercase()
+        clean_name.to_uppercase()
     );
-    let max_chars = 28usize;
+    let badge_w = 264.0_f64.max(tl_w);
+    let max_chars = 34usize;
     let badge_text = if raw_badge.chars().count() > max_chars {
         let mut s: String = raw_badge.chars().take(max_chars - 1).collect();
         s.push('…');
@@ -325,7 +353,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     } else {
         raw_badge
     };
-    draw_panel(painter, 18.0, 112.0, tl_w, 26.0, 8.0, 34);
+    draw_panel(painter, 18.0, 112.0, badge_w, 26.0, 7.0, 32);
     painter
         .fill(Circle::new((30.0, 125.0), 3.5), Color::from_rgb8(0x00, 0xd4, 0xff))
         .draw();
@@ -346,7 +374,14 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     // 2. Timer card (top-right)
     let tr_w = 228.0;
     let tr_x = vw - tr_w - 18.0;
-    draw_panel(painter, tr_x, 18.0, tr_w, 92.0, 12.0, 36);
+    draw_panel(painter, tr_x, 18.0, tr_w, 92.0, 10.0, 34);
+    draw_panel_accent_rule(
+        painter,
+        tr_x,
+        18.0,
+        tr_w,
+        Color::from_rgba8(0, 212, 255, 165),
+    );
     let cur_lap_sec = if sim.phase == RacePhase::Countdown {
         0.0
     } else if finished {
@@ -997,35 +1032,43 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         );
     }
 
-    // 5. Controls legend (bottom center) — always framed inside a crisp dark pill
-    if vw > 620.0 {
-        let leg_w = (vw - 420.0).min(524.0);
-        if leg_w > 270.0 {
+    // 5. Controls legend (bottom center) — adapts cleanly to narrow viewports without vanishing
+    if vw > 580.0 {
+        let avail_center = (vw - 412.0).max(0.0);
+        if avail_center >= 180.0 {
+            let compact = avail_center < 380.0;
+            let leg_w = avail_center.min(524.0);
+            let leg_h = if compact { 26.0 } else { 30.0 };
             let alpha = if sim.phase == RacePhase::Countdown {
                 0.96
             } else {
-                (0.86 + (sim.legend_fade_timer / 9.0) * 0.10).clamp(0.86, 0.96)
+                (0.88 + (sim.legend_fade_timer / 9.0) * 0.08).clamp(0.88, 0.96)
             } as f32;
             let leg_x = (vw - leg_w) * 0.5;
-            let leg_y = vh - 50.0;
-            let rr = RoundedRect::new(leg_x, leg_y, leg_x + leg_w, leg_y + 32.0, 9.0);
+            let leg_y = vh - leg_h - 16.0;
+            let rr = RoundedRect::new(leg_x, leg_y, leg_x + leg_w, leg_y + leg_h, 8.0);
             let comp = Composite::new(BlendMode::default(), alpha);
             painter
-                .fill(rr, Color::from_rgba8(13, 17, 26, 224))
+                .fill(rr, Color::from_rgba8(10, 14, 21, 224))
                 .composite(comp)
                 .draw();
             painter
-                .stroke(rr, &Stroke::new(1.2), Color::from_rgba8(255, 255, 255, 44))
+                .stroke(rr, &Stroke::new(1.1), Color::from_rgba8(255, 255, 255, 36))
                 .composite(comp)
                 .draw();
+            let text_str = if compact {
+                "WASD Drive · Space Brake · R Reset"
+            } else {
+                "WASD / Arrows Drive · B Rev · Space Handbrake · P Pit · R Reset · M Mute"
+            };
             draw_text(
                 painter,
                 font_cx,
                 layout_cx,
-                "WASD / Arrows  Drive    B  Reverse    Space  Handbrake    P  Pit    R  Restart    M  Mute",
+                text_str,
                 vw * 0.5,
-                leg_y + 20.0,
-                11.0,
+                leg_y + if compact { 16.5 } else { 19.0 },
+                if compact { 9.5 } else { 10.5 },
                 FontWeight::SEMI_BOLD,
                 Color::from_rgba8(226, 232, 240, (alpha * 255.0) as u8),
                 TextAlign::Center,
