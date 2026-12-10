@@ -156,7 +156,7 @@ jobs:
   macos-core:
     needs: changes
     if: needs.changes.outputs.runtime == 'true'
-    timeout-minutes: 30
+    timeout-minutes: 35
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -223,11 +223,14 @@ jobs:
           pid2=$!
           wait "$pid1"
           wait "$pid2"
-      - name: Stage sim-release bundle
+      - name: Verify the complete release vehicle sweep at 120 Hz
+        if: needs.changes.outputs.vehicle_sweep == 'true'
         run: |
-          mkdir -p "$RUNNER_TEMP/sim-bundle"
-          cp target/release/examples/vehicle_test "$RUNNER_TEMP/sim-bundle/vehicle_test"
-          cp -R "$HOME/.cache/franken-polyglot/cil" "$HOME/.cache/franken-polyglot/jvm" "$HOME/.cache/franken-polyglot/gantry-netlist.json" "$RUNNER_TEMP/sim-bundle/"
+          export FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot"
+          export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
+          time target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$RUNNER_TEMP/vehicle-sweep.json"
+          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
+            --reference-report evidence/vehicle-performance-validation.json --check
       - uses: actions/upload-artifact@v4
         with:
           name: frankenrace-macos-arm64
@@ -240,81 +243,6 @@ jobs:
           path: ${{ runner.temp }}/road-test-loads.json
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sim-release-bundle
-          path: ${{ runner.temp }}/sim-bundle
-          if-no-files-found: error
-          retention-days: 1
-
-  vehicle-sweep:
-    needs: [changes, macos-core]
-    if: needs.changes.outputs.vehicle_sweep == 'true'
-    timeout-minutes: 15
-    runs-on: macos-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        shard: [0, 1]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-          sparse-checkout: |
-            assets/cars
-            languages
-      - uses: actions/download-artifact@v4
-        with:
-          name: sim-release-bundle
-          path: ${{ runner.temp }}/sim-bundle
-      - name: Run 120 Hz release vehicle sweep shard ${{ matrix.shard }}/2
-        run: |
-          chmod +x "$RUNNER_TEMP/sim-bundle/vehicle_test"
-          export FRANKEN_OUT_DIR="$RUNNER_TEMP/sim-bundle"
-          export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
-          "$RUNNER_TEMP/sim-bundle/vehicle_test" --all --top-speed --dt 0.008333333333333333 --shard "${{ matrix.shard }}/2" > "$RUNNER_TEMP/vehicle-sweep-${{ matrix.shard }}.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vehicle-sweep-shard-${{ matrix.shard }}
-          path: ${{ runner.temp }}/vehicle-sweep-${{ matrix.shard }}.json
-          if-no-files-found: error
-          retention-days: 1
-
-  vehicle-sweep-verify:
-    needs: [changes, vehicle-sweep]
-    if: needs.changes.outputs.vehicle_sweep == 'true'
-    timeout-minutes: 10
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: vehicle-sweep-shard-*
-          merge-multiple: true
-          path: ${{ runner.temp }}/shards
-      - name: Merge shards in catalog order and verify sweep exports
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          temp = Path(os.environ["RUNNER_TEMP"])
-          catalog = json.loads(Path("assets/cars/catalog.json").read_text(encoding="utf-8"))
-          order = {car["id"]: idx for idx, car in enumerate(catalog["cars"])}
-          merged = []
-          for shard_idx in range(2):
-              shard_path = temp / "shards" / f"vehicle-sweep-{shard_idx}.json"
-              merged.extend(json.loads(shard_path.read_text(encoding="utf-8")))
-          merged.sort(key=lambda row: order[row["car_id"]])
-          if [row["car_id"] for row in merged] != [car["id"] for car in catalog["cars"]]:
-              raise ValueError("Merged sweep car_id list does not match assets/cars/catalog.json")
-          (temp / "vehicle-sweep.json").write_text(json.dumps(merged), encoding="utf-8")
-          PY
-          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
-            --reference-report evidence/vehicle-performance-validation.json --check
 
   macos-native:
     if: always()
@@ -322,16 +250,15 @@ jobs:
       - changes
       - vehicle-spec-python
       - macos-core
-      - vehicle-sweep-verify
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
       - name: Check required desktop verification gates
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
+          RUNTIME_NEEDED: ${{ needs.changes.outputs.runtime }}
           PYTHON_RESULT: ${{ needs.vehicle-spec-python.result }}
           MACOS_CORE_RESULT: ${{ needs.macos-core.result }}
-          SWEEP_VERIFY_RESULT: ${{ needs.vehicle-sweep-verify.result }}
         run: |
           if [[ "$CHANGES_RESULT" != "success" ]]; then
             echo "changes job result: $CHANGES_RESULT"
@@ -339,14 +266,20 @@ jobs:
           fi
           for pair in \
             "vehicle-spec-python:$PYTHON_RESULT" \
-            "macos-core:$MACOS_CORE_RESULT" \
-            "vehicle-sweep-verify:$SWEEP_VERIFY_RESULT"
+            "macos-core:$MACOS_CORE_RESULT"
           do
             name="${pair%%:*}"
             res="${pair#*:}"
-            echo "$name: $res"
-            if [[ "$res" != "success" && "$res" != "skipped" ]]; then
-              echo "Gate failed: $name ($res)"
-              exit 1
+            echo "$name: $res (runtime_needed=$RUNTIME_NEEDED)"
+            if [[ "$RUNTIME_NEEDED" == "true" ]]; then
+              if [[ "$res" != "success" ]]; then
+                echo "Gate failed (runtime changes require success): $name ($res)"
+                exit 1
+              fi
+            else
+              if [[ "$res" != "success" && "$res" != "skipped" ]]; then
+                echo "Gate failed: $name ($res)"
+                exit 1
+              fi
             fi
           done
