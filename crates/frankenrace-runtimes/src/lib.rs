@@ -104,8 +104,14 @@ impl Runtimes {
         let piet = PietVm::from_png_bytes(PIET_PNG)?;
         let matlab = MatlabSuspension::parse(MATLAB_SOURCE)?;
 
-        let root_dir = PathBuf::from(env!("FRANKEN_ROOT_DIR"));
-        let out_dir = PathBuf::from(env!("FRANKEN_OUT_DIR"));
+        let root_dir = std::env::var_os("FRANKEN_ROOT_DIR")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("FRANKEN_ROOT_DIR")));
+        let out_dir = std::env::var_os("FRANKEN_OUT_DIR")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("FRANKEN_OUT_DIR")));
         let cil_dir = out_dir.join("cil");
         let pit_bytes = read_cil(&cil_dir, "pit.il")?;
         let pit_cil = CilEvaluator::new(

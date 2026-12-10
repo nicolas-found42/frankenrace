@@ -4,33 +4,27 @@ on:
     branches: [main]
   push:
     branches: [main]
+  merge_group:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  macos-native:
-    timeout-minutes: 40
-    runs-on: macos-latest
+  changes:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      runtime: ${{ github.event_name != 'pull_request' || steps.filter.outputs.runtime == 'true' }}
+      vehicle_sweep: ${{ github.event_name != 'pull_request' || steps.filter.outputs.vehicle_sweep == 'true' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install Rust 1.100+ toolchain
-        uses: dtolnay/rust-toolchain@stable
-      - name: Set up Go
-        uses: actions/setup-go@v5
         with:
-          go-version: stable
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
-      - name: Install native polyglot compilers via Homebrew
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-        run: |
-          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r
+          fetch-depth: 1
       - name: Verify zero JS or TS files in repository
         run: |
           JS_TS=$(git ls-files '*.js' '*.cjs' '*.mjs' '*.ts' '*.tsx' '*.jsx')
@@ -39,72 +33,451 @@ jobs:
             echo "$JS_TS"
             exit 1
           fi
-      - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
-        run: cargo test --workspace -- --nocapture
-      - name: Check the road-test measurement protocol
-        run: cargo test -p frankenrace-sim --example vehicle_test --example cold_stop_replay
-      - name: Verify every garage vehicle against its selected inputs
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            runtime:
+              - 'crates/**'
+              - 'languages/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'assets/**'
+              - 'assets3d/**'
+              - 'tools/**'
+              - 'scripts/**'
+              - 'evidence/**'
+              - '.github/workflows/desktop.yml'
+            vehicle_sweep:
+              - 'crates/frankenrace-sim/**'
+              - 'crates/frankenrace-runtimes/**'
+              - 'crates/frankenrace-audio/**'
+              - 'languages/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'assets/cars/**'
+              - 'evidence/vehicle-performance.csv'
+              - 'evidence/vehicle-performance-validation.json'
+              - 'tools/vehicle_specs/**'
+              - 'scripts/summarize-vehicle-sweep.py'
+              - '.github/workflows/desktop.yml'
+
+  vehicle-spec-python:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Run Python vehicle-spec and receipt checks in parallel
         run: |
-          python3 tools/vehicle_specs/compile_profiles.py --check
-          python3 scripts/benchmark-vehicle-identity.py --replay evidence/vehicle-identity/jev-replay.json --output "$RUNNER_TEMP/identity-metrics.json"
-          diff -u evidence/vehicle-identity/metrics.json "$RUNNER_TEMP/identity-metrics.json"
-          python3 scripts/benchmark-vehicle-sources.py --output "$RUNNER_TEMP/source-comparison.json"
-          diff -u evidence/vehicle-source-comparison.json "$RUNNER_TEMP/source-comparison.json"
-          python3 -B tools/vehicle_specs/height_sources.py --check
-          python3 -B tools/vehicle_specs/nsx.py --check
-          python3 tools/vehicle_specs/check_federal_receipts.py
-          python3 tools/vehicle_specs/redlines/check.py
-          python3 tools/vehicle_specs/registry/check_receipts.py
-          python3 -m unittest discover -s tools/vehicle_specs/registry -p test_check_receipts.py
-          python3 -m unittest discover -s tools/vehicle_specs/rdw
-          python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
-          python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
-          python3 -m unittest discover -s tools/carmodels
-          python3 tools/carmodels/check_mcla_stock.py --benchmark > "$RUNNER_TEMP/mcla-mass-benchmark.json"
-          diff -u evidence/vehicle-sources/mcla-mass/benchmark.json "$RUNNER_TEMP/mcla-mass-benchmark.json"
-          python3 -B tools/carmodels/check_gt_height.py --receipt-only
-          python3 -m unittest discover -s tools/vehicle_specs -p test_gt4_oem_overhangs.py
-          python3 -m unittest discover -s tools/vehicle_specs -p test_height_sources.py
-          python3 -m unittest discover -s tools/vehicle_specs -p test_japan_steering.py
-          python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py
-          python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py
-          python3 -m unittest discover -s tools/vehicle_specs/road_tests
-          python3 tools/vehicle_specs/road_tests/screen.py check-receipt evidence/vehicle-performance-validation.json
-          python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json
-          python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json --manifest tools/vehicle_specs/road_tests/fleet_publisher_new_tests.json
-          python3 tools/vehicle_specs/japan_mlit/audit.py --check > "$RUNNER_TEMP/mlit-candidates.json"
-          python3 tools/vehicle_specs/japan_grades/probe.py
-          python3 -m unittest discover -s tools/vehicle_specs/japan_grades -p test_probe.py
-          git diff --exit-code -- evidence/vehicle-sources/japan-grades
-          cargo run --quiet -p frankenrace-sim --example vehicle_inputs > "$RUNNER_TEMP/vehicle-inputs.json"
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import sys
+          import time
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+
+          temp = os.environ["RUNNER_TEMP"]
+          tasks = [
+              ("compile_profiles", "python3 tools/vehicle_specs/compile_profiles.py --check"),
+              (
+                  "identity_benchmark",
+                  f'python3 scripts/benchmark-vehicle-identity.py --replay evidence/vehicle-identity/jev-replay.json --output "{temp}/identity-metrics.json" && diff -u evidence/vehicle-identity/metrics.json "{temp}/identity-metrics.json"',
+              ),
+              (
+                  "source_comparison",
+                  f'python3 scripts/benchmark-vehicle-sources.py --output "{temp}/source-comparison.json" && diff -u evidence/vehicle-source-comparison.json "{temp}/source-comparison.json"',
+              ),
+              ("height_sources", "python3 -B tools/vehicle_specs/height_sources.py --check"),
+              ("nsx_check", "python3 -B tools/vehicle_specs/nsx.py --check"),
+              ("federal_receipts", "python3 tools/vehicle_specs/check_federal_receipts.py"),
+              ("redlines", "python3 tools/vehicle_specs/redlines/check.py"),
+              ("registry_receipts", "python3 tools/vehicle_specs/registry/check_receipts.py"),
+              ("test_check_receipts", "python3 -m unittest discover -s tools/vehicle_specs/registry -p test_check_receipts.py"),
+              ("rdw_tests", "python3 -m unittest discover -s tools/vehicle_specs/rdw"),
+              ("test_compilation", "python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py"),
+              ("test_reverse_overrides", "python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py"),
+              ("carmodels_tests", "python3 -m unittest discover -s tools/carmodels"),
+              (
+                  "mcla_mass_benchmark",
+                  f'python3 tools/carmodels/check_mcla_stock.py --benchmark > "{temp}/mcla-mass-benchmark.json" && diff -u evidence/vehicle-sources/mcla-mass/benchmark.json "{temp}/mcla-mass-benchmark.json"',
+              ),
+              ("gt_height", "python3 -B tools/carmodels/check_gt_height.py --receipt-only"),
+              ("test_gt4_oem_overhangs", "python3 -m unittest discover -s tools/vehicle_specs -p test_gt4_oem_overhangs.py"),
+              ("test_height_sources", "python3 -m unittest discover -s tools/vehicle_specs -p test_height_sources.py"),
+              ("test_japan_steering", "python3 -m unittest discover -s tools/vehicle_specs -p test_japan_steering.py"),
+              ("test_oem_engine", "python3 -m unittest discover -s tools/vehicle_specs/oem_engine -p test_adapter.py"),
+              ("test_toyota_lineage", "python3 -m unittest discover -s tools/vehicle_specs/toyota -p test_lineage.py"),
+              ("road_tests_unit", "python3 -m unittest discover -s tools/vehicle_specs/road_tests"),
+              ("screen_receipt", "python3 tools/vehicle_specs/road_tests/screen.py check-receipt evidence/vehicle-performance-validation.json"),
+              ("publisher_trial_default", "python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json"),
+              (
+                  "publisher_trial_fleet",
+                  "python3 tools/vehicle_specs/road_tests/check_publisher_trial.py receipt evidence/vehicle-performance-validation.json --manifest tools/vehicle_specs/road_tests/fleet_publisher_new_tests.json",
+              ),
+              ("mlit_audit", f'python3 tools/vehicle_specs/japan_mlit/audit.py --check > "{temp}/mlit-candidates.json"'),
+              (
+                  "japan_grades",
+                  "python3 tools/vehicle_specs/japan_grades/probe.py && python3 -m unittest discover -s tools/vehicle_specs/japan_grades -p test_probe.py && git diff --exit-code -- evidence/vehicle-sources/japan-grades",
+              ),
+          ]
+
+          def run_task(item):
+              name, cmd = item
+              t0 = time.monotonic()
+              proc = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+              return name, time.monotonic() - t0, proc
+
+          failures = []
+          with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+              for fut in as_completed(pool.submit(run_task, task) for task in tasks):
+                  name, dt, proc = fut.result()
+                  status = "ok" if proc.returncode == 0 else f"FAIL ({proc.returncode})"
+                  print(f"[{status}] {name} ({dt:.2f}s)")
+                  if proc.returncode != 0:
+                      failures.append((name, proc.stdout, proc.stderr))
+
+          for name, out, err in failures:
+              print(f"\n=== {name} ===", file=sys.stderr)
+              if out:
+                  print(out, file=sys.stderr)
+              if err:
+                  print(err, file=sys.stderr)
+          if failures:
+              sys.exit(1)
+          PY
+
+  build-sim-tools:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    timeout-minutes: 25
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        id: polyglot-cache
+        with:
+          path: ~/.cache/franken-polyglot
+          key: polyglot-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('languages/**', 'crates/frankenrace-runtimes/build.rs') }}
+      - name: Set up Go
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up .NET 10
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install native polyglot compilers via Homebrew
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install zig gcc kotlin scala dart-sdk gnucobol yosys
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "sim-release"
+      - name: Build release vehicle_test and vehicle_inputs binaries
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release -p frankenrace-sim --example vehicle_test --example vehicle_inputs
+      - name: Verify effective vehicle inputs against selected specs
+        run: |
+          FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot" FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE" \
+            target/release/examples/vehicle_inputs > "$RUNNER_TEMP/vehicle-inputs.json"
           python3 tools/vehicle_specs/check_c4_corvette.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
           python3 tools/vehicle_specs/check_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
           python3 tools/vehicle_specs/check_gt4_oem_overhangs.py --effective "$RUNNER_TEMP/vehicle-inputs.json" --donor-panel
           python3 -O tools/vehicle_specs/check_japan_steering.py --effective "$RUNNER_TEMP/vehicle-inputs.json"
           python3 scripts/verify-vehicle-inputs.py --challenge "$RUNNER_TEMP/vehicle-inputs.json" > "$RUNNER_TEMP/vehicle-checks.json"
           diff -u evidence/vehicle-sources/runtime-checks.json "$RUNNER_TEMP/vehicle-checks.json"
-      - name: Run Clippy lints
-        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Stage sim-release bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/sim-bundle"
+          cp target/release/examples/vehicle_test "$RUNNER_TEMP/sim-bundle/vehicle_test"
+          cp -R "$HOME/.cache/franken-polyglot/cil" "$HOME/.cache/franken-polyglot/jvm" "$HOME/.cache/franken-polyglot/gantry-netlist.json" "$RUNNER_TEMP/sim-bundle/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-release-bundle
+          path: ${{ runner.temp }}/sim-bundle
+          if-no-files-found: error
+          retention-days: 1
+
+  build-release:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    timeout-minutes: 25
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        id: polyglot-cache
+        with:
+          path: ~/.cache/franken-polyglot
+          key: polyglot-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('languages/**', 'crates/frankenrace-runtimes/build.rs') }}
+      - name: Set up Go
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up .NET 10
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install native polyglot compilers via Homebrew
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install zig gcc kotlin scala dart-sdk gnucobol yosys
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "app-release"
       - name: Build release native binary
-        run: cargo build --release --bin frankenrace
-      - name: Replay published road-test loads
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release --bin frankenrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frankenrace-macos-arm64
+          path: target/release/frankenrace
+          if-no-files-found: error
+          retention-days: 7
+
+  clippy:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    timeout-minutes: 20
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/cache@v4
+        id: polyglot-cache
+        with:
+          path: ~/.cache/franken-polyglot
+          key: polyglot-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('languages/**', 'crates/frankenrace-runtimes/build.rs') }}
+      - name: Set up Go
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up .NET 10
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install native polyglot compilers via Homebrew
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install zig gcc kotlin scala dart-sdk gnucobol yosys
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "clippy"
+      - name: Run Clippy lints
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo clippy --workspace --all-targets -- -D warnings
+
+  test-workspace:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    timeout-minutes: 25
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@nextest
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/cache@v4
+        id: polyglot-cache
+        with:
+          path: ~/.cache/franken-polyglot
+          key: polyglot-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('languages/**', 'crates/frankenrace-runtimes/build.rs') }}
+      - name: Set up Go
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install runtime-only polyglot dependencies via Homebrew (cache hit)
+        if: steps.polyglot-cache.outputs.cache-hit == 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install gnucobol r
+      - name: Install all polyglot compilers and runtimes via Homebrew (cache miss)
+        if: steps.polyglot-cache.outputs.cache-hit != 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install zig gcc kotlin scala dart-sdk gnucobol yosys r
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "release-test"
+      - name: Run full 30-language workspace test suite with nextest
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo nextest run --release --workspace --no-fail-fast
+      - name: Check the road-test measurement protocol
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo test --release -p frankenrace-sim --example vehicle_test --example cold_stop_replay
+
+  road-test-loads:
+    needs: [changes, build-sim-tools]
+    if: needs.changes.outputs.runtime == 'true'
+    timeout-minutes: 15
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: sim-release-bundle
+          path: ${{ runner.temp }}/sim-bundle
+      - name: Replay published road-test loads and rolling traces in parallel
         run: |
-          cargo build --release -p frankenrace-sim --example vehicle_test
-          python3 -O tools/vehicle_specs/road_tests/check_test_loads.py target/release/examples/vehicle_test --include-estimated > "$RUNNER_TEMP/road-test-loads.json"
-          python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py target/release/examples/vehicle_test > "$RUNNER_TEMP/rolling-road-tests.json"
-      - name: Verify the complete release vehicle sweep at 120 Hz
-        run: |
-          time target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$RUNNER_TEMP/vehicle-sweep.json"
-          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
-            --reference-report evidence/vehicle-performance-validation.json --check
+          chmod +x "$RUNNER_TEMP/sim-bundle/vehicle_test"
+          export FRANKEN_OUT_DIR="$RUNNER_TEMP/sim-bundle"
+          export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
+          python3 -O tools/vehicle_specs/road_tests/check_test_loads.py "$RUNNER_TEMP/sim-bundle/vehicle_test" --include-estimated > "$RUNNER_TEMP/road-test-loads.json" &
+          pid1=$!
+          python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py "$RUNNER_TEMP/sim-bundle/vehicle_test" > "$RUNNER_TEMP/rolling-road-tests.json" &
+          pid2=$!
+          wait "$pid1"
+          wait "$pid2"
       - uses: actions/upload-artifact@v4
         with:
           name: road-test-loads
           path: ${{ runner.temp }}/road-test-loads.json
           if-no-files-found: error
           retention-days: 7
+
+  vehicle-sweep:
+    needs: [changes, build-sim-tools]
+    if: needs.changes.outputs.vehicle_sweep == 'true'
+    timeout-minutes: 15
+    runs-on: macos-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            assets/cars
+            languages
+      - uses: actions/download-artifact@v4
+        with:
+          name: sim-release-bundle
+          path: ${{ runner.temp }}/sim-bundle
+      - name: Run 120 Hz release vehicle sweep shard ${{ matrix.shard }}/5
+        run: |
+          chmod +x "$RUNNER_TEMP/sim-bundle/vehicle_test"
+          export FRANKEN_OUT_DIR="$RUNNER_TEMP/sim-bundle"
+          export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/sim-bundle/vehicle_test" --all --top-speed --dt 0.008333333333333333 --shard "${{ matrix.shard }}/5" > "$RUNNER_TEMP/vehicle-sweep-${{ matrix.shard }}.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: frankenrace-macos-arm64
-          path: target/release/frankenrace
-          retention-days: 7
+          name: vehicle-sweep-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/vehicle-sweep-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  vehicle-sweep-verify:
+    needs: [changes, vehicle-sweep]
+    if: needs.changes.outputs.vehicle_sweep == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vehicle-sweep-shard-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/shards
+      - name: Merge shards in catalog order and verify sweep exports
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          catalog = json.loads(Path("assets/cars/catalog.json").read_text(encoding="utf-8"))
+          order = {car["id"]: idx for idx, car in enumerate(catalog["cars"])}
+          merged = []
+          for shard_idx in range(5):
+              shard_path = temp / "shards" / f"vehicle-sweep-{shard_idx}.json"
+              merged.extend(json.loads(shard_path.read_text(encoding="utf-8")))
+          merged.sort(key=lambda row: order[row["car_id"]])
+          if [row["car_id"] for row in merged] != [car["id"] for car in catalog["cars"]]:
+              raise ValueError("Merged sweep car_id list does not match assets/cars/catalog.json")
+          (temp / "vehicle-sweep.json").write_text(json.dumps(merged), encoding="utf-8")
+          PY
+          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
+            --reference-report evidence/vehicle-performance-validation.json --check
+
+  macos-native:
+    if: always()
+    needs:
+      - changes
+      - vehicle-spec-python
+      - build-sim-tools
+      - build-release
+      - clippy
+      - test-workspace
+      - road-test-loads
+      - vehicle-sweep-verify
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required desktop verification gates
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          PYTHON_RESULT: ${{ needs.vehicle-spec-python.result }}
+          SIM_TOOLS_RESULT: ${{ needs.build-sim-tools.result }}
+          RELEASE_RESULT: ${{ needs.build-release.result }}
+          CLIPPY_RESULT: ${{ needs.clippy.result }}
+          TEST_RESULT: ${{ needs.test-workspace.result }}
+          ROAD_LOADS_RESULT: ${{ needs.road-test-loads.result }}
+          SWEEP_VERIFY_RESULT: ${{ needs.vehicle-sweep-verify.result }}
+        run: |
+          if [[ "$CHANGES_RESULT" != "success" ]]; then
+            echo "changes job result: $CHANGES_RESULT"
+            exit 1
+          fi
+          for pair in \
+            "vehicle-spec-python:$PYTHON_RESULT" \
+            "build-sim-tools:$SIM_TOOLS_RESULT" \
+            "build-release:$RELEASE_RESULT" \
+            "clippy:$CLIPPY_RESULT" \
+            "test-workspace:$TEST_RESULT" \
+            "road-test-loads:$ROAD_LOADS_RESULT" \
+            "vehicle-sweep-verify:$SWEEP_VERIFY_RESULT"
+          do
+            name="${pair%%:*}"
+            res="${pair#*:}"
+            echo "$name: $res"
+            if [[ "$res" != "success" && "$res" != "skipped" ]]; then
+              echo "Gate failed: $name ($res)"
+              exit 1
+            fi
+          done

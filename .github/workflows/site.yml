@@ -4,10 +4,15 @@ on:
     branches: [main]
   push:
     branches: [main]
+  merge_group:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   docs:
@@ -16,29 +21,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - name: Verify zero JS or TS files in repository
+          fetch-depth: 1
+      - name: Fetch base commit for route retention check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
         run: |
-          JS_TS=$(git ls-files '*.js' '*.cjs' '*.mjs' '*.ts' '*.tsx' '*.jsx')
-          if [ -n "$JS_TS" ]; then
-            echo "Found forbidden JS/TS files:"
-            echo "$JS_TS"
-            exit 1
+          if [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] && [[ -n "${BASE_SHA//0/}" ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
           fi
       - name: Validate handbook, language manifest, and retained routes
         run: python3 -O scripts/check-docs.py
       - name: Stage GitHub Pages handbook
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         run: |
           mkdir -p _site
           cp -R index.html manual styles media evidence _site/
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.event_name != 'merge_group' && github.ref == 'refs/heads/main'
     needs: docs
     runs-on: ubuntu-latest
     permissions:
