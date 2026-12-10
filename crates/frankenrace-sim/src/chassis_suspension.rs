@@ -803,8 +803,10 @@ mod tests {
         let susp = SuspensionSpec::default_for_chassis(1400.0, 0.52);
         let mean_rh_m = 0.5 * (susp.ride_height_front_m + susp.ride_height_rear_m);
         let expected_droop = (mean_rh_m * 0.55).clamp(0.035, 0.085);
-        let mut att = BodyAttitude::default();
-        att.heave_rate_mps = -4.5;
+        let mut att = BodyAttitude {
+            heave_rate_mps: -4.5,
+            ..Default::default()
+        };
         // Upward body rebound velocity reaches full ride-height-scaled droop extension without jounce bottoming.
         let mut min_heave = 0.0_f64;
         let mut arrested_at_stop = false;

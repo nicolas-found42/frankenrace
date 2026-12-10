@@ -490,8 +490,17 @@ mod tests {
         })
     }
 
+    fn has_baked_3d_cars() -> bool {
+        frankenrace_render3d::asset_format::find_assets3d_dir()
+            .is_some_and(|dir| dir.join("cars").is_dir())
+    }
+
     #[test]
     fn desktop_compositor_shows_3d_scene_through_masonry_ui() {
+        if !has_baked_3d_cars() {
+            eprintln!("skipping: assets3d/cars not present");
+            return;
+        }
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
@@ -596,6 +605,10 @@ mod tests {
 
     #[test]
     fn lab_mode_renders_freeroam_and_bottom_bar() {
+        if !has_baked_3d_cars() {
+            eprintln!("skipping: assets3d/cars not present");
+            return;
+        }
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.switch_tab(frankenrace_ui::PitTab::Lab);
@@ -686,6 +699,10 @@ mod tests {
 
     #[test]
     fn lab_recording_e2e_captures_mp4_jpgs_telemetry_and_report() {
+        if !has_baked_3d_cars() {
+            eprintln!("skipping: assets3d/cars not present");
+            return;
+        }
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.switch_tab(frankenrace_ui::PitTab::Lab);
@@ -815,6 +832,10 @@ mod tests {
 
     #[test]
     fn proving_ground_renders_cleanly_on_headless_metal() {
+        if !has_baked_3d_cars() {
+            eprintln!("skipping: assets3d/cars not present");
+            return;
+        }
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.switch_tab(frankenrace_ui::PitTab::Lab);

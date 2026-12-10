@@ -3475,6 +3475,7 @@ impl WeekendSim {
         );
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn step_fixed_inner(
         &mut self,
         dt: f64,

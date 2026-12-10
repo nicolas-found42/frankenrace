@@ -170,11 +170,13 @@ fn render_state_image(
     }
 
     if scroll_rail_y.abs() > 0.5 && state.pit_wall_open {
-        let mut ps = PointerState::default();
-        ps.position = masonry::dpi::PhysicalPosition::new(
-            f64::from(width) - 160.0,
-            f64::from(height) * 0.5,
-        );
+        let ps = PointerState {
+            position: masonry::dpi::PhysicalPosition::new(
+                f64::from(width) - 160.0,
+                f64::from(height) * 0.5,
+            ),
+            ..Default::default()
+        };
         let wheel_ev = PointerEvent::Scroll(masonry::core::PointerScrollEvent {
             pointer: PointerInfo {
                 pointer_id: None,

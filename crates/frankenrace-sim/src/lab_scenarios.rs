@@ -1021,9 +1021,9 @@ impl LabScenarioRunner {
                 throttle = speed_hold_throttle(speed_mps, 72.0 / 3.6);
                 if t > 0.8 && t < 1.5 {
                     steer = 0.48;
-                } else if t >= 1.5 && t < 2.3 {
+                } else if (1.5..2.3).contains(&t) {
                     steer = -0.58;
-                } else if t >= 2.3 && t < 3.0 {
+                } else if (2.3..3.0).contains(&t) {
                     steer = 0.25;
                 }
             }
