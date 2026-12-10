@@ -30,7 +30,7 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
-          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r
+          brew install zig gcc kotlin scala dart-sdk gnucobol yosys r uv ffmpeg
       - name: Verify zero JS or TS files in repository
         run: |
           JS_TS=$(git ls-files '*.js' '*.cjs' '*.mjs' '*.ts' '*.tsx' '*.jsx')
@@ -40,7 +40,10 @@ jobs:
             exit 1
           fi
       - name: Run full 30-language test suite (including GLSL ES GPU + weekend integration)
-        run: cargo test --workspace -- --nocapture
+        run: |
+          export FRANKENRACE_ASSETS3D_DIR="$RUNNER_TEMP/frankenrace-test-assets"
+          python3 scripts/create-render-test-assets.py "$FRANKENRACE_ASSETS3D_DIR"
+          cargo test --workspace -- --nocapture
       - name: Check the road-test measurement protocol
         run: cargo test -p frankenrace-sim --example vehicle_test --example cold_stop_replay
       - name: Verify every garage vehicle against its selected inputs
@@ -59,7 +62,7 @@ jobs:
           python3 -m unittest discover -s tools/vehicle_specs/rdw
           python3 -m unittest discover -s tools/vehicle_specs -p test_compilation.py
           python3 -m unittest discover -s tools/vehicle_specs -p test_reverse_overrides.py
-          python3 -m unittest discover -s tools/carmodels
+          uv run --with pillow python -m unittest discover -s tools/carmodels
           python3 tools/carmodels/check_mcla_stock.py --benchmark > "$RUNNER_TEMP/mcla-mass-benchmark.json"
           diff -u evidence/vehicle-sources/mcla-mass/benchmark.json "$RUNNER_TEMP/mcla-mass-benchmark.json"
           python3 -B tools/carmodels/check_gt_height.py --receipt-only

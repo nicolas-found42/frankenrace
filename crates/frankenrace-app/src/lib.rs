@@ -412,6 +412,9 @@ mod tests {
     use masonry::imaging::record::{Scene, replay_transformed};
     use masonry::kurbo::{Affine, Rect};
 
+    // These tests publish snapshots and capture markers to the same stage bridge.
+    static STAGE_TEST_LOCK: Mutex<()> = Mutex::new(());
+
     fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
         pollster::block_on(async {
             let instance =
@@ -445,6 +448,7 @@ mod tests {
 
     #[test]
     fn desktop_compositor_shows_3d_scene_through_masonry_ui() {
+        let _stage_guard = STAGE_TEST_LOCK.lock().unwrap_or_else(|err| err.into_inner());
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
@@ -549,6 +553,7 @@ mod tests {
 
     #[test]
     fn lab_mode_renders_freeroam_and_bottom_bar() {
+        let _stage_guard = STAGE_TEST_LOCK.lock().unwrap_or_else(|err| err.into_inner());
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.switch_tab(frankenrace_ui::PitTab::Lab);
@@ -639,6 +644,7 @@ mod tests {
 
     #[test]
     fn lab_recording_e2e_captures_mp4_jpgs_telemetry_and_report() {
+        let _stage_guard = STAGE_TEST_LOCK.lock().unwrap_or_else(|err| err.into_inner());
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.switch_tab(frankenrace_ui::PitTab::Lab);
@@ -658,6 +664,7 @@ mod tests {
             .session_dir
             .clone();
 
+        let stage = shared_stage_3d();
         for i in 0..45u32 {
             if let Ok(mut ctrl) = state.control.lock() {
                 ctrl.input = frankenrace_sim::InputState {
@@ -673,33 +680,35 @@ mod tests {
             // Advance 1/30 s per frame -> 4 ticks at 120 Hz -> 180 total ticks (1.5 s)
             state.advance_fixed_frame(1.0 / 30.0);
 
-            let snap = shared_stage_3d().lock().unwrap().latest.clone();
+            let snap = stage.lock().expect("capture stage").latest.clone();
             let mut empty_hud = Scene::new();
             let rgba = renderer
                 .render_composited_rgba8(&snap, &mut empty_hud, 1280, 720)
                 .expect("headless render");
-            if let Some(enc_arc) = &state.capture_encoder {
-                let (sim_tick, render_frame, is_marker) =
-                    if let Ok(mut bridge) = shared_stage_3d().lock() {
-                        (
-                            bridge.capture_sim_tick,
-                            bridge.capture_render_frame,
-                            std::mem::take(&mut bridge.capture_marker_pending),
-                        )
-                    } else {
-                        (state.sim.lab.sim_tick, state.sim.lab.render_frame, false)
-                    };
-                if let Ok(enc) = enc_arc.lock() {
-                    enc.try_send(frankenrace_render3d::CaptureFrameMsg {
+            let (sim_tick, render_frame, is_marker) = {
+                let mut bridge = stage.lock().expect("capture stage");
+                (
+                    bridge.capture_sim_tick,
+                    bridge.capture_render_frame,
+                    std::mem::take(&mut bridge.capture_marker_pending),
+                )
+            };
+            let encoder = state.capture_encoder.as_ref().expect("capture encoder");
+            // The live renderer drops frames when the queue fills. This test verifies the
+            // recorder's output with a complete input sequence on any encoder speed.
+            assert!(
+                encoder.lock().expect("encoder lock").send_blocking(
+                    frankenrace_render3d::CaptureFrameMsg {
                         sim_tick,
                         render_frame,
                         is_marker,
                         width: 1280,
                         height: 720,
                         rgba,
-                    });
-                }
-            }
+                    },
+                ),
+                "encoder disconnected at tick {sim_tick}"
+            );
         }
 
         // Stop encoder + finalize recorder synchronously, then generate report synchronously
@@ -768,6 +777,7 @@ mod tests {
 
     #[test]
     fn proving_ground_renders_cleanly_on_headless_metal() {
+        let _stage_guard = STAGE_TEST_LOCK.lock().unwrap_or_else(|err| err.into_inner());
         let control = Arc::new(Mutex::new(SharedControl::default()));
         let mut state = AppState::new(true, control).expect("AppState");
         state.switch_tab(frankenrace_ui::PitTab::Lab);
