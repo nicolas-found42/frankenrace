@@ -367,15 +367,19 @@ pub struct Visual3dTracker {
 }
 
 impl Visual3dTracker {
+    pub const DEFAULT_ORBIT_YAW_RAD: f32 = 0.55;
+    pub const DEFAULT_ORBIT_PITCH_RAD: f32 = 0.22;
+    pub const DEFAULT_ORBIT_DISTANCE_M: f32 = 5.8;
+
     pub fn new() -> Self {
         Self {
             time_of_day_hours: 22.5,
             auto_time_cycle: true,
             time_cycle_speed_hrs_per_min: 1.5,
             camera_mode: Camera3dMode::TightChase,
-            orbit_yaw_rad: 0.55,
-            orbit_pitch_rad: 0.22,
-            orbit_distance_m: 5.8,
+            orbit_yaw_rad: Self::DEFAULT_ORBIT_YAW_RAD,
+            orbit_pitch_rad: Self::DEFAULT_ORBIT_PITCH_RAD,
+            orbit_distance_m: Self::DEFAULT_ORBIT_DISTANCE_M,
             cam_drag_yaw_rad: 0.0,
             cam_drag_pitch_rad: 0.0,
             cam_zoom_scale: 1.0,
@@ -392,18 +396,24 @@ impl Visual3dTracker {
         };
     }
 
-    /// Rotate the active Lab camera around the car from pointer drag deltas (in logical pixels).
-    pub fn apply_camera_drag(&mut self, dx_px: f32, dy_px: f32) {
+    /// Rotate the active camera around the car by angular deltas (in radians).
+    pub fn apply_camera_rotate_rad(&mut self, dyaw_rad: f32, dpitch_rad: f32) {
         if matches!(
             self.camera_mode,
             Camera3dMode::Orbit | Camera3dMode::GarageShowroom
         ) {
-            self.orbit_yaw_rad = (self.orbit_yaw_rad + dx_px * 0.006).rem_euclid(std::f32::consts::TAU);
-            self.orbit_pitch_rad = (self.orbit_pitch_rad + dy_px * 0.005).clamp(0.06, 1.15);
+            self.orbit_yaw_rad =
+                (self.orbit_yaw_rad + dyaw_rad).rem_euclid(std::f32::consts::TAU);
+            self.orbit_pitch_rad = (self.orbit_pitch_rad + dpitch_rad).clamp(0.06, 1.15);
         } else {
-            self.cam_drag_yaw_rad += dx_px * 0.006;
-            self.cam_drag_pitch_rad = (self.cam_drag_pitch_rad + dy_px * 0.005).clamp(-0.35, 0.95);
+            self.cam_drag_yaw_rad += dyaw_rad;
+            self.cam_drag_pitch_rad = (self.cam_drag_pitch_rad + dpitch_rad).clamp(-0.35, 0.95);
         }
+    }
+
+    /// Rotate the active Lab camera around the car from pointer drag deltas (in logical pixels).
+    pub fn apply_camera_drag(&mut self, dx_px: f32, dy_px: f32) {
+        self.apply_camera_rotate_rad(dx_px * 0.006, dy_px * 0.005);
     }
 
     /// Zoom the active Lab camera closer/farther from scroll wheel delta (positive zooms in).
@@ -423,6 +433,14 @@ impl Visual3dTracker {
         self.cam_drag_yaw_rad = 0.0;
         self.cam_drag_pitch_rad = 0.0;
         self.cam_zoom_scale = 1.0;
+    }
+
+    /// Reset both per-mode drag/zoom offsets and orbit camera framing to defaults.
+    pub fn reset_camera(&mut self) {
+        self.reset_camera_drag();
+        self.orbit_yaw_rad = Self::DEFAULT_ORBIT_YAW_RAD;
+        self.orbit_pitch_rad = Self::DEFAULT_ORBIT_PITCH_RAD;
+        self.orbit_distance_m = Self::DEFAULT_ORBIT_DISTANCE_M;
     }
 
     /// Invalidate sub-tick interpolation history on teleports, resets, scenario switches, or tab changes.

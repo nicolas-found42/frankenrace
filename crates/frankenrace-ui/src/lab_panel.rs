@@ -401,6 +401,7 @@ fn active_vehicle_strip(state: &AppState) -> impl WidgetView<AppState> + use<> {
 fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let active_scen = state.sim.lab.active_scenario_id.clone();
     let active_spot = state.sim.lab.active_spot_id.clone();
+    let has_active_item = active_scen.is_some() || active_spot.is_some();
     let filter = state.lab_scenario_filter;
     let query_lower = state.lab_scenario_query.trim().to_ascii_lowercase();
     let has_query = !state.lab_scenario_query.is_empty();
@@ -494,11 +495,22 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                         TEXT_PRIMARY
                     })
                     .flex(1.0),
+                is_active.then(|| {
+                    label("×")
+                        .text_size(11.0)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(ACCENT_AMBER_TEXT)
+                }),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(6.px()),
             move |state: &mut AppState| {
-                state.sim.start_lab_scenario(&id);
+                if is_active {
+                    state.sim.return_to_lab_freeroam();
+                } else {
+                    state.sim.start_lab_scenario(&id);
+                }
                 state.visual3d.snap_interpolation();
             },
         );
@@ -541,11 +553,22 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                         TEXT_PRIMARY
                     })
                     .flex(1.0),
+                is_active.then(|| {
+                    label("×")
+                        .text_size(11.0)
+                        .font(mono_font())
+                        .weight(FontWeight::BOLD)
+                        .color(ACCENT_AMBER_TEXT)
+                }),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(6.px()),
             move |state: &mut AppState| {
-                state.sim.start_lab_spot(&id);
+                if is_active {
+                    state.sim.return_to_lab_freeroam();
+                } else {
+                    state.sim.start_lab_spot(&id);
+                }
                 state.visual3d.snap_interpolation();
             },
         );
@@ -654,7 +677,17 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                     ))
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(4.px()),
-                    mono_text(active_sub, ACCENT_AMBER),
+                    flex_row((
+                        mono_text(active_sub, ACCENT_AMBER).flex(1.0),
+                        has_active_item.then(|| {
+                            ghost_button("× Free Roam", |s: &mut AppState| {
+                                s.sim.return_to_lab_freeroam();
+                                s.visual3d.snap_interpolation();
+                            })
+                        }),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(4.px()),
                     rec_bar,
                     status_msg.map(|msg| mono_text(msg, ACCENT_XENON)),
                 ))
@@ -811,7 +844,7 @@ fn camera_and_lighting_section(state: &AppState) -> impl WidgetView<AppState> + 
                     cam_btn("Hood", Camera3dMode::Bonnet),
                     cam_btn("Bumper", Camera3dMode::Bumper),
                     ghost_button("Reset Cam", |s: &mut AppState| {
-                        s.visual3d.reset_camera_drag();
+                        s.visual3d.reset_camera();
                     })
                     .flex(1.0),
                 ))
