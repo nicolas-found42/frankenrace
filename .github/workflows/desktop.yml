@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runtime: ${{ github.event_name != 'pull_request' || steps.filter.outputs.runtime == 'true' }}
-      vehicle_sweep: ${{ github.event_name != 'pull_request' || steps.filter.outputs.vehicle_sweep == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,19 +47,6 @@ jobs:
               - 'tools/**'
               - 'scripts/**'
               - 'evidence/**'
-              - '.github/workflows/desktop.yml'
-            vehicle_sweep:
-              - 'crates/frankenrace-sim/**'
-              - 'crates/frankenrace-runtimes/**'
-              - 'crates/frankenrace-audio/**'
-              - 'languages/**'
-              - 'Cargo.toml'
-              - 'Cargo.lock'
-              - 'assets/cars/**'
-              - 'evidence/vehicle-performance.csv'
-              - 'evidence/vehicle-performance-validation.json'
-              - 'tools/vehicle_specs/**'
-              - 'scripts/summarize-vehicle-sweep.py'
               - '.github/workflows/desktop.yml'
 
   vehicle-spec-python:
@@ -230,14 +216,6 @@ jobs:
           pid2=$!
           wait "$pid1"
           wait "$pid2"
-      - name: Verify the complete release vehicle sweep at 120 Hz
-        if: needs.changes.outputs.vehicle_sweep == 'true'
-        run: |
-          export FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot"
-          export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
-          time target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$RUNNER_TEMP/vehicle-sweep.json"
-          python3 -O scripts/summarize-vehicle-sweep.py "$RUNNER_TEMP/vehicle-sweep.json" evidence/vehicle-performance.csv \
-            --reference-report evidence/vehicle-performance-validation.json --check
       - uses: actions/upload-artifact@v4
         with:
           name: frankenrace-macos-arm64

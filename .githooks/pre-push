@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ZERO_OID="0000000000000000000000000000000000000000"
+HAS_NON_DELETE=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  if [[ "$local_sha" != "$ZERO_OID" ]]; then
+    HAS_NON_DELETE=1
+    break
+  fi
+done
+
+if [[ "$HAS_NON_DELETE" -eq 0 ]]; then
+  exit 0
+fi
+
+if [[ "${FRANKEN_SKIP_SWEEP:-0}" == "1" ]]; then
+  echo "Skipping 120 Hz release vehicle sweep (FRANKEN_SKIP_SWEEP=1)."
+  exit 0
+fi
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+echo "Running 120 Hz release vehicle sweep (1,262 vehicles) before push..."
+cargo build --release -p frankenrace-sim --example vehicle_test
+TMP_SWEEP="$(mktemp -t frankenrace-vehicle-sweep.XXXXXX.json)"
+trap 'rm -f "$TMP_SWEEP"' EXIT
+./target/release/examples/vehicle_test --all --top-speed --dt 0.008333333333333333 > "$TMP_SWEEP"
+python3 -O scripts/summarize-vehicle-sweep.py "$TMP_SWEEP" evidence/vehicle-performance.csv \
+  --reference-report evidence/vehicle-performance-validation.json --check
