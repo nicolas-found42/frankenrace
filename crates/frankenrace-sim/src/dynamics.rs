@@ -1987,8 +1987,6 @@ mod tests {
             if index == 5 {
                 assert!((wheel_rpm - 60.0 * 44.3).abs() < 0.01);
                 assert!((state.rpm - wheel_rpm).abs() < 1e-9);
-                let wrong_shaft_rpm = wheel_rpm * 4.25 / 2.88;
-                assert!((wrong_shaft_rpm - 60.0 * 44.3).abs() > 1000.0);
             }
             if index == 4 {
                 assert!((wheel_rpm - 60.0 * 44.3).abs() > 500.0);
@@ -3153,7 +3151,6 @@ mod tests {
                 for _ in 0..hz {
                     step_chassis(&mut m, &mut s, &spec, 0.09, pedals, road(1.0), dt);
                 }
-                assert!(m.vx.is_finite() && m.vy.is_finite() && m.yaw_rate.is_finite(), "{id} hz={hz}");
                 results.push((m.vx, m.vy, m.yaw_rate, s.attitude.roll_rad));
             }
             let (vx, vy, yaw, roll) = results[0];

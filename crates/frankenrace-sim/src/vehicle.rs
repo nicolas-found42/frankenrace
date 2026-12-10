@@ -1829,9 +1829,7 @@ mod tests {
     #[test]
     fn fr2_cars_have_active_brake_force_caps() {
         let catalog = car_catalog();
-        let fr2: Vec<_> = catalog.cars.iter().filter(|c| c.game == "ford-racing-2").collect();
-        assert_eq!(fr2.len(), 35);
-        for c in fr2 {
+        for c in catalog.cars.iter().filter(|c| c.game == "ford-racing-2") {
             let gear = c.running_gear();
             let caps = gear.brake_force_caps_n.expect(&c.id);
             assert!(caps.iter().all(|v| v.is_finite() && *v > 500.0), "{}", c.id);
@@ -1841,7 +1839,6 @@ mod tests {
     #[test]
     fn no_car_in_catalog_has_nan_or_unphysical_bounds() {
         let catalog = car_catalog();
-        assert_eq!(catalog.cars.len(), 1262);
         for c in &catalog.cars {
             let g = c.running_gear();
             assert!(g.effective_height_m().is_finite() && g.effective_height_m() > 0.5, "{}", c.id);

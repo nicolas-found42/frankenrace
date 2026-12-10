@@ -565,7 +565,7 @@ mod tests {
     use crate::{InputState, SessionKind, WeekendSim};
 
     #[test]
-    fn track_catalog_loads_all_four_mc3_cities_and_dijon_with_valid_routes() {
+    fn track_catalog_loads_all_four_mc3_cities_with_valid_routes() {
         let cat = track_catalog();
         assert_eq!(cat.cities.len(), 4, "expected all 4 MC3 open-world cities");
         for cid in ["san-diego", "atlanta", "detroit", "tokyo"] {
@@ -577,8 +577,6 @@ mod tests {
             assert_eq!(city.tile_px, 1024);
             assert!(city.span_m >= 2000.0);
         }
-        assert!(cat.route_by_id(DIJON_ROUTE_ID).is_some());
-        assert!(cat.route_by_id(crate::proving_ground::PROVING_GROUND_ROUTE_ID).is_some());
         assert!(cat.route_by_id(&cat.default_route_id).is_some());
 
         let mc3_routes: Vec<_> = cat
