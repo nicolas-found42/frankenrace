@@ -403,7 +403,7 @@ fn step_chassis_with_trace(
     pedals: Pedals,
     road: Road,
     dt: f64,
-    mut trace_out: Option<&mut crate::lab_trace::SubstepTrace>,
+    trace_out: Option<&mut crate::lab_trace::SubstepTrace>,
 ) {
     let mass = spec.operating_mass_kg();
     let weight = mass * GRAVITY;
@@ -1197,7 +1197,7 @@ fn step_chassis_with_trace(
     state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
     state.load_lat_acceleration += (ground_ay - state.load_lat_acceleration) * -(-25.0 * dt).exp_m1();
 
-    if let Some(tr) = trace_out.as_deref_mut() {
+    if let Some(tr) = trace_out {
         let tire_sum_bx = front_body_x + rear_body_x;
         let tire_sum_by = front_body_y + rear_body_y;
         let grav_bx = mass * gravity_u;

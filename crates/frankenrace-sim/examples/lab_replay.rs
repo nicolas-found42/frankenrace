@@ -26,7 +26,9 @@ fn load_inputs(path: &Path) -> Result<Vec<RecordedInputTick>, Box<dyn Error>> {
     Ok(out)
 }
 
-fn load_recorded_poses(path: &Path) -> Result<Vec<(u64, [f64; 2], f64, f64)>, Box<dyn Error>> {
+type RecordedPose = (u64, [f64; 2], f64, f64);
+
+fn load_recorded_poses(path: &Path) -> Result<Vec<RecordedPose>, Box<dyn Error>> {
     let f = File::open(path)?;
     let mut out = Vec::new();
     for line in BufReader::new(f).lines() {
