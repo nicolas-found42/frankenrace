@@ -22,7 +22,7 @@ struct SpotBeam {
 
 struct CarShadowBox {
     pos_yaw: vec4<f32>,      // xyz = ground center (m), w = heading_rad
-    half_ext: vec4<f32>,     // x = half_length, y = half_width, z = active (0/1), w = unused
+    half_ext: vec4<f32>,     // x = half_length, y = half_width, z = active (0/1), w = road_pitch_rad
 }
 
 struct FrameUniforms {
@@ -229,16 +229,19 @@ fn eval_car_contact_ao(world_pos: vec3<f32>) -> f32 {
         if (box.half_ext.z < 0.5) {
             continue;
         }
-        let dy = abs(world_pos.y - box.pos_yaw.y);
-        if (dy > 0.65) {
-            continue;
-        }
-        let v_fade = 1.0 - smoothstep(0.08, 0.65, dy);
         let rel = world_pos.xz - box.pos_yaw.xz;
         let ca = cos(box.pos_yaw.w);
         let sa = sin(box.pos_yaw.w);
         let lx = rel.x * ca + rel.y * sa;
         let lz = -rel.x * sa + rel.y * ca;
+        let local_ground_y = box.pos_yaw.y + lx * tan(clamp(box.half_ext.w, -0.75, 0.75));
+        let dy = world_pos.y - local_ground_y;
+        if (dy > 0.25 || dy < -0.45) {
+            continue;
+        }
+        let above_fade = 1.0 - smoothstep(0.05, 0.25, dy);
+        let below_fade = smoothstep(-0.45, -0.05, dy);
+        let v_fade = select(below_fade, above_fade, dy >= 0.0);
         // Rounded-box signed distance to exact chassis footprint so bumper/wheel edges feel planted
         let q = abs(vec2<f32>(lx, lz)) - vec2<f32>(box.half_ext.x * 0.96, box.half_ext.y * 0.94);
         let outside_d = length(max(q, vec2<f32>(0.0)));
@@ -679,11 +682,16 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
 
     if (car_u.flags.w > 0.5 && in.mat_kind == 11u) {
         let tex_s = textureSample(albedo_tex, albedo_samp, in.uv);
-        if (in.color.a < 0.75 && tex_s.a < 0.35) {
+        if (in.color.a < 0.75 && tex_s.a < 0.02) {
             discard;
         }
+        // Suppress un-premultiplied RGB spikes on low-alpha UV borders without punching holes in GT4 bumpers
+        var tex_rgb = tex_s.rgb;
+        if (in.color.a < 0.75 && tex_s.a < 0.35) {
+            tex_rgb *= smoothstep(0.05, 0.35, tex_s.a);
+        }
         // Respect glTF 2.0 baseColorFactor * baseColorTexture (e.g. dark GT4 tire & MCLA trim tint)
-        albedo = pow(tex_s.rgb, vec3<f32>(2.2)) * pow(in.color.rgb, vec3<f32>(2.2));
+        albedo = pow(tex_rgb, vec3<f32>(2.2)) * pow(in.color.rgb, vec3<f32>(2.2));
         // Custom GT4 Pat0 paint override on clearcoat body panels (preserves panel seams & decals)
         if (car_u.flags.w > 1.5 && in.clearcoat > 0.72) {
             let luma = dot(albedo, vec3<f32>(0.299, 0.587, 0.114));

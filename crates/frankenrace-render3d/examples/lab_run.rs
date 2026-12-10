@@ -55,6 +55,14 @@ struct LabRunSummary {
     event_counts: BTreeMap<String, usize>,
 }
 
+#[derive(Clone, Copy)]
+enum LabCamPreset {
+    Chase,
+    Diagonal,
+    Side,
+    Orbit,
+}
+
 struct CliArgs {
     cars: Vec<String>,
     scenarios: Vec<String>,
@@ -63,6 +71,10 @@ struct CliArgs {
     width: u32,
     height: u32,
     run_report: bool,
+    cam_preset: LabCamPreset,
+    orbit_yaw_deg: Option<f32>,
+    orbit_pitch_deg: Option<f32>,
+    orbit_dist_m: Option<f32>,
 }
 
 fn create_headless_metal() -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
@@ -120,6 +132,10 @@ fn parse_args() -> Result<CliArgs, Box<dyn Error>> {
     let mut width = 1280u32;
     let mut height = 720u32;
     let mut run_report = true;
+    let mut cam_preset = LabCamPreset::Chase;
+    let mut orbit_yaw_deg = None;
+    let mut orbit_pitch_deg = None;
+    let mut orbit_dist_m = None;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -148,12 +164,34 @@ fn parse_args() -> Result<CliArgs, Box<dyn Error>> {
                 let v = args.next().ok_or("--height requires a value")?;
                 height = v.parse()?;
             }
+            "--camera" => {
+                let v = args.next().ok_or("--camera requires a value")?;
+                cam_preset = match v.as_str() {
+                    "chase" => LabCamPreset::Chase,
+                    "diagonal" => LabCamPreset::Diagonal,
+                    "side" => LabCamPreset::Side,
+                    "orbit" => LabCamPreset::Orbit,
+                    _ => return Err(format!("Unknown --camera preset: {v}").into()),
+                };
+            }
+            "--orbit-yaw-deg" => {
+                let v = args.next().ok_or("--orbit-yaw-deg requires a value")?;
+                orbit_yaw_deg = Some(v.parse()?);
+            }
+            "--orbit-pitch-deg" => {
+                let v = args.next().ok_or("--orbit-pitch-deg requires a value")?;
+                orbit_pitch_deg = Some(v.parse()?);
+            }
+            "--orbit-dist" => {
+                let v = args.next().ok_or("--orbit-dist requires a value")?;
+                orbit_dist_m = Some(v.parse()?);
+            }
             "--no-report" => {
                 run_report = false;
             }
             "--help" | "-h" => {
                 eprintln!(
-                    "Usage: lab_run --car <id> [--car <id> ...] [--scenario <id> ...] [--out-root <dir>] [--width 1280] [--height 720] [--no-report]"
+                    "Usage: lab_run --car <id> [--car <id> ...] [--scenario <id> ...] [--camera chase|diagonal|side|orbit] [--orbit-yaw-deg DEG] [--orbit-pitch-deg DEG] [--orbit-dist M] [--out-root <dir>] [--width 1280] [--height 720] [--no-report]"
                 );
                 std::process::exit(0);
             }
@@ -177,6 +215,10 @@ fn parse_args() -> Result<CliArgs, Box<dyn Error>> {
         width,
         height,
         run_report,
+        cam_preset,
+        orbit_yaw_deg,
+        orbit_pitch_deg,
+        orbit_dist_m,
     })
 }
 
@@ -411,7 +453,35 @@ fn main() -> Result<(), Box<dyn Error>> {
             let mut tracker = Visual3dTracker::new();
             tracker.auto_time_cycle = false;
             tracker.time_of_day_hours = 14.0;
-            tracker.camera_mode = Camera3dMode::TightChase;
+            match cli.cam_preset {
+                LabCamPreset::Chase => {
+                    tracker.camera_mode = Camera3dMode::TightChase;
+                }
+                LabCamPreset::Diagonal => {
+                    tracker.camera_mode = Camera3dMode::Orbit;
+                    tracker.orbit_yaw_rad = cli.orbit_yaw_deg.unwrap_or(115.0).to_radians();
+                    tracker.orbit_pitch_rad = cli.orbit_pitch_deg.unwrap_or(8.0).to_radians();
+                    tracker.orbit_distance_m = cli.orbit_dist_m.unwrap_or(5.8);
+                }
+                LabCamPreset::Side => {
+                    tracker.camera_mode = Camera3dMode::Orbit;
+                    tracker.orbit_yaw_rad = cli.orbit_yaw_deg.unwrap_or(90.0).to_radians();
+                    tracker.orbit_pitch_rad = cli.orbit_pitch_deg.unwrap_or(6.0).to_radians();
+                    tracker.orbit_distance_m = cli.orbit_dist_m.unwrap_or(5.6);
+                }
+                LabCamPreset::Orbit => {
+                    tracker.camera_mode = Camera3dMode::Orbit;
+                    if let Some(y) = cli.orbit_yaw_deg {
+                        tracker.orbit_yaw_rad = y.to_radians();
+                    }
+                    if let Some(p) = cli.orbit_pitch_deg {
+                        tracker.orbit_pitch_rad = p.to_radians();
+                    }
+                    if let Some(d) = cli.orbit_dist_m {
+                        tracker.orbit_distance_m = d;
+                    }
+                }
+            }
 
             let mut render_frame = 0u64;
             capture_one_frame(

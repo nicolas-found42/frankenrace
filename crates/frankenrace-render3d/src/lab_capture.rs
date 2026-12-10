@@ -218,7 +218,7 @@ fn spawn_ffmpeg(mp4_path: &Path, width: u32, height: u32) -> Option<(Child, Chil
         .arg(mp4_path)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .spawn()
         .ok()?;
     let stdin = child.stdin.take()?;

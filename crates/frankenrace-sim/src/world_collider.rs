@@ -393,7 +393,7 @@ impl WorldCollider {
             return diag;
         };
 
-        let mut best_solid: Option<(f32, u32, GroundSample)> = None;
+        let mut best_solid: Option<(f32, f32, u32, GroundSample)> = None;
         let mut second_solid_h: Option<(f32, f32)> = None;
         let mut best_water: Option<(f32, u32, GroundSample)> = None;
         for &idx in list {
@@ -421,18 +421,31 @@ impl WorldCollider {
                             best_water = Some((dy, idx, sample));
                         }
                     } else {
-                        // Slightly prefer road/fwy over sidewalk/generic at nearly identical heights
+                        // Slightly prefer road/fwy over coplanar sidewalk/generic ties, without
+                        // allowing a buried flat road beneath a raised curb/obstacle (<= 0.35 m)
+                        // to hide the upper solid surface.
                         let road_bonus = if matches!(t.surface_id, 17 | 7) {
-                            0.25
+                            0.015
                         } else {
                             0.0
                         };
                         let score = (dy - road_bonus).max(0.0);
-                        if best_solid.is_none_or(|(bs, _, _)| score < bs) {
-                            if let Some((prev_score, _, prev_s)) = best_solid {
+                        let beats_best = match best_solid {
+                            None => true,
+                            Some((bs, prev_y, _, _)) => {
+                                let prev_dy = (prev_y - ref_y_m).abs();
+                                if dy <= 0.35 && prev_dy <= 0.35 && (y_hit - prev_y).abs() > 0.015 {
+                                    y_hit > prev_y
+                                } else {
+                                    score < bs
+                                }
+                            }
+                        };
+                        if beats_best {
+                            if let Some((prev_score, _, _, prev_s)) = best_solid {
                                 second_solid_h = Some((prev_score, prev_s.height_m));
                             }
-                            best_solid = Some((score, idx, sample));
+                            best_solid = Some((score, y_hit, idx, sample));
                         } else if second_solid_h.is_none_or(|(ss, _)| score < ss) {
                             second_solid_h = Some((score, y_hit));
                         }
@@ -442,7 +455,7 @@ impl WorldCollider {
                 }
             }
         }
-        if let Some((_, idx, s)) = best_solid.or(best_water) {
+        if let Some((_, _, idx, s)) = best_solid.or(best_water.map(|(d, idx, s)| (d, s.height_m, idx, s))) {
             diag.sample = Some(s);
             diag.tri_idx = Some(idx);
             diag.second_best_height_m = second_solid_h
@@ -741,5 +754,31 @@ mod tests {
             max_y > 6.0,
             "Expected San Diego Bay bridge deck elevation > 6.0m, got max_y={max_y:.2}m"
         );
+    }
+
+    #[test]
+    fn raised_120mm_kerb_above_base_road_is_not_masked() {
+        let road = ColliderTri {
+            v0: [-10.0, 0.02, -10.0],
+            v1: [-10.0, 0.02, 10.0],
+            v2: [10.0, 0.02, 10.0],
+            normal: [0.0, 1.0, 0.0],
+            surface_id: 17,
+            min_y: 0.02,
+            max_y: 0.02,
+        };
+        let kerb = ColliderTri {
+            v0: [-10.0, 0.14, -10.0],
+            v1: [-10.0, 0.14, 10.0],
+            v2: [10.0, 0.14, 10.0],
+            normal: [0.0, 1.0, 0.0],
+            surface_id: 21,
+            min_y: 0.14,
+            max_y: 0.14,
+        };
+        let col = WorldCollider::from_triangles("kerb-test".into(), vec![road, kerb]);
+        let hit = col.sample_ground(2.0, 2.0, 0.02).expect("kerb hit");
+        assert_eq!(hit.surface.id, 21, "raised kerb should beat buried road");
+        assert!((hit.height_m - 0.14).abs() < 1e-4, "height_m={}", hit.height_m);
     }
 }

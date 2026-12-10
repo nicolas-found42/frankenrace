@@ -340,6 +340,7 @@ pub struct EventDetectorState {
     next_id: usize,
     prev_surface_id: Option<u32>,
     prev_on_grass: bool,
+    prev_bump_stop: bool,
     prev_pos_m: Option<[f64; 2]>,
     prev_vel_mps: [f64; 2],
     prev_heading_rad: Option<f64>,
@@ -347,6 +348,10 @@ pub struct EventDetectorState {
     spin_s: f64,
     understeer_s: f64,
     wheel_lift_s: [f64; 4],
+    wheel_lift_active: [bool; 4],
+    wheel_lift_clear_s: [f64; 4],
+    snap_oversteer_active: bool,
+    snap_oversteer_clear_s: f64,
     lockup_s: [f64; 4],
     wheelspin_s: [f64; 4],
     sat_s: f64,
@@ -359,6 +364,7 @@ impl Default for EventDetectorState {
             next_id: 0,
             prev_surface_id: None,
             prev_on_grass: false,
+            prev_bump_stop: false,
             prev_pos_m: None,
             prev_vel_mps: [0.0; 2],
             prev_heading_rad: None,
@@ -366,6 +372,10 @@ impl Default for EventDetectorState {
             spin_s: 0.0,
             understeer_s: 0.0,
             wheel_lift_s: [0.0; 4],
+            wheel_lift_active: [false; 4],
+            wheel_lift_clear_s: [0.0; 4],
+            snap_oversteer_active: false,
+            snap_oversteer_clear_s: 0.0,
             lockup_s: [0.0; 4],
             wheelspin_s: [0.0; 4],
             sat_s: 0.0,
@@ -378,6 +388,7 @@ pub struct DetectorTickInput<'a> {
     pub tick: u64,
     pub t_s: f64,
     pub dt_s: f64,
+    pub is_motorcycle: bool,
     pub pos_m: [f64; 2],
     pub vel_world_mps: [f64; 2],
     pub heading_rad: f64,
@@ -444,13 +455,21 @@ impl EventDetectorState {
         self.emit(out, kind, tick, tick, t_s, t_s, severity, detail);
     }
 
-    pub fn notify_reset(&mut self, pos_m: [f64; 2], heading_rad: f64) {
+    pub fn notify_reset(&mut self, pos_m: [f64; 2], vel_mps: [f64; 2], heading_rad: f64) {
+        self.prev_surface_id = None;
+        self.prev_on_grass = false;
+        self.prev_bump_stop = false;
         self.prev_pos_m = Some(pos_m);
         self.prev_heading_rad = Some(heading_rad);
-        self.prev_vel_mps = [0.0; 2];
+        self.prev_vel_mps = vel_mps;
+        self.prev_beta_rad = 0.0;
         self.spin_s = 0.0;
         self.understeer_s = 0.0;
         self.wheel_lift_s = [0.0; 4];
+        self.wheel_lift_active = [false; 4];
+        self.wheel_lift_clear_s = [0.0; 4];
+        self.snap_oversteer_active = false;
+        self.snap_oversteer_clear_s = 0.0;
         self.lockup_s = [0.0; 4];
         self.wheelspin_s = [0.0; 4];
         self.sat_s = 0.0;
@@ -497,18 +516,27 @@ impl EventDetectorState {
             self.spin_s = 0.0;
         }
 
-        // Snap oversteer: d|beta|/dt > 60 deg/s while moving > 8 m/s
+        // Snap oversteer: d|beta|/dt > 60 deg/s while moving > 8 m/s (coalesced per episode)
         if speed > 8.0 && d_beta_dt.abs() > 60.0_f64.to_radians() {
-            self.emit(
-                &mut out,
-                "snap_oversteer",
-                inp.tick,
-                inp.tick,
-                inp.t_s,
-                inp.t_s,
-                d_beta_dt.abs().to_degrees(),
-                serde_json::json!({"dbeta_dt_deg_s": d_beta_dt.to_degrees(), "beta_deg": beta.to_degrees()}),
-            );
+            self.snap_oversteer_clear_s = 0.0;
+            if !self.snap_oversteer_active {
+                self.snap_oversteer_active = true;
+                self.emit(
+                    &mut out,
+                    "snap_oversteer",
+                    inp.tick,
+                    inp.tick,
+                    inp.t_s,
+                    inp.t_s,
+                    d_beta_dt.abs().to_degrees(),
+                    serde_json::json!({"dbeta_dt_deg_s": d_beta_dt.to_degrees(), "beta_deg": beta.to_degrees()}),
+                );
+            }
+        } else if self.snap_oversteer_active {
+            self.snap_oversteer_clear_s += inp.dt_s;
+            if self.snap_oversteer_clear_s >= 0.25 {
+                self.snap_oversteer_active = false;
+            }
         }
 
         // Understeer push: (steer - L*r/V) > 4 deg for 0.5s at |ay| > 0.5g
@@ -537,12 +565,20 @@ impl EventDetectorState {
             self.understeer_s = 0.0;
         }
 
-        // Per-wheel lift / lockup / wheelspin
-        for i in 0..4 {
-            if inp.wheel_loads_n[i] < 0.02 * inp.static_corner_load_n {
+        // Per-wheel lift / lockup / wheelspin (cars use 4 corners; motorcycles check F/R axles only)
+        let active_slots: &[usize] = if inp.is_motorcycle { &[0, 2] } else { &[0, 1, 2, 3] };
+        let static_ref_load = if inp.is_motorcycle {
+            2.0 * inp.static_corner_load_n
+        } else {
+            inp.static_corner_load_n
+        };
+        for &i in active_slots {
+            if inp.wheel_loads_n[i] < 0.02 * static_ref_load {
+                self.wheel_lift_clear_s[i] = 0.0;
                 let was = self.wheel_lift_s[i];
                 self.wheel_lift_s[i] += inp.dt_s;
-                if was < 0.05 && self.wheel_lift_s[i] >= 0.05 {
+                if !self.wheel_lift_active[i] && was < 0.05 && self.wheel_lift_s[i] >= 0.05 {
+                    self.wheel_lift_active[i] = true;
                     self.emit(
                         &mut out,
                         "wheel_lift",
@@ -556,6 +592,12 @@ impl EventDetectorState {
                 }
             } else {
                 self.wheel_lift_s[i] = 0.0;
+                if self.wheel_lift_active[i] {
+                    self.wheel_lift_clear_s[i] += inp.dt_s;
+                    if self.wheel_lift_clear_s[i] >= 0.15 {
+                        self.wheel_lift_active[i] = false;
+                    }
+                }
             }
 
             if speed > 3.0 && inp.wheel_slip_ratios[i] < -0.9 {
@@ -597,7 +639,7 @@ impl EventDetectorState {
             }
         }
 
-        if inp.bump_stop_hit {
+        if inp.bump_stop_hit && !self.prev_bump_stop {
             self.emit(
                 &mut out,
                 "bottoming",
@@ -609,6 +651,7 @@ impl EventDetectorState {
                 serde_json::json!({"bump_stop": true}),
             );
         }
+        self.prev_bump_stop = inp.bump_stop_hit;
 
         let sat_count = inp.wheel_utils.iter().filter(|&&u| u > 0.98).count();
         if sat_count >= 2 {
@@ -760,5 +803,74 @@ impl EventDetectorState {
         }
 
         (out, pose_jump_m)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn base_input<'a>() -> DetectorTickInput<'a> {
+        DetectorTickInput {
+            tick: 0,
+            t_s: 0.0,
+            dt_s: 1.0 / 120.0,
+            is_motorcycle: false,
+            pos_m: [0.0, 0.0],
+            vel_world_mps: [15.0, 0.0],
+            heading_rad: 0.0,
+            yaw_rate_rad_s: 0.0,
+            steer_rad: 0.0,
+            wheelbase_m: 2.6,
+            v_fwd_mps: 15.0,
+            v_lat_mps: 0.0,
+            ax_mps2: 0.0,
+            ay_mps2: 0.0,
+            throttle: 0.2,
+            static_corner_load_n: 3500.0,
+            wheel_loads_n: [3500.0; 4],
+            wheel_slip_ratios: [0.0; 4],
+            wheel_utils: [0.1; 4],
+            bump_stop_hit: false,
+            on_grass: false,
+            surface_id: 17,
+            surface_name: "road",
+            contacts: &[],
+            nan_flag: false,
+            total_energy_j: 1000.0,
+            de_unexplained_j: 0.0,
+            polyglot_errors: &[],
+            suppress_teleport: true,
+        }
+    }
+
+    #[test]
+    fn wheel_lift_coalesces_chatter_and_skips_unused_motorcycle_slots() {
+        let mut det = EventDetectorState::default();
+        let mut lifts = 0usize;
+        for t in 0..40 {
+            let mut inp = base_input();
+            inp.tick = t;
+            inp.t_s = t as f64 / 120.0;
+            // Rapid 2-tick bounce in load around threshold after initial lift
+            inp.wheel_loads_n[2] = if t < 10 || (12..=22).contains(&t) { 10.0 } else { 500.0 };
+            let (evs, _) = det.update(&inp);
+            lifts += evs.iter().filter(|e| e.kind == "wheel_lift").count();
+        }
+        assert_eq!(lifts, 1, "short <150ms contact chatter must coalesce into 1 wheel_lift episode");
+
+        let mut moto_det = EventDetectorState::default();
+        let mut moto_lifts = 0usize;
+        for t in 0..20 {
+            let mut inp = base_input();
+            inp.tick = t;
+            inp.t_s = t as f64 / 120.0;
+            inp.is_motorcycle = true;
+            // Unused right-side slots [1, 3] are 0 while F/R axles [0, 2] carry weight
+            inp.wheel_loads_n = [6000.0, 0.0, 6500.0, 0.0];
+            let (evs, _) = moto_det.update(&inp);
+            moto_lifts += evs.iter().filter(|e| e.kind == "wheel_lift").count();
+        }
+        assert_eq!(moto_lifts, 0, "motorcycle F/R axle loads must not emit 4-wheel spurious lifts");
     }
 }

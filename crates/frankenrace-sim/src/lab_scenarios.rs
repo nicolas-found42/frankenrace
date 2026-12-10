@@ -215,49 +215,49 @@ pub fn all_scenarios() -> Vec<LabScenarioSpec> {
             description: "Hold turn then lift throttle and trail brake; measures transient yaw kick",
         },
         LabScenarioSpec {
-            spawn_pose: None,
+            spawn_pose: Some([40.0, -40.0, 0.0]),
             kind: ScenarioKind::Fmvss126SineWithDwell,
             id: "fmvss126_sine_with_dwell",
             name: "FMVSS 126 Sine-Dwell",
             milestone: 1,
-            route_id: M1_STRAIGHT_ROUTE,
-            station_s: M1_STRAIGHT_STATION,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
             initial_speed_mps: 80.0 / 3.6,
             duration_limit_s: 5.5,
             description: "0.7 Hz sine with 500 ms dwell at second peak at 80 km/h (ESC/yaw stability)",
         },
         LabScenarioSpec {
-            spawn_pose: None,
+            spawn_pose: Some([40.0, -40.0, 0.0]),
             kind: ScenarioKind::NhtsaFishhook,
             id: "nhtsa_fishhook",
             name: "NHTSA Fishhook",
             milestone: 1,
-            route_id: M1_STRAIGHT_ROUTE,
-            station_s: M1_STRAIGHT_STATION,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
             initial_speed_mps: 80.5 / 3.6,
             duration_limit_s: 5.5,
             description: "Rapid steer + counter-steer on roll-rate reversal at 80.5 km/h",
         },
         LabScenarioSpec {
-            spawn_pose: None,
+            spawn_pose: Some([40.0, -40.0, 0.0]),
             kind: ScenarioKind::NhtsaJTurn,
             id: "nhtsa_j_turn",
             name: "NHTSA J-Turn",
             milestone: 1,
-            route_id: M1_STRAIGHT_ROUTE,
-            station_s: M1_STRAIGHT_STATION,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
             initial_speed_mps: 80.0 / 3.6,
             duration_limit_s: 5.0,
             description: "High-rate J-turn step lock at 80 km/h; inside-wheel unloading & peak ay",
         },
         LabScenarioSpec {
-            spawn_pose: None,
+            spawn_pose: Some([40.0, -40.0, 0.0]),
             kind: ScenarioKind::Iso7975BrakeInTurnMatrix,
             id: "iso7975_brake_in_turn",
             name: "ISO 7975 Brake-Turn",
             milestone: 1,
-            route_id: M1_STRAIGHT_ROUTE,
-            station_s: M1_STRAIGHT_STATION,
+            route_id: PROVING_GROUND_ROUTE,
+            station_s: 0.0,
             initial_speed_mps: 72.0 / 3.6,
             duration_limit_s: 5.5,
             description: "Establish turn then apply stepped 60% brake; yaw tightening & ABS response",
@@ -1151,7 +1151,12 @@ impl LabScenarioRunner {
 
 fn speed_hold_throttle(speed_mps: f64, target_mps: f64) -> f64 {
     let err = target_mps - speed_mps;
-    (0.22 + err * 0.18).clamp(0.0, 1.0)
+    let ff = (0.11 + 0.004 * target_mps).clamp(0.11, 0.20);
+    if err < -0.10 {
+        0.0
+    } else {
+        (ff + err * 0.75).clamp(0.0, 1.0)
+    }
 }
 
 #[cfg(test)]
@@ -1451,5 +1456,24 @@ mod tests {
                 .hypot(sim_a.player().y - sim_b.player().y);
             assert!(pos_err < 1e-9, "non-deterministic replay for {car_id}: {pos_err}");
         }
+    }
+
+    #[test]
+    fn fmvss126_uses_proving_ground_pad_and_speed_hold_avoids_overshoot() {
+        let sc = all_scenarios()
+            .into_iter()
+            .find(|s| s.id == "fmvss126_sine_with_dwell")
+            .expect("fmvss126 scenario");
+        assert_eq!(sc.route_id, PROVING_GROUND_ROUTE);
+        assert!(sc.spawn_pose.is_some());
+
+        // Above target by >0.10 m/s cuts throttle cleanly to 0 instead of overshooting
+        assert_eq!(speed_hold_throttle(30.0 / 3.6 + 0.15, 30.0 / 3.6), 0.0);
+        // Low-speed 7 km/h climb holds positive drive torque without sagging short of obstacles
+        let climb_drive = speed_hold_throttle(7.0 / 3.6 - 0.10, 7.0 / 3.6);
+        assert!(
+            climb_drive > 0.15,
+            "7 km/h slight underspeed must apply >=0.15 throttle to overcome drag, got {climb_drive}"
+        );
     }
 }

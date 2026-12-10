@@ -662,9 +662,9 @@ fn push_course_b_articulation_loop(quads: &mut Vec<ProvingGroundQuad>) {
             let (ax0, ax1, bx0, bx1) = if left_side { (xc, x1, x0, xc) } else { (x0, xc, xc, x1) };
             // Flat opposing half
             push_ground_quad(quads, [bx0, 0.0, cz - 0.25], [bx1, 0.0, cz - 0.25], [bx1, 0.0, cz + 0.25], [bx0, 0.0, cz + 0.25], lane, Some(17), 1);
-            // 25 mm bump half
-            push_ground_quad(quads, [ax0, 0.0, cz + 0.08], [ax1, 0.0, cz + 0.08], [ax1, 0.0, cz + 0.25], [ax0, 0.0, cz + 0.25], [220, 176, 62, 255], Some(18), 1);
-            push_ground_quad(quads, [ax0, 0.025, cz - 0.08], [ax1, 0.025, cz - 0.08], [ax1, 0.0, cz + 0.08], [ax0, 0.0, cz + 0.08], [220, 176, 62, 255], Some(18), 1);
+            // 25 mm flat-topped trapezoidal bump half
+            push_ground_quad(quads, [ax0, 0.025, cz + 0.08], [ax1, 0.025, cz + 0.08], [ax1, 0.0, cz + 0.25], [ax0, 0.0, cz + 0.25], [220, 176, 62, 255], Some(18), 1);
+            push_ground_quad(quads, [ax0, 0.025, cz - 0.08], [ax1, 0.025, cz - 0.08], [ax1, 0.025, cz + 0.08], [ax0, 0.025, cz + 0.08], [220, 176, 62, 255], Some(18), 1);
             push_ground_quad(quads, [ax0, 0.0, cz - 0.25], [ax1, 0.0, cz - 0.25], [ax1, 0.025, cz - 0.08], [ax0, 0.025, cz - 0.08], [220, 176, 62, 255], Some(18), 1);
             cur_z = cz - 0.25;
         }
@@ -1165,6 +1165,16 @@ pub fn build_proving_ground_geometry() -> ProvingGroundGeometry {
                 push_ground_quad(&mut quads, p0, p1, p2, p3, col, Some(7), 1);
             }
         }
+        // Exterior vertical skirt wall closing the outer rim down to y = 0.0 m
+        let r_out = radii[4];
+        let h_out = heights[4];
+        for s in 0..segs {
+            let t0 = (s as f32 / segs as f32) * (TAU as f32);
+            let t1 = ((s + 1) as f32 / segs as f32) * (TAU as f32);
+            let a = [bx + r_out * t0.cos(), 0.0, bz + r_out * t0.sin()];
+            let b = [bx + r_out * t1.cos(), 0.0, bz + r_out * t1.sin()];
+            push_wall_quad(&mut quads, a, b, h_out, [48, 52, 58, 255], true);
+        }
     }
 
     // 7. Interior Zone: 5-Surface Friction Matrix X in [-30, +30], Z in [-290, -190]
@@ -1442,6 +1452,18 @@ mod tests {
                 );
             }
         }
+        // Perimeter station 171: 120 mm yellow kerb strip sits atop base 0.02 m road
+        let (kx, kz, _) = loop_station_pose(171);
+        let kerb120 = col
+            .sample_ground(kx as f32, kz as f32, 0.02)
+            .expect("station 171 120mm kerb");
+        assert_eq!(kerb120.surface.id, 21, "station 171 kerb surface_id={}", kerb120.surface.id);
+        assert!(
+            (kerb120.height_m - 0.14).abs() < 0.005,
+            "station 171 kerb height_m={}",
+            kerb120.height_m
+        );
+
         // Calibration Bay & 450 m straight (`[-210, +290] x [-410, -370]`)
         assert!(col.sample_ground(-175.0, -390.0, 0.1).is_some());
         for z in (-409..=-371).step_by(5) {

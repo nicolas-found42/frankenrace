@@ -820,29 +820,30 @@ impl WeekendSim {
                 car.lat = info.lat;
             }
 
+            let gear_i = self.effective_running_gear(self.cars[i].name);
             let car = &mut self.cars[i];
-            let (mut elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
-            let mut pitch = grade.atan();
-            let mut roll = 0.0;
-            if let Some(col) = &self.world_collider
-                && let Some(hit) = col.sample_ground(
-                    (car.x / scale) as f32,
-                    (car.y / scale) as f32,
-                    elev as f32,
-                )
-            {
-                elev = f64::from(hit.height_m);
-                let (ca, sa) = (car.angle.cos(), car.angle.sin());
-                let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
-                let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
-                pitch = (-fwd_n).asin().clamp(-0.45, 0.45);
-                roll = right_n.asin().clamp(-0.45, 0.45);
-                car.surface_id = hit.surface.id;
-                car.surface_name = hit.surface.name;
+            let (elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+            let pitch = grade.atan().clamp(-0.45, 0.45);
+            if let Some(col) = &self.world_collider {
+                let _ = update_car_road_plane(
+                    car,
+                    &gear_i,
+                    col,
+                    Some((elev, grade)),
+                    self.free_roam,
+                    0.0,
+                    true,
+                );
+            } else {
+                car.elev_m = elev;
+                car.ref_elev_m = elev;
+                car.road_pitch_rad = pitch;
+                car.ref_pitch_rad = pitch;
+                car.road_roll_rad = 0.0;
+                car.ref_roll_rad = 0.0;
+                car.wheel_road_heights_m = [0.0; 4];
+                car.road_plane_initialized = true;
             }
-            car.elev_m = elev;
-            car.road_pitch_rad = pitch;
-            car.road_roll_rad = roll;
         }
         self.seed_ambient_tire_temps();
         let (px, py) = {
@@ -1077,6 +1078,9 @@ impl WeekendSim {
                 .step_particle(&mut self.fx.particles[idx], dt as f32, drag_mul)
             {
                 self.fx.particles.swap_remove(idx);
+                if idx < self.fx.particle_elevs.len() {
+                    self.fx.particle_elevs.swap_remove(idx);
+                }
             }
         }
 
@@ -1412,6 +1416,21 @@ impl WeekendSim {
                 let Some(frame) = frame else { continue };
                 let water = self.water[sector_of(car.s)];
                 let collect_this = collect_lab && car.is_player;
+                // Sample 4-wheel macroscopic road plane BEFORE dynamics so corner road_heights_m have zero 1-substep lag.
+                let ground_diag = self.world_collider.as_ref().and_then(|col| {
+                    let route_elev_grade = (!self.free_roam)
+                        .then(|| route.elevation_and_grade_at(car.s))
+                        .flatten();
+                    update_car_road_plane(
+                        car,
+                        &frame.gear,
+                        col,
+                        route_elev_grade,
+                        self.free_roam,
+                        h,
+                        false,
+                    )
+                });
                 let mut sub_vec = Vec::new();
                 let basis = step_car_on_surface_with_trace(
                     car,
@@ -1460,67 +1479,28 @@ impl WeekendSim {
                         });
                     }
                 }
-                // Full 3D ground elevation, slope, 29-surface physics & building wall collision
                 if let Some(col) = &self.world_collider {
-                    let x_m = (car.x / scale) as f32;
-                    let z_m = (car.y / scale) as f32;
-                    let route_elev_grade = (!self.free_roam)
-                        .then(|| route.elevation_and_grade_at(car.s))
-                        .flatten();
-                    let ref_y_m = route_elev_grade.map_or(car.elev_m as f32, |(ry, _)| ry as f32);
-                    let diag = col.sample_ground_detailed(x_m, z_m, ref_y_m, self.free_roam);
-                    let hit = diag.sample.filter(|h| {
-                        // In Circuit Race mode, never let cars sink onto bay water underneath a bridge deck
-                        self.free_roam
-                            || (!h.surface.is_water
-                                && (f64::from(h.height_m) - f64::from(ref_y_m)).abs() <= 2.4)
-                    });
-                    if let Some(hit) = hit {
-                        car.elev_m = f64::from(hit.height_m);
-                        let (ca, sa) = (car.angle.cos(), car.angle.sin());
-                        let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
-                        let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
-                        car.road_pitch_rad = (-fwd_n).asin().clamp(-0.45, 0.45);
-                        car.road_roll_rad = right_n.asin().clamp(-0.45, 0.45);
-                        car.surface_id = hit.surface.id;
-                        car.surface_name = hit.surface.name;
-                        // Apply 29-surface off-road drag & surface flag in Free Roam (or once off the circuit roadbed)
-                        if self.free_roam {
-                            car.on_grass = hit.surface.is_offroad;
-                            if hit.surface.rolling_drag > 0.005 && car.speed > 1.0 {
-                                let vx_before = car.vx / scale;
-                                let vy_before = car.vy / scale;
-                                let drag =
-                                    (1.0 - hit.surface.rolling_drag * h * 4.5).clamp(0.75, 1.0);
-                                car.vx *= drag;
-                                car.vy *= drag;
-                                if collect_this {
-                                    self.lab_last_drag_dv[0] += (car.vx / scale) - vx_before;
-                                    self.lab_last_drag_dv[1] += (car.vy / scale) - vy_before;
-                                }
-                            }
-                        }
-                        if collect_this {
-                            self.lab_last_ground_diag = crate::lab_trace::GroundQuerySnapshot {
-                                cell: diag.cell,
-                                tri_idx: diag.tri_idx,
-                                candidates_checked: diag.candidates_checked,
-                                rejected_water: diag.rejected_water,
-                                rejected_y_band: diag.rejected_y_band,
-                                second_best_height_m: diag.second_best_height_m,
-                                height_m: car.elev_m,
-                                normal: hit.normal,
-                                surface_id: hit.surface.id,
-                                surface_name: hit.surface.name,
-                                surface_changed: false,
-                            };
-                        }
-                    } else if let Some((ry, grade)) = route_elev_grade {
-                        car.elev_m = ry;
-                        car.road_pitch_rad = grade.atan().clamp(-0.45, 0.45);
-                        car.road_roll_rad = 0.0;
+                    if let Some(diag) = ground_diag
+                        && let Some(hit) = diag.sample
+                        && collect_this
+                    {
+                        self.lab_last_ground_diag = crate::lab_trace::GroundQuerySnapshot {
+                            cell: diag.cell,
+                            tri_idx: diag.tri_idx,
+                            candidates_checked: diag.candidates_checked,
+                            rejected_water: diag.rejected_water,
+                            rejected_y_band: diag.rejected_y_band,
+                            second_best_height_m: diag.second_best_height_m,
+                            height_m: car.elev_m,
+                            normal: hit.normal,
+                            surface_id: car.surface_id,
+                            surface_name: car.surface_name,
+                            surface_changed: false,
+                        };
                     }
                     if self.free_roam {
+                        let x_m = (car.x / scale) as f32;
+                        let z_m = (car.y / scale) as f32;
                         let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;
                         if let Some(wall) = col.resolve_wall_circle(x_m, car.elev_m as f32, z_m, car_rad) {
                             let vx_before = car.vx / scale;
@@ -3008,27 +2988,32 @@ impl WeekendSim {
     }
 
     fn snap_car_to_ground(&mut self, idx: usize) {
-        let scale = crate::WORLD_UNITS_PER_METER;
         let route_ref = self.active_route().clone();
+        let gear = self.effective_running_gear(self.cars[idx].name);
         let car = &mut self.cars[idx];
-        let (mut elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
-        let mut pitch = grade.atan().clamp(-0.45, 0.45);
-        let mut roll = 0.0;
-        if let Some(col) = &self.world_collider
-            && let Some(hit) = col.sample_ground((car.x / scale) as f32, (car.y / scale) as f32, elev as f32)
-        {
-            elev = f64::from(hit.height_m);
-            let (ca, sa) = (car.angle.cos(), car.angle.sin());
-            let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
-            let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
-            pitch = (-fwd_n).asin().clamp(-0.45, 0.45);
-            roll = right_n.asin().clamp(-0.45, 0.45);
-            car.surface_id = hit.surface.id;
-            car.surface_name = hit.surface.name;
+        let (elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+        let pitch = grade.atan().clamp(-0.45, 0.45);
+        car.road_plane_initialized = false;
+        car.wheel_road_heights_m = [0.0; 4];
+        if let Some(col) = &self.world_collider {
+            let _ = update_car_road_plane(
+                car,
+                &gear,
+                col,
+                Some((elev, grade)),
+                self.free_roam,
+                0.0,
+                true,
+            );
+        } else {
+            car.elev_m = elev;
+            car.ref_elev_m = elev;
+            car.road_pitch_rad = pitch;
+            car.ref_pitch_rad = pitch;
+            car.road_roll_rad = 0.0;
+            car.ref_roll_rad = 0.0;
+            car.road_plane_initialized = true;
         }
-        car.elev_m = elev;
-        car.road_pitch_rad = pitch;
-        car.road_roll_rad = roll;
     }
 
     pub fn reset_lab(&mut self) {
@@ -3115,7 +3100,8 @@ impl WeekendSim {
         if let Some(rec) = &mut self.lab_recorder {
             let scale = crate::WORLD_UNITS_PER_METER;
             let pos = [self.cars[0].x / scale, self.cars[0].y / scale];
-            rec.detector.notify_reset(pos, self.cars[0].angle);
+            let vel = [self.cars[0].vx / scale, self.cars[0].vy / scale];
+            rec.notify_reset(pos, vel, self.cars[0].angle);
         }
     }
 
@@ -3198,7 +3184,11 @@ impl WeekendSim {
         self.lab_suppress_teleport = true;
         self.scenario_runner.start(spec, [x / scale, y / scale]);
         if let Some(rec) = &mut self.lab_recorder {
-            rec.detector.notify_reset([x / scale, y / scale], ang);
+            rec.notify_reset(
+                [x / scale, y / scale],
+                [self.cars[0].vx / scale, self.cars[0].vy / scale],
+                ang,
+            );
             let _ = rec.emit_external_event(
                 "scenario_reset",
                 self.lab.sim_tick,
@@ -3290,7 +3280,11 @@ impl WeekendSim {
         self.cam_y = y;
         self.lab_suppress_teleport = true;
         if let Some(rec) = &mut self.lab_recorder {
-            rec.detector.notify_reset([x / scale, y / scale], ang);
+            rec.notify_reset(
+                [x / scale, y / scale],
+                [self.cars[0].vx / scale, self.cars[0].vy / scale],
+                ang,
+            );
             let _ = rec.emit_external_event(
                 "scenario_reset",
                 self.lab.sim_tick,
@@ -3506,6 +3500,9 @@ impl WeekendSim {
                 .step_particle(&mut self.fx.particles[idx], dt as f32, drag_mul)
             {
                 self.fx.particles.swap_remove(idx);
+                if idx < self.fx.particle_elevs.len() {
+                    self.fx.particle_elevs.swap_remove(idx);
+                }
             }
         }
 
@@ -3525,7 +3522,7 @@ impl WeekendSim {
 
         // Surroundings 8-direction probes + wheel patch snapshots + visual-vs-physics delta
         let scale = crate::WORLD_UNITS_PER_METER;
-        let (px_m, py_m, pelev_m, pangle, pvx, pvy, pv_lat, pang_vel, ps, plat, p_body_roll, p_heave, p_road_pitch, p_att, p_ay_mps2, p_wheel_angle, p_name) = {
+        let (px_m, py_m, pelev_m, pangle, pvx, pvy, pv_lat, pang_vel, ps, plat, p_road_pitch, p_att, p_ay_mps2, p_wheel_angle, p_name, p_wheel_road_heights) = {
             let p = self.player();
             (
                 p.x / scale,
@@ -3538,13 +3535,12 @@ impl WeekendSim {
                 p.ang_vel,
                 p.s,
                 p.lat,
-                p.body_roll,
-                p.heave,
                 p.road_pitch_rad,
                 p.dynamics.attitude,
                 p.dynamics.ay_mps2,
                 p.wheel_angle,
                 p.name,
+                p.wheel_road_heights_m,
             )
         };
         let gear = self.effective_running_gear(p_name);
@@ -3600,7 +3596,7 @@ impl WeekendSim {
                 world_xy_m: [wx_m, wy_m],
                 v_long_mps: last_sub.wheels[i].v_long_mps,
                 v_lat_mps: (pv_lat / scale) + pang_vel * bx,
-                ground_h_m: pelev_m,
+                ground_h_m: pelev_m + p_wheel_road_heights[i],
                 surface_id: sid,
                 surface_name: crate::surface_material(sid).name,
                 water_depth_mm: last_sub.wheels[i].water_depth_mm,
@@ -3608,12 +3604,12 @@ impl WeekendSim {
         }
 
         self.lab.last_vis_phys = crate::lab_trace::VisualVsPhysicsSnapshot {
-            visual_body_roll_rad: p_body_roll,
+            visual_body_roll_rad: p_att.roll_rad,
             physics_roll_rad: p_att.roll_rad,
-            roll_delta_rad: p_body_roll - p_att.roll_rad,
-            visual_heave_m: p_heave,
+            roll_delta_rad: 0.0,
+            visual_heave_m: p_att.heave_m,
             physics_heave_m: p_att.heave_m,
-            heave_delta_m: p_heave - p_att.heave_m,
+            heave_delta_m: 0.0,
             road_pitch_rad: p_road_pitch,
         };
 

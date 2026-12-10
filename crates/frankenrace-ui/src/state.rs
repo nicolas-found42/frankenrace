@@ -35,6 +35,11 @@ pub struct SharedControl {
     pub input: InputState,
     pub commands: Vec<KeyCommand>,
     pub ui_capturing_keys: bool,
+    pub stage_bounds_px: (f64, f64),
+    pub lab_drag_enabled: bool,
+    pub cam_drag_dx: f32,
+    pub cam_drag_dy: f32,
+    pub cam_scroll_delta: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -233,6 +238,7 @@ pub struct AppState {
     pub last_encoder_drops: u64,
     pub lab_status_msg: Option<String>,
     pub quick_inspector: QuickInspectorState,
+    pub tick_in_flight: Arc<std::sync::atomic::AtomicBool>,
     recorder: Option<frankenrace_sim::telemetry::RaceRecorder>,
     last_tick: Option<Instant>,
 }
@@ -272,6 +278,7 @@ impl AppState {
             last_encoder_drops: 0,
             lab_status_msg: None,
             quick_inspector: QuickInspectorState::default(),
+            tick_in_flight: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             recorder: std::env::var_os("FRANKENRACE_TELEMETRY_JSONL").and_then(|path| {
                 frankenrace_sim::telemetry::RaceRecorder::create(std::path::Path::new(&path))
                     .inspect_err(|e| eprintln!("Could not start race telemetry at {path:?}: {e}"))
@@ -293,6 +300,7 @@ impl AppState {
 
     pub fn switch_tab(&mut self, tab: PitTab) {
         self.active_tab = tab;
+        self.visual3d.snap_interpolation();
         match tab {
             PitTab::Lab => {
                 if !self.sim.is_lab_mode() {
@@ -396,12 +404,24 @@ impl AppState {
 
         self.sim.poll_lab_report_status();
 
-        let pending = if let Ok(mut guard) = self.control.lock() {
-            self.input = guard.input;
-            std::mem::take(&mut guard.commands)
-        } else {
-            Vec::new()
-        };
+        let (pending, cam_drag_dx, cam_drag_dy, cam_scroll) =
+            if let Ok(mut guard) = self.control.lock() {
+                self.input = guard.input;
+                let cmds = std::mem::take(&mut guard.commands);
+                let dx = std::mem::take(&mut guard.cam_drag_dx);
+                let dy = std::mem::take(&mut guard.cam_drag_dy);
+                let scroll = std::mem::take(&mut guard.cam_scroll_delta);
+                (cmds, dx, dy, scroll)
+            } else {
+                (Vec::new(), 0.0, 0.0, 0.0)
+            };
+
+        if cam_drag_dx.abs() > 1e-4 || cam_drag_dy.abs() > 1e-4 {
+            self.visual3d.apply_camera_drag(cam_drag_dx, cam_drag_dy);
+        }
+        if cam_scroll.abs() > 1e-4 {
+            self.visual3d.apply_camera_zoom(cam_scroll);
+        }
 
         for cmd in pending {
             match cmd {
@@ -421,6 +441,7 @@ impl AppState {
                         self.sim.reset_race();
                         self.sim.start_from_grid();
                     }
+                    self.visual3d.snap_interpolation();
                 }
                 KeyCommand::StartGrid => {
                     if !self.sim.is_lab_mode()
@@ -436,6 +457,7 @@ impl AppState {
                 }
                 KeyCommand::CycleCamera => {
                     self.visual3d.camera_mode = self.visual3d.camera_mode.next_driving();
+                    self.visual3d.reset_camera_drag();
                 }
                 KeyCommand::LabRecToggle if self.sim.is_lab_mode() => {
                     self.toggle_lab_recording();
@@ -445,6 +467,7 @@ impl AppState {
                 }
                 KeyCommand::LabReset if self.sim.is_lab_mode() => {
                     self.sim.reset_active_lab_item();
+                    self.visual3d.snap_interpolation();
                 }
                 KeyCommand::LabPauseToggle if self.sim.is_lab_mode() => {
                     self.sim.lab.paused = !self.sim.lab.paused;
@@ -469,9 +492,11 @@ impl AppState {
                 }
                 KeyCommand::LabNextItem if self.sim.is_lab_mode() => {
                     self.sim.cycle_lab_item(1);
+                    self.visual3d.snap_interpolation();
                 }
                 KeyCommand::LabPrevItem if self.sim.is_lab_mode() => {
                     self.sim.cycle_lab_item(-1);
+                    self.visual3d.snap_interpolation();
                 }
                 _ => {}
             }
@@ -482,7 +507,7 @@ impl AppState {
         let view_h = vh.max(240.0);
         let previous_time = self.sim.race_time;
 
-        let visual_dt = if self.sim.is_lab_mode() {
+        let (visual_dt, interp_alpha) = if self.sim.is_lab_mode() {
             self.sim.lab.render_frame = self.sim.lab.render_frame.wrapping_add(1);
             let tick_prev = self.sim.lab.sim_tick;
             let mut ticks_this_frame: u32 = 0;
@@ -490,6 +515,7 @@ impl AppState {
 
             if self.sim.lab.paused {
                 if std::mem::take(&mut self.sim.lab.step_once) {
+                    self.visual3d.record_fixed_step(&self.sim);
                     self.sim.step_fixed(LAB_FIXED_DT, self.input, view_w, view_h);
                     ticks_this_frame = 1;
                 }
@@ -502,6 +528,7 @@ impl AppState {
                             self.sim.lab.accumulator_s.min(LAB_FIXED_DT);
                         break;
                     }
+                    self.visual3d.record_fixed_step(&self.sim);
                     self.sim.lab.accumulator_s -= LAB_FIXED_DT;
                     self.sim.step_fixed(LAB_FIXED_DT, self.input, view_w, view_h);
                     ticks_this_frame += 1;
@@ -509,7 +536,11 @@ impl AppState {
             }
 
             let tick_curr = self.sim.lab.sim_tick;
-            let alpha = (self.sim.lab.accumulator_s / LAB_FIXED_DT).clamp(0.0, 1.0);
+            let alpha = if self.sim.lab.paused {
+                1.0
+            } else {
+                (self.sim.lab.accumulator_s / LAB_FIXED_DT).clamp(0.0, 1.0)
+            };
             let (cam_pos, cam_tgt, cam_fov) = if let Ok(bridge) = shared_stage_3d().lock() {
                 bridge.last_camera_pose
             } else {
@@ -563,10 +594,16 @@ impl AppState {
                 });
             }
 
-            (ticks_this_frame as f32) * (LAB_FIXED_DT as f32)
+            let frame_dt_s = if self.sim.lab.paused {
+                (ticks_this_frame as f32) * (LAB_FIXED_DT as f32)
+            } else {
+                (dt * self.sim.lab.time_scale()) as f32
+            };
+            (frame_dt_s, alpha as f32)
         } else {
+            self.visual3d.record_fixed_step(&self.sim);
             self.sim.step(dt, self.input, view_w, view_h);
-            dt as f32
+            (dt as f32, 1.0)
         };
 
         self.frame_counter = self.frame_counter.wrapping_add(1);
@@ -583,9 +620,13 @@ impl AppState {
         } else {
             None
         };
-        let snap3d = self
-            .visual3d
-            .build_snapshot(&self.sim, visual_dt, stage_frac, showroom_slot);
+        let snap3d = self.visual3d.build_snapshot_interpolated(
+            &self.sim,
+            visual_dt,
+            interp_alpha,
+            stage_frac,
+            showroom_slot,
+        );
         if let Ok(mut bridge) = shared_stage_3d().lock() {
             bridge.latest = snap3d;
             bridge.capture_sim_tick = self.sim.lab.sim_tick;
@@ -611,6 +652,9 @@ impl AppState {
 
         if let Ok(mut guard) = self.control.lock() {
             guard.ui_capturing_keys = self.keyboard_captured_by_ui();
+            guard.stage_bounds_px = self.viewport;
+            guard.lab_drag_enabled =
+                self.sim.is_lab_mode() || self.active_tab == PitTab::Garage;
         }
     }
 
@@ -712,5 +756,34 @@ mod tests {
         assert_eq!(state.sim.lab.sim_tick, 1);
         state.tick_frame();
         assert_eq!(state.sim.lab.sim_tick, 1, "paused without step_once advances 0 ticks");
+    }
+
+    #[test]
+    fn lab_camera_drag_and_zoom_apply_across_modes_and_reset_on_cycle() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, Arc::clone(&control)).expect("AppState");
+        state.switch_tab(PitTab::Lab);
+        state.advance_fixed_frame(1.0 / 60.0);
+        {
+            let mut g = control.lock().unwrap();
+            assert!(g.lab_drag_enabled);
+            g.cam_drag_dx = 100.0;
+            g.cam_drag_dy = 40.0;
+            g.cam_scroll_delta = 2.5;
+        }
+        state.advance_fixed_frame(1.0 / 60.0);
+        assert!(state.visual3d.cam_drag_yaw_rad > 0.5);
+        assert!(state.visual3d.cam_drag_pitch_rad > 0.15);
+        assert!(state.visual3d.cam_zoom_scale < 0.9);
+
+        // Cycle camera resets non-orbit drag/zoom offsets cleanly.
+        {
+            let mut g = control.lock().unwrap();
+            g.commands.push(KeyCommand::CycleCamera);
+        }
+        state.advance_fixed_frame(1.0 / 60.0);
+        assert_eq!(state.visual3d.cam_drag_yaw_rad, 0.0);
+        assert_eq!(state.visual3d.cam_drag_pitch_rad, 0.0);
+        assert_eq!(state.visual3d.cam_zoom_scale, 1.0);
     }
 }

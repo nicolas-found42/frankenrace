@@ -58,7 +58,7 @@ def read_blocks(path, key, expected_hash):
 
 
 def value(block, tag):
-    match = re.search(rf"(?m)^:{tag}[ \t]+([^\r\n]+)", block)
+    match = re.search(rf"(?m)^:?{tag}[ \t]+([^\r\n]+)", block)
     return match[1].strip() if match else None
 
 
@@ -201,8 +201,14 @@ def fr2_profiles(carmodels, cars):
                 profile["front_brake_torque_nm"] = round(bf[0] * 0.32, 3)
                 profile["rear_brake_torque_nm"] = round(bf[1] * 0.32, 3)
                 profile["handbrake_torque_nm"] = round(max(bf[1], bf[0] * 0.7) * 0.32, 3)
-        wheels = [tuple(map(float, row.split())) for row in re.findall(
-            r"(?m)^:MASS[ \t]+WHEEL[ \t]+([^\r\n]+)", tables["BODYDATA"][body_type])]
+        def read_wheels(block):
+            found = [
+                tuple(map(float, row.split()))
+                for row in re.findall(r"(?m)^:MASS[ \t]+WHEEL[ \t]+([^\r\n]+)", block)
+            ]
+            return found if len(found) == 4 else None
+
+        wheels = inherited(tables["BODYDATA"], body_type, read_wheels) or []
         if len(wheels) == 4:
             by_z = sorted(wheels, key=lambda w: w[3])
             if not (by_z[0][3] <= by_z[1][3] < by_z[2][3] <= by_z[3][3]):

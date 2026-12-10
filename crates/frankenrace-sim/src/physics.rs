@@ -112,18 +112,26 @@ struct WallSegment {
 #[derive(Debug, Clone, Default)]
 pub struct Effects {
     pub skids: Vec<SkidMark>,
+    pub skid_elevs: Vec<f32>,
     skid_head: usize,
     pub particles: Vec<Particle>,
+    pub particle_elevs: Vec<f32>,
 }
 
 impl Effects {
     pub fn clear(&mut self) {
         self.skids.clear();
+        self.skid_elevs.clear();
         self.skid_head = 0;
         self.particles.clear();
+        self.particle_elevs.clear();
     }
 
     pub fn add_skid(&mut self, x1: f64, y1: f64, x2: f64, y2: f64, alpha: f64) {
+        self.add_skid_elev(x1, y1, x2, y2, alpha, 0.0);
+    }
+
+    pub fn add_skid_elev(&mut self, x1: f64, y1: f64, x2: f64, y2: f64, alpha: f64, elev_m: f32) {
         let item = SkidMark {
             x1: x1 as f32,
             y1: y1 as f32,
@@ -134,8 +142,12 @@ impl Effects {
         };
         if self.skids.len() < MAX_SKIDS {
             self.skids.push(item);
+            self.skid_elevs.push(elev_m);
         } else {
             self.skids[self.skid_head] = item;
+            if self.skid_elevs.len() == self.skids.len() {
+                self.skid_elevs[self.skid_head] = elev_m;
+            }
             self.skid_head = (self.skid_head + 1) % MAX_SKIDS;
         }
     }
@@ -151,6 +163,21 @@ impl Effects {
         life: f64,
         color_id: f32,
     ) {
+        self.spawn_particle_elev(x, y, vx, vy, size, life, color_id, 0.0);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn spawn_particle_elev(
+        &mut self,
+        x: f64,
+        y: f64,
+        vx: f64,
+        vy: f64,
+        size: f64,
+        life: f64,
+        color_id: f32,
+        elev_m: f32,
+    ) {
         if self.particles.len() >= MAX_PARTICLES {
             return;
         }
@@ -164,6 +191,7 @@ impl Effects {
             max_life: life as f32,
             color_id,
         });
+        self.particle_elevs.push(elev_m);
     }
 }
 
@@ -263,9 +291,208 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
         elev_m: 0.0,
         road_pitch_rad: 0.0,
         road_roll_rad: 0.0,
+        ref_elev_m: 0.0,
+        ref_pitch_rad: 0.0,
+        ref_roll_rad: 0.0,
+        road_plane_initialized: false,
+        wheel_road_heights_m: [0.0; 4],
         surface_id: 17,
         surface_name: "road",
     }
+}
+
+/// Samples a 3-point longitudinal tire enveloping kernel (`[-0.09, 0.0, +0.09] m`) on `col`.
+fn sample_enveloped_wheel_height(
+    col: &crate::WorldCollider,
+    wx_m: f64,
+    wz_m: f64,
+    ca: f64,
+    sa: f64,
+    ref_y_m: f32,
+    free_roam: bool,
+    fallback_y_m: f64,
+) -> f64 {
+    let filter_hit = |x: f64, z: f64| -> Option<f64> {
+        col.sample_ground_detailed(x as f32, z as f32, ref_y_m, free_roam)
+            .sample
+            .filter(|h| {
+                free_roam
+                    || (!h.surface.is_water
+                        && (f64::from(h.height_m) - f64::from(ref_y_m)).abs() <= 2.4)
+            })
+            .map(|h| f64::from(h.height_m))
+    };
+    let h_mid = filter_hit(wx_m, wz_m).unwrap_or(fallback_y_m);
+    let h_back = filter_hit(wx_m - 0.09 * ca, wz_m - 0.09 * sa)
+        .filter(|h| (*h - h_mid).abs() <= 0.45)
+        .unwrap_or(h_mid);
+    let h_front = filter_hit(wx_m + 0.09 * ca, wz_m + 0.09 * sa)
+        .filter(|h| (*h - h_mid).abs() <= 0.45)
+        .unwrap_or(h_mid);
+    0.25 * h_back + 0.50 * h_mid + 0.25 * h_front
+}
+
+/// Updates `car.elev_m`, `car.road_pitch_rad`, `car.road_roll_rad`, `car.wheel_road_heights_m`,
+/// and surface flags from a 4-wheel macroscopic road plane with 3-point longitudinal enveloping.
+pub fn update_car_road_plane(
+    car: &mut CarState,
+    gear: &RunningGear,
+    col: &crate::WorldCollider,
+    route_elev_grade: Option<(f64, f64)>,
+    free_roam: bool,
+    dt: f64,
+    snap_immediate: bool,
+) -> Option<crate::GroundQueryDiag> {
+    let x_m = car.x / WORLD_UNITS_PER_METER;
+    let z_m = car.y / WORLD_UNITS_PER_METER;
+    let ref_y_m = route_elev_grade.map_or(car.elev_m as f32, |(ry, _)| ry as f32);
+    let diag = col.sample_ground_detailed(x_m as f32, z_m as f32, ref_y_m, free_roam);
+    let hit = diag.sample.filter(|h| {
+        free_roam
+            || (!h.surface.is_water
+                && (f64::from(h.height_m) - f64::from(ref_y_m)).abs() <= 2.4)
+    });
+    let Some(hit) = hit else {
+        if let Some((ry, grade)) = route_elev_grade {
+            car.elev_m = ry;
+            car.ref_elev_m = ry;
+            car.road_pitch_rad = grade.atan().clamp(-0.45, 0.45);
+            car.ref_pitch_rad = car.road_pitch_rad;
+            car.road_roll_rad = 0.0;
+            car.ref_roll_rad = 0.0;
+            car.wheel_road_heights_m = [0.0; 4];
+            car.road_plane_initialized = true;
+        }
+        return Some(diag);
+    };
+
+    car.surface_id = hit.surface.id;
+    car.surface_name = hit.surface.name;
+    if free_roam {
+        car.on_grass = hit.surface.is_offroad;
+    }
+
+    let (sa, ca) = car.angle.sin_cos();
+    let fallback_h = f64::from(hit.height_m);
+    if gear.is_motorcycle {
+        let front_arm = gear.wheelbase_m * (1.0 - gear.front_weight);
+        let rear_arm = gear.wheelbase_m * gear.front_weight;
+        let z_f = sample_enveloped_wheel_height(
+            col,
+            x_m + front_arm * ca,
+            z_m + front_arm * sa,
+            ca,
+            sa,
+            fallback_h as f32,
+            free_roam,
+            fallback_h,
+        );
+        let z_r = sample_enveloped_wheel_height(
+            col,
+            x_m - rear_arm * ca,
+            z_m - rear_arm * sa,
+            ca,
+            sa,
+            fallback_h as f32,
+            free_roam,
+            fallback_h,
+        );
+        let z_plane = gear.front_weight * z_f + (1.0 - gear.front_weight) * z_r;
+        let pitch_plane = ((z_f - z_r) / gear.wheelbase_m.max(0.5))
+            .atan()
+            .clamp(-0.45, 0.45);
+        let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
+        let roll_plane = right_n.asin().clamp(-0.45, 0.45);
+
+        if snap_immediate || !car.road_plane_initialized || dt <= 0.0 {
+            car.ref_elev_m = z_plane;
+            car.ref_pitch_rad = pitch_plane;
+            car.ref_roll_rad = roll_plane;
+            car.road_plane_initialized = true;
+        } else {
+            let alpha = 1.0 - (-TAU * 1.5 * dt).exp();
+            car.ref_elev_m += alpha * (z_plane - car.ref_elev_m);
+            car.ref_pitch_rad += alpha * (pitch_plane - car.ref_pitch_rad);
+            car.ref_roll_rad += alpha * (roll_plane - car.ref_roll_rad);
+            if (car.ref_elev_m - z_plane).abs() > 0.35 {
+                car.ref_elev_m = z_plane + (car.ref_elev_m - z_plane).clamp(-0.35, 0.35);
+            }
+        }
+
+        car.elev_m = car.ref_elev_m;
+        car.road_pitch_rad = car.ref_pitch_rad;
+        car.road_roll_rad = car.ref_roll_rad;
+        let g_fwd = car.road_pitch_rad.tan();
+        let rel_f = (z_f - (car.elev_m + front_arm * g_fwd)).clamp(-0.35, 0.35);
+        let rel_r = (z_r - (car.elev_m - rear_arm * g_fwd)).clamp(-0.35, 0.35);
+        car.wheel_road_heights_m = [rel_f, rel_f, rel_r, rel_r];
+        return Some(diag);
+    }
+
+    let front_track = gear.effective_front_track_m();
+    let rear_track = gear.rear_track_m.max(0.5);
+    let positions = crate::chassis_suspension::wheel_body_positions(
+        gear.wheelbase_m,
+        gear.front_weight,
+        front_track,
+        rear_track,
+    );
+    let z_w: [f64; 4] = std::array::from_fn(|i| {
+        let [bx, by] = positions[i];
+        let wx_m = x_m + bx * ca - by * sa;
+        let wz_m = z_m + bx * sa + by * ca;
+        sample_enveloped_wheel_height(
+            col,
+            wx_m,
+            wz_m,
+            ca,
+            sa,
+            fallback_h as f32,
+            free_roam,
+            fallback_h,
+        )
+    });
+
+    let z_f = 0.5 * (z_w[0] + z_w[1]);
+    let z_r = 0.5 * (z_w[2] + z_w[3]);
+    let z_pos_by = 0.5 * (z_w[0] + z_w[2]);
+    let z_neg_by = 0.5 * (z_w[1] + z_w[3]);
+    let z_plane = gear.front_weight * z_f + (1.0 - gear.front_weight) * z_r;
+    let pitch_plane = ((z_f - z_r) / gear.wheelbase_m.max(0.5))
+        .atan()
+        .clamp(-0.45, 0.45);
+    let mean_track = 0.5 * (front_track + rear_track).max(0.5);
+    let roll_plane = ((z_neg_by - z_pos_by) / mean_track)
+        .atan()
+        .clamp(-0.45, 0.45);
+
+    if snap_immediate || !car.road_plane_initialized || dt <= 0.0 {
+        car.ref_elev_m = z_plane;
+        car.ref_pitch_rad = pitch_plane;
+        car.ref_roll_rad = roll_plane;
+        car.road_plane_initialized = true;
+    } else {
+        let alpha = 1.0 - (-TAU * 1.5 * dt).exp();
+        car.ref_elev_m += alpha * (z_plane - car.ref_elev_m);
+        car.ref_pitch_rad += alpha * (pitch_plane - car.ref_pitch_rad);
+        car.ref_roll_rad += alpha * (roll_plane - car.ref_roll_rad);
+        if (car.ref_elev_m - z_plane).abs() > 0.35 {
+            car.ref_elev_m = z_plane + (car.ref_elev_m - z_plane).clamp(-0.35, 0.35);
+        }
+    }
+
+    car.elev_m = car.ref_elev_m;
+    car.road_pitch_rad = car.ref_pitch_rad;
+    car.road_roll_rad = car.ref_roll_rad;
+
+    let g_fwd = car.road_pitch_rad.tan();
+    let g_lat = (-car.road_roll_rad).tan();
+    for (i, [bx, by]) in positions.into_iter().enumerate() {
+        let plane_y = car.elev_m + bx * g_fwd + by * g_lat;
+        car.wheel_road_heights_m[i] = (z_w[i] - plane_y).clamp(-0.35, 0.35);
+    }
+
+    Some(diag)
 }
 
 pub struct CarBasis {
@@ -415,8 +642,12 @@ pub(crate) fn step_car_on_surface_with_trace(
                 } else {
                     0.0
                 };
-                let road_height_m =
-                    (f64::from(hit.height_m) - car.elev_m + pave_jitter_m).clamp(-0.35, 0.35);
+                let base_road_h = if car.road_plane_initialized {
+                    car.wheel_road_heights_m[i]
+                } else {
+                    f64::from(hit.height_m) - car.elev_m
+                };
+                let road_height_m = (base_road_h + pave_jitter_m).clamp(-0.35, 0.35);
                 corners[i] = crate::dynamics::CornerSurface {
                     on_grass: hit.surface.is_offroad,
                     on_curb: hit.surface.is_curb,
@@ -559,18 +790,19 @@ pub fn emit_tire_effects(
                     .clamp(0.2, 1.0);
                 if car.wheel_skidding[i] {
                     let sk_alpha = (0.18 + intensity * 0.38).clamp(0.16, 0.56);
-                    fx.add_skid(
+                    fx.add_skid_elev(
                         car.prev_wheel_pos[i][0],
                         car.prev_wheel_pos[i][1],
                         wx,
                         wy,
                         sk_alpha,
+                        car.elev_m as f32,
                     );
                 }
                 let heat_boost = ((w.temp_c - 95.0) / 40.0).clamp(0.0, 0.45);
                 let smoke_prob = (if lockup { 0.80 } else { 0.42 } + heat_boost).min(0.92);
                 if rng.next_f64() < smoke_prob {
-                    fx.spawn_particle(
+                    fx.spawn_particle_elev(
                         wx + (rng.next_f64() - 0.5) * 6.0,
                         wy + (rng.next_f64() - 0.5) * 6.0,
                         -car.vx * 0.14 + (rng.next_f64() - 0.5) * 34.0,
@@ -578,6 +810,7 @@ pub fn emit_tire_effects(
                         4.2 + intensity * 4.5 + rng.next_f64() * 3.5,
                         0.40 + heat_boost * 0.25,
                         COL_TIRE_SMOKE,
+                        car.elev_m as f32,
                     );
                 }
             }
@@ -588,7 +821,7 @@ pub fn emit_tire_effects(
                 } else {
                     COL_TURF_BROWN
                 };
-                fx.spawn_particle(
+                fx.spawn_particle_elev(
                     wx + (rng.next_f64() - 0.5) * 8.0,
                     wy + (rng.next_f64() - 0.5) * 8.0,
                     -car.vx * 0.25 + (rng.next_f64() - 0.5) * 65.0,
@@ -596,6 +829,7 @@ pub fn emit_tire_effects(
                     3.0 + rng.next_f64() * 3.0,
                     0.35,
                     col,
+                    car.elev_m as f32,
                 );
             }
             car.prev_wheel_pos[i] = [wx, wy];
@@ -960,6 +1194,86 @@ mod barrier_tests {
         assert!(
             fx.particles.iter().any(|p| p.color_id == COL_TURF_GREEN || p.color_id == COL_TURF_BROWN),
             "off-track right wheel must spray turf particles"
+        );
+    }
+
+    #[test]
+    fn right_side_bump_loads_and_compresses_right_front_wheel_and_hill_zeros_rel_heights() {
+        let cat = crate::car_catalog();
+        let spec = cat.by_id("ford-racing-2/focus_wrc").unwrap().running_gear();
+        let susp = spec.effective_suspension();
+        let mut att = crate::chassis_suspension::BodyAttitude::default();
+        let (loads, _) = crate::chassis_suspension::step_suspension_and_loads_detailed(
+            &mut att,
+            &susp,
+            spec.operating_mass_kg(),
+            spec.length_m,
+            spec.width_m,
+            spec.effective_height_m(),
+            spec.wheelbase_m,
+            spec.front_weight,
+            spec.operating_cg_height_m(),
+            spec.effective_front_track_m(),
+            spec.rear_track_m.max(0.5),
+            spec.operating_mass_kg() * 9.81,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            [0.06, 0.0, 0.06, 0.0],
+            [0.5, 0.0, 0.5, 0.0],
+            1.0 / 120.0,
+        );
+        assert!(
+            loads[crate::chassis_suspension::FL] > loads[crate::chassis_suspension::FR] + 500.0,
+            "+Z right bump must load +Z front wheel slot: {:?}",
+            loads
+        );
+
+        let wheel_pos = crate::chassis_suspension::wheel_body_positions(
+            spec.wheelbase_m,
+            spec.front_weight,
+            spec.effective_front_track_m(),
+            spec.rear_track_m.max(0.5),
+        );
+        let grade = 0.20_f64;
+        let z_w: [f64; 4] = std::array::from_fn(|i| 1.5 + wheel_pos[i][0] * grade);
+        let z_f = 0.5 * (z_w[0] + z_w[1]);
+        let z_r = 0.5 * (z_w[2] + z_w[3]);
+        let z_plane = spec.front_weight * z_f + (1.0 - spec.front_weight) * z_r;
+        let pitch_plane = ((z_f - z_r) / spec.wheelbase_m).atan();
+        let g_fwd = pitch_plane.tan();
+        for (i, [bx, _by]) in wheel_pos.into_iter().enumerate() {
+            let rel = z_w[i] - (z_plane + bx * g_fwd);
+            assert!(rel.abs() < 1e-12, "steady 20% grade must leave zero relative wheel deflection: {rel}");
+        }
+    }
+
+    #[test]
+    fn motorcycle_road_plane_samples_front_and_rear_contact_heights() {
+        let mut sim = crate::WeekendSim::new(true).expect("sim");
+        assert!(sim.set_track(crate::PROVING_GROUND_ROUTE_ID));
+        sim.set_car_model(0, "midnight-club-3-remix/mc3_vp_aprilia_mille_04");
+        let spec = sim.effective_running_gear("YOU");
+        assert!(spec.is_motorcycle);
+        let col = crate::proving_ground::build_proving_ground_collider();
+        let mut car = sim.cars[0].clone();
+        // Snap on flat approach just west of Course A Watts speed hump (hump X in [-195, -191.3], Z in [-449.5, -445.0])
+        let scale = crate::WORLD_UNITS_PER_METER;
+        car.x = -197.0 * scale;
+        car.y = -447.25 * scale;
+        car.angle = 0.0;
+        car.elev_m = 0.0;
+        update_car_road_plane(&mut car, &spec, &col, None, true, 1.0 / 120.0, true);
+        // Move so front tire climbs onto the 75 mm speed hump crest while rear tire stays low
+        car.x = -193.8 * scale;
+        update_car_road_plane(&mut car, &spec, &col, None, true, 1.0 / 120.0, false);
+        let spread = (car.wheel_road_heights_m[0] - car.wheel_road_heights_m[2]).abs();
+        assert!(
+            spread > 0.02 && car.road_pitch_rad > 0.001,
+            "motorcycle should sample distinct front/rear hump terrain: pitch={} heights={:?}",
+            car.road_pitch_rad,
+            car.wheel_road_heights_m
         );
     }
 }

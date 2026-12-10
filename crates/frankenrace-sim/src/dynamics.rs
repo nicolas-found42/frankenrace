@@ -106,6 +106,7 @@ pub struct DynamicsState {
     load_acceleration: f64,
     load_lat_acceleration: f64,
     prev_road_heights_m: [f64; 4],
+    prev_road_velocities_mps: [f64; 4],
     road_heights_initialized: bool,
     wheels_initialized: bool,
 }
@@ -678,13 +679,18 @@ fn step_chassis_with_trace(
         (0.0, 0.0, [0.0; 4])
     };
     let road_velocities_mps = if state.road_heights_initialized && dt > 0.0 {
+        let alpha = 1.0 - (-std::f64::consts::TAU * 30.0 * dt).exp();
         std::array::from_fn(|i| {
-            ((road_heights_m[i] - state.prev_road_heights_m[i]) / dt).clamp(-6.0, 6.0)
+            let raw = (road_heights_m[i] - state.prev_road_heights_m[i]) / dt;
+            let filtered = state.prev_road_velocities_mps[i]
+                + alpha * (raw - state.prev_road_velocities_mps[i]);
+            filtered.clamp(-4.0, 4.0)
         })
     } else {
         [0.0; 4]
     };
     state.prev_road_heights_m = road_heights_m;
+    state.prev_road_velocities_mps = road_velocities_mps;
     state.road_heights_initialized = true;
 
     // Advance 6-DOF body roll/pitch/heave and compute exact 4-corner vertical loads.

@@ -60,10 +60,16 @@ impl Camera3dMode {
     }
 }
 
+/// Maps 3D render wheel slots `[FL, FR, RL, RR]` (left = `-Z`, right = `+Z`)
+/// to `frankenrace-sim` corner indices `[0: FR (+Z), 1: FL (-Z), 2: RR (+Z), 3: LR (-Z)]`.
+pub const SIM_FOR_RENDER_WHEEL: [usize; 4] = [1, 0, 3, 2];
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct WheelSnapshot3d {
-    /// Body-local offset in meters: `[forward_m, right_m]` (sim `+wy` = 3D right).
+    /// Body-local offset in meters: `[forward_m, right_m]` (`-Z` = Left, `+Z` = Right).
     pub body_offset_m: [f32; 2],
+    /// Road-plane-relative vertical wheel travel in meters (`+Y` bump compression, `-Y` droop).
+    pub wheel_y_offset_m: f32,
     pub radius_m: f32,
     pub width_m: f32,
     pub steer_rad: f32,
@@ -138,7 +144,8 @@ impl CarSnapshot3d {
     }
 
     /// Chassis-to-world transform positioned at the ground contact center, aligned with
-    /// heading and road slope, with dynamic body roll/pitch/heave applied around CG.
+    /// heading and road slope, with dynamic body roll/pitch/heave applied around CG
+    /// (or around ground contact `y = 0` for leaning motorcycles).
     pub fn body_matrix(&self) -> Mat4 {
         let fwd = self.forward_xz();
         let right = self.right_xz();
@@ -150,9 +157,9 @@ impl CarSnapshot3d {
         let net_pitch = self.road_pitch_rad - self.pitch_rad;
         // Positive roll_rad in sim = turning right (+Z), so body leans outside toward -Z (left).
         // Right-hand rotation around +X maps +Y -> +Z, so leaning +Y toward -Z is `-roll_rad`.
-        // Motorcycles lean INTO the turn (+Z), so `+bike_lean_rad`.
+        // Motorcycles lean INTO the turn (+Z) on top of road camber, so `road_roll_rad + bike_lean_rad`.
         let net_roll = if self.is_motorcycle {
-            self.bike_lean_rad
+            self.road_roll_rad + self.bike_lean_rad
         } else {
             self.road_roll_rad - self.roll_rad
         };
@@ -163,7 +170,11 @@ impl CarSnapshot3d {
             right.extend(0.0),
             Vec3::ZERO.extend(1.0),
         );
-        let pivot_y = self.cg_height_m.clamp(0.25, 0.9);
+        let pivot_y = if self.is_motorcycle {
+            0.0
+        } else {
+            self.cg_height_m.clamp(0.25, 0.9)
+        };
         let susp = Mat4::from_translation(Vec3::new(0.0, pivot_y - self.heave_m, 0.0))
             * Mat4::from_rotation_z(net_pitch)
             * Mat4::from_rotation_x(net_roll)
@@ -186,6 +197,29 @@ impl CarSnapshot3d {
             * base_rot
             * Mat4::from_rotation_z(self.road_pitch_rad)
             * Mat4::from_rotation_x(self.road_roll_rad)
+    }
+
+    /// Unsprung wheel base transform: tracks the road plane (`ground_matrix()`) for 4-wheel cars
+    /// so individual wheels articulate independently along `wheel_y_offset_m`, and includes
+    /// `bike_lean_rad` around the ground contact patch for motorcycles.
+    pub fn wheel_base_matrix(&self) -> Mat4 {
+        let fwd = self.forward_xz();
+        let right = self.right_xz();
+        let base_rot = Mat4::from_cols(
+            fwd.extend(0.0),
+            Vec3::Y.extend(0.0),
+            right.extend(0.0),
+            Vec3::ZERO.extend(1.0),
+        );
+        let roll = if self.is_motorcycle {
+            self.road_roll_rad + self.bike_lean_rad
+        } else {
+            self.road_roll_rad
+        };
+        Mat4::from_translation(self.pos_m)
+            * base_rot
+            * Mat4::from_rotation_z(self.road_pitch_rad)
+            * Mat4::from_rotation_x(roll)
     }
 }
 
@@ -212,6 +246,7 @@ pub struct RenderSnapshot3d {
     pub route_id: String,
     pub city_id: Option<String>,
     pub is_dijon: bool,
+    pub snapshot_seq: u64,
     pub race_time_s: f64,
     pub dt_s: f32,
     /// Continuous time of day in hours `[0.0, 24.0)`.
@@ -224,6 +259,9 @@ pub struct RenderSnapshot3d {
     pub orbit_yaw_rad: f32,
     pub orbit_pitch_rad: f32,
     pub orbit_distance_m: f32,
+    pub cam_drag_yaw_rad: f32,
+    pub cam_drag_pitch_rad: f32,
+    pub cam_zoom_scale: f32,
     /// Viewport logical fraction occupied by the 3D stage (left edge .. right edge).
     /// When the Pit Wall drawer is collapsed this is `[0.0, 1.0]`.
     pub stage_x_range: [f32; 2],
@@ -244,6 +282,7 @@ impl Default for RenderSnapshot3d {
             route_id: "dijon-prenois".to_string(),
             city_id: None,
             is_dijon: true,
+            snapshot_seq: 0,
             race_time_s: 0.0,
             dt_s: 1.0 / 60.0,
             time_of_day_hours: 14.5,
@@ -255,6 +294,9 @@ impl Default for RenderSnapshot3d {
             orbit_yaw_rad: 0.45,
             orbit_pitch_rad: 0.22,
             orbit_distance_m: 6.2,
+            cam_drag_yaw_rad: 0.0,
+            cam_drag_pitch_rad: 0.0,
+            cam_zoom_scale: 1.0,
             stage_x_range: [0.0, 1.0],
             cars: Vec::new(),
             player_index: 0,
@@ -266,6 +308,33 @@ impl Default for RenderSnapshot3d {
             showroom_scene_id: None,
         }
     }
+}
+
+/// Previous fixed-step pose per car for sub-tick visual interpolation.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct PrevCarRenderState {
+    pub pos_m: Vec3,
+    pub heading_rad: f32,
+    pub road_pitch_rad: f32,
+    pub road_roll_rad: f32,
+    pub roll_rad: f32,
+    pub pitch_rad: f32,
+    pub heave_m: f32,
+    pub bike_lean_rad: f32,
+    pub speed_mps: f32,
+    pub wheel_y_offset_m: [f32; 4],
+    pub wheel_steer_rad: [f32; 4],
+    pub wheel_camber_rad: [f32; 4],
+}
+
+fn lerp_f32(a: f32, b: f32, t: f32) -> f32 {
+    a + (b - a) * t
+}
+
+fn lerp_angle_rad(a: f32, b: f32, t: f32) -> f32 {
+    let diff =
+        (b - a + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
+    a + diff * t
 }
 
 /// Persistent visual-only accumulators (wheel spin angles, brake rotor glow, continuous clock).
@@ -282,11 +351,18 @@ pub struct Visual3dTracker {
     pub orbit_yaw_rad: f32,
     pub orbit_pitch_rad: f32,
     pub orbit_distance_m: f32,
+    pub cam_drag_yaw_rad: f32,
+    pub cam_drag_pitch_rad: f32,
+    pub cam_zoom_scale: f32,
     pub showroom_scene_id: Option<String>,
     pub slot_paint_index: [usize; 4],
     pub slot_custom_rim: [Option<String>; 4],
     pub slot_custom_wing: [Option<String>; 4],
     pub slot_open_top: [bool; 4],
+    pub prev_cars: Vec<PrevCarRenderState>,
+    pub prev_sim_tick: u64,
+    pub has_prev_state: bool,
+    pub snapshot_seq: u64,
     initialized: bool,
 }
 
@@ -300,6 +376,9 @@ impl Visual3dTracker {
             orbit_yaw_rad: 0.55,
             orbit_pitch_rad: 0.22,
             orbit_distance_m: 5.8,
+            cam_drag_yaw_rad: 0.0,
+            cam_drag_pitch_rad: 0.0,
+            cam_zoom_scale: 1.0,
             initialized: false,
             ..Default::default()
         }
@@ -313,10 +392,138 @@ impl Visual3dTracker {
         };
     }
 
+    /// Rotate the active Lab camera around the car from pointer drag deltas (in logical pixels).
+    pub fn apply_camera_drag(&mut self, dx_px: f32, dy_px: f32) {
+        if matches!(
+            self.camera_mode,
+            Camera3dMode::Orbit | Camera3dMode::GarageShowroom
+        ) {
+            self.orbit_yaw_rad = (self.orbit_yaw_rad + dx_px * 0.006).rem_euclid(std::f32::consts::TAU);
+            self.orbit_pitch_rad = (self.orbit_pitch_rad + dy_px * 0.005).clamp(0.06, 1.15);
+        } else {
+            self.cam_drag_yaw_rad += dx_px * 0.006;
+            self.cam_drag_pitch_rad = (self.cam_drag_pitch_rad + dy_px * 0.005).clamp(-0.35, 0.95);
+        }
+    }
+
+    /// Zoom the active Lab camera closer/farther from scroll wheel delta (positive zooms in).
+    pub fn apply_camera_zoom(&mut self, scroll_delta: f32) {
+        if matches!(
+            self.camera_mode,
+            Camera3dMode::Orbit | Camera3dMode::GarageShowroom
+        ) {
+            self.orbit_distance_m = (self.orbit_distance_m - scroll_delta * 0.45).clamp(2.4, 22.0);
+        } else {
+            self.cam_zoom_scale = (self.cam_zoom_scale - scroll_delta * 0.08).clamp(0.45, 2.8);
+        }
+    }
+
+    /// Clear accumulated per-mode camera drag offsets when cycling views.
+    pub fn reset_camera_drag(&mut self) {
+        self.cam_drag_yaw_rad = 0.0;
+        self.cam_drag_pitch_rad = 0.0;
+        self.cam_zoom_scale = 1.0;
+    }
+
+    /// Invalidate sub-tick interpolation history on teleports, resets, scenario switches, or tab changes.
+    pub fn snap_interpolation(&mut self) {
+        self.has_prev_state = false;
+        self.prev_cars.clear();
+        self.prev_sim_tick = 0;
+    }
+
+    fn compute_wheel_y_offset(
+        sim: &WeekendSim,
+        car: &frankenrace_sim::CarState,
+        ride_height_m: f32,
+        sim_i: usize,
+    ) -> f32 {
+        let jounce_max = (ride_height_m * 0.55).clamp(0.035, 0.085);
+        let droop_max = (ride_height_m * 0.48).clamp(0.035, 0.065);
+        let road_h = if sim.world_collider.is_some() {
+            car.wheel_road_heights_m[sim_i] as f32
+        } else {
+            0.0
+        };
+        let airborne_droop = if car.dynamics.wheels[sim_i].load_n <= 1.0 {
+            ((-car.dynamics.attitude.heave_m as f32).max(0.0) * 0.5).min(droop_max)
+        } else {
+            0.0
+        };
+        (road_h - airborne_droop).clamp(-droop_max, jounce_max)
+    }
+
+    /// Capture the current fixed physics state right before `sim.step_fixed(...)` for smooth
+    /// sub-tick visual interpolation across fixed 120 Hz steps and 60 Hz display refresh.
+    pub fn record_fixed_step(&mut self, sim: &WeekendSim) {
+        let route = sim.active_route();
+        self.prev_sim_tick = sim.lab.sim_tick;
+        self.prev_cars.clear();
+        self.prev_cars.reserve(sim.cars.len());
+        for car in &sim.cars {
+            let gear = sim.effective_running_gear(car.name);
+            let (elev_m, road_pitch_rad, road_roll_rad) = if sim.world_collider.is_some() {
+                (
+                    car.elev_m as f32,
+                    car.road_pitch_rad as f32,
+                    car.road_roll_rad as f32,
+                )
+            } else {
+                let (e, g) = route.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+                (e as f32, g.atan() as f32, 0.0)
+            };
+            let pos_m = Vec3::new(
+                (car.x / WORLD_UNITS_PER_METER) as f32,
+                elev_m,
+                (car.y / WORLD_UNITS_PER_METER) as f32,
+            );
+            let ride_height_m = gear
+                .suspension
+                .as_ref()
+                .map_or(0.13, |s| 0.5 * (s.ride_height_front_m + s.ride_height_rear_m))
+                as f32;
+            let mut wheel_y_offset_m = [0.0f32; 4];
+            let mut wheel_steer_rad = [0.0f32; 4];
+            let mut wheel_camber_rad = [0.0f32; 4];
+            for w_i in 0..4 {
+                let sim_i = SIM_FOR_RENDER_WHEEL[w_i];
+                wheel_y_offset_m[w_i] = Self::compute_wheel_y_offset(sim, car, ride_height_m, sim_i);
+                wheel_steer_rad[w_i] = car.dynamics.wheels[sim_i].steer_rad as f32;
+                wheel_camber_rad[w_i] = car.dynamics.wheels[sim_i].camber_rad as f32;
+            }
+            self.prev_cars.push(PrevCarRenderState {
+                pos_m,
+                heading_rad: car.angle as f32,
+                road_pitch_rad,
+                road_roll_rad,
+                roll_rad: car.dynamics.attitude.roll_rad as f32,
+                pitch_rad: car.dynamics.attitude.pitch_rad as f32,
+                heave_m: car.dynamics.attitude.heave_m as f32,
+                bike_lean_rad: car.dynamics.lean_rad as f32,
+                speed_mps: (car.speed / WORLD_UNITS_PER_METER) as f32,
+                wheel_y_offset_m,
+                wheel_steer_rad,
+                wheel_camber_rad,
+            });
+        }
+        self.has_prev_state = true;
+    }
+
     pub fn build_snapshot(
         &mut self,
         sim: &WeekendSim,
         dt_s: f32,
+        stage_x_range: [f32; 2],
+        showroom_slot: Option<usize>,
+    ) -> RenderSnapshot3d {
+        self.build_snapshot_interpolated(sim, dt_s, 1.0, stage_x_range, showroom_slot)
+    }
+
+    pub fn build_snapshot_interpolated(
+        &mut self,
+        sim: &WeekendSim,
+        dt_s: f32,
+        alpha: f32,
         stage_x_range: [f32; 2],
         showroom_slot: Option<usize>,
     ) -> RenderSnapshot3d {
@@ -344,21 +551,55 @@ impl Visual3dTracker {
             let gear = sim.effective_running_gear(car.name);
             let slot = frankenrace_sim::roster_slot(car.name).min(3);
 
-            let (elev_m, road_pitch_rad, road_roll_rad) = if sim.world_collider.is_some() {
-                (
-                    car.elev_m as f32,
-                    car.road_pitch_rad as f32,
-                    car.road_roll_rad as f32,
-                )
-            } else {
-                let (e, g) = route.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
-                (e as f32, g.atan() as f32, 0.0)
-            };
-            let pos_m = Vec3::new(
+            let can_interp = self.has_prev_state
+                && self.prev_cars.len() == sim.cars.len()
+                && (!sim.is_lab_mode() || sim.lab.sim_tick >= self.prev_sim_tick);
+            let prev_car = can_interp.then(|| self.prev_cars[idx]);
+            let t = alpha.clamp(0.0, 1.0);
+
+            let (curr_elev_m, curr_road_pitch_rad, curr_road_roll_rad) =
+                if sim.world_collider.is_some() {
+                    (
+                        car.elev_m as f32,
+                        car.road_pitch_rad as f32,
+                        car.road_roll_rad as f32,
+                    )
+                } else {
+                    let (e, g) = route.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+                    (e as f32, g.atan() as f32, 0.0)
+                };
+            let curr_pos_m = Vec3::new(
                 (car.x / WORLD_UNITS_PER_METER) as f32,
-                elev_m,
+                curr_elev_m,
                 (car.y / WORLD_UNITS_PER_METER) as f32,
             );
+            let same_spot = prev_car.is_some_and(|p| (curr_pos_m - p.pos_m).length_squared() <= 4.0);
+            let (pos_m, heading_rad, road_pitch_rad, road_roll_rad, roll_rad, pitch_rad, heave_m, bike_lean_rad, speed_mps) =
+                if let Some(p) = prev_car.filter(|_| same_spot && t < 1.0) {
+                    (
+                        p.pos_m.lerp(curr_pos_m, t),
+                        lerp_angle_rad(p.heading_rad, car.angle as f32, t),
+                        lerp_f32(p.road_pitch_rad, curr_road_pitch_rad, t),
+                        lerp_f32(p.road_roll_rad, curr_road_roll_rad, t),
+                        lerp_f32(p.roll_rad, car.dynamics.attitude.roll_rad as f32, t),
+                        lerp_f32(p.pitch_rad, car.dynamics.attitude.pitch_rad as f32, t),
+                        lerp_f32(p.heave_m, car.dynamics.attitude.heave_m as f32, t),
+                        lerp_f32(p.bike_lean_rad, car.dynamics.lean_rad as f32, t),
+                        lerp_f32(p.speed_mps, (car.speed / WORLD_UNITS_PER_METER) as f32, t),
+                    )
+                } else {
+                    (
+                        curr_pos_m,
+                        car.angle as f32,
+                        curr_road_pitch_rad,
+                        curr_road_roll_rad,
+                        car.dynamics.attitude.roll_rad as f32,
+                        car.dynamics.attitude.pitch_rad as f32,
+                        car.dynamics.attitude.heave_m as f32,
+                        car.dynamics.lean_rad as f32,
+                        (car.speed / WORLD_UNITS_PER_METER) as f32,
+                    )
+                };
 
             let wheel_positions = frankenrace_sim::chassis_suspension::wheel_body_positions(
                 gear.wheelbase_m,
@@ -378,11 +619,17 @@ impl Visual3dTracker {
                 self.backfire_timer[slot] = (self.backfire_timer[slot] - dt_s).max(0.0);
             }
 
+            let ride_height_m = gear
+                .suspension
+                .as_ref()
+                .map_or(0.13, |s| 0.5 * (s.ride_height_front_m + s.ride_height_rear_m))
+                as f32;
             let mut wheels = [WheelSnapshot3d::default(); 4];
             for w_i in 0..4 {
-                let w = car.dynamics.wheels[w_i];
+                let sim_i = SIM_FOR_RENDER_WHEEL[w_i];
+                let w = car.dynamics.wheels[sim_i];
                 let omega = if gear.is_motorcycle {
-                    (car.speed / WORLD_UNITS_PER_METER) / radii[w_i].max(0.15)
+                    (car.speed / WORLD_UNITS_PER_METER) / radii[sim_i].max(0.15)
                 } else {
                     w.omega_rad_s
                 };
@@ -400,16 +647,32 @@ impl Visual3dTracker {
                 self.brake_heat[slot][w_i] =
                     (self.brake_heat[slot][w_i] + (heat_gain - cool) * dt_s).clamp(0.0, 1.0);
 
+                let curr_wheel_y = Self::compute_wheel_y_offset(sim, car, ride_height_m, sim_i);
+                let (wheel_y_offset_m, steer_rad, camber_rad) =
+                    if let Some(p) = prev_car.filter(|_| same_spot && t < 1.0) {
+                        (
+                            lerp_f32(p.wheel_y_offset_m[w_i], curr_wheel_y, t),
+                            lerp_f32(p.wheel_steer_rad[w_i], w.steer_rad as f32, t),
+                            lerp_f32(p.wheel_camber_rad[w_i], w.camber_rad as f32, t),
+                        )
+                    } else {
+                        (curr_wheel_y, w.steer_rad as f32, w.camber_rad as f32)
+                    };
+
                 wheels[w_i] = WheelSnapshot3d {
-                    body_offset_m: [wheel_positions[w_i][0] as f32, wheel_positions[w_i][1] as f32],
-                    radius_m: radii[w_i] as f32,
+                    body_offset_m: [
+                        wheel_positions[sim_i][0] as f32,
+                        wheel_positions[sim_i][1] as f32,
+                    ],
+                    wheel_y_offset_m,
+                    radius_m: radii[sim_i] as f32,
                     width_m: if w_i < 2 {
                         tires.front_width_m as f32
                     } else {
                         tires.rear_width_m as f32
                     },
-                    steer_rad: w.steer_rad as f32,
-                    camber_rad: w.camber_rad as f32,
+                    steer_rad,
+                    camber_rad,
                     spin_rad: self.wheel_spin_rad[slot][w_i],
                     temp_c: w.temp_c as f32,
                     brake_heat: self.brake_heat[slot][w_i],
@@ -420,7 +683,6 @@ impl Visual3dTracker {
                 };
             }
 
-            let speed_mps = (car.speed / WORLD_UNITS_PER_METER) as f32;
             let active_wing_deploy = if gear.active_wing_rear_area_m2 > 0.0 {
                 ((speed_mps - 24.0) / 14.0).clamp(0.0, 1.0)
             } else {
@@ -435,13 +697,13 @@ impl Visual3dTracker {
                 is_motorcycle: gear.is_motorcycle,
                 accent_rgb: parse_hex_rgb(&spec.accent_hex),
                 pos_m,
-                heading_rad: car.angle as f32,
+                heading_rad,
                 road_pitch_rad,
                 road_roll_rad,
-                roll_rad: car.dynamics.attitude.roll_rad as f32,
-                pitch_rad: car.dynamics.attitude.pitch_rad as f32,
-                heave_m: car.dynamics.attitude.heave_m as f32,
-                bike_lean_rad: car.dynamics.lean_rad as f32,
+                roll_rad,
+                pitch_rad,
+                heave_m,
+                bike_lean_rad,
                 speed_mps,
                 rpm_norm,
                 throttle: car.throttle as f32,
@@ -477,10 +739,17 @@ impl Visual3dTracker {
             .fx
             .skids
             .iter()
-            .filter(|s| s.alpha > 0.02)
-            .map(|s| {
-                let p0 = Vec3::new(s.x1 / scale, player_elev + 0.025, s.y1 / scale);
-                let p1 = Vec3::new(s.x2 / scale, player_elev + 0.025, s.y2 / scale);
+            .enumerate()
+            .filter(|(_, s)| s.alpha > 0.02)
+            .map(|(idx, s)| {
+                let elev = sim
+                    .fx
+                    .skid_elevs
+                    .get(idx)
+                    .copied()
+                    .unwrap_or(player_elev);
+                let p0 = Vec3::new(s.x1 / scale, elev + 0.025, s.y1 / scale);
+                let p1 = Vec3::new(s.x2 / scale, elev + 0.025, s.y2 / scale);
                 Skid3d {
                     p0,
                     p1,
@@ -499,6 +768,12 @@ impl Visual3dTracker {
                 let frac = (p.life / p.max_life.max(1e-3)).clamp(0.0, 1.0);
                 let age = 1.0 - frac;
                 let color_id = p.color_id.round().max(0.0) as u32;
+                let base_elev = sim
+                    .fx
+                    .particle_elevs
+                    .get(idx)
+                    .copied()
+                    .unwrap_or(player_elev);
                 // Keep tire smoke/spray close to the road surface so puffs trail behind wheels
                 // instead of hovering above the rear spoiler like floating bokeh circles.
                 let rise = if color_id == 2 {
@@ -507,7 +782,7 @@ impl Visual3dTracker {
                     age * 0.48
                 };
                 Particle3d {
-                    pos: Vec3::new(p.x / scale, player_elev + 0.14 + rise, p.y / scale),
+                    pos: Vec3::new(p.x / scale, base_elev + 0.14 + rise, p.y / scale),
                     vel: Vec3::new(p.vx / scale, 0.28, p.vy / scale),
                     size_m: (p.size / scale).clamp(0.12, 0.42),
                     alpha: frac,
@@ -541,10 +816,12 @@ impl Visual3dTracker {
             .get(player_index)
             .map_or(0, |c| sector_of(c.s));
 
+        self.snapshot_seq = self.snapshot_seq.wrapping_add(1);
         RenderSnapshot3d {
             route_id: sim.active_route_id.clone(),
             city_id,
             is_dijon: sim.is_dijon(),
+            snapshot_seq: self.snapshot_seq,
             race_time_s: sim.race_time,
             dt_s,
             time_of_day_hours: self.time_of_day_hours,
@@ -556,6 +833,9 @@ impl Visual3dTracker {
             orbit_yaw_rad: self.orbit_yaw_rad,
             orbit_pitch_rad: self.orbit_pitch_rad,
             orbit_distance_m: self.orbit_distance_m,
+            cam_drag_yaw_rad: self.cam_drag_yaw_rad,
+            cam_drag_pitch_rad: self.cam_drag_pitch_rad,
+            cam_zoom_scale: self.cam_zoom_scale,
             stage_x_range,
             cars,
             player_index,
@@ -674,5 +954,116 @@ mod tests {
         car.roll_rad = 0.10;
         let roof = car.body_matrix() * Vec4::new(0.0, 1.2, 0.0, 1.0);
         assert!(roof.z < 0.0, "right turn (+roll_rad) must lean roof toward outside (-Z): {}", roof.z);
+    }
+
+    #[test]
+    fn sim_wheel_remap_aligns_render_sides_and_motorcycle_lean_pivots_at_ground() {
+        assert_eq!(SIM_FOR_RENDER_WHEEL, [1, 0, 3, 2]);
+        let mut bike = CarSnapshot3d {
+            name: "YOU",
+            model_id: "bike".into(),
+            vehicle_class: "Superbike".into(),
+            is_player: true,
+            is_motorcycle: true,
+            accent_rgb: [0.2, 0.4, 0.9],
+            pos_m: Vec3::ZERO,
+            heading_rad: 0.0,
+            road_pitch_rad: 0.0,
+            road_roll_rad: 0.05,
+            roll_rad: 0.0,
+            pitch_rad: 0.0,
+            heave_m: 0.0,
+            bike_lean_rad: 0.35,
+            speed_mps: 30.0,
+            rpm_norm: 0.6,
+            throttle: 0.5,
+            brake: 0.0,
+            braking_visual: false,
+            reverse: false,
+            turbo_boost: 0.0,
+            active_wing_deploy: 0.0,
+            backfire_intensity: 0.0,
+            length_m: 2.1,
+            width_m: 0.72,
+            height_m: 1.15,
+            wheelbase_m: 1.42,
+            front_weight: 0.5,
+            front_overhang_fraction: 0.3,
+            front_track_m: 0.2,
+            rear_track_m: 0.2,
+            cg_height_m: 0.58,
+            body_center_offset_m: 0.0,
+            wheels: [WheelSnapshot3d::default(); 4],
+            paint_index: 0,
+            custom_rim_id: None,
+            custom_wing_id: None,
+            open_top: false,
+        };
+        let contact = bike.body_matrix() * Vec4::new(0.0, 0.0, 0.0, 1.0);
+        assert!(contact.z.abs() < 1e-5 && contact.y.abs() < 1e-5, "bike contact patch must stay anchored at ground: {contact:?}");
+        let top = bike.body_matrix() * Vec4::new(0.0, 1.0, 0.0, 1.0);
+        assert!(top.z > 0.0, "positive bike lean (+Z right turn) must tilt +Y into +Z: {top:?}");
+        let w_top = bike.wheel_base_matrix() * Vec4::new(0.0, 1.0, 0.0, 1.0);
+        assert!((w_top.z - top.z).abs() < 1e-5, "bike wheel frame must match body lean");
+        bike.is_motorcycle = false;
+        let car_w_top = bike.wheel_base_matrix() * Vec4::new(0.0, 1.0, 0.0, 1.0);
+        let car_g_top = bike.ground_matrix() * Vec4::new(0.0, 1.0, 0.0, 1.0);
+        assert!((car_w_top - car_g_top).length() < 1e-5);
+    }
+
+    #[test]
+    fn subtick_interpolation_lerps_position_heading_shortest_arc_and_wheels() {
+        let mut sim = WeekendSim::new(true).expect("sim");
+        assert!(sim.set_track(frankenrace_sim::PROVING_GROUND_ROUTE_ID));
+        sim.enter_lab_mode();
+        let mut tracker = Visual3dTracker::new();
+        tracker.record_fixed_step(&sim);
+        tracker.prev_cars[0].pos_m = Vec3::new(0.0, 1.0, 0.0);
+        tracker.prev_cars[0].heading_rad = std::f32::consts::PI - 0.10;
+        tracker.prev_cars[0].wheel_y_offset_m = [0.0, -0.02, 0.0, 0.0];
+
+        // Move sim car slightly across +/-PI seam (+0.20 rad -> -PI + 0.10).
+        let scale = WORLD_UNITS_PER_METER;
+        {
+            let car = &mut sim.cars[0];
+            car.x = 1.6 * scale;
+            car.y = 0.0;
+            car.elev_m = 1.4;
+            car.angle = (-std::f32::consts::PI + 0.10) as f64;
+            car.wheel_road_heights_m = [0.06, 0.0, 0.0, 0.0];
+        }
+        let snap = tracker.build_snapshot_interpolated(&sim, 1.0 / 60.0, 0.5, [0.0, 1.0], None);
+        let c = &snap.cars[0];
+        assert!((c.pos_m.x - 0.8).abs() < 1e-4, "expected x lerp ~0.8, got {}", c.pos_m.x);
+        assert!((c.pos_m.y - 1.2).abs() < 1e-4, "expected y lerp ~1.2, got {}", c.pos_m.y);
+        // Midpoint of (+PI - 0.1) -> (-PI + 0.1) shortest arc is +/-PI.
+        assert!(c.heading_rad.abs() > 3.10, "expected shortest-arc crossing near PI, got {}", c.heading_rad);
+        // Render wheel 1 (FR) maps from sim wheel 0 (+0.06 m).
+        assert!((c.wheels[1].wheel_y_offset_m - 0.02).abs() < 1e-4, "expected lerped wheel_y 0.02, got {}", c.wheels[1].wheel_y_offset_m);
+
+        tracker.snap_interpolation();
+        let snap_snapped = tracker.build_snapshot_interpolated(&sim, 1.0 / 60.0, 0.25, [0.0, 1.0], None);
+        assert!((snap_snapped.cars[0].pos_m.x - 1.6).abs() < 1e-4, "snapped interpolation must jump immediately to current pos");
+    }
+
+    #[test]
+    fn wheel_y_offset_caps_twist_ditch_droop_proportionally_to_ride_height() {
+        let mut sim = WeekendSim::new(true).expect("sim");
+        assert!(sim.set_track(frankenrace_sim::PROVING_GROUND_ROUTE_ID));
+        sim.enter_lab_mode();
+        sim.cars[0].wheel_road_heights_m = [0.14, -0.14, -0.14, 0.14];
+        let mut tracker = Visual3dTracker::new();
+        let snap = tracker.build_snapshot(&sim, 1.0 / 60.0, [0.0, 1.0], None);
+        // Render slots: 0=FL(sim 1), 1=FR(sim 0), 2=RL(sim 3), 3=RR(sim 2).
+        assert!(
+            snap.cars[0].wheels[3].wheel_y_offset_m >= -0.065 - 1e-5,
+            "droop offset must stay bounded <= 65 mm, got {}",
+            snap.cars[0].wheels[3].wheel_y_offset_m
+        );
+        assert!(
+            snap.cars[0].wheels[1].wheel_y_offset_m <= 0.085 + 1e-5,
+            "jounce offset must stay bounded <= 85 mm, got {}",
+            snap.cars[0].wheels[1].wheel_y_offset_m
+        );
     }
 }

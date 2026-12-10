@@ -18,7 +18,7 @@ use xilem::core::fork;
 use xilem::style::Style as _;
 use xilem::tokio::time;
 use xilem::view::{
-    FlexExt as _, ZStackExt as _, canvas, flex_col, flex_row, sized_box, task, text_button,
+    FlexExt as _, ZStackExt as _, canvas, flex_col, flex_row, sized_box, task_raw, text_button,
     zstack,
 };
 use xilem::WidgetView;
@@ -78,19 +78,35 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
 
     fork(
         layout,
-        task(
-            |proxy, _| async move {
-                let mut ticker = time::interval(Duration::from_millis(16));
-                ticker.set_missed_tick_behavior(time::MissedTickBehavior::Skip);
-                loop {
-                    ticker.tick().await;
-                    if proxy.message(()).is_err() {
-                        break;
+        task_raw(
+            |proxy, state: &mut AppState| {
+                let in_flight = std::sync::Arc::clone(&state.tick_in_flight);
+                async move {
+                    let mut ticker = time::interval(Duration::from_millis(16));
+                    ticker.set_missed_tick_behavior(time::MissedTickBehavior::Skip);
+                    loop {
+                        ticker.tick().await;
+                        if in_flight
+                            .compare_exchange(
+                                false,
+                                true,
+                                std::sync::atomic::Ordering::AcqRel,
+                                std::sync::atomic::Ordering::Acquire,
+                            )
+                            .is_ok()
+                            && proxy.message(()).is_err()
+                        {
+                            in_flight.store(false, std::sync::atomic::Ordering::Release);
+                            break;
+                        }
                     }
                 }
             },
             |state: &mut AppState, ()| {
                 state.tick_frame();
+                state
+                    .tick_in_flight
+                    .store(false, std::sync::atomic::Ordering::Release);
             },
         ),
     )

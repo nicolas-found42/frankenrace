@@ -1586,7 +1586,8 @@ impl Renderer3d {
                 let fwd = car.forward_xz();
                 let right_c = car.right_xz();
                 let rear_x = car.body_center_offset_m - car.length_m * 0.44;
-                for side in [-1.0f32, 1.0f32] {
+                let sides: &[f32] = if car.is_motorcycle { &[0.0] } else { &[-1.0, 1.0] };
+                for &side in sides {
                     let wheel_base = car.pos_m
                         + fwd * rear_x
                         + right_c * (side * car.rear_track_m * 0.48);
@@ -1636,7 +1637,8 @@ impl Renderer3d {
             if car.backfire_intensity > 0.05 {
                 let bm = car.body_matrix();
                 let rear_x = car.body_center_offset_m - car.length_m * 0.5 - 0.12;
-                for side in [-1.0f32, 1.0f32] {
+                let sides: &[f32] = if car.is_motorcycle { &[0.0] } else { &[-1.0, 1.0] };
+                for &side in sides {
                     let wp = bm.transform_point3(Vec3::new(rear_x, 0.22, side * car.width_m * 0.21));
                     let to_cam = (cam_eye - wp).normalize_or_zero();
                     let right = Vec3::Y.cross(to_cam).normalize_or_zero();
@@ -1730,14 +1732,13 @@ impl Renderer3d {
         if night_factor > 0.25 {
             let hl_a = ((night_factor - 0.25) / 0.55).clamp(0.0, 1.0);
             for car in &snap.cars {
-                let fwd = car.forward_xz();
-                let right_c = car.right_xz();
+                let bm = car.body_matrix();
+                let fwd = bm.transform_vector3(Vec3::X).normalize_or_zero();
                 let front_x = car.body_center_offset_m + car.length_m * 0.39;
-                for side in [-1.0f32, 1.0f32] {
-                    let lp = car.pos_m
-                        + fwd * front_x
-                        + right_c * (side * car.width_m * 0.33)
-                        + Vec3::Y * 0.39;
+                let lateral = if car.is_motorcycle { 0.0 } else { car.width_m * 0.33 };
+                let sides: &[f32] = if car.is_motorcycle { &[0.0] } else { &[-1.0, 1.0] };
+                for &side in sides {
+                    let lp = bm.transform_point3(Vec3::new(front_x, 0.39, side * lateral));
                     let to_cam = cam_eye - lp;
                     let dist = to_cam.length();
                     if !(0.8..120.0).contains(&dist) {
@@ -1994,7 +1995,7 @@ impl Renderer3d {
         };
 
         let mut car_ao = [GpuCarShadowBox { pos_yaw: [0.0; 4], half_ext: [0.0; 4] }; 4];
-        for (ci, car) in snap.cars.iter().enumerate() {
+        for (ci, car) in effective_snap.cars.iter().enumerate() {
             if ci < 4 {
                 let fwd = car.forward_xz();
                 let center = car.pos_m + fwd * car.body_center_offset_m;
@@ -2005,20 +2006,17 @@ impl Renderer3d {
                 };
                 car_ao[ci] = GpuCarShadowBox {
                     pos_yaw: [center.x, car.pos_m.y, center.z, car.heading_rad],
-                    half_ext: [car.length_m * 0.5, ao_half_w, 1.0, 0.0],
+                    half_ext: [car.length_m * 0.5, ao_half_w, 1.0, car.road_pitch_rad],
                 };
             }
-            let fwd = car.forward_xz();
-            let right = car.right_xz();
-            let beam_dir = (fwd - Vec3::Y * 0.34).normalize();
-            if headlamp_strength > 0.05 && spot_count + 2 <= MAX_DYNAMIC_SPOTS {
+            let bm = car.body_matrix();
+            let beam_dir = bm.transform_vector3(Vec3::new(1.0, -0.34, 0.0)).normalize_or_zero();
+            let sides: &[f32] = if car.is_motorcycle { &[0.0] } else { &[-1.0, 1.0] };
+            if headlamp_strength > 0.05 && spot_count + sides.len() <= MAX_DYNAMIC_SPOTS {
                 let front_x = car.body_center_offset_m + car.length_m * 0.44;
-                let lateral = if car.is_motorcycle { 0.08 } else { car.width_m * 0.32 };
-                for side in [-1.0f32, 1.0f32] {
-                    let origin = car.pos_m
-                        + fwd * front_x
-                        + right * (side * lateral)
-                        + Vec3::Y * 0.56;
+                let lateral = if car.is_motorcycle { 0.0 } else { car.width_m * 0.32 };
+                for &side in sides {
+                    let origin = bm.transform_point3(Vec3::new(front_x, 0.56, side * lateral));
                     gpu_spots[spot_count] = GpuSpotBeam {
                         pos_range: [origin.x, origin.y, origin.z, 72.0],
                         dir_cos: [beam_dir.x, beam_dir.y, beam_dir.z, 0.40],
@@ -2027,14 +2025,18 @@ impl Renderer3d {
                     spot_count += 1;
                 }
             }
-            if car.braking_visual && brake_bounce_strength > 0.005 && light_count + 2 <= MAX_DYNAMIC_LIGHTS {
+            if car.braking_visual
+                && brake_bounce_strength > 0.005
+                && light_count + sides.len() <= MAX_DYNAMIC_LIGHTS
+            {
                 // Dusk/night crimson road-bounce behind tail clusters (placed low & back so it lights road, not rear bumper)
-                let lateral = if car.is_motorcycle { 0.08 } else { car.width_m * 0.34 };
-                for side in [-1.0f32, 1.0f32] {
-                    let tail = car.pos_m
-                        + fwd * (car.body_center_offset_m - car.length_m * 0.5 - 0.55)
-                        + right * (side * lateral)
-                        + Vec3::Y * 0.28;
+                let lateral = if car.is_motorcycle { 0.0 } else { car.width_m * 0.34 };
+                for &side in sides {
+                    let tail = bm.transform_point3(Vec3::new(
+                        car.body_center_offset_m - car.length_m * 0.5 - 0.55,
+                        0.28,
+                        side * lateral,
+                    ));
                     gpu_lights[light_count] = GpuLightPoint {
                         pos_radius: [tail.x, tail.y, tail.z, 3.0],
                         color_int: [1.0, 0.06, 0.04, brake_bounce_strength],
@@ -2079,7 +2081,7 @@ impl Renderer3d {
                 1.0, // live cubemap is always seeded!
                 0.0,
                 0.0,
-                snap.cars.len().min(4) as f32,
+                effective_snap.cars.len().min(4) as f32,
             ],
             lights: gpu_lights,
             spots: gpu_spots,
@@ -2103,7 +2105,7 @@ impl Renderer3d {
                 continue;
             };
             let body_m = car.body_matrix();
-            let ground_m = car.ground_matrix();
+            let wheel_base_m = car.wheel_base_matrix();
             let has_tex = gpu_car.tex_bind_group.is_some();
             // Apply GT4 Pat0 factory paint override if selected in Garage Showroom
             let paint_rgb = match car.paint_index {
@@ -2135,21 +2137,25 @@ impl Renderer3d {
                     1..=4 => {
                         let w_i = (node.node_id - 1) as usize;
                         let w = car.wheels[w_i];
-                        let piv = Vec3::from_array(node.pivot);
+                        let piv = Vec3::from_array(node.pivot) + Vec3::Y * w.wheel_y_offset_m;
                         let is_right = w_i == 1 || w_i == 3;
-                        let camber = if is_right { -w.camber_rad } else { w.camber_rad };
+                        let camber = if is_right { w.camber_rad } else { -w.camber_rad };
                         let local = Mat4::from_translation(piv)
                             * Mat4::from_rotation_y(-w.steer_rad)
                             * Mat4::from_rotation_x(camber)
                             * Mat4::from_rotation_z(-w.spin_rad);
-                        (ground_m * local, w.brake_heat)
+                        (wheel_base_m * local, w.brake_heat)
                     }
                     5..=8 => {
                         let w_i = (node.node_id - 5) as usize;
                         let w = car.wheels[w_i];
-                        let piv = Vec3::from_array(node.pivot);
-                        let local = Mat4::from_translation(piv) * Mat4::from_rotation_y(-w.steer_rad);
-                        (ground_m * local, 0.0)
+                        let piv = Vec3::from_array(node.pivot) + Vec3::Y * w.wheel_y_offset_m;
+                        let is_right = w_i == 1 || w_i == 3;
+                        let camber = if is_right { w.camber_rad } else { -w.camber_rad };
+                        let local = Mat4::from_translation(piv)
+                            * Mat4::from_rotation_y(-w.steer_rad)
+                            * Mat4::from_rotation_x(camber);
+                        (wheel_base_m * local, 0.0)
                     }
                     9 => {
                         let piv = Vec3::from_array(node.pivot);
@@ -2239,7 +2245,7 @@ impl Renderer3d {
         }
 
         // Upload dynamic FX geometry
-        let fx_verts = self.build_fx_geometry(snap, cam.eye, atmo.rain_intensity, atmo.night_factor);
+        let fx_verts = self.build_fx_geometry(&effective_snap, cam.eye, atmo.rain_intensity, atmo.night_factor);
         if fx_verts.len() > self.fx_vbuf_cap {
             self.fx_vbuf_cap = fx_verts.len().next_power_of_two();
             self.fx_vbuf = self.device.create_buffer(&wgpu::BufferDescriptor {

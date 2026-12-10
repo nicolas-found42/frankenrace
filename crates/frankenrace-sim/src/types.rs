@@ -380,6 +380,11 @@ pub struct CarState {
     pub elev_m: f64,
     pub road_pitch_rad: f64,
     pub road_roll_rad: f64,
+    pub ref_elev_m: f64,
+    pub ref_pitch_rad: f64,
+    pub ref_roll_rad: f64,
+    pub road_plane_initialized: bool,
+    pub wheel_road_heights_m: [f64; 4],
     pub surface_id: u32,
     pub surface_name: &'static str,
 }

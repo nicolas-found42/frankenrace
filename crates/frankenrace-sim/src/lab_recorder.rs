@@ -101,6 +101,14 @@ pub struct LabRecorder {
     pub pending_report_status: Arc<Mutex<Option<String>>>,
 }
 
+impl LabRecorder {
+    pub fn notify_reset(&mut self, pos_m: [f64; 2], vel_mps: [f64; 2], heading_rad: f64) {
+        self.prev_energy_j = None;
+        self.prev_surface_id = None;
+        self.detector.notify_reset(pos_m, vel_mps, heading_rad);
+    }
+}
+
 fn sanitize_slug(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
     for ch in raw.chars() {
@@ -185,7 +193,10 @@ impl LabRecorder {
         let _ = enforce_storage_cap(&root, Some(&session_dir), RECORDINGS_CAP_BYTES);
 
         let (git_sha, git_dirty) = git_info();
-        let gear = sim.effective_running_gear("YOU");
+        let mut gear = sim.effective_running_gear("YOU");
+        if gear.suspension.is_none() {
+            gear.suspension = Some(gear.effective_suspension());
+        }
         let setup = sim.slot_setup(0);
         let meta = LabSessionMeta {
             schema_version: LAB_SCHEMA_VERSION.to_string(),
@@ -312,8 +323,10 @@ impl LabRecorder {
         let mut contact_fy = 0.0;
         let (sa, ca) = car.angle.sin_cos();
         for c in contacts {
-            let fx_w = c.normal_impulse_ns / LAB_FIXED_DT;
-            let fy_w = c.tangent_impulse_ns / LAB_FIXED_DT;
+            let [nx, ny] = c.normal_world;
+            let [tx, ty] = [-ny, nx];
+            let fx_w = (c.normal_impulse_ns * nx + c.tangent_impulse_ns * tx) / LAB_FIXED_DT;
+            let fy_w = (c.normal_impulse_ns * ny + c.tangent_impulse_ns * ty) / LAB_FIXED_DT;
             contact_fx += fx_w * ca + fy_w * sa;
             contact_fy += -fx_w * sa + fy_w * ca;
         }
@@ -338,7 +351,16 @@ impl LabRecorder {
             || !d.ax_mps2.is_finite()
             || !d.ay_mps2.is_finite();
 
-        let wheel_loads = std::array::from_fn(|i| d.wheels[i].load_n);
+        let wheel_loads = if gear.is_motorcycle {
+            [
+                d.front_axle.load_n,
+                d.front_axle.load_n,
+                d.rear_axle.load_n,
+                d.rear_axle.load_n,
+            ]
+        } else {
+            std::array::from_fn(|i| d.wheels[i].load_n)
+        };
         let wheel_slips = std::array::from_fn(|i| d.wheels[i].slip_ratio);
         let wheel_utils = std::array::from_fn(|i| last_sub.wheels[i].utilisation);
         let bump_stop_hit = last_sub.susp.roll_bump_stop
@@ -349,6 +371,7 @@ impl LabRecorder {
             tick: lab.sim_tick,
             t_s: sim.race_time,
             dt_s: LAB_FIXED_DT,
+            is_motorcycle: gear.is_motorcycle,
             pos_m,
             vel_world_mps: [vx_mps, vy_mps],
             heading_rad: car.angle,

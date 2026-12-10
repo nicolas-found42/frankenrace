@@ -358,16 +358,12 @@ pub fn step_suspension_and_loads_detailed(
         || road_velocities_mps.iter().any(|&v| v != 0.0);
     let mean_track = 0.5 * (front_track_m + rear_track_m).max(0.5);
     let (z_h, zd_h, theta_r, theta_rd, phi_r, phi_rd, z_warp, zd_warp) = if has_road_input {
-        let z_h = 0.25 * (road_heights_m[FL] + road_heights_m[FR] + road_heights_m[RL] + road_heights_m[RR]);
-        let zd_h = 0.25
-            * (road_velocities_mps[FL]
-                + road_velocities_mps[FR]
-                + road_velocities_mps[RL]
-                + road_velocities_mps[RR]);
         let z_f = 0.5 * (road_heights_m[FL] + road_heights_m[FR]);
         let z_r = 0.5 * (road_heights_m[RL] + road_heights_m[RR]);
         let zd_f = 0.5 * (road_velocities_mps[FL] + road_velocities_mps[FR]);
         let zd_r = 0.5 * (road_velocities_mps[RL] + road_velocities_mps[RR]);
+        let z_h = front_weight * z_f + (1.0 - front_weight) * z_r;
+        let zd_h = front_weight * zd_f + (1.0 - front_weight) * zd_r;
         let wb = wheelbase_m.max(0.5);
         let theta_r = (z_f - z_r) / wb;
         let theta_rd = (zd_f - zd_r) / wb;
@@ -403,52 +399,136 @@ pub fn step_suspension_and_loads_detailed(
         0.0
     };
 
-    let (next_roll, next_roll_rate) = step_implicit_oscillator(
+    // Physical bump-stop travel limits derived from front/rear static ride heights and axle geometry.
+    let mean_rh_m = 0.5 * (susp.ride_height_front_m + susp.ride_height_rear_m);
+    let heave_limit_m = (mean_rh_m * 0.72).clamp(0.025, 0.11);
+    let droop_limit_m = (mean_rh_m * 0.55).clamp(0.035, 0.085);
+    let roll_limit_rad = (mean_rh_m / (0.5 * front_track_m.max(0.5))).clamp(0.06, 0.18);
+    let pitch_limit_rad = (mean_rh_m / (0.5 * wheelbase_m.max(0.5))).clamp(0.04, 0.14);
+
+    // Progressive elastomer bump-stop forces engaging smoothly above ~72–75% of travel.
+    let heave_rel_cur = attitude.heave_m + z_h;
+    let engage_h = 0.72 * heave_limit_m;
+    let heave_bs_force = if heave_rel_cur > engage_h {
+        let gap = (heave_limit_m - engage_h).max(0.005);
+        let pen = ((heave_rel_cur - engage_h) / gap).min(1.5);
+        let damp_rel = (attitude.heave_rate_mps + zd_h).max(0.0);
+        -(k_heave * 0.85 * pen * pen * (heave_rel_cur - engage_h) + c_heave * 0.65 * pen * damp_rel)
+    } else {
+        0.0
+    };
+    let pitch_rel_cur = attitude.pitch_rad + theta_r;
+    let engage_p = 0.75 * pitch_limit_rad;
+    let pitch_bs_torque = if pitch_rel_cur.abs() > engage_p {
+        let sign = pitch_rel_cur.signum();
+        let ex = pitch_rel_cur.abs() - engage_p;
+        let gap = (pitch_limit_rad - engage_p).max(0.004);
+        let pen = (ex / gap).min(1.5);
+        -(sign * k_pitch * 0.85 * pen * pen * ex)
+    } else {
+        0.0
+    };
+    let roll_rel_cur = attitude.roll_rad + phi_r;
+    let engage_r = 0.75 * roll_limit_rad;
+    let roll_bs_torque = if roll_rel_cur.abs() > engage_r {
+        let sign = roll_rel_cur.signum();
+        let ex = roll_rel_cur.abs() - engage_r;
+        let gap = (roll_limit_rad - engage_r).max(0.006);
+        let pen = (ex / gap).min(1.5);
+        -(sign * k_roll * 0.85 * pen * pen * ex)
+    } else {
+        0.0
+    };
+
+    let (next_roll_raw, mut next_roll_rate) = step_implicit_oscillator(
         attitude.roll_rad,
         attitude.roll_rate_rad_s,
-        ELASTIC_SHARE * roll_moment + road_roll_torque,
+        ELASTIC_SHARE * roll_moment + road_roll_torque + roll_bs_torque,
         i_roll,
         c_roll,
         k_roll,
         dt,
     );
-    let (next_pitch, next_pitch_rate) = step_implicit_oscillator(
+    let (next_pitch_raw, mut next_pitch_rate) = step_implicit_oscillator(
         attitude.pitch_rad,
         attitude.pitch_rate_rad_s,
-        ELASTIC_SHARE * pitch_moment + road_pitch_torque,
+        ELASTIC_SHARE * pitch_moment + road_pitch_torque + pitch_bs_torque,
         i_pitch,
         c_pitch,
         k_pitch,
         dt,
     );
-    let (next_heave, next_heave_rate) = step_implicit_oscillator(
+    let (next_heave_raw, mut next_heave_rate) = step_implicit_oscillator(
         attitude.heave_m,
         attitude.heave_rate_mps,
-        total_aero + road_heave_force,
+        total_aero + road_heave_force + heave_bs_force,
         sprung_mass,
         c_heave,
         k_heave,
         dt,
     );
 
-    // Physical bump-stop travel limits derived from front/rear static ride heights and axle geometry.
-    let mean_rh_m = 0.5 * (susp.ride_height_front_m + susp.ride_height_rear_m);
-    let heave_limit_m = (mean_rh_m * 0.72).clamp(0.025, 0.11);
-    let roll_limit_rad = (mean_rh_m / (0.5 * front_track_m.max(0.5))).clamp(0.06, 0.18);
-    let pitch_limit_rad = (mean_rh_m / (0.5 * wheelbase_m.max(0.5))).clamp(0.04, 0.14);
-    let roll_bump_stop = next_roll.abs() >= roll_limit_rad;
-    let pitch_bump_stop = next_pitch.abs() >= pitch_limit_rad;
-    let heave_bump_stop = next_heave.abs() >= heave_limit_m;
+    // Relative jounce/droop limits with outward-velocity arresting (droop does not emit jounce bottoming).
+    let roll_rel_next = next_roll_raw + phi_r;
+    let roll_bump_stop = roll_rel_next.abs() >= roll_limit_rad;
+    let next_roll = if roll_rel_next >= roll_limit_rad {
+        if next_roll_rate + phi_rd > 0.0 {
+            next_roll_rate = (-phi_rd).min(next_roll_rate);
+        }
+        roll_limit_rad - phi_r
+    } else if roll_rel_next <= -roll_limit_rad {
+        if next_roll_rate + phi_rd < 0.0 {
+            next_roll_rate = (-phi_rd).max(next_roll_rate);
+        }
+        -roll_limit_rad - phi_r
+    } else {
+        next_roll_raw
+    };
+
+    let pitch_rel_next = next_pitch_raw + theta_r;
+    let pitch_bump_stop = pitch_rel_next.abs() >= pitch_limit_rad;
+    let next_pitch = if pitch_rel_next >= pitch_limit_rad {
+        if next_pitch_rate + theta_rd > 0.0 {
+            next_pitch_rate = (-theta_rd).min(next_pitch_rate);
+        }
+        pitch_limit_rad - theta_r
+    } else if pitch_rel_next <= -pitch_limit_rad {
+        if next_pitch_rate + theta_rd < 0.0 {
+            next_pitch_rate = (-theta_rd).max(next_pitch_rate);
+        }
+        -pitch_limit_rad - theta_r
+    } else {
+        next_pitch_raw
+    };
+
+    let heave_rel_next = next_heave_raw + z_h;
+    let heave_bump_stop = heave_rel_next >= heave_limit_m;
+    let next_heave = if heave_rel_next >= heave_limit_m {
+        if next_heave_rate + zd_h > 0.0 {
+            next_heave_rate = (-zd_h).min(next_heave_rate);
+        }
+        heave_limit_m - z_h
+    } else if heave_rel_next <= -droop_limit_m {
+        if next_heave_rate + zd_h < 0.0 {
+            next_heave_rate = (-zd_h).max(next_heave_rate);
+        }
+        -droop_limit_m - z_h
+    } else {
+        next_heave_raw
+    };
+
     attitude.roll_rad = next_roll.clamp(-roll_limit_rad, roll_limit_rad);
     attitude.roll_rate_rad_s = next_roll_rate;
     attitude.pitch_rad = next_pitch.clamp(-pitch_limit_rad, pitch_limit_rad);
     attitude.pitch_rate_rad_s = next_pitch_rate;
-    attitude.heave_m = next_heave.clamp(-heave_limit_m, heave_limit_m);
+    attitude.heave_m = next_heave.clamp(-droop_limit_m, heave_limit_m);
     attitude.heave_rate_mps = next_heave_rate;
 
-    // Total vertical tire load (includes road-induced dynamic heave modulation when bumps are active).
+    // Total vertical tire load (includes road-induced dynamic heave modulation + sprung bounce when bumps are active).
     let dynamic_heave_delta_n = if has_road_input {
-        (k_heave * z_h + c_heave * zd_h).clamp(-0.95 * tyre_load, 1.8 * tyre_load)
+        (k_heave * (attitude.heave_m + z_h) + c_heave * (attitude.heave_rate_mps + zd_h)
+            - total_aero)
+            .clamp(-0.95 * tyre_load, 1.5 * tyre_load)
     } else {
         0.0
     };
@@ -479,9 +559,9 @@ pub fn step_suspension_and_loads_detailed(
     let delta_ny_f = front_roll_torque / front_track_m.max(0.5);
     let delta_ny_r = rear_roll_torque / rear_track_m.max(0.5);
 
-    // Diagonal cross-axle warp stiffness transfer (Twist Ditch articulation).
-    let k_warp = (k_roll_f + k_roll_r) / (mean_track * mean_track);
-    let c_warp = c_roll / (mean_track * mean_track);
+    // Diagonal cross-axle warp stiffness transfer in series across front and rear roll axles.
+    let k_warp = 4.0 * k_roll_f * k_roll_r / ((k_roll_f + k_roll_r).max(1.0) * mean_track * mean_track);
+    let c_warp = 4.0 * c_roll_f * c_roll_r / ((c_roll_f + c_roll_r).max(1.0) * mean_track * mean_track);
     let f_warp = if has_road_input {
         k_warp * z_warp + c_warp * zd_warp
     } else {
@@ -716,5 +796,34 @@ mod tests {
         );
         assert_eq!(sport_warp_loads[FR], 0.0);
         assert_eq!(sport_warp_loads[RL], 0.0);
+    }
+
+    #[test]
+    fn rebound_droop_does_not_flag_bottoming_and_stop_arrests_outward_velocity() {
+        let susp = SuspensionSpec::default_for_chassis(1400.0, 0.52);
+        let mean_rh_m = 0.5 * (susp.ride_height_front_m + susp.ride_height_rear_m);
+        let expected_droop = (mean_rh_m * 0.55).clamp(0.035, 0.085);
+        let mut att = BodyAttitude::default();
+        att.heave_rate_mps = -4.5;
+        // Upward body rebound velocity reaches full ride-height-scaled droop extension without jounce bottoming.
+        let mut min_heave = 0.0_f64;
+        let mut arrested_at_stop = false;
+        for _ in 0..20 {
+            let (_, diag) = step_suspension_and_loads_detailed(
+                &mut att, &susp, 1400.0, 4.4, 1.8, 1.35, 2.7, 0.52, 0.50,
+                1.55, 1.55, 1400.0 * 9.81, 0.0, 0.0, 0.0, 0.0, [0.0; 4], [0.0; 4], 1.0 / 120.0,
+            );
+            min_heave = min_heave.min(att.heave_m);
+            if att.heave_m <= -(expected_droop - 0.005) {
+                assert!(!diag.heave_bump_stop, "full rebound droop must not flag jounce bottoming");
+                assert!(att.heave_rate_mps >= -1e-9, "outward droop velocity must be arrested at stop: {}", att.heave_rate_mps);
+                arrested_at_stop = true;
+            }
+        }
+        assert!(
+            min_heave <= -(expected_droop - 0.005),
+            "should extend toward -{expected_droop:.3} m droop stop: min_heave={min_heave}"
+        );
+        assert!(arrested_at_stop, "expected to reach and arrest at droop stop");
     }
 }

@@ -5,6 +5,11 @@
 //! 2. `VelloRenderer` renders the Masonry/Xilem Pit Wall + transparent Vello HUD into `vello_tex`.
 //! 3. One fullscreen WGSL composite pass blends `vello_tex` over `scene3d_ldr_tex` into `target.view`.
 
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicI8, Ordering},
+};
+
 use imaging::render::{
     ImageBufferFormat, ImageBufferTarget, ImageRenderer, ImageRendererError, ImageTargetError,
     RenderSource,
@@ -22,6 +27,23 @@ struct VelloOffscreen {
     view: wgpu::TextureView,
 }
 
+enum CaptureSlotState {
+    Idle,
+    Pending(Arc<AtomicI8>),
+}
+
+struct CaptureRingSlot {
+    buf: wgpu::Buffer,
+    bytes_per_row: u32,
+    width: u32,
+    height: u32,
+    sim_tick: u64,
+    render_frame: u64,
+    is_marker: bool,
+    enc: Option<Arc<Mutex<crate::lab_capture::LabVideoEncoder>>>,
+    state: CaptureSlotState,
+}
+
 pub struct FrankenraceRenderer {
     vello: VelloRenderer,
     pub renderer3d: Renderer3d,
@@ -29,6 +51,7 @@ pub struct FrankenraceRenderer {
     queue: wgpu::Queue,
     vello_target: Option<VelloOffscreen>,
     capture_target: Option<VelloOffscreen>,
+    capture_ring: Vec<CaptureRingSlot>,
     last_captured_tick: Option<u64>,
 }
 
@@ -47,6 +70,7 @@ impl FrankenraceRenderer {
             queue,
             vello_target: None,
             capture_target: None,
+            capture_ring: Vec::with_capacity(3),
             last_captured_tick: None,
         })
     }
@@ -238,6 +262,54 @@ impl FrankenraceRenderer {
         Ok(pixels)
     }
 
+    fn drain_capture_ring(&mut self) {
+        if !self
+            .capture_ring
+            .iter()
+            .any(|s| matches!(s.state, CaptureSlotState::Pending(_)))
+        {
+            return;
+        }
+        let _ = self.device.poll(wgpu::PollType::Poll);
+        for slot in &mut self.capture_ring {
+            let status = match &slot.state {
+                CaptureSlotState::Idle => continue,
+                CaptureSlotState::Pending(flag) => flag.load(Ordering::Acquire),
+            };
+            if status == 0 {
+                continue;
+            }
+            if status == 1 {
+                let slice = slot.buf.slice(..);
+                if let Ok(mapped) = slice.get_mapped_range() {
+                    let row_bytes = (slot.width * 4) as usize;
+                    let mut pixels = vec![0u8; row_bytes * slot.height as usize];
+                    for y in 0..slot.height as usize {
+                        let src = y * slot.bytes_per_row as usize;
+                        let dst = y * row_bytes;
+                        pixels[dst..dst + row_bytes].copy_from_slice(&mapped[src..src + row_bytes]);
+                    }
+                    drop(mapped);
+                    if let Some(enc_arc) = slot.enc.as_ref()
+                        && let Ok(enc) = enc_arc.lock()
+                    {
+                        enc.try_send(crate::lab_capture::CaptureFrameMsg {
+                            sim_tick: slot.sim_tick,
+                            render_frame: slot.render_frame,
+                            is_marker: slot.is_marker,
+                            width: slot.width,
+                            height: slot.height,
+                            rgba: pixels,
+                        });
+                    }
+                }
+                slot.buf.unmap();
+            }
+            slot.enc = None;
+            slot.state = CaptureSlotState::Idle;
+        }
+    }
+
     fn capture_current_frame(
         &mut self,
         width: u32,
@@ -250,16 +322,58 @@ impl FrankenraceRenderer {
         let Some(vello_view) = self.vello_target.as_ref().map(|t| t.view.clone()) else {
             return Ok(());
         };
+        let bytes_per_row = (width * 4).div_ceil(256) * 256;
+        let needed_bytes = u64::from(bytes_per_row * height);
+        let slot_idx = if let Some(idx) = self
+            .capture_ring
+            .iter()
+            .position(|s| matches!(s.state, CaptureSlotState::Idle))
+        {
+            idx
+        } else if self.capture_ring.len() < 3 {
+            let buf = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("frankenrace-lab-capture-ring-buf"),
+                size: needed_bytes,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            });
+            self.capture_ring.push(CaptureRingSlot {
+                buf,
+                bytes_per_row,
+                width,
+                height,
+                sim_tick,
+                render_frame,
+                is_marker,
+                enc: None,
+                state: CaptureSlotState::Idle,
+            });
+            self.capture_ring.len() - 1
+        } else {
+            // All 3 GPU readback slots are still in flight; skip cleanly without blocking UI render.
+            return Ok(());
+        };
+
         let _ = self.ensure_capture_target(width, height);
         let cap = self.capture_target.as_ref().expect("capture target");
 
-        let bytes_per_row = (width * 4).div_ceil(256) * 256;
-        let readback = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("frankenrace-lab-capture-readback"),
-            size: u64::from(bytes_per_row * height),
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
+        let slot = &mut self.capture_ring[slot_idx];
+        if slot.width != width || slot.height != height || slot.bytes_per_row != bytes_per_row {
+            slot.buf = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("frankenrace-lab-capture-ring-buf"),
+                size: needed_bytes,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            });
+            slot.width = width;
+            slot.height = height;
+            slot.bytes_per_row = bytes_per_row;
+        }
+        slot.sim_tick = sim_tick;
+        slot.render_frame = render_frame;
+        slot.is_marker = is_marker;
+        slot.enc = Some(Arc::clone(enc_arc));
+
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
@@ -275,7 +389,7 @@ impl FrankenraceRenderer {
                 aspect: wgpu::TextureAspect::All,
             },
             wgpu::TexelCopyBufferInfo {
-                buffer: &readback,
+                buffer: &slot.buf,
                 layout: wgpu::TexelCopyBufferLayout {
                     offset: 0,
                     bytes_per_row: Some(bytes_per_row),
@@ -290,39 +404,13 @@ impl FrankenraceRenderer {
         );
         self.queue.submit(Some(encoder.finish()));
 
-        let slice = readback.slice(..);
-        let (tx, rx) = std::sync::mpsc::channel();
-        slice.map_async(wgpu::MapMode::Read, move |res| {
-            let _ = tx.send(res);
+        let flag = Arc::new(AtomicI8::new(0));
+        let flag_cb = Arc::clone(&flag);
+        slot.buf.slice(..).map_async(wgpu::MapMode::Read, move |res| {
+            flag_cb.store(if res.is_ok() { 1 } else { -1 }, Ordering::Release);
         });
-        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
-        rx.recv()
-            .map_err(|_| "capture readback dropped".to_string())?
-            .map_err(|e| format!("capture readback map failed: {e:?}"))?;
-
-        let mapped = slice
-            .get_mapped_range()
-            .map_err(|e| format!("map range: {e:?}"))?;
-        let mut pixels = vec![0u8; (width * height * 4) as usize];
-        let row_bytes = (width * 4) as usize;
-        for y in 0..height as usize {
-            let src = y * bytes_per_row as usize;
-            let dst = y * row_bytes;
-            pixels[dst..dst + row_bytes].copy_from_slice(&mapped[src..src + row_bytes]);
-        }
-        drop(mapped);
-        readback.unmap();
-
-        if let Ok(enc) = enc_arc.lock() {
-            enc.try_send(crate::lab_capture::CaptureFrameMsg {
-                sim_tick,
-                render_frame,
-                is_marker,
-                width,
-                height,
-                rgba: pixels,
-            });
-        }
+        slot.state = CaptureSlotState::Pending(flag);
+        let _ = self.device.poll(wgpu::PollType::Poll);
         Ok(())
     }
 }
@@ -383,6 +471,7 @@ impl TextureRenderer for FrankenraceRenderer {
         let w = target.width.max(1);
         let h = target.height.max(1);
         let wet_ran = self.render_snapshot_and_ui(&snap, source, target)?;
+        self.drain_capture_ring();
 
         let cam = self.renderer3d.last_camera;
         if let Ok(mut g) = shared_stage_3d().lock() {

@@ -95,9 +95,22 @@ def extract_player_series(telemetry_rows: list[dict[str, Any]]) -> dict[str, np.
     wheel_loads = [[], [], [], []]
     wheel_utils = [[], [], [], []]
 
+    prev_raw_t: float | None = None
+    prev_raw_tick: int | None = None
+    t_offset = 0.0
+
     for row in telemetry_rows:
-        ticks.append(int(row.get("sim_tick", row.get("frame", len(ticks)))))
-        t_s.append(float(row.get("time_s", 0.0)))
+        raw_tick = int(row.get("sim_tick", row.get("frame", len(ticks))))
+        raw_t = float(row.get("time_s", 0.0))
+        if prev_raw_t is not None and raw_t + 1e-4 < prev_raw_t:
+            dt_ticks = (raw_tick - prev_raw_tick) if prev_raw_tick is not None else 6
+            step_dt = max(1, dt_ticks) / 120.0 if dt_ticks > 0 else 0.05
+            t_offset += prev_raw_t + step_dt - raw_t
+        prev_raw_t = raw_t
+        prev_raw_tick = raw_tick
+
+        ticks.append(raw_tick)
+        t_s.append(raw_t + t_offset)
         pose = row.get("pose", {})
         vx = float(pose.get("vx_world_mps", 0.0))
         vy = float(pose.get("vy_world_mps", 0.0))
@@ -154,7 +167,30 @@ def extract_player_series(telemetry_rows: list[dict[str, Any]]) -> dict[str, np.
     }
 
 
-def shade_events(ax: plt.Axes, events: list[dict[str, Any]]) -> None:
+def resolve_event_time_span(
+    ev: dict[str, Any],
+    series: dict[str, np.ndarray] | None = None,
+) -> tuple[float, float]:
+    t0_raw = float(ev.get("t_start_s", ev.get("t_s", 0.0)))
+    t1_raw = float(ev.get("t_end_s", t0_raw))
+    dur = max(0.0, t1_raw - t0_raw)
+    if series is not None and len(series.get("tick", [])) > 0:
+        ticks = series["tick"]
+        t_arr = series["t"]
+        tk0 = int(ev.get("tick_start", ev.get("sim_tick", -1)))
+        if tk0 >= 0:
+            idx = int(np.argmin(np.abs(ticks - tk0)))
+            if abs(int(ticks[idx]) - tk0) <= 60:
+                t0 = float(t_arr[idx])
+                return t0, t0 + dur
+    return t0_raw, t0_raw + dur
+
+
+def shade_events(
+    ax: plt.Axes,
+    events: list[dict[str, Any]],
+    series: dict[str, np.ndarray] | None = None,
+) -> None:
     colors = {
         "user_marker": "#ffd166",
         "numeric_fault": "#ef476f",
@@ -163,8 +199,7 @@ def shade_events(ax: plt.Axes, events: list[dict[str, Any]]) -> None:
         "snap_oversteer": "#ff9f1c",
     }
     for ev in events:
-        t0 = float(ev.get("t_start_s", ev.get("t_s", 0.0)))
-        t1 = float(ev.get("t_end_s", t0))
+        t0, t1 = resolve_event_time_span(ev, series)
         kind = str(ev.get("kind", ""))
         c = colors.get(kind, "#4cc9f0")
         if t1 > t0 + 1e-3:
@@ -192,7 +227,7 @@ def render_overview(
     ax2.set_ylim(-5, 105)
     ax.set_title("Speed & Pedals")
     ax.set_ylabel("km/h")
-    shade_events(ax, events)
+    shade_events(ax, events, series)
     ax.grid(alpha=0.2)
 
     # 2. g-g diagram
@@ -215,7 +250,7 @@ def render_overview(
     ax.plot(t, series["rear_slip_deg"] * 0.1, color="#ef476f", lw=0.9, alpha=0.75, label="Rear slip (deg x0.1)")
     ax.set_title("Yaw Rate, Steering & Slip Angles")
     ax.legend(loc="upper right", fontsize=8)
-    shade_events(ax, events)
+    shade_events(ax, events, series)
     ax.grid(alpha=0.2)
 
     # 4. 4-Wheel Loads & Grip Utilisation
@@ -230,7 +265,7 @@ def render_overview(
     ax_u.set_ylim(0, 1.5)
     ax.set_title("4-Wheel Normal Loads & Peak Grip Utilisation")
     ax.legend(loc="upper left", fontsize=8)
-    shade_events(ax, events)
+    shade_events(ax, events, series)
     ax.grid(alpha=0.2)
 
     # 5. Force-Ledger Residual
@@ -239,7 +274,7 @@ def render_overview(
     ax.set_title("Force-Ledger Residual |m*a - sum(F)| (N)")
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("N")
-    shade_events(ax, events)
+    shade_events(ax, events, series)
     ax.grid(alpha=0.2)
 
     # 6. 2D X/Y Track Map
@@ -249,7 +284,7 @@ def render_overview(
         ax.scatter([series["x_m"][0]], [series["y_m"][0]], color="#06d6a0", s=50, label="Start", zorder=5)
         ax.scatter([series["x_m"][-1]], [series["y_m"][-1]], color="#ef476f", s=50, label="End", zorder=5)
     for ev in events:
-        t0 = float(ev.get("t_start_s", ev.get("t_s", 0.0)))
+        t0, _ = resolve_event_time_span(ev, series)
         idx = int(np.argmin(np.abs(t - t0)))
         ax.scatter([series["x_m"][idx]], [series["y_m"][idx]], color="#ffd166", s=28, zorder=6)
     ax.set_aspect("equal", adjustable="datalim")
@@ -338,8 +373,7 @@ def render_event_detail(
 ) -> Path | None:
     events_dir.mkdir(parents=True, exist_ok=True)
     kind = str(ev.get("kind", "event"))
-    t0 = float(ev.get("t_start_s", ev.get("t_s", 0.0)))
-    t1 = float(ev.get("t_end_s", t0))
+    t0, t1 = resolve_event_time_span(ev, series)
     tick0 = int(ev.get("tick_start", ev.get("sim_tick", 0)))
     t = series["t"]
     mask = (t >= t0 - 2.0) & (t <= t1 + 2.0)
@@ -406,6 +440,19 @@ def main() -> int:
     events = load_jsonl(session_dir / "events.jsonl")
     frames_dir = session_dir / "frames"
 
+    csv_tick_rows: list[tuple[int, int]] = []
+    csv_path = session_dir / "telemetry.csv"
+    if csv_path.is_file():
+        with csv_path.open("r", encoding="utf-8", errors="ignore") as cf:
+            for line_no, raw_line in enumerate(cf, start=1):
+                if line_no == 1 or not raw_line.strip():
+                    continue
+                head = raw_line.split(",", 1)[0].strip()
+                try:
+                    csv_tick_rows.append((int(head), line_no))
+                except ValueError:
+                    continue
+
     series = extract_player_series(telemetry_rows)
     overview_ok = False
     storyboard_ok = False
@@ -447,7 +494,10 @@ def main() -> int:
             sev = ev.get("severity", 0.0)
             fp = find_nearest_frame(frames_dir, tk0)
             f_link = f"[{fp.name}](frames/{fp.name})" if fp else "—"
-            csv_row = max(1, tk0 // 6 + 1)
+            if csv_tick_rows:
+                csv_row = min(csv_tick_rows, key=lambda pair: abs(pair[0] - tk0))[1]
+            else:
+                csv_row = max(2, tk0 // 6 + 2)
             d_link = "—"
             for pidx, _, ep in event_plots:
                 if pidx == idx:

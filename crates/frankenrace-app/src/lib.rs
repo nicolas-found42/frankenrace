@@ -14,7 +14,7 @@ mod desktop {
     use masonry_winit::app::{AppDriver, MasonryState, MasonryUserEvent, WgpuLimits};
     use winit::application::ApplicationHandler;
     use winit::error::EventLoopError;
-    use winit::event::{ElementState, WindowEvent};
+    use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
     use winit::event_loop::{ActiveEventLoop, ControlFlow};
     use winit::keyboard::{KeyCode, PhysicalKey};
     use xilem::{EventLoop, WindowOptions, Xilem};
@@ -28,6 +28,9 @@ mod desktop {
         #[cfg(target_os = "macos")]
         wheel: Option<super::macos_wheel::RacingWheel>,
         shift_held: bool,
+        cursor_pos_logical: Option<(f64, f64)>,
+        dragging_camera: bool,
+        scale_factor: f64,
     }
 
     impl FrankenraceApp {
@@ -153,6 +156,9 @@ mod desktop {
 
     impl ApplicationHandler<MasonryUserEvent> for FrankenraceApp {
         fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+            if let Some(monitor) = event_loop.primary_monitor() {
+                self.scale_factor = monitor.scale_factor();
+            }
             self.masonry_state
                 .handle_resumed(event_loop, self.app_driver.as_mut());
         }
@@ -192,8 +198,69 @@ mod desktop {
                             wheel.set_active(false);
                         }
                     }
-                    if !focused && let Ok(mut ctrl) = self.control.lock() {
-                        ctrl.input = Default::default();
+                    if !focused {
+                        self.dragging_camera = false;
+                        if let Ok(mut ctrl) = self.control.lock() {
+                            ctrl.input = Default::default();
+                        }
+                    }
+                }
+                WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+                    self.scale_factor = (*scale_factor).max(0.5);
+                }
+                WindowEvent::CursorMoved { position, .. } => {
+                    let lx = position.x / self.scale_factor.max(0.5);
+                    let ly = position.y / self.scale_factor.max(0.5);
+                    if let Some((px, py)) = self.cursor_pos_logical
+                        && self.dragging_camera
+                        && let Ok(mut ctrl) = self.control.lock()
+                    {
+                        if ctrl.lab_drag_enabled {
+                            ctrl.cam_drag_dx += (lx - px) as f32;
+                            ctrl.cam_drag_dy += (ly - py) as f32;
+                        } else {
+                            self.dragging_camera = false;
+                        }
+                    }
+                    self.cursor_pos_logical = Some((lx, ly));
+                }
+                WindowEvent::CursorLeft { .. } => {
+                    self.dragging_camera = false;
+                    self.cursor_pos_logical = None;
+                }
+                WindowEvent::MouseInput {
+                    state,
+                    button: MouseButton::Left,
+                    ..
+                } => {
+                    if *state == ElementState::Pressed {
+                        if let Some((lx, ly)) = self.cursor_pos_logical
+                            && let Ok(ctrl) = self.control.lock()
+                        {
+                            let (sw, sh) = ctrl.stage_bounds_px;
+                            self.dragging_camera =
+                                ctrl.lab_drag_enabled && lx >= 0.0 && ly >= 0.0 && lx <= sw && ly <= sh;
+                        }
+                    } else {
+                        self.dragging_camera = false;
+                    }
+                }
+                WindowEvent::MouseWheel { delta, .. } => {
+                    let scroll = match delta {
+                        MouseScrollDelta::LineDelta(_dx, dy) => *dy,
+                        MouseScrollDelta::PixelDelta(pos) => {
+                            (pos.y / (32.0 * self.scale_factor.max(0.5))) as f32
+                        }
+                    };
+                    if scroll.abs() > 1e-4
+                        && let Some((lx, ly)) = self.cursor_pos_logical
+                        && let Ok(mut ctrl) = self.control.lock()
+                    {
+                        let (sw, sh) = ctrl.stage_bounds_px;
+                        if ctrl.lab_drag_enabled && lx >= 0.0 && ly >= 0.0 && lx <= sw && ly <= sh
+                        {
+                            ctrl.cam_scroll_delta += scroll;
+                        }
                     }
                 }
                 WindowEvent::KeyboardInput {
@@ -312,6 +379,9 @@ mod desktop {
             #[cfg(target_os = "macos")]
             wheel: super::macos_wheel::RacingWheel::new(),
             shift_held: false,
+            cursor_pos_logical: None,
+            dragging_camera: false,
+            scale_factor: 1.0,
         };
         event_loop.run_app(&mut app)
     }

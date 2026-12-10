@@ -631,7 +631,6 @@ pub fn build_procedural_car(car: &CarSnapshot3d) -> BakedCar3d {
     });
 
     // ---- Nodes 1..=4: 4 Wheel Hubs (centered at [0,0,0] for spin/steer/camber!) ----
-    let wheel_count = if car.is_motorcycle { 2 } else { 4 };
     for w_i in 0..4 {
         let w = car.wheels[w_i];
         let first = mb.indices.len() as u32;
@@ -663,7 +662,7 @@ pub fn build_procedural_car(car: &CarSnapshot3d) -> BakedCar3d {
     for w_i in 0..4 {
         let w = car.wheels[w_i];
         let first = mb.indices.len() as u32;
-        if w_i < wheel_count || !car.is_motorcycle {
+        if !car.is_motorcycle || w_i == 0 || w_i == 2 {
             let is_right = w_i == 1 || w_i == 3;
             build_caliper_node(
                 &mut mb,

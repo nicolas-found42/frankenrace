@@ -155,6 +155,7 @@ fn capture_and_clock_card(state: &AppState) -> impl WidgetView<AppState> + use<>
                 .flex(1.0),
                 text_button("Reset [3]", |state: &mut AppState| {
                     state.sim.reset_active_lab_item();
+                    state.visual3d.snap_interpolation();
                 })
                 .flex(1.0),
             ))
@@ -282,6 +283,7 @@ fn scenarios_and_spots_card(state: &AppState) -> impl WidgetView<AppState> + use
             };
             text_button(title, move |state: &mut AppState| {
                 state.sim.start_lab_scenario(&id);
+                state.visual3d.snap_interpolation();
             })
             .disabled(is_active)
         })
@@ -301,6 +303,7 @@ fn scenarios_and_spots_card(state: &AppState) -> impl WidgetView<AppState> + use
             };
             text_button(title, move |state: &mut AppState| {
                 state.sim.start_lab_spot(&id);
+                state.visual3d.snap_interpolation();
             })
             .disabled(is_active)
         })
@@ -332,10 +335,12 @@ fn scenarios_and_spots_card(state: &AppState) -> impl WidgetView<AppState> + use
             flex_row((
                 text_button("Prev [Sh+8]", |state: &mut AppState| {
                     state.sim.cycle_lab_item(-1);
+                    state.visual3d.snap_interpolation();
                 })
                 .flex(1.0),
                 text_button("Next [8]", |state: &mut AppState| {
                     state.sim.cycle_lab_item(1);
+                    state.visual3d.snap_interpolation();
                 })
                 .flex(1.0),
                 text_button("Save Spot [7]", |state: &mut AppState| {
@@ -554,6 +559,7 @@ pub fn lab_bottom_bar(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .flex(1.0),
             text_button("[3] Reset", |s: &mut AppState| {
                 s.sim.reset_active_lab_item();
+                s.visual3d.snap_interpolation();
             })
             .flex(1.0),
             text_button(
@@ -578,6 +584,7 @@ pub fn lab_bottom_bar(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .flex(1.0),
             text_button("[8] Next", |s: &mut AppState| {
                 s.sim.cycle_lab_item(1);
+                s.visual3d.snap_interpolation();
             })
             .flex(1.0),
         ))

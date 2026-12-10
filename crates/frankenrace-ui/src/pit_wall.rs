@@ -1233,6 +1233,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
                         state.sim.reset_race();
                         state.sim.start_from_grid();
                     }
+                    state.visual3d.snap_interpolation();
                 })
                 .flex(1.0),
             ))
