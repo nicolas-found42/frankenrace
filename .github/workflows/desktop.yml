@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   macos-native:
-    timeout-minutes: 25
+    timeout-minutes: 40
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

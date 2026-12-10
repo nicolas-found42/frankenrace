@@ -22,6 +22,8 @@ use std::{
     f64::consts::{FRAC_PI_2, TAU},
     fs::File,
     io::{BufWriter, Write},
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
 };
 
 use vehicle_test_references::{
@@ -1108,10 +1110,48 @@ fn main() -> Result<(), Box<dyn Error>> {
     initial.x = 0.0;
     initial.y = 0.0;
     initial.angle = 0.0;
-    let reports = ids
-        .iter()
-        .map(|id| run(id, &initial, options, &mut trace))
-        .collect::<Result<Vec<_>, _>>()?;
+    let reports = if trace.is_none() && ids.len() > 1 {
+        let workers = thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1)
+            .min(ids.len());
+        let next = AtomicUsize::new(0);
+        let mut ordered: Vec<Option<Result<Report<'static>, String>>> =
+            (0..ids.len()).map(|_| None).collect();
+        thread::scope(|scope| {
+            let handles: Vec<_> = (0..workers)
+                .map(|_| {
+                    scope.spawn(|| {
+                        let mut local = Vec::new();
+                        loop {
+                            let i = next.fetch_add(1, Ordering::Relaxed);
+                            if i >= ids.len() {
+                                break;
+                            }
+                            let res = run(&ids[i], &initial, options, &mut None)
+                                .map_err(|err| err.to_string());
+                            local.push((i, res));
+                        }
+                        local
+                    })
+                })
+                .collect();
+            for handle in handles {
+                for (i, res) in handle.join().expect("vehicle_test worker thread panicked") {
+                    ordered[i] = Some(res);
+                }
+            }
+        });
+        ordered
+            .into_iter()
+            .map(|slot| slot.expect("every vehicle index was processed"))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(Box::<dyn Error>::from)?
+    } else {
+        ids.iter()
+            .map(|id| run(id, &initial, options, &mut trace))
+            .collect::<Result<Vec<_>, _>>()?
+    };
     if let Some(writer) = &mut trace {
         writer.flush()?;
     }
