@@ -1075,6 +1075,324 @@ fn draw_assist_stencil<S: PaintSink + ?Sized>(
     );
 }
 
+const STEER_VISUAL_LOCK_DEG: f64 = 270.0;
+
+/// Maps normalized `player.steer` (`[-1, +1]`, positive = right turn per `input.right - input.left`)
+/// to screen-space wheel angle in radians (positive = clockwise right, negative = CCW left).
+fn steer_wheel_rotation_rad(steer: f64) -> f64 {
+    steer.clamp(-1.0, 1.0) * STEER_VISUAL_LOCK_DEG.to_radians()
+}
+
+/// Formats normalized steering input into the compact VFD readout (`0° CTR`, `L 135°`, `R 210°`).
+fn format_steer_readout(steer: f64) -> String {
+    let clamped = steer.clamp(-1.0, 1.0);
+    let deg = (clamped.abs() * STEER_VISUAL_LOCK_DEG).round() as i32;
+    if deg <= 2 {
+        "0° CTR".to_string()
+    } else if clamped < 0.0 {
+        format!("L {deg}°")
+    } else {
+        format!("R {deg}°")
+    }
+}
+
+/// Renders the Left-Dock Satellite Steering Pod (88x134 scaled) beside the tachometer housing.
+#[allow(clippy::too_many_arguments)]
+fn draw_steering_pod<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    font_cx: &mut FontContext,
+    layout_cx: &mut LayoutContext<BrushIndex>,
+    pod_x: f64,
+    pod_y: f64,
+    pod_w: f64,
+    pod_h: f64,
+    sc: f64,
+    sc_f: f32,
+    steer: f64,
+) {
+    let clamped = steer.clamp(-1.0, 1.0);
+    let abs_steer = clamped.abs();
+    let near_lock = abs_steer >= 0.80;
+    let accent = if near_lock { TELEM_REDLINE } else { ACCENT_AMBER };
+
+    draw_chamfered_plate(
+        painter,
+        pod_x,
+        pod_y,
+        pod_w,
+        pod_h,
+        11.0 * sc,
+        Color::from_rgba8(14, 16, 20, 244),
+        Color::from_rgba8(255, 255, 255, 48),
+        Color::from_rgba8(0, 0, 0, 235),
+        true,
+    );
+
+    // Matching top-left amber telemetry keyline notch
+    painter
+        .fill(
+            Rect::new(pod_x + 12.0 * sc, pod_y + 1.0, pod_x + 42.0 * sc, pod_y + 3.0),
+            ACCENT_AMBER,
+        )
+        .draw();
+
+    let cx = pod_x + pod_w * 0.5;
+    let cy = pod_y + 56.0 * sc;
+
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        "STEER",
+        cx,
+        pod_y + 13.0 * sc,
+        8.0 * sc_f,
+        FontWeight::EXTRA_BOLD,
+        TEXT_SECONDARY,
+        TextAlign::Center,
+        FontKind::Mono,
+    );
+
+    // Recessed circular dial dish
+    let dish_r = 34.0 * sc;
+    painter
+        .fill(Circle::new((cx, cy), dish_r), Color::from_rgb8(0x0b, 0x0d, 0x10))
+        .draw();
+    painter
+        .stroke(
+            Circle::new((cx, cy), dish_r),
+            &Stroke::new(1.2 * sc),
+            Color::from_rgba8(200, 214, 232, 55),
+        )
+        .draw();
+
+    // 270° bidirectional lock-sweep track + end ticks + 12-o'clock TDC pip
+    let arc_r = 31.2 * sc;
+    painter
+        .stroke(
+            Arc::new(
+                Point::new(cx, cy),
+                Vec2::new(arc_r, arc_r),
+                0.75 * PI,
+                1.5 * PI,
+                0.0,
+            ),
+            &Stroke::new(3.0 * sc).with_caps(Cap::Butt),
+            Color::from_rgba8(48, 55, 68, 215),
+        )
+        .draw();
+    for deg in [135.0_f64, 45.0] {
+        let a = deg.to_radians();
+        let (sa, ca) = a.sin_cos();
+        painter
+            .stroke(
+                Line::new(
+                    (cx + ca * (arc_r - 2.0 * sc), cy + sa * (arc_r - 2.0 * sc)),
+                    (cx + ca * (arc_r + 2.2 * sc), cy + sa * (arc_r + 2.2 * sc)),
+                ),
+                &Stroke::new(1.2 * sc),
+                Color::from_rgba8(140, 154, 174, 170),
+            )
+            .draw();
+    }
+    if abs_steer > 0.01 {
+        let sweep = clamped * (0.75 * PI);
+        painter
+            .stroke(
+                Arc::new(
+                    Point::new(cx, cy),
+                    Vec2::new(arc_r, arc_r),
+                    -0.5 * PI,
+                    sweep,
+                    0.0,
+                ),
+                &Stroke::new(3.0 * sc).with_caps(Cap::Butt),
+                accent,
+            )
+            .draw();
+    }
+    painter
+        .stroke(
+            Line::new(
+                (cx, cy - arc_r - 2.2 * sc),
+                (cx, cy - arc_r + 2.6 * sc),
+            ),
+            &Stroke::new(1.4 * sc),
+            TEXT_PRIMARY,
+        )
+        .draw();
+
+    // Sculpted 3-spoke motorsport wheel rotated by live steering angle
+    let rot = steer_wheel_rotation_rad(steer);
+    let (sr, cr) = rot.sin_cos();
+    let rot_pt = |lx: f64, ly: f64| -> (f64, f64) { (cx + lx * cr - ly * sr, cy + lx * sr + ly * cr) };
+    let wheel_r = 25.0 * sc;
+    let rim_w = 5.0 * sc;
+
+    // Wheel drop shadow
+    painter
+        .stroke(
+            Circle::new((cx, cy + 1.5 * sc), wheel_r),
+            &Stroke::new(rim_w + 1.5 * sc),
+            Color::from_rgba8(0, 0, 0, 150),
+        )
+        .draw();
+
+    // Brushed titanium 3-spoke Y-frame (left, right, bottom)
+    let rim_inner = wheel_r - rim_w * 0.35;
+    let spokes: [[(f64, f64); 4]; 3] = [
+        [
+            (-rim_inner, -wheel_r * 0.14),
+            (-wheel_r * 0.22, -wheel_r * 0.19),
+            (-wheel_r * 0.22, wheel_r * 0.19),
+            (-rim_inner, wheel_r * 0.12),
+        ],
+        [
+            (rim_inner, -wheel_r * 0.14),
+            (wheel_r * 0.22, -wheel_r * 0.19),
+            (wheel_r * 0.22, wheel_r * 0.19),
+            (rim_inner, wheel_r * 0.12),
+        ],
+        [
+            (-wheel_r * 0.19, wheel_r * 0.20),
+            (wheel_r * 0.19, wheel_r * 0.20),
+            (wheel_r * 0.13, rim_inner),
+            (-wheel_r * 0.13, rim_inner),
+        ],
+    ];
+    for pts in spokes {
+        let mut poly = BezPath::new();
+        poly.move_to(rot_pt(pts[0].0, pts[0].1));
+        for p in &pts[1..] {
+            poly.line_to(rot_pt(p.0, p.1));
+        }
+        poly.close_path();
+        painter.fill(&poly, Color::from_rgb8(0x2e, 0x34, 0x3e)).draw();
+        painter
+            .stroke(&poly, &Stroke::new(0.8 * sc), Color::from_rgb8(0x16, 0x19, 0x1f))
+            .draw();
+        painter
+            .stroke(
+                Line::new(rot_pt(pts[0].0, pts[0].1), rot_pt(pts[1].0, pts[1].1)),
+                &Stroke::new(0.9 * sc),
+                Color::from_rgb8(0x5c, 0x66, 0x78),
+            )
+            .draw();
+    }
+
+    // Layered cylindrical leather rim
+    painter
+        .stroke(
+            Circle::new((cx, cy), wheel_r),
+            &Stroke::new(rim_w),
+            Color::from_rgb8(0x12, 0x15, 0x1a),
+        )
+        .draw();
+    painter
+        .stroke(
+            Circle::new((cx, cy), wheel_r - rim_w * 0.08),
+            &Stroke::new(rim_w * 0.68),
+            Color::from_rgb8(0x36, 0x3c, 0x46),
+        )
+        .draw();
+    painter
+        .stroke(
+            Circle::new((cx, cy), wheel_r - rim_w * 0.18),
+            &Stroke::new(rim_w * 0.24),
+            Color::from_rgba8(96, 106, 122, 185),
+        )
+        .draw();
+
+    // 10 & 2 o'clock grip bolsters
+    let bolster_r = wheel_r - rim_w * 0.12;
+    let bolster_sweep = 22.0_f64.to_radians();
+    for local_start in [-156.0_f64, -46.0] {
+        painter
+            .stroke(
+                Arc::new(
+                    Point::new(cx, cy),
+                    Vec2::new(bolster_r, bolster_r),
+                    rot + local_start.to_radians(),
+                    bolster_sweep,
+                    0.0,
+                ),
+                &Stroke::new(rim_w * 0.45).with_caps(Cap::Round),
+                Color::from_rgb8(0x48, 0x50, 0x5d),
+            )
+            .draw();
+    }
+
+    // 12 o'clock crimson TDC stripe + GT4-inspired 3/6/9 ice-blue reference bands
+    let r_in = wheel_r - rim_w * 0.48;
+    let r_out = wheel_r + rim_w * 0.48;
+    let draw_rim_band = |painter: &mut Painter<'_, S>, local_a: f64, width: f64, col: Color| {
+        let (sa, ca) = (local_a + rot).sin_cos();
+        painter
+            .stroke(
+                Line::new((cx + ca * r_in, cy + sa * r_in), (cx + ca * r_out, cy + sa * r_out)),
+                &Stroke::new(width).with_caps(Cap::Butt),
+                col,
+            )
+            .draw();
+    };
+    draw_rim_band(painter, -0.5 * PI, 3.2 * sc, TELEM_REDLINE);
+    draw_rim_band(painter, -0.5 * PI, 1.1 * sc, Color::from_rgba8(255, 145, 150, 220));
+    let band_blue = Color::from_rgb8(0x82, 0xb2, 0xee);
+    draw_rim_band(painter, 0.0, 2.0 * sc, band_blue);
+    draw_rim_band(painter, 0.5 * PI, 2.0 * sc, band_blue);
+    draw_rim_band(painter, PI, 2.0 * sc, band_blue);
+
+    // Center horn boss & amber alignment pin
+    let hub_r = 8.0 * sc;
+    painter
+        .fill(Circle::new((cx, cy), hub_r), Color::from_rgb8(0x16, 0x19, 0x1f))
+        .draw();
+    painter
+        .stroke(
+            Circle::new((cx, cy), hub_r),
+            &Stroke::new(1.1 * sc),
+            Color::from_rgb8(0x6c, 0x78, 0x8a),
+        )
+        .draw();
+    painter
+        .fill(Circle::new((cx, cy), 4.8 * sc), Color::from_rgb8(0x0c, 0x0e, 0x12))
+        .draw();
+    painter.fill(Circle::new((cx, cy), 1.6 * sc), ACCENT_AMBER).draw();
+
+    // Bottom recessed VFD steer angle pill
+    let pill_w = 68.0 * sc;
+    let pill_h = 20.0 * sc;
+    let px0 = cx - pill_w * 0.5;
+    let py0 = pod_y + pod_h - 29.0 * sc;
+    let pill_rect = RoundedRect::new(px0, py0, px0 + pill_w, py0 + pill_h, 3.0 * sc);
+    painter
+        .fill(pill_rect, Color::from_rgb8(0x09, 0x0b, 0x0e))
+        .draw();
+    painter
+        .stroke(pill_rect, &Stroke::new(1.0 * sc), BORDER_HAIRLINE)
+        .draw();
+
+    let readout = format_steer_readout(steer);
+    let readout_col = if abs_steer * STEER_VISUAL_LOCK_DEG <= 2.0 {
+        TEXT_MUTED
+    } else {
+        accent
+    };
+    draw_text(
+        painter,
+        font_cx,
+        layout_cx,
+        &readout,
+        cx,
+        py0 + pill_h * 0.5 + 3.2 * sc,
+        9.8 * sc_f,
+        FontWeight::EXTRA_BOLD,
+        readout_col,
+        TextAlign::Center,
+        FontKind::Mono,
+    );
+}
+
 fn draw_unified_cluster<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
     font_cx: &mut FontContext,
@@ -1097,6 +1415,25 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     } else {
         vh - cl_h - 40.0
     };
+
+    // Option A: Left-Dock Satellite Steering Pod (88x134 docked 6px left of Brake bar)
+    let pod_w = (88.0 * sc).round();
+    let pod_gap = (6.0 * sc).round();
+    let pod_x = cl_x - pod_gap - pod_w;
+    if pod_x >= 8.0 {
+        draw_steering_pod(
+            painter,
+            font_cx,
+            layout_cx,
+            pod_x,
+            cl_y,
+            pod_w,
+            cl_h,
+            sc,
+            sc_f,
+            player.steer,
+        );
+    }
 
     draw_chamfered_plate(
         painter,
@@ -2180,6 +2517,28 @@ mod tests {
         assert!(
             garage_scene.commands().len() < hidden_tach_lab.commands().len(),
             "Garage mode suppresses corner HUD and keeps only keycap strip"
+        );
+    }
+
+    #[test]
+    fn steering_pod_readout_and_rotation_match_sim_sign_convention() {
+        assert_eq!(format_steer_readout(0.0), "0° CTR");
+        assert_eq!(format_steer_readout(0.005), "0° CTR");
+        // Negative steer turns left (input.left) => L readout & CCW screen rotation (negative rad)
+        assert_eq!(format_steer_readout(-0.5), "L 135°");
+        assert_eq!(format_steer_readout(-1.8), "L 270°");
+        // Positive steer turns right (input.right) => R readout & CW screen rotation (positive rad)
+        assert_eq!(format_steer_readout(0.5), "R 135°");
+        assert_eq!(format_steer_readout(1.8), "R 270°");
+
+        assert!(steer_wheel_rotation_rad(0.0).abs() < 1e-9);
+        assert!(steer_wheel_rotation_rad(-0.5) < 0.0);
+        assert!(steer_wheel_rotation_rad(0.5) > 0.0);
+        assert!(
+            (steer_wheel_rotation_rad(-1.0) + 270.0_f64.to_radians()).abs() < 1e-9
+        );
+        assert!(
+            (steer_wheel_rotation_rad(2.0) - 270.0_f64.to_radians()).abs() < 1e-9
         );
     }
 }

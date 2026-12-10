@@ -241,10 +241,21 @@ fn save_cluster_closeup(
     } else {
         vh - cl_h - 40.0
     };
+    let pod_total = (88.0 * sc).round() + (6.0 * sc).round();
+    let total_w = if cl_x - pod_total >= 8.0 {
+        cl_w + pod_total
+    } else {
+        cl_w
+    };
+    let left_x = if cl_x - pod_total >= 8.0 {
+        cl_x - pod_total
+    } else {
+        cl_x
+    };
     let pad = 12.0;
-    let x0 = (cl_x - pad).max(0.0).floor() as u32;
+    let x0 = (left_x - pad).max(0.0).floor() as u32;
     let y0 = (cl_y - pad).max(0.0).floor() as u32;
-    let cw = ((cl_w + pad * 2.0).ceil() as u32).min(1360 - x0);
+    let cw = ((total_w + pad * 2.0).ceil() as u32).min(1360 - x0);
     let ch = ((cl_h + pad * 2.0).ceil() as u32).min(820 - y0);
     let cropped = image::imageops::crop_imm(&full, x0, y0, cw, ch).to_image();
     let zoomed = image::imageops::resize(
