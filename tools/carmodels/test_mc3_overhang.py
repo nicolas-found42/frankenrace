@@ -51,7 +51,7 @@ class StockOverhangs(unittest.TestCase):
             },
         )
         generated = receipt["donor_fractions"]
-        self.assertEqual(len(generated), 53)
+        self.assertEqual(len(generated), 66)
         self.assertEqual(generated.keys(), receipt["admitted_geometry"].keys())
         for ident, row in receipt["admitted_geometry"].items():
             with self.subTest(ident=ident):
