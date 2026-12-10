@@ -268,7 +268,13 @@ mod desktop {
                     is_synthetic: false,
                     ..
                 } => {
-                    if let PhysicalKey::Code(code) = key_ev.physical_key
+                    let text_input_focused = self.masonry_state.roots().any(|root| {
+                        root.focused_widget()
+                            .and_then(|id| root.get_widget(id))
+                            .is_some_and(|w| w.downcast::<masonry::widgets::TextInput>().is_some())
+                    });
+                    if !text_input_focused
+                        && let PhysicalKey::Code(code) = key_ev.physical_key
                         && self.handle_key(code, key_ev.state, key_ev.repeat)
                     {
                         return;

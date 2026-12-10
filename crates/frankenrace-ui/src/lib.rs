@@ -27,7 +27,10 @@ use crate::lab_panel::lab_bottom_bar;
 use crate::overlays::{grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay};
 use crate::pit_wall::pit_wall_rail;
 
-pub use state::{AppState, KeyCommand, PitTab, SharedControl};
+pub use state::{
+    AppState, GarageSubTab, KeyCommand, LAB_DOCK_HEIGHT_PX, LabScenarioFilter, PIT_WALL_WIDTH_PX,
+    PitTab, SharedControl,
+};
 
 pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
     let grid = grid_sheet_overlay(state);

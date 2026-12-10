@@ -7,9 +7,12 @@ use frankenrace_render::RenderResources;
 use frankenrace_render3d::{LabVideoEncoder, Visual3dTracker, shared_stage_3d};
 use frankenrace_sim::{
     CityFilter, GameFilter, InputState, LAB_FIXED_DT, LAB_MAX_TICKS_PER_FRAME, LabEvent,
-    RenderTimingRecord, WeekendSim, all_scenarios, recordings_root_dir,
+    RenderTimingRecord, ScenarioKind, WeekendSim, all_scenarios, recordings_root_dir,
 };
 use masonry::peniko::{Blob, ImageAlphaType, ImageBrush, ImageData, ImageFormat};
+
+pub const PIT_WALL_WIDTH_PX: f64 = 368.0;
+pub const LAB_DOCK_HEIGHT_PX: f64 = 44.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
@@ -47,6 +50,87 @@ pub enum PitTab {
     Lab,
     Garage,
     Race,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LabScenarioFilter {
+    All,
+    Suspension,
+    Handling,
+    AccelBrake,
+    Spots,
+}
+
+impl LabScenarioFilter {
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Self::All => "All",
+            Self::Suspension => "Susp",
+            Self::Handling => "Handle",
+            Self::AccelBrake => "Accel",
+            Self::Spots => "Spots",
+        }
+    }
+
+    pub fn matches_kind(self, kind: ScenarioKind) -> bool {
+        match self {
+            Self::All => true,
+            Self::Spots => false,
+            Self::Suspension => matches!(
+                kind,
+                ScenarioKind::SuspChirpSweep60
+                    | ScenarioKind::SuspWashboard35
+                    | ScenarioKind::SuspSpeedHumps30
+                    | ScenarioKind::SuspTwistDitch10
+                    | ScenarioKind::SuspWashboardBrake80
+                    | ScenarioKind::CurbJumpBump
+                    | ScenarioKind::LowSpeed120mmKerbClimb
+                    | ScenarioKind::TwoWheelOff76mmDropoff
+                    | ScenarioKind::Wet8mmAquaplaningTrough
+                    | ScenarioKind::Fmvss135HillHoldStart
+            ),
+            Self::Handling => matches!(
+                kind,
+                ScenarioKind::StepSteer80
+                    | ScenarioKind::SineSteerSweep
+                    | ScenarioKind::LiftOffAndBrakeInTurn
+                    | ScenarioKind::Fmvss126SineWithDwell
+                    | ScenarioKind::NhtsaFishhook
+                    | ScenarioKind::NhtsaJTurn
+                    | ScenarioKind::Iso7975BrakeInTurnMatrix
+                    | ScenarioKind::Iso9816PowerOffInTurn
+                    | ScenarioKind::Iso13674OnCentreWeave
+                    | ScenarioKind::ThrottleOnInTurn
+                    | ScenarioKind::Handbrake180Spin
+                    | ScenarioKind::TrailBrakingEntry
+                    | ScenarioKind::SkidpadR40
+                    | ScenarioKind::LaneChangeIso3888_2
+                    | ScenarioKind::Slalom18m30m
+                    | ScenarioKind::Iso12021CrosswindImpulse
+            ),
+            Self::AccelBrake => matches!(
+                kind,
+                ScenarioKind::Coastdown
+                    | ScenarioKind::LaunchAndQuarterMile
+                    | ScenarioKind::CalLaunch402m
+                    | ScenarioKind::Brake100To0AbsToggle
+                    | ScenarioKind::ReverseSlalomBrake
+                    | ScenarioKind::TopSpeedVmax
+                    | ScenarioKind::GearShiftTransient
+                    | ScenarioKind::TireThermalBrakeSnubs
+                    | ScenarioKind::SurfaceTransitionSplitMu
+                    | ScenarioKind::BarrierImpact
+                    | ScenarioKind::CarToCarMpdbAemdb
+            ),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GarageSubTab {
+    Catalog,
+    Tuning,
+    Showroom,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -228,10 +312,18 @@ pub struct AppState {
     pub garage_filter: GameFilter,
     pub garage_query: String,
     pub garage_page: usize,
+    pub garage_subtab: GarageSubTab,
+    pub lab_scenario_filter: LabScenarioFilter,
+    pub lab_scenario_query: String,
+    pub lab_open_telemetry: bool,
+    pub lab_open_camera: bool,
+    pub lab_open_map: bool,
+    pub lab_open_inspector: bool,
     pub open_drills: bool,
     pub open_laps: bool,
     pub open_consistency: bool,
     pub open_season: bool,
+    pub open_race_workshop: bool,
     pub selected_diary_hit: usize,
     pub frame_counter: u64,
     pub capture_encoder: Option<Arc<Mutex<LabVideoEncoder>>>,
@@ -268,10 +360,18 @@ impl AppState {
             garage_filter: GameFilter::All,
             garage_query: String::new(),
             garage_page: 0,
+            garage_subtab: GarageSubTab::Catalog,
+            lab_scenario_filter: LabScenarioFilter::All,
+            lab_scenario_query: String::new(),
+            lab_open_telemetry: true,
+            lab_open_camera: false,
+            lab_open_map: false,
+            lab_open_inspector: false,
             open_drills: false,
             open_laps: false,
             open_consistency: false,
             open_season: false,
+            open_race_workshop: false,
             selected_diary_hit: 0,
             frame_counter: 0,
             capture_encoder: None,
@@ -610,12 +710,12 @@ impl AppState {
 
         // Publish immutable 3D render snapshot for shared-device `FrankenraceRenderer`
         let stage_frac = if self.pit_wall_open {
-            let total = (vw + 348.0).max(640.0);
+            let total = (vw + PIT_WALL_WIDTH_PX).max(640.0);
             [0.0, (vw / total).clamp(0.4, 0.92) as f32]
         } else {
             [0.0, 1.0]
         };
-        let showroom_slot = if self.pit_wall_open && self.active_tab == PitTab::Garage {
+        let showroom_slot = if self.active_tab == PitTab::Garage {
             Some(self.garage_slot)
         } else {
             None
@@ -672,6 +772,23 @@ impl AppState {
 
     pub fn lab_scenario_count_m1(&self) -> usize {
         all_scenarios().into_iter().filter(|s| s.milestone == 1).count()
+    }
+
+    pub fn open_recordings_folder(&mut self) {
+        let dir = self
+            .quick_inspector
+            .session_dir
+            .clone()
+            .unwrap_or_else(recordings_root_dir);
+        let _ = fs::create_dir_all(&dir);
+        #[cfg(target_os = "macos")]
+        {
+            if let Err(e) = std::process::Command::new("open").arg(&dir).spawn() {
+                self.lab_status_msg = Some(format!("Open folder failed: {e}"));
+            } else {
+                self.lab_status_msg = Some(format!("Opened {}", dir.display()));
+            }
+        }
     }
 
     pub fn export_season_file(&mut self) {
