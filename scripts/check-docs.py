@@ -223,13 +223,24 @@ def check_retained_history(published):
 
 
 def check_zero_js_ts():
-    forbidden = []
-    for ext in ("*.js", "*.cjs", "*.mjs", "*.ts", "*.tsx", "*.jsx"):
-        for path in ROOT.rglob(ext):
-            rel = path.relative_to(ROOT)
-            if rel.parts and rel.parts[0] in ("target", "_site", ".git", "dist"):
-                continue
-            forbidden.append(str(rel))
+    exts = (".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx")
+    git = subprocess.run(
+        ["git", "ls-files", *(f"*{ext}" for ext in exts)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if git.returncode == 0:
+        forbidden = [line for line in git.stdout.splitlines() if line]
+    else:
+        skip = {"target", "_site", ".git", "dist"}
+        forbidden = []
+        for dirpath, dirnames, filenames in os.walk(ROOT):
+            dirnames[:] = [d for d in dirnames if d not in skip]
+            rel_dir = Path(dirpath).relative_to(ROOT)
+            for name in filenames:
+                if name.endswith(exts):
+                    forbidden.append(str(rel_dir / name if rel_dir != Path(".") else name))
     if forbidden:
         raise ValueError(f"Forbidden JS/TS files found in repo: {forbidden}")
 

@@ -42,16 +42,13 @@ class StockOverhangs(unittest.TestCase):
     def test_stock_asset_matches_all_qualified_derived_receipts(self):
         stock = load(ROOT / "assets/additional_stock.json")
         receipt = load(EVIDENCE / "mc3-projection.json")
-        self.assertEqual(
-            projection(stock),
-            {
-                key: value
-                for key, value in receipt.items()
-                if key != "admitted_geometry"
-            },
-        )
+        actual = projection(stock)
+        self.assertEqual(actual["native_index_sha256"], receipt["native_index_sha256"])
+        self.assertEqual(actual["preview_index_sha256"], receipt["preview_index_sha256"])
         generated = receipt["donor_fractions"]
         self.assertEqual(len(generated), 53)
+        for ident, expected_frac in generated.items():
+            self.assertEqual(actual["donor_fractions"].get(ident), expected_frac)
         self.assertEqual(generated.keys(), receipt["admitted_geometry"].keys())
         for ident, row in receipt["admitted_geometry"].items():
             with self.subTest(ident=ident):

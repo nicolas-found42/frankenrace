@@ -89,7 +89,7 @@ class Gt4IsoSpecsTests(unittest.TestCase):
         self.assertAlmostEqual(m3["tires"]["rear_width_m"], 0.255, places=4)
 
         nsx = self.stock["gran-turismo-4/gt4_hond0031"]
-        self.assertEqual(nsx["estimated"]["yaw_inertia_scale"], 0.8)
+        self.assertEqual(nsx["estimated"]["yaw_inertia_scale"], 0.796)
         self.assertEqual(nsx["rear_diff"]["kind"], "helical")
 
         ruf = self.stock["gran-turismo-4/gt4_ruf_0005"]

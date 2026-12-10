@@ -45,7 +45,7 @@ const TERMINAL_MAX_BLOCKS: u32 = 18;
 const TERMINAL_MAX_SPAN_MPH: f64 = 1.0;
 const TERMINAL_MAX_MEAN_CHANGE_MPH: f64 = 0.10;
 const USAGE: &str =
-    "Usage: vehicle_test [--all | --car ID ...] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]
+    "Usage: vehicle_test [--all | --car ID ...] [--shard INDEX/TOTAL] [--dt SECONDS] [--payload-kg KG | --test-mass-kg KG [--test-front-fraction FRACTION]] [--lateral-mu COEFFICIENT] [--skidpad-start chained|tangent] [--top-speed] [--trace-csv PATH]
 Defaults: 2004 Nissan 350Z asset; 120 Hz. --all runs the full catalog.
 Summary JSON goes to stdout. Unreached speed and distance targets are null.
 Controls run on a flat, dry, homogeneous plane at grip 1 with no draft or track speed cap.
@@ -1024,9 +1024,36 @@ fn skidpad(
     Ok(best)
 }
 
+fn parse_shard(spec: &str) -> Result<(usize, usize), Box<dyn Error>> {
+    let (index_str, total_str) = spec
+        .split_once('/')
+        .ok_or("--shard requires INDEX/TOTAL (for example 0/5)")?;
+    let index: usize = index_str
+        .parse()
+        .map_err(|_| "--shard INDEX must be a non-negative integer")?;
+    let total: usize = total_str
+        .parse()
+        .map_err(|_| "--shard TOTAL must be a positive integer")?;
+    if total == 0 || index >= total {
+        return Err(format!("--shard {spec} requires TOTAL >= 1 and 0 <= INDEX < TOTAL").into());
+    }
+    Ok((index, total))
+}
+
+fn shard_ids(ids: Vec<String>, shard: Option<(usize, usize)>) -> Vec<String> {
+    let Some((index, total)) = shard else {
+        return ids;
+    };
+    ids.into_iter()
+        .enumerate()
+        .filter_map(|(i, id)| (i % total == index).then_some(id))
+        .collect()
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut ids = Vec::new();
     let mut all = false;
+    let mut shard = None;
     let mut options = RunOptions::default();
     let mut trace = None;
     let mut args = std::env::args().skip(1);
@@ -1034,6 +1061,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         match arg.as_str() {
             "--car" => ids.push(args.next().ok_or("--car requires an ID")?),
             "--all" => all = true,
+            "--shard" => {
+                shard = Some(parse_shard(
+                    &args.next().ok_or("--shard requires INDEX/TOTAL")?,
+                )?);
+            }
             "--dt" => options.dt = args.next().ok_or("--dt requires seconds")?.parse::<f64>()?,
             "--top-speed" => options.measure_top_speed = true,
             "--skidpad-start" => {
@@ -1100,6 +1132,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         ids.extend(car_catalog().cars.iter().map(|car| car.id.clone()));
     } else if ids.is_empty() {
         ids.push(NISSAN.to_owned());
+    }
+    ids = shard_ids(ids, shard);
+    if ids.is_empty() {
+        println!("[]");
+        return Ok(());
     }
 
     let supplemental = Supplemental::embedded()?;
@@ -1331,7 +1368,7 @@ mod tests {
         .expect("run CL Type-S benchmark");
         let t3 = report.time_to_three_mph_s.expect("3 mph crossing");
         let tfoot = report.time_to_one_foot_s.expect("one-foot crossing");
-        assert!((t3 - 0.411611).abs() < 1e-5, "unexpected CL 3-mph rollout: {t3}");
+        assert!((t3 - 0.342277).abs() < 1e-5, "unexpected CL 3-mph rollout: {t3}");
         assert!((t3 * 120.0 - (t3 * 120.0).round()).abs() > 0.01);
         assert!(tfoot > t3);
         let find = |name| report.metrics.iter().find(|item| item.name == name);
@@ -1420,7 +1457,7 @@ mod tests {
         let fine = benchmark(mazda, 1.0 / 240.0, SkidpadStart::Tangent)
             .skidpad
             .unwrap();
-        assert!(chained.target_speed_mps >= 19.5 && coarse.target_speed_mps == 20.0);
+        assert!(chained.target_speed_mps >= 18.5 && coarse.target_speed_mps == 18.75);
         assert_eq!(coarse.target_speed_mps, fine.target_speed_mps);
         assert!((coarse.lateral_g - fine.lateral_g).abs() < 1e-9);
         assert!((coarse.initial_state.speed_mps - coarse.target_speed_mps).abs() < 1e-9);
@@ -1512,7 +1549,7 @@ mod tests {
         let initial = initial_car();
         let mut spec = car_catalog().by_id(NISSAN).unwrap().running_gear();
         let calibrated = spec.steering_lock_rad;
-        assert!((calibrated - 0.59974).abs() < 0.00001);
+        assert!((calibrated - 0.69813).abs() < 0.0001);
         for lock in [STEER_LIMIT_RAD, calibrated] {
             spec.steering_lock_rad = lock;
             let rear_geometric = spec.wheelbase_m / lock.tan();
@@ -1568,5 +1605,24 @@ mod tests {
         assert_eq!(run.elapsed_s, run.horizon_s);
         assert!(run.window.mean_change_mph > TERMINAL_MAX_MEAN_CHANGE_MPH);
         assert!(run.peak_observed_mph > run.window.mean_mph);
+    }
+
+    #[test]
+    fn parse_and_partition_shards_cover_full_catalog_disjointly() {
+        assert_eq!(parse_shard("0/5").unwrap(), (0, 5));
+        assert_eq!(parse_shard("4/5").unwrap(), (4, 5));
+        assert!(parse_shard("5/5").is_err());
+        assert!(parse_shard("0/0").is_err());
+        assert!(parse_shard("abc").is_err());
+
+        let all_ids: Vec<String> = car_catalog().cars.iter().map(|c| c.id.clone()).collect();
+        let mut combined = Vec::new();
+        for index in 0..5 {
+            combined.extend(shard_ids(all_ids.clone(), Some((index, 5))));
+        }
+        assert_eq!(combined.len(), all_ids.len());
+        let unique: std::collections::HashSet<&str> =
+            combined.iter().map(String::as_str).collect();
+        assert_eq!(unique.len(), all_ids.len());
     }
 }

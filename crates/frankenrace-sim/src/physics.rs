@@ -302,6 +302,7 @@ pub fn create_car(track: &TrackData, def: CarDef, grid_index: usize) -> CarState
 }
 
 /// Samples a 3-point longitudinal tire enveloping kernel (`[-0.09, 0.0, +0.09] m`) on `col`.
+#[allow(clippy::too_many_arguments)]
 fn sample_enveloped_wheel_height(
     col: &crate::WorldCollider,
     wx_m: f64,

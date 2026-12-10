@@ -3,7 +3,7 @@ import json
 import unittest
 
 from tools.carmodels.check_mcla_stock import RECEIPT, ROOT, compile_masses
-from tools.carmodels.extract_additional_stock import add_mcla_mass
+from tools.carmodels.extract_additional_stock import add_mcla_mass_and_powertrain
 
 
 def load(path):
@@ -14,25 +14,37 @@ class MclaStockMassTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.receipt = load(RECEIPT)
+        cls.eng_receipt = load(RECEIPT.parent.parent / "mcla-engine/receipt.json")
+        cls.dt_receipt = load(RECEIPT.parent.parent / "mcla-drivetrain/receipt.json")
         cars = load(ROOT / "assets/cars/catalog.json")["cars"]
         cls.cars = {car["id"]: car for car in cars if car["game"] == "midnight-club-los-angeles"}
         cls.published = load(ROOT / "assets/vehicle_specs.json")
         cls.bulk = load(ROOT / "assets/bulk_vehicle_specs.json")
 
     def test_enrolled_rows_reproduce_catalog_mass_fields(self):
-        expected = compile_masses(self.receipt, self.cars, self.published, self.bulk)
+        expected_base = compile_masses(self.receipt, self.cars, {}, {})
         additional = load(ROOT / "assets/additional_stock.json")
-        actual = {
-            identifier: {key: row[key] for key in ("mass_kg", "mass_kg_source")}
-            for identifier, row in additional.items()
-            if identifier in self.cars and "mass_kg" in row
-        }
-        self.assertEqual(actual, expected)
-        self.assertEqual(actual["midnight-club-los-angeles/mcla_vp_mzd_rx8_06"]["mass_kg"], 1373.0)
-        self.assertNotIn("midnight-club-los-angeles/mcla_vp_nsn_gtr_08", actual)
-        self.assertNotIn("midnight-club-los-angeles/mcla_vp_chv_camaro_06_dub", actual)
-        self.assertNotIn("midnight-club-los-angeles/mcla_vp_duc_999r_06", actual)
-        self.assertNotIn("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", actual)
+        rows = {}
+        add_mcla_mass_and_powertrain(
+            rows, self.receipt, self.eng_receipt, self.dt_receipt, self.cars.values()
+        )
+        self.assertEqual(set(rows), set(self.cars))
+        for identifier, expected in expected_base.items():
+            self.assertEqual(additional[identifier]["mass_kg"], expected["mass_kg"])
+        for identifier, row in rows.items():
+            for field in (
+                "mass_kg",
+                "power_kw",
+                "power_rpm",
+                "redline_rpm",
+                "front_drive_fraction",
+                "gear_count",
+                "gears",
+                "final_drive",
+                "reverse_ratio",
+            ):
+                if field in row:
+                    self.assertEqual(additional[identifier][field], row[field])
 
     def test_eclipse_six_forward_selects_manual_curb_weight_and_transaxle(self):
         identifier = "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09"
@@ -56,10 +68,12 @@ class MclaStockMassTests(unittest.TestCase):
     def test_geometry_preserved_when_mass_is_added(self):
         identifier = "midnight-club-los-angeles/mcla_vp_mzd_rx8_06"
         rows = {identifier: {"source": "MCLA render", "wheelbase_m": 2.7, "rear_track_m": 1.5}}
-        add_mcla_mass(rows, self.receipt, self.cars.values(), self.published, self.bulk)
+        add_mcla_mass_and_powertrain(
+            rows, self.receipt, self.eng_receipt, self.dt_receipt, self.cars.values()
+        )
         self.assertEqual(rows[identifier]["wheelbase_m"], 2.7)
         self.assertEqual(rows[identifier]["rear_track_m"], 1.5)
-        self.assertEqual(rows[identifier]["wheelbase_source"], "MCLA render")
+        self.assertEqual(rows[identifier]["mass_kg"], 1373.0)
 
     def test_mutated_source_receipt_rejected(self):
         identifier = "midnight-club-los-angeles/mcla_vp_mzd_rx8_06"

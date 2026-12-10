@@ -1436,7 +1436,7 @@ fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<
             flex_row((
                 preset_btn("3/4 Front", 0.56, 0.22, 5.6),
                 preset_btn("Side Profile", 1.57, 0.14, 5.8),
-                preset_btn("Rear", 3.14, 0.20, 5.4),
+                preset_btn("Rear", std::f32::consts::PI, 0.20, 5.4),
                 preset_btn("Wheel", 1.15, 0.10, 3.2),
             ))
             .gap(4.px()),

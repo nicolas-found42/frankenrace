@@ -122,6 +122,7 @@ fn draw_skewed_gradient_strip<S: PaintSink + ?Sized>(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_bevel_keycap<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
     font_cx: &mut FontContext,
@@ -172,6 +173,7 @@ fn draw_bevel_keycap<S: PaintSink + ?Sized>(
     key_w + 5.0 + desc_w + 10.0
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_keycap_legend<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
     font_cx: &mut FontContext,
@@ -186,9 +188,7 @@ fn draw_keycap_legend<S: PaintSink + ?Sized>(
         return;
     }
     // Spec: auto-fade smoothly to 0% opacity once speed > 15 km/h (except stationary/paused)
-    let alpha: f32 = if garage_mode || paused_or_countdown {
-        0.95
-    } else if speed_kmh <= 10.0 {
+    let alpha: f32 = if garage_mode || paused_or_countdown || speed_kmh <= 10.0 {
         0.95
     } else if speed_kmh >= 15.0 {
         0.0
@@ -1003,6 +1003,7 @@ fn draw_pedal_bar<S: PaintSink + ?Sized>(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_assist_stencil<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
     font_cx: &mut FontContext,
@@ -1393,6 +1394,7 @@ fn draw_steering_pod<S: PaintSink + ?Sized>(
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_unified_cluster<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
     font_cx: &mut FontContext,
@@ -1951,14 +1953,14 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
 
     // Drop shadow
     painter
-        .fill(&make_needle(1.5 * sc, 2.0 * sc), Color::from_rgba8(0, 0, 0, 165))
+        .fill(make_needle(1.5 * sc, 2.0 * sc), Color::from_rgba8(0, 0, 0, 165))
         .draw();
     let needle_body_col = if near_shift {
         TELEM_REDLINE
     } else {
         ACCENT_AMBER
     };
-    painter.fill(&make_needle(0.0, 0.0), needle_body_col).draw();
+    painter.fill(make_needle(0.0, 0.0), needle_body_col).draw();
     // Fine luminous xenon spine down center of needle
     painter
         .stroke(
