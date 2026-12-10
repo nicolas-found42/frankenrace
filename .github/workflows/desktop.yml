@@ -58,8 +58,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Install Python Pillow dependency
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Install Pillow
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --retries 0 'Pillow==13.0.0'
       - name: Run Python vehicle-spec and receipt checks in parallel
         id: python-checks
         run: python3 scripts/ci-python-checks.py --report "$RUNNER_TEMP/vehicle-spec-results.json"
