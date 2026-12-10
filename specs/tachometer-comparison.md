@@ -30,7 +30,7 @@ Extracted via read-only disc decoders (`scratch/extract_all_donor_ui.py` -> `scr
 
 ## 3. Target Design: Surpassing Every Donor Gauge
 
-To decisively outperform `GT1`, `GT4`, `MC3`, `MCLA`, and `FR2` on quality, creativity, and formatting while preserving the mid-2000s obsidian-amber identity (`specs/ui-spec.md`):
+To decisively outperform `GT1`, `GT4`, `MC3`, `MCLA`, and `FR2` on quality, creativity, and formatting while preserving the mid-2000s obsidian-amber identity:
 
 1. **Non-Overlapping Asymmetric Architecture (`308×134` px; compact `286×124` px `<760px`)**:
    - **Left Bay (`0..186px`)**: Outer chamfered machined housing with double brushed-metal bevel, subtly recessed dark slate dial well, and diagonal glass top-left specular sheen.

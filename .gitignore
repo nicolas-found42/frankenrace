@@ -3,3 +3,4 @@ _site/
 target/
 dist/
 recordings/
+languages/csharp/obj/

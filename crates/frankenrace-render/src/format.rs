@@ -37,7 +37,7 @@ pub const TELEM_OPTIMAL: Color = Color::from_rgb8(0x34, 0xd0, 0x58);
 pub const TELEM_COLD: Color = Color::from_rgb8(0x3b, 0x82, 0xf6);
 pub const TELEM_PURPLE: Color = Color::from_rgb8(0xb8, 0x4d, 0xff);
 
-/// Donor homologation decal colors `(bg, border, fg)` per `specs/ui-spec.md`.
+/// Donor homologation decal colors `(bg, border, fg)`.
 pub fn homologation_colors(game_short: &str) -> (Color, Color, Color) {
     match game_short.trim().to_ascii_uppercase().as_str() {
         "GT4" => (
@@ -267,7 +267,7 @@ pub fn clean_car_title(spec: &CarModelSpec) -> String {
     }
 }
 
-/// Opposing-corner 45° chamfered polygon matching `specs/ui-spec.md` blueprint
+/// Opposing-corner 45° chamfered polygon
 /// `(0,0) -> (w-cut,0) -> (w,cut) -> (w,h) -> (cut,h) -> (0,h-cut)`.
 pub fn chamfer_path(x: f64, y: f64, w: f64, h: f64, cut: f64) -> BezPath {
     let c = cut.min(w * 0.45).min(h * 0.45).max(0.0);

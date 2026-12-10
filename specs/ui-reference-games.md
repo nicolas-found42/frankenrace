@@ -1,6 +1,6 @@
 # Reference Game UI Analysis for Frankenrace
 
-This reference note captures primary design patterns from the four mid-2000s console simulators cited in `specs/ui-spec.md`: **Gran Turismo 4** (PS2, 2004), **Midnight Club 3: DUB Edition** (PS2/Xbox, 2005), **Forza Motorsport 2** (Xbox 360, 2007), and **Enthusia Professional Racing** (PS2, 2005).
+This reference note captures primary design patterns from the four mid-2000s console simulators: **Gran Turismo 4** (PS2, 2004), **Midnight Club 3: DUB Edition** (PS2/Xbox, 2005), **Forza Motorsport 2** (Xbox 360, 2007), and **Enthusia Professional Racing** (PS2, 2005).
 
 ---
 
