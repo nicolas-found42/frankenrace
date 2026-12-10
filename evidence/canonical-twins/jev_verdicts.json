@@ -1,0 +1,2433 @@
+{
+  "source": "TypeSafe Jev jev_classify batches (steps 1635,1645,1646,1647) + body-style/trim audit",
+  "records": [
+    {
+      "id": "ford-racing-2/cobra=>gran-turismo-4/gt4_ford0008",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.22,
+        "reject": 0.78
+      },
+      "confidence": 0.56,
+      "margin": 0.56,
+      "top_probability": 0.78,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "ford-racing-2/focus_fr200=>gran-turismo-4/gt4_fdeu0005",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.22,
+        "reject": 0.78
+      },
+      "confidence": 0.56,
+      "margin": 0.56,
+      "top_probability": 0.78,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "ford-racing-2/focus_svt=>gran-turismo-4/gt4_fdeu0007",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "ford-racing-2/focus_wrc=>gran-turismo-4/gt4_fdeu0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "ford-racing-2/ford_gt=>gran-turismo-4/gt4_ford0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.82,
+        "reject": 0.18
+      },
+      "confidence": 0.64,
+      "margin": 0.6399999999999999,
+      "top_probability": 0.82,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "ford-racing-2/fr500=>gran-turismo-4/gt4_ford0008",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.04,
+        "reject": 0.96
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "ford-racing-2/mach3=>midnight-club-los-angeles/mcla_vp_frd_cobra_04",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.05,
+        "reject": 0.95
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "ford-racing-2/thunderbird_2002=>midnight-club-los-angeles/mcla_vp_frd_mustang_06",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_a_a7r=>gran-turismo-4/gt4_mazd0075",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.2,
+        "reject": 0.8
+      },
+      "confidence": 0.6,
+      "margin": 0.6000000000000001,
+      "top_probability": 0.8,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_a_emn=>gran-turismo-4/gt4_mazd0057",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.38,
+        "reject": 0.62
+      },
+      "confidence": 0.24,
+      "margin": 0.24,
+      "top_probability": 0.62,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ademn=>gran-turismo-4/gt4_mazd0057",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_adgln=>gran-turismo-4/gt4_mazd0057",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_adlxn=>gran-turismo-4/gt4_mazd0057",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.26,
+        "reject": 0.74
+      },
+      "confidence": 0.48,
+      "margin": 0.48,
+      "top_probability": 0.74,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afa7n=>gran-turismo-4/gt4_mazd0007",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.18,
+        "reject": 0.82
+      },
+      "confidence": 0.64,
+      "margin": 0.6399999999999999,
+      "top_probability": 0.82,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afb7n=>gran-turismo-4/gt4_mazd0027",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.35,
+        "reject": 0.65
+      },
+      "confidence": 0.3,
+      "margin": 0.30000000000000004,
+      "top_probability": 0.65,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afc7n=>gran-turismo-4/gt4_mazd0065",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.32,
+        "reject": 0.68
+      },
+      "confidence": 0.36,
+      "margin": 0.36000000000000004,
+      "top_probability": 0.68,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afd7n=>gran-turismo-4/gt4_mazd0024",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.86,
+        "reject": 0.14
+      },
+      "confidence": 0.72,
+      "margin": 0.72,
+      "top_probability": 0.86,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afn7r=>gran-turismo-4/gt4_mazd0075",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.23,
+        "reject": 0.77
+      },
+      "confidence": 0.54,
+      "margin": 0.54,
+      "top_probability": 0.77,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afo7n=>gran-turismo-4/gt4_mazd0076",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afr7n=>gran-turismo-4/gt4_mazd0064",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_afx7n=>gran-turismo-4/gt4_mazd0027",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.41,
+        "reject": 0.59
+      },
+      "confidence": 0.18,
+      "margin": 0.18,
+      "top_probability": 0.59,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_c_30n=>gran-turismo-4/gt4_chev0005",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.54,
+        "reject": 0.46
+      },
+      "confidence": 0.08,
+      "margin": 0.08000000000000002,
+      "top_probability": 0.54,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "1997 Camaro Z28 30th Anniv has identical 212.56kW / F-body Z28 specs to GT4 Z28 '97"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ccamn=>gran-turismo-4/gt4_chev0005",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.88,
+        "reject": 0.12
+      },
+      "confidence": 0.76,
+      "margin": 0.76,
+      "top_probability": 0.88,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ccrcn=>gran-turismo-4/gt4_chev0006",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.49,
+        "reject": 0.51
+      },
+      "confidence": 0.02,
+      "margin": 0.020000000000000018,
+      "top_probability": 0.51,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ccrvn=>gran-turismo-4/gt4_chev0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_d_pgr=>gran-turismo-4/gt4_dodg0002",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_dvpgn=>gran-turismo-4/gt4_dodg0002",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.84,
+        "reject": 0.16
+      },
+      "confidence": 0.68,
+      "margin": 0.6799999999999999,
+      "top_probability": 0.84,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_dvprn=>gran-turismo-4/gt4_dodg0005",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.05,
+        "reject": 0.95
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_h_err=>gran-turismo-4/gt4_hond0046",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_h_rxn=>gran-turismo-4/gt4_hond0008",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.78,
+        "reject": 0.22
+      },
+      "confidence": 0.56,
+      "margin": 0.56,
+      "top_probability": 0.78,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "CR-X '91 Si (ZC DOHC) != CR-X SiR '90 (B16A VTEC)"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_h_vrn=>gran-turismo-4/gt4_hond0082",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.43,
+        "reject": 0.57
+      },
+      "confidence": 0.14,
+      "margin": 0.13999999999999996,
+      "top_probability": 0.57,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hacsn=>gran-turismo-4/gt4_hond0059",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.05,
+        "reject": 0.95
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hacwn=>gran-turismo-4/gt4_hond0059",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hcfnn=>gran-turismo-4/gt4_hond0082",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hcfon=>gran-turismo-4/gt4_hond0072",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.04,
+        "reject": 0.96
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hcrxn=>gran-turismo-4/gt4_hond0008",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.51,
+        "reject": 0.49
+      },
+      "confidence": 0.02,
+      "margin": 0.020000000000000018,
+      "top_probability": 0.51,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "CR-X '91 Si 81kW SOHC != CR-X SiR '90 118kW"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hcvnn=>gran-turismo-4/gt4_hond0082",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hcvon=>gran-turismo-4/gt4_hond0072",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.16,
+        "reject": 0.84
+      },
+      "confidence": 0.68,
+      "margin": 0.6799999999999999,
+      "top_probability": 0.84,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hcvrn=>gran-turismo-4/gt4_hond0082",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.55,
+        "reject": 0.45
+      },
+      "confidence": 0.1,
+      "margin": 0.10000000000000003,
+      "top_probability": 0.55,
+      "decision": "review",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hdegn=>gran-turismo-4/gt4_hond0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.63,
+        "reject": 0.37
+      },
+      "confidence": 0.26,
+      "margin": 0.26,
+      "top_probability": 0.63,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "del Sol VGi trim != del Sol SiR"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hdeln=>gran-turismo-4/gt4_hond0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.06,
+        "reject": 0.94
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hdern=>gran-turismo-4/gt4_hond0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.06,
+        "reject": 0.94
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hdesn=>gran-turismo-4/gt4_hond0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hinrn=>gran-turismo-4/gt4_acra0002",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hinsn=>gran-turismo-4/gt4_acra0002",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsbn=>gran-turismo-4/gt4_acra0014",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.8,
+        "reject": 0.2
+      },
+      "confidence": 0.6,
+      "margin": 0.6000000000000001,
+      "top_probability": 0.8,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnslr=>gran-turismo-4/gt4_hond0005",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.37,
+        "reject": 0.63
+      },
+      "confidence": 0.26,
+      "margin": 0.26,
+      "top_probability": 0.63,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsnn=>gran-turismo-4/gt4_hond0004",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsrn=>gran-turismo-4/gt4_hond0074",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnssn=>gran-turismo-4/gt4_acra0014",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.38,
+        "reject": 0.62
+      },
+      "confidence": 0.24,
+      "margin": 0.24,
+      "top_probability": 0.62,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hnsxn=>gran-turismo-4/gt4_acra0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hpnen=>gran-turismo-4/gt4_hond0014",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.55,
+        "reject": 0.45
+      },
+      "confidence": 0.1,
+      "margin": 0.10000000000000003,
+      "top_probability": 0.55,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "base Prelude != Prelude SiR"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hpnvn=>gran-turismo-4/gt4_hond0045",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.43,
+        "reject": 0.57
+      },
+      "confidence": 0.14,
+      "margin": 0.13999999999999996,
+      "top_probability": 0.57,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hpren=>gran-turismo-4/gt4_hond0038",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.64,
+        "reject": 0.36
+      },
+      "confidence": 0.28,
+      "margin": 0.28,
+      "top_probability": 0.64,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Prelude '93 Si 120kW != Prelude Si VTEC 147kW"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_hprvn=>gran-turismo-4/gt4_hond0038",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.67,
+        "reject": 0.33
+      },
+      "confidence": 0.34,
+      "margin": 0.34,
+      "top_probability": 0.67,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Prelude '94 VTEC 142kW != '91 147kW"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_l_7cn=>gran-turismo-4/gt4_asmt0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.09,
+        "reject": 0.91
+      },
+      "confidence": 0.82,
+      "margin": 0.8200000000000001,
+      "top_probability": 0.91,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ld7cn=>gran-turismo-4/gt4_asmt0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.08,
+        "reject": 0.92
+      },
+      "confidence": 0.84,
+      "margin": 0.8400000000000001,
+      "top_probability": 0.92,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_m_nnn=>gran-turismo-4/gt4_mits0008",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.21,
+        "reject": 0.79
+      },
+      "confidence": 0.58,
+      "margin": 0.5800000000000001,
+      "top_probability": 0.79,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_m_tor=>gran-turismo-4/gt4_mits0018",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.09,
+        "reject": 0.91
+      },
+      "confidence": 0.82,
+      "margin": 0.8200000000000001,
+      "top_probability": 0.91,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mecln=>gran-turismo-4/gt4_mits0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.8,
+        "reject": 0.2
+      },
+      "confidence": 0.6,
+      "margin": 0.6000000000000001,
+      "top_probability": 0.8,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mftgn=>gran-turismo-4/gt4_mits0033",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mftnn=>gran-turismo-4/gt4_mits0032",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.61,
+        "reject": 0.39
+      },
+      "confidence": 0.22,
+      "margin": 0.21999999999999997,
+      "top_probability": 0.61,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "FTO GP version R != GPX"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mfton=>gran-turismo-4/gt4_mits0030",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mftrn=>gran-turismo-4/gt4_mits0031",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mftxn=>gran-turismo-4/gt4_mits0032",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mgtmn=>gran-turismo-4/gt4_mits0061",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mlnnn=>gran-turismo-4/gt4_mits0008",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.24,
+        "reject": 0.76
+      },
+      "confidence": 0.52,
+      "margin": 0.52,
+      "top_probability": 0.76,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mlnon=>gran-turismo-4/gt4_mits0008",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.61,
+        "reject": 0.39
+      },
+      "confidence": 0.22,
+      "margin": 0.21999999999999997,
+      "top_probability": 0.61,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Evo III != Evo I GSR '92"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mmgon=>gran-turismo-4/gt4_mits0020",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.48,
+        "reject": 0.52
+      },
+      "confidence": 0.04,
+      "margin": 0.040000000000000036,
+      "top_probability": 0.52,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_mmgrn=>gran-turismo-4/gt4_mits0020",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.26,
+        "reject": 0.74
+      },
+      "confidence": 0.48,
+      "margin": 0.48,
+      "top_probability": 0.74,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n432n=>gran-turismo-4/gt4_niss0077",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.22,
+        "reject": 0.78
+      },
+      "confidence": 0.56,
+      "margin": 0.56,
+      "top_probability": 0.78,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n_00n=>gran-turismo-4/gt4_nism0002",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.9,
+        "reject": 0.1
+      },
+      "confidence": 0.8,
+      "margin": 0.8,
+      "top_probability": 0.9,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n_13n=>gran-turismo-4/gt4_niss0101",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n_15r=>gran-turismo-4/gt4_niss0027",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.03,
+        "reject": 0.97
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n_18n=>gran-turismo-4/gt4_org_0002",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.92,
+        "reject": 0.08
+      },
+      "confidence": 0.84,
+      "margin": 0.8400000000000001,
+      "top_probability": 0.92,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n_32n=>gran-turismo-4/gt4_niss0078",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_n_33n=>gran-turismo-4/gt4_nism0006",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.23,
+        "reject": 0.77
+      },
+      "confidence": 0.54,
+      "margin": 0.54,
+      "top_probability": 0.77,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nl33r=>gran-turismo-4/gt4_nism0006",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.04,
+        "reject": 0.96
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nm32n=>gran-turismo-4/gt4_niss0084",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.91,
+        "reject": 0.09
+      },
+      "confidence": 0.82,
+      "margin": 0.8200000000000001,
+      "top_probability": 0.91,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nn32n=>gran-turismo-4/gt4_nism0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.4,
+        "reject": 0.6
+      },
+      "confidence": 0.2,
+      "margin": 0.19999999999999996,
+      "top_probability": 0.6,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nprin=>gran-turismo-4/gt4_niss0116",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.47,
+        "reject": 0.53
+      },
+      "confidence": 0.06,
+      "margin": 0.06000000000000005,
+      "top_probability": 0.53,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_npron=>gran-turismo-4/gt4_niss0116",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.89,
+        "reject": 0.11
+      },
+      "confidence": 0.78,
+      "margin": 0.78,
+      "top_probability": 0.89,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nq13n=>gran-turismo-4/gt4_niss0101",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nq14n=>gran-turismo-4/gt4_niss0107",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.93,
+        "reject": 0.07
+      },
+      "confidence": 0.86,
+      "margin": 0.8600000000000001,
+      "top_probability": 0.93,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nq15n=>gran-turismo-4/gt4_niss0107",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.93,
+        "reject": 0.07
+      },
+      "confidence": 0.86,
+      "margin": 0.8600000000000001,
+      "top_probability": 0.93,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nq23n=>gran-turismo-4/gt4_niss0102",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nr02n=>gran-turismo-4/gt4_niss0077",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nr32n=>gran-turismo-4/gt4_niss0078",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nr33n=>gran-turismo-4/gt4_niss0069",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nr34n=>gran-turismo-4/gt4_niss0069",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ns13n=>gran-turismo-4/gt4_niss0005",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ns14n=>gran-turismo-4/gt4_niss0107",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.36,
+        "reject": 0.64
+      },
+      "confidence": 0.28,
+      "margin": 0.28,
+      "top_probability": 0.64,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ns15n=>gran-turismo-4/gt4_niss0106",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.88,
+        "reject": 0.12
+      },
+      "confidence": 0.76,
+      "margin": 0.76,
+      "top_probability": 0.88,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ns23n=>gran-turismo-4/gt4_niss0037",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nt32n=>gran-turismo-4/gt4_niss0083",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nt33n=>gran-turismo-4/gt4_niss0022",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0,
+        "reject": 1
+      },
+      "confidence": 1,
+      "margin": 1,
+      "top_probability": 1,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nv12n=>gran-turismo-4/gt4_niss0080",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nv22n=>gran-turismo-4/gt4_niss0007",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nv33n=>gran-turismo-4/gt4_niss0070",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nv34n=>gran-turismo-4/gt4_niss0070",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nzx2n=>gran-turismo-4/gt4_niss0063",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.42,
+        "reject": 0.58
+      },
+      "confidence": 0.16,
+      "margin": 0.15999999999999998,
+      "top_probability": 0.58,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nzx3n=>gran-turismo-4/gt4_niss0059",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.07,
+        "reject": 0.93
+      },
+      "confidence": 0.86,
+      "margin": 0.8600000000000001,
+      "top_probability": 0.93,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nzxsn=>gran-turismo-4/gt4_niss0059",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.02,
+        "reject": 0.98
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_nzxvn=>gran-turismo-4/gt4_niss0063",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.2,
+        "reject": 0.8
+      },
+      "confidence": 0.6,
+      "margin": 0.6000000000000001,
+      "top_probability": 0.8,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_s_pbn=>gran-turismo-4/gt4_subr0025",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipan=>gran-turismo-4/gt4_subr0025",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.12,
+        "reject": 0.88
+      },
+      "confidence": 0.76,
+      "margin": 0.76,
+      "top_probability": 0.88,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipbn=>gran-turismo-4/gt4_subr0025",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipcn=>gran-turismo-4/gt4_subr0017",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.1,
+        "reject": 0.9
+      },
+      "confidence": 0.8,
+      "margin": 0.8,
+      "top_probability": 0.9,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipdn=>gran-turismo-4/gt4_subr0017",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.59,
+        "reject": 0.41
+      },
+      "confidence": 0.18,
+      "margin": 0.18,
+      "top_probability": 0.59,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Impreza Wagon Ver III '96 != Ver VI '99"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_siprn=>gran-turismo-4/gt4_subr0004",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.24,
+        "reject": 0.76
+      },
+      "confidence": 0.52,
+      "margin": 0.52,
+      "top_probability": 0.76,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipsn=>gran-turismo-4/gt4_subr0024",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_siptn=>gran-turismo-4/gt4_subr0017",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.63,
+        "reject": 0.37
+      },
+      "confidence": 0.26,
+      "margin": 0.26,
+      "top_probability": 0.63,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Impreza Wagon Ver II '95 != Ver VI '99"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipwn=>gran-turismo-4/gt4_subr0004",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.02,
+        "reject": 0.98
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipxr=>gran-turismo-4/gt4_subr0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.18,
+        "reject": 0.82
+      },
+      "confidence": 0.64,
+      "margin": 0.6399999999999999,
+      "top_probability": 0.82,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_sipzn=>gran-turismo-4/gt4_subr0004",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.02,
+        "reject": 0.98
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_slgan=>gran-turismo-4/gt4_subr0014",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.28,
+        "reject": 0.72
+      },
+      "confidence": 0.44,
+      "margin": 0.43999999999999995,
+      "top_probability": 0.72,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_slgbn=>gran-turismo-4/gt4_subr0014",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.57,
+        "reject": 0.43
+      },
+      "confidence": 0.14,
+      "margin": 0.13999999999999996,
+      "top_probability": 0.57,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Legacy BD/BG TouringSedan RS != BE5 Legacy B4 RSK '98"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_t_eln=>gran-turismo-4/gt4_toyt0004",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.6,
+        "reject": 0.4
+      },
+      "confidence": 0.2,
+      "margin": 0.19999999999999996,
+      "top_probability": 0.6,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "GT1 Celica SS-II 125kW pre-BEAMS != GT4 147kW BEAMS '97"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_t_oan=>gran-turismo-4/gt4_toyt0002",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.46,
+        "reject": 0.54
+      },
+      "confidence": 0.08,
+      "margin": 0.08000000000000002,
+      "top_probability": 0.54,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_t_plr=>gran-turismo-4/gt4_toyt0006",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.07,
+        "reject": 0.93
+      },
+      "confidence": 0.86,
+      "margin": 0.8600000000000001,
+      "top_probability": 0.93,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_t_pnn=>gran-turismo-4/gt4_toyt0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_t_ron=>gran-turismo-4/gt4_toyt0005",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tceen=>gran-turismo-4/gt4_toyt0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tcegn=>gran-turismo-4/gt4_toyt0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.91,
+        "reject": 0.09
+      },
+      "confidence": 0.82,
+      "margin": 0.8200000000000001,
+      "top_probability": 0.91,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tceln=>gran-turismo-4/gt4_toyt0004",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.58,
+        "reject": 0.42
+      },
+      "confidence": 0.16,
+      "margin": 0.15999999999999998,
+      "top_probability": 0.58,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "GT1 Celica SS-II 132kW != GT4 147kW BEAMS '97"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tlevn=>gran-turismo-4/gt4_toyt0016",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.7,
+        "reject": 0.3
+      },
+      "confidence": 0.4,
+      "margin": 0.39999999999999997,
+      "top_probability": 0.7,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Levin BZ-G != BZ-R"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tlvon=>gran-turismo-4/gt4_toyt0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.99,
+        "reject": 0.01
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tmr2n=>gran-turismo-4/gt4_toyt0026",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.87,
+        "reject": 0.13
+      },
+      "confidence": 0.74,
+      "margin": 0.74,
+      "top_probability": 0.87,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tmrln=>gran-turismo-4/gt4_toyt0069",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.7,
+        "reject": 0.3
+      },
+      "confidence": 0.4,
+      "margin": 0.39999999999999997,
+      "top_probability": 0.7,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "GT1 MR2 G-Limited 132kW != GT4 147kW '97"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tsgtn=>gran-turismo-4/gt4_toyt0056",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.89,
+        "reject": 0.11
+      },
+      "confidence": 0.78,
+      "margin": 0.78,
+      "top_probability": 0.89,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tsoan=>gran-turismo-4/gt4_toyt0002",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.6,
+        "reject": 0.4
+      },
+      "confidence": 0.2,
+      "margin": 0.19999999999999996,
+      "top_probability": 0.6,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "Soarer != Supra"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tsonn=>gran-turismo-4/gt4_toyt0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tsorn=>gran-turismo-4/gt4_toyt0055",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.94,
+        "reject": 0.06
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tsplr=>gran-turismo-4/gt4_toyt0006",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.04,
+        "reject": 0.96
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tspnn=>gran-turismo-4/gt4_toyt0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tspon=>gran-turismo-4/gt4_toyt0055",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.14,
+        "reject": 0.86
+      },
+      "confidence": 0.72,
+      "margin": 0.72,
+      "top_probability": 0.86,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tsprn=>gran-turismo-4/gt4_toyt0055",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_tstln=>gran-turismo-4/gt4_toyt0048",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ttrnn=>gran-turismo-4/gt4_toyt0017",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.82,
+        "reject": 0.18
+      },
+      "confidence": 0.64,
+      "margin": 0.6399999999999999,
+      "top_probability": 0.82,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_ttron=>gran-turismo-4/gt4_toyt0005",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_vcrbn=>gran-turismo-4/gt4_tvr_0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.84,
+        "reject": 0.16
+      },
+      "confidence": 0.68,
+      "margin": 0.6799999999999999,
+      "top_probability": 0.84,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_vgr5n=>gran-turismo-4/gt4_tvr_0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.71,
+        "reject": 0.29
+      },
+      "confidence": 0.42,
+      "margin": 0.42,
+      "top_probability": 0.71,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "TVR Griffith 500 == TVR Griffith 500 '94"
+    },
+    {
+      "id": "gran-turismo/gt_simulation_vgrfn=>gran-turismo-4/gt4_tvr_0003",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.02,
+        "reject": 0.98
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_350z_04=>gran-turismo-4/gt4_niss0004",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_belair_57=>midnight-club-los-angeles/mcla_vpd_chv_belair_55",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.36,
+        "reject": 0.64
+      },
+      "confidence": 0.28,
+      "margin": 0.28,
+      "top_probability": 0.64,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_charger_69=>gran-turismo-4/gt4_dodg0007",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.77,
+        "reject": 0.23
+      },
+      "confidence": 0.54,
+      "margin": 0.54,
+      "top_probability": 0.77,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Same 2nd-gen B-body Charger ('69/'70)"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_charger_99=>midnight-club-los-angeles/mcla_vp_dge_charger_06",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.04,
+        "reject": 0.96
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_cien_02=>gran-turismo-4/gt4_cadi0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.77,
+        "reject": 0.23
+      },
+      "confidence": 0.54,
+      "margin": 0.54,
+      "top_probability": 0.77,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Identical Cadillac CIEN '02 one-off concept"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_clk_gtr_03=>gran-turismo-4/gt4_mbnz0008",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_corvette_68=>gran-turismo-4/gt4_chev0002",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.86,
+        "reject": 0.14
+      },
+      "confidence": 0.72,
+      "margin": 0.72,
+      "top_probability": 0.86,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_charger_06=>midnight-club-los-angeles/mcla_vp_dge_charger_06",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.17,
+        "reject": 0.83
+      },
+      "confidence": 0.66,
+      "margin": 0.6599999999999999,
+      "top_probability": 0.83,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_chevelle_70=>gran-turismo-4/gt4_chev0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.92,
+        "reject": 0.08
+      },
+      "confidence": 0.84,
+      "margin": 0.8400000000000001,
+      "top_probability": 0.92,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_corvette_63=>gran-turismo-4/gt4_chev0011",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.95,
+        "reject": 0.05
+      },
+      "confidence": 0.9,
+      "margin": 0.8999999999999999,
+      "top_probability": 0.95,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_g35_05=>gran-turismo-4/gt4_infi0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.97,
+        "reject": 0.03
+      },
+      "confidence": 0.94,
+      "margin": 0.94,
+      "top_probability": 0.97,
+      "decision": "auto",
+      "audited_classification": "reject",
+      "audit_note": "MC3 G35 '05 L=4.626m is Coupe, not G35 SEDAN L=4.725m"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_d_g35_05=>gran-turismo-4/gt4_niss0022",
+      "classification": "manual_add",
+      "decision": "audited",
+      "top_probability": 1.0,
+      "audited_classification": "exact_twin",
+      "audit_note": "MC3 G35 '05 Coupe == GT4 Skyline Coupe 350GT '03 (JDM G35 Coupe, L=4.627m)"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_eclipse_04=>gran-turismo-4/gt4_mits0071",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.47,
+        "reject": 0.53
+      },
+      "confidence": 0.06,
+      "margin": 0.06000000000000005,
+      "top_probability": 0.53,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_elise_04=>gran-turismo-4/gt4_lotu0010",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.85,
+        "reject": 0.15
+      },
+      "confidence": 0.7,
+      "margin": 0.7,
+      "top_probability": 0.85,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_golfr32_04=>gran-turismo-4/gt4_vw_0007",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.7,
+        "reject": 0.3
+      },
+      "confidence": 0.4,
+      "margin": 0.39999999999999997,
+      "top_probability": 0.7,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Same Mk4 Golf IV R32 '03/'04 AWD after MC3 AWD drivetrain fix"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_impala_64=>midnight-club-los-angeles/mcla_vpd_chv_impala_64",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.51,
+        "reject": 0.49
+      },
+      "confidence": 0.02,
+      "margin": 0.020000000000000018,
+      "top_probability": 0.51,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Same 1964 Chevrolet Impala"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_lancer_04=>gran-turismo-4/gt4_mits0046",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.27,
+        "reject": 0.73
+      },
+      "confidence": 0.46,
+      "margin": 0.45999999999999996,
+      "top_probability": 0.73,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_sc430_04=>gran-turismo-4/gt4_lxus0004",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_skyline_02=>gran-turismo-4/gt4_niss0054",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.9,
+        "reject": 0.1
+      },
+      "confidence": 0.8,
+      "margin": 0.8,
+      "top_probability": 0.9,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_sl55_amg_04=>gran-turismo-4/gt4_mbnz0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_slr_mclaren_04=>gran-turismo-4/gt4_mbnz0018",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.98,
+        "reject": 0.02
+      },
+      "confidence": 0.96,
+      "margin": 0.96,
+      "top_probability": 0.98,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_srt4_04=>gran-turismo-4/gt4_dodg0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.88,
+        "reject": 0.12
+      },
+      "confidence": 0.76,
+      "margin": 0.76,
+      "top_probability": 0.88,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_supra_98=>gran-turismo-4/gt4_toyt0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.74,
+        "reject": 0.26
+      },
+      "confidence": 0.48,
+      "margin": 0.48,
+      "top_probability": 0.74,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Same A80 Toyota Supra RZ Twin-Turbo '97/'98"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_viper_03=>gran-turismo-4/gt4_dodg0005",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.27,
+        "reject": 0.73
+      },
+      "confidence": 0.46,
+      "margin": 0.45999999999999996,
+      "top_probability": 0.73,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-3-remix/mc3_vp_z28_69=>gran-turismo-4/gt4_chev0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.61,
+        "reject": 0.39
+      },
+      "confidence": 0.22,
+      "margin": 0.21999999999999997,
+      "top_probability": 0.61,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Same 1969 Camaro Z28"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_buk_grandnational_87=>gran-turismo-4/gt4_buic0001",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.85,
+        "reject": 0.15
+      },
+      "confidence": 0.7,
+      "margin": 0.7,
+      "top_probability": 0.85,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_chv_camaross_69=>gran-turismo-4/gt4_chev0014",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.92,
+        "reject": 0.08
+      },
+      "confidence": 0.84,
+      "margin": 0.8400000000000001,
+      "top_probability": 0.92,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_cry_300c_06=>gran-turismo-4/gt4_chry0009",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.06,
+        "reject": 0.94
+      },
+      "confidence": 0.88,
+      "margin": 0.8799999999999999,
+      "top_probability": 0.94,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_dge_charger_06=>gran-turismo-4/gt4_dodg0007",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0,
+        "reject": 1
+      },
+      "confidence": 1,
+      "margin": 1,
+      "top_probability": 1,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_dsn_280z_75=>gran-turismo-4/gt4_niss0059",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.68,
+        "reject": 0.32
+      },
+      "confidence": 0.36,
+      "margin": 0.36000000000000004,
+      "top_probability": 0.68,
+      "decision": "review",
+      "audited_classification": "reject",
+      "audit_note": "S30 '75 280Z != S130 '78 280Z-L chassis generation"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_frd_focus_04=>gran-turismo-4/gt4_fdeu0007",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.93,
+        "reject": 0.07
+      },
+      "confidence": 0.86,
+      "margin": 0.8600000000000001,
+      "top_probability": 0.93,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_frd_gt_06=>gran-turismo-4/gt4_ford0006",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.89,
+        "reject": 0.11
+      },
+      "confidence": 0.78,
+      "margin": 0.78,
+      "top_probability": 0.89,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_mbz_sl65_07=>gran-turismo-4/gt4_mbnz0014",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.92,
+        "reject": 0.08
+      },
+      "confidence": 0.84,
+      "margin": 0.8400000000000001,
+      "top_probability": 0.92,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_mit_3000gt_99=>gran-turismo-4/gt4_mits0069",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_mit_evo_06=>gran-turismo/gt_simulation_mlnon",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.01,
+        "reject": 0.99
+      },
+      "confidence": 0.98,
+      "margin": 0.98,
+      "top_probability": 0.99,
+      "decision": "auto",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_nsn_350z_06=>gran-turismo-4/gt4_niss0032",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.84,
+        "reject": 0.16
+      },
+      "confidence": 0.68,
+      "margin": 0.6799999999999999,
+      "top_probability": 0.84,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_nsn_skyline_99=>gran-turismo-4/gt4_niss0046",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.96,
+        "reject": 0.04
+      },
+      "confidence": 0.92,
+      "margin": 0.9199999999999999,
+      "top_probability": 0.96,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vp_sln_s7_06=>gran-turismo-4/gt4_slen0001",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.37,
+        "reject": 0.63
+      },
+      "confidence": 0.26,
+      "margin": 0.26,
+      "top_probability": 0.63,
+      "decision": "review",
+      "audited_classification": "reject"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_am_db9_08=>gran-turismo-4/gt4_asmt0005",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.86,
+        "reject": 0.14
+      },
+      "confidence": 0.72,
+      "margin": 0.72,
+      "top_probability": 0.86,
+      "decision": "auto",
+      "audited_classification": "exact_twin"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70=>gran-turismo-4/gt4_chev0003",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.6,
+        "reject": 0.4
+      },
+      "confidence": 0.2,
+      "margin": 0.19999999999999996,
+      "top_probability": 0.6,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "1970 Chevelle SS 454 coupe (MCLA omits SS in display name; same 1724kg/354kW big-block)"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09=>gran-turismo-4/gt4_mits0071",
+      "classification": "exact_twin",
+      "probabilities": {
+        "exact_twin": 0.79,
+        "reject": 0.21
+      },
+      "confidence": 0.58,
+      "margin": 0.5800000000000001,
+      "top_probability": 0.79,
+      "decision": "review",
+      "audited_classification": "exact_twin",
+      "audit_note": "Same 4th-gen Eclipse GT V6 (197.6kW vs 196.4kW, WB 2.573 vs 2.575m)"
+    },
+    {
+      "id": "midnight-club-los-angeles/mcla_vpd_pon_gto_66=>gran-turismo-4/gt4_pont0001",
+      "classification": "reject",
+      "probabilities": {
+        "exact_twin": 0.19,
+        "reject": 0.81
+      },
+      "confidence": 0.62,
+      "margin": 0.6200000000000001,
+      "top_probability": 0.81,
+      "decision": "auto",
+      "audited_classification": "reject"
+    }
+  ]
+}

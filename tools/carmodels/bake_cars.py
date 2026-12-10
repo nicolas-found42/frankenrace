@@ -557,12 +557,12 @@ def run_blender_worker(manifest_path: str) -> None:
                         has_helmet_extra = any("HELMET" in str(x).upper() for x in src_names)
                     except TypeError:
                         has_helmet_extra = "HELMET" in str(src_names).upper()
-                if g == "ford-racing-2" and ("HELMET" in oname or has_helmet_extra or "UNDER_SHADOW" in oname):
+                if g == "ford-racing-2" and ("HELMET" in oname or has_helmet_extra or "UNDER_SHADOW" in oname or "EXHAUST" in oname):
                     bpy.data.objects.remove(obj, do_unlink=True)
                     continue
                 if obj.data and obj.data.materials:
                     mnames = [m.name if m else "" for m in obj.data.materials]
-                    if g == "ford-racing-2" and mnames and all(re.search(r"(^|_)UNDER_SHADOW", mn, re.I) for mn in mnames if mn):
+                    if g == "ford-racing-2" and mnames and all(re.search(r"(^|_)(UNDER_SHADOW|FLAME_ANIM)", mn, re.I) for mn in mnames if mn):
                         bpy.data.objects.remove(obj, do_unlink=True)
                         continue
                     if g == "midnight-club-3-remix" and mnames and all("drop_shadow" in mn.lower() for mn in mnames if mn):

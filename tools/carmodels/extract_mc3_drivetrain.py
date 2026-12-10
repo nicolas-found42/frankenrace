@@ -89,6 +89,10 @@ def extract(carmodels, catalog):
         if stock in TWO_WHEEL_DRIVEN_AXLES:
             profile["driven_axles"] = TWO_WHEEL_DRIVEN_AXLES[stock]
             profile["front_drive_fraction"] = float(stock)
+        elif stock in (2, 3):
+            profile["driven_axles"] = "all"
+            profile["front_drive_fraction"] = 0.4
+            profile["front_drive_fraction_estimated"] = True
         profiles[car_id] = profile
     return profiles
 

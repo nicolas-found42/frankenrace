@@ -152,6 +152,8 @@ def fr2_profiles(carmodels, cars):
                 r_f, r_r = float(rf), float(rr_tyre)
                 if 0.22 <= r_f <= 0.48 and 0.22 <= r_r <= 0.48:
                     profile["tire_radius_m"] = r_f if drive == "FRONT_WHEELS" else r_r
+                    profile["front_tire_radius_m"] = round(r_f, 5)
+                    profile["rear_tire_radius_m"] = round(r_r, 5)
                     profile["tires"] = {
                         "front_width_m": round(float(wf) if wf else 0.215, 4),
                         "rear_width_m": round(float(wr_tyre) if wr_tyre else 0.215, 4),
@@ -202,9 +204,11 @@ def fr2_profiles(carmodels, cars):
         wheels = [tuple(map(float, row.split())) for row in re.findall(
             r"(?m)^:MASS[ \t]+WHEEL[ \t]+([^\r\n]+)", tables["BODYDATA"][body_type])]
         if len(wheels) == 4:
-            xs = sorted(abs(w[1]) for w in wheels)
-            profile["front_track_m"] = round(xs[0] * 2.0, 4)
-            profile["rear_track_m"] = round(xs[2] * 2.0, 4)
+            by_z = sorted(wheels, key=lambda w: w[3])
+            if not (by_z[0][3] <= by_z[1][3] < by_z[2][3] <= by_z[3][3]):
+                raise ValueError(f"Unexpected Ford Racing 2 axle ordering for {code}")
+            profile["front_track_m"] = round(abs(by_z[2][1]) + abs(by_z[3][1]), 4)
+            profile["rear_track_m"] = round(abs(by_z[0][1]) + abs(by_z[1][1]), 4)
             profile["rear_track_source"] = "FR2 native BODYDATA wheel mass coordinates"
         if profile["wheelbase_m"] is None or car["id"] in profiles:
             raise ValueError(f"Incomplete or duplicate Ford Racing 2 record for {code}")
@@ -372,9 +376,9 @@ def add_mcla_mass_and_powertrain(profiles, receipt, eng_receipt, dt_receipt, car
                 ">IIffff", bytes.fromhex(dt_row["base"])
             )
             fwd_count = count_raw - 2
-            # axle: 0=RWD, 1=FWD, 2=AWD, 3=bike/RWD
-            row["front_drive_fraction"] = {0: 0.0, 1: 1.0, 2: 0.5, 3: 0.0}.get(axle, 0.0)
-            if axle == 2:
+            # axle: 0=RWD (including bikes), 1=FWD, 2=AWD (rear-biased/4WD), 3=AWD (front-biased/Haldex)
+            row["front_drive_fraction"] = {0: 0.0, 1: 1.0, 2: 0.5, 3: 0.5}.get(axle, 0.0)
+            if axle in (2, 3):
                 row["front_drive_fraction_estimated"] = True
             if 4 <= fwd_count <= 7 and 5.0 < low_mph < high_mph:
                 span = fwd_count - 1

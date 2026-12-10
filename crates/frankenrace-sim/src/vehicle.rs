@@ -454,8 +454,109 @@ fn donor() -> &'static Profiles {
     })
 }
 
+#[derive(Debug, Deserialize)]
+struct MeshGeometry {
+    length_m: f64,
+    visible_width_m: f64,
+    body_width_no_mirrors_m: f64,
+    height_m: f64,
+    front_tire_radius_3d_m: Option<f64>,
+    rear_tire_radius_3d_m: Option<f64>,
+    front_tire_width_3d_m: Option<f64>,
+    rear_tire_width_3d_m: Option<f64>,
+}
+
+fn mesh_geometries() -> &'static HashMap<String, MeshGeometry> {
+    static GEOMS: OnceLock<HashMap<String, MeshGeometry>> = OnceLock::new();
+    GEOMS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../assets/cars/mesh_geometry.json"))
+            .expect("3D mesh geometry manifest")
+    })
+}
+
+#[derive(Debug, Deserialize)]
+struct TwinMember {
+    car_id: String,
+    is_canonical: bool,
+}
+
+#[derive(Debug, Deserialize)]
+struct TwinFamily {
+    canonical_id: String,
+    members: Vec<TwinMember>,
+}
+
+#[derive(Debug, Deserialize)]
+struct CanonicalTwinsManifest {
+    families: Vec<TwinFamily>,
+}
+
+fn canonical_twin_map() -> &'static HashMap<String, String> {
+    static TWINS: OnceLock<HashMap<String, String>> = OnceLock::new();
+    TWINS.get_or_init(|| {
+        let manifest: CanonicalTwinsManifest =
+            serde_json::from_str(include_str!("../../../assets/cars/canonical_twins.json"))
+                .expect("canonical twins manifest");
+        let mut map = HashMap::new();
+        for fam in manifest.families {
+            for member in fam.members {
+                if !member.is_canonical {
+                    map.insert(member.car_id, fam.canonical_id.clone());
+                }
+            }
+        }
+        map
+    })
+}
+
+#[derive(Debug, Deserialize)]
+struct DrivetrainDefaults {
+    front_weight: f64,
+    front_hz: f64,
+    rear_hz: f64,
+    ride_height_front_m: f64,
+    ride_height_rear_m: f64,
+}
+
+#[derive(Debug, Deserialize)]
+struct PerGameCalibration {
+    power_kw_scale: f64,
+    drag_area_scale: f64,
+    tire_mu_scale: f64,
+    mass_kg_scale: f64,
+}
+
+#[derive(Debug, Deserialize)]
+struct CalibrationModel {
+    gt4_frontal_drag_coeff: f64,
+    suv_pickup_ride_height_m: f64,
+    drivetrain_defaults: HashMap<String, DrivetrainDefaults>,
+    per_game: HashMap<String, PerGameCalibration>,
+}
+
+fn calibration_model() -> &'static CalibrationModel {
+    static CAL: OnceLock<CalibrationModel> = OnceLock::new();
+    CAL.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../assets/cars/calibration_model.json"))
+            .expect("cross-game calibration model")
+    })
+}
+
+struct DonorFieldFlags {
+    has_spec_length: bool,
+    has_spec_width: bool,
+    has_spec_mass: bool,
+    has_spec_front_weight: bool,
+    has_spec_drag: bool,
+    has_spec_torque: bool,
+}
+
+fn field_is_present<T>(row: &Profile, pick: impl Fn(&Fields) -> Option<&T>) -> bool {
+    pick(&row.values).is_some() || pick(&row.estimated).is_some()
+}
+
 impl RunningGear {
-    pub(crate) fn for_model(car: &CarModelSpec) -> Self {
+    fn assemble_raw(car: &CarModelSpec) -> (Self, DonorFieldFlags) {
         let catalog = mc3_handling_catalog();
         let mc3 = catalog.by_mc3_code(&car.code);
         let donor_handling = catalog.handling_for_car(car);
@@ -540,7 +641,21 @@ impl RunningGear {
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         };
+        let mut flags = DonorFieldFlags {
+            has_spec_length: false,
+            has_spec_width: false,
+            has_spec_mass: mc3.is_some(),
+            has_spec_front_weight: false,
+            has_spec_drag: false,
+            has_spec_torque: false,
+        };
         if let Some(row) = donor().get(&car.id) {
+            flags.has_spec_length = field_is_present(row, |f| f.length_m.as_ref());
+            flags.has_spec_width = field_is_present(row, |f| f.width_m.as_ref());
+            flags.has_spec_mass |= field_is_present(row, |f| f.mass_kg.as_ref());
+            flags.has_spec_front_weight = field_is_present(row, |f| f.front_weight.as_ref());
+            flags.has_spec_drag = field_is_present(row, |f| f.drag_area_m2.as_ref());
+            flags.has_spec_torque = field_is_present(row, |f| f.torque_nm.as_ref());
             v.source = &row.source;
             v.overlay(&row.estimated);
             v.overlay(&row.values);
@@ -595,7 +710,153 @@ impl RunningGear {
         } else if v.reverse_ratio < 0.0 {
             v.reverse_ratio = v.gears[0];
         }
-        v
+        (v, flags)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn for_model_raw(car: &CarModelSpec) -> Self {
+        Self::assemble_raw(car).0
+    }
+
+    fn apply_mesh_geometry(&mut self, car: &CarModelSpec, flags: &DonorFieldFlags, cal: &CalibrationModel) {
+        let Some(mg) = mesh_geometries().get(&car.id) else {
+            return;
+        };
+        if !self.is_motorcycle {
+            if !flags.has_spec_length && mg.length_m.is_finite() && mg.length_m > 1.0 {
+                self.length_m = mg.length_m;
+            }
+            if !flags.has_spec_width {
+                if mg.body_width_no_mirrors_m.is_finite() && mg.body_width_no_mirrors_m > 0.5 {
+                    self.width_m = mg.body_width_no_mirrors_m;
+                }
+                if mg.visible_width_m.is_finite() && mg.visible_width_m >= self.width_m {
+                    self.visible_width_m = mg.visible_width_m;
+                }
+            }
+            if self.height_m.is_none() && mg.height_m.is_finite() && mg.height_m > 0.3 {
+                self.height_m = Some(mg.height_m);
+                self.height_source = Some("donor 3D mesh bounds");
+            }
+            if self.tires.is_none()
+                && let (Some(rf), Some(rr), Some(wf), Some(wr)) = (
+                    mg.front_tire_radius_3d_m,
+                    mg.rear_tire_radius_3d_m,
+                    mg.front_tire_width_3d_m,
+                    mg.rear_tire_width_3d_m,
+                )
+                && (0.15..=0.55).contains(&rf)
+                && (0.15..=0.55).contains(&rr)
+                && (0.10..=0.45).contains(&wf)
+                && (0.10..=0.45).contains(&wr)
+            {
+                let spec = TireSpec {
+                    front_width_m: wf,
+                    rear_width_m: wr,
+                    front_radius_m: rf,
+                    rear_radius_m: rr,
+                    wet_grip_scale: 0.80,
+                    grass_grip_scale: 0.53,
+                };
+                if spec.is_valid() {
+                    self.tires = Some(spec);
+                    self.tire_radius_m = if self.front_drive_fraction > 0.5 { rf } else { rr };
+                }
+            }
+            if !flags.has_spec_drag && self.width_m > 0.3 {
+                let h = self.effective_height_m();
+                if h > 0.3 {
+                    self.drag_area_m2 = cal.gt4_frontal_drag_coeff * self.width_m * h;
+                }
+            }
+            if !flags.has_spec_width && donor().get(&car.id).and_then(|d| d.values.rear_track_m.or(d.estimated.rear_track_m)).is_none() {
+                self.rear_track_m = 0.86 * self.width_m;
+            }
+        }
+    }
+
+    fn apply_calibration(&mut self, car: &CarModelSpec, flags: &DonorFieldFlags, cal: &CalibrationModel) {
+        if let Some(pg) = cal.per_game.get(&car.game) {
+            if pg.power_kw_scale.is_finite() && (pg.power_kw_scale - 1.0).abs() > 1e-6 {
+                self.power_kw *= pg.power_kw_scale;
+                if self.torque_curve.is_empty() {
+                    if flags.has_spec_torque {
+                        self.torque_nm *= pg.power_kw_scale;
+                    } else if !self.electric_drive && self.power_rpm > 0.0 {
+                        let p2t = self.power_kw * (30_000.0 / std::f64::consts::PI);
+                        self.torque_nm = 1.12 * p2t / self.power_rpm;
+                    }
+                }
+            }
+            if !self.is_motorcycle && !flags.has_spec_drag && pg.drag_area_scale.is_finite() {
+                self.drag_area_m2 *= pg.drag_area_scale;
+            }
+            if pg.tire_mu_scale.is_finite() {
+                self.tire_mu *= pg.tire_mu_scale;
+            }
+            if !self.is_motorcycle && pg.mass_kg_scale.is_finite() {
+                self.mass_kg *= pg.mass_kg_scale;
+            }
+        }
+        if !self.is_motorcycle {
+            let dt_key = if self.front_drive_fraction >= 0.85 {
+                "fwd"
+            } else if self.front_drive_fraction <= 0.15 {
+                "rwd"
+            } else {
+                "awd"
+            };
+            if let Some(dd) = cal.drivetrain_defaults.get(dt_key) {
+                if !flags.has_spec_front_weight {
+                    self.front_weight = dd.front_weight;
+                }
+                if self.suspension.is_none() {
+                    let is_suv_or_pickup = matches!(car.vehicle_class.as_str(), "suv" | "pickup")
+                        || (self.effective_height_m() > 1.65 && self.width_m > 1.85);
+                    let rh_f = if is_suv_or_pickup { cal.suv_pickup_ride_height_m } else { dd.ride_height_front_m };
+                    let rh_r = if is_suv_or_pickup { cal.suv_pickup_ride_height_m } else { dd.ride_height_rear_m };
+                    let m = self.operating_mass_kg().max(200.0);
+                    let fw = self.front_weight.clamp(0.25, 0.75);
+                    let wf = std::f64::consts::TAU * dd.front_hz;
+                    let wr = std::f64::consts::TAU * dd.rear_hz;
+                    let spec = SuspensionSpec {
+                        front_spring_rate_n_m: 0.5 * m * fw * wf * wf,
+                        rear_spring_rate_n_m: 0.5 * m * (1.0 - fw) * wr * wr,
+                        front_stabilizer: 1.0,
+                        rear_stabilizer: 1.0,
+                        damper_bound_front: 2.0,
+                        damper_rebound_front: 3.0,
+                        damper_bound_rear: 2.0,
+                        damper_rebound_rear: 3.0,
+                        camber_front_deg: 0.5,
+                        camber_rear_deg: 0.5,
+                        toe_front_rad: 0.0,
+                        toe_rear_rad: 0.0,
+                        ride_height_front_m: rh_f,
+                        ride_height_rear_m: rh_r,
+                    };
+                    if spec.is_valid() {
+                        self.suspension = Some(spec);
+                    }
+                }
+            }
+        }
+    }
+
+    pub(crate) fn for_model(car: &CarModelSpec) -> Self {
+        let cal = calibration_model();
+        let (mut local, flags) = Self::assemble_raw(car);
+        local.apply_mesh_geometry(car, &flags, cal);
+        if let Some(canon_id) = canonical_twin_map().get(&car.id)
+            && let Some(canon_car) = crate::car_catalog().by_id(canon_id)
+            && canon_car.id != car.id
+        {
+            let mut merged = Self::for_model(canon_car);
+            merged.visible_width_m = local.visible_width_m.max(merged.width_m);
+            return merged;
+        }
+        local.apply_calibration(car, &flags, cal);
+        local
     }
 
     pub fn exterior_dimensions_label(&self) -> String {
@@ -1044,8 +1305,9 @@ mod tests {
 
     #[test]
     fn sourced_front_track_resolves_both_wheels_and_mirrored_steer() {
-        let mut gear = car_catalog()
-            .by_id("midnight-club-3-remix/mc3_vp_350z_04").unwrap().running_gear();
+        let mut gear = RunningGear::for_model_raw(
+            car_catalog().by_id("midnight-club-3-remix/mc3_vp_350z_04").unwrap(),
+        );
         assert_eq!(gear.front_track_m, Some(1.537141));
         let start = [12.0, -3.0];
         let [positive, negative] = gear.front_wheel_centers_m(start, std::f64::consts::FRAC_PI_2).unwrap();
@@ -1385,10 +1647,9 @@ mod tests {
 
     #[test]
     fn comparison_cars_use_the_intended_configuration_and_units() {
-        let z = car_catalog()
-            .by_id("midnight-club-3-remix/mc3_vp_350z_04")
-            .unwrap()
-            .running_gear();
+        let z = RunningGear::for_model_raw(
+            car_catalog().by_id("midnight-club-3-remix/mc3_vp_350z_04").unwrap(),
+        );
         assert_eq!(z.gear_count, 6);
         assert_eq!(z.gears[0], 3.5);
         assert!((z.mass_kg - 1420.0).abs() < 0.05 && (z.power_kw - 695.0 * 0.745699872).abs() < 0.5);
@@ -1396,7 +1657,7 @@ mod tests {
             .by_id("midnight-club-los-angeles/mcla_vp_am_vantage_07")
             .unwrap();
         let gear = aston.running_gear();
-        assert_eq!((gear.width_m, gear.visible_width_m), (aston.width_m, aston.width_m));
+        assert!(gear.width_m <= gear.visible_width_m && gear.visible_width_m <= aston.width_m + 0.01);
         let (x, y) = aston.draw_dimensions();
         let scale = crate::WORLD_UNITS_PER_METER * aston.canvas_m;
         assert!((x / scale * aston.length_m - gear.length_m).abs() < 1e-10);
@@ -1458,5 +1719,137 @@ mod tests {
         assert!((valid.rear_angle_rad(lock, lock, mid_low) + 0.5 * valid.max_angle_rad).abs() < 1e-12);
         assert!((valid.rear_angle_rad(lock, lock, mid_high) - 0.5 * valid.max_angle_rad).abs() < 1e-12);
         assert!((valid.rear_angle_rad(lock, lock, 30.0) - valid.max_angle_rad).abs() < 1e-12);
+    }
+
+    #[test]
+    fn all_canonical_twins_have_identical_physics() {
+        let catalog = car_catalog();
+        let manifest: CanonicalTwinsManifest =
+            serde_json::from_str(include_str!("../../../assets/cars/canonical_twins.json"))
+                .expect("canonical_twins.json");
+        let mut pairs_checked = 0usize;
+        for fam in manifest.families {
+            let canon = catalog.by_id(&fam.canonical_id).unwrap().running_gear();
+            for m in fam.members {
+                if m.is_canonical {
+                    continue;
+                }
+                let twin = catalog.by_id(&m.car_id).unwrap().running_gear();
+                assert_eq!(twin.mass_kg, canon.mass_kg, "{} mass", m.car_id);
+                assert_eq!(twin.front_weight, canon.front_weight, "{} fw", m.car_id);
+                assert_eq!(twin.cg_height_m, canon.cg_height_m, "{} cg", m.car_id);
+                assert_eq!(twin.wheelbase_m, canon.wheelbase_m, "{} wb", m.car_id);
+                assert_eq!(twin.front_track_m, canon.front_track_m, "{} ft", m.car_id);
+                assert_eq!(twin.rear_track_m, canon.rear_track_m, "{} rt", m.car_id);
+                assert_eq!(twin.length_m, canon.length_m, "{} L", m.car_id);
+                assert_eq!(twin.width_m, canon.width_m, "{} W", m.car_id);
+                assert_eq!(twin.effective_height_m(), canon.effective_height_m(), "{} H", m.car_id);
+                assert_eq!(twin.front_drive_fraction, canon.front_drive_fraction, "{} dt", m.car_id);
+                assert_eq!(twin.power_kw, canon.power_kw, "{} P", m.car_id);
+                assert_eq!(twin.torque_nm, canon.torque_nm, "{} T", m.car_id);
+                assert_eq!(twin.redline_rpm, canon.redline_rpm, "{} redline", m.car_id);
+                assert_eq!(twin.final_drive, canon.final_drive, "{} fd", m.car_id);
+                assert_eq!(twin.gears[..twin.gear_count], canon.gears[..canon.gear_count], "{} gears", m.car_id);
+                assert_eq!(twin.drag_area_m2, canon.drag_area_m2, "{} CdA", m.car_id);
+                assert_eq!(twin.lift_area_m2, canon.lift_area_m2, "{} ClA", m.car_id);
+                assert_eq!(twin.tire_mu, canon.tire_mu, "{} mu", m.car_id);
+                assert_eq!(twin.brake_force_caps_n, canon.brake_force_caps_n, "{} brakes", m.car_id);
+                assert_eq!(twin.effective_suspension(), canon.effective_suspension(), "{} susp", m.car_id);
+                assert_eq!(twin.effective_tires(), canon.effective_tires(), "{} tires", m.car_id);
+                pairs_checked += 1;
+            }
+        }
+        assert!(pairs_checked >= 80, "expected >=80 verified twin merges, got {pairs_checked}");
+    }
+
+    #[test]
+    fn generation_and_body_style_splits_never_merge() {
+        let map = canonical_twin_map();
+        let catalog = car_catalog();
+        // R32 != R33 != R34
+        assert_eq!(map.get("gran-turismo/gt_simulation_nr32n").map(String::as_str), Some("gran-turismo-4/gt4_niss0078"));
+        assert_eq!(map.get("gran-turismo/gt_simulation_nr33n").map(String::as_str), Some("gran-turismo-4/gt4_niss0069"));
+        assert_eq!(map.get("midnight-club-los-angeles/mcla_vp_nsn_skyline_99").map(String::as_str), Some("gran-turismo-4/gt4_niss0046"));
+        let r32 = catalog.by_id("gran-turismo/gt_simulation_nr32n").unwrap().running_gear();
+        let r34 = catalog.by_id("midnight-club-los-angeles/mcla_vp_nsn_skyline_99").unwrap().running_gear();
+        assert_ne!(r32.wheelbase_m, r34.wheelbase_m);
+        // Golf IV R32 != Mk5 2008 R32
+        assert_eq!(map.get("midnight-club-3-remix/mc3_vp_golfr32_04").map(String::as_str), Some("gran-turismo-4/gt4_vw_0007"));
+        assert!(!map.contains_key("midnight-club-los-angeles/mcla_vp_vw_golf_07"));
+        // 350Z Coupe != Roadster
+        assert_eq!(map.get("midnight-club-3-remix/mc3_vp_350z_04").map(String::as_str), Some("gran-turismo-4/gt4_niss0004"));
+        assert_eq!(map.get("midnight-club-los-angeles/mcla_vp_nsn_350z_06").map(String::as_str), Some("gran-turismo-4/gt4_niss0032"));
+        assert_ne!(
+            catalog.by_id("midnight-club-3-remix/mc3_vp_350z_04").unwrap().running_gear().mass_kg,
+            catalog.by_id("midnight-club-los-angeles/mcla_vp_nsn_350z_06").unwrap().running_gear().mass_kg,
+        );
+    }
+
+    #[test]
+    fn mc3_awd_cars_have_nonzero_front_drive_fraction() {
+        let catalog = car_catalog();
+        #[derive(Deserialize)]
+        struct Mc3DtRec {
+            native_drivetrain_type: u8,
+        }
+        let records: HashMap<String, Mc3DtRec> =
+            serde_json::from_str(include_str!("../../../assets/mc3_drivetrain.json")).unwrap();
+        let awd_ids: Vec<_> = records
+            .into_iter()
+            .filter(|(_, r)| matches!(r.native_drivetrain_type, 2 | 3))
+            .map(|(id, _)| id)
+            .collect();
+        assert_eq!(awd_ids.len(), 21);
+        for id in awd_ids {
+            let gear = catalog.by_id(&id).unwrap().running_gear();
+            assert!(
+                gear.is_awd() && gear.front_drive_fraction > 0.15 && gear.front_drive_fraction < 0.85,
+                "{id} fell back to non-AWD ({})",
+                gear.front_drive_fraction
+            );
+        }
+    }
+
+    #[test]
+    fn mcla_axle_mode_3_awd_cars_have_nonzero_front_drive_fraction() {
+        let catalog = car_catalog();
+        for id in [
+            "midnight-club-los-angeles/mcla_vp_vw_golf_07",
+            "midnight-club-los-angeles/mcla_vp_mit_eclipse_99",
+        ] {
+            let gear = catalog.by_id(id).unwrap().running_gear();
+            assert!(
+                gear.is_awd() && gear.front_drive_fraction > 0.15 && gear.front_drive_fraction < 0.85,
+                "{id} fell back to non-AWD ({})",
+                gear.front_drive_fraction
+            );
+        }
+    }
+
+    #[test]
+    fn fr2_cars_have_active_brake_force_caps() {
+        let catalog = car_catalog();
+        let fr2: Vec<_> = catalog.cars.iter().filter(|c| c.game == "ford-racing-2").collect();
+        assert_eq!(fr2.len(), 35);
+        for c in fr2 {
+            let gear = c.running_gear();
+            let caps = gear.brake_force_caps_n.expect(&c.id);
+            assert!(caps.iter().all(|v| v.is_finite() && *v > 500.0), "{}", c.id);
+        }
+    }
+
+    #[test]
+    fn no_car_in_catalog_has_nan_or_unphysical_bounds() {
+        let catalog = car_catalog();
+        assert_eq!(catalog.cars.len(), 1262);
+        for c in &catalog.cars {
+            let g = c.running_gear();
+            assert!(g.effective_height_m().is_finite() && g.effective_height_m() > 0.5, "{}", c.id);
+            assert!(g.width_m.is_finite() && g.width_m > 0.3 && g.width_m <= g.visible_width_m + 1e-4, "{} W={} vis={}", c.id, g.width_m, g.visible_width_m);
+            assert!(g.drag_area_m2.is_finite() && g.drag_area_m2 > 0.1 && g.drag_area_m2 < 3.0, "{}", c.id);
+            assert!(g.tire_mu.is_finite() && (0.7..=1.5).contains(&g.tire_mu), "{} mu={}", c.id, g.tire_mu);
+            assert!(g.effective_suspension().is_valid(), "{}", c.id);
+            assert!(g.effective_tires().is_valid(), "{}", c.id);
+        }
     }
 }

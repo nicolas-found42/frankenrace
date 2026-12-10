@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "gt4_frontal_drag_coeff": 0.274998,
+  "suv_pickup_ride_height_m": 0.204,
+  "drivetrain_defaults": {
+    "fwd": {
+      "front_weight": 0.6,
+      "front_hz": 1.3457,
+      "rear_hz": 1.5045,
+      "ride_height_front_m": 0.145,
+      "ride_height_rear_m": 0.145
+    },
+    "rwd": {
+      "front_weight": 0.51,
+      "front_hz": 1.6202,
+      "rear_hz": 1.5367,
+      "ride_height_front_m": 0.13,
+      "ride_height_rear_m": 0.13
+    },
+    "awd": {
+      "front_weight": 0.56,
+      "front_hz": 1.4841,
+      "rear_hz": 1.6977,
+      "ride_height_front_m": 0.14,
+      "ride_height_rear_m": 0.14
+    }
+  },
+  "per_game": {
+    "ford-racing-2": {
+      "bridge_twin_count": 3,
+      "power_kw_scale": 1.0,
+      "drag_area_scale": 1.0,
+      "tire_mu_scale": 0.895496,
+      "mass_kg_scale": 1.0,
+      "loocv_report": {
+        "power_kw": {
+          "n": 3,
+          "active": false,
+          "scale": 1.0,
+          "candidate_scale": 1.003726,
+          "raw_mdape_pct": 0.371,
+          "loocv_mdape_pct": 5.279,
+          "rel_improvement_pct": -1322.09,
+          "reason": "rejected by LOOCV gate (rel=-1322.1%, scale=1.0037)"
+        },
+        "drag_area_m2": {
+          "n": 3,
+          "active": false,
+          "scale": 1.0,
+          "candidate_scale": 0.990356,
+          "raw_mdape_pct": 2.333,
+          "loocv_mdape_pct": 7.793,
+          "rel_improvement_pct": -234.01,
+          "reason": "rejected by LOOCV gate (rel=-234.0%, scale=0.9904)"
+        },
+        "tire_mu": {
+          "n": 3,
+          "active": true,
+          "scale": 0.895496,
+          "candidate_scale": 0.895496,
+          "raw_mdape_pct": 11.67,
+          "loocv_mdape_pct": 9.012,
+          "rel_improvement_pct": 22.78,
+          "reason": "LOOCV reduced MdAPE by 22.8% (>= 5%)"
+        },
+        "mass_kg": {
+          "n": 3,
+          "active": false,
+          "scale": 1.0,
+          "candidate_scale": 0.997937,
+          "raw_mdape_pct": 5.0,
+          "loocv_mdape_pct": 8.269,
+          "rel_improvement_pct": -65.39,
+          "reason": "rejected by LOOCV gate (rel=-65.4%, scale=0.9979)"
+        }
+      }
+    },
+    "gran-turismo": {
+      "bridge_twin_count": 63,
+      "power_kw_scale": 1.0,
+      "drag_area_scale": 0.908952,
+      "tire_mu_scale": 1.0,
+      "mass_kg_scale": 1.0,
+      "loocv_report": {
+        "power_kw": {
+          "n": 63,
+          "active": false,
+          "scale": 1.0,
+          "raw_mdape_pct": 0.0,
+          "loocv_mdape_pct": 0.0,
+          "rel_improvement_pct": 0.0,
+          "reason": "raw median error already ~0%"
+        },
+        "drag_area_m2": {
+          "n": 63,
+          "active": true,
+          "scale": 0.908952,
+          "candidate_scale": 0.908952,
+          "raw_mdape_pct": 10.84,
+          "loocv_mdape_pct": 6.002,
+          "rel_improvement_pct": 44.63,
+          "reason": "LOOCV reduced MdAPE by 44.6% (>= 5%)"
+        },
+        "tire_mu": {
+          "n": 63,
+          "active": false,
+          "scale": 1.0,
+          "raw_mdape_pct": 0.0,
+          "loocv_mdape_pct": 0.0,
+          "rel_improvement_pct": 0.0,
+          "reason": "raw median error already ~0%"
+        },
+        "mass_kg": {
+          "n": 63,
+          "active": false,
+          "scale": 1.0,
+          "raw_mdape_pct": 0.0,
+          "loocv_mdape_pct": 0.0,
+          "rel_improvement_pct": 0.0,
+          "reason": "raw median error already ~0%"
+        }
+      }
+    },
+    "midnight-club-3-remix": {
+      "bridge_twin_count": 16,
+      "power_kw_scale": 0.423157,
+      "drag_area_scale": 0.969752,
+      "tire_mu_scale": 1.0,
+      "mass_kg_scale": 0.958423,
+      "loocv_report": {
+        "power_kw": {
+          "n": 16,
+          "active": true,
+          "scale": 0.423157,
+          "candidate_scale": 0.423157,
+          "raw_mdape_pct": 136.613,
+          "loocv_mdape_pct": 14.089,
+          "rel_improvement_pct": 89.69,
+          "reason": "LOOCV reduced MdAPE by 89.7% (>= 5%)"
+        },
+        "drag_area_m2": {
+          "n": 16,
+          "active": true,
+          "scale": 0.969752,
+          "candidate_scale": 0.969752,
+          "raw_mdape_pct": 15.64,
+          "loocv_mdape_pct": 14.533,
+          "rel_improvement_pct": 7.08,
+          "reason": "LOOCV reduced MdAPE by 7.1% (>= 5%)"
+        },
+        "tire_mu": {
+          "n": 16,
+          "active": false,
+          "scale": 1.0,
+          "raw_mdape_pct": 0.0,
+          "loocv_mdape_pct": 0.0,
+          "rel_improvement_pct": 0.0,
+          "reason": "raw median error already ~0%"
+        },
+        "mass_kg": {
+          "n": 16,
+          "active": true,
+          "scale": 0.958423,
+          "candidate_scale": 0.958423,
+          "raw_mdape_pct": 7.492,
+          "loocv_mdape_pct": 5.335,
+          "rel_improvement_pct": 28.78,
+          "reason": "LOOCV reduced MdAPE by 28.8% (>= 5%)"
+        }
+      }
+    },
+    "midnight-club-los-angeles": {
+      "bridge_twin_count": 11,
+      "power_kw_scale": 0.939352,
+      "drag_area_scale": 0.962786,
+      "tire_mu_scale": 1.0,
+      "mass_kg_scale": 1.0,
+      "loocv_report": {
+        "power_kw": {
+          "n": 11,
+          "active": true,
+          "scale": 0.939352,
+          "candidate_scale": 0.939352,
+          "raw_mdape_pct": 6.456,
+          "loocv_mdape_pct": 3.357,
+          "rel_improvement_pct": 48.0,
+          "reason": "LOOCV reduced MdAPE by 48.0% (>= 5%)"
+        },
+        "drag_area_m2": {
+          "n": 11,
+          "active": true,
+          "scale": 0.962786,
+          "candidate_scale": 0.962786,
+          "raw_mdape_pct": 15.21,
+          "loocv_mdape_pct": 12.979,
+          "rel_improvement_pct": 14.67,
+          "reason": "LOOCV reduced MdAPE by 14.7% (>= 5%)"
+        },
+        "tire_mu": {
+          "n": 11,
+          "active": false,
+          "scale": 1.0,
+          "raw_mdape_pct": 0.0,
+          "loocv_mdape_pct": 0.0,
+          "rel_improvement_pct": 0.0,
+          "reason": "raw median error already ~0%"
+        },
+        "mass_kg": {
+          "n": 11,
+          "active": false,
+          "scale": 1.0,
+          "candidate_scale": 0.99115,
+          "raw_mdape_pct": 2.157,
+          "loocv_mdape_pct": 3.11,
+          "rel_improvement_pct": -44.2,
+          "reason": "rejected by LOOCV gate (rel=-44.2%, scale=0.9912)"
+        }
+      }
+    }
+  }
+}

@@ -757,7 +757,11 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     if not raw_prims:
         return (car_id, False, "no geometry primitives found")
 
-    # Compute overall bounding box to normalize scale & ground tires cleanly at Y=0!
+    # Compute overall bounding box & uniform scale:
+    # 1) When scaling to a canonical twin wheelbase (`target_wheelbase_m`), compute raw 3D
+    #    wheel-pivot wheelbase and apply strictly uniform X=Y=Z scaling.
+    # 2) Otherwise all 5 donor GLBs are already 1:1 meters after FX stripping (`scale = 1.0`),
+    #    preventing exhaust-flame or shadow AABB inflation from stretching the mesh.
     all_x = [p[0] for pr in raw_prims for p in pr[1]]
     all_y = [p[1] for pr in raw_prims for p in pr[1]]
     all_z = [p[2] for pr in raw_prims for p in pr[1]]
@@ -765,7 +769,22 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     min_y = min(all_y)
     min_z, max_z = min(all_z), max(all_z)
     raw_len = max(max_x - min_x, 0.1)
-    scale = target_length_m / raw_len if (0.2 < target_length_m < 9.0) else 1.0
+
+    target_wb = job.get("target_wheelbase_m")
+    scale = 1.0
+    if target_wb is not None:
+        wheel_x_mid = {}
+        for wb_nid in (1, 2, 3, 4):
+            w_xs = [p[0] for pr in raw_prims if pr[0] == wb_nid for p in pr[1]]
+            if w_xs:
+                wheel_x_mid[wb_nid] = 0.5 * (min(w_xs) + max(w_xs))
+        if len(wheel_x_mid) == 4:
+            raw_wb = 0.5 * (wheel_x_mid[1] + wheel_x_mid[2]) - 0.5 * (wheel_x_mid[3] + wheel_x_mid[4])
+            if raw_wb > 0.3 and 0.75 <= (float(target_wb) / raw_wb) <= 1.35:
+                scale = float(target_wb) / raw_wb
+    elif not (0.2 < raw_len < 9.0) and (0.2 < target_length_m < 9.0):
+        scale = target_length_m / raw_len
+
     mid_x = 0.5 * (min_x + max_x)
     mid_z = 0.5 * (min_z + max_z)
 
@@ -876,8 +895,25 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     return (car_id, True, f"{v_count}v/{i_count // 3}t/{len(final_nodes)}n")
 
 
-def build_jobs(only_ids: set[str] | None, hero_only: bool, force: bool) -> list[dict[str, Any]]:
+def build_jobs(
+    only_ids: set[str] | None,
+    hero_only: bool,
+    force: bool,
+    twins_path: pathlib.Path | None = None,
+) -> list[dict[str, Any]]:
     fr_cat = json.loads(FRANKENRACE_CATALOG.read_text())
+    twin_wb_by_id: dict[str, float] = {}
+    if twins_path is not None and twins_path.is_file():
+        twins_data = json.loads(twins_path.read_text())
+        for fam in twins_data.get("families", []):
+            wb = fam.get("canonical_wheelbase_m")
+            cid_canon = fam.get("canonical_id")
+            if wb is None:
+                continue
+            for m in fam.get("members", []):
+                mid = m.get("car_id")
+                if mid and mid != cid_canon:
+                    twin_wb_by_id[mid] = float(wb)
     cm_models = json.loads(DEALERSHIP_CARS_JSON.read_text())
     cm_by_id = {}
     for m in (cm_models if isinstance(cm_models, list) else cm_models.get("cars", [])):
@@ -921,6 +957,7 @@ def build_jobs(only_ids: set[str] | None, hero_only: bool, force: bool) -> list[
             "glb": str(glb),
             "out": str(out_p),
             "length_m": c.get("length_m", 4.4),
+            "target_wheelbase_m": twin_wb_by_id.get(cid),
             "accent_hex": c.get("accent_hex", "#cc242a"),
         })
     return jobs
@@ -931,13 +968,14 @@ def main() -> None:
     ap.add_argument("--hero", action="store_true", help="Export default grid & hero cars only")
     ap.add_argument("--all", action="store_true", help="Export all 1,262 vehicles")
     ap.add_argument("--only", nargs="*", help="Specific car IDs to export")
+    ap.add_argument("--twins", type=pathlib.Path, help="Optional canonical_twins.json for uniform wheelbase scaling")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
     only_ids = set(args.only) if args.only else None
     hero_only = args.hero or (not args.all and only_ids is None)
-    jobs = build_jobs(only_ids, hero_only, args.force)
+    jobs = build_jobs(only_ids, hero_only, args.force, args.twins)
     if not jobs:
         print("Nothing to export (all requested .fr3d cars already up to date).")
         return
