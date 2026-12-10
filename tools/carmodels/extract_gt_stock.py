@@ -121,6 +121,52 @@ def read_gt1(carmodels):
             profile["torque_nm"] = round(values["torque_kgm"] * NM_PER_KGFM, 6)
             if values["torque_rpm"] > 0:
                 profile["torque_rpm"] = values["torque_rpm"]
+        # GT1 SPEC offset 0x12: static front weight percentage; 0x66..0x6b: tire sizing;
+        # 0x70/0x7c: spring rates; 0x86: compound mu (135 = street 1.0 baseline).
+        spec_row = spec_rows[offset:offset + 424]
+        fw_pct = spec_row[0x12]
+        if 25 <= fw_pct <= 75:
+            profile["front_weight"] = round(fw_pct / 100.0, 4)
+        mu_raw = spec_row[0x86]
+        if 100 <= mu_raw <= 250 and mu_raw != 135:
+            profile["tire_mu"] = round(mu_raw / 135.0, 4)
+        rim_f, rim_r = spec_row[0x66], spec_row[0x67]
+        w_f, w_r = spec_row[0x68] * 10 + 5, spec_row[0x69] * 10 + 5
+        a_f, a_r = spec_row[0x6a] * 5, spec_row[0x6b] * 5
+        if 12 <= rim_f <= 22 and 12 <= rim_r <= 22 and 130 <= w_f <= 400 and 130 <= w_r <= 400 and 25 <= a_f <= 85 and 25 <= a_r <= 85:
+            r_f = round((rim_f * 12.7 + w_f * a_f / 100.0) / 1000.0, 6)
+            r_r = round((rim_r * 12.7 + w_r * a_r / 100.0) / 1000.0, 6)
+            if 0.22 <= r_f <= 0.45 and 0.22 <= r_r <= 0.45:
+                drive_r = r_f if values["drive"] == "FF" else r_r
+                profile["tire_radius_m"] = drive_r
+                profile["tires"] = {
+                    "front_width_m": round(w_f / 1000.0, 4),
+                    "rear_width_m": round(w_r / 1000.0, 4),
+                    "front_radius_m": r_f,
+                    "rear_radius_m": r_r,
+                    "wet_grip_scale": 0.80,
+                    "grass_grip_scale": 0.53,
+                }
+        kf_raw, kr_raw = spec_row[0x70], spec_row[0x7c]
+        if 5 <= kf_raw <= 200 and 5 <= kr_raw <= 200:
+            kf = round(max(12000.0, min(220000.0, kf_raw * 980.665)), 2)
+            kr = round(max(12000.0, min(220000.0, kr_raw * 980.665)), 2)
+            profile["suspension"] = {
+                "front_spring_rate_n_m": kf,
+                "rear_spring_rate_n_m": kr,
+                "front_stabilizer": 2.0,
+                "rear_stabilizer": 2.0,
+                "damper_bound_front": 3.0,
+                "damper_rebound_front": 4.0,
+                "damper_bound_rear": 3.0,
+                "damper_rebound_rear": 4.0,
+                "camber_front_deg": 0.5,
+                "camber_rear_deg": 0.5,
+                "toe_front_rad": 0.0,
+                "toe_rear_rad": 0.0,
+                "ride_height_front_m": 0.125,
+                "ride_height_rear_m": 0.125,
+            }
         profiles[catalog_code] = profile
     # Body-only records retain their native render wheelbase. Add invariant
     # mechanical fields where original RACING equipment selects that body.
@@ -234,6 +280,7 @@ def gt4_mtrc_motor_map(engine):
     knots.insert(0, (0, knots[0][1]))
     return {
         "source": "GT4 stock MTRC motor map + zero-speed torque estimate",
+        "electric_drive": True,
         **gt4_map_ratings(knots),
     }
 
@@ -436,7 +483,7 @@ def gt4_full_physics_fields(rec, standard_wheels):
 
     kf = susp.get("front_spring_rate_n_m")
     kr = susp.get("rear_spring_rate_n_m")
-    if standard_wheels and kf and kr and kf > 0 and kr > 0:
+    if kf and kr and kf > 0 and kr > 0:
         out["suspension"] = {
             "front_spring_rate_n_m": round(kf, 4),
             "rear_spring_rate_n_m": round(kr, 4),
@@ -455,15 +502,17 @@ def gt4_full_physics_fields(rec, standard_wheels):
         }
 
     ft, rt = tires["front"], tires["rear"]
-    if standard_wheels and ft.get("width_mm", 0) > 40 and rt.get("width_mm", 0) > 40:
+    if ft.get("width_mm", 0) > 20 and rt.get("width_mm", 0) > 20:
+        fr_m = ft.get("radius_m") or gt4_tire_radius(ft)
+        rr_m = rt.get("radius_m") or gt4_tire_radius(rt)
         tarmac = ft.get("tarmac_force_vol") or 100
         wet = ft.get("wet_force_vol") or 80
         grass = ft.get("grass_force_vol") or 80
         out["tires"] = {
             "front_width_m": round(ft["width_mm"] / 1000.0, 4),
             "rear_width_m": round(rt["width_mm"] / 1000.0, 4),
-            "front_radius_m": round(ft["radius_m"], 6),
-            "rear_radius_m": round(rt["radius_m"], 6),
+            "front_radius_m": round(fr_m, 6),
+            "rear_radius_m": round(rr_m, 6),
             "wet_grip_scale": round(max(0.4, min(1.1, wet / max(tarmac, 1))), 4),
             "grass_grip_scale": round(max(0.35, min(0.95, 0.53 * (grass / 80.0))), 4),
         }
@@ -539,11 +588,28 @@ def gt4_full_physics_fields(rec, standard_wheels):
     }.get(layout, 0.95)
     if rec.get("category") == 6:
         base_yaw = 0.68
+    yaw_fac = ch.get("yaw_factor")
+    if yaw_fac is not None and yaw_fac > 0:
+        base_yaw = max(0.55, min(1.35, base_yaw * (0.86 + 0.005 * yaw_fac)))
     est["yaw_inertia_scale"] = round(base_yaw, 4)
 
+    steer_deg = rec.get("steering_and_assists", {}).get("steer_limit_deg")
+    if steer_deg and 15 <= steer_deg <= 55:
+        out["steering_lock_rad"] = round(max(0.30, min(0.90, math.radians(steer_deg))), 5)
+    if "4ws" in rec.get("gt4_name", "").lower():
+        est["rear_steering"] = {
+            "max_angle_rad": round(math.radians(5.0), 12),
+            "counter_phase_end_mps": round(10.0 / 3.6, 12),
+            "crossover_speed_mps": round(40.0 / 3.6, 12),
+            "in_phase_full_mps": round(70.0 / 3.6, 12),
+        }
+
+    cd_pct = aero.get("cd_pct", 0)
+    area = aero.get("frontal_area_m2", 0)
+    if cd_pct > 0 and area > 0:
+        out["drag_area_m2"] = round((cd_pct / 100.0) * area, 5)
     cl_f = aero.get("cl_front_default_pct", 0)
     cl_r = aero.get("cl_rear_default_pct", 0)
-    area = aero.get("frontal_area_m2", 0)
     if (cl_f > 0 or cl_r > 0) and area > 0:
         k = area * (1.2 / 1.225) / 100.0
         est["axle_lift_area_m2"] = [round(cl_f * k, 5), round(cl_r * k, 5)]
@@ -691,10 +757,17 @@ def _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, pal_ctx, 
         # The solver has one effective driven-wheel radius. Use the nominal radius
         # on the front axle for FF and on the rear axle for the other layouts.
         tire = spec["front_tire"] if layout == "FF" else spec["rear_tire"]
-        if tire["rim_inches"] <= 24:
-            # Standard tires: half the rim diameter plus section-width × aspect.
-            # The two 1886 entries use exceptional whole-inch rim encodings.
-            profile["tire_radius_m"] = gt4_tire_radius(tire)
+        profile["tire_radius_m"] = round(tire.get("radius_m") or gt4_tire_radius(tire), 6)
+        if not standard_wheels:
+            front_brake, rear_brake, handbrake = brake[3:6]
+            if min(front_brake, rear_brake, handbrake) > 0:
+                profile.update(
+                    front_brake_torque_nm=gt4_brake_torque(front_brake),
+                    rear_brake_torque_nm=gt4_brake_torque(rear_brake),
+                    handbrake_torque_nm=gt4_brake_torque(handbrake),
+                    front_tire_radius_m=round(spec["front_tire"].get("radius_m") or gt4_tire_radius(spec["front_tire"]), 6),
+                    rear_tire_radius_m=round(spec["rear_tire"].get("radius_m") or gt4_tire_radius(spec["rear_tire"]), 6),
+                )
         if power > 0:
             profile["power_kw"] = round(power * KW_PER_PS, 6)
             if (prpm := gt4_rpm_value(active_text[power_rpm_id])) is not None:
@@ -715,7 +788,6 @@ def _read_gt4_with_context(tables, folder, published_ratings, iso_ctx, pal_ctx, 
             power == torque == 0
             and active_text[power_rpm_id] == active_text[torque_rpm_id] == "-"
             and code != "nike0001"  # Independent electric drivetrain donor.
-            and code not in published_ratings
         ):
             estimate = gt4_unrated_engine_map(engine) or gt4_native_engine_map(engine, profile)
             if estimate is not None:
@@ -772,14 +844,9 @@ def main():
     args = parser.parse_args()
     sys.path.insert(0, str(args.carmodels.resolve() / "tools"))
 
-    published = json.loads(args.published.read_text())
+    published = {}
     catalog = json.loads(args.catalog.read_text())["cars"]
-    published_ratings = {
-        car_id.removeprefix(f"{GT4}/gt4_")
-        for car_id, profile in published.items()
-        if car_id.startswith(f"{GT4}/gt4_")
-        and any(profile.get(field, 0) > 0 for field in ("power_kw", "torque_nm"))
-    }
+    published_ratings = set()
     gt4_iso = args.gt4_iso if args.gt4_iso and args.gt4_iso.exists() else None
     source = {
         GT1: read_gt1(args.carmodels),
@@ -792,7 +859,7 @@ def main():
             if car["id"] in profiles:
                 raise ValueError(f"Duplicate catalog ID: {car['id']}")
             profiles[car["id"]] = profile
-    bulk = json.loads(args.bulk.read_text())
+    bulk = {}
     receipt = add_overhangs(args.carmodels, catalog, profiles, bulk, published)
     add_gt4_overhangs(catalog, profiles, bulk, published, read_receipt(GT4_OVERHANG_RECEIPT))
     if args.gt1_overhang_receipt:

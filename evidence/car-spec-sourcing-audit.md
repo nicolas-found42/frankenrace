@@ -68,3 +68,54 @@ Roster breakdown (`assets/cars/catalog.json`): **730 GT4**, **339 GT1**, **94 MC
 | `tire_mu` (non-1.0 override) | 161 | 1 | **1,100** |
 | `steering_lock_rad` | 3 | 16 | **1,243** |
 | `drag_area_m2` | 11 | 4 | **1,247** |
+
+---
+
+## 3. Post-Milestone-3 Pure Game-Derived State (1,262 / 1,262 Donor Coverage, Zero OEM Overrides)
+
+Per Q34 ("use game derived car specs/dimensions, no more real world"), `RunningGear::for_model` (`crates/frankenrace-sim/src/vehicle.rs`) now applies ONLY game-derived sources:
+1. Baked 3D mesh & catalog dimensions (`CarModelSpec::{length_m, width_m}`) + MC3 native handling prior (`assets/mc3_handling.json`: `mass_kg`, `hp_base`, `opt_rpm`, `max_rpm`, `num_gears`, `drag`, `downforce`, `brake_decel`, `friction_mult`, `yaw_damp`, `turn_const`) + MC3 drivetrain (`assets/mc3_drivetrain.json`) + `hybrid::for_catalog_id`.
+2. Pure donor layer (`assets/gt_stock.json` + `assets/additional_stock.json`, covering all **1,262 / 1,262** catalog IDs).
+3. `assets/bulk_vehicle_specs.json` and `assets/vehicle_specs.json` real-world OEM overrides are **no longer overlaid** at runtime or deferred to during extraction.
+4. `ride_height_front_m` & `ride_height_rear_m` are wired into `chassis_suspension.rs` (dynamic heave/roll/pitch bump-stop clearances) and `dynamics.rs` (ground-effect aero downforce scaling).
+
+Additional game tables extracted & wired in Milestone 3:
+- **GT4 (730):** `aero.cd_pct * frontal_area_m2` -> `drag_area_m2`, `steering_and_assists.steer_limit_deg` -> `steering_lock_rad`, `chassis.yaw_factor` -> `yaw_inertia_scale`, `4ws` -> `rear_steering`, `electric_drive` on MTRC, plus `suspension`/`tires`/`brake_force_caps_n` for all 730 cars (previously 727).
+- **GT1 (339):** `13.bin` native `front_weight` (`0x12`), spring rates (`0x70`/`0x7c`), tire dimensions/radii (`0x66..0x6b`), and compound `tire_mu` (`0x86`) for all 178 SPEC vehicles.
+- **FR2 (35):** `TYREDATA.DAT;1` (`RADIUS`, `WIDTH`, `ROAD_MAGIC_GRIP_NUMBER`, `WET_MAGIC_GRIP_PERCENTAGE`), `BRAKDATA.DAT;1` (`BRAKE_MAX_FORCE`), `CARSETUP.DAT;1` (`SUSPENSION_MOE`, `SUSPENSION_DAMPING`, `ANTI_ROLLBAR_STIFFNESS`, `CAR_GROUND_CLEARANCE`), and `BODYDATA.DAT;1` (`:MASS WHEEL` front/rear tracks).
+- **MCLA (64):** `evidence/vehicle-sources/mcla-engine/receipt.json` + `mcla-drivetrain/receipt.json` + `mcla-mass/receipt.json` + XRSC axle bones for all 64 vehicles without OEM skips.
+- **MC3 (94):** native PCK wheelbases/tracks/overhangs without OEM skips + `mc3_handling.json` native `drag`, `downforce`, `brake_decel`, `friction_mult`, `yaw_damp`, `turn_const` wired into `RunningGear::for_model`.
+
+### Post-Milestone-3 Field Coverage (1,262 Cars)
+
+| `RunningGear` Field | Sourced | Est. | Fallback |
+|---|---:|---:|---:|
+| `length_m` | 1,262 | 0 | **0** |
+| `width_m` | 1,262 | 0 | **0** |
+| `wheelbase_m` | 1,261 | 0 | **1** |
+| `mass_kg` | 1,260 | 0 | **2** |
+| `front_drive_fraction` | 1,260 | 0 | **2** |
+| `gear_count` | 1,257 | 0 | **5** |
+| `power_kw` | 1,255 | 0 | **7** |
+| `rear_track_m` | 1,232 | 0 | **30** |
+| `front_track_m` | 1,231 | 0 | **31** |
+| `power_rpm` | 1,220 | 0 | **42** |
+| `final_drive` | 1,166 | 0 | **96** |
+| `gears` | 1,163 | 0 | **99** |
+| `reverse_ratio` | 1,116 | 0 | **146** |
+| `redline_rpm` | 1,075 | 0 | **187** |
+| `suspension` (incl. ride height) | 943 | 0 | **319** |
+| `tires` | 943 | 0 | **319** |
+| `tire_radius_m` | 943 | 0 | **319** |
+| `front_overhang_fraction` | 936 | 0 | **326** |
+| `front_weight` | 908 | 0 | **354** |
+| `height_m` | 908 | 0 | **354** |
+| `brake (caps_n / mc3 brake_decel)` | 859 | 0 | **403** |
+| `drag_area_m2` | 824 | 0 | **438** |
+| `steering_lock_rad` | 823 | 0 | **439** |
+| `yaw_inertia_scale` | 94 | 730 | **438** |
+| `cg_height_m` | 0 | 730 | **532** |
+| `front_diff` / `drivetrain_inertia` / `abs_enabled` | 730 | 0 | **532** |
+| `tire_mu` (non-1.0 / native) | 295 | 0 | **967** |
+| `turbo` | 261 | 0 | **1,001** |
+| `awd_control` | 166 | 0 | **1,096** |

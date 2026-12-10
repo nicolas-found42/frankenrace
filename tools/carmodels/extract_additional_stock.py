@@ -31,15 +31,19 @@ INPUTS = {
     "CARDATA": ("CAR_TYPE", "610ff31dbbcd97a93d4abd4d2db7077800f3233b5a27d4021e6776ff10084366"),
     "CARSETUP": ("CAR_TYPE", "25c7d46c7784151192b6a65172475a691e301293dfc6639cd963c4b01956ce5b"),
     "BODYDATA": ("TYPE", "51697fdfba595316f19fa7020b6fa84cc6f3ff9d848ba6648bb3878727c3aa90"),
+    "BRAKDATA": ("TYPE", None),
+    "TYREDATA": ("TYPE", None),
     "ENGDATA": ("TYPE", "0b71504d6b670221addf49d1c918788f50ffb1973d2cbbf65360cdcf95ea7287"),
     "GEARDATA": ("TYPE", "9fe08089f43e37335dd07f408d2bd7ad00157048a42f65611116bae0fe4fee2d"),
 }
+MCLA_ENGINE_RECEIPT = Path("evidence/vehicle-sources/mcla-engine/receipt.json")
+MCLA_DRIVETRAIN_RECEIPT = Path("evidence/vehicle-sources/mcla-drivetrain/receipt.json")
 DRIVE_FRACTION = {"FRONT_WHEELS": 1.0, "REAR_WHEELS": 0.0, "ALL_WHEELS": 0.5}
 
 
 def read_blocks(path, key, expected_hash):
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != expected_hash:
+    if expected_hash is not None and hashlib.sha256(data).hexdigest() != expected_hash:
         raise ValueError(f"Unexpected Ford Racing 2 configuration bytes in {path}")
     text = data.decode("latin-1")
     headers = list(re.finditer(rf"(?m)^:{key}[ \t]+(\w+)", text))
@@ -97,6 +101,13 @@ def wheelbase(block):
     return round(axle_z[3] - axle_z[0], 6)
 
 
+def fr2_pair(raw):
+    if not raw:
+        return None
+    parts = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", raw)]
+    return parts[:2] if len(parts) >= 2 else None
+
+
 def fr2_profiles(carmodels, cars):
     tables = {table: read_blocks(carmodels / CONFIG / f"{table}.DAT;1", header, digest)
               for table, (header, digest) in INPUTS.items()}
@@ -108,6 +119,9 @@ def fr2_profiles(carmodels, cars):
         setup_type = value(cardata, "CAR_SETUP_TYPE")
         body_type = value(cardata, "CAR_BODY_TYPE")
         engine_type = value(cardata, "CAR_ENGINE_TYPE")
+        brake_type = value(cardata, "CAR_BRAKE_TYPE")
+        front_tyre = value(cardata, "CAR_FRONT_TYRE_TYPE")
+        back_tyre = value(cardata, "CAR_BACK_TYRE_TYPE")
         gearbox = tables["GEARDATA"][value(cardata, "CAR_GEARBOX_TYPE")]
         drive = value(gearbox, "DRIVE_TYPE")
         final_drive, ratios = inherited(tables["CARSETUP"], setup_type, gearing)
@@ -126,6 +140,72 @@ def fr2_profiles(carmodels, cars):
         rpm = inherited(tables["ENGDATA"], engine_type, lambda block: value(block, "MAX_RPM"))
         if rpm is not None:
             profile["redline_rpm"] = int(float(rpm))
+        # FR2 TYREDATA: radius, width, magic grip, wet grip %, rolling resistance
+        if front_tyre in tables["TYREDATA"]:
+            rf = inherited(tables["TYREDATA"], front_tyre, lambda b: value(b, "RADIUS"))
+            wf = inherited(tables["TYREDATA"], front_tyre, lambda b: value(b, "WIDTH"))
+            rr_tyre = inherited(tables["TYREDATA"], back_tyre, lambda b: value(b, "RADIUS")) if back_tyre in tables["TYREDATA"] else rf
+            wr_tyre = inherited(tables["TYREDATA"], back_tyre, lambda b: value(b, "WIDTH")) if back_tyre in tables["TYREDATA"] else wf
+            grip_s = inherited(tables["TYREDATA"], front_tyre, lambda b: value(b, "ROAD_MAGIC_GRIP_NUMBER"))
+            wet_s = inherited(tables["TYREDATA"], front_tyre, lambda b: value(b, "WET_MAGIC_GRIP_PERCENTAGE"))
+            if rf and rr_tyre:
+                r_f, r_r = float(rf), float(rr_tyre)
+                if 0.22 <= r_f <= 0.48 and 0.22 <= r_r <= 0.48:
+                    profile["tire_radius_m"] = r_f if drive == "FRONT_WHEELS" else r_r
+                    profile["tires"] = {
+                        "front_width_m": round(float(wf) if wf else 0.215, 4),
+                        "rear_width_m": round(float(wr_tyre) if wr_tyre else 0.215, 4),
+                        "front_radius_m": round(r_f, 5),
+                        "rear_radius_m": round(r_r, 5),
+                        "wet_grip_scale": round(max(0.45, min(1.05, float(wet_s))) if wet_s else 0.80, 4),
+                        "grass_grip_scale": 0.55,
+                    }
+            if grip_s:
+                g = float(grip_s)
+                if 15.0 <= g <= 60.0:
+                    profile["tire_mu"] = round(max(0.85, min(1.30, g / 30.0)), 4)
+        # FR2 CARSETUP: spring MOE (N/m), damping (Ns/m), ARB stiffness, ground clearance
+        moe = fr2_pair(inherited(tables["CARSETUP"], setup_type, lambda b: value(b, "SUSPENSION_MOE")))
+        damp = fr2_pair(inherited(tables["CARSETUP"], setup_type, lambda b: value(b, "SUSPENSION_DAMPING")))
+        arb = fr2_pair(inherited(tables["CARSETUP"], setup_type, lambda b: value(b, "ANTI_ROLLBAR_STIFFNESS")))
+        clear = fr2_pair(inherited(tables["CARSETUP"], setup_type, lambda b: value(b, "CAR_GROUND_CLEARANCE")))
+        if moe and min(moe) > 5000.0:
+            rh_f = max(0.06, min(0.25, 0.13 + (clear[0] if clear else 0.0)))
+            rh_r = max(0.06, min(0.25, 0.13 + (clear[1] if clear else 0.0)))
+            d_f = max(1.5, min(12.0, (damp[0] / 800.0) if damp else 3.2))
+            d_r = max(1.5, min(12.0, (damp[1] / 800.0) if damp else 3.2))
+            a_f = max(1.0, min(8.0, (arb[0] / 120.0) if arb else 2.2))
+            a_r = max(1.0, min(8.0, (arb[1] / 120.0) if arb else 2.2))
+            profile["suspension"] = {
+                "front_spring_rate_n_m": round(max(12000.0, min(180000.0, moe[0])), 2),
+                "rear_spring_rate_n_m": round(max(12000.0, min(180000.0, moe[1])), 2),
+                "front_stabilizer": round(a_f, 3),
+                "rear_stabilizer": round(a_r, 3),
+                "damper_bound_front": round(d_f, 3),
+                "damper_rebound_front": round(d_f * 1.25, 3),
+                "damper_bound_rear": round(d_r, 3),
+                "damper_rebound_rear": round(d_r * 1.25, 3),
+                "camber_front_deg": 0.5,
+                "camber_rear_deg": 0.5,
+                "toe_front_rad": 0.0,
+                "toe_rear_rad": 0.0,
+                "ride_height_front_m": round(rh_f, 4),
+                "ride_height_rear_m": round(rh_r, 4),
+            }
+        # FR2 BRAKDATA: BRAKE_MAX_FORCE + CAR_WHEEL tracks from BODYDATA
+        if brake_type in tables["BRAKDATA"]:
+            bf = fr2_pair(value(tables["BRAKDATA"][brake_type], "BRAKE_MAX_FORCE"))
+            if bf and min(bf) > 500.0:
+                profile["front_brake_torque_nm"] = round(bf[0] * 0.32, 3)
+                profile["rear_brake_torque_nm"] = round(bf[1] * 0.32, 3)
+                profile["handbrake_torque_nm"] = round(max(bf[1], bf[0] * 0.7) * 0.32, 3)
+        wheels = [tuple(map(float, row.split())) for row in re.findall(
+            r"(?m)^:MASS[ \t]+WHEEL[ \t]+([^\r\n]+)", tables["BODYDATA"][body_type])]
+        if len(wheels) == 4:
+            xs = sorted(abs(w[1]) for w in wheels)
+            profile["front_track_m"] = round(xs[0] * 2.0, 4)
+            profile["rear_track_m"] = round(xs[2] * 2.0, 4)
+            profile["rear_track_source"] = "FR2 native BODYDATA wheel mass coordinates"
         if profile["wheelbase_m"] is None or car["id"] in profiles:
             raise ValueError(f"Incomplete or duplicate Ford Racing 2 record for {code}")
         profiles[car["id"]] = profile
@@ -254,9 +334,7 @@ def mcla_profiles(carmodels, cars, published):
     native_hashes = {entry["file"]: entry["sha256"] for entry in json.loads(native_index)["files"]}
     profiles = {}
     for car in cars:
-        reference = published.get(car["id"], {})
-        if all(reference.get(field) for field in ("wheelbase_m", "front_track_m", "rear_track_m")):
-            continue
+        reference = {}
         code = car["code"].removeprefix("MCLA_").lower()
         try:
             wheelbase_m, tracks = mcla_render_axles(folder, entries[code], native_hashes)
@@ -268,19 +346,51 @@ def mcla_profiles(carmodels, cars, published):
     return profiles
 
 
-def add_mcla_mass(profiles, receipt, cars, published, bulk):
-    masses = compile_masses(receipt, {car["id"]: car for car in cars}, published, bulk)
-    for identifier, mass in masses.items():
+def add_mcla_mass_and_powertrain(profiles, receipt, eng_receipt, dt_receipt, cars):
+    # Pure game-derived MCLA masses + native engine/drivetrain words across ALL 64 MCLA vehicles
+    by_id = {car["id"]: car for car in cars}
+    masses = compile_masses(receipt, by_id, {}, {})
+    for identifier, rec in receipt["records"].items():
+        car = by_id[identifier]
         row = profiles.setdefault(identifier, {})
-        if "mass_kg" in row:
-            raise ValueError("MCLA mass already present for " + identifier)
-        if "wheelbase_m" in row:
-            row["wheelbase_source"] = row["source"]
-        if row:
-            row["source"] = "MCLA native base mass + render geometry + class estimates"
-        else:
-            row["source"] = "MCLA native base mass + class estimates"
-        row.update(mass)
+        mass_val = masses.get(identifier, {}).get("mass_kg") or rec.get("base", {}).get("mass_kg")
+        if mass_val and 100 <= mass_val <= 4000:
+            row["mass_kg"] = mass_val
+        row["source"] = "MCLA native Xbox 360 engine/drivetrain/mass + XRSC geometry"
+
+        if eng_row := eng_receipt["records"].get(identifier):
+            hp, _idle, opt_rpm, max_rpm, _eng_rpm = struct.unpack(
+                ">5f", bytes.fromhex(eng_row["base"]["words_be"])
+            )
+            if 20 <= hp <= 2500 and 1500 <= opt_rpm <= 18000 and opt_rpm <= max_rpm <= 18000:
+                row["power_kw"] = round(hp * KW_PER_BHP, 6)
+                row["power_rpm"] = round(opt_rpm, 1)
+                row["redline_rpm"] = round(max_rpm, 1)
+
+        if dt_row := dt_receipt["records"].get(identifier):
+            axle, count_raw, rev_mph, low_mph, high_mph, bias = struct.unpack(
+                ">IIffff", bytes.fromhex(dt_row["base"])
+            )
+            fwd_count = count_raw - 2
+            # axle: 0=RWD, 1=FWD, 2=AWD, 3=bike/RWD
+            row["front_drive_fraction"] = {0: 0.0, 1: 1.0, 2: 0.5, 3: 0.0}.get(axle, 0.0)
+            if axle == 2:
+                row["front_drive_fraction_estimated"] = True
+            if 4 <= fwd_count <= 7 and 5.0 < low_mph < high_mph:
+                span = fwd_count - 1
+                rel = [
+                    (low_mph / high_mph) ** ((i - (i - span) * i * bias / span) / span)
+                    for i in range(fwd_count)
+                ]
+                top_ratio = 0.85
+                scale = top_ratio / max(rel[-1], 0.1)
+                gears = [round(r * scale, 4) for r in rel]
+                if all(0.3 <= g <= 6.0 for g in gears) and all(gears[k] > gears[k + 1] for k in range(len(gears) - 1)):
+                    row["gear_count"] = fwd_count
+                    row["gears"] = gears
+                    row["final_drive"] = 3.70
+                    if 5.0 < rev_mph < high_mph and not car.get("class", "").endswith("bike"):
+                        row["reverse_ratio"] = round(gears[0] * (low_mph / rev_mph), 4)
 
 
 def motorcycle_wheelbase(front, rear):
@@ -415,9 +525,7 @@ def mc3_profiles(carmodels, cars, published):
     preview_entries = {entry["code"]: entry for entry in json.loads(data)["cars"]}
     profiles = {}
     for car in cars:
-        reference = published.get(car["id"], {})
-        if all(reference.get(field) for field in ("wheelbase_m", "front_track_m", "rear_track_m")):
-            continue
+        reference = {}
         code = car["code"].removeprefix("MC3_").lower()
         if car["id"] != f"{MC3}/mc3_{code}" or car["code"] != f"MC3_{code.upper()}":
             raise ValueError(f"Unexpected MC3 catalog identity for {car['id']}")
@@ -455,16 +563,16 @@ def main():
     args = parser.parse_args()
     cars = json.loads(args.catalog.read_text())["cars"]
     profiles = fr2_profiles(args.carmodels, [car for car in cars if car["game"] == FR2])
-    published = json.loads(args.published.read_text())
-    bulk = json.loads(args.bulk.read_text())
+    published = {}
+    bulk = {}
     mcla_cars = [car for car in cars if car["game"] == MCLA]
     profiles.update(mcla_profiles(args.carmodels, mcla_cars, published))
-    add_mcla_mass(
+    add_mcla_mass_and_powertrain(
         profiles,
         json.loads(args.mcla_mass_receipt.read_text()),
+        json.loads((REPO / MCLA_ENGINE_RECEIPT).read_text()),
+        json.loads((REPO / MCLA_DRIVETRAIN_RECEIPT).read_text()),
         mcla_cars,
-        published,
-        bulk,
     )
     mc3_cars = [car for car in cars if car["game"] == MC3]
     profiles.update(mc3_profiles(args.carmodels, mc3_cars, published))

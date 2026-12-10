@@ -378,15 +378,19 @@ pub fn step_suspension_and_loads_detailed(
         dt,
     );
 
-    // Clamp physical bump-stop travel limits cleanly (max ±10° roll/pitch, ±8 cm heave).
-    let roll_bump_stop = next_roll.abs() >= 0.18;
-    let pitch_bump_stop = next_pitch.abs() >= 0.14;
-    let heave_bump_stop = next_heave.abs() >= 0.08;
-    attitude.roll_rad = next_roll.clamp(-0.18, 0.18);
+    // Physical bump-stop travel limits derived from front/rear static ride heights and axle geometry.
+    let mean_rh_m = 0.5 * (susp.ride_height_front_m + susp.ride_height_rear_m);
+    let heave_limit_m = (mean_rh_m * 0.72).clamp(0.025, 0.11);
+    let roll_limit_rad = (mean_rh_m / (0.5 * front_track_m.max(0.5))).clamp(0.06, 0.18);
+    let pitch_limit_rad = (mean_rh_m / (0.5 * wheelbase_m.max(0.5))).clamp(0.04, 0.14);
+    let roll_bump_stop = next_roll.abs() >= roll_limit_rad;
+    let pitch_bump_stop = next_pitch.abs() >= pitch_limit_rad;
+    let heave_bump_stop = next_heave.abs() >= heave_limit_m;
+    attitude.roll_rad = next_roll.clamp(-roll_limit_rad, roll_limit_rad);
     attitude.roll_rate_rad_s = next_roll_rate;
-    attitude.pitch_rad = next_pitch.clamp(-0.14, 0.14);
+    attitude.pitch_rad = next_pitch.clamp(-pitch_limit_rad, pitch_limit_rad);
     attitude.pitch_rate_rad_s = next_pitch_rate;
-    attitude.heave_m = next_heave.clamp(-0.08, 0.08);
+    attitude.heave_m = next_heave.clamp(-heave_limit_m, heave_limit_m);
     attitude.heave_rate_mps = next_heave_rate;
 
     // Longitudinal axle load transfer: geometric link transfer + sprung pitch spring/damper torque.
@@ -561,5 +565,37 @@ mod tests {
         assert!((left_camber[FR] - right_camber[FL]).abs() < 1e-12);
         assert!((left_camber[RL] - right_camber[RR]).abs() < 1e-12);
         assert!((left_camber[RR] - right_camber[RL]).abs() < 1e-12);
+    }
+
+    #[test]
+    fn ride_height_governs_bump_stop_clearance_and_heave_limit() {
+        let base_susp = SuspensionSpec::default_for_chassis(1400.0, 0.52);
+        let low_susp = SuspensionSpec {
+            ride_height_front_m: 0.055,
+            ride_height_rear_m: 0.055,
+            ..base_susp
+        };
+        let high_susp = SuspensionSpec {
+            ride_height_front_m: 0.150,
+            ride_height_rear_m: 0.150,
+            ..base_susp
+        };
+        let mut att_low = BodyAttitude::default();
+        let mut att_high = BodyAttitude::default();
+        let mut diag_low = SuspensionStepDiag::default();
+        let mut diag_high = SuspensionStepDiag::default();
+        for _ in 0..120 {
+            (_, diag_low) = step_suspension_and_loads_detailed(
+                &mut att_low, &low_susp, 1400.0, 4.4, 1.8, 1.35, 2.7, 0.52, 0.50,
+                1.55, 1.55, 1400.0 * 9.81, 4000.0, 4000.0, 0.0, 0.0, 1.0 / 120.0,
+            );
+            (_, diag_high) = step_suspension_and_loads_detailed(
+                &mut att_high, &high_susp, 1400.0, 4.4, 1.8, 1.35, 2.7, 0.52, 0.50,
+                1.55, 1.55, 1400.0 * 9.81, 4000.0, 4000.0, 0.0, 0.0, 1.0 / 120.0,
+            );
+        }
+        assert!(diag_low.heave_bump_stop, "55 mm ride height should bottom under 8 kN aero");
+        assert!(!diag_high.heave_bump_stop, "150 mm ride height should stay off heave stops");
+        assert!(att_low.heave_m < att_high.heave_m);
     }
 }

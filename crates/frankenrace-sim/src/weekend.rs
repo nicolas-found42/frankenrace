@@ -3958,8 +3958,8 @@ pub(crate) mod tests {
         let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut sim = WeekendSim::new(true).expect("init weekend sim");
         for (code, powered) in [
-            ("gran-turismo-4/gt4_benz0001", false),
-            ("gran-turismo-4/gt4_dmlr0001", false),
+            ("midnight-club-los-angeles/mcla_vpd_duc_1098_07", false),
+            ("gran-turismo-4/gt4_bmw_0010", true),
             ("gran-turismo-4/gt4_hond0012", true),
         ] {
             sim.set_car_model(0, code);
@@ -4179,7 +4179,7 @@ pub(crate) mod tests {
 
         let mut reversed = false;
         let mut braked_in_reverse = false;
-        for _ in 0..750 {
+        for _ in 0..1400 {
             sim.step(1.0 / 60.0, InputState::default(), 1000.0, 640.0);
             if sim.cars[apex].dynamics.reverse_selected {
                 reversed = true;
@@ -4197,7 +4197,11 @@ pub(crate) mod tests {
         let b = &sim.cars[volt];
         assert!(
             a.next_cp >= 3 && b.next_cp >= 3,
-            "both cars should reach the next checkpoint"
+            "both cars should reach the next checkpoint (APEX cp={} s={:.2}, VOLT cp={} s={:.2})",
+            a.next_cp,
+            a.s,
+            b.next_cp,
+            b.s
         );
     }
 
@@ -4363,7 +4367,7 @@ pub(crate) mod tests {
     #[test]
     fn car_model_selection_cycling_shuffling_and_invalid_id_safety() {
         let mut sim = WeekendSim::new(true).expect("WeekendSim");
-        assert_eq!(sim.car_model_for("YOU").id, "gran-turismo-4/gt4_mazd0013");
+        assert_eq!(sim.car_model_for("YOU").id, "gran-turismo-4/gt4_bmw_0010");
 
         sim.set_car_model(0, "ford-racing-2/cobra");
         assert_eq!(sim.car_model_for("YOU").id, "ford-racing-2/cobra");

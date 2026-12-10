@@ -1247,4 +1247,55 @@ mod tests {
             sim_dry.player().speed
         );
     }
+
+    #[test]
+    fn five_game_representative_cars_replay_deterministically_with_pure_game_specs() {
+        let _guard = crate::weekend::tests::REPLAY_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let mk_tick = |tick: u64| RecordedInputTick {
+            tick,
+            t_s: tick as f64 * LAB_FIXED_DT,
+            reverse: false,
+            left: (40..70).contains(&tick),
+            right: (75..105).contains(&tick),
+            throttle: tick < 95,
+            brake: tick >= 95,
+            handbrake: false,
+            gamepad: None,
+            script_active: false,
+            crosswind_world_mps: [0.0, 0.0],
+            water_depth_mm: 0.0,
+            scenario_id: None,
+            spot_id: None,
+            reset_triggered: false,
+        };
+        for car_id in [
+            "gran-turismo-4/gt4_bmw_0010",
+            "gran-turismo/gt_simulation_n180n",
+            "ford-racing-2/mustang_68",
+            "midnight-club-los-angeles/mcla_vp_am_vantage_07",
+            "midnight-club-3-remix/mc3_vp_350z_04",
+        ] {
+            let mut sim_a = WeekendSim::new(true).expect("sim_a");
+            sim_a.enter_lab_mode();
+            sim_a.set_car_model(0, car_id);
+            assert_eq!(sim_a.car_model_for("YOU").id, car_id);
+            let mut sim_b = WeekendSim::new(true).expect("sim_b");
+            sim_b.enter_lab_mode();
+            sim_b.set_car_model(0, car_id);
+            assert_eq!(sim_b.car_model_for("YOU").id, car_id);
+
+            for tick in 0..120u64 {
+                let rec = mk_tick(tick);
+                sim_a.step_fixed_replay(LAB_FIXED_DT, &rec, 1012.0, 820.0);
+                sim_b.step_fixed_replay(LAB_FIXED_DT, &rec, 1012.0, 820.0);
+                let pa = sim_a.player();
+                assert!(pa.x.is_finite() && pa.y.is_finite() && pa.speed.is_finite());
+            }
+            let pos_err = (sim_a.player().x - sim_b.player().x)
+                .hypot(sim_a.player().y - sim_b.player().y);
+            assert!(pos_err < 1e-9, "non-deterministic replay for {car_id}: {pos_err}");
+        }
+    }
 }

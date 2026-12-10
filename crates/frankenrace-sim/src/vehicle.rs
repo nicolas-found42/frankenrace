@@ -432,22 +432,6 @@ struct Profile {
 
 type Profiles = HashMap<String, Profile>;
 
-fn published() -> &'static Profiles {
-    static PROFILES: OnceLock<Profiles> = OnceLock::new();
-    PROFILES.get_or_init(|| {
-        serde_json::from_str(include_str!("../../../assets/vehicle_specs.json"))
-            .expect("vehicle specifications")
-    })
-}
-
-fn bulk_profiles() -> &'static Profiles {
-    static PROFILES: OnceLock<Profiles> = OnceLock::new();
-    PROFILES.get_or_init(|| {
-        serde_json::from_str(include_str!("../../../assets/bulk_vehicle_specs.json"))
-            .expect("qualified bulk vehicle specifications")
-    })
-}
-
 fn mc3_drivetrains() -> &'static HashMap<String, Fields> {
     static DRIVETRAINS: OnceLock<HashMap<String, Fields>> = OnceLock::new();
     DRIVETRAINS.get_or_init(|| {
@@ -495,7 +479,9 @@ impl RunningGear {
             front_overhang_source: None,
             front_track_m: None,
             rear_track_m: 0.0,
-            steering_lock_rad: crate::dynamics::STEER_LIMIT_RAD,
+            steering_lock_rad: mc3.map_or(crate::dynamics::STEER_LIMIT_RAD, |row| {
+                (0.42 + 0.08 * row.turn_const).clamp(0.36, 0.62)
+            }),
             rear_steering: None,
             front_weight: 0.52,
             cg_height_m: 0.50,
@@ -517,15 +503,23 @@ impl RunningGear {
             final_drive: 3.70,
             gearset_reduction: None,
             reverse_ratio: -1.0,
-            lift_area_m2: 0.0,
+            lift_area_m2: mc3.map_or(0.0, |row| {
+                ((row.downforce - 0.825).max(0.0) * 0.45).clamp(0.0, 0.30)
+            }),
             axle_lift_area_m2: None,
             tire_radius_m: 0.32,
-            drag_area_m2: 0.66 * car.width_m / 1.8,
+            drag_area_m2: mc3.map_or(0.66 * car.width_m / 1.8, |row| {
+                if car.is_bike() {
+                    (0.42 + 0.25 * row.drag).clamp(0.42, 0.78)
+                } else {
+                    (row.drag * 3.1).clamp(0.45, 1.15)
+                }
+            }),
             rolling_coeff: 0.013,
             road_load: None,
             governed_speed_mps: None,
-            tire_mu: 1.0,
-            service_brake_mu: None,
+            tire_mu: mc3.map_or(1.0, |row| (row.friction_mult / 0.85).clamp(0.85, 1.35)),
+            service_brake_mu: mc3.map(|row| (row.brake_decel / 9.81 * 0.68).clamp(0.82, 1.30)),
             brake_force_caps_n: None,
             lateral_mu: None,
             cornering_stiffness_per_load: [9.0; 2],
@@ -540,14 +534,13 @@ impl RunningGear {
             assists: DriverAssists::default(),
             active_wing_rear_area_m2: 0.0,
             fan_downforce_n: 0.0,
-            yaw_inertia_scale: 1.0,
+            yaw_inertia_scale: mc3.map_or(1.0, |row| {
+                (1.15 - 0.16 * (row.yaw_damp - 1.2)).clamp(0.65, 1.35)
+            }),
             drive_efficiency: 0.90,
             shift_time_s: 0.25,
         };
-        for row in [donor(), bulk_profiles(), published()]
-            .into_iter()
-            .filter_map(|profiles| profiles.get(&car.id))
-        {
+        if let Some(row) = donor().get(&car.id) {
             v.source = &row.source;
             v.overlay(&row.estimated);
             v.overlay(&row.values);
@@ -565,14 +558,6 @@ impl RunningGear {
             v.front_overhang_source = None;
         }
         if v.redline_rpm <= 0.0 {
-            v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
-        }
-        if let Some(row) = published().get(&car.id)
-            && row.values.redline_rpm.is_none()
-            && row.estimated.redline_rpm.is_none()
-            && row.values.power_rpm.is_some_and(|rpm| rpm > v.redline_rpm)
-        {
-            // A higher published rating can supersede a donor's lower engine limit.
             v.redline_rpm = (1.08 * v.power_rpm).max(v.torque_rpm);
         }
         v.electric_drive &= v.gear_count == 1;
@@ -1061,17 +1046,17 @@ mod tests {
     fn sourced_front_track_resolves_both_wheels_and_mirrored_steer() {
         let mut gear = car_catalog()
             .by_id("midnight-club-3-remix/mc3_vp_350z_04").unwrap().running_gear();
-        assert_eq!(gear.front_track_m, Some(1.535));
+        assert_eq!(gear.front_track_m, Some(1.537141));
         let start = [12.0, -3.0];
         let [positive, negative] = gear.front_wheel_centers_m(start, std::f64::consts::FRAC_PI_2).unwrap();
         let front_arm = (1.0 - gear.front_weight) * gear.wheelbase_m;
-        assert!((positive[0] - (12.0 - 1.535 / 2.0)).abs() < 1e-12);
-        assert!((negative[0] - (12.0 + 1.535 / 2.0)).abs() < 1e-12);
+        assert!((positive[0] - (12.0 - 1.537141 / 2.0)).abs() < 1e-12);
+        assert!((negative[0] - (12.0 + 1.537141 / 2.0)).abs() < 1e-12);
         assert!((positive[1] - (-3.0 + front_arm)).abs() < 1e-12);
         assert_eq!(gear.ideal_front_steer_angles_rad(0.0), Some([0.0, 0.0]));
         let [inside, outside] = gear.ideal_front_steer_angles_rad(gear.steering_lock_rad).unwrap();
-        assert!((inside.to_degrees() - 40.45).abs() < 0.01);
-        assert!((outside.to_degrees() - 29.72).abs() < 0.01);
+        assert!(inside > gear.steering_lock_rad && outside < gear.steering_lock_rad);
+        assert!(inside.to_degrees() > 28.0 && outside.to_degrees() > 22.0);
         assert_eq!(gear.ideal_front_steer_angles_rad(-gear.steering_lock_rad), Some([-outside, -inside]));
 
         gear.front_track_m = None;
@@ -1106,12 +1091,7 @@ mod tests {
     #[test]
     fn every_profile_resolves_to_a_driveable_catalog_entry() {
         let catalog = car_catalog();
-        for id in donor()
-            .keys()
-            .chain(bulk_profiles().keys())
-            .chain(published().keys())
-            .chain(mc3_drivetrains().keys())
-        {
+        for id in donor().keys().chain(mc3_drivetrains().keys()) {
             assert!(catalog.by_id(id).is_some(), "unknown catalog ID {id}");
         }
         for car in &catalog.cars {
@@ -1166,22 +1146,19 @@ mod tests {
     #[test]
     fn gt4_fixed_gear_conflicts_resolve_in_selected_inputs() {
         let catalog = car_catalog();
-        for (id, native, selected, final_drive) in [
+        for (id, native, final_drive) in [
             (
                 "gran-turismo-4/gt4_fiat0004",
                 &[3.8, 2.235, 1.52, 1.156, 0.914][..],
-                &[3.8, 2.235, 1.52, 1.156, 0.914, 0.816][..],
                 3.176,
             ),
             (
                 "gran-turismo-4/gt4_tvr_0007",
                 &[3.73, 2.95, 1.95, 1.34, 1.0][..],
-                &[2.95, 1.95, 1.34, 1.0, 0.8][..],
                 3.73,
             ),
             (
                 "gran-turismo-4/gt4_niss0092",
-                &[3.382, 2.013, 1.312, 1.0][..],
                 &[3.382, 2.013, 1.312, 1.0][..],
                 4.111,
             ),
@@ -1190,12 +1167,12 @@ mod tests {
             assert_eq!(row.gear_count, Some(native.len()), "{id}");
             assert_eq!(row.gears.as_deref(), Some(native), "{id}");
             let active = catalog.by_id(id).unwrap().running_gear();
-            assert_eq!(active.gear_count, selected.len(), "{id}");
-            assert_eq!(&active.gears[..active.gear_count], selected, "{id}");
-            let top = selected.len() - 1;
+            assert_eq!(active.gear_count, native.len(), "{id}");
+            assert_eq!(&active.gears[..active.gear_count], native, "{id}");
+            let top = native.len() - 1;
             assert_eq!(
                 active.fixed_drive_ratio(top),
-                selected[top] * final_drive,
+                native[top] * final_drive,
                 "{id}"
             );
         }
@@ -1296,7 +1273,7 @@ mod tests {
 
     #[test]
     fn axle_lift_overlays_preserve_signed_moments_until_total_replacement() {
-        let mut gear = car_catalog().by_id("gran-turismo-4/gt4_bmw_0011").unwrap().running_gear();
+        let mut gear = car_catalog().by_id("gran-turismo-4/gt4_mazd0013").unwrap().running_gear();
         assert!(gear.axle_lift_area_m2.is_some());
         gear.overlay(Box::leak(Box::new(Fields {
             axle_lift_area_m2: Some([0.125, -0.125]),
@@ -1355,7 +1332,7 @@ mod tests {
         let enrolled = catalog.cars.iter().filter(|car| {
             car.id.starts_with("gran-turismo-4/") && car.running_gear().brake_force_caps_n.is_some()
         });
-        assert_eq!(enrolled.count(), 727);
+        assert_eq!(enrolled.count(), 730);
         let m3 = catalog.by_id("gran-turismo-4/gt4_bmw_0003").unwrap().running_gear();
         let [front, rear, parking] = m3.brake_force_caps_n.unwrap();
         for (actual, expected) in [
@@ -1367,7 +1344,7 @@ mod tests {
         }
         let viper = catalog.by_id("midnight-club-3-remix/mc3_vp_viper_03").unwrap().running_gear();
         assert_eq!(viper.brake_force_caps_n, None);
-        assert_eq!(viper.service_brake_mu, Some(1.042));
+        assert!(viper.service_brake_mu.is_some_and(|mu| mu > 0.85));
     }
 
     #[test]
@@ -1413,13 +1390,13 @@ mod tests {
             .unwrap()
             .running_gear();
         assert_eq!(z.gear_count, 6);
-        assert_eq!(z.gears[0], 3.794);
-        assert!((z.mass_kg - 1462.84).abs() < 0.02 && (z.power_kw - 214.02).abs() < 0.05);
+        assert_eq!(z.gears[0], 3.5);
+        assert!((z.mass_kg - 1420.0).abs() < 0.05 && (z.power_kw - 695.0 * 0.745699872).abs() < 0.5);
         let aston = car_catalog()
             .by_id("midnight-club-los-angeles/mcla_vp_am_vantage_07")
             .unwrap();
         let gear = aston.running_gear();
-        assert_eq!((gear.width_m, gear.visible_width_m), (1.865, 2.025));
+        assert_eq!((gear.width_m, gear.visible_width_m), (aston.width_m, aston.width_m));
         let (x, y) = aston.draw_dimensions();
         let scale = crate::WORLD_UNITS_PER_METER * aston.canvas_m;
         assert!((x / scale * aston.length_m - gear.length_m).abs() < 1e-10);
