@@ -4,6 +4,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  release:
+    types: [published]
   merge_group:
   workflow_dispatch:
 
@@ -32,17 +34,17 @@ jobs:
       - name: Validate handbook, language manifest, and retained routes
         run: python3 -O scripts/check-docs.py
       - name: Stage GitHub Pages handbook
-        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site
           cp -R index.html manual styles media evidence _site/
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request' && github.event_name != 'merge_group' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: docs
     runs-on: ubuntu-latest
     permissions:

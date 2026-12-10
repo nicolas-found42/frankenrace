@@ -22,6 +22,23 @@ Run the full 30-language verification suite (including the live `wgpu`/`naga` GL
 cargo test --workspace
 ```
 
+## Check affected code before opening a PR
+
+Run `python3 scripts/ci-affected.py --base origin/main` to see which
+packages CI will check for your committed changes. Add
+`--run format`, `--run typecheck`, `--run lint`, `--run build`, or
+`--run test` to run an individual check, or `--run all` for all five. The test command uses
+[cargo-nextest](https://nexte.st/) and Cargo's example and doctest runners.
+Use rustfmt from Rust 1.100.1 to match CI's changed-line format check.
+
+The required handbook check runs on every PR. Changes to contained native
+source select its Cargo packages and their downstream dependents. Shared
+runtime or simulation code, language sources, assets, vehicle evidence,
+manifests, tooling, and unclassified paths trigger the full suite, including
+the Python receipt checks and the 120 Hz fleet sweep. Pushes to `main`,
+merge-queue checks, published releases, and manual workflow runs also run
+the full suite.
+
 ## Your first weekend
 
 Choose **Run Full Weekend**. Leave **AI drives my car** checked for a first look from the pit wall. Practice gives you a lap to learn the course. Qualifying sets the grid. Then the Grand Prix brings a moving shower over six sectors.
