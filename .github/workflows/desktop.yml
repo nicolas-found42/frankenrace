@@ -153,7 +153,7 @@ jobs:
               sys.exit(1)
           PY
 
-  build-and-lint:
+  macos-core:
     needs: changes
     if: needs.changes.outputs.runtime == 'true'
     timeout-minutes: 30
@@ -165,73 +165,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-      - uses: actions/cache@v4
-        id: polyglot-cache
-        with:
-          path: ~/.cache/franken-polyglot
-          key: polyglot-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('languages/**', 'crates/frankenrace-runtimes/build.rs') }}
-      - name: Set up Go
-        if: steps.polyglot-cache.outputs.cache-hit != 'true'
-        uses: actions/setup-go@v5
-        with:
-          go-version: stable
-      - name: Set up .NET 10
-        if: steps.polyglot-cache.outputs.cache-hit != 'true'
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
-      - name: Install native polyglot compilers via Homebrew
-        if: steps.polyglot-cache.outputs.cache-hit != 'true'
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-        run: brew install zig gcc kotlin scala dart-sdk gnucobol yosys
-      - uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: "build-and-lint"
-      - name: Run Clippy lints
-        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo clippy --workspace --all-targets -- -D warnings
-      - name: Build release native binary and sim tools
-        run: |
-          FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release --bin frankenrace
-          FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release -p frankenrace-sim --example vehicle_test --example vehicle_inputs
-      - name: Smoke-check vehicle_inputs for all catalog vehicles
-        run: |
-          FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot" FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE" \
-            target/release/examples/vehicle_inputs | python3 -c '
-          import json, sys
-          rows = json.load(sys.stdin)
-          assert len(rows) == 1262, f"expected 1262 vehicle_inputs rows, got {len(rows)}"
-          print(f"Verified {len(rows)} vehicle_inputs rows")
-          '
-      - name: Stage sim-release bundle
-        run: |
-          mkdir -p "$RUNNER_TEMP/sim-bundle"
-          cp target/release/examples/vehicle_test "$RUNNER_TEMP/sim-bundle/vehicle_test"
-          cp -R "$HOME/.cache/franken-polyglot/cil" "$HOME/.cache/franken-polyglot/jvm" "$HOME/.cache/franken-polyglot/gantry-netlist.json" "$RUNNER_TEMP/sim-bundle/"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frankenrace-macos-arm64
-          path: target/release/frankenrace
-          if-no-files-found: error
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sim-release-bundle
-          path: ${{ runner.temp }}/sim-bundle
-          if-no-files-found: error
-          retention-days: 1
-
-  test-workspace:
-    needs: changes
-    if: needs.changes.outputs.runtime == 'true'
-    timeout-minutes: 25
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - uses: dtolnay/rust-toolchain@stable
       - uses: taiki-e/install-action@nextest
       - uses: actions/setup-dotnet@v4
         with:
@@ -265,47 +198,64 @@ jobs:
         run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo nextest run --release --workspace --no-fail-fast
       - name: Check the road-test measurement protocol
         run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo test --release -p frankenrace-sim --example vehicle_test --example cold_stop_replay
-
-  road-test-loads:
-    needs: [changes, build-and-lint]
-    if: needs.changes.outputs.runtime == 'true'
-    timeout-minutes: 15
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - uses: actions/download-artifact@v4
-        with:
-          name: sim-release-bundle
-          path: ${{ runner.temp }}/sim-bundle
+      - name: Run Clippy lints
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build release native binary
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release --bin frankenrace
+      - name: Build release sim tools
+        run: FRANKEN_POLYGLOT_CACHE_DIR="$HOME/.cache/franken-polyglot" cargo build --release -p frankenrace-sim --example vehicle_test --example vehicle_inputs
+      - name: Smoke-check vehicle_inputs for all catalog vehicles
+        run: |
+          FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot" FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE" \
+            target/release/examples/vehicle_inputs | python3 -c '
+          import json, sys
+          rows = json.load(sys.stdin)
+          assert isinstance(rows, dict) and len(rows) == 1262, f"expected 1262 vehicle_inputs entries, got {type(rows).__name__} len={len(rows)}"
+          print(f"Verified {len(rows)} vehicle_inputs entries")
+          '
       - name: Replay published road-test loads and rolling traces in parallel
         run: |
-          chmod +x "$RUNNER_TEMP/sim-bundle/vehicle_test"
-          export FRANKEN_OUT_DIR="$RUNNER_TEMP/sim-bundle"
+          export FRANKEN_OUT_DIR="$HOME/.cache/franken-polyglot"
           export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
-          python3 -O tools/vehicle_specs/road_tests/check_test_loads.py "$RUNNER_TEMP/sim-bundle/vehicle_test" --include-estimated > "$RUNNER_TEMP/road-test-loads.json" &
+          python3 -O tools/vehicle_specs/road_tests/check_test_loads.py target/release/examples/vehicle_test --include-estimated > "$RUNNER_TEMP/road-test-loads.json" &
           pid1=$!
-          python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py "$RUNNER_TEMP/sim-bundle/vehicle_test" > "$RUNNER_TEMP/rolling-road-tests.json" &
+          python3 -O tools/vehicle_specs/road_tests/check_rolling_traces.py target/release/examples/vehicle_test > "$RUNNER_TEMP/rolling-road-tests.json" &
           pid2=$!
           wait "$pid1"
           wait "$pid2"
+      - name: Stage sim-release bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/sim-bundle"
+          cp target/release/examples/vehicle_test "$RUNNER_TEMP/sim-bundle/vehicle_test"
+          cp -R "$HOME/.cache/franken-polyglot/cil" "$HOME/.cache/franken-polyglot/jvm" "$HOME/.cache/franken-polyglot/gantry-netlist.json" "$RUNNER_TEMP/sim-bundle/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frankenrace-macos-arm64
+          path: target/release/frankenrace
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: road-test-loads
           path: ${{ runner.temp }}/road-test-loads.json
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-release-bundle
+          path: ${{ runner.temp }}/sim-bundle
+          if-no-files-found: error
+          retention-days: 1
 
   vehicle-sweep:
-    needs: [changes, build-and-lint]
+    needs: [changes, macos-core]
     if: needs.changes.outputs.vehicle_sweep == 'true'
     timeout-minutes: 15
     runs-on: macos-latest
     strategy:
       fail-fast: true
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -317,12 +267,12 @@ jobs:
         with:
           name: sim-release-bundle
           path: ${{ runner.temp }}/sim-bundle
-      - name: Run 120 Hz release vehicle sweep shard ${{ matrix.shard }}/4
+      - name: Run 120 Hz release vehicle sweep shard ${{ matrix.shard }}/2
         run: |
           chmod +x "$RUNNER_TEMP/sim-bundle/vehicle_test"
           export FRANKEN_OUT_DIR="$RUNNER_TEMP/sim-bundle"
           export FRANKEN_ROOT_DIR="$GITHUB_WORKSPACE"
-          "$RUNNER_TEMP/sim-bundle/vehicle_test" --all --top-speed --dt 0.008333333333333333 --shard "${{ matrix.shard }}/4" > "$RUNNER_TEMP/vehicle-sweep-${{ matrix.shard }}.json"
+          "$RUNNER_TEMP/sim-bundle/vehicle_test" --all --top-speed --dt 0.008333333333333333 --shard "${{ matrix.shard }}/2" > "$RUNNER_TEMP/vehicle-sweep-${{ matrix.shard }}.json"
       - uses: actions/upload-artifact@v4
         with:
           name: vehicle-sweep-shard-${{ matrix.shard }}
@@ -355,7 +305,7 @@ jobs:
           catalog = json.loads(Path("assets/cars/catalog.json").read_text(encoding="utf-8"))
           order = {car["id"]: idx for idx, car in enumerate(catalog["cars"])}
           merged = []
-          for shard_idx in range(4):
+          for shard_idx in range(2):
               shard_path = temp / "shards" / f"vehicle-sweep-{shard_idx}.json"
               merged.extend(json.loads(shard_path.read_text(encoding="utf-8")))
           merged.sort(key=lambda row: order[row["car_id"]])
@@ -371,9 +321,7 @@ jobs:
     needs:
       - changes
       - vehicle-spec-python
-      - build-and-lint
-      - test-workspace
-      - road-test-loads
+      - macos-core
       - vehicle-sweep-verify
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -382,9 +330,7 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           PYTHON_RESULT: ${{ needs.vehicle-spec-python.result }}
-          BUILD_LINT_RESULT: ${{ needs.build-and-lint.result }}
-          TEST_RESULT: ${{ needs.test-workspace.result }}
-          ROAD_LOADS_RESULT: ${{ needs.road-test-loads.result }}
+          MACOS_CORE_RESULT: ${{ needs.macos-core.result }}
           SWEEP_VERIFY_RESULT: ${{ needs.vehicle-sweep-verify.result }}
         run: |
           if [[ "$CHANGES_RESULT" != "success" ]]; then
@@ -393,9 +339,7 @@ jobs:
           fi
           for pair in \
             "vehicle-spec-python:$PYTHON_RESULT" \
-            "build-and-lint:$BUILD_LINT_RESULT" \
-            "test-workspace:$TEST_RESULT" \
-            "road-test-loads:$ROAD_LOADS_RESULT" \
+            "macos-core:$MACOS_CORE_RESULT" \
             "vehicle-sweep-verify:$SWEEP_VERIFY_RESULT"
           do
             name="${pair%%:*}"
