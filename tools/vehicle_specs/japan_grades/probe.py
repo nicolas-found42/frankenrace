@@ -10,6 +10,7 @@ import time
 import unicodedata
 from collections import Counter
 from difflib import SequenceMatcher
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -80,6 +81,7 @@ def nfkc(text):
     return unicodedata.normalize("NFKC", text)
 
 
+@lru_cache(maxsize=8192)
 def folded(text):
     text = nfkc(text).casefold().replace("é", "e")
     for token in sorted(TERM_ALIASES, key=len, reverse=True):
@@ -91,11 +93,13 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def receipt_text(data):
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+
+
 def emit(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
-    )
+    path.write_text(receipt_text(data), encoding="utf-8")
 
 
 def emit_projection(path, data):
@@ -336,6 +340,11 @@ def body_checked_grade(query, doors):
     return query
 
 
+@lru_cache(maxsize=8192)
+def grade_similarity(query, name):
+    return SequenceMatcher(None, query, name, autojunk=False).ratio()
+
+
 def decide(row, paths, editions):
     family_opts = family_options(row, paths)
     queried = {
@@ -351,7 +360,7 @@ def decide(row, paths, editions):
         for path, grade in editions[family].items():
             query_grade = body_checked_grade(target[len(prefix) :], grade["doors"])
             name = grade_key(grade["grade"], prefix)
-            score = SequenceMatcher(None, query_grade, name, autojunk=False).ratio()
+            score = grade_similarity(query_grade, name)
             raw.append((score, path, grade, query_grade, name))
     raw.sort(key=lambda item: (-item[0], item[1]))
     result = {
@@ -592,7 +601,7 @@ def original_values(control):
     return physics
 
 
-def compare(evidence):
+def compare(evidence, *, check=False):
     projection = read(evidence / "projection.json")
     controls = read(evidence / "original-oem-controls.json")
     roster, excluded = source_rows()
@@ -687,28 +696,32 @@ def compare(evidence):
         decisions[identifier].update(
             field_results=fields, independent_url=control.get("source_url")
         )
-    emit(evidence / "accepted.json", accepted)
-    emit(
-        evidence / "comparison.json",
-        {
-            "schema": 1,
-            "population": len(roster),
-            "market_or_body_exclusions": excluded,
-            "counts": counts,
-            "by_make": by_make,
-            "field_counts": points,
-            "decisions": decisions,
-            "projection_sha256": digest((evidence / "projection.json").read_bytes()),
-            "oem_controls_sha256": digest(
-                (evidence / "original-oem-controls.json").read_bytes()
-            ),
-        },
-    )
+    report = {
+        "schema": 1,
+        "population": len(roster),
+        "market_or_body_exclusions": excluded,
+        "counts": counts,
+        "by_make": by_make,
+        "field_counts": points,
+        "decisions": decisions,
+        "projection_sha256": digest((evidence / "projection.json").read_bytes()),
+        "oem_controls_sha256": digest(
+            (evidence / "original-oem-controls.json").read_bytes()
+        ),
+    }
+    for name, data in (("accepted.json", accepted), ("comparison.json", report)):
+        path = evidence / name
+        if not check:
+            emit(path, data)
+        elif not path.is_file() or path.read_bytes() != receipt_text(data).encode("utf-8"):
+            raise SystemExit(f"Stale receipt: {path}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--refresh", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--refresh", action="store_true")
+    mode.add_argument("--check", action="store_true", help="verify receipts without writing")
     parser.add_argument(
         "--cache", type=Path, default=ROOT / ".afk/research/japan-grades-cache"
     )
@@ -718,7 +731,7 @@ def main():
     args = parser.parse_args()
     if args.refresh:
         project(args.evidence, args.cache, args.family_cap, args.grade_cap)
-    compare(args.evidence)
+    compare(args.evidence, check=args.check)
 
 
 if __name__ == "__main__":
