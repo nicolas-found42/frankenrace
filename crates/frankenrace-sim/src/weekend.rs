@@ -3306,6 +3306,14 @@ impl WeekendSim {
         }
     }
 
+    pub fn return_to_lab_freeroam(&mut self) {
+        self.scenario_runner.clear();
+        self.lab.active_scenario_id = None;
+        self.lab.active_spot_id = None;
+        self.lab.paused = false;
+        self.reset_lab();
+    }
+
     pub fn cycle_lab_item(&mut self, delta: isize) {
         let scenarios = crate::lab_scenarios::all_scenarios();
         let total = scenarios.len() + self.spots.len();
@@ -4393,5 +4401,23 @@ pub(crate) mod tests {
         for drv in ROSTER {
             assert_eq!(sim.car_model_for(drv).game, "midnight-club-los-angeles");
         }
+    }
+
+    #[test]
+    fn return_to_lab_freeroam_clears_active_scenario_and_spot() {
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        sim.enter_lab_mode();
+        assert!(sim.start_lab_scenario("step_steer_80"));
+        assert_eq!(sim.lab.active_scenario_id.as_deref(), Some("step_steer_80"));
+        assert!(sim.scenario_runner.active.is_some());
+        sim.lab.paused = true;
+
+        sim.return_to_lab_freeroam();
+        assert!(sim.is_lab_mode());
+        assert!(sim.free_roam);
+        assert!(!sim.lab.paused);
+        assert!(sim.lab.active_scenario_id.is_none());
+        assert!(sim.lab.active_spot_id.is_none());
+        assert!(sim.scenario_runner.active.is_none());
     }
 }

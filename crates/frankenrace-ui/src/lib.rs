@@ -36,7 +36,7 @@ use crate::theme::{
 pub use state::{
     AppState, GarageSubTab, KeyCommand, LAB_DOCK_HEIGHT_PX, LabScenarioFilter,
     PIT_WALL_OVERLAY_BREAKPOINT_PX, PIT_WALL_OVERLAY_WIDTH_PX, PIT_WALL_WIDTH_PX, PitTab,
-    SharedControl,
+    SharedControl, scale_camera_stick,
 };
 
 pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {

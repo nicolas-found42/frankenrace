@@ -24,6 +24,7 @@ pub enum KeyCommand {
     StartGrid,
     TogglePitWall,
     CycleCamera,
+    ResetCamera,
     LabRecToggle,
     LabMarker,
     LabReset,
@@ -45,7 +46,23 @@ pub struct SharedControl {
     pub cam_drag_dx: f32,
     pub cam_drag_dy: f32,
     pub cam_scroll_delta: f32,
+    pub cam_stick_x: f32,
+    pub cam_stick_y: f32,
     pub window_width: f64,
+}
+
+/// Apply radial deadzone to gamepad right-stick camera input and return normalized axes in `[-1, 1]`.
+pub fn scale_camera_stick(raw_x: f32, raw_y: f32) -> (f32, f32) {
+    const CAMERA_STICK_DEADZONE: f32 = 0.15;
+    if !raw_x.is_finite() || !raw_y.is_finite() {
+        return (0.0, 0.0);
+    }
+    let mag = raw_x.hypot(raw_y);
+    if mag <= CAMERA_STICK_DEADZONE {
+        return (0.0, 0.0);
+    }
+    let scaled = ((mag - CAMERA_STICK_DEADZONE) / (1.0 - CAMERA_STICK_DEADZONE)).clamp(0.0, 1.0);
+    ((raw_x / mag) * scaled, (raw_y / mag) * scaled)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -509,17 +526,19 @@ impl AppState {
 
         self.sim.poll_lab_report_status();
 
-        let (pending, cam_drag_dx, cam_drag_dy, cam_scroll, live_win_w) =
+        let (pending, cam_drag_dx, cam_drag_dy, cam_scroll, cam_stick_x, cam_stick_y, live_win_w) =
             if let Ok(mut guard) = self.control.lock() {
                 self.input = guard.input;
                 let cmds = std::mem::take(&mut guard.commands);
                 let dx = std::mem::take(&mut guard.cam_drag_dx);
                 let dy = std::mem::take(&mut guard.cam_drag_dy);
                 let scroll = std::mem::take(&mut guard.cam_scroll_delta);
+                let sx = guard.cam_stick_x;
+                let sy = guard.cam_stick_y;
                 let ww = guard.window_width;
-                (cmds, dx, dy, scroll, ww)
+                (cmds, dx, dy, scroll, sx, sy, ww)
             } else {
-                (Vec::new(), 0.0, 0.0, 0.0, 0.0)
+                (Vec::new(), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
             };
 
         if live_win_w > 100.0 {
@@ -533,6 +552,21 @@ impl AppState {
                     (self.visual3d.orbit_pitch_rad + cam_drag_dy * 0.005).clamp(0.06, 1.15);
             } else {
                 self.visual3d.apply_camera_drag(cam_drag_dx, cam_drag_dy);
+            }
+        }
+        const CAM_STICK_YAW_RAD_PER_S: f32 = 2.4;
+        const CAM_STICK_PITCH_RAD_PER_S: f32 = 1.5;
+        if cam_stick_x.abs() > 1e-4 || cam_stick_y.abs() > 1e-4 {
+            let dyaw = cam_stick_x * CAM_STICK_YAW_RAD_PER_S * (dt as f32);
+            // GameController +Y is up; negative pitch raises aim / lowers chase eye to look up.
+            let dpitch = -cam_stick_y * CAM_STICK_PITCH_RAD_PER_S * (dt as f32);
+            if self.active_tab == PitTab::Garage {
+                self.visual3d.orbit_yaw_rad =
+                    (self.visual3d.orbit_yaw_rad + dyaw).rem_euclid(std::f32::consts::TAU);
+                self.visual3d.orbit_pitch_rad =
+                    (self.visual3d.orbit_pitch_rad + dpitch).clamp(0.06, 1.15);
+            } else {
+                self.visual3d.apply_camera_rotate_rad(dyaw, dpitch);
             }
         }
         if cam_scroll.abs() > 1e-4 {
@@ -579,6 +613,9 @@ impl AppState {
                 KeyCommand::CycleCamera => {
                     self.visual3d.camera_mode = self.visual3d.camera_mode.next_driving();
                     self.visual3d.reset_camera_drag();
+                }
+                KeyCommand::ResetCamera => {
+                    self.visual3d.reset_camera();
                 }
                 KeyCommand::LabRecToggle if self.sim.is_lab_mode() => {
                     self.toggle_lab_recording();
@@ -948,5 +985,94 @@ mod tests {
                 spec.id
             );
         }
+    }
+
+    #[test]
+    fn scale_camera_stick_applies_radial_deadzone_and_handles_invalid_values() {
+        assert_eq!(scale_camera_stick(0.0, 0.0), (0.0, 0.0));
+        assert_eq!(scale_camera_stick(0.10, -0.10), (0.0, 0.0));
+        assert_eq!(scale_camera_stick(f32::NAN, 0.5), (0.0, 0.0));
+        assert_eq!(scale_camera_stick(0.5, f32::INFINITY), (0.0, 0.0));
+
+        let (x, y) = scale_camera_stick(0.575, 0.0);
+        assert!((x - 0.5).abs() < 1e-5);
+        assert!(y.abs() < 1e-6);
+
+        let (fx, fy) = scale_camera_stick(1.0, 1.0);
+        let mag = fx.hypot(fy);
+        assert!((mag - 1.0).abs() < 1e-5);
+        assert!((fx - fy).abs() < 1e-5);
+    }
+
+    #[test]
+    fn right_stick_rotates_camera_and_reset_command_restores_defaults() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, Arc::clone(&control)).expect("AppState");
+        state.switch_tab(PitTab::Lab);
+        state.sim.lab.paused = true;
+
+        // Rotate Chase camera using right stick while Lab is paused.
+        {
+            let mut g = control.lock().unwrap();
+            g.cam_stick_x = 1.0;
+            g.cam_stick_y = -0.5;
+        }
+        state.advance_fixed_frame(0.1);
+        assert!(state.visual3d.cam_drag_yaw_rad > 0.2);
+        assert!(state.visual3d.cam_drag_pitch_rad > 0.05);
+
+        // R3 reset restores Chase drag offsets.
+        {
+            let mut g = control.lock().unwrap();
+            g.cam_stick_x = 0.0;
+            g.cam_stick_y = 0.0;
+            g.commands.push(KeyCommand::ResetCamera);
+        }
+        state.advance_fixed_frame(1.0 / 60.0);
+        assert_eq!(state.visual3d.cam_drag_yaw_rad, 0.0);
+        assert_eq!(state.visual3d.cam_drag_pitch_rad, 0.0);
+        assert_eq!(state.visual3d.cam_zoom_scale, 1.0);
+
+        // Orbit / Garage mode also rotates via right stick and resets via ResetCamera.
+        state.switch_tab(PitTab::Garage);
+        state.visual3d.orbit_distance_m = 11.0;
+        {
+            let mut g = control.lock().unwrap();
+            g.cam_stick_x = 0.8;
+            g.cam_stick_y = -0.6;
+        }
+        state.advance_fixed_frame(0.1);
+        assert!(
+            (state.visual3d.orbit_yaw_rad
+                - frankenrace_render3d::Visual3dTracker::DEFAULT_ORBIT_YAW_RAD)
+                .abs()
+                > 0.1
+        );
+        assert!(
+            (state.visual3d.orbit_pitch_rad
+                - frankenrace_render3d::Visual3dTracker::DEFAULT_ORBIT_PITCH_RAD)
+                .abs()
+                > 0.05
+        );
+
+        {
+            let mut g = control.lock().unwrap();
+            g.cam_stick_x = 0.0;
+            g.cam_stick_y = 0.0;
+            g.commands.push(KeyCommand::ResetCamera);
+        }
+        state.advance_fixed_frame(1.0 / 60.0);
+        assert_eq!(
+            state.visual3d.orbit_yaw_rad,
+            frankenrace_render3d::Visual3dTracker::DEFAULT_ORBIT_YAW_RAD
+        );
+        assert_eq!(
+            state.visual3d.orbit_pitch_rad,
+            frankenrace_render3d::Visual3dTracker::DEFAULT_ORBIT_PITCH_RAD
+        );
+        assert_eq!(
+            state.visual3d.orbit_distance_m,
+            frankenrace_render3d::Visual3dTracker::DEFAULT_ORBIT_DISTANCE_M
+        );
     }
 }

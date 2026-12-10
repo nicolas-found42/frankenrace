@@ -8,7 +8,7 @@ mod desktop {
 
     use frankenrace_render3d::FrankenraceRenderer;
     use frankenrace_ui::theme::frankenrace_property_set;
-    use frankenrace_ui::{AppState, KeyCommand, SharedControl, app_view};
+    use frankenrace_ui::{AppState, KeyCommand, SharedControl, app_view, scale_camera_stick};
     use masonry::dpi::LogicalSize;
     use masonry::peniko::Color;
     use masonry_winit::app::{AppDriver, MasonryState, MasonryUserEvent, WgpuLimits};
@@ -27,6 +27,8 @@ mod desktop {
         focused: bool,
         #[cfg(target_os = "macos")]
         wheel: Option<super::macos_wheel::RacingWheel>,
+        #[cfg(target_os = "macos")]
+        prev_right_stick_pressed: bool,
         shift_held: bool,
         cursor_pos_logical: Option<(f64, f64)>,
         dragging_camera: bool,
@@ -137,7 +139,15 @@ mod desktop {
     }
 
     #[cfg(target_os = "macos")]
-    fn poll_gamepad() -> Option<frankenrace_sim::GamepadInput> {
+    struct GamepadPoll {
+        driving: frankenrace_sim::GamepadInput,
+        cam_stick_x: f32,
+        cam_stick_y: f32,
+        right_stick_pressed: bool,
+    }
+
+    #[cfg(target_os = "macos")]
+    fn poll_gamepad() -> Option<GamepadPoll> {
         use objc2_game_controller::GCController;
 
         // These read-only GameController methods run on winit's main thread.
@@ -146,11 +156,24 @@ mod desktop {
             let pad = controllers
                 .iter()
                 .find_map(|controller| controller.extendedGamepad())?;
-            Some(frankenrace_sim::GamepadInput::from_standard_axes(
-                f64::from(pad.leftThumbstick().xAxis().value()),
-                f64::from(pad.leftTrigger().value()),
-                f64::from(pad.rightTrigger().value()),
-            ))
+            let right_stick = pad.rightThumbstick();
+            let (cam_stick_x, cam_stick_y) = scale_camera_stick(
+                right_stick.xAxis().value(),
+                right_stick.yAxis().value(),
+            );
+            let right_stick_pressed = pad
+                .rightThumbstickButton()
+                .is_some_and(|button| button.isPressed());
+            Some(GamepadPoll {
+                driving: frankenrace_sim::GamepadInput::from_standard_axes(
+                    f64::from(pad.leftThumbstick().xAxis().value()),
+                    f64::from(pad.leftTrigger().value()),
+                    f64::from(pad.rightTrigger().value()),
+                ),
+                cam_stick_x,
+                cam_stick_y,
+                right_stick_pressed,
+            })
         }
     }
 
@@ -167,12 +190,15 @@ mod desktop {
             #[cfg(target_os = "macos")]
             {
                 self.focused = false;
+                self.prev_right_stick_pressed = false;
                 if let Some(wheel) = &mut self.wheel {
                     wheel.set_active(false);
                 }
             }
             if let Ok(mut ctrl) = self.control.lock() {
                 ctrl.input = Default::default();
+                ctrl.cam_stick_x = 0.0;
+                ctrl.cam_stick_y = 0.0;
             }
             self.masonry_state.handle_suspended(event_loop);
         }
@@ -200,8 +226,14 @@ mod desktop {
                     }
                     if !focused {
                         self.dragging_camera = false;
+                        #[cfg(target_os = "macos")]
+                        {
+                            self.prev_right_stick_pressed = false;
+                        }
                         if let Ok(mut ctrl) = self.control.lock() {
                             ctrl.input = Default::default();
+                            ctrl.cam_stick_x = 0.0;
+                            ctrl.cam_stick_y = 0.0;
                         }
                     }
                 }
@@ -307,11 +339,24 @@ mod desktop {
                     wheel.set_active(active);
                     wheel.input()
                 });
+                let pad = self.focused.then(poll_gamepad).flatten();
                 ctrl.input.gamepad = if active {
-                    wheel_input.or_else(poll_gamepad)
+                    wheel_input.or_else(|| pad.as_ref().map(|p| p.driving))
                 } else {
                     None
                 };
+                if let Some(p) = pad {
+                    ctrl.cam_stick_x = p.cam_stick_x;
+                    ctrl.cam_stick_y = p.cam_stick_y;
+                    if p.right_stick_pressed && !self.prev_right_stick_pressed {
+                        ctrl.commands.push(KeyCommand::ResetCamera);
+                    }
+                    self.prev_right_stick_pressed = p.right_stick_pressed;
+                } else {
+                    ctrl.cam_stick_x = 0.0;
+                    ctrl.cam_stick_y = 0.0;
+                    self.prev_right_stick_pressed = false;
+                }
             }
             self.masonry_state
                 .handle_user_event(event_loop, event, self.app_driver.as_mut());
@@ -389,6 +434,8 @@ mod desktop {
             focused: false,
             #[cfg(target_os = "macos")]
             wheel: super::macos_wheel::RacingWheel::new(),
+            #[cfg(target_os = "macos")]
+            prev_right_stick_pressed: false,
             shift_held: false,
             cursor_pos_logical: None,
             dragging_camera: false,
