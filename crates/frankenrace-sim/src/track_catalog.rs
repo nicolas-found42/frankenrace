@@ -22,10 +22,11 @@ pub enum CityFilter {
     Tokyo,
     Gt4,
     Dijon,
+    ProvingGround,
 }
 
 impl CityFilter {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::All,
         Self::SanDiego,
         Self::Atlanta,
@@ -33,6 +34,7 @@ impl CityFilter {
         Self::Tokyo,
         Self::Gt4,
         Self::Dijon,
+        Self::ProvingGround,
     ];
 
     pub fn slug(self) -> Option<&'static str> {
@@ -44,6 +46,7 @@ impl CityFilter {
             Self::Tokyo => Some("tokyo"),
             Self::Gt4 => Some("gt4"),
             Self::Dijon => Some(DIJON_ROUTE_ID),
+            Self::ProvingGround => Some("proving-ground"),
         }
     }
 
@@ -56,6 +59,7 @@ impl CityFilter {
             Self::Tokyo => "TKY",
             Self::Gt4 => "GT4",
             Self::Dijon => "DIJ",
+            Self::ProvingGround => "PG",
         }
     }
 
@@ -68,6 +72,7 @@ impl CityFilter {
             Self::Tokyo => "Tokyo (MC3)",
             Self::Gt4 => "Gran Turismo 4 Circuits",
             Self::Dijon => "Dijon-Prenois",
+            Self::ProvingGround => "Proving Ground (Lab)",
         }
     }
 
@@ -83,6 +88,7 @@ impl CityFilter {
             "tokyo" | "tky" => Self::Tokyo,
             "gt4" => Self::Gt4,
             "dijon-prenois" | "dijon" | "dij" => Self::Dijon,
+            "proving-ground" | "pg" => Self::ProvingGround,
             _ => Self::All,
         }
     }
@@ -365,12 +371,16 @@ impl RouteSpec {
             }
         }
 
-        let widths: Vec<f64> = self
-            .half_w_m
-            .iter()
-            .map(|&hw| (hw * WORLD_UNITS_PER_METER).clamp(72.0, 170.0))
-            .collect();
-        let barriers = Barriers::from_symmetric(widths, false);
+        let barriers = if self.id == crate::proving_ground::PROVING_GROUND_ROUTE_ID {
+            crate::proving_ground::build_proving_ground_barriers()
+        } else {
+            let widths: Vec<f64> = self
+                .half_w_m
+                .iter()
+                .map(|&hw| (hw * WORLD_UNITS_PER_METER).clamp(72.0, 170.0))
+                .collect();
+            Barriers::from_symmetric(widths, false)
+        };
         (out, barriers)
     }
 }
@@ -494,6 +504,8 @@ impl TrackCatalog {
             elevation_m: Vec::new(),
             half_w_m: Vec::new(),
         });
+        // Include 22-zone procedural Proving Ground for Physics Lab testing
+        routes.push(crate::proving_ground::build_proving_ground_route());
 
         let mut route_by_id = HashMap::with_capacity(routes.len());
         for (i, r) in routes.iter().enumerate() {
@@ -566,12 +578,13 @@ mod tests {
             assert!(city.span_m >= 2000.0);
         }
         assert!(cat.route_by_id(DIJON_ROUTE_ID).is_some());
+        assert!(cat.route_by_id(crate::proving_ground::PROVING_GROUND_ROUTE_ID).is_some());
         assert!(cat.route_by_id(&cat.default_route_id).is_some());
 
         let mc3_routes: Vec<_> = cat
             .routes
             .iter()
-            .filter(|r| !r.is_dijon() && r.city_id != "gt4")
+            .filter(|r| !r.is_dijon() && r.city_id != "gt4" && r.city_id != "proving-ground")
             .collect();
         assert!(
             mc3_routes.len() >= 16,

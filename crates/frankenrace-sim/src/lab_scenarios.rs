@@ -1132,4 +1132,119 @@ mod tests {
             assert!(sim.player().x.is_finite());
         }
     }
+
+    #[test]
+    fn all_31_scenarios_and_37_spots_run_cleanly_on_proving_ground() {
+        let all = all_scenarios();
+        assert_eq!(all.len(), 31, "expected 20 M1 + 11 M2 scenarios");
+        let spots = load_spots();
+        assert_eq!(spots.len(), 37, "expected 15 M1 + 22 M2 static spots");
+
+        let mut sim = WeekendSim::new(true).expect("sim");
+        sim.enter_lab_mode();
+
+        // Run all 11 M2 Proving Ground scenarios for 180 ticks (1.5 s)
+        for spec in all.iter().filter(|s| s.milestone == 2) {
+            assert!(
+                sim.start_lab_scenario(spec.id),
+                "M2 scenario {} failed to start",
+                spec.id
+            );
+            for _ in 0..180 {
+                sim.step_fixed(LAB_FIXED_DT, InputState::default(), 1012.0, 820.0);
+                let p = sim.player();
+                assert!(p.x.is_finite() && p.y.is_finite() && p.elev_m.is_finite());
+                assert!(p.speed.is_finite());
+            }
+        }
+
+        // Verify all 22 Proving Ground static spots spawn cleanly on non-water ground
+        for sp in spots.iter().filter(|s| s.category == "proving_ground") {
+            assert!(sim.start_lab_spot(&sp.id), "PG spot {} failed", sp.id);
+            sim.step_fixed(LAB_FIXED_DT, InputState::default(), 1012.0, 820.0);
+            let p = sim.player();
+            assert!(p.elev_m.is_finite(), "non-finite elev on {}", sp.id);
+            assert!(
+                !crate::surface_material(p.surface_id).is_water,
+                "PG spot {} spawned directly on water",
+                sp.id
+            );
+        }
+
+        // Verify 3-level spiral garage multi-deck sampling at (+220 + 28, +180)
+        let pg_col = sim
+            .world_collider
+            .as_ref()
+            .expect("proving ground collider present");
+        let low = pg_col.sample_ground(248.0, 180.0, 0.2).expect("ground deck");
+        let mid = pg_col.sample_ground(248.0, 180.0, 3.6).expect("level 1 deck");
+        let top = pg_col.sample_ground(248.0, 180.0, 7.1).expect("level 2 deck");
+        assert!(mid.height_m > low.height_m + 2.0, "mid={}, low={}", mid.height_m, low.height_m);
+        assert!(top.height_m > mid.height_m + 2.0, "top={}, mid={}", top.height_m, mid.height_m);
+    }
+
+    #[test]
+    fn crosswind_deflects_trajectory_and_8mm_water_reduces_grip() {
+        let scale = WORLD_UNITS_PER_METER;
+        let mk_tick = |tick: u64, throttle: bool, wind: [f64; 2], water_mm: f64| RecordedInputTick {
+            tick,
+            t_s: tick as f64 * LAB_FIXED_DT,
+            reverse: false,
+            left: false,
+            right: false,
+            throttle,
+            brake: false,
+            handbrake: false,
+            gamepad: None,
+            script_active: false,
+            crosswind_world_mps: wind,
+            water_depth_mm: water_mm,
+            scenario_id: None,
+            spot_id: None,
+            reset_triggered: false,
+        };
+        let mut sim_calm = WeekendSim::new(true).expect("sim");
+        sim_calm.enter_lab_mode();
+        assert!(sim_calm.start_lab_spot("pg_crosswind_alley"));
+        for k in 0..240u64 {
+            let rec = mk_tick(k, false, [0.0, 0.0], 0.0);
+            sim_calm.step_fixed_replay(LAB_FIXED_DT, &rec, 1012.0, 820.0);
+        }
+
+        let mut sim_wind = WeekendSim::new(true).expect("sim");
+        sim_wind.enter_lab_mode();
+        assert!(sim_wind.start_lab_spot("pg_crosswind_alley"));
+        for k in 0..240u64 {
+            let a = sim_wind.player().angle;
+            let wind = [-a.sin() * 20.0, a.cos() * 20.0];
+            let rec = mk_tick(k, false, wind, 0.0);
+            sim_wind.step_fixed_replay(LAB_FIXED_DT, &rec, 1012.0, 820.0);
+        }
+        let d_lat = ((sim_wind.player().x - sim_calm.player().x) / scale)
+            .hypot((sim_wind.player().y - sim_calm.player().y) / scale);
+        assert!(
+            d_lat > 0.10,
+            "20 m/s crosswind should cause >0.1m deflection, got {d_lat:.4}m"
+        );
+
+        // 8 mm aquaplaning water reduces achievable speed / traction vs dry at equal WOT
+        let mut sim_dry = WeekendSim::new(true).expect("sim");
+        sim_dry.enter_lab_mode();
+        assert!(sim_dry.start_lab_spot("pg_aquaplaning_straight"));
+        let mut sim_wet = WeekendSim::new(true).expect("sim");
+        sim_wet.enter_lab_mode();
+        assert!(sim_wet.start_lab_spot("pg_aquaplaning_straight"));
+        for k in 0..240u64 {
+            let dry_rec = mk_tick(k, true, [0.0, 0.0], 0.0);
+            let wet_rec = mk_tick(k, true, [0.0, 0.0], 8.0);
+            sim_dry.step_fixed_replay(LAB_FIXED_DT, &dry_rec, 1012.0, 820.0);
+            sim_wet.step_fixed_replay(LAB_FIXED_DT, &wet_rec, 1012.0, 820.0);
+        }
+        assert!(
+            sim_wet.player().speed < sim_dry.player().speed - 1.0,
+            "8 mm standing water ({:.2}) should lose traction/speed vs dry ({:.2})",
+            sim_wet.player().speed,
+            sim_dry.player().speed
+        );
+    }
 }

@@ -459,6 +459,8 @@ impl WeekendSim {
             };
             self.world_collider = if route.is_dijon() {
                 None
+            } else if route.id == crate::proving_ground::PROVING_GROUND_ROUTE_ID {
+                Some(crate::proving_ground::build_proving_ground_collider())
             } else {
                 let slug = route.id.strip_prefix("gt4/").unwrap_or(&route.id);
                 crate::WorldCollider::load_for_gt4_course(slug)

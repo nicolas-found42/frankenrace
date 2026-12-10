@@ -216,6 +216,7 @@ fn map_and_traffic_card(state: &AppState) -> impl WidgetView<AppState> + use<> {
             flex_row((
                 city_btn(CityFilter::All),
                 city_btn(CityFilter::SanDiego),
+                city_btn(CityFilter::ProvingGround),
                 city_btn(CityFilter::Dijon),
                 city_btn(CityFilter::Gt4),
             ))

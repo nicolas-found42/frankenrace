@@ -684,4 +684,31 @@ mod tests {
         }
         let _ = std::fs::remove_dir_all(&session_dir);
     }
+
+    #[test]
+    fn proving_ground_renders_cleanly_on_headless_metal() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        state.switch_tab(frankenrace_ui::PitTab::Lab);
+        assert!(state.sim.start_lab_spot("pg_5surface_matrix"));
+        state.visual3d.time_of_day_hours = 11.0;
+        state.visual3d.auto_time_cycle = false;
+        state.viewport = (1012.0, 786.0);
+        for _ in 0..10 {
+            state.advance_fixed_frame(1.0 / 30.0);
+        }
+        let snap = shared_stage_3d().lock().unwrap().latest.clone();
+        let (adapter, device, queue) = create_headless_metal();
+        let mut renderer =
+            FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
+        let mut empty_hud = Scene::new();
+        let rgba = renderer
+            .render_composited_rgba8(&snap, &mut empty_hud, 1280, 720)
+            .expect("render proving ground");
+        assert_eq!(rgba.len(), 1280 * 720 * 4);
+        if let Ok(out_path) = std::env::var("FRANKENRACE_PG_TEST_OUT") {
+            let img = image::RgbaImage::from_raw(1280, 720, rgba).expect("image");
+            img.save(&out_path).expect("save proving ground screenshot");
+        }
+    }
 }

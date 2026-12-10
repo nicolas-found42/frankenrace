@@ -165,10 +165,93 @@ impl WorldBuilder {
     }
 }
 
+fn build_proving_ground_3d() -> BakedWorld3d {
+    let geom = frankenrace_sim::proving_ground::build_proving_ground_geometry();
+    let mut wb = WorldBuilder::new();
+
+    // Group 1: Roadbed & surface zone quads
+    let road_start = wb.indices.len() as u32;
+    for q in &geom.quads {
+        if q.bucket == BUCKET_ROAD {
+            wb.push_quad(
+                Vec3::from_array(q.p[0]),
+                Vec3::from_array(q.p[1]),
+                Vec3::from_array(q.p[2]),
+                Vec3::from_array(q.p[3]),
+                [0.0, 0.0],
+                [1.0, 0.0],
+                [1.0, 1.0],
+                [0.0, 1.0],
+                q.color,
+                BUCKET_ROAD,
+                q.surface_id,
+            );
+        }
+    }
+    wb.finish_group(BUCKET_ROAD, road_start);
+
+    // Group 2: Cones, Jersey barriers, kerbs, spiral garage & walls
+    let env_start = wb.indices.len() as u32;
+    for q in &geom.quads {
+        if q.bucket != BUCKET_ROAD {
+            wb.push_quad(
+                Vec3::from_array(q.p[0]),
+                Vec3::from_array(q.p[1]),
+                Vec3::from_array(q.p[2]),
+                Vec3::from_array(q.p[3]),
+                [0.0, 0.0],
+                [1.0, 0.0],
+                [1.0, 1.0],
+                [0.0, 1.0],
+                q.color,
+                BUCKET_OPAQUE,
+                q.surface_id,
+            );
+        }
+    }
+    wb.finish_group(BUCKET_OPAQUE, env_start);
+
+    // Group 3: Perimeter floodlights
+    let neon_start = wb.indices.len() as u32;
+    for &[lx, ly, lz] in &geom.lamps {
+        let lp = Vec3::new(lx, ly, lz);
+        wb.lamps.push(StreetlampPoint {
+            pos: lp.to_array(),
+            radius_m: 40.0,
+            color: [1.0, 0.90, 0.72],
+            intensity: 1.5,
+        });
+        wb.push_box(
+            lp + Vec3::new(-0.24, -0.05, -0.24),
+            lp + Vec3::new(0.24, 0.04, 0.24),
+            [255, 232, 184, 255],
+            BUCKET_NEON,
+        );
+    }
+    wb.finish_group(BUCKET_NEON, neon_start);
+
+    BakedWorld3d {
+        vertices: wb.verts,
+        indices: wb.indices,
+        groups: wb.groups,
+        textures: Vec::new(),
+        streetlamps: wb.lamps,
+        collision_tris: wb.collision,
+        lighting_anchors: [
+            [0.955, 0.756, 0.416],
+            [0.930, 0.381, 0.242],
+            [0.480, 0.522, 0.650],
+        ],
+    }
+}
+
 /// Generates a full 3D circuit mesh (roadbed, white track edges, red/white kerbs, gravel traps,
 /// rolling grass hills, Armco barriers, pit buildings, start gantry, and trackside floodlights)
 /// directly from `RouteSpec` (and C-built Dijon `TrackData` when on Dijon-Prenois).
 pub fn build_procedural_track(route: &RouteSpec, is_dijon: bool) -> BakedWorld3d {
+    if route.id == frankenrace_sim::PROVING_GROUND_ROUTE_ID {
+        return build_proving_ground_3d();
+    }
     let mut wb = WorldBuilder::new();
     let scale = WORLD_UNITS_PER_METER as f32;
     let n = TRACK_N;

@@ -11,6 +11,7 @@ pub mod lab_trace;
 pub mod mc3_handling;
 mod motorcycle;
 pub mod physics;
+pub mod proving_ground;
 pub mod telemetry;
 pub mod tire;
 pub mod track_catalog;
@@ -24,6 +25,7 @@ pub use lab::{LAB_FIXED_DT, LAB_MAX_TICKS_PER_FRAME, LAB_TIME_SCALES, LabRuntime
 pub use lab_recorder::{LabRecorder, LabSessionMeta, RECORDINGS_CAP_BYTES, RecordedInputTick, enforce_storage_cap, recordings_root_dir};
 pub use lab_scenarios::{LabScenarioRunner, LabScenarioSpec, LabSpotSpec, ScenarioKind, ScenarioMetrics, all_scenarios, load_spots, save_spots};
 pub use lab_trace::{LabEvent, RenderTimingRecord, SubstepTrace};
+pub use proving_ground::PROVING_GROUND_ROUTE_ID;
 pub use mc3_handling::{
     Mc3HandlingCatalog, Mc3PhysicsParams, Mc3VehicleHandling, mc3_handling_catalog,
 };
