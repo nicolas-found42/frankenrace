@@ -9,7 +9,6 @@ from datetime import date
 from pathlib import Path
 
 from fetch import NUM_FIELDS, STR_FIELDS, fetch_approvals, fetch_astra, number
-from python_calamine import CalamineWorkbook
 
 # Make spelling, independent of model and of the OEM evaluation controls.
 MAKE_ALIASES = {
@@ -80,6 +79,10 @@ def load_records(path):
     by_prefix = defaultdict(set)
     makes = set()
     counts = Counter()
+    # Only the workbook refresh needs the optional reader; keep the evaluation
+    # helpers importable (and unit-testable) on a stock Python.
+    from python_calamine import CalamineWorkbook
+
     with CalamineWorkbook.from_path(path) as workbook:
         row_iter = workbook.get_sheet_by_name("Personenwagen").iter_rows()
         positions = {header: i for i, header in enumerate(next(row_iter))}

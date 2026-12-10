@@ -91,6 +91,7 @@ pub struct Runtimes {
     piet: PietVm,
     matlab: MatlabSuspension,
     workers: NativeWorkers,
+    cobol_rows: HashMap<(i32, String, i64, i64), String>,
 }
 
 impl Runtimes {
@@ -151,6 +152,7 @@ impl Runtimes {
             piet,
             matlab,
             workers,
+            cobol_rows: HashMap::new(),
         })
     }
 
@@ -445,7 +447,18 @@ impl Runtimes {
         best_cs: i64,
     ) -> Result<String, String> {
         self.count("COBOL");
-        self.workers.format_cobol_row(rank, driver, total_cs, best_cs)
+        // The classification board is redrawn every frame once a car finishes,
+        // but a finished row never changes. Reuse COBOL's output for identical
+        // inputs instead of spawning the binary per row per frame.
+        let key = (rank, driver.to_string(), total_cs, best_cs);
+        if let Some(row) = self.cobol_rows.get(&key) {
+            return Ok(row.clone());
+        }
+        let row = self
+            .workers
+            .format_cobol_row(rank, driver, total_cs, best_cs)?;
+        self.cobol_rows.insert(key, row.clone());
+        Ok(row)
     }
 
     pub fn r_consistency(&mut self, values: &[f64]) -> Result<(usize, f64, f64), String> {
