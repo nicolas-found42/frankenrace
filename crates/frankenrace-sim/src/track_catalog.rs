@@ -661,8 +661,7 @@ mod tests {
         assert!(((gradient_x * dx + gradient_z * dz) / length - route.grade_at(station)).abs() < 1e-12);
     }
 
-    #[test]
-    fn all_four_mc3_cities_complete_full_ai_laps_cleanly() {
+    fn assert_mc3_city_completes_full_ai_lap_cleanly(cf: CityFilter) {
         let _guard = crate::weekend::tests::REPLAY_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -670,39 +669,52 @@ mod tests {
         let mut sim = WeekendSim::new(true).expect("WeekendSim");
         let input = InputState::default();
 
-        for cf in [
-            CityFilter::SanDiego,
-            CityFilter::Atlanta,
-            CityFilter::Detroit,
-            CityFilter::Tokyo,
-        ] {
-            let matches = cat.filter_routes(cf);
-            assert!(!matches.is_empty(), "no routes for {cf:?}");
-            let route_id = cat.routes[matches[0]].id.clone();
-            assert!(sim.set_track(&route_id), "failed to switch to {route_id}");
-            sim.start_session(SessionKind::Practice, true, false);
-            let mut done = false;
-            for _ in 0..14000 {
-                sim.step(1.0 / 60.0, input, 1024.0, 680.0);
-                if sim.completed.iter().any(|c| c.session == SessionKind::Practice) {
-                    done = true;
-                    break;
-                }
+        let matches = cat.filter_routes(cf);
+        assert!(!matches.is_empty(), "no routes for {cf:?}");
+        let route_id = cat.routes[matches[0]].id.clone();
+        assert!(sim.set_track(&route_id), "failed to switch to {route_id}");
+        sim.start_session(SessionKind::Practice, true, false);
+        let mut done = false;
+        for _ in 0..14000 {
+            sim.step(1.0 / 60.0, input, 1024.0, 680.0);
+            if sim.completed.iter().any(|c| c.session == SessionKind::Practice) {
+                done = true;
+                break;
             }
-            assert!(
-                done,
-                "AI pack failed to finish Practice lap on MC3 route {route_id} (player s={:.1}, lap={}, cp={})",
-                sim.player().s,
-                sim.player().lap,
-                sim.player().next_cp
-            );
-            let splits = sim
-                .completed
-                .iter()
-                .find(|c| c.session == SessionKind::Practice)
-                .unwrap()
-                .splits;
-            assert_eq!(splits, 24, "expected 24 splits on {route_id}, got {splits}");
         }
+        assert!(
+            done,
+            "AI pack failed to finish Practice lap on MC3 route {route_id} (player s={:.1}, lap={}, cp={})",
+            sim.player().s,
+            sim.player().lap,
+            sim.player().next_cp
+        );
+        let splits = sim
+            .completed
+            .iter()
+            .find(|c| c.session == SessionKind::Practice)
+            .unwrap()
+            .splits;
+        assert_eq!(splits, 24, "expected 24 splits on {route_id}, got {splits}");
+    }
+
+    #[test]
+    fn mc3_san_diego_completes_full_ai_lap_cleanly() {
+        assert_mc3_city_completes_full_ai_lap_cleanly(CityFilter::SanDiego);
+    }
+
+    #[test]
+    fn mc3_atlanta_completes_full_ai_lap_cleanly() {
+        assert_mc3_city_completes_full_ai_lap_cleanly(CityFilter::Atlanta);
+    }
+
+    #[test]
+    fn mc3_detroit_completes_full_ai_lap_cleanly() {
+        assert_mc3_city_completes_full_ai_lap_cleanly(CityFilter::Detroit);
+    }
+
+    #[test]
+    fn mc3_tokyo_completes_full_ai_lap_cleanly() {
+        assert_mc3_city_completes_full_ai_lap_cleanly(CityFilter::Tokyo);
     }
 }

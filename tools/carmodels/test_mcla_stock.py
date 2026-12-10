@@ -15,6 +15,8 @@ class MclaStockMassTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.receipt = load(RECEIPT)
+        cls.eng_receipt = load(RECEIPT.parent.parent / "mcla-engine/receipt.json")
+        cls.dt_receipt = load(RECEIPT.parent.parent / "mcla-drivetrain/receipt.json")
         cars = load(ROOT / "assets/cars/catalog.json")["cars"]
         cls.cars = {car["id"]: car for car in cars if car["game"] == "midnight-club-los-angeles"}
         cls.published = load(ROOT / "assets/vehicle_specs.json")
@@ -42,6 +44,26 @@ class MclaStockMassTests(unittest.TestCase):
         self.assertNotIn("midnight-club-los-angeles/mcla_vp_chv_camaro_06_dub", qualified)
         self.assertNotIn("midnight-club-los-angeles/mcla_vp_duc_999r_06", qualified)
         self.assertNotIn("midnight-club-los-angeles/mcla_vp_chv_corvettez06_07", qualified)
+
+        rows = {}
+        add_mcla_mass_and_powertrain(
+            rows, self.receipt, self.eng_receipt, self.dt_receipt, self.cars.values()
+        )
+        self.assertEqual(set(rows), set(self.cars))
+        for identifier, row in rows.items():
+            for field in (
+                "mass_kg",
+                "power_kw",
+                "power_rpm",
+                "redline_rpm",
+                "front_drive_fraction",
+                "gear_count",
+                "gears",
+                "final_drive",
+                "reverse_ratio",
+            ):
+                if field in row:
+                    self.assertEqual(additional[identifier][field], row[field])
 
     def test_eclipse_six_forward_selects_manual_curb_weight_and_transaxle(self):
         identifier = "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09"
@@ -71,7 +93,7 @@ class MclaStockMassTests(unittest.TestCase):
         }
         rows = {identifier: geometry.copy()}
         add_mcla_mass_and_powertrain(
-            rows, self.receipt, {"records": {}}, {"records": {}}, self.cars.values()
+            rows, self.receipt, self.eng_receipt, self.dt_receipt, self.cars.values()
         )
         self.assertEqual({key: rows[identifier][key] for key in geometry}, geometry)
         self.assertEqual(rows[identifier]["mass_kg"], 1373.0)

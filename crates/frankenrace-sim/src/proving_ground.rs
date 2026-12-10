@@ -159,6 +159,7 @@ pub fn build_proving_ground_barriers() -> Barriers {
     Barriers::from_symmetric(vec![550.0 * WORLD_UNITS_PER_METER; TRACK_N], false)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_ground_quad(
     quads: &mut Vec<ProvingGroundQuad>,
     p0: [f32; 3],
@@ -216,6 +217,7 @@ fn push_wall_quad(
     });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_box_prop(
     quads: &mut Vec<ProvingGroundQuad>,
     cx: f32,
@@ -1080,7 +1082,7 @@ pub fn build_proving_ground_geometry() -> ProvingGroundGeometry {
     // 3. 30-deg Barrier Impact Wall at station 94 (East straight heading +Z)
     {
         let (bx, bz, bang) = loop_station_pose(94);
-        let dir = bang + 0.5236; // ~30 deg oblique wall relative to travel direction
+        let dir = bang + std::f64::consts::FRAC_PI_6; // 30 deg oblique wall relative to travel direction
         let (dx, dz) = (dir.cos() as f32, dir.sin() as f32);
         let a = [bx as f32 - dx * 9.0, 0.0, bz as f32 - dz * 9.0];
         let b = [bx as f32 + dx * 9.0, 0.0, bz as f32 + dz * 9.0];

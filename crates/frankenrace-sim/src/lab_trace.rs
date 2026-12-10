@@ -115,6 +115,7 @@ pub const CLAMP_TIRE_FY: u32 = 1 << 8;
 pub const CLAMP_BURNOUT_OMEGA: u32 = 1 << 9;
 
 impl WheelSubstepTrace {
+    #[allow(clippy::too_many_arguments)]
     pub fn from_step(
         detail: TireCombinedDetail,
         load_n: f64,
@@ -417,6 +418,7 @@ pub struct DetectorTickInput<'a> {
 }
 
 impl EventDetectorState {
+    #[allow(clippy::too_many_arguments)]
     fn emit(
         &mut self,
         out: &mut Vec<LabEvent>,
