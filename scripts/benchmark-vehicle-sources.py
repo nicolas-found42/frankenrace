@@ -539,22 +539,30 @@ def name_info(car):
     if len(tokens) > 1 and re.fullmatch(r"(?:[rs]\d{2}|s1[345]|fd\d?s?)", anchor):
         anchor = tokens[1] if tokens[1] in {"skyline", "silvia", "rx"} else anchor
     family = (maker or "unknown", anchor or model)
-    return maker, family, model, tokens
+    return maker, family, model, frozenset(tokens)
 
 
-def similarity(left, right):
-    x, y = set(left[3]), set(right[3])
-    overlap = len(x & y) / max(len(x | y), 1)
-    return (
-        0.6 * SequenceMatcher(None, left[2], right[2], autojunk=False).ratio()
-        + 0.4 * overlap
-    )
+def similarity(left, right, minimum):
+    x, y = left[3], right[3]
+    shared = len(x & y)
+    token_score = 0.4 * (shared / max(len(x) + len(y) - shared, 1))
+    left_model, right_model = left[2], right[2]
+    total = len(left_model) + len(right_model)
+    # Both bounds can reject a candidate without computing matching blocks.
+    length_bound = 2.0 * min(len(left_model), len(right_model)) / total if total else 1.0
+    if 0.6 * length_bound + token_score < minimum:
+        return 0.0
+    matcher = SequenceMatcher(None, left_model, right_model, autojunk=False)
+    if 0.6 * matcher.quick_ratio() + token_score < minimum:
+        return 0.0
+    return 0.6 * matcher.ratio() + token_score
 
 
 def nearest(identifier, cars, names, donor):
     target = cars[identifier]
     name = names[identifier]
     eligible = []
+    top = NAME_THRESHOLD
     for candidate, (_, values) in donor.items():
         other = names[candidate]
         if (
@@ -570,12 +578,12 @@ def nearest(identifier, cars, names, donor):
             continue
         # Models with unrelated years/roles may share brief names. Require at
         # least one actual model token or a character-similarity gate.
-        score = similarity(name, other)
+        score = similarity(name, other, max(NAME_THRESHOLD, top - 1e-12))
         if score >= NAME_THRESHOLD:
             eligible.append((score, candidate))
+            top = max(top, score)
     if not eligible:
         return "no_cross_game_cross_family_name_candidate", {}, []
-    top = max(score for score, _ in eligible)
     peers = sorted(c for score, c in eligible if abs(score - top) < 1e-12)
     fields = {}
     for field in ABS_TOL:
