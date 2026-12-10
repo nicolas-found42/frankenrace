@@ -145,6 +145,7 @@ pub struct Renderer3d {
     pub device: wgpu::Device,
     pub queue: wgpu::Queue,
     camera_rig: CameraRig3d,
+    pub last_camera: crate::Camera3dState,
 
     albedo_bgl: wgpu::BindGroupLayout,
     fx_depth_bgl: wgpu::BindGroupLayout,
@@ -1044,6 +1045,7 @@ impl Renderer3d {
             device,
             queue,
             camera_rig: CameraRig3d::new(),
+            last_camera: crate::Camera3dState::default(),
             albedo_bgl,
             fx_depth_bgl,
             post_bgl,
@@ -1818,6 +1820,7 @@ impl Renderer3d {
             effective_snap.player_index = 0;
         }
         let cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
+        self.last_camera = cam;
         let view = cam.view_matrix();
         let proj = cam.proj_matrix(aspect);
         let view_proj = proj * view;

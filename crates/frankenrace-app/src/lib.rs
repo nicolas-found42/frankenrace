@@ -27,11 +27,16 @@ mod desktop {
         focused: bool,
         #[cfg(target_os = "macos")]
         wheel: Option<super::macos_wheel::RacingWheel>,
+        shift_held: bool,
     }
 
     impl FrankenraceApp {
-        fn handle_key(&self, code: KeyCode, state: ElementState, repeat: bool) -> bool {
+        fn handle_key(&mut self, code: KeyCode, state: ElementState, repeat: bool) -> bool {
             let pressed = state == ElementState::Pressed;
+            if matches!(code, KeyCode::ShiftLeft | KeyCode::ShiftRight) {
+                self.shift_held = pressed;
+                return false;
+            }
             let Ok(mut ctrl) = self.control.lock() else {
                 return false;
             };
@@ -85,6 +90,42 @@ mod desktop {
                 }
                 KeyCode::KeyC if pressed && !repeat => {
                     ctrl.commands.push(KeyCommand::CycleCamera);
+                    true
+                }
+                KeyCode::Digit1 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabRecToggle);
+                    true
+                }
+                KeyCode::Digit2 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabMarker);
+                    true
+                }
+                KeyCode::Digit3 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabReset);
+                    true
+                }
+                KeyCode::Digit4 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabPauseToggle);
+                    true
+                }
+                KeyCode::Digit5 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabStepTick);
+                    true
+                }
+                KeyCode::Digit6 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabSlowMoCycle);
+                    true
+                }
+                KeyCode::Digit7 if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::LabBookmarkSpot);
+                    true
+                }
+                KeyCode::Digit8 if pressed && !repeat => {
+                    ctrl.commands.push(if self.shift_held {
+                        KeyCommand::LabPrevItem
+                    } else {
+                        KeyCommand::LabNextItem
+                    });
                     true
                 }
                 _ => false,
@@ -270,6 +311,7 @@ mod desktop {
             focused: false,
             #[cfg(target_os = "macos")]
             wheel: super::macos_wheel::RacingWheel::new(),
+            shift_held: false,
         };
         event_loop.run_app(&mut app)
     }
@@ -422,5 +464,224 @@ mod tests {
             mean_luma,
             variance
         );
+    }
+
+    #[test]
+    fn lab_mode_renders_freeroam_and_bottom_bar() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        state.switch_tab(frankenrace_ui::PitTab::Lab);
+        assert!(state.sim.is_lab_mode());
+        assert_eq!(state.sim.cars.len(), 1, "Lab default is solo free roam");
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        state.visual3d.time_of_day_hours = 10.5;
+        state.visual3d.auto_time_cycle = false;
+        state.viewport = (1012.0, 786.0);
+        for _ in 0..20 {
+            state.sim.step_fixed(
+                frankenrace_sim::LAB_FIXED_DT,
+                frankenrace_sim::InputState {
+                    throttle: true,
+                    ..Default::default()
+                },
+                1012.0,
+                786.0,
+            );
+        }
+        state.tick_frame();
+
+        let snap = shared_stage_3d().lock().unwrap().latest.clone();
+        let (_driver, mut windows) =
+            super::desktop::build_desktop_driver_and_windows(state, |_| Ok(()));
+        let win = windows.remove(0);
+
+        let width = 1360u32;
+        let height = 820u32;
+        let mut render_root = RenderRoot::new(
+            win.root_widget,
+            |_| {},
+            RenderRootOptions {
+                default_properties: default_property_set().into(),
+                use_system_fonts: true,
+                size_policy: WindowSizePolicy::User,
+                size: PhysicalSize::new(width, height),
+                scale_factor: 1.0,
+                test_font: None,
+            },
+        );
+        let (visual_layers, _) = render_root.redraw();
+        let root_layer = visual_layers.root_layer().expect("root layer");
+        let VisualLayerKind::Scene(root_scene) = &root_layer.kind else {
+            panic!("expected Scene root layer");
+        };
+        let mut composed = Scene::new();
+        {
+            let mut painter = imaging::Painter::new(&mut composed);
+            painter.fill_rect(
+                Rect::new(0.0, 0.0, f64::from(width), f64::from(height)),
+                win.base_color,
+            );
+            replay_transformed(root_scene, &mut composed, Affine::IDENTITY);
+        }
+
+        let (adapter, device, queue) = create_headless_metal();
+        let mut renderer =
+            FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
+        let rgba = renderer
+            .render_composited_rgba8(&snap, &mut composed, width, height)
+            .expect("render composited lab frame");
+        assert_eq!(rgba.len(), (width * height * 4) as usize);
+
+        if let Ok(out_path) = std::env::var("FRANKENRACE_LAB_TEST_OUT") {
+            let img = image::RgbaImage::from_raw(width, height, rgba.clone()).expect("image");
+            img.save(&out_path).expect("save lab screenshot");
+        }
+
+        // Verify central 3D stage renders pixels cleanly in Lab mode
+        let mut non_bg = 0usize;
+        let mut total = 0usize;
+        for y in 200..540 {
+            for x in 260..760 {
+                let idx = ((y * width + x) * 4) as usize;
+                let (r, g, b) = (rgba[idx], rgba[idx + 1], rgba[idx + 2]);
+                if r.abs_diff(0x1d) > 3 || g.abs_diff(0x1d) > 3 || b.abs_diff(0x1d) > 3 {
+                    non_bg += 1;
+                }
+                total += 1;
+            }
+        }
+        assert!(
+            non_bg * 2 > total,
+            "Lab 3D viewport unexpectedly occluded ({non_bg}/{total})"
+        );
+    }
+
+    #[test]
+    fn lab_recording_e2e_captures_mp4_jpgs_telemetry_and_report() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        state.switch_tab(frankenrace_ui::PitTab::Lab);
+        state.sim.set_track("san-diego/sd_circuit_med_bay_race01");
+        state.viewport = (1012.0, 786.0);
+
+        let (adapter, device, queue) = create_headless_metal();
+        let mut renderer =
+            FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
+
+        state.start_lab_recording();
+        let session_dir = state
+            .sim
+            .lab_recorder
+            .as_ref()
+            .expect("lab recorder active")
+            .session_dir
+            .clone();
+
+        for i in 0..45u32 {
+            if let Ok(mut ctrl) = state.control.lock() {
+                ctrl.input = frankenrace_sim::InputState {
+                    throttle: true,
+                    left: (15..28).contains(&i),
+                    right: (29..41).contains(&i),
+                    ..Default::default()
+                };
+                if i == 22 {
+                    ctrl.commands.push(frankenrace_ui::KeyCommand::LabMarker);
+                }
+            }
+            // Advance 1/30 s per frame -> 4 ticks at 120 Hz -> 180 total ticks (1.5 s)
+            state.advance_fixed_frame(1.0 / 30.0);
+
+            let snap = shared_stage_3d().lock().unwrap().latest.clone();
+            let mut empty_hud = Scene::new();
+            let rgba = renderer
+                .render_composited_rgba8(&snap, &mut empty_hud, 1280, 720)
+                .expect("headless render");
+            if let Some(enc_arc) = &state.capture_encoder {
+                let (sim_tick, render_frame, is_marker) =
+                    if let Ok(mut bridge) = shared_stage_3d().lock() {
+                        (
+                            bridge.capture_sim_tick,
+                            bridge.capture_render_frame,
+                            std::mem::take(&mut bridge.capture_marker_pending),
+                        )
+                    } else {
+                        (state.sim.lab.sim_tick, state.sim.lab.render_frame, false)
+                    };
+                if let Ok(enc) = enc_arc.lock() {
+                    enc.try_send(frankenrace_render3d::CaptureFrameMsg {
+                        sim_tick,
+                        render_frame,
+                        is_marker,
+                        width: 1280,
+                        height: 720,
+                        rgba,
+                    });
+                }
+            }
+        }
+
+        // Stop encoder + finalize recorder synchronously, then generate report synchronously
+        state.stop_lab_recording(false);
+
+        let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../scripts/lab_report.py");
+        let out = std::process::Command::new("uv")
+            .arg("run")
+            .arg(&script)
+            .arg(&session_dir)
+            .output()
+            .expect("invoke uv run lab_report.py");
+        assert!(
+            out.status.success(),
+            "lab_report.py failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+
+        for req in [
+            "session.json",
+            "channels.json",
+            "telemetry.jsonl",
+            "telemetry.csv",
+            "inputs.jsonl",
+            "timing.jsonl",
+            "events.jsonl",
+            "session.mp4",
+            "summary.md",
+            "overview.png",
+            "storyboard.png",
+        ] {
+            let p = session_dir.join(req);
+            assert!(p.is_file(), "Missing expected session artifact: {}", p.display());
+            assert!(
+                std::fs::metadata(&p).unwrap().len() > 0,
+                "Empty session artifact: {}",
+                p.display()
+            );
+        }
+
+        let jpg_count = std::fs::read_dir(session_dir.join("frames"))
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().extension().is_some_and(|x| x == "jpg"))
+            .count();
+        assert!(jpg_count >= 5, "Expected >= 5 JPG keyframes, got {jpg_count}");
+        assert!(
+            state.quick_inspector.events.iter().any(|e| e.kind == "user_marker"),
+            "Expected Quick Inspector to load user_marker event"
+        );
+        assert!(
+            state.quick_inspector.decoded_frame.is_some(),
+            "Expected Quick Inspector to decode keyframe JPG into ImageBrush"
+        );
+
+        if let Ok(copy_dir) = std::env::var("FRANKENRACE_KEEP_LAB_REPORT_DIR") {
+            let dst = std::path::PathBuf::from(copy_dir);
+            let _ = std::fs::create_dir_all(&dst);
+            for f in ["summary.md", "overview.png", "storyboard.png"] {
+                let _ = std::fs::copy(session_dir.join(f), dst.join(f));
+            }
+        }
+        let _ = std::fs::remove_dir_all(&session_dir);
     }
 }

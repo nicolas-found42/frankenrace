@@ -15,7 +15,7 @@ use crate::theme::{
 };
 
 pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> + use<>> {
-    if state.sim.started || state.sim.ended || state.sim.replay_open {
+    if state.sim.is_lab_mode() || state.sim.started || state.sim.ended || state.sim.replay_open {
         return None;
     }
     let session_title = state.sim.session.name().to_string();
@@ -102,7 +102,7 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
 }
 
 pub fn result_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> + use<>> {
-    if !state.sim.ended || state.sim.replay_open {
+    if state.sim.is_lab_mode() || !state.sim.ended || state.sim.replay_open {
         return None;
     }
     let session_title = format!("{} — OFFICIAL CLASSIFICATION", state.sim.session.name());
@@ -164,7 +164,7 @@ pub fn result_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState
 }
 
 pub fn replay_controls_overlay(state: &AppState) -> Option<impl WidgetView<AppState> + use<>> {
-    if !state.sim.replay_open {
+    if state.sim.is_lab_mode() || !state.sim.replay_open {
         return None;
     }
     let duration = f64::from(state.sim.replay_duration_ms.max(1));

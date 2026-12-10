@@ -92,11 +92,24 @@ pub struct GroundSample {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct GroundQueryDiag {
+    pub sample: Option<GroundSample>,
+    pub cell: [i32; 2],
+    pub tri_idx: Option<u32>,
+    pub candidates_checked: u32,
+    pub rejected_water: u32,
+    pub rejected_y_band: u32,
+    pub second_best_height_m: Option<f32>,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct WallHit3d {
     /// Horizontal push-out vector in meters `(dx_m, dz_m)`.
     pub push_xz: [f32; 2],
     /// Outward wall normal in XZ plane `(nx, nz)`.
     pub normal_xz: [f32; 2],
+    /// Maximum penetration depth in meters before push-out.
+    pub penetration_m: f32,
 }
 
 /// Fast 2D-hashed 3D triangle collider supporting multi-level bridges/overpasses/tunnels and walls.
@@ -355,15 +368,39 @@ impl WorldCollider {
     /// Always prefers solid drivable surfaces over water planes below bridges so a car
     /// crossing a bridge seam can never snap down onto bay water underneath.
     pub fn sample_ground(&self, x_m: f32, z_m: f32, ref_y_m: f32) -> Option<GroundSample> {
+        self.sample_ground_detailed(x_m, z_m, ref_y_m, true).sample
+    }
+
+    pub fn sample_ground_detailed(
+        &self,
+        x_m: f32,
+        z_m: f32,
+        ref_y_m: f32,
+        allow_water: bool,
+    ) -> GroundQueryDiag {
         let gx = (x_m / CELL_SIZE_M).floor() as i32;
         let gz = (z_m / CELL_SIZE_M).floor() as i32;
-        let list = self.ground_grid.get(&(gx, gz))?;
+        let mut diag = GroundQueryDiag {
+            sample: None,
+            cell: [gx, gz],
+            tri_idx: None,
+            candidates_checked: 0,
+            rejected_water: 0,
+            rejected_y_band: 0,
+            second_best_height_m: None,
+        };
+        let Some(list) = self.ground_grid.get(&(gx, gz)) else {
+            return diag;
+        };
 
-        let mut best_solid: Option<(f32, GroundSample)> = None;
-        let mut best_water: Option<(f32, GroundSample)> = None;
+        let mut best_solid: Option<(f32, u32, GroundSample)> = None;
+        let mut second_solid_h: Option<(f32, f32)> = None;
+        let mut best_water: Option<(f32, u32, GroundSample)> = None;
         for &idx in list {
+            diag.candidates_checked += 1;
             let t = &self.ground_tris[idx as usize];
             if ref_y_m < t.min_y - 3.0 || ref_y_m > t.max_y + 3.5 {
+                diag.rejected_y_band += 1;
                 continue;
             }
             if let Some(y_hit) = point_in_tri_xz_height(x_m, z_m, t.v0, t.v1, t.v2) {
@@ -376,8 +413,12 @@ impl WorldCollider {
                         surface,
                     };
                     if surface.is_water {
-                        if best_water.is_none_or(|(bd, _)| dy < bd) {
-                            best_water = Some((dy, sample));
+                        if !allow_water {
+                            diag.rejected_water += 1;
+                            continue;
+                        }
+                        if best_water.is_none_or(|(bd, _, _)| dy < bd) {
+                            best_water = Some((dy, idx, sample));
                         }
                     } else {
                         // Slightly prefer road/fwy over sidewalk/generic at nearly identical heights
@@ -387,14 +428,83 @@ impl WorldCollider {
                             0.0
                         };
                         let score = (dy - road_bonus).max(0.0);
-                        if best_solid.is_none_or(|(bs, _)| score < bs) {
-                            best_solid = Some((score, sample));
+                        if best_solid.is_none_or(|(bs, _, _)| score < bs) {
+                            if let Some((prev_score, _, prev_s)) = best_solid {
+                                second_solid_h = Some((prev_score, prev_s.height_m));
+                            }
+                            best_solid = Some((score, idx, sample));
+                        } else if second_solid_h.is_none_or(|(ss, _)| score < ss) {
+                            second_solid_h = Some((score, y_hit));
+                        }
+                    }
+                } else {
+                    diag.rejected_y_band += 1;
+                }
+            }
+        }
+        if let Some((_, idx, s)) = best_solid.or(best_water) {
+            diag.sample = Some(s);
+            diag.tri_idx = Some(idx);
+            diag.second_best_height_m = second_solid_h
+                .map(|(_, h)| h)
+                .or_else(|| best_water.map(|(_, _, s)| s.height_m));
+        }
+        diag
+    }
+
+    /// Probes 8 horizontal directions in the car's XZ frame `[F, FR, R, BR, B, BL, L, FL]`
+    /// and returns distance in meters to the nearest wall segment (capped at `max_dist_m`).
+    pub fn probe_surroundings_8dir(
+        &self,
+        x_m: f32,
+        y_m: f32,
+        z_m: f32,
+        heading_rad: f32,
+        max_dist_m: f32,
+    ) -> [f32; 8] {
+        let mut out = [max_dist_m; 8];
+        let cell_span = (max_dist_m / CELL_SIZE_M).ceil() as i32 + 1;
+        let gx0 = (x_m / CELL_SIZE_M).floor() as i32;
+        let gz0 = (z_m / CELL_SIZE_M).floor() as i32;
+        let dirs: [(f32, f32); 8] = std::array::from_fn(|k| {
+            let a = heading_rad + (k as f32) * std::f32::consts::FRAC_PI_4;
+            (a.cos(), a.sin())
+        });
+        for dx in -cell_span..=cell_span {
+            for dz in -cell_span..=cell_span {
+                let Some(list) = self.wall_grid.get(&(gx0 + dx, gz0 + dz)) else {
+                    continue;
+                };
+                for &idx in list {
+                    let t = &self.wall_tris[idx as usize];
+                    if t.max_y < y_m + 0.22 || t.min_y > y_m + 1.55 {
+                        continue;
+                    }
+                    let edges = [(t.v0, t.v1), (t.v1, t.v2), (t.v2, t.v0)];
+                    for (a, b) in edges {
+                        let sx = b[0] - a[0];
+                        let sz = b[2] - a[2];
+                        if sx * sx + sz * sz < 0.04 {
+                            continue;
+                        }
+                        let qx = a[0] - x_m;
+                        let qz = a[2] - z_m;
+                        for (k, &(rx, rz)) in dirs.iter().enumerate() {
+                            let denom = rx * sz - rz * sx;
+                            if denom.abs() < 1e-6 {
+                                continue;
+                            }
+                            let t_ray = (qx * sz - qz * sx) / denom;
+                            let u_seg = (qx * rz - qz * rx) / denom;
+                            if t_ray >= 0.0 && t_ray < out[k] && (0.0..=1.0).contains(&u_seg) {
+                                out[k] = t_ray;
+                            }
                         }
                     }
                 }
             }
         }
-        best_solid.or(best_water).map(|(_, s)| s)
+        out
     }
 
     /// Resolves horizontal penetration of a car bounding circle `(x_m, y_m, z_m, radius_m)`
@@ -466,6 +576,7 @@ impl WorldCollider {
             Some(WallHit3d {
                 push_xz: push,
                 normal_xz: best_n,
+                penetration_m: best_pen,
             })
         } else {
             None

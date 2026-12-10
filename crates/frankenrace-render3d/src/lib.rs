@@ -6,6 +6,7 @@
 
 pub mod asset_format;
 pub mod camera;
+pub mod lab_capture;
 pub mod masonry_bridge;
 pub mod procedural_car;
 pub mod procedural_track;
@@ -16,6 +17,7 @@ pub mod wet_gpu;
 
 pub use asset_format::{BakedCar3d, BakedWorld3d, find_assets3d_dir};
 pub use camera::{Camera3dState, CameraRig3d};
+pub use lab_capture::{CaptureFrameMsg, LabVideoEncoder};
 pub use masonry_bridge::FrankenraceRenderer;
 pub use renderer::Renderer3d;
 pub use sky::{AtmosphereParams, evaluate_atmosphere};

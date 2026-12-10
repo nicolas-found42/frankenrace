@@ -588,10 +588,28 @@ pub fn parse_hex_rgb(hex: &str) -> [f32; 3] {
 }
 
 /// Shared state bridge connecting `AppState` (Xilem UI thread) and `FrankenraceRenderer` (Masonry render pass).
-#[derive(Debug, Default)]
 pub struct Stage3dBridge {
     pub latest: RenderSnapshot3d,
     pub wet_shader_invocations: u64,
+    pub capture_encoder: Option<Arc<Mutex<crate::lab_capture::LabVideoEncoder>>>,
+    pub capture_sim_tick: u64,
+    pub capture_render_frame: u64,
+    pub capture_marker_pending: bool,
+    pub last_camera_pose: ([f32; 3], [f32; 3], f32),
+}
+
+impl Default for Stage3dBridge {
+    fn default() -> Self {
+        Self {
+            latest: RenderSnapshot3d::default(),
+            wet_shader_invocations: 0,
+            capture_encoder: None,
+            capture_sim_tick: 0,
+            capture_render_frame: 0,
+            capture_marker_pending: false,
+            last_camera_pose: ([0.0, 4.0, 10.0], [0.0, 1.0, 0.0], 58.0),
+        }
+    }
 }
 
 pub type SharedStage3d = Arc<Mutex<Stage3dBridge>>;

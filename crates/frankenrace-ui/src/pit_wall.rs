@@ -15,9 +15,10 @@ use xilem::view::{
 };
 use xilem::{AnyWidgetView, WidgetView};
 
+use crate::lab_panel::lab_tab;
 use crate::state::{AppState, PitTab};
 use crate::theme::{
-    ACCENT_CYAN, ACCENT_GOLD, ACCENT_GREEN, ACCENT_RED, BG_CARD, BG_RAIL, BORDER_CARD, FLAG_YELLOW,
+    ACCENT_CYAN, ACCENT_GOLD, ACCENT_GREEN, ACCENT_RED, BG_RAIL, BORDER_CARD, FLAG_YELLOW,
     TEXT_MUTED, TEXT_PRIMARY, body_text, card_box, mono_text, muted_text, section_heading,
 };
 
@@ -553,79 +554,6 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(6.px()),
     )
-}
-
-fn programme_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
-    let active_langs = state
-        .sim
-        .manifest
-        .iter()
-        .filter(|e| state.sim.rt.metrics.get(&e.name).copied().unwrap_or(0) > 0)
-        .count();
-    let total_langs = state.sim.manifest.len();
-
-    let expanded_id = state.expanded_lang_id.clone();
-    let expanded_src = state.expanded_lang_source.clone();
-
-    let rows: Vec<_> = state
-        .sim
-        .manifest
-        .iter()
-        .map(|entry| {
-            let calls = state.sim.rt.metrics.get(&entry.name).copied().unwrap_or(0);
-            let id = entry.id.clone();
-            let is_open = expanded_id.as_deref() == Some(entry.id.as_str());
-            let title = format!("{}  ({calls})", entry.name);
-            let job = entry.job.clone();
-            let path = entry.path.clone();
-            let src_clone = if is_open {
-                Some(expanded_src.clone())
-            } else {
-                None
-            };
-
-            sized_box(
-                flex_col((
-                    text_button(title, move |state: &mut AppState| {
-                        state.toggle_language_source(&id);
-                    }),
-                    muted_text(format!("{job} · {path}")),
-                    src_clone.map(|code| {
-                        sized_box(prose(code).text_size(10.5).text_color(ACCENT_GREEN))
-                            .padding(Padding::all(6.px()))
-                            .background_color(BG_RAIL)
-                            .border(BORDER_CARD, 1.px())
-                            .corner_radius(4.px())
-                    }),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                .gap(3.px()),
-            )
-            .padding(Padding::all(6.px()))
-            .background_color(BG_CARD)
-            .border(BORDER_CARD, 1.px())
-            .corner_radius(6.px())
-        })
-        .collect();
-
-    flex_col((
-        card_box(
-            flex_col((
-                section_heading("30-LANGUAGE NATIVE PROGRAMME"),
-                body_text(format!(
-                    "{active_langs} / {total_langs} languages executed this session · 0 JS / 0 TS"
-                )),
-                muted_text("Click any language to inspect its live native source file."),
-            ))
-            .cross_axis_alignment(CrossAxisAlignment::Start)
-            .gap(4.px()),
-        ),
-        flex_col(rows)
-            .cross_axis_alignment(CrossAxisAlignment::Stretch)
-            .gap(5.px()),
-    ))
-    .cross_axis_alignment(CrossAxisAlignment::Stretch)
-    .gap(8.px())
 }
 
 fn tune_slider(
@@ -1210,11 +1138,17 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
 
 pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let tab = state.active_tab;
-    let session_name = state.sim.session.name().to_string();
+    let session_name = if state.sim.is_lab_mode() {
+        "PHYSICS LAB".to_string()
+    } else {
+        state.sim.session.name().to_string()
+    };
     let muted = state.sim.audio.is_muted();
 
     let tab_body: Box<AnyWidgetView<AppState>> = match tab {
-        PitTab::Timing => Box::new(
+        PitTab::Lab => Box::new(lab_tab(state)),
+        PitTab::Garage => Box::new(garage_tab(state)),
+        PitTab::Race => Box::new(
             flex_col((
                 circuit_selector_card(state),
                 timing_tower_card(state),
@@ -1226,8 +1160,6 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .cross_axis_alignment(CrossAxisAlignment::Stretch)
             .gap(8.px()),
         ),
-        PitTab::Garage => Box::new(garage_tab(state)),
-        PitTab::Programme => Box::new(programme_tab(state)),
     };
 
     sized_box(
@@ -1254,20 +1186,20 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .cross_axis_alignment(CrossAxisAlignment::Center),
             // Tab bar
             flex_row((
-                text_button("Timing", |state: &mut AppState| {
-                    state.active_tab = PitTab::Timing;
+                text_button("Lab", |state: &mut AppState| {
+                    state.switch_tab(PitTab::Lab);
                 })
-                .disabled(tab == PitTab::Timing)
+                .disabled(tab == PitTab::Lab)
                 .flex(1.0),
                 text_button("Garage", |state: &mut AppState| {
-                    state.active_tab = PitTab::Garage;
+                    state.switch_tab(PitTab::Garage);
                 })
                 .disabled(tab == PitTab::Garage)
                 .flex(1.0),
-                text_button("30 Langs", |state: &mut AppState| {
-                    state.active_tab = PitTab::Programme;
+                text_button("Race", |state: &mut AppState| {
+                    state.switch_tab(PitTab::Race);
                 })
-                .disabled(tab == PitTab::Programme)
+                .disabled(tab == PitTab::Race)
                 .flex(1.0),
             ))
             .gap(5.px()),
@@ -1294,9 +1226,13 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     },
                 )
                 .flex(1.0),
-                text_button("Restart", |state: &mut AppState| {
-                    state.sim.reset_race();
-                    state.sim.start_from_grid();
+                text_button("Reset", |state: &mut AppState| {
+                    if state.sim.is_lab_mode() {
+                        state.sim.reset_active_lab_item();
+                    } else {
+                        state.sim.reset_race();
+                        state.sim.start_from_grid();
+                    }
                 })
                 .flex(1.0),
             ))

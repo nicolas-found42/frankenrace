@@ -1,6 +1,6 @@
 use crate::car_catalog::WORLD_UNITS_PER_METER;
 use crate::chassis_suspension::{
-    BodyAttitude, FL, FR, RL, RR, step_suspension_and_loads, wheel_body_positions,
+    BodyAttitude, FL, FR, RL, RR, wheel_body_positions,
     wheel_dynamic_camber_rad, wheel_steer_angles,
 };
 use crate::driveline::{
@@ -49,6 +49,7 @@ pub struct WheelForces {
     pub camber_rad: f64,
     pub steer_rad: f64,
     pub temp_c: f64,
+    pub susp_travel_m: f64,
     pub abs_active: bool,
     pub locked: bool,
     pub on_grass: bool,
@@ -170,22 +171,16 @@ pub(crate) fn advance_on_road(
     road: Road,
     dt: f64,
 ) {
-    advance_on_road_with_policy(car, spec, road, dt, ShiftPolicy::Automatic);
+    advance_on_road_with_trace(car, spec, road, dt, ShiftPolicy::Automatic, None);
 }
 
-#[derive(Clone, Copy, Default)]
-enum ShiftPolicy {
-    #[default]
-    Automatic,
-    LimitOnly,
-}
-
-fn advance_on_road_with_policy(
+pub(crate) fn advance_on_road_with_trace(
     car: &mut CarState,
     spec: &RunningGear,
     road: Road,
     dt: f64,
     shift_policy: ShiftPolicy,
+    mut trace_out: Option<&mut Vec<crate::lab_trace::SubstepTrace>>,
 ) {
     if dt <= 0.0 || !dt.is_finite() {
         return;
@@ -218,9 +213,14 @@ fn advance_on_road_with_policy(
         shift_policy,
     };
     let steer_target = car.steer.clamp(-1.0, 1.0) * spec.steering_lock_rad;
-    for _ in 0..steps {
+    for substep_idx in 0..steps {
         car.wheel_angle += (steer_target - car.wheel_angle) * -(-15.0 * step_s).exp_m1();
-        step_chassis(
+        let mut sub_trace = crate::lab_trace::SubstepTrace {
+            substep_idx: substep_idx as u32,
+            dt_s: step_s,
+            ..Default::default()
+        };
+        step_chassis_with_trace(
             &mut motion,
             &mut state,
             spec,
@@ -228,7 +228,11 @@ fn advance_on_road_with_policy(
             pedals,
             road,
             step_s,
+            trace_out.as_ref().map(|_| &mut sub_trace),
         );
+        if let Some(vec) = trace_out.as_deref_mut() {
+            vec.push(sub_trace);
+        }
         if spec.is_motorcycle {
             state.lean_rad = step_lean(state.lean_rad, state.ay_mps2, GRAVITY, step_s);
         }
@@ -248,6 +252,23 @@ fn advance_on_road_with_policy(
     car.v_fwd = car.vx * cos + car.vy * sin;
     car.v_lat = -car.vx * sin + car.vy * cos;
     car.braking_visual = pedals.brake > 0.0 || pedals.handbrake;
+}
+
+#[derive(Clone, Copy, Default)]
+pub(crate) enum ShiftPolicy {
+    #[default]
+    Automatic,
+    LimitOnly,
+}
+
+fn advance_on_road_with_policy(
+    car: &mut CarState,
+    spec: &RunningGear,
+    road: Road,
+    dt: f64,
+    shift_policy: ShiftPolicy,
+) {
+    advance_on_road_with_trace(car, spec, road, dt, shift_policy, None);
 }
 
 struct Motion {
@@ -277,6 +298,8 @@ pub(crate) struct CornerSurface {
     pub rolling_multiplier: f64,
     /// Vertical curb-rumble excitation acceleration (m/s²).
     pub curb_bump_mps2: f64,
+    pub surface_id: u32,
+    pub water_depth_mm: f64,
 }
 
 impl Default for CornerSurface {
@@ -287,6 +310,8 @@ impl Default for CornerSurface {
             grip_multiplier: 1.0,
             rolling_multiplier: 1.0,
             curb_bump_mps2: 0.0,
+            surface_id: 17,
+            water_depth_mm: 0.0,
         }
     }
 }
@@ -303,6 +328,8 @@ pub(crate) struct Road {
     water: f64,
     wet_compound: bool,
     corners: Option<[CornerSurface; 4]>,
+    pub(crate) water_depth_mm: f64,
+    pub(crate) crosswind_world_mps: [f64; 2],
 }
 
 impl Road {
@@ -320,6 +347,8 @@ impl Road {
             water: 0.0,
             wet_compound: false,
             corners: None,
+            water_depth_mm: 0.0,
+            crosswind_world_mps: [0.0; 2],
         }
     }
 
@@ -333,6 +362,12 @@ impl Road {
         self.corners = Some(corners);
         self
     }
+
+    pub(crate) fn with_wind_and_depth(mut self, wind_world_mps: [f64; 2], water_depth_mm: f64) -> Self {
+        self.crosswind_world_mps = wind_world_mps;
+        self.water_depth_mm = water_depth_mm.max(0.0);
+        self
+    }
 }
 
 fn scale_along_grade([x, y]: [f64; 2], [grade_x, grade_y]: [f64; 2], factor: f64) -> [f64; 2] {
@@ -340,6 +375,7 @@ fn scale_along_grade([x, y]: [f64; 2], [grade_x, grade_y]: [f64; 2], factor: f64
     [x + grade_x * along_grade, y + grade_y * along_grade]
 }
 
+#[cfg(test)]
 fn step_chassis(
     motion: &mut Motion,
     state: &mut DynamicsState,
@@ -348,6 +384,20 @@ fn step_chassis(
     pedals: Pedals,
     road: Road,
     dt: f64,
+) {
+    step_chassis_with_trace(motion, state, spec, steer, pedals, road, dt, None);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn step_chassis_with_trace(
+    motion: &mut Motion,
+    state: &mut DynamicsState,
+    spec: &RunningGear,
+    steer: f64,
+    pedals: Pedals,
+    road: Road,
+    dt: f64,
+    mut trace_out: Option<&mut crate::lab_trace::SubstepTrace>,
 ) {
     let mass = spec.operating_mass_kg();
     let weight = mass * GRAVITY;
@@ -404,10 +454,12 @@ fn step_chassis(
         spec.front_drive_fraction
     };
     let driven_speed = rear_long + active_front_share * (front_long - rear_long);
-    let engine_force = drive_force_with_policy(
+    let (engine_force, mut driveline_trace) = drive_force_with_policy_detailed(
         state, spec, driven_speed, throttle, dt, u, pedals.shift_policy,
     );
     let limiter_brake = ((forward_speed - road.speed_limit_mps) * 0.16).clamp(0.0, 1.0);
+    driveline_trace.limiter_throttle = limiter;
+    driveline_trace.limiter_brake = limiter_brake;
     let (front_brake, rear_brake) =
         brake_force_limits(pedals, limiter_brake, weight, spec.brake_force_caps_n);
     let static_load = weight * normal_fraction;
@@ -607,7 +659,7 @@ fn step_chassis(
     };
 
     // Advance 6-DOF body roll/pitch/heave and compute exact 4-corner vertical loads.
-    let corner_loads = step_suspension_and_loads(
+    let (corner_loads, susp_diag) = crate::chassis_suspension::step_suspension_and_loads_detailed(
         &mut state.attitude,
         &susp,
         mass,
@@ -626,6 +678,10 @@ fn step_chassis(
         state.load_lat_acceleration + curb_roll_ay,
         dt,
     );
+    let wheel_susp_travel: [f64; 4] = std::array::from_fn(|i| {
+        let [wx, wy] = wheel_pos[i];
+        state.attitude.heave_m + state.attitude.pitch_rad * wx - state.attitude.roll_rad * wy
+    });
     let front_load = corner_loads[FL] + corner_loads[FR];
     let rear_load = corner_loads[RL] + corner_loads[RR];
     let wheel_cambers = wheel_dynamic_camber_rad(&susp, state.attitude.roll_rad);
@@ -647,6 +703,7 @@ fn step_chassis(
     // Player-selectable Traction Control System (TCS 1..=5) & Active Stability Management (ASM).
     let mut drive_force = engine_force;
     let tcs_level = spec.assists.tcs_clamped();
+    let mut tcs_cut_n = 0.0;
     if tcs_level > 0 && throttle > 0.05 && drive_force > 0.0 && !state.reverse_selected {
         let mut driven_slip: f64 = 0.0;
         if front_drive_share > 0.05 {
@@ -664,12 +721,14 @@ fn step_chassis(
             let excess = (driven_slip - slip_thresh) / 0.14;
             let gain = 0.45 + 0.11 * f64::from(tcs_level);
             let cut = (1.0 - excess * gain).clamp(0.18, 1.0);
+            tcs_cut_n = drive_force * (1.0 - cut);
             drive_force *= cut;
             state.tcs_active = true;
         }
     }
 
     let mut asm_front_brake_nm = [0.0; 2];
+    let mut asm_drive_trim = 1.0;
     if spec.assists.asm_enabled && speed > 7.0 && !state.reverse_selected && !pedals.handbrake {
         let raw_target_yaw = u * steer.tan() / spec.wheelbase_m.max(1.0);
         let max_grip_yaw =
@@ -692,7 +751,8 @@ fn step_chassis(
                 let brake_force = (0.75 * corner_loads[outside_idx] * severity).max(0.0);
                 asm_front_brake_nm[outside_idx] = brake_force * wheel_radii[outside_idx];
                 if drive_force > 0.0 {
-                    drive_force *= 1.0 - 0.55 * severity;
+                    asm_drive_trim = 1.0 - 0.55 * severity;
+                    drive_force *= asm_drive_trim;
                 }
                 state.asm_active = true;
             }
@@ -710,6 +770,12 @@ fn step_chassis(
     } else {
         1.0
     };
+    driveline_trace.engine_force_raw_n = engine_force;
+    driveline_trace.engine_force_after_assists_n = drive_force;
+    driveline_trace.tcs_torque_cut_nm = tcs_cut_n * spec.tire_radius_m;
+    driveline_trace.asm_front_brake_nm = asm_front_brake_nm;
+    driveline_trace.asm_drive_trim = asm_drive_trim;
+    driveline_trace.flywheel_accel_scale = flywheel_accel_scale;
     let total_drive_torque_nm = drive_force * flywheel_accel_scale * spec.tire_radius_m;
     let front_axle_torque_nm = total_drive_torque_nm * front_drive_share;
     let rear_axle_torque_nm = total_drive_torque_nm - front_axle_torque_nm;
@@ -737,6 +803,7 @@ fn step_chassis(
         dt,
     );
     state.lsd_transfer_nm = [lsd_f, lsd_r];
+    driveline_trace.lsd_transfer_nm = [lsd_f, lsd_r];
     let wheel_drive_torques = [t_fl, t_fr, t_rl, t_rr];
 
     let wheel_inertias = [
@@ -772,15 +839,27 @@ fn step_chassis(
     let service_braking_active =
         !pedals.handbrake && pedals.brake > 0.0 && pedals.brake >= limiter_brake;
 
+    let mut wheel_traces = [crate::lab_trace::WheelSubstepTrace::default(); 4];
+    let mut wheel_surface_ids = [17u32; 4];
+    let mut wheel_water_depths = [road.water_depth_mm; 4];
     if let Some(corners) = road.corners {
         for i in 0..4 {
             let c = corners[i];
+            wheel_surface_ids[i] = c.surface_id;
+            wheel_water_depths[i] = c.water_depth_mm.max(road.water_depth_mm);
+            let hydro_scale = if wheel_water_depths[i] > 0.5 {
+                let depth_frac = (wheel_water_depths[i] / 8.0).clamp(0.0, 1.5);
+                let speed_frac = ((speed - 14.0) / 14.0).clamp(0.0, 1.0);
+                (1.0 - 0.85 * depth_frac * speed_frac).clamp(0.08, 1.0)
+            } else {
+                1.0
+            };
             wheel_on_grass[i] = c.on_grass;
             wheel_on_curb[i] = c.on_curb;
             let corner_grip = if c.on_grass {
                 road.base_grip * c.grip_multiplier
             } else {
-                road.base_grip * c.grip_multiplier * wet_mult
+                road.base_grip * c.grip_multiplier * wet_mult * hydro_scale
             };
             wheel_long_mu[i] = spec.tire_mu * corner_grip;
             wheel_lat_mu[i] = spec.lateral_mu.unwrap_or(spec.tire_mu) * corner_grip;
@@ -792,11 +871,22 @@ fn step_chassis(
             wheel_extra_roll_mult[i] = (c.rolling_multiplier - 1.0).max(0.0);
         }
     } else {
-        let s_mu = if service_braking_active && !road.on_grass {
-            spec.service_brake_mu.unwrap_or(spec.tire_mu) * uniform_surface_grip
+        let hydro_scale = if road.water_depth_mm > 0.5 {
+            let depth_frac = (road.water_depth_mm / 8.0).clamp(0.0, 1.5);
+            let speed_frac = ((speed - 14.0) / 14.0).clamp(0.0, 1.0);
+            (1.0 - 0.85 * depth_frac * speed_frac).clamp(0.08, 1.0)
         } else {
-            longitudinal_mu
+            1.0
         };
+        let s_mu = if service_braking_active && !road.on_grass {
+            spec.service_brake_mu.unwrap_or(spec.tire_mu) * uniform_surface_grip * hydro_scale
+        } else {
+            longitudinal_mu * hydro_scale
+        };
+        for i in 0..4 {
+            wheel_long_mu[i] *= hydro_scale;
+            wheel_lat_mu[i] *= hydro_scale;
+        }
         wheel_service_mu = [s_mu; 4];
     }
 
@@ -853,6 +943,7 @@ fn step_chassis(
                     state.wheels[i].lateral_n = 0.5 * if i < 2 { ft } else { rt };
                     state.wheels[i].camber_rad = wheel_cambers[i];
                     state.wheels[i].steer_rad = wheel_steers[i];
+                    state.wheels[i].susp_travel_m = wheel_susp_travel[i];
                     state.wheels[i].abs_active = false;
                     state.wheels[i].locked = false;
                     state.wheels[i].on_grass = wheel_on_grass[i];
@@ -872,6 +963,7 @@ fn step_chassis(
                 state.wheels[i].lateral_n = 0.0;
                 state.wheels[i].camber_rad = wheel_cambers[i];
                 state.wheels[i].steer_rad = wheel_steers[i];
+                state.wheels[i].susp_travel_m = wheel_susp_travel[i];
                 state.wheels[i].abs_active = false;
                 state.wheels[i].locked = false;
                 state.wheels[i].on_grass = wheel_on_grass[i];
@@ -936,11 +1028,34 @@ fn step_chassis(
                 camber_rad: wheel_cambers[i],
                 steer_rad: wheel_steers[i],
                 temp_c: next_temp,
+                susp_travel_m: wheel_susp_travel[i],
                 abs_active: step_out.abs_active,
                 locked: step_out.locked,
                 on_grass: wheel_on_grass[i],
                 on_curb: wheel_on_curb[i],
             };
+            if trace_out.is_some() {
+                let mut wt = crate::lab_trace::WheelSubstepTrace::from_step(
+                    step_out.tire_detail,
+                    corner_loads[i],
+                    wheel_v_long[i],
+                    wheel_drive_torques[i],
+                    wheel_brake_torques[i],
+                    step_out.eff_brake_nm,
+                    step_out.abs_brake_scale,
+                    step_out.rev_limited,
+                    step_out.burnout_clamped,
+                    step_out.slip_power_w,
+                    corner_drag,
+                    wheel_susp_travel[i],
+                    wheel_long_mu[i],
+                    wheel_lat_mu[i],
+                    wheel_service_mu[i],
+                );
+                wt.surface_id = wheel_surface_ids[i];
+                wt.water_depth_mm = wheel_water_depths[i];
+                wheel_traces[i] = wt;
+            }
             let (ws, wc) = wheel_steers[i].sin_cos();
             let f_bx = wheel_fx * wc - step_out.fy_n * ws;
             let f_by = wheel_fx * ws + step_out.fy_n * wc;
@@ -969,10 +1084,25 @@ fn step_chassis(
     } else {
         road
     };
-    let (resistance_x, resistance_y) = road_resistance(spec, resistance_road, tyre_load, u, v, speed);
-    let body_ax = (front_body_x + rear_body_x + resistance_x) / mass;
-    let body_ay = (front_body_y + rear_body_y + resistance_y) / mass;
-    let yaw_acc = yaw_moment / inertia;
+    let (resistance_x, resistance_y, aero_drag_x, aero_drag_y, rolling_res_x) =
+        road_resistance_split(spec, resistance_road, tyre_load, u, v, speed);
+    // Lateral crosswind force & aerodynamic Center-of-Pressure yaw moment (0 when wind is zero).
+    let (wind_bx, wind_by, wind_yaw_nm) = if road.crosswind_world_mps != [0.0; 2] {
+        let [wx, wy] = road.crosswind_world_mps;
+        let wind_u = cos * wx + sin * wy;
+        let wind_v = -sin * wx + cos * wy;
+        let rel_v = wind_v - v;
+        let side_area = 0.72 * spec.length_m * spec.effective_height_m();
+        let fy_w = 0.5 * AIR_DENSITY * side_area * rel_v * rel_v.abs();
+        let fx_w = 0.5 * AIR_DENSITY * spec.drag_area_m2 * wind_u * wind_u.abs() * 0.25;
+        let cop_arm = 0.08 * spec.wheelbase_m;
+        (fx_w, fy_w, cop_arm * fy_w)
+    } else {
+        (0.0, 0.0, 0.0)
+    };
+    let body_ax = (front_body_x + rear_body_x + resistance_x + wind_bx) / mass;
+    let body_ay = (front_body_y + rear_body_y + resistance_y + wind_by) / mass;
+    let yaw_acc = (yaw_moment + wind_yaw_nm) / inertia;
     let [force_ax, force_ay] = scale_along_grade(
         [body_ax * cos - body_ay * sin, body_ax * sin + body_ay * cos],
         road.gradient,
@@ -1028,6 +1158,83 @@ fn step_chassis(
     let ground_ay = (front_body_y + rear_body_y) / mass;
     state.load_acceleration += (ground_ax - state.load_acceleration) * -(-25.0 * dt).exp_m1();
     state.load_lat_acceleration += (ground_ay - state.load_lat_acceleration) * -(-25.0 * dt).exp_m1();
+
+    if let Some(tr) = trace_out.as_deref_mut() {
+        let tire_sum_bx = front_body_x + rear_body_x;
+        let tire_sum_by = front_body_y + rear_body_y;
+        let grav_bx = mass * gravity_u;
+        let grav_by = mass * gravity_v;
+        let sum_fx = tire_sum_bx + aero_drag_x + rolling_res_x + wind_bx + grav_bx;
+        let sum_fy = tire_sum_by + aero_drag_y + wind_by + grav_by;
+        let mass_ax = mass * state.ax_mps2;
+        let mass_ay = mass * state.ay_mps2;
+        let res_x = mass_ax - sum_fx;
+        let res_y = mass_ay - sum_fy;
+
+        let mut clamps = 0u32;
+        if spec.steering_lock_rad > 1e-6 && steer.abs() >= spec.steering_lock_rad - 1e-4 {
+            clamps |= crate::lab_trace::CLAMP_STEER_MAX;
+        }
+        if limiter < 1.0 {
+            clamps |= crate::lab_trace::CLAMP_SPEED_LIMITER;
+        }
+        if susp_diag.roll_bump_stop {
+            clamps |= crate::lab_trace::CLAMP_ROLL_BUMP;
+        }
+        if susp_diag.pitch_bump_stop {
+            clamps |= crate::lab_trace::CLAMP_PITCH_BUMP;
+        }
+        if susp_diag.heave_bump_stop {
+            clamps |= crate::lab_trace::CLAMP_HEAVE_BUMP;
+        }
+        if susp_diag.load_clamped {
+            clamps |= crate::lab_trace::CLAMP_LOAD_ZERO;
+        }
+        if wheel_traces.iter().any(|w| w.rev_limited) {
+            clamps |= crate::lab_trace::CLAMP_REV_LIMIT;
+        }
+        if wheel_traces.iter().any(|w| w.fy_clamped) {
+            clamps |= crate::lab_trace::CLAMP_TIRE_FY;
+        }
+        if wheel_traces.iter().any(|w| w.burnout_clamped) {
+            clamps |= crate::lab_trace::CLAMP_BURNOUT_OMEGA;
+        }
+
+        tr.u_mps = u;
+        tr.v_mps = v;
+        tr.yaw_rate_rad_s = motion.yaw_rate;
+        tr.steer_rad = steer;
+        tr.rear_steer_rad = rear_steer;
+        tr.susp = susp_diag;
+        tr.driveline = driveline_trace;
+        tr.wheels = wheel_traces;
+        tr.clamps_hit_mask = clamps;
+        tr.crosswind_mps = road.crosswind_world_mps;
+        tr.ledger = crate::lab_trace::ForceLedger {
+            tire_sum_bx_n: tire_sum_bx,
+            tire_sum_by_n: tire_sum_by,
+            tire_yaw_moment_nm: yaw_moment,
+            aero_drag_bx_n: aero_drag_x,
+            aero_drag_by_n: aero_drag_y,
+            rolling_res_bx_n: rolling_res_x,
+            front_aero_downforce_n: front_aero,
+            rear_aero_downforce_n: rear_aero,
+            gravity_bx_n: grav_bx,
+            gravity_by_n: grav_by,
+            wind_bx_n: wind_bx,
+            wind_by_n: wind_by,
+            wind_yaw_nm,
+            contact_bx_n: 0.0,
+            contact_by_n: 0.0,
+            free_roam_drag_bx_n: 0.0,
+            free_roam_drag_by_n: 0.0,
+            mass_ax_n: mass_ax,
+            mass_ay_n: mass_ay,
+            residual_bx_n: res_x,
+            residual_by_n: res_y,
+            residual_norm_n: res_x.hypot(res_y),
+        };
+    }
 }
 
 fn aero_load(area_m2: f64, speed: f64) -> f64 {
@@ -1042,8 +1249,20 @@ fn road_resistance(
     v: f64,
     speed: f64,
 ) -> (f64, f64) {
+    let (rx, ry, _, _, _) = road_resistance_split(spec, road, tyre_load, u, v, speed);
+    (rx, ry)
+}
+
+fn road_resistance_split(
+    spec: &RunningGear,
+    road: Road,
+    tyre_load: f64,
+    u: f64,
+    v: f64,
+    speed: f64,
+) -> (f64, f64, f64, f64, f64) {
     if speed == 0.0 {
-        return (0.0, 0.0);
+        return (0.0, 0.0, 0.0, 0.0, 0.0);
     }
 
     let aero_per_speed = 0.5 * AIR_DENSITY * spec.drag_area_m2 * speed;
@@ -1055,12 +1274,18 @@ fn road_resistance(
         let baseline_rolling = constant.max(0.0).min(loss.max(0.0));
         let extra_rolling = baseline_rolling * (road.rolling_multiplier - 1.0);
         let loss_per_speed = (loss + extra_rolling - draft_reduction).max(0.0) / speed;
-        (-loss_per_speed * u, -loss_per_speed * v)
+        let rx = -loss_per_speed * u;
+        let ry = -loss_per_speed * v;
+        let rolling_part = -(baseline_rolling + extra_rolling) * (u / speed);
+        let aero_x = rx - rolling_part;
+        (rx, ry, aero_x, ry, rolling_part)
     } else {
         let rolling_x =
             -tyre_load * spec.rolling_coeff * road.rolling_multiplier * (u / 0.4).tanh();
         let drag_per_speed = aero_per_speed * road.drag_multiplier;
-        (rolling_x - drag_per_speed * u, -drag_per_speed * v)
+        let aero_x = -drag_per_speed * u;
+        let aero_y = -drag_per_speed * v;
+        (rolling_x + aero_x, aero_y, aero_x, aero_y, rolling_x)
     }
 }
 
@@ -1142,6 +1367,26 @@ fn drive_force_with_policy(
     forward_road_speed_mps: f64,
     policy: ShiftPolicy,
 ) -> f64 {
+    drive_force_with_policy_detailed(state, spec, speed, throttle, dt, forward_road_speed_mps, policy).0
+}
+
+fn drive_force_with_policy_detailed(
+    state: &mut DynamicsState,
+    spec: &RunningGear,
+    speed: f64,
+    throttle: f64,
+    dt: f64,
+    forward_road_speed_mps: f64,
+    policy: ShiftPolicy,
+) -> (f64, crate::lab_trace::DrivelineTrace) {
+    let mut dt_trace = crate::lab_trace::DrivelineTrace {
+        shift_reason: "hold",
+        clutch_factor: 1.0,
+        fuel_cut_factor: 1.0,
+        turbo_mult: 1.0,
+        flywheel_accel_scale: 1.0,
+        ..Default::default()
+    };
     if let Some(hybrid) = spec.hybrid {
         state.gear = 1;
         state.shift_remaining_s = 0.0;
@@ -1151,19 +1396,20 @@ fn drive_force_with_policy(
         state.wheel_implied_input_rpm = None;
         if state.reverse_selected {
             state.rpm = 0.0;
-            return hybrid.reverse_force(
+            let f = hybrid.reverse_force(
                 speed,
                 throttle,
                 spec.tire_radius_m,
                 spec.drive_efficiency,
             );
+            return (f, dt_trace);
         }
         let (force, rpm) = hybrid.drive(speed, throttle);
         state.rpm = rpm;
         let governed = spec
             .governed_speed_mps
             .is_some_and(|limit| forward_road_speed_mps >= limit);
-        return if governed { 0.0 } else { force };
+        return (if governed { 0.0 } else { force }, dt_trace);
     }
 
     let gear_count = spec.gear_count.clamp(1, spec.gears.len());
@@ -1225,8 +1471,12 @@ fn drive_force_with_policy(
         };
         if upshift || downshift {
             state.gear = if upshift {
+                dt_trace.shift_event = 1;
+                dt_trace.shift_reason = "upshift_rpm_or_pull";
                 state.gear + 1
             } else {
+                dt_trace.shift_event = -1;
+                dt_trace.shift_reason = "downshift_torque_band";
                 state.gear - 1
             };
             state.shift_remaining_s = spec.shift_time_s;
@@ -1270,9 +1520,12 @@ fn drive_force_with_policy(
     let (next_boost, turbo_mult) =
         step_turbo_boost(state.turbo_boost, spec.turbo, target_rpm, throttle, shifting, dt);
     state.turbo_boost = next_boost;
+    dt_trace.turbo_boost = next_boost;
+    dt_trace.turbo_mult = turbo_mult;
     if shifting {
         state.rpm += (target_rpm - state.rpm) * -(-24.0 * dt).exp_m1();
-        return 0.0;
+        dt_trace.clutch_factor = 0.0;
+        return (0.0, dt_trace);
     }
     state.rpm = target_rpm;
     // Keep rated torque available through the declared redline. Taper across a
@@ -1284,6 +1537,8 @@ fn drive_force_with_policy(
     } else {
         0.60 + 0.40 * (locked_rpm / launch_rpm).clamp(0.0, 1.0)
     };
+    dt_trace.fuel_cut_factor = fuel;
+    dt_trace.clutch_factor = clutch;
     let governed = !state.reverse_selected
         && spec
             .governed_speed_mps
@@ -1304,7 +1559,8 @@ fn drive_force_with_policy(
     } else {
         engine_brake_scale * spec.torque_nm * (1.0 - throttle) * (speed / 3.0).tanh()
     };
-    (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m
+    let force = (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m;
+    (force, dt_trace)
 }
 
 /// Preview launch effort without advancing the car or changing its gear/clutch state.
@@ -1556,6 +1812,8 @@ mod tests {
             water: 0.0,
             wet_compound: false,
             corners: None,
+            water_depth_mm: 0.0,
+            crosswind_world_mps: [0.0; 2],
         }
     }
 
@@ -2801,6 +3059,7 @@ mod tests {
             grip_multiplier: 0.53,
             rolling_multiplier: 3.0,
             curb_bump_mps2: 0.0,
+            ..CornerSurface::default()
         };
         let panic = Pedals { throttle: 0.0, brake: 1.0, handbrake: false, ..Pedals::default() };
 
@@ -2838,6 +3097,7 @@ mod tests {
             grip_multiplier: 0.90,
             rolling_multiplier: 1.25,
             curb_bump_mps2: 2.5,
+            ..CornerSurface::default()
         };
         let curb_road = Road::new(1.0, false, 0.0, f64::INFINITY, [0.0; 2])
             .with_corners([tarmac, curb, tarmac, curb]);

@@ -1,5 +1,6 @@
 //! Experimental Xilem 0.5 + Masonry 0.5 desktop UI for Frankenrace.
 
+pub mod lab_panel;
 pub mod overlays;
 pub mod pit_wall;
 pub mod state;
@@ -17,10 +18,12 @@ use xilem::core::fork;
 use xilem::style::Style as _;
 use xilem::tokio::time;
 use xilem::view::{
-    FlexExt as _, ZStackExt as _, canvas, flex_row, sized_box, task, text_button, zstack,
+    FlexExt as _, ZStackExt as _, canvas, flex_col, flex_row, sized_box, task, text_button,
+    zstack,
 };
 use xilem::WidgetView;
 
+use crate::lab_panel::lab_bottom_bar;
 use crate::overlays::{grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay};
 use crate::pit_wall::pit_wall_rail;
 
@@ -62,11 +65,15 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
         replay_bar.map(|bar| bar.alignment(UnitPoint::BOTTOM)),
     ));
 
+    let bottom_bar = state.sim.is_lab_mode().then(|| lab_bottom_bar(state));
+    let left_stage = flex_col((race_stage.flex(1.0), bottom_bar))
+        .cross_axis_alignment(CrossAxisAlignment::Stretch);
+
     let rail = pit_wall_open.then(|| pit_wall_rail(state));
 
     // NOTE: No opaque `.background_color(BG_ROOT)` here so the full-bleed Metal 3D scene
     // renders cleanly behind the transparent Vello HUD while `pit_wall_rail` stays opaque!
-    let layout = flex_row((race_stage.flex(1.0), rail))
+    let layout = flex_row((left_stage.flex(1.0), rail))
         .cross_axis_alignment(CrossAxisAlignment::Stretch);
 
     fork(

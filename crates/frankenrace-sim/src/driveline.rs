@@ -2,8 +2,6 @@
 //! differentials, dynamic AWD center torque transfer, rotating inertia, and
 //! turbocharger spool/lag.
 
-use crate::tire::combined_slip_force;
-
 pub const WHEEL_SLIP_SOFT_SPEED: f64 = 2.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize, serde::Serialize)]
@@ -260,6 +258,11 @@ pub struct WheelStepOutput {
     pub abs_active: bool,
     pub locked: bool,
     pub slip_power_w: f64,
+    pub abs_brake_scale: f64,
+    pub eff_brake_nm: f64,
+    pub rev_limited: bool,
+    pub burnout_clamped: bool,
+    pub tire_detail: crate::tire::TireCombinedDetail,
 }
 
 /// Unconditionally stable implicit 1D wheel rotational step with per-axle ABS and
@@ -300,6 +303,11 @@ pub fn step_wheel_rotation(
     let mut last_fx = 0.0;
     let mut last_fy = 0.0;
     let mut last_kappa = 0.0;
+    let mut last_abs_scale = 1.0;
+    let mut last_eff_brake = 0.0;
+    let mut any_rev_limited = false;
+    let mut any_burnout_clamped = false;
+    let mut last_detail = crate::tire::TireCombinedDetail::default();
 
     for _ in 0..sub_iters {
         let kappa = ((omega * r - v_long) / v_ref).clamp(-1.5, 1.5);
@@ -308,14 +316,18 @@ pub fn step_wheel_rotation(
         // Per-axle ABS modulation: prevents lockup on ABS-equipped cars above 2.2 m/s
         // by smoothly trimming brake torque once braking slip passes ~10.5%.
         let mut eff_brake = brake_torque_cap_nm.max(0.0);
+        let mut abs_scale = 1.0;
         if abs_enabled && braking_motion && v_long.abs() > 2.2 {
             let brake_slip = if v_long >= 0.0 { -kappa } else { kappa };
             if brake_slip > 0.105 {
                 let trim = (1.0 - (brake_slip - 0.105) / 0.095).clamp(0.10, 1.0);
                 eff_brake *= trim;
+                abs_scale = trim;
                 abs_active = true;
             }
         }
+        last_abs_scale = abs_scale;
+        last_eff_brake = eff_brake;
 
         let mu_x = if eff_brake > 0.0 && (kappa * v_long <= 0.0 || brake_torque_cap_nm > drive_torque_nm.abs()) {
             brake_mu_x
@@ -323,7 +335,7 @@ pub fn step_wheel_rotation(
             drive_mu_x
         };
 
-        let (fx, _fy, dfx_dkappa) = combined_slip_force(
+        let (fx, _fy, dfx_dkappa) = crate::tire::combined_slip_force(
             kappa,
             slip_angle_rad,
             load_n,
@@ -346,6 +358,7 @@ pub fn step_wheel_rotation(
             && drive_torque_nm * omega > 0.0
             && omega.abs() >= max_drive_omega_rad_s
         {
+            any_rev_limited = true;
             0.0
         } else {
             drive_torque_nm
@@ -373,12 +386,15 @@ pub fn step_wheel_rotation(
             } else {
                 max_burnout_omega
             };
+            if next_omega.abs() > ceiling {
+                any_burnout_clamped = true;
+            }
             next_omega = next_omega.clamp(-ceiling, ceiling);
         }
 
         omega = next_omega;
         last_kappa = ((omega * r - v_long) / v_ref).clamp(-1.5, 1.5);
-        let (final_fx, final_fy, _) = combined_slip_force(
+        last_detail = crate::tire::combined_slip_force_detailed(
             last_kappa,
             slip_angle_rad,
             load_n,
@@ -390,8 +406,8 @@ pub fn step_wheel_rotation(
             side_sign,
             temp_c,
         );
-        last_fx = final_fx;
-        last_fy = final_fy;
+        last_fx = last_detail.fx_n;
+        last_fy = last_detail.fy_n;
     }
 
     let locked = v_long.abs() > 2.0 && omega.abs() * r < 0.25 * v_long.abs() && brake_torque_cap_nm > 0.0;
@@ -410,6 +426,11 @@ pub fn step_wheel_rotation(
         abs_active,
         locked,
         slip_power_w,
+        abs_brake_scale: last_abs_scale,
+        eff_brake_nm: last_eff_brake,
+        rev_limited: any_rev_limited,
+        burnout_clamped: any_burnout_clamped,
+        tire_detail: last_detail,
     }
 }
 

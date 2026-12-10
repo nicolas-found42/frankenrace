@@ -210,6 +210,27 @@ fn step_implicit_oscillator(
     (next_q, next_dot)
 }
 
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct SuspensionStepDiag {
+    pub k_roll_f: f64,
+    pub k_roll_r: f64,
+    pub k_pitch: f64,
+    pub k_heave: f64,
+    pub c_roll_f: f64,
+    pub c_roll_r: f64,
+    pub c_pitch: f64,
+    pub c_heave: f64,
+    pub roll_moment_nm: f64,
+    pub pitch_moment_nm: f64,
+    pub delta_nx: f64,
+    pub delta_ny_f: f64,
+    pub delta_ny_r: f64,
+    pub roll_bump_stop: bool,
+    pub pitch_bump_stop: bool,
+    pub heave_bump_stop: bool,
+    pub load_clamped: bool,
+}
+
 /// Advances sprung-body roll, pitch, and heave, and returns the exact four-corner
 /// normal loads `[FL, FR, RL, RR]` in newtons (guaranteed to sum to `static_load + total_aero`).
 #[allow(clippy::too_many_arguments)]
@@ -232,10 +253,52 @@ pub fn step_suspension_and_loads(
     ground_ay_mps2: f64,
     dt: f64,
 ) -> [f64; 4] {
+    step_suspension_and_loads_detailed(
+        attitude,
+        susp,
+        mass_kg,
+        length_m,
+        width_m,
+        height_m,
+        wheelbase_m,
+        front_weight,
+        cg_height_m,
+        front_track_m,
+        rear_track_m,
+        static_load_n,
+        front_aero_n,
+        rear_aero_n,
+        ground_ax_mps2,
+        ground_ay_mps2,
+        dt,
+    )
+    .0
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn step_suspension_and_loads_detailed(
+    attitude: &mut BodyAttitude,
+    susp: &SuspensionSpec,
+    mass_kg: f64,
+    length_m: f64,
+    width_m: f64,
+    height_m: f64,
+    wheelbase_m: f64,
+    front_weight: f64,
+    cg_height_m: f64,
+    front_track_m: f64,
+    rear_track_m: f64,
+    static_load_n: f64,
+    front_aero_n: f64,
+    rear_aero_n: f64,
+    ground_ax_mps2: f64,
+    ground_ay_mps2: f64,
+    dt: f64,
+) -> ([f64; 4], SuspensionStepDiag) {
     let total_aero = front_aero_n + rear_aero_n;
     let tyre_load = (static_load_n + total_aero).max(0.0);
     if tyre_load <= 0.0 || dt <= 0.0 {
-        return [0.0; 4];
+        return ([0.0; 4], SuspensionStepDiag::default());
     }
 
     let front_arm = wheelbase_m * (1.0 - front_weight);
@@ -316,6 +379,9 @@ pub fn step_suspension_and_loads(
     );
 
     // Clamp physical bump-stop travel limits cleanly (max ±10° roll/pitch, ±8 cm heave).
+    let roll_bump_stop = next_roll.abs() >= 0.18;
+    let pitch_bump_stop = next_pitch.abs() >= 0.14;
+    let heave_bump_stop = next_heave.abs() >= 0.08;
     attitude.roll_rad = next_roll.clamp(-0.18, 0.18);
     attitude.roll_rate_rad_s = next_roll_rate;
     attitude.pitch_rad = next_pitch.clamp(-0.14, 0.14);
@@ -329,7 +395,8 @@ pub fn step_suspension_and_loads(
     let delta_nx = total_pitch_torque / wheelbase_m.max(0.5);
 
     let front_base = static_load_n * front_weight + front_aero_n;
-    let front_axle_load = (front_base + delta_nx).clamp(0.0, tyre_load);
+    let front_axle_unclamped = front_base + delta_nx;
+    let front_axle_load = front_axle_unclamped.clamp(0.0, tyre_load);
     let rear_axle_load = tyre_load - front_axle_load;
 
     // Lateral load transfer per axle: geometric share proportional to static axle weight,
@@ -347,12 +414,39 @@ pub fn step_suspension_and_loads(
     let delta_ny_r = rear_roll_torque / rear_track_m.max(0.5);
 
     // Positive roll_moment (left turn, ay > 0) loads RIGHT wheels (FR, RR) and unloads LEFT (FL, RL).
-    let n_fl = (0.5 * front_axle_load - delta_ny_f).clamp(0.0, front_axle_load);
+    let n_fl_unclamped = 0.5 * front_axle_load - delta_ny_f;
+    let n_fl = n_fl_unclamped.clamp(0.0, front_axle_load);
     let n_fr = front_axle_load - n_fl;
-    let n_rl = (0.5 * rear_axle_load - delta_ny_r).clamp(0.0, rear_axle_load);
+    let n_rl_unclamped = 0.5 * rear_axle_load - delta_ny_r;
+    let n_rl = n_rl_unclamped.clamp(0.0, rear_axle_load);
     let n_rr = rear_axle_load - n_rl;
 
-    [n_fl, n_fr, n_rl, n_rr]
+    let load_clamped = front_axle_unclamped != front_axle_load
+        || n_fl_unclamped != n_fl
+        || n_rl_unclamped != n_rl;
+
+    (
+        [n_fl, n_fr, n_rl, n_rr],
+        SuspensionStepDiag {
+            k_roll_f,
+            k_roll_r,
+            k_pitch,
+            k_heave,
+            c_roll_f,
+            c_roll_r,
+            c_pitch,
+            c_heave,
+            roll_moment_nm: roll_moment,
+            pitch_moment_nm: pitch_moment,
+            delta_nx,
+            delta_ny_f,
+            delta_ny_r,
+            roll_bump_stop,
+            pitch_bump_stop,
+            heave_bump_stop,
+            load_clamped,
+        },
+    )
 }
 
 #[cfg(test)]

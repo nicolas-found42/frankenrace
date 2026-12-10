@@ -111,114 +111,198 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
     let drift_level = sim.cars[player_idx].drift_level;
     let on_grass = sim.cars[player_idx].on_grass;
 
-    // 1. Position card (top-left) — unified upright typography & flush column width with track badge below
+    // 1. Position card (top-left) — in Lab mode, show PHYSICS LAB · FREE ROAM card
     let tl_w = 224.0;
-    draw_panel(painter, 18.0, 18.0, tl_w, 86.0, 12.0, 36);
-    let rank_color = match rank {
-        1 => Color::from_rgb8(0xff, 0xd1, 0x66),
-        2 => Color::from_rgb8(0xe2, 0xe8, 0xf0),
-        3 => Color::from_rgb8(0xf4, 0xa2, 0x61),
-        _ => Color::from_rgb8(0x94, 0xa3, 0xb8),
-    };
     let label_c = Color::from_rgb8(0x94, 0xa3, 0xb8);
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        "POSITION",
-        32.0,
-        38.0,
-        11.0,
-        FontWeight::BOLD,
-        label_c,
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        "LAP",
-        152.0,
-        38.0,
-        11.0,
-        FontWeight::BOLD,
-        label_c,
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        &ordinal,
-        32.0,
-        71.0,
-        28.0,
-        FontWeight::EXTRA_BOLD,
-        rank_color,
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        &format!("/ {car_count}"),
-        88.0,
-        71.0,
-        15.0,
-        FontWeight::BOLD,
-        Color::from_rgb8(0x64, 0x74, 0x8b),
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        &format!("{lap}/{}", sim.total_laps),
-        152.0,
-        71.0,
-        26.0,
-        FontWeight::EXTRA_BOLD,
-        Color::from_rgb8(0xf8, 0xfa, 0xfc),
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-    let cleared = if finished {
-        SECTOR_COUNT as i32
-    } else if sim.phase == RacePhase::Countdown {
-        -1
-    } else {
-        (if next_cp == 0 {
-            SECTOR_COUNT as i32
+    let lab_mode = sim.is_lab_mode();
+    draw_panel(painter, 18.0, 18.0, tl_w, 86.0, 12.0, 36);
+    if lab_mode {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            "PHYSICS LAB · FREE ROAM",
+            30.0,
+            37.0,
+            10.5,
+            FontWeight::EXTRA_BOLD,
+            Color::from_rgb8(0x00, 0xd4, 0xff),
+            TextAlign::Left,
+            FontKind::Mono,
+        );
+        if sim.lab_recorder.is_some() {
+            let rec_rr = RoundedRect::new(tl_w - 40.0, 24.0, tl_w + 8.0, 42.0, 4.0);
+            painter
+                .fill(rec_rr, Color::from_rgba8(220, 38, 38, 220))
+                .draw();
+            draw_text(
+                painter,
+                font_cx,
+                layout_cx,
+                "● REC",
+                tl_w - 16.0,
+                36.5,
+                9.0,
+                FontWeight::BLACK,
+                Color::WHITE,
+                TextAlign::Center,
+                FontKind::Mono,
+            );
+        }
+        let item_name = sim
+            .lab
+            .active_scenario_id
+            .as_deref()
+            .or(sim.lab.active_spot_id.as_deref())
+            .unwrap_or("free roam (open test)");
+        let item_trim: String = if item_name.chars().count() > 24 {
+            let mut s: String = item_name.chars().take(23).collect();
+            s.push('…');
+            s
         } else {
-            next_cp
-        }) - 1
-    };
-    let active_sector = if sim.phase == RacePhase::Racing && !finished {
-        cleared.clamp(0, SECTOR_COUNT as i32 - 1)
-    } else {
-        -1
-    };
-    if sim.phase != RacePhase::Countdown {
-        for s in 0..SECTOR_COUNT as i32 {
-            let sx = 32.0 + f64::from(s) * 31.5;
-            let bar = RoundedRect::new(sx, 86.0, sx + 26.0, 92.0, 3.0);
-            if s < cleared {
-                painter.fill(bar, Color::from_rgb8(0x00, 0xd4, 0xff)).draw();
-            } else if s == active_sector {
-                painter
-                    .fill(bar, Color::from_rgba8(0, 212, 255, 95))
-                    .draw();
-                painter
-                    .stroke(bar, &Stroke::new(1.1), Color::from_rgb8(0x7d, 0xd3, 0xfc))
-                    .draw();
+            item_name.to_string()
+        };
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &item_trim,
+            30.0,
+            63.0,
+            13.0,
+            FontWeight::BOLD,
+            Color::from_rgb8(0xf8, 0xfa, 0xfc),
+            TextAlign::Left,
+            FontKind::Mono,
+        );
+        let scale_label = if sim.lab.paused {
+            "PAUSED".to_string()
+        } else {
+            format!("{}x · T#{}", sim.lab.time_scale(), sim.lab.sim_tick)
+        };
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &format!("{}  {}", format_time(sim.race_time), scale_label),
+            30.0,
+            88.0,
+            11.0,
+            FontWeight::BOLD,
+            if sim.lab.paused {
+                Color::from_rgb8(0xff, 0xb7, 0x03)
             } else {
-                painter
-                    .fill(bar, Color::from_rgba8(255, 255, 255, 30))
-                    .draw();
+                Color::from_rgb8(0x38, 0xef, 0x7d)
+            },
+            TextAlign::Left,
+            FontKind::Mono,
+        );
+    } else {
+        let rank_color = match rank {
+            1 => Color::from_rgb8(0xff, 0xd1, 0x66),
+            2 => Color::from_rgb8(0xe2, 0xe8, 0xf0),
+            3 => Color::from_rgb8(0xf4, 0xa2, 0x61),
+            _ => Color::from_rgb8(0x94, 0xa3, 0xb8),
+        };
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            "POSITION",
+            32.0,
+            38.0,
+            11.0,
+            FontWeight::BOLD,
+            label_c,
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            "LAP",
+            152.0,
+            38.0,
+            11.0,
+            FontWeight::BOLD,
+            label_c,
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &ordinal,
+            32.0,
+            71.0,
+            28.0,
+            FontWeight::EXTRA_BOLD,
+            rank_color,
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &format!("/ {car_count}"),
+            88.0,
+            71.0,
+            15.0,
+            FontWeight::BOLD,
+            Color::from_rgb8(0x64, 0x74, 0x8b),
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &format!("{lap}/{}", sim.total_laps),
+            152.0,
+            71.0,
+            26.0,
+            FontWeight::EXTRA_BOLD,
+            Color::from_rgb8(0xf8, 0xfa, 0xfc),
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        let cleared = if finished {
+            SECTOR_COUNT as i32
+        } else if sim.phase == RacePhase::Countdown {
+            -1
+        } else {
+            (if next_cp == 0 {
+                SECTOR_COUNT as i32
+            } else {
+                next_cp
+            }) - 1
+        };
+        let active_sector = if sim.phase == RacePhase::Racing && !finished {
+            cleared.clamp(0, SECTOR_COUNT as i32 - 1)
+        } else {
+            -1
+        };
+        if sim.phase != RacePhase::Countdown {
+            for s in 0..SECTOR_COUNT as i32 {
+                let sx = 32.0 + f64::from(s) * 31.5;
+                let bar = RoundedRect::new(sx, 86.0, sx + 26.0, 92.0, 3.0);
+                if s < cleared {
+                    painter.fill(bar, Color::from_rgb8(0x00, 0xd4, 0xff)).draw();
+                } else if s == active_sector {
+                    painter
+                        .fill(bar, Color::from_rgba8(0, 212, 255, 95))
+                        .draw();
+                    painter
+                        .stroke(bar, &Stroke::new(1.1), Color::from_rgb8(0x7d, 0xd3, 0xfc))
+                        .draw();
+                } else {
+                    painter
+                        .fill(bar, Color::from_rgba8(255, 255, 255, 30))
+                        .draw();
+                }
             }
         }
     }
@@ -274,7 +358,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         painter,
         font_cx,
         layout_cx,
-        "CURRENT LAP",
+        if lab_mode { "LAB CLOCK" } else { "CURRENT LAP" },
         tr_x + 16.0,
         40.0,
         11.0,
@@ -287,7 +371,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         painter,
         font_cx,
         layout_cx,
-        "BEST LAP",
+        if lab_mode { "FIXED STEP" } else { "BEST LAP" },
         tr_x + 16.0,
         66.0,
         11.0,
@@ -313,7 +397,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         painter,
         font_cx,
         layout_cx,
-        &format_time(cur_lap_sec),
+        &format_time(if lab_mode { sim.race_time } else { cur_lap_sec }),
         tr_x + tr_w - 16.0,
         41.0,
         16.0,
@@ -322,19 +406,26 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         TextAlign::Right,
         FontKind::Mono,
     );
-    let best_col = if best_lap.is_finite() {
+    let best_col = if lab_mode {
+        Color::from_rgb8(0x00, 0xd4, 0xff)
+    } else if best_lap.is_finite() {
         Color::from_rgb8(0x38, 0xef, 0x7d)
     } else {
         Color::from_rgb8(0x64, 0x74, 0x8b)
+    };
+    let lab_step_str = if lab_mode {
+        format!("120 Hz · {}x", sim.lab.time_scale())
+    } else {
+        format_time(best_lap)
     };
     draw_text(
         painter,
         font_cx,
         layout_cx,
-        &format_time(best_lap),
+        &lab_step_str,
         tr_x + tr_w - 16.0,
         67.0,
-        16.0,
+        if lab_mode { 13.0 } else { 16.0 },
         FontWeight::EXTRA_BOLD,
         best_col,
         TextAlign::Right,
@@ -1021,8 +1112,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
         }
     }
 
-    // 7. Lap / Wrong-way alerts
-    if sim.phase == RacePhase::Racing {
+    // 7. Lap / Wrong-way alerts (suppressed in Lab free-roam mode)
+    if !lab_mode && sim.phase == RacePhase::Racing {
         if sim.banner_timer > 0.0 {
             let a = (sim.banner_timer.clamp(0.0, 1.0) * 255.0) as u8;
             draw_text(
@@ -1127,6 +1218,27 @@ mod tests {
             masonry::kurbo::Size::new(1280.0, 720.0),
         );
         scene.validate().expect("Vello HUD scene must be valid");
+        assert!(scene.commands().len() > 30);
+    }
+
+    #[test]
+    fn vello_hud_overlay_renders_lab_mode_card_and_validates() {
+        let mut sim = WeekendSim::new(true).expect("WeekendSim");
+        sim.enter_lab_mode();
+        sim.step_fixed(1.0 / 120.0, InputState::default(), 1280.0, 720.0);
+        let mut resources = crate::RenderResources::new();
+        let mut font_cx = FontContext::new();
+        let mut layout_cx = LayoutContext::new();
+        let mut scene = masonry::imaging::record::Scene::new();
+        render_hud_overlay(
+            &mut sim,
+            &mut resources,
+            &mut font_cx,
+            &mut layout_cx,
+            &mut scene,
+            masonry::kurbo::Size::new(1280.0, 720.0),
+        );
+        scene.validate().expect("Vello Lab HUD scene must be valid");
         assert!(scene.commands().len() > 30);
     }
 }

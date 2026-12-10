@@ -199,6 +199,22 @@ pub fn magic_formula_longitudinal(sigma: f64) -> f64 {
     magic_curve(sigma, PACEJKA_BX, PACEJKA_CX, PACEJKA_EX)
 }
 
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct TireCombinedDetail {
+    pub fx_n: f64,
+    pub fy_n: f64,
+    pub dfx_dkappa: f64,
+    pub load_scale: f64,
+    pub thermal: f64,
+    pub camber_scale: f64,
+    pub mu_x_eff: f64,
+    pub mu_y_eff: f64,
+    pub tan_alpha_peak: f64,
+    pub sigma: f64,
+    pub camber_thrust_n: f64,
+    pub fy_clamped: bool,
+}
+
 /// Combined-slip Pacejka wheel force evaluation.
 ///
 /// Returns `(fx_n, fy_n, dfx_dkappa_n)` in the wheel's steered frame, where `dfx_dkappa_n >= 0`
@@ -216,8 +232,36 @@ pub fn combined_slip_force(
     side_sign: f64,
     temp_c: f64,
 ) -> (f64, f64, f64) {
+    let d = combined_slip_force_detailed(
+        slip_ratio,
+        slip_angle_rad,
+        load_n,
+        ref_load_n,
+        base_mu_x,
+        base_mu_y,
+        cornering_stiffness_per_load,
+        camber_rad,
+        side_sign,
+        temp_c,
+    );
+    (d.fx_n, d.fy_n, d.dfx_dkappa)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn combined_slip_force_detailed(
+    slip_ratio: f64,
+    slip_angle_rad: f64,
+    load_n: f64,
+    ref_load_n: f64,
+    base_mu_x: f64,
+    base_mu_y: f64,
+    cornering_stiffness_per_load: f64,
+    camber_rad: f64,
+    side_sign: f64,
+    temp_c: f64,
+) -> TireCombinedDetail {
     if load_n <= 0.0 || !load_n.is_finite() {
-        return (0.0, 0.0, 0.0);
+        return TireCombinedDetail::default();
     }
     let load_scale = load_sensitivity_factor(load_n, ref_load_n);
     let thermal = thermal_grip_factor(temp_c);
@@ -226,7 +270,12 @@ pub fn combined_slip_force(
     let mu_x = (base_mu_x * load_scale * thermal).max(0.0);
     let mu_y = (base_mu_y * load_scale * thermal * camber_scale).max(0.0);
     if mu_x <= 0.0 && mu_y <= 0.0 {
-        return (0.0, 0.0, 0.0);
+        return TireCombinedDetail {
+            load_scale,
+            thermal,
+            camber_scale,
+            ..Default::default()
+        };
     }
 
     // `cornering_stiffness_per_load` is the secant stiffness to peak (~9 rad^-1 -> ~7.3 deg peak),
@@ -247,7 +296,20 @@ pub fn combined_slip_force(
 
     if sigma < 1e-12 {
         let dfx_dkappa = PACEJKA_SLOPE_X * mu_x * load_n / PEAK_SLIP_RATIO;
-        return (0.0, camber_thrust, dfx_dkappa);
+        return TireCombinedDetail {
+            fx_n: 0.0,
+            fy_n: camber_thrust,
+            dfx_dkappa,
+            load_scale,
+            thermal,
+            camber_scale,
+            mu_x_eff: mu_x,
+            mu_y_eff: mu_y,
+            tan_alpha_peak,
+            sigma,
+            camber_thrust_n: camber_thrust,
+            fy_clamped: false,
+        };
     }
 
     let cos_dir = sigma_x / sigma;
@@ -256,12 +318,28 @@ pub fn combined_slip_force(
     let mag_y = magic_formula(sigma);
     let fx = mu_x * load_n * mag_x * cos_dir;
     let fy_slip = -mu_y * load_n * mag_y * sin_dir;
+    let fy_raw = fy_slip + camber_thrust;
+    let fy_lim = mu_y * load_n * 1.05;
+    let fy_clamped = fy_raw.abs() > fy_lim;
     // Keep combined force inside the tire's lateral budget including camber thrust.
-    let fy = (fy_slip + camber_thrust).clamp(-mu_y * load_n * 1.05, mu_y * load_n * 1.05);
+    let fy = fy_raw.clamp(-fy_lim, fy_lim);
 
     // Positive regularized longitudinal stiffness for unconditionally stable implicit wheel solve.
     let dfx_dkappa = (PACEJKA_SLOPE_X * mu_x * load_n / PEAK_SLIP_RATIO) / (1.0 + sigma * sigma);
-    (fx, fy, dfx_dkappa)
+    TireCombinedDetail {
+        fx_n: fx,
+        fy_n: fy,
+        dfx_dkappa,
+        load_scale,
+        thermal,
+        camber_scale,
+        mu_x_eff: mu_x,
+        mu_y_eff: mu_y,
+        tan_alpha_peak,
+        sigma,
+        camber_thrust_n: camber_thrust,
+        fy_clamped,
+    }
 }
 
 #[cfg(test)]

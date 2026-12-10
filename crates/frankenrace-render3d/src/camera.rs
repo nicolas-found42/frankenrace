@@ -15,6 +15,19 @@ pub struct Camera3dState {
     pub far: f32,
 }
 
+impl Default for Camera3dState {
+    fn default() -> Self {
+        Self {
+            eye: Vec3::new(0.0, 4.0, 10.0),
+            target: Vec3::new(0.0, 1.0, 0.0),
+            up: Vec3::Y,
+            fov_y_rad: 58.0_f32.to_radians(),
+            near: 0.15,
+            far: 2400.0,
+        }
+    }
+}
+
 impl Camera3dState {
     pub fn view_matrix(&self) -> Mat4 {
         Mat4::look_at_rh(self.eye, self.target, self.up)

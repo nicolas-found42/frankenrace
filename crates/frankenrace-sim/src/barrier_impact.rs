@@ -9,6 +9,7 @@ pub(crate) struct WallStrike {
     pub point_world_m: [f64; 2],
     pub inward_normal_world: [f64; 2],
     pub approaching_mps: f64,
+    pub penetration_m: f64,
     pub normal_impulse_ns: f64,
     /// Positive along the inward normal rotated 90 degrees counterclockwise.
     pub tangent_impulse_ns: f64,

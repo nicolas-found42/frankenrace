@@ -292,6 +292,10 @@ pub fn step_car_dynamics(
             barriers,
             route: None,
             water: 0.0,
+            world_collider: None,
+            free_roam: false,
+            wind_world_mps: [0.0; 2],
+            water_depth_mm: 0.0,
         },
         gear,
         slipstream,
@@ -304,6 +308,10 @@ pub(crate) struct TrackSurface<'a> {
     pub barriers: &'a Barriers,
     pub route: Option<&'a crate::track_catalog::RouteSpec>,
     pub water: f64,
+    pub world_collider: Option<&'a crate::WorldCollider>,
+    pub free_roam: bool,
+    pub wind_world_mps: [f64; 2],
+    pub water_depth_mm: f64,
 }
 
 pub(crate) fn step_car_on_surface(
@@ -315,19 +323,52 @@ pub(crate) fn step_car_on_surface(
     sector_cap: f64,
     dt: f64,
 ) -> CarBasis {
+    step_car_on_surface_with_trace(
+        car,
+        track,
+        surface,
+        gear,
+        slipstream,
+        sector_cap,
+        dt,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn step_car_on_surface_with_trace(
+    car: &mut CarState,
+    track: &TrackData,
+    surface: TrackSurface<'_>,
+    gear: &RunningGear,
+    slipstream: f64,
+    sector_cap: f64,
+    dt: f64,
+    trace_out: Option<&mut Vec<crate::lab_trace::SubstepTrace>>,
+) -> CarBasis {
     let pre = ffi::track_query(track, car.x, car.y, car.seg_idx);
     car.seg_idx = pre.seg_idx;
     car.s = pre.s;
     car.lat = pre.lat;
-    car.on_grass = if surface.barriers.is_dijon() {
+    car.on_grass = if surface.free_roam && surface.world_collider.is_some() {
+        crate::world_collider::surface_material(car.surface_id).is_offroad
+    } else if surface.barriers.is_dijon() {
         pre.lat.abs() > ROAD_HALF_W + 6.0
     } else {
         pre.lat.abs() > surface.barriers.limit(pre.s, pre.lat) - 2.0
     };
 
-    let gradient = surface
-        .route
-        .map_or([0.0; 2], |route| route.gradient_at(pre.s));
+    let gradient = if surface.free_roam && surface.world_collider.is_some() {
+        // In 3D collider Free Roam, use the 3D ground triangle slope along car heading
+        let (sa, ca) = car.angle.sin_cos();
+        let g_fwd = car.road_pitch_rad.tan().clamp(-0.5, 0.5);
+        let g_lat = (-car.road_roll_rad).tan().clamp(-0.5, 0.5);
+        [g_fwd * ca - g_lat * sa, g_fwd * sa + g_lat * ca]
+    } else {
+        surface
+            .route
+            .map_or([0.0; 2], |route| route.gradient_at(pre.s))
+    };
     car.dynamics.road_station = Some(pre.s);
     let mut road = crate::dynamics::Road::new(
         car.grip,
@@ -336,7 +377,8 @@ pub(crate) fn step_car_on_surface(
         sector_cap / WORLD_UNITS_PER_METER,
         gradient,
     )
-    .with_weather(surface.water, car.compound != 0);
+    .with_weather(surface.water, car.compound != 0)
+    .with_wind_and_depth(surface.wind_world_mps, surface.water_depth_mm);
 
     // Sample individual corner surfaces [FL, FR, RL, RR] for 4-wheel cars so two wheels
     // on a curb or off-track grass generate authentic split-mu braking yaw and curb roll.
@@ -354,6 +396,33 @@ pub(crate) fn step_car_on_surface(
         for (i, [bx, by]) in positions.into_iter().enumerate() {
             let wx = car.x + (bx * cos_a - by * sin_a) * WORLD_UNITS_PER_METER;
             let wy = car.y + (bx * sin_a + by * cos_a) * WORLD_UNITS_PER_METER;
+            if surface.free_roam
+                && let Some(col) = surface.world_collider
+                && let Some(hit) = col.sample_ground(
+                    (wx / WORLD_UNITS_PER_METER) as f32,
+                    (wy / WORLD_UNITS_PER_METER) as f32,
+                    car.elev_m as f32,
+                )
+            {
+                let wx_m = wx / WORLD_UNITS_PER_METER;
+                let wy_m = wy / WORLD_UNITS_PER_METER;
+                let wave = (wx_m * 3.1 + wy_m * 2.7).sin();
+                corners[i] = crate::dynamics::CornerSurface {
+                    on_grass: hit.surface.is_offroad,
+                    on_curb: hit.surface.is_curb,
+                    grip_multiplier: hit.surface.grip_mul.clamp(0.08, 1.35),
+                    rolling_multiplier: (1.0 + hit.surface.rolling_drag * 18.0).clamp(1.0, 6.0),
+                    curb_bump_mps2: (wave * hit.surface.bump_amp_m * 140.0 * speed_scale)
+                        .clamp(-18.0, 18.0),
+                    surface_id: hit.surface.id,
+                    water_depth_mm: if hit.surface.is_water {
+                        8.0
+                    } else {
+                        surface.water_depth_mm
+                    },
+                };
+                continue;
+            }
             let q = ffi::track_query(track, wx, wy, car.seg_idx);
             let abs_lat = q.lat.abs();
             corners[i] = if surface.barriers.is_dijon() {
@@ -364,6 +433,8 @@ pub(crate) fn step_car_on_surface(
                         grip_multiplier: tires.grass_grip_scale,
                         rolling_multiplier: 3.0,
                         curb_bump_mps2: 0.0,
+                        surface_id: 8,
+                        water_depth_mm: surface.water_depth_mm,
                     }
                 } else if abs_lat > ROAD_HALF_W {
                     crate::dynamics::CornerSurface {
@@ -372,9 +443,14 @@ pub(crate) fn step_car_on_surface(
                         grip_multiplier: 0.90,
                         rolling_multiplier: 1.25,
                         curb_bump_mps2: (q.s * 0.55).sin() * 2.2 * speed_scale,
+                        surface_id: 18,
+                        water_depth_mm: surface.water_depth_mm,
                     }
                 } else {
-                    crate::dynamics::CornerSurface::default()
+                    crate::dynamics::CornerSurface {
+                        water_depth_mm: surface.water_depth_mm,
+                        ..Default::default()
+                    }
                 }
             } else {
                 let lim = surface.barriers.limit(q.s, q.lat);
@@ -385,6 +461,8 @@ pub(crate) fn step_car_on_surface(
                         grip_multiplier: tires.grass_grip_scale,
                         rolling_multiplier: 3.0,
                         curb_bump_mps2: 0.0,
+                        surface_id: 8,
+                        water_depth_mm: surface.water_depth_mm,
                     }
                 } else if abs_lat > lim - 4.5 {
                     crate::dynamics::CornerSurface {
@@ -393,16 +471,28 @@ pub(crate) fn step_car_on_surface(
                         grip_multiplier: 0.92,
                         rolling_multiplier: 1.20,
                         curb_bump_mps2: (q.s * 0.45).sin() * 1.5 * speed_scale,
+                        surface_id: 18,
+                        water_depth_mm: surface.water_depth_mm,
                     }
                 } else {
-                    crate::dynamics::CornerSurface::default()
+                    crate::dynamics::CornerSurface {
+                        water_depth_mm: surface.water_depth_mm,
+                        ..Default::default()
+                    }
                 }
             };
         }
         road = road.with_corners(corners);
     }
 
-    crate::dynamics::advance_on_road(car, gear, road, dt);
+    crate::dynamics::advance_on_road_with_trace(
+        car,
+        gear,
+        road,
+        dt,
+        crate::dynamics::ShiftPolicy::Automatic,
+        trace_out,
+    );
     let (nfy, nfx) = car.angle.sin_cos();
     let (nrx, nry) = (-nfy, nfx);
     let abs_lat = car.v_lat.abs();
@@ -642,6 +732,7 @@ pub(crate) fn resolve_wall_pose(
         point_world_m,
         inward_normal_world: [nx, ny],
         approaching_mps: impact.approaching_mps,
+        penetration_m: penetration / scale,
         normal_impulse_ns: gear.operating_mass_kg() * impact.delta_normal_mps,
         tangent_impulse_ns: gear.operating_mass_kg() * impact.delta_tangent_mps,
         angular_impulse_z_nms: gear.yaw_inertia_kg_m2() * impact.delta_yaw_rad_s,

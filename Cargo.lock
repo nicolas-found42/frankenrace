@@ -1291,9 +1291,11 @@ dependencies = [
  "frankenrace-render3d",
  "frankenrace-runtimes",
  "frankenrace-sim",
+ "image",
  "imaging",
  "masonry",
  "rfd",
+ "serde_json",
  "xilem",
  "xilem_core",
 ]
@@ -1709,6 +1711,8 @@ dependencies = [
  "moxcms",
  "num-traits",
  "png",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]

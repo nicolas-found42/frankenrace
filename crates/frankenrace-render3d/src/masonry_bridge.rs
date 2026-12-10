@@ -28,6 +28,8 @@ pub struct FrankenraceRenderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
     vello_target: Option<VelloOffscreen>,
+    capture_target: Option<VelloOffscreen>,
+    last_captured_tick: Option<u64>,
 }
 
 impl FrankenraceRenderer {
@@ -44,7 +46,42 @@ impl FrankenraceRenderer {
             device,
             queue,
             vello_target: None,
+            capture_target: None,
+            last_captured_tick: None,
         })
+    }
+
+    fn ensure_capture_target(&mut self, width: u32, height: u32) -> &VelloOffscreen {
+        let w = width.max(1);
+        let h = height.max(1);
+        let needs_new = self
+            .capture_target
+            .as_ref()
+            .is_none_or(|t| t.width != w || t.height != h);
+        if needs_new {
+            let tex = self.device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("frankenrace-lab-capture-tex"),
+                size: wgpu::Extent3d {
+                    width: w,
+                    height: h,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                view_formats: &[],
+            });
+            let view = tex.create_view(&wgpu::TextureViewDescriptor::default());
+            self.capture_target = Some(VelloOffscreen {
+                width: w,
+                height: h,
+                _tex: tex,
+                view,
+            });
+        }
+        self.capture_target.as_ref().expect("capture target")
     }
 
     fn ensure_vello_target(&mut self, width: u32, height: u32) -> &wgpu::TextureView {
@@ -200,6 +237,94 @@ impl FrankenraceRenderer {
         readback.unmap();
         Ok(pixels)
     }
+
+    fn capture_current_frame(
+        &mut self,
+        width: u32,
+        height: u32,
+        sim_tick: u64,
+        render_frame: u64,
+        is_marker: bool,
+        enc_arc: &std::sync::Arc<std::sync::Mutex<crate::lab_capture::LabVideoEncoder>>,
+    ) -> Result<(), String> {
+        let Some(vello_view) = self.vello_target.as_ref().map(|t| t.view.clone()) else {
+            return Ok(());
+        };
+        let _ = self.ensure_capture_target(width, height);
+        let cap = self.capture_target.as_ref().expect("capture target");
+
+        let bytes_per_row = (width * 4).div_ceil(256) * 256;
+        let readback = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("frankenrace-lab-capture-readback"),
+            size: u64::from(bytes_per_row * height),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("frankenrace-lab-capture-encoder"),
+            });
+        self.renderer3d
+            .composite_with_vello(&mut encoder, &vello_view, &cap.view);
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture: &cap._tex,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer: &readback,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(bytes_per_row),
+                    rows_per_image: Some(height),
+                },
+            },
+            wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+        );
+        self.queue.submit(Some(encoder.finish()));
+
+        let slice = readback.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |res| {
+            let _ = tx.send(res);
+        });
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+        rx.recv()
+            .map_err(|_| "capture readback dropped".to_string())?
+            .map_err(|e| format!("capture readback map failed: {e:?}"))?;
+
+        let mapped = slice
+            .get_mapped_range()
+            .map_err(|e| format!("map range: {e:?}"))?;
+        let mut pixels = vec![0u8; (width * height * 4) as usize];
+        let row_bytes = (width * 4) as usize;
+        for y in 0..height as usize {
+            let src = y * bytes_per_row as usize;
+            let dst = y * row_bytes;
+            pixels[dst..dst + row_bytes].copy_from_slice(&mapped[src..src + row_bytes]);
+        }
+        drop(mapped);
+        readback.unmap();
+
+        if let Ok(enc) = enc_arc.lock() {
+            enc.try_send(crate::lab_capture::CaptureFrameMsg {
+                sim_tick,
+                render_frame,
+                is_marker,
+                width,
+                height,
+                rgba: pixels,
+            });
+        }
+        Ok(())
+    }
 }
 
 impl ImageRenderer for FrankenraceRenderer {
@@ -241,13 +366,43 @@ impl TextureRenderer for FrankenraceRenderer {
         source: &mut dyn RenderSource,
         target: Self::TextureTarget,
     ) -> Result<(), TextureRendererError> {
-        let snap = shared_stage_3d()
+        let (snap, cap_enc, sim_tick, render_frame, is_marker) = shared_stage_3d()
             .lock()
-            .map(|g| g.latest.clone())
-            .unwrap_or_default();
+            .map(|mut g| {
+                let marker = g.capture_marker_pending;
+                g.capture_marker_pending = false;
+                (
+                    g.latest.clone(),
+                    g.capture_encoder.clone(),
+                    g.capture_sim_tick,
+                    g.capture_render_frame,
+                    marker,
+                )
+            })
+            .unwrap_or((RenderSnapshot3d::default(), None, 0, 0, false));
+        let w = target.width.max(1);
+        let h = target.height.max(1);
         let wet_ran = self.render_snapshot_and_ui(&snap, source, target)?;
-        if wet_ran && let Ok(mut g) = shared_stage_3d().lock() {
-            g.wet_shader_invocations = g.wet_shader_invocations.saturating_add(1);
+
+        let cam = self.renderer3d.last_camera;
+        if let Ok(mut g) = shared_stage_3d().lock() {
+            if wet_ran {
+                g.wet_shader_invocations = g.wet_shader_invocations.saturating_add(1);
+            }
+            g.last_camera_pose = (cam.eye.to_array(), cam.target.to_array(), cam.fov_y_rad.to_degrees());
+        }
+
+        if let Some(enc_arc) = cap_enc {
+            let due = is_marker
+                || self
+                    .last_captured_tick
+                    .is_none_or(|prev| sim_tick.saturating_sub(prev) >= 4);
+            if due {
+                self.last_captured_tick = Some(sim_tick);
+                let _ = self.capture_current_frame(w, h, sim_tick, render_frame, is_marker, &enc_arc);
+            }
+        } else {
+            self.last_captured_tick = None;
         }
         Ok(())
     }

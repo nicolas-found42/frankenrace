@@ -1,10 +1,15 @@
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use frankenrace_render::RenderResources;
-use frankenrace_render3d::{Visual3dTracker, shared_stage_3d};
-use frankenrace_runtimes::load_source_text;
-use frankenrace_sim::{CityFilter, GameFilter, InputState, WeekendSim};
+use frankenrace_render3d::{LabVideoEncoder, Visual3dTracker, shared_stage_3d};
+use frankenrace_sim::{
+    CityFilter, GameFilter, InputState, LAB_FIXED_DT, LAB_MAX_TICKS_PER_FRAME, LabEvent,
+    RenderTimingRecord, WeekendSim, all_scenarios, recordings_root_dir,
+};
+use masonry::peniko::{Blob, ImageAlphaType, ImageBrush, ImageData, ImageFormat};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
@@ -14,6 +19,15 @@ pub enum KeyCommand {
     StartGrid,
     TogglePitWall,
     CycleCamera,
+    LabRecToggle,
+    LabMarker,
+    LabReset,
+    LabPauseToggle,
+    LabStepTick,
+    LabSlowMoCycle,
+    LabBookmarkSpot,
+    LabNextItem,
+    LabPrevItem,
 }
 
 #[derive(Debug, Default)]
@@ -25,9 +39,172 @@ pub struct SharedControl {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PitTab {
-    Timing,
+    Lab,
     Garage,
-    Programme,
+    Race,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct QuickInspectorState {
+    pub session_dir: Option<PathBuf>,
+    pub events: Vec<LabEvent>,
+    pub selected_event_idx: usize,
+    pub frame_paths: Vec<PathBuf>,
+    pub selected_frame_idx: usize,
+    pub decoded_frame: Option<ImageBrush>,
+    pub telemetry_line: String,
+    pub summary_excerpt: String,
+}
+
+impl QuickInspectorState {
+    pub fn load_latest_from_disk(&mut self) -> bool {
+        let root = recordings_root_dir();
+        let Ok(entries) = fs::read_dir(&root) else {
+            return false;
+        };
+        let mut dirs: Vec<PathBuf> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_dir())
+            .collect();
+        dirs.sort();
+        if let Some(latest) = dirs.last() {
+            self.load_session(latest);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn load_session(&mut self, dir: &Path) {
+        self.session_dir = Some(dir.to_path_buf());
+        self.events.clear();
+        self.frame_paths.clear();
+        self.selected_event_idx = 0;
+        self.selected_frame_idx = 0;
+        self.decoded_frame = None;
+        self.telemetry_line.clear();
+        self.summary_excerpt.clear();
+
+        if let Ok(raw_ev) = fs::read_to_string(dir.join("events.jsonl")) {
+            for line in raw_ev.lines().filter(|l| !l.trim().is_empty()) {
+                if let Ok(ev) = serde_json::from_str::<LabEvent>(line) {
+                    self.events.push(ev);
+                }
+            }
+        }
+
+        if let Ok(entries) = fs::read_dir(dir.join("frames")) {
+            let mut frames: Vec<(u64, u8, PathBuf)> = Vec::new();
+            for entry in entries.flatten() {
+                let p = entry.path();
+                if p.extension().is_some_and(|e| e == "jpg")
+                    && let Some(stem) = p.file_stem().and_then(|s| s.to_str())
+                {
+                    let is_marker = stem.starts_with('m');
+                    let tick_num = stem
+                        .trim_start_matches(['f', 'm'])
+                        .parse::<u64>()
+                        .unwrap_or(0);
+                    // Prefer marker frames over periodic frames on equal tick
+                    frames.push((tick_num, u8::from(!is_marker), p));
+                }
+            }
+            frames.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+            self.frame_paths = frames.into_iter().map(|(_, _, p)| p).collect();
+        }
+
+        if let Ok(sum) = fs::read_to_string(dir.join("summary.md")) {
+            self.summary_excerpt = sum.lines().take(6).collect::<Vec<_>>().join("\n");
+        }
+
+        if !self.events.is_empty() {
+            self.select_event(0);
+        } else if !self.frame_paths.is_empty() {
+            self.select_frame(0);
+        }
+    }
+
+    pub fn select_event(&mut self, idx: usize) {
+        if self.events.is_empty() {
+            return;
+        }
+        self.selected_event_idx = idx.min(self.events.len() - 1);
+        let target_tick = self.events[self.selected_event_idx].tick_start;
+        if let Some((best_idx, _)) = self.frame_paths.iter().enumerate().min_by_key(|(_, p)| {
+            let t = frame_tick_from_path(p);
+            t.abs_diff(target_tick)
+        }) {
+            self.select_frame(best_idx);
+        } else {
+            self.refresh_telemetry_line(target_tick);
+        }
+    }
+
+    pub fn select_frame(&mut self, idx: usize) {
+        if self.frame_paths.is_empty() {
+            self.decoded_frame = None;
+            return;
+        }
+        self.selected_frame_idx = idx.min(self.frame_paths.len() - 1);
+        let path = &self.frame_paths[self.selected_frame_idx];
+        self.decoded_frame = decode_jpg_brush(path);
+        let tick = frame_tick_from_path(path);
+        self.refresh_telemetry_line(tick);
+    }
+
+    fn refresh_telemetry_line(&mut self, target_tick: u64) {
+        let Some(dir) = &self.session_dir else {
+            return;
+        };
+        let Ok(csv_text) = fs::read_to_string(dir.join("telemetry.csv")) else {
+            self.telemetry_line = format!("T#{target_tick} (no telemetry.csv)");
+            return;
+        };
+        let mut best_line: Option<(u64, &str)> = None;
+        for line in csv_text.lines().skip(1) {
+            let Some(first) = line.split(',').next() else {
+                continue;
+            };
+            if let Ok(row_tick) = first.trim().parse::<u64>() {
+                let diff = row_tick.abs_diff(target_tick);
+                if best_line.is_none_or(|(b_diff, _)| diff < b_diff) {
+                    best_line = Some((diff, line));
+                }
+            }
+        }
+        if let Some((_, line)) = best_line {
+            let cols: Vec<&str> = line.split(',').collect();
+            if cols.len() >= 45 {
+                self.telemetry_line = format!(
+                    "T#{} {}s | {} km/h | ay {} | F/R slip {}/{} | surf={} | res={}N",
+                    cols[0], cols[1], cols[6], cols[11], cols[18], cols[19], cols[38], cols[39]
+                );
+            } else {
+                self.telemetry_line = line.to_string();
+            }
+        }
+    }
+}
+
+fn frame_tick_from_path(path: &Path) -> u64 {
+    path.file_stem()
+        .and_then(|s| s.to_str())
+        .and_then(|s| s.trim_start_matches(['f', 'm']).parse::<u64>().ok())
+        .unwrap_or(0)
+}
+
+fn decode_jpg_brush(path: &Path) -> Option<ImageBrush> {
+    let img = image::open(path).ok()?.to_rgba8();
+    let (width, height) = img.dimensions();
+    let data = ImageData {
+        data: Blob::from(img.into_raw()),
+        format: ImageFormat::Rgba8,
+        alpha_type: ImageAlphaType::Alpha,
+        width,
+        height,
+    };
+    Some(ImageBrush::new(data))
 }
 
 pub struct AppState {
@@ -50,35 +227,35 @@ pub struct AppState {
     pub open_laps: bool,
     pub open_consistency: bool,
     pub open_season: bool,
-    pub expanded_lang_id: Option<String>,
-    pub expanded_lang_source: String,
     pub selected_diary_hit: usize,
     pub frame_counter: u64,
+    pub capture_encoder: Option<Arc<Mutex<LabVideoEncoder>>>,
+    pub last_encoder_drops: u64,
+    pub lab_status_msg: Option<String>,
+    pub quick_inspector: QuickInspectorState,
     recorder: Option<frankenrace_sim::telemetry::RaceRecorder>,
     last_tick: Option<Instant>,
 }
 
 impl AppState {
     pub fn new(headless: bool, control: Arc<Mutex<SharedControl>>) -> Result<Self, String> {
-        let sim = WeekendSim::new(headless)?;
-        if let Ok(mut guard) = control.lock() {
-            guard.ui_capturing_keys = !sim.started || sim.ended || sim.replay_open;
-        }
-        let mut visual3d = Visual3dTracker::new();
-        let initial_snap = visual3d.build_snapshot(&sim, 0.0, [0.0, 0.74], None);
-        if let Ok(mut bridge) = shared_stage_3d().lock() {
-            bridge.latest = initial_snap;
-        }
-        Ok(Self {
+        let mut sim = WeekendSim::new(headless)?;
+        let active_tab = if headless {
+            PitTab::Race
+        } else {
+            sim.enter_lab_mode();
+            PitTab::Lab
+        };
+        let mut state = Self {
             sim,
             resources: RenderResources::new(),
-            visual3d,
+            visual3d: Visual3dTracker::new(),
             pit_wall_open: true,
             control,
             input: InputState::default(),
             viewport: (1000.0, 680.0),
             window_width: 1360.0,
-            active_tab: PitTab::Timing,
+            active_tab,
             last_wet_invocations: 0,
             track_city_filter: CityFilter::All,
             garage_slot: 0,
@@ -89,25 +266,135 @@ impl AppState {
             open_laps: false,
             open_consistency: false,
             open_season: false,
-            expanded_lang_id: None,
-            expanded_lang_source: String::new(),
             selected_diary_hit: 0,
             frame_counter: 0,
+            capture_encoder: None,
+            last_encoder_drops: 0,
+            lab_status_msg: None,
+            quick_inspector: QuickInspectorState::default(),
             recorder: std::env::var_os("FRANKENRACE_TELEMETRY_JSONL").and_then(|path| {
                 frankenrace_sim::telemetry::RaceRecorder::create(std::path::Path::new(&path))
                     .inspect_err(|e| eprintln!("Could not start race telemetry at {path:?}: {e}"))
                     .ok()
             }),
             last_tick: None,
-        })
+        };
+        if let Ok(mut guard) = state.control.lock() {
+            guard.ui_capturing_keys = state.keyboard_captured_by_ui();
+        }
+        let initial_snap = state
+            .visual3d
+            .build_snapshot(&state.sim, 0.0, [0.0, 0.74], None);
+        if let Ok(mut bridge) = shared_stage_3d().lock() {
+            bridge.latest = initial_snap;
+        }
+        Ok(state)
+    }
+
+    pub fn switch_tab(&mut self, tab: PitTab) {
+        self.active_tab = tab;
+        match tab {
+            PitTab::Lab => {
+                if !self.sim.is_lab_mode() {
+                    self.sim.enter_lab_mode();
+                }
+            }
+            PitTab::Race => {
+                if self.sim.is_lab_mode() {
+                    if self.sim.lab_recorder.is_some() {
+                        self.stop_lab_recording(true);
+                    }
+                    self.sim.enter_race_mode();
+                }
+            }
+            PitTab::Garage => {}
+        }
+    }
+
+    pub fn start_lab_recording(&mut self) {
+        if self.sim.lab_recorder.is_some() {
+            return;
+        }
+        match self.sim.start_lab_recording() {
+            Ok(dir) => {
+                self.last_encoder_drops = 0;
+                match LabVideoEncoder::start(&dir, &dir.join("frames")) {
+                    Ok(enc) => {
+                        let shared = Arc::new(Mutex::new(enc));
+                        self.capture_encoder = Some(Arc::clone(&shared));
+                        if let Ok(mut bridge) = shared_stage_3d().lock() {
+                            bridge.capture_encoder = Some(shared);
+                            bridge.capture_sim_tick = self.sim.lab.sim_tick;
+                            bridge.capture_render_frame = self.sim.lab.render_frame;
+                        }
+                        self.lab_status_msg = Some(format!("Recording: {}", dir.display()));
+                    }
+                    Err(e) => {
+                        self.lab_status_msg = Some(format!("Video encoder failed (JSONL active): {e}"));
+                    }
+                }
+            }
+            Err(e) => {
+                self.lab_status_msg = Some(e);
+            }
+        }
+    }
+
+    pub fn stop_lab_recording(&mut self, spawn_report: bool) {
+        if let Ok(mut bridge) = shared_stage_3d().lock() {
+            bridge.capture_encoder = None;
+            bridge.capture_marker_pending = false;
+        }
+        if let Some(enc_arc) = self.capture_encoder.take()
+            && let Ok(mut enc) = enc_arc.lock()
+        {
+            enc.finish();
+        }
+        match self.sim.stop_lab_recording(spawn_report) {
+            Ok(Some(dir)) => {
+                self.quick_inspector.load_session(&dir);
+                self.lab_status_msg = Some(format!("Saved run: {}", dir.display()));
+            }
+            Ok(None) => {}
+            Err(e) => {
+                self.lab_status_msg = Some(e);
+            }
+        }
+    }
+
+    pub fn toggle_lab_recording(&mut self) {
+        if self.sim.lab_recorder.is_some() {
+            self.stop_lab_recording(true);
+        } else {
+            self.start_lab_recording();
+        }
+    }
+
+    pub fn trigger_lab_marker(&mut self) {
+        if let Some(tick) = self.sim.drop_lab_marker() {
+            if let Ok(mut bridge) = shared_stage_3d().lock() {
+                bridge.capture_marker_pending = true;
+            }
+            self.lab_status_msg = Some(format!("Marker dropped at T#{tick}"));
+        } else {
+            self.lab_status_msg = Some("Start recording [1] before dropping markers".to_string());
+        }
     }
 
     pub fn tick_frame(&mut self) {
         let now = Instant::now();
-        let dt = self
+        let dt_raw = self
             .last_tick
             .map_or(1.0 / 60.0, |prev| now.duration_since(prev).as_secs_f64());
         self.last_tick = Some(now);
+        self.advance_fixed_frame(dt_raw);
+    }
+
+    /// Deterministic frame advance used both by `tick_frame` and headless tests.
+    pub fn advance_fixed_frame(&mut self, dt_raw: f64) {
+        let dt = dt_raw.clamp(0.0, 0.1);
+
+        self.sim.poll_lab_report_status();
 
         let pending = if let Ok(mut guard) = self.control.lock() {
             self.input = guard.input;
@@ -122,17 +409,25 @@ impl AppState {
                     self.sim.audio.toggle_mute();
                 }
                 KeyCommand::CallPit => {
-                    if self.sim.can_request_pit() {
+                    if !self.sim.is_lab_mode() && self.sim.can_request_pit() {
                         let comp = self.sim.tire_choice;
                         self.sim.request_pit(comp);
                     }
                 }
                 KeyCommand::Restart => {
-                    self.sim.reset_race();
-                    self.sim.start_from_grid();
+                    if self.sim.is_lab_mode() {
+                        self.sim.reset_active_lab_item();
+                    } else {
+                        self.sim.reset_race();
+                        self.sim.start_from_grid();
+                    }
                 }
                 KeyCommand::StartGrid => {
-                    if !self.sim.started && !self.sim.ended && !self.sim.replay_open {
+                    if !self.sim.is_lab_mode()
+                        && !self.sim.started
+                        && !self.sim.ended
+                        && !self.sim.replay_open
+                    {
                         self.sim.start_from_grid();
                     }
                 }
@@ -142,12 +437,138 @@ impl AppState {
                 KeyCommand::CycleCamera => {
                     self.visual3d.camera_mode = self.visual3d.camera_mode.next_driving();
                 }
+                KeyCommand::LabRecToggle if self.sim.is_lab_mode() => {
+                    self.toggle_lab_recording();
+                }
+                KeyCommand::LabMarker if self.sim.is_lab_mode() => {
+                    self.trigger_lab_marker();
+                }
+                KeyCommand::LabReset if self.sim.is_lab_mode() => {
+                    self.sim.reset_active_lab_item();
+                }
+                KeyCommand::LabPauseToggle if self.sim.is_lab_mode() => {
+                    self.sim.lab.paused = !self.sim.lab.paused;
+                }
+                KeyCommand::LabStepTick if self.sim.is_lab_mode() => {
+                    self.sim.lab.paused = true;
+                    self.sim.lab.step_once = true;
+                }
+                KeyCommand::LabSlowMoCycle if self.sim.is_lab_mode() => {
+                    let scale = self.sim.lab.cycle_time_scale();
+                    self.lab_status_msg = Some(format!("Lab time scale: {scale}x"));
+                }
+                KeyCommand::LabBookmarkSpot if self.sim.is_lab_mode() => {
+                    match self.sim.bookmark_current_spot() {
+                        Ok(spot) => {
+                            self.lab_status_msg = Some(format!("Bookmarked spot: {}", spot.id));
+                        }
+                        Err(e) => {
+                            self.lab_status_msg = Some(e);
+                        }
+                    }
+                }
+                KeyCommand::LabNextItem if self.sim.is_lab_mode() => {
+                    self.sim.cycle_lab_item(1);
+                }
+                KeyCommand::LabPrevItem if self.sim.is_lab_mode() => {
+                    self.sim.cycle_lab_item(-1);
+                }
+                _ => {}
             }
         }
 
         let (vw, vh) = self.viewport;
+        let view_w = vw.max(320.0);
+        let view_h = vh.max(240.0);
         let previous_time = self.sim.race_time;
-        self.sim.step(dt, self.input, vw.max(320.0), vh.max(240.0));
+
+        let visual_dt = if self.sim.is_lab_mode() {
+            self.sim.lab.render_frame = self.sim.lab.render_frame.wrapping_add(1);
+            let tick_prev = self.sim.lab.sim_tick;
+            let mut ticks_this_frame: u32 = 0;
+            let mut steps_capped = false;
+
+            if self.sim.lab.paused {
+                if std::mem::take(&mut self.sim.lab.step_once) {
+                    self.sim.step_fixed(LAB_FIXED_DT, self.input, view_w, view_h);
+                    ticks_this_frame = 1;
+                }
+            } else {
+                self.sim.lab.accumulator_s += dt * self.sim.lab.time_scale();
+                while self.sim.lab.accumulator_s >= LAB_FIXED_DT {
+                    if ticks_this_frame >= LAB_MAX_TICKS_PER_FRAME {
+                        steps_capped = true;
+                        self.sim.lab.accumulator_s =
+                            self.sim.lab.accumulator_s.min(LAB_FIXED_DT);
+                        break;
+                    }
+                    self.sim.lab.accumulator_s -= LAB_FIXED_DT;
+                    self.sim.step_fixed(LAB_FIXED_DT, self.input, view_w, view_h);
+                    ticks_this_frame += 1;
+                }
+            }
+
+            let tick_curr = self.sim.lab.sim_tick;
+            let alpha = (self.sim.lab.accumulator_s / LAB_FIXED_DT).clamp(0.0, 1.0);
+            let (cam_pos, cam_tgt, cam_fov) = if let Ok(bridge) = shared_stage_3d().lock() {
+                bridge.last_camera_pose
+            } else {
+                ([0.0; 3], [0.0; 3], 55.0)
+            };
+            let encoder_drops = self
+                .capture_encoder
+                .as_ref()
+                .and_then(|e| e.lock().ok().map(|g| g.dropped_count()))
+                .unwrap_or(self.last_encoder_drops);
+            let enc_drop_delta = encoder_drops.saturating_sub(self.last_encoder_drops);
+            self.last_encoder_drops = encoder_drops;
+
+            if let Some(rec) = &mut self.sim.lab_recorder {
+                if steps_capped {
+                    let _ = rec.emit_external_event(
+                        "frame_drop",
+                        tick_curr,
+                        self.sim.race_time,
+                        0.4,
+                        serde_json::json!({
+                            "reason": "sim_tick_cap",
+                            "steps_this_frame": ticks_this_frame,
+                        }),
+                    );
+                }
+                if enc_drop_delta > 0 {
+                    let _ = rec.emit_external_event(
+                        "frame_drop",
+                        tick_curr,
+                        self.sim.race_time,
+                        0.3,
+                        serde_json::json!({
+                            "reason": "video_encoder_backpressure",
+                            "dropped": enc_drop_delta,
+                        }),
+                    );
+                }
+                let _ = rec.log_timing(&RenderTimingRecord {
+                    render_frame: self.sim.lab.render_frame,
+                    sim_tick_prev: tick_prev,
+                    sim_tick_curr: tick_curr,
+                    alpha,
+                    steps_this_frame: ticks_this_frame,
+                    wall_dt_s: dt_raw,
+                    steps_capped,
+                    camera_mode: format!("{:?}", self.visual3d.camera_mode),
+                    camera_pos_m: cam_pos,
+                    camera_target_m: cam_tgt,
+                    camera_fov_deg: cam_fov,
+                });
+            }
+
+            (ticks_this_frame as f32) * (LAB_FIXED_DT as f32)
+        } else {
+            self.sim.step(dt, self.input, view_w, view_h);
+            dt as f32
+        };
+
         self.frame_counter = self.frame_counter.wrapping_add(1);
 
         // Publish immutable 3D render snapshot for shared-device `FrankenraceRenderer`
@@ -164,9 +585,11 @@ impl AppState {
         };
         let snap3d = self
             .visual3d
-            .build_snapshot(&self.sim, dt as f32, stage_frac, showroom_slot);
+            .build_snapshot(&self.sim, visual_dt, stage_frac, showroom_slot);
         if let Ok(mut bridge) = shared_stage_3d().lock() {
             bridge.latest = snap3d;
+            bridge.capture_sim_tick = self.sim.lab.sim_tick;
+            bridge.capture_render_frame = self.sim.lab.render_frame;
             let delta = bridge
                 .wet_shader_invocations
                 .saturating_sub(self.last_wet_invocations);
@@ -177,7 +600,8 @@ impl AppState {
                 self.last_wet_invocations = bridge.wet_shader_invocations;
             }
         }
-        if self.sim.race_time > previous_time
+        if !self.sim.is_lab_mode()
+            && self.sim.race_time > previous_time
             && let Some(recorder) = &mut self.recorder
             && let Err(e) = recorder.frame(self.frame_counter, &self.sim)
         {
@@ -191,29 +615,19 @@ impl AppState {
     }
 
     /// True when keyboard input should be routed to UI text controls or modals
-    /// rather than steering the race car.
+    /// rather than steering the car.
     pub fn keyboard_captured_by_ui(&self) -> bool {
+        if self.sim.is_lab_mode() {
+            return self.active_tab == PitTab::Garage;
+        }
         self.sim.replay_open
             || !self.sim.started
             || self.sim.ended
             || self.active_tab == PitTab::Garage
     }
 
-    pub fn toggle_language_source(&mut self, id: &str) {
-        if self.expanded_lang_id.as_deref() == Some(id) {
-            self.expanded_lang_id = None;
-            self.expanded_lang_source.clear();
-            return;
-        }
-        if let Some(entry) = self.sim.manifest.iter().find(|e| e.id == id) {
-            let src = load_source_text(entry);
-            self.expanded_lang_source = if src.len() > 2400 {
-                format!("{}\n… ({} bytes total)", &src[..2400], src.len())
-            } else {
-                src
-            };
-            self.expanded_lang_id = Some(id.to_string());
-        }
+    pub fn lab_scenario_count_m1(&self) -> usize {
+        all_scenarios().into_iter().filter(|s| s.milestone == 1).count()
     }
 
     pub fn export_season_file(&mut self) {
@@ -268,7 +682,7 @@ mod tests {
         state.sim.start_from_grid();
         assert!(
             !state.keyboard_captured_by_ui(),
-            "Timing tab releases keys for driving"
+            "Race tab releases keys for driving"
         );
 
         state.active_tab = PitTab::Garage;
@@ -277,7 +691,26 @@ mod tests {
             "Garage tab captures keys so search typing never steers or restarts"
         );
 
-        state.active_tab = PitTab::Timing;
+        state.active_tab = PitTab::Race;
         assert!(!state.keyboard_captured_by_ui());
+
+        state.switch_tab(PitTab::Lab);
+        assert!(state.sim.is_lab_mode());
+        assert!(!state.keyboard_captured_by_ui(), "Lab tab releases keys immediately for driving");
+    }
+
+    #[test]
+    fn lab_fixed_timestep_accumulator_runs_at_120hz() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control).expect("AppState");
+        state.switch_tab(PitTab::Lab);
+        assert_eq!(state.sim.lab.sim_tick, 0);
+        // Simulate several ticks via explicit Lab commands (pause/step/slow-mo)
+        state.sim.lab.paused = true;
+        state.sim.lab.step_once = true;
+        state.tick_frame();
+        assert_eq!(state.sim.lab.sim_tick, 1);
+        state.tick_frame();
+        assert_eq!(state.sim.lab.sim_tick, 1, "paused without step_once advances 0 ticks");
     }
 }

@@ -37,6 +37,21 @@ pub struct WeekendSim {
     pub active_route_id: String,
     pub world_collider: Option<crate::WorldCollider>,
     pub free_roam: bool,
+    pub mode: crate::lab::SimMode,
+    pub lab: crate::lab::LabRuntimeState,
+    pub scenario_runner: crate::lab_scenarios::LabScenarioRunner,
+    pub spots: Vec<crate::lab_scenarios::LabSpotSpec>,
+    pub lab_recorder: Option<crate::lab_recorder::LabRecorder>,
+    pub(crate) lab_pending_script: bool,
+    pub(crate) lab_suppress_teleport: bool,
+    pub(crate) lab_last_ai_diag: Option<crate::lab_trace::AiInternalsSnapshot>,
+    pub(crate) lab_last_input_chain: crate::lab_trace::InputChainTrace,
+    pub(crate) lab_last_substeps: Vec<crate::lab_trace::SubstepTrace>,
+    pub(crate) lab_last_contacts: Vec<crate::lab_trace::ContactDetail>,
+    pub(crate) lab_last_drag_dv: [f64; 2],
+    pub(crate) lab_last_ground_diag: crate::lab_trace::GroundQuerySnapshot,
+    pub(crate) lab_last_surroundings: crate::lab_trace::SurroundingsSnapshot,
+    pub(crate) lab_last_wheel_patches: [crate::lab_trace::WheelPatchSnapshot; 4],
     pub logo_path: Vec<([f64; 2], [f64; 2])>,
     pub manifest: Vec<LanguageEntry>,
     pub fx: Effects,
@@ -230,6 +245,21 @@ impl WeekendSim {
             active_route_id: DIJON_ROUTE_ID.to_string(),
             world_collider: None,
             free_roam: false,
+            mode: crate::lab::SimMode::Race,
+            lab: crate::lab::LabRuntimeState::default(),
+            scenario_runner: crate::lab_scenarios::LabScenarioRunner::default(),
+            spots: crate::lab_scenarios::load_spots(),
+            lab_recorder: None,
+            lab_pending_script: false,
+            lab_suppress_teleport: false,
+            lab_last_ai_diag: None,
+            lab_last_input_chain: crate::lab_trace::InputChainTrace::default(),
+            lab_last_substeps: Vec::new(),
+            lab_last_contacts: Vec::new(),
+            lab_last_drag_dv: [0.0; 2],
+            lab_last_ground_diag: crate::lab_trace::GroundQuerySnapshot::default(),
+            lab_last_surroundings: crate::lab_trace::SurroundingsSnapshot::default(),
+            lab_last_wheel_patches: [crate::lab_trace::WheelPatchSnapshot::default(); 4],
             logo_path,
             manifest,
             fx: Effects::default(),
@@ -433,10 +463,15 @@ impl WeekendSim {
                 let slug = route.id.strip_prefix("gt4/").unwrap_or(&route.id);
                 crate::WorldCollider::load_for_gt4_course(slug)
             };
-            self.free_roam = false;
+            self.free_roam = self.mode == crate::lab::SimMode::Lab;
         }
-        self.started = false;
-        self.reset_race();
+        if self.mode == crate::lab::SimMode::Lab {
+            self.free_roam = true;
+            self.reset_lab();
+        } else {
+            self.started = false;
+            self.reset_race();
+        }
         true
     }
 
@@ -1057,7 +1092,9 @@ impl WeekendSim {
         self.target_kmh = (self.track.target_speed[pseg % TRACK_N] * KMH_PER_UNIT).round() as i32;
         self.actual_kmh = (pspd * KMH_PER_UNIT).round() as i32;
 
-        self.step_telemetry();
+        if self.mode == crate::lab::SimMode::Race {
+            self.step_telemetry();
+        }
     }
 
     fn apply_drill_if_pending(&mut self) {
@@ -1211,11 +1248,22 @@ impl WeekendSim {
         if (!self.cars[i].is_player || self.auto_drive || self.cars[i].finished)
             && self.cars[i].pit_phase < 2
         {
-            self.drive_car_java(i, local_water, sec);
+            if self.mode == crate::lab::SimMode::Lab
+                && !self.cars[i].is_player
+                && self.lab.traffic_mode == crate::lab::LabTrafficMode::ParkedDummy
+            {
+                let c = &mut self.cars[i];
+                c.steer = 0.0;
+                c.throttle = 0.0;
+                c.brake = 1.0;
+                c.handbrake = true;
+            } else {
+                self.drive_car_java(i, local_water, sec);
+            }
         }
 
-        // 4. C# pit FSM + Swift pit lane spline
-        if self.step_pit_stop(i, dt) {
+        // 4. C# pit FSM + Swift pit lane spline (Race mode only)
+        if self.mode == crate::lab::SimMode::Race && self.step_pit_stop(i, dt) {
             if !self.cars[i].finished && self.cars[i].next_cp > 0 && self.check_crossing(i) {
                 self.cars[i].next_cp = (self.cars[i].next_cp + 1) % 6;
             }
@@ -1230,15 +1278,35 @@ impl WeekendSim {
                 || (f64::from(input.left), f64::from(input.right)),
                 |pad| ((-pad.steer).max(0.0), pad.steer.max(0.0)),
             );
-            let new_steer = self
-                .rt
-                .kotlin_steering(left, right, self.manual_steer, dt)
-                .unwrap_or(0.0);
+            let prev_steer = self.manual_steer;
+            let new_steer = if self.lab_pending_script
+                && let Some(pad) = gamepad
+            {
+                pad.steer
+            } else {
+                match self.rt.kotlin_steering(left, right, self.manual_steer, dt) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        if self.mode == crate::lab::SimMode::Lab {
+                            self.lab.polyglot_errors.push(format!("kotlin_steering: {e}"));
+                        }
+                        0.0
+                    }
+                }
+            };
             self.manual_steer = new_steer;
             let key_mask = i32::from(input.throttle)
                 | (i32::from(input.brake) << 1)
                 | (i32::from(input.handbrake) << 2);
-            let pedals = self.rt.kotlin_pedals(0, key_mask).unwrap_or(key_mask);
+            let pedals = match self.rt.kotlin_pedals(0, key_mask) {
+                Ok(v) => v,
+                Err(e) => {
+                    if self.mode == crate::lab::SimMode::Lab {
+                        self.lab.polyglot_errors.push(format!("kotlin_pedals: {e}"));
+                    }
+                    key_mask
+                }
+            };
             let c = &mut self.cars[i];
             c.ai_blocked_since_s = None;
             c.ai_reverse_until_s = None;
@@ -1264,6 +1332,37 @@ impl WeekendSim {
 
             if c.throttle > 0.0 || c.brake > 0.0 || c.steer != 0.0 || c.handbrake {
                 self.legend_fade_timer = self.legend_fade_timer.min(2.5);
+            }
+
+            if self.mode == crate::lab::SimMode::Lab {
+                let raw_steer = gamepad.map_or_else(
+                    || f64::from(input.right) - f64::from(input.left),
+                    |p| p.steer,
+                );
+                let steer_rate_limited = !self.lab_pending_script
+                    && (new_steer - prev_steer).abs() > 1e-6
+                    && (raw_steer - new_steer).abs() > 1e-4;
+                self.lab_last_input_chain = crate::lab_trace::InputChainTrace {
+                    raw_steer,
+                    raw_throttle: gamepad.map_or(f64::from(input.throttle), |p| p.throttle),
+                    raw_brake: gamepad.map_or(f64::from(input.brake), |p| p.brake),
+                    raw_handbrake: input.handbrake,
+                    raw_reverse: input.reverse,
+                    filtered_steer: new_steer,
+                    script_or_ai_steer: if self.lab_pending_script { raw_steer } else { new_steer },
+                    script_or_ai_throttle: c.throttle,
+                    script_or_ai_brake: c.brake,
+                    actuator_steer_rad: c.wheel_angle,
+                    steer_rate_limited,
+                    steer_clamped: c.wheel_angle.abs() >= handling.steering_lock_rad - 1e-4,
+                    source_tag: if self.lab_pending_script {
+                        "script"
+                    } else if gamepad.is_some() {
+                        "gamepad"
+                    } else {
+                        "manual"
+                    },
+                };
             }
         }
 
@@ -1296,6 +1395,13 @@ impl WeekendSim {
         let slices = crate::dynamics::chassis_substeps(dt);
         let h = dt / slices as f64;
         let scale = crate::WORLD_UNITS_PER_METER;
+        let is_lab = self.mode == crate::lab::SimMode::Lab;
+        let collect_lab = is_lab;
+        if collect_lab {
+            self.lab_last_substeps.clear();
+            self.lab_last_contacts.clear();
+            self.lab_last_drag_dv = [0.0; 2];
+        }
         let mut sparks = Vec::new();
         let mut bodies = vec![CarCollisionBody::default(); self.cars.len()];
         // Advance all chassis to the same instant before resolving pair contacts.
@@ -1303,21 +1409,54 @@ impl WeekendSim {
             for (car, frame) in self.cars.iter_mut().zip(frame.iter_mut()) {
                 let Some(frame) = frame else { continue };
                 let water = self.water[sector_of(car.s)];
-                let basis = step_car_on_surface(
+                let collect_this = collect_lab && car.is_player;
+                let mut sub_vec = Vec::new();
+                let basis = step_car_on_surface_with_trace(
                     car,
                     &self.track,
                     TrackSurface {
                         barriers: &self.barriers,
                         route: Some(route),
                         water,
+                        world_collider: self.world_collider.as_ref(),
+                        free_roam: self.free_roam,
+                        wind_world_mps: if is_lab {
+                            self.lab.crosswind_world_mps
+                        } else {
+                            [0.0; 2]
+                        },
+                        water_depth_mm: if is_lab {
+                            self.lab.water_depth_mm
+                        } else {
+                            0.0
+                        },
                     },
                     &frame.gear,
                     frame.slipstream,
                     frame.speed_cap,
                     h,
+                    collect_this.then_some(&mut sub_vec),
                 );
+                if collect_this {
+                    self.lab_last_substeps.extend(sub_vec);
+                }
                 if !self.free_roam || self.world_collider.is_none() {
                     resolve_wall_pose(car, &self.track, &self.barriers, &frame.gear, &basis);
+                    if collect_this && let Some(strike) = car.dynamics.wall_strike {
+                        self.lab_last_contacts.push(crate::lab_trace::ContactDetail {
+                            kind: "track_wall",
+                            point_world_m: strike.point_world_m,
+                            normal_world: strike.inward_normal_world,
+                            penetration_m: strike.penetration_m,
+                            normal_impulse_ns: strike.normal_impulse_ns,
+                            tangent_impulse_ns: strike.tangent_impulse_ns,
+                            angular_impulse_z_nms: strike.angular_impulse_z_nms,
+                            restitution: 0.48,
+                            friction: 0.25,
+                            collider_id: self.active_route_id.clone(),
+                            seg_idx: car.seg_idx,
+                        });
+                    }
                 }
                 // Full 3D ground elevation, slope, 29-surface physics & building wall collision
                 if let Some(col) = &self.world_collider {
@@ -1327,7 +1466,8 @@ impl WeekendSim {
                         .then(|| route.elevation_and_grade_at(car.s))
                         .flatten();
                     let ref_y_m = route_elev_grade.map_or(car.elev_m as f32, |(ry, _)| ry as f32);
-                    let hit = col.sample_ground(x_m, z_m, ref_y_m).filter(|h| {
+                    let diag = col.sample_ground_detailed(x_m, z_m, ref_y_m, self.free_roam);
+                    let hit = diag.sample.filter(|h| {
                         // In Circuit Race mode, never let cars sink onto bay water underneath a bridge deck
                         self.free_roam
                             || (!h.surface.is_water
@@ -1346,11 +1486,32 @@ impl WeekendSim {
                         if self.free_roam {
                             car.on_grass = hit.surface.is_offroad;
                             if hit.surface.rolling_drag > 0.005 && car.speed > 1.0 {
+                                let vx_before = car.vx / scale;
+                                let vy_before = car.vy / scale;
                                 let drag =
                                     (1.0 - hit.surface.rolling_drag * h * 4.5).clamp(0.75, 1.0);
                                 car.vx *= drag;
                                 car.vy *= drag;
+                                if collect_this {
+                                    self.lab_last_drag_dv[0] += (car.vx / scale) - vx_before;
+                                    self.lab_last_drag_dv[1] += (car.vy / scale) - vy_before;
+                                }
                             }
+                        }
+                        if collect_this {
+                            self.lab_last_ground_diag = crate::lab_trace::GroundQuerySnapshot {
+                                cell: diag.cell,
+                                tri_idx: diag.tri_idx,
+                                candidates_checked: diag.candidates_checked,
+                                rejected_water: diag.rejected_water,
+                                rejected_y_band: diag.rejected_y_band,
+                                second_best_height_m: diag.second_best_height_m,
+                                height_m: car.elev_m,
+                                normal: hit.normal,
+                                surface_id: hit.surface.id,
+                                surface_name: hit.surface.name,
+                                surface_changed: false,
+                            };
                         }
                     } else if let Some((ry, grade)) = route_elev_grade {
                         car.elev_m = ry;
@@ -1360,6 +1521,8 @@ impl WeekendSim {
                     if self.free_roam {
                         let car_rad = (frame.gear.width_m.max(frame.gear.length_m * 0.42) * 0.55) as f32;
                         if let Some(wall) = col.resolve_wall_circle(x_m, car.elev_m as f32, z_m, car_rad) {
+                            let vx_before = car.vx / scale;
+                            let vy_before = car.vy / scale;
                             car.x += f64::from(wall.push_xz[0]) * scale;
                             car.y += f64::from(wall.push_xz[1]) * scale;
                             let nx = f64::from(wall.normal_xz[0]);
@@ -1370,6 +1533,26 @@ impl WeekendSim {
                                 car.vy -= 1.25 * vn * nz;
                                 car.vx *= 0.88;
                                 car.vy *= 0.88;
+                            }
+                            if collect_this {
+                                let mass = frame.gear.operating_mass_kg();
+                                let dvx = (car.vx / scale) - vx_before;
+                                let dvy = (car.vy / scale) - vy_before;
+                                let jn = mass * (dvx * nx + dvy * nz);
+                                let jt = mass * (-dvx * nz + dvy * nx);
+                                self.lab_last_contacts.push(crate::lab_trace::ContactDetail {
+                                    kind: "world_wall",
+                                    point_world_m: [car.x / scale, car.y / scale],
+                                    normal_world: [nx, nz],
+                                    penetration_m: f64::from(wall.penetration_m),
+                                    normal_impulse_ns: jn,
+                                    tangent_impulse_ns: jt,
+                                    angular_impulse_z_nms: 0.0,
+                                    restitution: 0.25,
+                                    friction: 0.12,
+                                    collider_id: col.city_id.clone(),
+                                    seg_idx: car.seg_idx,
+                                });
                             }
                         }
                     }
@@ -1383,7 +1566,41 @@ impl WeekendSim {
                 }
                 frame.basis = Some(basis);
             }
+            let pre_pair_player = if collect_lab {
+                self.cars
+                    .iter()
+                    .find(|c| c.is_player)
+                    .map(|c| (c.vx / scale, c.vy / scale, c.ang_vel, c.x / scale, c.y / scale))
+            } else {
+                None
+            };
             sparks.extend(self.resolve_pair_poses(&frame, &mut bodies));
+            if let Some((pvx, pvy, pyaw, px, py)) = pre_pair_player
+                && let Some(p) = self.cars.iter().find(|c| c.is_player)
+            {
+                let dvx = (p.vx / scale) - pvx;
+                let dvy = (p.vy / scale) - pvy;
+                let dyaw = p.ang_vel - pyaw;
+                if dvx.hypot(dvy) > 1e-6 || dyaw.abs() > 1e-6 {
+                    let gear = self.effective_running_gear(p.name);
+                    let mass = gear.operating_mass_kg();
+                    let inertia = gear.yaw_inertia_kg_m2();
+                    let mag = dvx.hypot(dvy).max(1e-9);
+                    self.lab_last_contacts.push(crate::lab_trace::ContactDetail {
+                        kind: "car_pair",
+                        point_world_m: [px, py],
+                        normal_world: [dvx / mag, dvy / mag],
+                        penetration_m: 0.0,
+                        normal_impulse_ns: mass * dvx.hypot(dvy),
+                        tangent_impulse_ns: 0.0,
+                        angular_impulse_z_nms: inertia * dyaw,
+                        restitution: 0.45,
+                        friction: 0.0,
+                        collider_id: "car_pair_c".into(),
+                        seg_idx: p.seg_idx,
+                    });
+                }
+            }
             for (car, frame) in self.cars.iter().zip(frame.iter_mut()) {
                 let Some(frame) = frame else { continue };
                 let after = [car.vx / scale, car.vy / scale, car.ang_vel];
@@ -1429,6 +1646,9 @@ impl WeekendSim {
     }
 
     fn finish_car(&mut self, i: usize, dt: f64, basis: CarBasis, tk: ffi::TrackQuery) {
+        if self.mode == crate::lab::SimMode::Lab {
+            return;
+        }
         if !self.cars[i].finished {
             if self.check_crossing(i) {
                 let c = &mut self.cars[i];
@@ -1626,7 +1846,15 @@ impl WeekendSim {
         let surface_accel = car.grip * 9.81 * SCALE;
         let longitudinal_tire_accel = (gear.tire_mu * surface_accel).max(0.1);
         let lateral_tire_accel = (gear.lateral_mu.unwrap_or(gear.tire_mu) * surface_accel).max(0.1);
-        let look = self.rt.java_look_ahead(c_speed / SCALE).unwrap_or(8.0) * SCALE;
+        let look = match self.rt.java_look_ahead(c_speed / SCALE) {
+            Ok(v) => v * SCALE,
+            Err(e) => {
+                if self.mode == crate::lab::SimMode::Lab {
+                    self.lab.polyglot_errors.push(format!("java_look_ahead: {e}"));
+                }
+                8.0 * SCALE
+            }
+        };
         let sample = (c_s + look / self.track.seg_len).rem_euclid(TRACK_N as f64);
         let (tx, ty, nx, ny, _) = self.lane_frame(sample);
         let wheelbase = gear.wheelbase_m * SCALE;
@@ -1674,7 +1902,7 @@ impl WeekendSim {
             CLEAR_SPEED_CAP
         };
 
-        let command = self
+        let command = match self
             .rt
             .java_drive(
                 tx - self.cars[i].x,
@@ -1697,11 +1925,27 @@ impl WeekendSim {
                 self.cars[i].compound,
                 i32::from(may_pit),
                 i32::from(self.cars[i].finished),
-            )
-            .unwrap_or(0) as u32;
+            ) {
+            Ok(v) => v as u32,
+            Err(e) => {
+                if self.mode == crate::lab::SimMode::Lab {
+                    self.lab.polyglot_errors.push(format!("java_drive: {e}"));
+                }
+                0
+            }
+        };
 
         let pedal = ((((command >> 10) & 2047) as f64) - 1000.0) / 1000.0;
         let steer = (((command & 1023) as f64) - 500.0) / 500.0;
+        if self.mode == crate::lab::SimMode::Lab {
+            self.lab_last_ai_diag = Some(crate::lab_trace::AiInternalsSnapshot {
+                target_speed_mps: target_speed / SCALE,
+                look_ahead_m: look / SCALE,
+                gap_m,
+                steer_cmd: steer,
+                pedal_cmd: pedal,
+            });
+        }
         let order = ((command >> 22) & 3) as i32;
         // Engine torque at low gearing can use the driven axle's entire grip
         // budget. Leave room for the lateral force requested by the steering.
@@ -2722,6 +2966,712 @@ impl WeekendSim {
         }
         self.diary_hits = hits;
     }
+
+    pub fn is_lab_mode(&self) -> bool {
+        self.mode == crate::lab::SimMode::Lab
+    }
+
+    pub fn enter_lab_mode(&mut self) {
+        if self.mode == crate::lab::SimMode::Lab {
+            return;
+        }
+        self.mode = crate::lab::SimMode::Lab;
+        self.free_roam = true;
+        self.auto_drive = false;
+        self.replay_open = false;
+        self.ended = false;
+        self.reset_lab();
+    }
+
+    pub fn enter_race_mode(&mut self) {
+        if self.mode == crate::lab::SimMode::Race {
+            return;
+        }
+        let _ = self.stop_lab_recording(false);
+        self.scenario_runner.clear();
+        self.lab.active_scenario_id = None;
+        self.lab.active_spot_id = None;
+        self.mode = crate::lab::SimMode::Race;
+        self.free_roam = false;
+        self.started = false;
+        self.reset_race();
+    }
+
+    pub fn set_lab_ai_count(&mut self, count: usize, traffic_mode: crate::lab::LabTrafficMode) {
+        self.lab.ai_count = count.min(3);
+        self.lab.traffic_mode = traffic_mode;
+        if self.mode == crate::lab::SimMode::Lab {
+            self.reset_lab();
+        }
+    }
+
+    fn snap_car_to_ground(&mut self, idx: usize) {
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let route_ref = self.active_route().clone();
+        let car = &mut self.cars[idx];
+        let (mut elev, grade) = route_ref.elevation_and_grade_at(car.s).unwrap_or((0.0, 0.0));
+        let mut pitch = grade.atan().clamp(-0.45, 0.45);
+        let mut roll = 0.0;
+        if let Some(col) = &self.world_collider
+            && let Some(hit) = col.sample_ground((car.x / scale) as f32, (car.y / scale) as f32, elev as f32)
+        {
+            elev = f64::from(hit.height_m);
+            let (ca, sa) = (car.angle.cos(), car.angle.sin());
+            let fwd_n = f64::from(hit.normal[0]) * ca + f64::from(hit.normal[2]) * sa;
+            let right_n = -f64::from(hit.normal[0]) * sa + f64::from(hit.normal[2]) * ca;
+            pitch = (-fwd_n).asin().clamp(-0.45, 0.45);
+            roll = right_n.asin().clamp(-0.45, 0.45);
+            car.surface_id = hit.surface.id;
+            car.surface_name = hit.surface.name;
+        }
+        car.elev_m = elev;
+        car.road_pitch_rad = pitch;
+        car.road_roll_rad = roll;
+    }
+
+    pub fn reset_lab(&mut self) {
+        self.mode = crate::lab::SimMode::Lab;
+        self.free_roam = true;
+        self.auto_drive = false;
+        self.started = true;
+        self.active = true;
+        self.ended = false;
+        self.replay_open = false;
+        self.phase = RacePhase::Racing;
+        self.race_time = 0.0;
+        self.go_banner_timer = 0.0;
+        self.banner_timer = 0.0;
+        self.wrong_way_timer = 0.0;
+        self.cam_shake = 0.0;
+        self.fx.clear();
+        self.lab.crosswind_world_mps = [0.0; 2];
+        self.lab.water_depth_mm = 0.0;
+        self.lab.rolling_history.clear();
+        self.lab_suppress_teleport = true;
+
+        let player_def = CAR_DEFS[3]; // "YOU"
+        let mut lineup = vec![player_def];
+        for def in CAR_DEFS.iter().take(self.lab.ai_count.min(3)) {
+            lineup.push(*def);
+        }
+        self.cars = lineup
+            .iter()
+            .enumerate()
+            .map(|(i, &def)| create_car(&self.track, def, i))
+            .collect();
+
+        // Position player cleanly at s=195 (flat straight on San Diego) or route start,
+        // and any spawned AI/dummy cars 22..50 m ahead.
+        let start_s = if self.active_route_id == "san-diego/sd_circuit_med_bay_race01" {
+            195.0
+        } else {
+            10.0
+        };
+        let (px, py, pang) = self.lane_at(start_s, 0.0);
+        {
+            let p = &mut self.cars[0];
+            p.x = px;
+            p.y = py;
+            p.angle = pang;
+            let tk = ffi::track_query(&self.track, p.x, p.y, 0);
+            p.seg_idx = tk.seg_idx;
+            p.s = tk.s;
+            p.lat = tk.lat;
+            p.vx = 0.0;
+            p.vy = 0.0;
+            p.speed = 0.0;
+        }
+        for k in 1..self.cars.len() {
+            let s = (start_s + 2.5 * (k as f64)).rem_euclid(TRACK_N as f64);
+            let lat = if k % 2 == 1 { 18.0 } else { -18.0 };
+            let (ax, ay, aang) = self.lane_at(s, lat);
+            let c = &mut self.cars[k];
+            c.x = ax;
+            c.y = ay;
+            c.angle = aang;
+            let tk = ffi::track_query(&self.track, c.x, c.y, 0);
+            c.seg_idx = tk.seg_idx;
+            c.s = tk.s;
+            c.lat = tk.lat;
+            c.vx = 0.0;
+            c.vy = 0.0;
+            c.speed = 0.0;
+        }
+        for idx in 0..self.cars.len() {
+            self.snap_car_to_ground(idx);
+        }
+        self.seed_ambient_tire_temps();
+        self.water = [0.0; 6];
+        self.forecast = [0.0; 6];
+        self.showers = [0.0; 6];
+        self.flags = [0; 6];
+        self.max_water = 0.0;
+        self.cam_x = self.cars[0].x;
+        self.cam_y = self.cars[0].y;
+        self.cam_zoom = 1.0;
+
+        if let Some(rec) = &mut self.lab_recorder {
+            let scale = crate::WORLD_UNITS_PER_METER;
+            let pos = [self.cars[0].x / scale, self.cars[0].y / scale];
+            rec.detector.notify_reset(pos, self.cars[0].angle);
+        }
+    }
+
+    pub fn start_lab_scenario(&mut self, scenario_id: &str) -> bool {
+        let Some(spec) = crate::lab_scenarios::all_scenarios()
+            .into_iter()
+            .find(|s| s.id == scenario_id)
+        else {
+            return false;
+        };
+        if self.active_route_id != spec.route_id {
+            self.set_track(spec.route_id);
+        } else {
+            self.reset_lab();
+        }
+        self.lab.active_scenario_id = Some(spec.id.to_string());
+        self.lab.active_spot_id = None;
+        self.lab.paused = false;
+
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let (x, y, ang) = self.lane_at(spec.station_s, 0.0);
+        let speed_wu = spec.initial_speed_mps * scale;
+        let gear = self.effective_running_gear("YOU");
+        let omega = spec.initial_speed_mps / gear.tire_radius_m.max(0.05);
+        {
+            let p = &mut self.cars[0];
+            p.x = x;
+            p.y = y;
+            p.angle = ang;
+            p.vx = ang.cos() * speed_wu;
+            p.vy = ang.sin() * speed_wu;
+            p.v_fwd = speed_wu;
+            p.v_lat = 0.0;
+            p.speed = speed_wu;
+            p.ang_vel = 0.0;
+            p.wheel_angle = 0.0;
+            p.dynamics = crate::dynamics::DynamicsState::default();
+            p.dynamics.seed_ambient_tires(54.0, gear.front_drive_fraction);
+            for w in &mut p.dynamics.wheels {
+                w.omega_rad_s = omega;
+            }
+            let tk = ffi::track_query(&self.track, p.x, p.y, 0);
+            p.seg_idx = tk.seg_idx;
+            p.s = tk.s;
+            p.lat = tk.lat;
+        }
+        self.snap_car_to_ground(0);
+
+        if spec.kind == crate::lab_scenarios::ScenarioKind::CarToCarMpdbAemdb {
+            // Spawn 1 target vehicle ~30 m ahead facing oncoming with 50% width overlap
+            self.lab.ai_count = 1;
+            self.lab.traffic_mode = crate::lab::LabTrafficMode::ParkedDummy;
+            if self.cars.len() < 2 {
+                self.cars.push(create_car(&self.track, CAR_DEFS[0], 1));
+            }
+            let (ca, sa) = (ang.cos(), ang.sin());
+            let lat_off = 0.5 * gear.width_m * scale;
+            let tx = x + ca * 30.0 * scale - sa * lat_off;
+            let ty = y + sa * 30.0 * scale + ca * lat_off;
+            let target = &mut self.cars[1];
+            target.x = tx;
+            target.y = ty;
+            target.angle = ang + std::f64::consts::PI;
+            target.vx = 0.0;
+            target.vy = 0.0;
+            target.speed = 0.0;
+            let tk = ffi::track_query(&self.track, target.x, target.y, 0);
+            target.seg_idx = tk.seg_idx;
+            target.s = tk.s;
+            target.lat = tk.lat;
+            self.snap_car_to_ground(1);
+        }
+
+        self.cam_x = x;
+        self.cam_y = y;
+        self.lab_suppress_teleport = true;
+        self.scenario_runner.start(spec, [x / scale, y / scale]);
+        if let Some(rec) = &mut self.lab_recorder {
+            rec.detector.notify_reset([x / scale, y / scale], ang);
+            let _ = rec.emit_external_event(
+                "scenario_reset",
+                self.lab.sim_tick,
+                self.race_time,
+                1.0,
+                serde_json::json!({"scenario_id": scenario_id}),
+            );
+        }
+        true
+    }
+
+    pub fn start_lab_spot(&mut self, spot_id: &str) -> bool {
+        let Some(spot) = self.spots.iter().find(|s| s.id == spot_id).cloned() else {
+            return false;
+        };
+        self.scenario_runner.clear();
+        if self.active_route_id != spot.route_id {
+            self.set_track(&spot.route_id);
+        } else {
+            self.reset_lab();
+        }
+        self.lab.active_spot_id = Some(spot.id.clone());
+        self.lab.active_scenario_id = None;
+        self.lab.paused = false;
+
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let (x, y, ang) = if let (Some(xm), Some(zm), Some(hdg)) = (spot.x_m, spot.z_m, spot.heading_rad) {
+            (xm * scale, zm * scale, hdg)
+        } else {
+            let s = spot.station_s.unwrap_or(10.0);
+            let (lx, ly, lang) = self.lane_at(s, spot.lateral_m * scale);
+            (lx, ly, lang + spot.heading_offset_rad)
+        };
+        let speed_wu = spot.speed_mps * scale;
+        let gear = self.effective_running_gear("YOU");
+        let omega = spot.speed_mps / gear.tire_radius_m.max(0.05);
+        {
+            let p = &mut self.cars[0];
+            p.x = x;
+            p.y = y;
+            p.angle = ang;
+            p.vx = ang.cos() * speed_wu;
+            p.vy = ang.sin() * speed_wu;
+            p.v_fwd = speed_wu;
+            p.v_lat = 0.0;
+            p.speed = speed_wu;
+            p.ang_vel = 0.0;
+            p.wheel_angle = 0.0;
+            p.dynamics = crate::dynamics::DynamicsState::default();
+            p.dynamics.seed_ambient_tires(54.0, gear.front_drive_fraction);
+            for w in &mut p.dynamics.wheels {
+                w.omega_rad_s = omega;
+            }
+            let tk = ffi::track_query(&self.track, p.x, p.y, 0);
+            p.seg_idx = tk.seg_idx;
+            p.s = tk.s;
+            p.lat = tk.lat;
+        }
+        self.snap_car_to_ground(0);
+
+        if spot.spawn_parked_cars > 0 {
+            self.lab.ai_count = spot.spawn_parked_cars.min(3);
+            self.lab.traffic_mode = crate::lab::LabTrafficMode::ParkedDummy;
+            while self.cars.len() < 1 + self.lab.ai_count {
+                let idx = self.cars.len();
+                self.cars.push(create_car(&self.track, CAR_DEFS[idx - 1], idx));
+            }
+            let (ca, sa) = (ang.cos(), ang.sin());
+            for k in 1..=self.lab.ai_count {
+                let dist_m = 16.0 + (k as f64 - 1.0) * 7.5;
+                let tx = x + ca * dist_m * scale;
+                let ty = y + sa * dist_m * scale;
+                let c = &mut self.cars[k];
+                c.x = tx;
+                c.y = ty;
+                c.angle = ang + if k == 1 && spot.id.contains("tbone") { std::f64::consts::FRAC_PI_2 } else { 0.0 };
+                c.vx = 0.0;
+                c.vy = 0.0;
+                c.speed = 0.0;
+                let tk = ffi::track_query(&self.track, c.x, c.y, 0);
+                c.seg_idx = tk.seg_idx;
+                c.s = tk.s;
+                c.lat = tk.lat;
+                self.snap_car_to_ground(k);
+            }
+        }
+
+        self.cam_x = x;
+        self.cam_y = y;
+        self.lab_suppress_teleport = true;
+        if let Some(rec) = &mut self.lab_recorder {
+            rec.detector.notify_reset([x / scale, y / scale], ang);
+            let _ = rec.emit_external_event(
+                "scenario_reset",
+                self.lab.sim_tick,
+                self.race_time,
+                1.0,
+                serde_json::json!({"spot_id": spot.id}),
+            );
+        }
+        true
+    }
+
+    pub fn reset_active_lab_item(&mut self) {
+        if let Some(sid) = self.lab.active_scenario_id.clone() {
+            self.start_lab_scenario(&sid);
+        } else if let Some(spid) = self.lab.active_spot_id.clone() {
+            self.start_lab_spot(&spid);
+        } else {
+            self.reset_lab();
+        }
+    }
+
+    pub fn cycle_lab_item(&mut self, delta: isize) {
+        let scenarios = crate::lab_scenarios::all_scenarios();
+        let total = scenarios.len() + self.spots.len();
+        if total == 0 {
+            return;
+        }
+        let cur = if let Some(sid) = &self.lab.active_scenario_id {
+            scenarios.iter().position(|s| s.id == sid).unwrap_or(0)
+        } else if let Some(spid) = &self.lab.active_spot_id {
+            self.spots
+                .iter()
+                .position(|s| &s.id == spid)
+                .map_or(0, |i| scenarios.len() + i)
+        } else {
+            total - 1
+        };
+        let next = (cur as isize + delta).rem_euclid(total as isize) as usize;
+        if next < scenarios.len() {
+            self.start_lab_scenario(scenarios[next].id);
+        } else {
+            let sp_id = self.spots[next - scenarios.len()].id.clone();
+            self.start_lab_spot(&sp_id);
+        }
+    }
+
+    pub fn bookmark_current_spot(&mut self) -> Result<crate::lab_scenarios::LabSpotSpec, String> {
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let p = self.player();
+        let idx = self.spots.len() + 1;
+        let id = format!("user_spot_{idx:03}");
+        let spot = crate::lab_scenarios::LabSpotSpec {
+            id: id.clone(),
+            name: format!("Custom Spot #{idx}"),
+            category: "user".into(),
+            route_id: self.active_route_id.clone(),
+            station_s: None,
+            lateral_m: 0.0,
+            heading_offset_rad: 0.0,
+            x_m: Some(p.x / scale),
+            z_m: Some(p.y / scale),
+            heading_rad: Some(p.angle),
+            speed_mps: p.speed / scale,
+            spawn_parked_cars: 0,
+            note: format!("Bookmarked at t={:.1}s on {}", self.race_time, p.surface_name),
+        };
+        self.spots.push(spot.clone());
+        crate::lab_scenarios::save_spots(&self.spots)?;
+        self.lab.active_spot_id = Some(id);
+        self.lab.active_scenario_id = None;
+        Ok(spot)
+    }
+
+    pub fn start_lab_recording(&mut self) -> Result<std::path::PathBuf, String> {
+        if let Some(rec) = &self.lab_recorder {
+            return Ok(rec.session_dir.clone());
+        }
+        let rec = crate::lab_recorder::LabRecorder::start(self, &self.lab, None)
+            .map_err(|e| format!("Failed to start lab recorder: {e}"))?;
+        let dir = rec.session_dir.clone();
+        self.lab.last_session_dir = Some(dir.display().to_string());
+        self.lab.last_report_error = None;
+        self.lab_recorder = Some(rec);
+        Ok(dir)
+    }
+
+    pub fn stop_lab_recording(&mut self, spawn_report: bool) -> Result<Option<std::path::PathBuf>, String> {
+        let Some(rec) = self.lab_recorder.take() else {
+            return Ok(None);
+        };
+        let status_slot = std::sync::Arc::clone(&rec.pending_report_status);
+        let metrics = self
+            .scenario_runner
+            .active
+            .as_ref()
+            .map(|_| &self.scenario_runner.metrics);
+        let dir = rec
+            .finish(metrics, spawn_report)
+            .map_err(|e| format!("Failed to finalize lab recording: {e}"))?;
+        self.lab.last_session_dir = Some(dir.display().to_string());
+        self.lab.pending_report_status = if spawn_report { Some(status_slot) } else { None };
+        Ok(Some(dir))
+    }
+
+    pub fn poll_lab_report_status(&mut self) {
+        if let Some(slot) = &self.lab.pending_report_status
+            && let Ok(mut guard) = slot.try_lock()
+            && let Some(err) = guard.take()
+        {
+            self.lab.last_report_error = Some(err);
+        }
+    }
+
+    pub fn drop_lab_marker(&mut self) -> Option<u64> {
+        let tick = self.lab.sim_tick;
+        let t_s = self.race_time;
+        let speed_kmh = self.player().speed * KMH_PER_UNIT;
+        let surface = self.player().surface_name;
+        if let Some(rec) = &mut self.lab_recorder {
+            let _ = rec.emit_external_event(
+                "user_marker",
+                tick,
+                t_s,
+                1.0,
+                serde_json::json!({
+                    "speed_kmh": speed_kmh,
+                    "surface": surface,
+                }),
+            );
+            Some(tick)
+        } else {
+            None
+        }
+    }
+
+    /// Fixed-timestep entry point used by Physics Lab (120 Hz).
+    pub fn step_fixed(&mut self, dt: f64, input: InputState, view_w: f64, view_h: f64) {
+        if self.mode == crate::lab::SimMode::Race {
+            self.step(dt, input, view_w, view_h);
+            return;
+        }
+        let (script_opt, wind, water_depth_mm, abs_override) = {
+            let p_clone = self.cars[0].clone();
+            self.scenario_runner.step_controls(&p_clone, dt, input)
+        };
+        if let Some(abs_m) = abs_override {
+            self.slot_assists[0].abs_mode = abs_m;
+        }
+        let effective_input = script_opt.unwrap_or(input);
+        self.step_fixed_inner(
+            dt,
+            effective_input,
+            script_opt.is_some(),
+            wind,
+            water_depth_mm,
+            view_w,
+            view_h,
+        );
+    }
+
+    /// Replays a single previously recorded `inputs.jsonl` tick deterministically.
+    pub fn step_fixed_replay(
+        &mut self,
+        dt: f64,
+        rec: &crate::lab_recorder::RecordedInputTick,
+        view_w: f64,
+        view_h: f64,
+    ) {
+        if rec.reset_triggered && rec.tick > 0 {
+            self.reset_active_lab_item();
+        }
+        self.step_fixed_inner(
+            dt,
+            rec.to_input_state(),
+            rec.script_active,
+            rec.crosswind_world_mps,
+            rec.water_depth_mm,
+            view_w,
+            view_h,
+        );
+    }
+
+    fn step_fixed_inner(
+        &mut self,
+        dt: f64,
+        effective_input: InputState,
+        is_script: bool,
+        wind: [f64; 2],
+        water_depth_mm: f64,
+        view_w: f64,
+        view_h: f64,
+    ) {
+        let t0 = std::time::Instant::now();
+        self.rt.count("Rust");
+        self.lab.polyglot_errors.clear();
+        self.lab_last_ai_diag = None;
+        self.lab.crosswind_world_mps = wind;
+        self.lab.water_depth_mm = water_depth_mm;
+        self.lab_pending_script = is_script;
+
+        self.race_time += dt;
+        self.step_cars(dt, effective_input);
+        self.lab_pending_script = false;
+
+        // Advance FX
+        self.rt.step_skids(&mut self.fx.skids, dt as f32);
+        let drag_mul = (-3.5 * dt).exp() as f32;
+        let mut idx = self.fx.particles.len();
+        while idx > 0 {
+            idx -= 1;
+            if !self
+                .rt
+                .step_particle(&mut self.fx.particles[idx], dt as f32, drag_mul)
+            {
+                self.fx.particles.swap_remove(idx);
+            }
+        }
+
+        // Camera follow
+        let (px, py, pvx, pvy, pspd, pseg) = {
+            let p = self.player();
+            (p.x, p.y, p.vx, p.vy, p.speed, p.seg_idx as usize)
+        };
+        let cam_follow = (dt * 8.5).clamp(0.0, 1.0);
+        self.cam_x = lerp(self.cam_x, px + pvx * 0.17, cam_follow);
+        self.cam_y = lerp(self.cam_y, py + pvy * 0.17, cam_follow);
+        let base_scale = (view_w.min(view_h) / 860.0).clamp(0.72, 1.18);
+        let speed_zoom = base_scale * (1.0 - (pspd / 650.0).clamp(0.0, 1.0) * 0.11);
+        self.cam_zoom = lerp(self.cam_zoom, speed_zoom, (dt * 4.5).clamp(0.0, 1.0));
+        self.target_kmh = (self.track.target_speed[pseg % TRACK_N] * KMH_PER_UNIT).round() as i32;
+        self.actual_kmh = (pspd * KMH_PER_UNIT).round() as i32;
+
+        // Surroundings 8-direction probes + wheel patch snapshots + visual-vs-physics delta
+        let scale = crate::WORLD_UNITS_PER_METER;
+        let (px_m, py_m, pelev_m, pangle, pvx, pvy, pv_lat, pang_vel, ps, plat, p_body_roll, p_heave, p_road_pitch, p_att, p_ay_mps2, p_wheel_angle, p_name) = {
+            let p = self.player();
+            (
+                p.x / scale,
+                p.y / scale,
+                p.elev_m,
+                p.angle,
+                p.vx,
+                p.vy,
+                p.v_lat,
+                p.ang_vel,
+                p.s,
+                p.lat,
+                p.body_roll,
+                p.heave,
+                p.road_pitch_rad,
+                p.dynamics.attitude,
+                p.dynamics.ay_mps2,
+                p.wheel_angle,
+                p.name,
+            )
+        };
+        let gear = self.effective_running_gear(p_name);
+        let ray_dist_8dir_m = if let Some(col) = &self.world_collider {
+            col.probe_surroundings_8dir(
+                px_m as f32,
+                pelev_m as f32,
+                py_m as f32,
+                pangle as f32,
+                60.0,
+            )
+        } else {
+            let left_m = ((self.barriers.limit(ps, 1.0) - plat) / scale).max(0.0) as f32;
+            let right_m = ((self.barriers.limit(ps, -1.0) + plat) / scale).max(0.0) as f32;
+            [60.0, left_m, left_m, left_m, 60.0, right_m, right_m, right_m]
+        };
+        let mut nearest_car_dist_m: Option<f64> = None;
+        let mut nearest_car_closing_mps: Option<f64> = None;
+        for other in &self.cars {
+            if other.is_player {
+                continue;
+            }
+            let dx = (other.x / scale) - px_m;
+            let dy = (other.y / scale) - py_m;
+            let dist = dx.hypot(dy);
+            if nearest_car_dist_m.is_none_or(|b| dist < b) {
+                nearest_car_dist_m = Some(dist);
+                let dvx = (pvx - other.vx) / scale;
+                let dvy = (pvy - other.vy) / scale;
+                nearest_car_closing_mps = Some(if dist > 1e-6 { (dvx * dx + dvy * dy) / dist } else { 0.0 });
+            }
+        }
+        self.lab_last_surroundings = crate::lab_trace::SurroundingsSnapshot {
+            ray_dist_8dir_m,
+            nearest_car_dist_m,
+            nearest_car_closing_mps,
+        };
+
+        let wheel_pos = crate::chassis_suspension::wheel_body_positions(
+            gear.wheelbase_m,
+            gear.front_weight,
+            gear.effective_front_track_m(),
+            gear.rear_track_m.max(0.5),
+        );
+        let (sa, ca) = pangle.sin_cos();
+        let last_sub = self.lab_last_substeps.last().copied().unwrap_or_default();
+        for i in 0..4 {
+            let [bx, by] = wheel_pos[i];
+            let wx_m = px_m + bx * ca - by * sa;
+            let wy_m = py_m + bx * sa + by * ca;
+            let sid = last_sub.wheels[i].surface_id;
+            self.lab_last_wheel_patches[i] = crate::lab_trace::WheelPatchSnapshot {
+                world_xy_m: [wx_m, wy_m],
+                v_long_mps: last_sub.wheels[i].v_long_mps,
+                v_lat_mps: (pv_lat / scale) + pang_vel * bx,
+                ground_h_m: pelev_m,
+                surface_id: sid,
+                surface_name: crate::surface_material(sid).name,
+                water_depth_mm: last_sub.wheels[i].water_depth_mm,
+            };
+        }
+
+        self.lab.last_vis_phys = crate::lab_trace::VisualVsPhysicsSnapshot {
+            visual_body_roll_rad: p_body_roll,
+            physics_roll_rad: p_att.roll_rad,
+            roll_delta_rad: p_body_roll - p_att.roll_rad,
+            visual_heave_m: p_heave,
+            physics_heave_m: p_att.heave_m,
+            heave_delta_m: p_heave - p_att.heave_m,
+            road_pitch_rad: p_road_pitch,
+        };
+
+        let tick_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        self.lab.last_perf = crate::lab_trace::PerfSnapshot {
+            tick_ms,
+            polyglot_ms: 0.0,
+            render_ms: 0.0,
+            lag_ms: (tick_ms - dt * 1000.0).max(0.0),
+        };
+        self.scenario_runner.metrics.max_residual_n = self
+            .scenario_runner
+            .metrics
+            .max_residual_n
+            .max(last_sub.ledger.residual_norm_n);
+        self.lab.push_history(
+            self.race_time,
+            p_ay_mps2 / 9.81,
+            pang_vel,
+            p_wheel_angle,
+        );
+
+        let suppress_teleport = self.lab_suppress_teleport;
+        self.lab_suppress_teleport = false;
+
+        if let Some(mut rec) = self.lab_recorder.take() {
+            let input_rec = crate::lab_recorder::RecordedInputTick {
+                tick: self.lab.sim_tick,
+                t_s: self.race_time,
+                reverse: effective_input.reverse,
+                left: effective_input.left,
+                right: effective_input.right,
+                throttle: effective_input.throttle,
+                brake: effective_input.brake,
+                handbrake: effective_input.handbrake,
+                gamepad: effective_input
+                    .gamepad
+                    .map(|g| [g.steer, g.throttle, g.brake]),
+                script_active: is_script,
+                crosswind_world_mps: wind,
+                water_depth_mm,
+                scenario_id: self.lab.active_scenario_id.clone(),
+                spot_id: self.lab.active_spot_id.clone(),
+                reset_triggered: suppress_teleport,
+            };
+            let _ = rec.log_input(&input_rec);
+            let _ = rec.record_tick(
+                self,
+                &self.lab,
+                &self.lab_last_substeps,
+                &self.lab_last_input_chain,
+                &self.lab_last_contacts,
+                self.lab_last_drag_dv,
+                &self.lab_last_ground_diag,
+                &self.lab_last_surroundings,
+                &self.lab_last_wheel_patches,
+                self.lab_last_ai_diag.as_ref(),
+                suppress_teleport,
+            );
+            self.lab_recorder = Some(rec);
+        }
+
+        self.lab.sim_tick += 1;
+    }
 }
 
 struct AiFootprint {
@@ -3159,6 +4109,7 @@ pub(crate) mod tests {
             inward_normal_world: [-1.0, 0.0],
             point_world_m: [0.0; 2],
             approaching_mps: 0.03,
+            penetration_m: 0.0,
             normal_impulse_ns: 45.0,
             tangent_impulse_ns: 0.0,
             angular_impulse_z_nms: 0.0,
