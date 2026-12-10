@@ -1,0 +1,7 @@
+[profile.default]
+# No automatic retries: a flaky test should fail the run, not double its time.
+retries = 0
+# Every test finishes in under 4 s on an Apple-silicon laptop. Mark anything
+# past 10 s as SLOW so a new straggler shows up in the pre-push output. Kill a
+# test after 60 s so a hang names itself instead of blocking the push.
+slow-timeout = { period = "10s", terminate-after = 6 }
