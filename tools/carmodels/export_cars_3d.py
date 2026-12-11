@@ -1200,6 +1200,16 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _arch_surfaces(game: str, body: list[tuple]) -> list[tuple]:
+    # GT1 models cut wheel openings into the texture. Subdivision adds
+    # vertices inside these transparent regions and on the inset well liner.
+    # Neither surface is a physical fender edge. Trust the original tire size
+    # there, but continue to test any solid exterior geometry.
+    if game == "gran-turismo":
+        return [p for p in body if p[5] != MAT_TRIM and p[4][3] != 64]
+    return body
+
+
 def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = None) -> tuple[str, bool, str]:
     if not prep.get("ok"):
         return (prep["id"], False, prep.get("msg", "prepare failed"))
@@ -1247,6 +1257,7 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
     car_name = str(job.get("name", ""))
     car_year = job.get("year")
     wheel_style = select_wheel_style(car_id, car_name, car_year)
+    arch_surfaces = _arch_surfaces(game, node_buckets[0])
 
     final_verts = bytearray()
     final_indices: list[int] = []
@@ -1341,7 +1352,7 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
                     for pr in prims
                 ]
                 raw_r, raw_w = measure_wheel_bounds(centered_raw)
-                safe_r, safe_w = clamp_wheel_for_arch(piv, raw_r, raw_w, node_buckets[0])
+                safe_r, safe_w = clamp_wheel_for_arch(piv, raw_r, raw_w, arch_surfaces)
                 if safe_r < raw_r:
                     piv = (piv[0], max(safe_r, piv[1] - (raw_r - safe_r)), piv[2])
                 prims, cal_prims = generate_wheel_assembly(node_id, safe_r, safe_w, wheel_style)

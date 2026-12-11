@@ -18,6 +18,7 @@ from export_cars_3d import (
     MAT_TRIM,
     REPO_ROOT,
     _fr2_livery_material,
+    _arch_surfaces,
     _clamp_projected_uvs,
     _gt4_reflection_passes,
     _recompute_welded_body_normals,
@@ -334,6 +335,19 @@ class TestParametricWheels(unittest.TestCase):
                 self.assertAlmostEqual(max(xs) - min(xs), 0.66, places=2)
                 self.assertAlmostEqual(max(ys) - min(ys), 0.66, places=2)
                 self.assertAlmostEqual(max(zs) - min(zs), 0.24, places=2)
+
+    def test_gt1_masked_sheet_and_well_backing_do_not_reduce_tire_radius(self):
+        def panel(kind, alpha):
+            points = [(0.28, 0.08, 0), (0.0, 0.28, 0), (-0.28, 0.08, 0)]
+            return (points, [], [], [0, 1, 2], (255, 255, 255, alpha), kind, None, 0.5)
+
+        body = [panel(MAT_LIVERY, 64), panel(MAT_TRIM, 255)]
+        raw = (0.33, 0.20)
+        pivot = (0, 0, 0)
+        self.assertEqual(clamp_wheel_for_arch(pivot, *raw, _arch_surfaces("gran-turismo", body)), raw)
+        self.assertLess(clamp_wheel_for_arch(pivot, *raw, _arch_surfaces("gran-turismo-4", body))[0], raw[0])
+        body.append(panel(MAT_LIVERY, 255))
+        self.assertEqual(_arch_surfaces("gran-turismo", body), body[-1:])
 
     def test_arch_clearance_clamps_oversized_wheel(self):
         # Body fender vertices at radius 0.30 around pivot (1.3, 0.33, -0.75) should clamp 0.34 down
