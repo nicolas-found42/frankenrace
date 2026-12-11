@@ -132,6 +132,7 @@ jobs:
             tools+=(zig gcc kotlin scala dart-sdk yosys)
           fi
           command -v ffmpeg >/dev/null || tools+=(ffmpeg)
+          command -v uv >/dev/null || tools+=(uv)
           brew install "${tools[@]}"
       - uses: Swatinem/rust-cache@v2
         with:
