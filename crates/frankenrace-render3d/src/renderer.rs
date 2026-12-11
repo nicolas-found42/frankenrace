@@ -228,7 +228,11 @@ fn car_vertex_layout() -> wgpu::VertexBufferLayout<'static> {
         wgpu::VertexAttribute { offset: 36, shader_location: 4, format: wgpu::VertexFormat::Uint32 },
         wgpu::VertexAttribute { offset: 40, shader_location: 5, format: wgpu::VertexFormat::Uint32 },
         wgpu::VertexAttribute { offset: 44, shader_location: 6, format: wgpu::VertexFormat::Float32 },
-        wgpu::VertexAttribute { offset: 48, shader_location: 7, format: wgpu::VertexFormat::Float32x4 },
+        wgpu::VertexAttribute {
+            offset: 48,
+            shader_location: 7,
+            format: wgpu::VertexFormat::Float32x4,
+        },
     ];
     wgpu::VertexBufferLayout {
         array_stride: std::mem::size_of::<CarVertex>() as u64,
@@ -652,10 +656,22 @@ impl Renderer3d {
             label: Some("3d-default-car-tex-bg"),
             layout: &car_tex_bgl,
             entries: &[
-                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&white_srgb_view) },
-                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&albedo_sampler) },
-                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&flat_normal_view) },
-                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::TextureView(&neutral_orm_view) },
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&white_srgb_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::Sampler(&albedo_sampler),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::TextureView(&flat_normal_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: wgpu::BindingResource::TextureView(&neutral_orm_view),
+                },
             ],
         });
 
@@ -1311,8 +1327,10 @@ impl Renderer3d {
                             (0.0, 0.0, 1.0)
                         };
                         next_rgba[dst] = ((rx * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
-                        next_rgba[dst + 1] = ((ry * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
-                        next_rgba[dst + 2] = ((rz * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next_rgba[dst + 1] =
+                            ((ry * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next_rgba[dst + 2] =
+                            ((rz * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
                         next_rgba[dst + 3] = 255;
                     } else if srgb {
                         let (mut wr, mut wg, mut wb, mut wsum) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
@@ -1382,9 +1400,11 @@ impl Renderer3d {
                                 wsum += au;
                             }
                         }
-                        let (r_out, g_out, b_out) = if let (Some(r), Some(g), Some(b)) =
-                            (wr.checked_div(wsum), wg.checked_div(wsum), wb.checked_div(wsum))
-                        {
+                        let (r_out, g_out, b_out) = if let (Some(r), Some(g), Some(b)) = (
+                            wr.checked_div(wsum),
+                            wg.checked_div(wsum),
+                            wb.checked_div(wsum),
+                        ) {
                             (r.min(255) as u8, g.min(255) as u8, b.min(255) as u8)
                         } else {
                             ((pr / 4) as u8, (pg / 4) as u8, (pb / 4) as u8)
@@ -1673,10 +1693,22 @@ impl Renderer3d {
                 label: Some("3d-car-tex-bg"),
                 layout: &self.car_tex_bgl,
                 entries: &[
-                    wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&albedo_view) },
-                    wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.albedo_sampler) },
-                    wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(normal_view) },
-                    wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::TextureView(orm_view) },
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::TextureView(&albedo_view),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: wgpu::BindingResource::Sampler(&self.albedo_sampler),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: wgpu::BindingResource::TextureView(normal_view),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 3,
+                        resource: wgpu::BindingResource::TextureView(orm_view),
+                    },
                 ],
             })
         });
@@ -2557,7 +2589,10 @@ impl Renderer3d {
             pass.set_bind_group(0, &self.frame_bg, &[]);
             for cmd in &car_draws {
                 if let Some(gpu_car) = self.cars.get(&cmd.model_id) {
-                    let bg = gpu_car.tex_bind_group.as_ref().unwrap_or(&self.default_car_tex_bg);
+                    let bg = gpu_car
+                        .tex_bind_group
+                        .as_ref()
+                        .unwrap_or(&self.default_car_tex_bg);
                     pass.set_bind_group(1, bg, &[]);
                     pass.set_bind_group(2, &self.car_dyn_bg, &[cmd.dyn_offset]);
                     pass.set_vertex_buffer(0, gpu_car.vbuf.slice(..));
