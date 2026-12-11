@@ -21,6 +21,7 @@ from export_cars_3d import (
     _clamp_projected_uvs,
     _gt4_reflection_passes,
     _recompute_welded_body_normals,
+    _viper_front_panels,
     build_jobs,
     classify_material,
     classify_node,
@@ -281,6 +282,25 @@ class TestAtlasAndWelding(unittest.TestCase):
         out = _recompute_welded_body_normals([(pos, nrm, uv, idx, (255, 255, 255, 255), MAT_LIVERY, None, 0.86)])
         self.assertEqual(len(out[0][0]), 4)
         self.assertEqual(len(out[0][3]), 6)
+
+
+    def test_replacement_nose_is_symmetric_and_faces_outwards(self):
+        parts = _viper_front_panels((210, 170, 30, 255))
+        points = {p for pr in parts for p in pr[0]}
+        self.assertEqual(points, {(x, y, -z) for x, y, z in points})
+        self.assertTrue(all(0 < x < 2.3 and 0.09 < y < 0.95 and abs(z) <= 1 for x, y, z in points))
+        self.assertTrue(any(x > 2.1 and y < 0.3 for x, y, z in points))
+        for pos, normals, uv, indices, *_ in parts:
+            self.assertEqual(len(normals), len(pos))
+            self.assertEqual(len(uv), len(pos))
+            for i in range(0, len(indices), 3):
+                a, b, c = (pos[k] for k in indices[i:i + 3])
+                ab = [q - p for p, q in zip(a, b)]
+                ac = [q - p for p, q in zip(a, c)]
+                cross = [ab[j - 2] * ac[j - 1] - ab[j - 1] * ac[j - 2] for j in range(3)]
+                self.assertGreater(math.hypot(*cross), 1e-10)
+                if pos is parts[0][0]:
+                    self.assertGreater(cross[1], 0)
 
 
 class TestParametricWheels(unittest.TestCase):

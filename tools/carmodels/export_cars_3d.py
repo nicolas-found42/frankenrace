@@ -725,6 +725,65 @@ def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> lis
     return out_prims
 
 
+def _viper_front_panels(paint: tuple[int, int, int, int]) -> list[tuple]:
+    """Fit the open MC3 nose in car space, after centering and before subdivision."""
+    parts = []
+
+    def loft(rows: list[list[tuple[float, float, float]]], kind: int = MAT_PAINT) -> None:
+        width = len(rows[0])
+        points = [p for row in rows for p in row]
+        indices = []
+        for row in range(len(rows) - 1):
+            for col in range(width - 1):
+                i = row * width + col
+                indices.extend((i, i + 1, i + width, i + 1, i + width + 1, i + width))
+        parts.append((points, [(0, 1, 0)] * len(points), [(0, 0)] * len(points), indices,
+                      paint, kind, None, 0.96 if kind == MAT_PAINT else 0.15))
+
+    # (longitudinal station, fender height, half-width, center rise) in meters.
+    # The rear edge bows around the windshield. Two shallow power bulges
+    # blend into the leading edge between the existing lamp housings.
+    hood = []
+    for x, y, half, rise in (
+        (0.34, 0.898, 0.737, 0.026), (0.55, 0.863, 0.74, 0.04),
+        (0.767, 0.853, 0.725, 0.05), (1.204, 0.843, 0.668, 0.056),
+        (1.851, 0.803, 0.552, 0.032), (1.952, 0.774, 0.529, 0.023),
+        (2.106, 0.687, 0.488, 0.017), (2.19, 0.614, 0.465, 0.0),
+    ):
+        row = []
+        for t in (-1, -0.94, -0.72, -0.58, -0.48, 0, 0.48, 0.58, 0.72, 0.94, 1):
+            bow = 0.86 * max(0, 0.68 - x) + 0.035
+            crown = (1 - t * t) + (0.20 if abs(t) == 0.58 else 0)
+            row.append((x + bow * (1 - t * t), y + rise * crown, t * half))
+        hood.append(row)
+    loft(hood)
+
+    # Follow the lower edge of each headlight back to the wheel opening.
+    rim = [(2.225, 0), (2.19, 0.46), (2.176, 0.541), (2.157, 0.665),
+           (2.076, 0.797), (2.013, 0.88), (1.971, 0.934), (1.875, 0.978), (1.852, 0.98)]
+    rim = [(x, -z) for x, z in reversed(rim[1:])] + rim
+
+    def band(h: float, offset: float) -> list[tuple[float, float, float]]:
+        return [(x + offset * (1 - abs(z) ** 6), h, z) for x, z in rim]
+
+    loft([band(0.617, -0.012), band(0.601, 0.008), band(0.53, 0.03),
+          band(0.478, 0.032), band(0.456, 0.01)])
+    loft([band(0.47, -0.012), band(0.44, -0.04), band(0.19, -0.04), band(0.17, 0)], MAT_TRIM)
+    loft([band(0.2, 0.012), band(0.18, 0.044), band(0.132, 0.048), band(0.115, 0.0)])
+    loft([band(0.133, 0.048), band(0.12, 0.067), band(0.101, 0.064), band(0.1, -0.08)], MAT_TRIM)
+    for side in (-1, 1):
+        for start, end in ((2, 4), (6, 8)):
+            span = slice(8 + start, 9 + end) if side > 0 else slice(8 - end, 9 - start)
+            loft([band(h, offset)[span] for h, offset in
+                  ((0.48, 0.02), (0.41, 0.025), (0.21, 0.038), (0.16, 0.03))])
+    loft([[(x, y, z) for z in (-width, 0, width)]
+          for x, y, width in ((2.24, 0.49, 0.08), (2.26, 0.43, 0.052),
+                              (2.27, 0.23, 0.035), (2.26, 0.17, 0.085))])
+    for h in (0.24, 0.30, 0.36, 0.42):
+        loft([band(h, -0.008)[5:-5], band(h - 0.012, -0.002)[5:-5]], MAT_ALLOY)
+    return _recompute_welded_body_normals(parts)
+
+
 def _fr2_livery_material(
     prim: dict, materials: list[dict], texture_size: Callable[[int], tuple[int, int] | None]
 ) -> int | None:
@@ -806,6 +865,7 @@ def _gt4_reflection_passes(gltf: dict, mesh: dict) -> set[int]:
 def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     car_id = job["id"]
     game = job.get("glb_game", job["game"])
+    is_viper = job.get("visual_donor_id", car_id) == "midnight-club-3-remix/mc3_vp_viper_03"
     glb_path = pathlib.Path(job["glb"])
     out_path = pathlib.Path(job["out"])
     target_length_m = float(job["length_m"])
@@ -1010,6 +1070,10 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
                             img_idx = len(images_meta) + len(decoded_imgs)
                             decoded_imgs[img_idx] = image
 
+            if is_viper and shader_category == "colored_glass" and "shell_h.mesh" in full_name:
+                # The donor's tinted lens covers obscure both detailed lamp clusters.
+                continue
+
             # Skip flat ground shadow quads even if unnamed (all Y near 0 & huge flat area)
             ys = [p[1] for p in w_pos]
             if len(w_pos) <= 12 and (max(ys) - min(ys)) < 0.02 and max(ys) < 0.05 and alpha_mode == "BLEND":
@@ -1115,6 +1179,13 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     for nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat in raw_prims:
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
+
+    if is_viper:
+        # This preview omits both detachable front panels. Do not cover
+        # restored geometry if the upstream model gains a nose later.
+        if not any(x > 2.0 and y < 0.5 and abs(z) < 0.8
+                   for prim in node_buckets[0] if prim[5] == MAT_PAINT for x, y, z in prim[0]):
+            node_buckets[0].extend(_viper_front_panels(accent_rgba))
 
     return {
         "id": car_id,
