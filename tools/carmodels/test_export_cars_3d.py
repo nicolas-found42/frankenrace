@@ -304,6 +304,21 @@ class TestAtlasAndWelding(unittest.TestCase):
 
 
 class TestParametricWheels(unittest.TestCase):
+    def test_wheel_profile_faces_out_and_rotor_marks_spin_with_it(self):
+        for node, sign in [(1, -1), (2, 1)]:
+            rotating, fixed = generate_wheel_assembly(node, 0.33, 0.24, "jdm_6")
+            tire, lip, backing, spokes, _, rotor = rotating
+            for (x, y, z), (nx, ny, nz) in zip(tire[0], tire[1]):
+                if abs(z) < 0.001:
+                    self.assertGreater(nx * x + ny * y, 0.32)
+            exposed = max(range(len(lip[0])), key=lambda i: sign * lip[0][i][2])
+            self.assertGreater(sign * lip[1][exposed][2], 0)
+            self.assertTrue(any(z * sign > 0 for x, y, z in backing[0]))
+            self.assertGreater(len(spokes[0]), 6 * 4 * 4)
+            self.assertEqual(rotor[5], MAT_ROTOR)
+            self.assertEqual([pr[5] for pr in fixed], [MAT_CALIPER])
+
+
     def test_all_six_styles_centered_round_and_emit_calipers(self):
         styles = ("jdm_6", "split_y_10", "classic_5", "mesh_12", "muscle_5", "vintage_dish")
         for st in styles:

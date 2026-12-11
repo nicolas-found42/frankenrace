@@ -206,7 +206,7 @@ class _MeshBuf:
             dr = p_next[0] - p_prev[0]
             dz = p_next[1] - p_prev[1]
             # Outward normal perpendicular to tangent (dr, dz)
-            nr, nz = dz * side_sign, -dr * side_sign
+            nr, nz = -dz * side_sign, dr * side_sign
             ln = math.hypot(nr, nz)
             prof_n.append((nr / ln, nz / ln) if ln > 1e-8 else (1.0, 0.0))
 
@@ -229,7 +229,7 @@ class _MeshBuf:
             for pi in range(n_prof - 1):
                 i00, i01 = c0[pi], c0[pi + 1]
                 i10, i11 = c1[pi], c1[pi + 1]
-                if side_sign > 0.0:
+                if side_sign < 0.0:
                     self.idx.extend((i00, i10, i11, i00, i11, i01))
                 else:
                     self.idx.extend((i00, i11, i10, i00, i01, i11))
@@ -265,26 +265,18 @@ def _add_spoke_beam(
     p_in = (r_inner * ca, r_inner * sa, z_inner)
     p_out = (r_outer * ca, r_outer * sa, z_outer)
 
-    def ring_quad(p: tuple[float, float, float], hw: float, ht: float) -> tuple:
-        return (
-            (p[0] - tx * hw, p[1] - ty * hw, p[2] + side_sign * ht),
-            (p[0] + tx * hw, p[1] + ty * hw, p[2] + side_sign * ht),
-            (p[0] + tx * hw, p[1] + ty * hw, p[2] - side_sign * ht),
-            (p[0] - tx * hw, p[1] - ty * hw, p[2] - side_sign * ht),
-        )
+    def section(p: tuple[float, float, float], width: float) -> list[tuple[float, float, float]]:
+        hw, ht = width * 0.5, thickness * 0.5
+        bevel = min(hw * 0.30, ht * 0.42)
+        # Two shoulder facets catch highlights independently of the machined face.
+        return [(p[0] + tx * t, p[1] + ty * t, p[2] + side_sign * z)
+                for t, z in ((-hw + bevel, ht), (hw - bevel, ht),
+                             (hw, ht - bevel), (hw, -ht), (-hw, -ht), (-hw, ht - bevel))]
 
-    a0, a1, a2, a3 = ring_quad(p_in, w_inner * 0.5, thickness * 0.5)
-    b0, b1, b2, b3 = ring_quad(p_out, w_outer * 0.5, thickness * 0.5)
-    if side_sign > 0.0:
-        buf.add_quad_flat(a0, b0, b1, a1)  # Front face (+Z)
-        buf.add_quad_flat(a1, b1, b2, a2)  # Side +t
-        buf.add_quad_flat(a2, b2, b3, a3)  # Back face (-Z)
-        buf.add_quad_flat(a3, b3, b0, a0)  # Side -t
-    else:
-        buf.add_quad_flat(a0, a1, b1, b0)
-        buf.add_quad_flat(a1, a2, b2, b1)
-        buf.add_quad_flat(a2, a3, b3, b2)
-        buf.add_quad_flat(a3, a0, b0, b3)
+    inner, outer = section(p_in, w_inner), section(p_out, w_outer)
+    for i in range(len(inner)):
+        a, b = (i - 1, i) if side_sign > 0 else (i, i - 1)
+        buf.add_quad_flat(inner[a], outer[a], outer[b], inner[b])
 
 
 def generate_wheel_assembly(
@@ -311,8 +303,13 @@ def generate_wheel_assembly(
     tire_prof = [
         (r_rim * 0.94, z_out * 0.80),
         (r_rim * 1.01, z_out * 0.92),
-        (radius * 0.86, z_out * 1.00),
-        (radius * 0.955, z_out * 0.95),
+        (radius * 0.758, z_out * 0.946),
+        (radius * 0.772, z_out * 0.984),
+        (radius * 0.787, z_out * 0.965),
+        (radius * 0.86, z_out),
+        (radius * 0.921, z_out * 0.98),
+        (radius * 0.946, z_out * 0.94),
+        (radius * 0.962, z_out * 0.942),
         (radius * 0.995, z_out * 0.84),
         (radius * 1.00, 0.0),
         (radius * 0.995, z_in * 0.84),
@@ -327,20 +324,22 @@ def generate_wheel_assembly(
     lip_mat = MAT_CHROME if style in ("mesh_12", "muscle_5", "vintage_dish") else MAT_ALLOY
     lip = _MeshBuf(lip_mat, (215, 222, 232, 255), 0.65)
     lip_prof = [
-        (r_rim * 0.86, z_out * 0.68),
-        (r_rim * 0.95, z_out * 0.86),
-        (r_rim * 1.01, z_out * 0.91),
-        (r_rim * 1.01, z_out * 0.78),
-        (r_rim * 0.90, z_out * 0.70),
-        (r_rim * 0.86, z_in * 0.76),
+        (r_rim * 0.895, z_in * 0.76),
+        (r_rim * 0.895, z_out * 0.63),
+        (r_rim * 0.913, z_out * 0.72),
+        (r_rim * 0.934, z_out * 0.74),
+        (r_rim * 0.946, z_out * 0.88),
+        (r_rim * 0.963, z_out * 0.945),
+        (r_rim * 1.003, z_out * 0.948),
+        (r_rim * 1.017, z_out * 0.91),
     ]
     lip.add_lathe_profile(lip_prof, 40, side_sign)
 
-    # Dark inner wheel-well backing cylinder so rims never show sky through open backs
+    # Dark inner wheel-well backing disc behind the rotor
     backing = _MeshBuf(MAT_TRIM, (24, 26, 30, 255), 0.15)
     back_z = z_in * 0.62
     backing.add_lathe_profile(
-        [(0.02, back_z), (r_rim * 0.87, back_z), (r_rim * 0.87, z_in * 0.82)],
+        [(0.02, back_z), (r_rim * 0.91, back_z), (r_rim * 0.91, z_in * 0.82)],
         24,
         side_sign,
     )
@@ -445,14 +444,26 @@ def generate_wheel_assembly(
     rotor = _MeshBuf(MAT_ROTOR, (145, 150, 160, 255), 0.35)
     rotor.add_lathe_profile(
         [
-            (r_hub * 1.05, z_rotor + side_sign * 0.011),
-            (r_rotor, z_rotor + side_sign * 0.011),
+            (r_hub * 0.94, z_spoke_in),
+            (r_rotor * 0.54, z_rotor + side_sign * 0.014),
+            (r_rotor * 0.57, z_rotor + side_sign * 0.009),
+            (r_rotor * 0.60, z_rotor + side_sign * 0.011),
+            (r_rotor * 0.97, z_rotor + side_sign * 0.011),
+            (r_rotor, z_rotor + side_sign * 0.008),
             (r_rotor, z_rotor - side_sign * 0.011),
             (r_hub * 1.05, z_rotor - side_sign * 0.011),
         ],
         32,
         side_sign,
     )
+
+    # Dark slot markings, swept back from the outer friction track.
+    for slot in range(18):
+        a = slot * math.tau / 18
+        z = z_rotor + side_sign * 0.0115
+        points = [(r_rotor * r * math.cos(a + t), r_rotor * r * math.sin(a + t), z)
+                  for r, t in ((0.69, 0), (0.925, 0.11), (0.925, 0.136), (0.69, 0.035))]
+        backing.add_quad_flat(*(points if side_sign > 0 else reversed(points)))
 
     # 5. Stationary 4-piston curved brake caliper (`MAT_CALIPER`, node_id 5..=8, steered without spinning!)
     caliper = _MeshBuf(MAT_CALIPER, (195, 24, 24, 255), 0.75)
