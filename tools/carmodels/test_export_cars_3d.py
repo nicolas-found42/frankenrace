@@ -20,6 +20,13 @@ from export_cars_3d import (
     classify_node,
     pack_texture_atlas,
 )
+from parametric_wheels import (
+    MAT_CALIPER,
+    MAT_ROTOR,
+    clamp_wheel_for_arch,
+    generate_wheel_assembly,
+    select_wheel_style,
+)
 
 
 class TestWheelClassification(unittest.TestCase):
@@ -183,6 +190,35 @@ class TestAtlasAndWelding(unittest.TestCase):
         out = _recompute_welded_body_normals([(pos, nrm, uv, idx, (255, 255, 255, 255), MAT_LIVERY, None, 0.86)])
         self.assertEqual(len(out[0][0]), 4)
         self.assertEqual(len(out[0][3]), 6)
+
+
+class TestParametricWheels(unittest.TestCase):
+    def test_all_six_styles_centered_round_and_emit_calipers(self):
+        styles = ("jdm_6", "split_y_10", "classic_5", "mesh_12", "muscle_5", "vintage_dish")
+        for st in styles:
+            for nid in (1, 2, 3, 4):
+                rot, cal = generate_wheel_assembly(nid, 0.33, 0.24, st)
+                self.assertGreater(len(rot), 4)
+                self.assertEqual(len(cal), 1)
+                self.assertEqual(cal[0][5], MAT_CALIPER)
+                self.assertTrue(any(pr[5] == MAT_ROTOR for pr in rot))
+                xs = [p[0] for pr in rot for p in pr[0]]
+                ys = [p[1] for pr in rot for p in pr[0]]
+                zs = [p[2] for pr in rot for p in pr[0]]
+                self.assertAlmostEqual(max(xs) - min(xs), 0.66, places=2)
+                self.assertAlmostEqual(max(ys) - min(ys), 0.66, places=2)
+                self.assertAlmostEqual(max(zs) - min(zs), 0.24, places=2)
+
+    def test_arch_clearance_clamps_oversized_wheel(self):
+        # Body fender vertices at radius 0.30 around pivot (1.3, 0.33, -0.75) should clamp 0.34 down
+        body_pts = [(1.3 + 0.30 * c, 0.33 + 0.30 * s, -0.75) for c, s in ((0.0, 1.0), (0.7, 0.7), (-0.7, 0.7), (0.5, 0.86))]
+        body_prims = [(body_pts, [(0, 1, 0)] * len(body_pts), [(0, 0)] * len(body_pts), [0, 1, 2], (255, 255, 255, 255), MAT_LIVERY, None, 0.8)]
+        safe_r, _safe_w = clamp_wheel_for_arch((1.3, 0.33, -0.75), 0.34, 0.22, body_prims)
+        self.assertLess(safe_r, 0.30)
+
+    def test_style_selection_deterministic(self):
+        self.assertEqual(select_wheel_style("gran-turismo-4/gt4_niss0046", "Skyline GT-R", 1999), "jdm_6")
+        self.assertEqual(select_wheel_style("gran-turismo-4/gt4_chev0003", "Chevelle SS", 1970), "muscle_5")
 
 
 if __name__ == "__main__":

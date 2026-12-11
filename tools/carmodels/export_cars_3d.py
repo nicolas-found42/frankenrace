@@ -34,6 +34,13 @@ from typing import Any
 
 from PIL import Image
 
+from parametric_wheels import (
+    clamp_wheel_for_arch,
+    generate_wheel_assembly,
+    measure_wheel_bounds,
+    select_wheel_style,
+)
+
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 CARMODELS_ROOT = pathlib.Path("/Users/nicolas/Documents/github/carmodels")
 DEALERSHIP_DIR = CARMODELS_ROOT / "dealership"
@@ -899,21 +906,46 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
         elif game in ("gran-turismo-4", "midnight-club-3-remix", "ford-racing-2"):
             node_buckets[0] = _recompute_welded_body_normals(node_buckets[0], crease_deg=42.0)
 
-    # Re-center wheel nodes (1..=4) around their exact geometric axle center (`pivot`)!
+    # Re-center wheel nodes (1..=4) around their exact geometric axle center (`pivot`),
+    # optionally upgrading legacy non-MCLA 4-wheel cars with parametric 3D rims/tires/rotors & calipers (5..=8).
+    use_parametric_wheels = (
+        bool(job.get("parametric_wheels", True))
+        and game != "midnight-club-los-angeles"
+        and all(node_buckets[k] for k in (1, 2, 3, 4))
+    )
+    car_name = str(job.get("name", ""))
+    car_year = job.get("year")
+    wheel_style = select_wheel_style(car_id, car_name, car_year)
+
     final_verts = bytearray()
     final_indices: list[int] = []
     final_nodes: list[tuple[int, int, int, float, float, float]] = []
     pack_v = struct.Struct("<3f3f2f4B2If").pack
+    caliper_nodes: list[tuple[int, list, tuple[float, float, float]]] = []
 
     for node_id in (0, 1, 2, 3, 4):
         prims = node_buckets[node_id]
         if not prims:
             continue
+        already_centered = False
         if node_id in (1, 2, 3, 4):
             xs = [p[0] for pr in prims for p in pr[0]]
             ys = [p[1] for pr in prims for p in pr[0]]
             zs = [p[2] for pr in prims for p in pr[0]]
             piv = (0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (min(zs) + max(zs)))
+            if use_parametric_wheels:
+                centered_raw = [
+                    ([(p[0] - piv[0], p[1] - piv[1], p[2] - piv[2]) for p in pr[0]], *pr[1:])
+                    for pr in prims
+                ]
+                raw_r, raw_w = measure_wheel_bounds(centered_raw)
+                safe_r, safe_w = clamp_wheel_for_arch(piv, raw_r, raw_w, node_buckets[0])
+                if safe_r < raw_r:
+                    piv = (piv[0], max(safe_r, piv[1] - (raw_r - safe_r)), piv[2])
+                prims, cal_prims = generate_wheel_assembly(node_id, safe_r, safe_w, wheel_style)
+                already_centered = True
+                if cal_prims:
+                    caliper_nodes.append((node_id + 4, cal_prims, piv))
         else:
             piv = (0.0, 0.0, 0.0)
 
@@ -938,7 +970,10 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
                         if out_vi is None:
                             out_vi = len(final_verts) // 48
                             vert_cache[ckey] = out_vi
-                            px, py, pz = s_pos[vi][0] - piv[0], s_pos[vi][1] - piv[1], s_pos[vi][2] - piv[2]
+                            if already_centered:
+                                px, py, pz = s_pos[vi]
+                            else:
+                                px, py, pz = s_pos[vi][0] - piv[0], s_pos[vi][1] - piv[1], s_pos[vi][2] - piv[2]
                             nx, ny, nz = w_nrm[vi]
                             final_verts += pack_v(
                                 px, py, pz,
@@ -953,7 +988,10 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
             else:
                 v_base = len(final_verts) // 48
                 for j in range(len(s_pos)):
-                    px, py, pz = s_pos[j][0] - piv[0], s_pos[j][1] - piv[1], s_pos[j][2] - piv[2]
+                    if already_centered:
+                        px, py, pz = s_pos[j]
+                    else:
+                        px, py, pz = s_pos[j][0] - piv[0], s_pos[j][1] - piv[1], s_pos[j][2] - piv[2]
                     nx, ny, nz = w_nrm[j]
                     u, v = w_uv[j]
                     final_verts += pack_v(
@@ -969,6 +1007,28 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
                     final_indices.append(v_base + ix)
 
         final_nodes.append((node_id, first_idx, len(final_indices) - first_idx, piv[0], piv[1], piv[2]))
+
+    # Emit stationary brake caliper nodes (`5..=8`) sharing each wheel's exact axle pivot
+    for cal_nid, cal_prims, piv in caliper_nodes:
+        first_idx = len(final_indices)
+        for s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, _img_idx, clearcoat in cal_prims:
+            v_base = len(final_verts) // 48
+            for j in range(len(s_pos)):
+                px, py, pz = s_pos[j]
+                nx, ny, nz = w_nrm[j]
+                u, v = w_uv[j]
+                final_verts += pack_v(
+                    px, py, pz,
+                    nx, ny, nz,
+                    u, v,
+                    rgba8[0], rgba8[1], rgba8[2], rgba8[3],
+                    mat_kind,
+                    0xFFFFFFFF,
+                    clearcoat,
+                )
+            for ix in idx_raw:
+                final_indices.append(v_base + ix)
+        final_nodes.append((cal_nid, first_idx, len(final_indices) - first_idx, piv[0], piv[1], piv[2]))
 
     v_count = len(final_verts) // 48
     i_count = len(final_indices)
@@ -996,6 +1056,7 @@ def build_jobs(
     hero_only: bool,
     force: bool,
     twins_path: pathlib.Path | None = None,
+    parametric_wheels: bool = True,
 ) -> list[dict[str, Any]]:
     fr_cat = json.loads(FRANKENRACE_CATALOG.read_text())
     twin_wb_by_id: dict[str, float] = {}
@@ -1050,11 +1111,14 @@ def build_jobs(
         jobs.append({
             "id": cid,
             "game": c["game"],
+            "name": c.get("name", ""),
+            "year": c.get("year"),
             "glb": str(glb),
             "out": str(out_p),
             "length_m": c.get("length_m", 4.4),
             "target_wheelbase_m": twin_wb_by_id.get(cid),
             "accent_hex": c.get("accent_hex", "#cc242a"),
+            "parametric_wheels": parametric_wheels,
         })
     return jobs
 
@@ -1065,13 +1129,14 @@ def main() -> None:
     ap.add_argument("--all", action="store_true", help="Export all 1,262 vehicles")
     ap.add_argument("--only", nargs="*", help="Specific car IDs to export")
     ap.add_argument("--twins", type=pathlib.Path, help="Optional canonical_twins.json for uniform wheelbase scaling")
+    ap.add_argument("--no-parametric-wheels", action="store_true", help="Keep original low-poly wheel geometry")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
     only_ids = set(args.only) if args.only else None
     hero_only = args.hero or (not args.all and only_ids is None)
-    jobs = build_jobs(only_ids, hero_only, args.force, args.twins)
+    jobs = build_jobs(only_ids, hero_only, args.force, args.twins, parametric_wheels=not args.no_parametric_wheels)
     if not jobs:
         print("Nothing to export (all requested .fr3d cars already up to date).")
         return
