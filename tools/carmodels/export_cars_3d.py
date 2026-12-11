@@ -234,11 +234,14 @@ def classify_material(
     emissive: tuple[float, float, float],
     game: str,
     source_shader: str = "",
+    shader_category: str = "",
+    tex_avg_rgba: tuple[int, int, int, int] | None = None,
 ) -> tuple[int, float] | None:
     """Returns `(material_kind, clearcoat)` or `None` to skip (`drop_shadow`, transparent lamp covers, zero-alpha placeholders)."""
     lo = mat_name.lower()
     nlo = node_name.lower()
     ss = source_shader.lower()
+    sc = shader_category.lower()
     base_rgb = (base_rgba[0], base_rgba[1], base_rgba[2])
     base_alpha = base_rgba[3]
 
@@ -282,15 +285,75 @@ def classify_material(
         # Textured interior, trim, grill, engine bay, rim badges, bump-spec details
         return (MAT_LIVERY if has_tex else MAT_TRIM, 0.18 if node_id == 0 else 0.35)
 
-    # Midnight Club 3: skip semi-transparent `colored_glass` outer lamp lens covers that otherwise black out emissive lamps
+    # Midnight Club 3: honor `extras.shader_category` from native PS2 materials
+    if game == "midnight-club-3-remix" and sc:
+        if sc == "drop_shadow":
+            return None
+        if (
+            sc == "colored_glass"
+            and alpha_mode == "BLEND"
+            and base_alpha < 0.60
+            and any(k in nlo for k in ("hl_glass", "tl_glass", "lense", "lens", "hlight", "tlight"))
+        ):
+            return None
+        if sc == "carpaint":
+            return (MAT_LIVERY, 0.96) if has_tex else (MAT_PAINT, 0.96)
+        if sc in ("car_window", "colored_glass"):
+            return (MAT_GLASS, 1.0)
+        if sc == "rubber":
+            return (MAT_LIVERY, 0.0) if has_tex else (MAT_RUBBER, 0.0)
+        if sc in ("black_matte", "carbon_fiber", "aa_trim"):
+            return (MAT_LIVERY, 0.18) if has_tex else (MAT_TRIM, 0.22)
+        if sc in ("chrome", "aa_chrome", "masked_chrome"):
+            if node_id in (1, 2, 3, 4):
+                return (MAT_LIVERY, 0.60) if has_tex else (MAT_ALLOY, 0.65)
+            return (MAT_LIVERY, 0.65) if has_tex else (MAT_CHROME, 0.60)
+        if sc == "emissive_headlight":
+            return (MAT_LIVERY, 0.85) if has_tex else (MAT_HEADLAMP, 1.0)
+        if sc in ("emissive_taillight", "emissive_brakelight", "emissive_thirdbrakelight"):
+            # Textured bumper/fender markers reuse emissive_taillight on UV decals; preserve their texture
+            # unless the mesh node itself is a tail/brake lamp cluster or untextured.
+            is_marker_on_body = has_tex and (
+                alpha_mode == "MASK"
+                or any(k in nlo for k in ("bumf", "shell", "fender", "door", "hood"))
+            )
+            if is_marker_on_body and not any(k in nlo for k in ("_tl_", "taillight", "brakelight", "_tk_")):
+                return (MAT_LIVERY, 0.65)
+            return (MAT_TAILLAMP, 0.9)
+        if sc == "emissive_reverselight":
+            if has_tex and alpha_mode == "MASK":
+                return (MAT_LIVERY, 0.65)
+            return (MAT_REVERSE, 0.8)
+        if sc in ("lit_textured", "default_shiny", "licenseplate", "composite_material_wrapper", "material_wrapper"):
+            if "carpaint" in lo and not has_tex:
+                return (MAT_PAINT, 0.96)
+            if has_tex:
+                cc = 0.0 if (node_id in (1, 2, 3, 4) and ("tire" in lo or "tyre" in lo)) else (0.86 if node_id == 0 else 0.48)
+                return (MAT_LIVERY, cc)
+            if node_id in (1, 2, 3, 4):
+                lum = 0.3 * base_rgb[0] + 0.59 * base_rgb[1] + 0.11 * base_rgb[2]
+                return (MAT_RUBBER, 0.0) if lum < 0.22 else (MAT_ALLOY, 0.6)
+            return (MAT_PAINT, 0.92) if sc == "default_shiny" else (MAT_TRIM, 0.22)
+
+    # Midnight Club 3 fallback: skip semi-transparent `colored_glass` outer lamp lens covers that otherwise black out emissive lamps
     if (
         game == "midnight-club-3-remix"
         and alpha_mode == "BLEND"
         and base_alpha < 0.60
         and "glass" in lo
-        and any(k in nlo for k in ("lense", "lens", "hlight", "tlight"))
+        and any(k in nlo for k in ("hl_glass", "tl_glass", "lense", "lens", "hlight", "tlight"))
     ):
         return None
+
+    # Gran Turismo 4: `mat-1` + `BLEND` (and `mat1/MASK` sharing cyan glass textures) draws windows.
+    if game == "gran-turismo-4" and node_id == 0 and tex_avg_rgba is not None:
+        ar, ag, ab, _aa = tex_avg_rgba
+        is_cyan_glass = (ab >= ar + 22 and ag >= ar + 16 and ar < 65)
+        is_dark_glass = (alpha_mode == "BLEND" and "mat-1" in lo and max(ar, ag, ab) < 70)
+        if is_cyan_glass or is_dark_glass:
+            return (MAT_GLASS, 1.0)
+    elif game == "gran-turismo-4" and node_id == 0 and alpha_mode == "BLEND" and "mat-1" in lo:
+        return (MAT_GLASS, 1.0)
 
     # Ford Racing 2: untextured `Header untextured 0x...` materials encode tinted windows, clear lamp covers, and trim
     if game == "ford-racing-2" and not has_tex:
@@ -324,11 +387,17 @@ def classify_material(
         return (MAT_PAINT, 0.96)
     if has_tex:
         # Textured livery/panel/wheel: clearcoat high on body, zero on tires, satin on wheel rims
+        if game == "gran-turismo-4" and node_id == 0 and tex_avg_rgba is not None:
+            # GT4 Tex1 alpha (0..128) encodes reflection intensity on body panels
+            ref_a = min(1.0, max(0.28, tex_avg_rgba[3] / 128.0))
+            return (MAT_LIVERY, ref_a * 0.92)
         cc = 0.0 if (node_id in (1, 2, 3, 4) and ("tire" in lo or "tyre" in lo)) else (0.86 if node_id == 0 else 0.45)
         return (MAT_LIVERY, cc)
     if node_id in (1, 2, 3, 4):
         lum = 0.3 * base_rgb[0] + 0.59 * base_rgb[1] + 0.11 * base_rgb[2]
         return (MAT_RUBBER, 0.0) if lum < 0.22 else (MAT_ALLOY, 0.6)
+    if not has_tex and max(base_rgb) < 0.08:
+        return (MAT_TRIM, 0.15)
     if "carbon" in lo or "matte" in lo or "interior" in lo or "black" in lo or "trim" in lo:
         return (MAT_TRIM, 0.22)
     return (MAT_PAINT, 0.92)
@@ -390,14 +459,14 @@ def _paste_with_edge_bleed(atlas: Image.Image, im: Image.Image, x: int, y: int, 
     atlas.paste(Image.new("RGBA", (pad, pad), br), (x + w, y + h))
 
 
-def pack_texture_atlas(images: dict[int, Image.Image], max_dim: int = 1024) -> tuple[Image.Image | None, dict[int, tuple[float, float, float, float]]]:
-    """Packs per-car textures into one clean RGBA8 atlas with 4px edge-extruded gutter and returns UV rects `(u0, v0, du, dv)`."""
+def pack_texture_atlas(images: dict[int, Image.Image], max_dim: int = 2048) -> tuple[Image.Image | None, dict[int, tuple[float, float, float, float]]]:
+    """Packs per-car textures into one clean RGBA8 atlas with 8px edge-extruded gutter and returns UV rects `(u0, v0, du, dv)`."""
     if not images:
         return None, {}
-    pad = 4
-    # Cap individual tiles so huge 50-image GT4 cars fit comfortably into a crisp 1024^2 atlas with 4px bleed aprons
+    pad = 8
+    # Preserve full native tile resolution for 50-400+ image GT4 cars inside a 2048^2 atlas with 8px bleed aprons
     n = len(images)
-    cap = 500 if n <= 4 else (244 if n <= 16 else (120 if n <= 48 else 88))
+    cap = 1024 if n <= 4 else (512 if n <= 16 else (256 if n <= 48 else 160))
     items = []
     for img_idx, im in images.items():
         w, h = im.size
@@ -497,16 +566,16 @@ def _lin_to_srgb_u8(c: float) -> int:
     return int(round((c ** (1.0 / 2.2)) * 255.0))
 
 
-def _recompute_welded_body_normals(prims: list) -> list:
-    """Recomputes smooth area-weighted geometric normals welded across split CLUT primitives
-    and across the Z=0 centerline (55° crease threshold). Fixes GT1 PS1 centerline seams and
-    mismatched/inverted per-primitive normals on coplanar headlamp overlays."""
-    cos_crease = math.cos(math.radians(55.0))
-    # Map quantized 3D position -> list of (area_weighted_nx, ny, nz, unit_nx, ny, nz)
-    pos_faces: dict[tuple[int, int, int], list[tuple[float, float, float, float, float, float]]] = {}
+def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> list:
+    """Recomputes smooth area-weighted geometric normals welded across split primitives
+    and across the Z=0 centerline within `crease_deg`, deduplicating matching vertices so
+    indexed meshes stay compact instead of expanding into 3x triangle soup."""
+    cos_crease = math.cos(math.radians(crease_deg))
+    # Map (quantized 3D position, material_kind) -> list of (area_weighted_nx, ny, nz, unit_nx, ny, nz)
+    pos_faces: dict[tuple[int, int, int, int], list[tuple[float, float, float, float, float, float]]] = {}
     prim_tri_normals: list[list[tuple[float, float, float]]] = []
 
-    for s_pos, _w_nrm, _w_uv, idx_raw, _rgba8, _mk, _img, _cc in prims:
+    for s_pos, _w_nrm, _w_uv, idx_raw, _rgba8, mk, _img, _cc in prims:
         tri_ns: list[tuple[float, float, float]] = []
         for t in range(0, len(idx_raw) - 2, 3):
             a = s_pos[idx_raw[t]]
@@ -523,7 +592,7 @@ def _recompute_welded_body_normals(prims: list) -> list:
                 tri_ns.append((ux, uy, uz))
                 entry = (fx, fy, fz, ux, uy, uz)
                 for p in (a, b, c):
-                    key = (round(p[0] * 2000.0), round(p[1] * 2000.0), round(p[2] * 2000.0))
+                    key = (round(p[0] * 2000.0), round(p[1] * 2000.0), round(p[2] * 2000.0), mk)
                     pos_faces.setdefault(key, []).append(entry)
             else:
                 tri_ns.append((0.0, 1.0, 0.0))
@@ -536,12 +605,14 @@ def _recompute_welded_body_normals(prims: list) -> list:
         new_nrm = []
         new_uv = []
         new_idx = []
+        v_dedup: dict[tuple[int, int, int, int, int, int, int, int], int] = {}
         for t_i in range(0, len(idx_raw) - 2, 3):
             ux, uy, uz = tri_ns[t_i // 3]
             for corner in range(3):
                 vi = idx_raw[t_i + corner]
                 p = s_pos[vi]
-                key = (round(p[0] * 2000.0), round(p[1] * 2000.0), round(p[2] * 2000.0))
+                uv = w_uv[vi]
+                key = (round(p[0] * 2000.0), round(p[1] * 2000.0), round(p[2] * 2000.0), mk)
                 ax, ay, az = 0.0, 0.0, 0.0
                 for fx, fy, fz, oux, ouy, ouz in pos_faces.get(key, ()):
                     if ux * oux + uy * ouy + uz * ouz >= cos_crease:
@@ -550,10 +621,24 @@ def _recompute_welded_body_normals(prims: list) -> list:
                         az += fz
                 ln = math.sqrt(ax * ax + ay * ay + az * az)
                 wn = (ax / ln, ay / ln, az / ln) if ln > 1e-10 else (ux, uy, uz)
-                new_idx.append(len(new_pos))
-                new_pos.append(p)
-                new_nrm.append(wn)
-                new_uv.append(w_uv[vi])
+                dkey = (
+                    round(p[0] * 10000.0),
+                    round(p[1] * 10000.0),
+                    round(p[2] * 10000.0),
+                    round(wn[0] * 1024.0),
+                    round(wn[1] * 1024.0),
+                    round(wn[2] * 1024.0),
+                    round(uv[0] * 65536.0),
+                    round(uv[1] * 65536.0),
+                )
+                out_vi = v_dedup.get(dkey)
+                if out_vi is None:
+                    out_vi = len(new_pos)
+                    v_dedup[dkey] = out_vi
+                    new_pos.append(p)
+                    new_nrm.append(wn)
+                    new_uv.append(uv)
+                new_idx.append(out_vi)
         out_prims.append((new_pos, new_nrm, new_uv, new_idx, rgba8, mk, img, cc))
     return out_prims
 
@@ -607,8 +692,9 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     for r in roots:
         walk(r, mat4_identity(), "")
 
-    # Decode referenced images lazily
+    # Decode referenced images lazily + cache mean RGBA color for glass/Tex1 clearcoat heuristics
     decoded_imgs: dict[int, Image.Image] = {}
+    img_avg_rgba: dict[int, tuple[int, int, int, int]] = {}
 
     def load_image_idx(tex_idx: int) -> int | None:
         if tex_idx is None or tex_idx >= len(textures):
@@ -627,7 +713,10 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
         ln = bv["byteLength"]
         raw_img = bin_buf[off : off + ln]
         try:
-            decoded_imgs[img_idx] = Image.open(io.BytesIO(raw_img)).convert("RGBA")
+            rgba_im = Image.open(io.BytesIO(raw_img)).convert("RGBA")
+            decoded_imgs[img_idx] = rgba_im
+            tiny = rgba_im.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+            img_avg_rgba[img_idx] = (int(tiny[0]), int(tiny[1]), int(tiny[2]), int(tiny[3]))
             return img_idx
         except Exception:
             return None
@@ -685,8 +774,10 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
             alpha_mode = mat.get("alphaMode", "OPAQUE")
             emissive = tuple(mat.get("emissiveFactor", [0.0, 0.0, 0.0]))
             source_shader = str(mat.get("extras", {}).get("sourceShader", ""))
+            shader_category = str(mat.get("extras", {}).get("shader_category", ""))
             tex_ref = pbr.get("baseColorTexture", {}).get("index")
             img_idx = load_image_idx(tex_ref) if tex_ref is not None else None
+            tex_avg = img_avg_rgba.get(img_idx) if img_idx is not None else None
 
             mat_res = classify_material(
                 mat_name,
@@ -700,6 +791,8 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
                 emissive,
                 game,
                 source_shader,
+                shader_category,
+                tex_avg,
             )
             if mat_res is None:
                 continue
@@ -741,7 +834,7 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
                 else:
                     nb = 3 if cz < 0.0 else 4
 
-            # Encode `alpha_cutout` hint in vertex color alpha: 128 for glTF MASK/BLEND, 255 for OPAQUE
+            # Encode `alpha_cutout` hint in vertex color alpha: 128 for MASK/BLEND cutouts so transparent arch borders discard cleanly.
             v_alpha = 128 if alpha_mode in ("MASK", "BLEND") else 255
             if mat_kind == MAT_PAINT:
                 rgba8 = (accent_rgba[0], accent_rgba[1], accent_rgba[2], v_alpha)
@@ -799,9 +892,12 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
-    # Recompute smooth welded geometric normals for PS1 Gran Turismo bodies (eliminates Z=0 seam & headlamp glare boxes)
-    if game == "gran-turismo" and node_buckets[0]:
-        node_buckets[0] = _recompute_welded_body_normals(node_buckets[0])
+    # Recompute smooth welded geometric normals across split primitives for GT1 (55°), GT4/MC3/FR2 (42°)
+    if node_buckets[0]:
+        if game == "gran-turismo":
+            node_buckets[0] = _recompute_welded_body_normals(node_buckets[0], crease_deg=55.0)
+        elif game in ("gran-turismo-4", "midnight-club-3-remix", "ford-racing-2"):
+            node_buckets[0] = _recompute_welded_body_normals(node_buckets[0], crease_deg=42.0)
 
     # Re-center wheel nodes (1..=4) around their exact geometric axle center (`pivot`)!
     final_verts = bytearray()

@@ -8,7 +8,18 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from export_cars_3d import classify_node
+from PIL import Image
+
+from export_cars_3d import (
+    MAT_GLASS,
+    MAT_LIVERY,
+    MAT_PAINT,
+    MAT_TRIM,
+    _recompute_welded_body_normals,
+    classify_material,
+    classify_node,
+    pack_texture_atlas,
+)
 
 
 class TestWheelClassification(unittest.TestCase):
@@ -77,6 +88,101 @@ class TestWheelClassification(unittest.TestCase):
                         f"{slug} axle_mid_z_mismatch front={front_mid_z:+.2f} rear={rear_mid_z:+.2f}"
                     )
         self.assertEqual(failures, [], f"Corrupted wheel nodes found: {failures[:10]}")
+
+
+class TestMaterialClassification(unittest.TestCase):
+    def test_mc3_textured_bumper_marker_is_not_solid_taillamp(self):
+        res = classify_material(
+            "emissive_taillight",
+            "vroot_bumf_bumf_stk_sky02_bumf_stk_sky02_geo.mesh",
+            0,
+            True,
+            (1.0, 1.0, 1.0, 1.0),
+            0.0,
+            0.6,
+            "OPAQUE",
+            (0.0, 0.0, 0.0),
+            "midnight-club-3-remix",
+            shader_category="emissive_taillight",
+        )
+        self.assertIsNotNone(res)
+        self.assertEqual(res[0], MAT_LIVERY)
+
+    def test_gt4_cyan_mask_and_blend_window_map_to_glass(self):
+        for mat_name, am in (
+            ("body/set0/tex34/mat-1/BLEND/paint0", "BLEND"),
+            ("body/set0/tex34/mat1/MASK/paint0", "MASK"),
+        ):
+            res = classify_material(
+                mat_name,
+                "body",
+                0,
+                True,
+                (1.0, 1.0, 1.0, 1.0),
+                0.0,
+                0.7,
+                am,
+                (0.0, 0.0, 0.0),
+                "gran-turismo-4",
+                tex_avg_rgba=(16, 83, 106, 213),
+            )
+            self.assertEqual(res, (MAT_GLASS, 1.0))
+
+    def test_mc3_composite_wrapper_carpaint_stays_paint(self):
+        res = classify_material(
+            "carpaint",
+            "vroot_hd_hd_stk_sky02_hd.mesh",
+            0,
+            False,
+            (0.65, 0.65, 0.65, 1.0),
+            0.0,
+            0.6,
+            "OPAQUE",
+            (0.0, 0.0, 0.0),
+            "midnight-club-3-remix",
+            shader_category="composite_material_wrapper",
+        )
+        self.assertIsNotNone(res)
+        self.assertEqual(res[0], MAT_PAINT)
+
+    def test_gt1_black_untextured_maps_to_trim_not_paint(self):
+        res = classify_material(
+            "Native face RGB (0, 0, 0)",
+            "Native body LOD0",
+            0,
+            False,
+            (0.0, 0.0, 0.0, 1.0),
+            0.0,
+            0.7,
+            "OPAQUE",
+            (0.0, 0.0, 0.0),
+            "gran-turismo",
+        )
+        self.assertIsNotNone(res)
+        self.assertEqual(res[0], MAT_TRIM)
+        self.assertNotEqual(res[0], MAT_PAINT)
+
+
+class TestAtlasAndWelding(unittest.TestCase):
+    def test_pack_texture_atlas_preserves_gt4_tiles_above_88px(self):
+        # Simulate 50 GT4 tiles of 160x160: 2048x2048 atlas should preserve 160px tiles without 88px clamping.
+        imgs = {i: Image.new("RGBA", (160, 160), (20, 40, 80, 255)) for i in range(50)}
+        atlas, rects = pack_texture_atlas(imgs)
+        self.assertIsNotNone(atlas)
+        self.assertEqual(atlas.size, (2048, 2048))
+        self.assertEqual(len(rects), 50)
+        sample_du = rects[0][2] * atlas.size[0]
+        self.assertGreaterEqual(sample_du, 150.0)
+
+    def test_recompute_welded_body_normals_deduplicates_shared_vertices(self):
+        # Two coplanar triangles sharing edge (0..1) -> 4 deduplicated vertices (not 6-vert triangle soup).
+        pos = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)]
+        nrm = [(0.0, 1.0, 0.0)] * 4
+        uv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        idx = [0, 1, 2, 0, 2, 3]
+        out = _recompute_welded_body_normals([(pos, nrm, uv, idx, (255, 255, 255, 255), MAT_LIVERY, None, 0.86)])
+        self.assertEqual(len(out[0][0]), 4)
+        self.assertEqual(len(out[0][3]), 6)
 
 
 if __name__ == "__main__":
