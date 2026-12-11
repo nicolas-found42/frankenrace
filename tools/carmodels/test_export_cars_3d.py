@@ -212,6 +212,33 @@ class TestMaterialClassification(unittest.TestCase):
 
 
 class TestAtlasAndWelding(unittest.TestCase):
+    def test_atlas_never_wraps_a_tile_wider_than_a_shelf(self):
+        banner = Image.new("RGBA", (512, 64), (20, 40, 80, 255))
+        for limit in (256, 1024):
+            atlas, rects = pack_texture_atlas({0: banner}, max_dim=limit)
+            u, v, du, dv = rects[0]
+            self.assertLessEqual((u + du) * atlas.width, atlas.width - 8)
+            self.assertLessEqual((v + dv) * atlas.height, atlas.height - 8)
+            self.assertEqual(atlas.getpixel((int((u + du) * atlas.width), int(v * atlas.height))), banner.getpixel((0, 0)))
+
+    def test_atlas_packing_respects_budget_and_gutters(self):
+        imgs = {i: Image.new("RGBA", (40 + i, 10 + i), (i, 0, 0, 255)) for i in range(32)}
+        atlas, rects = pack_texture_atlas(imgs, max_dim=256)
+        self.assertEqual(set(rects), set(imgs))
+        self.assertEqual(atlas.size, (256, 256))
+        for i, (u, v, du, dv) in rects.items():
+            for x in (int(u * 256) - 8, int((u + du) * 256) + 8):
+                for y in (int(v * 256) - 8, int((v + dv) * 256) + 8):
+                    self.assertEqual(atlas.getpixel((x, y)), (i, 0, 0, 255))
+        self.assertEqual(pack_texture_atlas(imgs, max_dim=32), (None, {}))
+
+    def test_small_trim_tiles_do_not_force_door_downsampling(self):
+        imgs = {i: Image.new("RGBA", (32, 32)) for i in range(64)}
+        imgs[64] = Image.new("RGBA", (1024, 256))
+        atlas, rects = pack_texture_atlas(imgs)
+        self.assertEqual(rects[64][2] * atlas.width, 1023)
+        self.assertEqual(rects[0][2] * atlas.width, 31)
+
     def test_pack_texture_atlas_preserves_gt4_tiles_above_88px(self):
         # Simulate 50 GT4 tiles of 160x160: 2048x2048 atlas should preserve 160px tiles without 88px clamping.
         imgs = {i: Image.new("RGBA", (160, 160), (20, 40, 80, 255)) for i in range(50)}

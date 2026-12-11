@@ -482,60 +482,48 @@ def pack_texture_atlas(images: dict[int, Image.Image], max_dim: int = 2048) -> t
     if not images:
         return None, {}
     pad = 8
-    # Preserve full native tile resolution for 50-400+ image GT4 cars inside a 2048^2 atlas with 8px bleed aprons
-    n = len(images)
-    cap = 1024 if n <= 4 else (512 if n <= 16 else (256 if n <= 48 else 160))
-    items = []
-    for img_idx, im in images.items():
-        w, h = im.size
-        if w > cap or h > cap:
-            sc = min(cap / w, cap / h)
-            im = _resize_rgba_safe(im, (max(4, int(w * sc)), max(4, int(h * sc))))
-        else:
-            im = im.convert("RGBA")
-        items.append((img_idx, im))
-    # Shelf packing sorted by descending height; each tile reserves `pad` pixels on ALL 4 sides (2*pad between tiles)
-    items.sort(key=lambda kv: (-kv[1].size[1], -kv[1].size[0]))
-
-    def try_pack(atlas_sz: int):
+    # Plan with dimensions only. Lower the largest tiles first and resample
+    # once from the original so badges never shrink just because a car has many tiles.
+    def try_pack(atlas_sz: int, cap: int):
+        sizes = []
+        for img_idx, im in images.items():
+            scale = min(1.0, cap / max(im.size))
+            sizes.append((max(1, round(im.height * scale)), max(1, round(im.width * scale)), img_idx))
         x, y, row_h = pad, pad, 0
         rects = {}
-        for img_idx, im in items:
-            w, h = im.size
+        for h, w, img_idx in sorted(sizes, key=lambda item: item[:2], reverse=True):
+            if w + 2 * pad > atlas_sz:
+                return None
             if x + w + pad > atlas_sz:
                 x = pad
                 y += row_h + 2 * pad
                 row_h = 0
             if y + h + pad > atlas_sz:
                 return None
-            rects[img_idx] = (x, y, w, h, im)
+            rects[img_idx] = (x, y, w, h)
             x += w + 2 * pad
             row_h = max(row_h, h)
         return rects
 
-    atlas_sz = 256
-    placed = None
-    while atlas_sz <= max_dim:
-        placed = try_pack(atlas_sz)
+    cap = min(1024, max_dim - 2 * pad)
+    atlas_sz = min(256, max_dim)
+    while cap >= 4:
+        placed = try_pack(atlas_sz, cap)
         if placed is not None:
             break
-        atlas_sz *= 2
+        if atlas_sz < max_dim:
+            atlas_sz = min(atlas_sz * 2, max_dim)
+        else:
+            cap = int(cap * 0.75)
+    else:
+        return None, {}
 
-    if placed is None:
-        # Shrink items uniformly to guarantee fit inside max_dim
-        atlas_sz = max_dim
-        while placed is None:
-            items = [(i, _resize_rgba_safe(im, (max(4, int(im.size[0] * 0.75)), max(4, int(im.size[1] * 0.75))))) for i, im in items]
-            placed = try_pack(atlas_sz)
-            if all(im.size[0] <= 4 and im.size[1] <= 4 for _, im in items):
-                break
-        if placed is None:
-            return None, {}
-
-    # Transparent background (never pure white!) + dedicated 4px edge-pixel extrusion around every tile
     atlas = Image.new("RGBA", (atlas_sz, atlas_sz), (0, 0, 0, 0))
     uv_rects = {}
-    for img_idx, (x, y, w, h, im) in placed.items():
+    for img_idx, (x, y, w, h) in placed.items():
+        im = images[img_idx]
+        if im.size != (w, h):
+            im = _resize_rgba_safe(im, (w, h))
         _paste_with_edge_bleed(atlas, im, x, y, pad)
         # Half-texel inset avoids bilinear sampling across edge discontinuity
         u0 = (x + 0.5) / atlas_sz
