@@ -18,6 +18,7 @@ from export_cars_3d import (
     MAT_TRIM,
     REPO_ROOT,
     _fr2_livery_material,
+    _clamp_projected_uvs,
     _gt4_reflection_passes,
     _recompute_welded_body_normals,
     build_jobs,
@@ -155,6 +156,28 @@ class TestMaterialClassification(unittest.TestCase):
         base["name"] = "body/set0/tex53/mat1/OPAQUE/paint0"
         gltf["accessors"][1]["max"] = [0.8, 1.2, 1.18]
         self.assertEqual(_gt4_reflection_passes(gltf, mesh), set())
+
+    def test_gt4_teal_paint_keeps_arch_cutouts(self):
+        kind, _ = classify_material(
+            "body/set0/tex28/mat9/MASK/paint0", "body", 0, True,
+            (1, 1, 1, 1), 0, 0.7, "MASK", (0, 0, 0), "gran-turismo-4",
+            tex_avg_rgba=(10, 62, 66, 73),
+        )
+        self.assertEqual(kind, MAT_LIVERY)
+
+    def test_gt4_projected_banner_appears_only_once(self):
+        source = Image.new("RGBA", (17, 9), "navy")
+        source.putpixel((8, 4), (255, 255, 255, 255))
+        tile, coords = _clamp_projected_uvs(source, [(-1, -2), (0.5, 0.5), (1, 3)])
+        self.assertEqual(tile.size, (33, 41))
+        self.assertEqual(coords, [(0, 0), (0.75, 0.5), (1, 1)])
+        self.assertEqual(tile.getpixel((24, 20)), (255, 255, 255, 255))
+        self.assertEqual(tile.getpixel((24, 28)), source.getpixel((8, 8)))
+        self.assertEqual(tile.getpixel((0, 0)), source.getpixel((0, 0)))
+        for uv in ([], [(0, 0), (1, 1)]):
+            self.assertEqual(_clamp_projected_uvs(source, uv), (source, uv))
+        self.assertEqual(_clamp_projected_uvs(source, [(0, -200), (1, 0)]),
+                         (source, [(0, 0), (1, 0)]))
 
     def test_gt4_cyan_mask_and_blend_window_map_to_glass(self):
         for mat_name, am in (

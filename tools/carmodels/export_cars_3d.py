@@ -363,7 +363,9 @@ def classify_material(
     # non-glass `mat-1+vc/BLEND` overlays are coplanar PS2 glow passes that Z-fight opaque headlights.
     if game == "gran-turismo-4" and node_id == 0 and tex_avg_rgba is not None:
         ar, ag, ab, _aa = tex_avg_rgba
-        is_cyan_glass = (ab >= ar + 22 and ag >= ar + 16 and ar < 65)
+        # Teal bodywork uses the same palette. Keep its wheel-arch alpha mask.
+        window_pass = alpha_mode == "BLEND" or "/mat1/mask/" in lo
+        is_cyan_glass = window_pass and ab >= ar + 22 and ag >= ar + 16 and ar < 65
         is_dark_glass = (alpha_mode == "BLEND" and "mat-1" in lo and max(ar, ag, ab) < 70)
         if is_cyan_glass or is_dark_glass:
             return (MAT_GLASS, 1.0)
@@ -749,6 +751,36 @@ def _fr2_livery_material(
     return default
 
 
+def _clamp_projected_uvs(
+    image: Image.Image, uv: list[tuple[float, float]]
+) -> tuple[Image.Image, list[tuple[float, float]]]:
+    """Bake CLAMP_TO_EDGE into an atlas tile without folding or stretching triangles."""
+    if not uv:
+        return image, uv
+    w, h = image.size
+    us, vs = zip(*uv)
+    left, right = max(0, math.ceil(-min(us) * (w - 1))), max(0, math.ceil((max(us) - 1) * (w - 1)))
+    top, bottom = max(0, math.ceil(-min(vs) * (h - 1))), max(0, math.ceil((max(vs) - 1) * (h - 1)))
+    width, height = w + left + right, h + top + bottom
+    if max(left, right, top, bottom) == 0:
+        return image, uv
+    if max(width, height) > 1024 or max(left, right, top, bottom) <= 1:
+        return image, [(min(1, max(0, u)), min(1, max(0, v))) for u, v in uv]
+    tile = Image.new("RGBA", (width, height))
+    tile.paste(image, (left, top))
+    # Extend rows first so the new columns also include the four corners.
+    for y, start, count in ((0, 0, top), (h - 1, top + h, bottom)):
+        if count:
+            row = image.crop((0, y, w, y + 1))
+            tile.paste(row.resize((w, count), Image.Resampling.NEAREST), (left, start))
+    for x, start, count in ((left, 0, left), (left + w - 1, left + w, right)):
+        if count:
+            column = tile.crop((x, 0, x + 1, height))
+            tile.paste(column.resize((count, height), Image.Resampling.NEAREST), (start, 0))
+    return tile, [((u * (w - 1) + left) / max(1, width - 1),
+                   (v * (h - 1) + top) / max(1, height - 1)) for u, v in uv]
+
+
 def _gt4_reflection_passes(gltf: dict, mesh: dict) -> set[int]:
     """The paired BLEND pass carries environment masks, not visible window colors."""
     opaque = set()
@@ -958,6 +990,25 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             else:
                 w_nrm = [(0.0, 1.0, 0.0)] * len(w_pos)
             w_uv = [(float(u[0]), float(u[1])) for u in uv_raw] if uv_raw else [(0.0, 0.0)] * len(w_pos)
+
+            if game == "gran-turismo-4" and node_bucket == 0 and img_idx is not None and w_pos:
+                # A second environment pass can cover multiple cabin panes
+                # and pillars, so its bounds need not match a single base mesh.
+                low = min(p[1] for p in w_pos)
+                high = max(p[1] for p in w_pos)
+                if (low > 0.5 and high - low > 0.24 and alpha_mode == "BLEND"
+                        and mat_name.endswith("/mat-1/BLEND/paint0")):
+                    mat_kind, clearcoat = MAT_GLASS, 1.0
+                if mat_kind == MAT_LIVERY and alpha_mode != "BLEND":
+                    sampler_idx = textures[tex_ref].get("sampler")
+                    samplers = gltf.get("samplers", [])
+                    valid = sampler_idx is not None and 0 <= sampler_idx < len(samplers)
+                    sampler = samplers[sampler_idx] if valid else {}
+                    if sampler.get("wrapT") == 33071 and sampler.get("wrapS") == 33071:
+                        image, w_uv = _clamp_projected_uvs(decoded_imgs[img_idx], w_uv)
+                        if image is not decoded_imgs[img_idx]:
+                            img_idx = len(images_meta) + len(decoded_imgs)
+                            decoded_imgs[img_idx] = image
 
             # Skip flat ground shadow quads even if unnamed (all Y near 0 & huge flat area)
             ys = [p[1] for p in w_pos]
@@ -1271,11 +1322,17 @@ def _finalize_pair(pair: tuple[dict[str, Any], list[tuple] | None]) -> tuple[str
     return finalize_car_data(pair[0], pair[1])
 
 
+def _refine_body(game: str) -> bool:
+    # Subdivision welds coplanar decals to the shell on layered GT4 models.
+    # Preserve their original topology and smooth the split normals instead.
+    return game not in ("midnight-club-los-angeles", "gran-turismo-4")
+
+
 def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     prep = prepare_car_data(job)
     refined = None
     glb_game = job.get("glb_game", job["game"])
-    if prep.get("ok") and job.get("refine_geometry", False) and glb_game != "midnight-club-los-angeles":
+    if prep.get("ok") and job.get("refine_geometry", False) and _refine_body(glb_game):
         ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
         if ext_prims:
             res = refine_bodies_batch([(glb_game, ext_prims)], workers=1)
@@ -1405,7 +1462,7 @@ def main() -> None:
             refine_items: list[tuple[str, list[tuple]]] = []
             for idx, prep in enumerate(preps):
                 glb_game = prep["job"].get("glb_game", prep["job"]["game"]) if prep.get("ok") else ""
-                if prep.get("ok") and glb_game != "midnight-club-los-angeles" and prep["node_buckets"][0]:
+                if prep.get("ok") and _refine_body(glb_game) and prep["node_buckets"][0]:
                     ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
                     if ext_prims:
                         refine_indices.append(idx)
