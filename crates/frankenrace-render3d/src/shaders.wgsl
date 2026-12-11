@@ -939,7 +939,12 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     // The lacquer reflects a fraction of the environment before it reaches the base.
     let indirect_specular = env_base * fres * (1.0 - roughness * 0.82) * ao * env_shadow_scale;
     let painted = in.mat_kind == 0u || (in.mat_kind == 11u && clearcoat > 0.65);
-    let coat = cc_fres * select(0.24, 0.72, painted);
+    // Strict cutout liveries combine paint with pre-shaded glass on the
+    // same palette sheet. Avoid a second bright sky reflection on dark areas.
+    let palette_mask = in.mat_kind == 11u && in.color.a < 0.35;
+    let value = max(albedo.r, max(albedo.g, albedo.b));
+    let coat_gain = select(1.0, smoothstep(0.015, 0.15, value), palette_mask);
+    let coat = cc_fres * select(0.24, 0.24 + 0.48 * coat_gain, painted);
     lit += (indirect_diffuse + indirect_specular) * (1.0 - coat)
          + env_coat * coat * env_shadow_scale;
 
