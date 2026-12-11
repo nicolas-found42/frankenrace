@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Regression tests for FR3DCAR1 wheel classification and baked wheel geometry."""
+"""Regression tests for car exports, visual donors and baked geometry."""
 
 import glob
+import json
 import math
 import os
 import struct
 import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image, ImageDraw
@@ -444,8 +448,6 @@ class TestBlenderRefinement(unittest.TestCase):
         )
 
     def test_finalize_car_data_keeps_trim_untouched(self):
-        import tempfile
-
         ext_orig = (
             [(-1.0, 0.2, -0.5), (1.0, 0.2, -0.5), (0.0, 0.9, 0.5)],
             [(0.0, 1.0, 0.0)] * 3,
@@ -493,19 +495,38 @@ class TestBlenderRefinement(unittest.TestCase):
 class TestCanonicalTwinDonors(unittest.TestCase):
     def test_build_jobs_selects_visual_donor_and_respects_livery_flag(self):
         twins_path = REPO_ROOT / "assets/cars/canonical_twins.json"
-        if not twins_path.is_file():
-            self.skipTest("canonical_twins.json not present")
         only = {
             "gran-turismo-4/gt4_niss0046",
             "gran-turismo/gt_simulation_hnsxn",
             "gran-turismo/gt_simulation_c_30n",
         }
-        jobs = {
-            j["id"]: j
-            for j in build_jobs(only, hero_only=False, force=True, twins_path=twins_path)
-        }
-        if not jobs:
-            self.skipTest("dealership GLBs not available")
+        # Job selection needs real paths, but never decodes the GLBs. Keep the
+        # tracked catalog and twin rules, replacing only the external dealership.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = root / "cars.json"
+            models = []
+            for car_id in sorted(only | {
+                "midnight-club-los-angeles/mcla_vp_nsn_skyline_99",
+                "gran-turismo-4/gt4_acra0003",
+                "gran-turismo-4/gt4_chev0005",
+            }):
+                game, code = car_id.split("/")
+                glb = f"{code}.glb"
+                (root / glb).touch()
+                models.append({"game": game, "code": code, "model": {"source": {"glb": glb}}})
+            catalog.write_text(json.dumps(models))
+            with patch.multiple("export_cars_3d", DEALERSHIP_DIR=root, DEALERSHIP_CARS_JSON=catalog):
+                jobs = {
+                    j["id"]: j
+                    for j in build_jobs(only, hero_only=False, force=True, twins_path=twins_path)
+                }
+                self.assertEqual(set(jobs), only)
+                (root / "gt4_acra0003.glb").unlink()
+                nsx = "gran-turismo/gt_simulation_hnsxn"
+                (fallback,) = build_jobs({nsx}, hero_only=False, force=True, twins_path=twins_path)
+                self.assertEqual(fallback["visual_donor_id"], nsx)
+                self.assertEqual(Path(fallback["glb"]), root / "gt_simulation_hnsxn.glb")
         # GT4 Skyline R34 borrows MCLA donor GLB while scaling to GT4 canonical wheelbase
         j_r34 = jobs["gran-turismo-4/gt4_niss0046"]
         self.assertEqual(j_r34["glb_game"], "midnight-club-los-angeles")
@@ -556,8 +577,6 @@ class TestPbrMapsAndTangents(unittest.TestCase):
         self.assertEqual(orm_f.getpixel((32, 32))[:3], (255, 128, 0))
 
     def test_compute_tangents_and_fr3dcar2_serialization(self):
-        import tempfile
-
         pos = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)]
         nrm = [(0.0, 1.0, 0.0)] * 4
         uv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
