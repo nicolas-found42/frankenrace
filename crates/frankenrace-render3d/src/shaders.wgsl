@@ -816,7 +816,7 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             clearcoat = max(clearcoat, 0.96);
         }
         case 1u: { // Tinted Windshield / Window Glass
-            albedo = vec3<f32>(0.014, 0.022, 0.034);
+            albedo = vec3<f32>(0.007, 0.010, 0.012);
             metallic = 0.05;
             roughness = 0.04;
             clearcoat = 1.0;
@@ -924,7 +924,7 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     let env_shadow_scale = mix(0.46, 1.0, shadow);
     let hemi = n_base.y * 0.5 + 0.5;
     let amb = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, hemi);
-    lit += albedo * amb * (1.0 - metallic * 0.65) * 0.52 * ao * mix(0.62, 1.0, shadow);
+    let indirect_diffuse = albedo * amb * (1.0 - metallic * 0.65) * 0.52 * ao * mix(0.62, 1.0, shadow);
 
     // Dual-normal IBL: smooth clearcoat lacquer over normal-mapped/flake base metal
     let refl_base = reflect(-v, n_base);
@@ -936,7 +936,12 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     let cc_fres = (0.04 + 0.96 * pow(1.0 - ndv_coat, 5.0)) * clearcoat;
     let env_base = sample_env_ibl(refl_base, roughness);
     let env_coat = sample_env_ibl(refl_coat, 0.04);
-    lit += (env_base * fres * (1.0 - roughness * 0.82) * ao + env_coat * vec3<f32>(cc_fres * 0.24)) * env_shadow_scale;
+    // The lacquer reflects a fraction of the environment before it reaches the base.
+    let indirect_specular = env_base * fres * (1.0 - roughness * 0.82) * ao * env_shadow_scale;
+    let painted = in.mat_kind == 0u || (in.mat_kind == 11u && clearcoat > 0.65);
+    let coat = cc_fres * select(0.24, 0.72, painted);
+    lit += (indirect_diffuse + indirect_specular) * (1.0 - coat)
+         + env_coat * coat * env_shadow_scale;
 
     lit += eval_dynamic_lights(in.world_pos, n_base, v, albedo, metallic, roughness, clearcoat);
     lit += emissive;
