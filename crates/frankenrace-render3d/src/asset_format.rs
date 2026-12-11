@@ -10,6 +10,7 @@ use bytemuck::{Pod, Zeroable};
 
 pub const WORLD_MAGIC: &[u8; 8] = b"FR3DWLD1";
 pub const CAR_MAGIC: &[u8; 8] = b"FR3DCAR1";
+pub const CAR_MAGIC_V2: &[u8; 8] = b"FR3DCAR2";
 
 /// Standard PBR world vertex (44 bytes, tightly packed).
 #[repr(C)]
@@ -81,7 +82,19 @@ pub struct BakedWorld3d {
     pub lighting_anchors: [[f32; 3]; 3],
 }
 
-/// Vehicle vertex (48 bytes): body & wheels share one vertex format.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Pod, Zeroable)]
+struct CarVertexV1 {
+    pos: [f32; 3],
+    normal: [f32; 3],
+    uv: [f32; 2],
+    color: [u8; 4],
+    material_kind: u32,
+    tex_idx: u32,
+    clearcoat: f32,
+}
+
+/// Vehicle vertex (64 bytes): body & wheels share one vertex format (`FR3DCAR2` + upconverted `FR3DCAR1`).
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
 pub struct CarVertex {
@@ -99,6 +112,8 @@ pub struct CarVertex {
     pub tex_idx: u32,
     /// Extra per-vertex clearcoat/reflection mask (`0.0..=1.0`, from GT4 `kind=2` / `Tex1` alpha).
     pub clearcoat: f32,
+    /// MikkTSpace/Lengyel tangent (`xyz`) + bitangent sign (`w`: `+1.0` or `-1.0`).
+    pub tangent: [f32; 4],
 }
 
 /// 5-node (plus optional active wing / calipers) vehicle mesh hierarchy.
@@ -239,16 +254,40 @@ impl BakedCar3d {
     }
 
     pub fn from_bytes(data: &[u8]) -> Result<Self, String> {
-        if data.len() < 8 || &data[0..8] != CAR_MAGIC {
-            return Err("invalid FR3DCAR1 magic".into());
+        if data.len() < 8 {
+            return Err("invalid FR3DCAR1/FR3DCAR2 magic".into());
         }
+        let magic = &data[0..8];
+        let is_v2 = if magic == CAR_MAGIC {
+            false
+        } else if magic == CAR_MAGIC_V2 {
+            true
+        } else {
+            return Err("invalid FR3DCAR1/FR3DCAR2 magic".into());
+        };
         let mut off = 8;
         let v_count = read_u32(data, &mut off)? as usize;
         let i_count = read_u32(data, &mut off)? as usize;
         let n_count = read_u32(data, &mut off)? as usize;
         let t_count = read_u32(data, &mut off)? as usize;
 
-        let vertices = read_pod_vec::<CarVertex>(data, &mut off, v_count)?;
+        let vertices = if is_v2 {
+            read_pod_vec::<CarVertex>(data, &mut off, v_count)?
+        } else {
+            read_pod_vec::<CarVertexV1>(data, &mut off, v_count)?
+                .into_iter()
+                .map(|v| CarVertex {
+                    pos: v.pos,
+                    normal: v.normal,
+                    uv: v.uv,
+                    color: v.color,
+                    material_kind: v.material_kind,
+                    tex_idx: v.tex_idx,
+                    clearcoat: v.clearcoat,
+                    tangent: [1.0, 0.0, 0.0, 1.0],
+                })
+                .collect()
+        };
         let indices = read_pod_vec::<u32>(data, &mut off, i_count)?;
         let nodes = read_pod_vec::<CarNodeRange>(data, &mut off, n_count)?;
         let textures = read_textures(data, &mut off, t_count)?;
@@ -259,5 +298,65 @@ impl BakedCar3d {
             nodes,
             textures,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fr3dcar1_upconverts_with_default_tangent() {
+        let v1 = CarVertexV1 {
+            pos: [1.0, 2.0, 3.0],
+            normal: [0.0, 1.0, 0.0],
+            uv: [0.25, 0.75],
+            color: [200, 100, 50, 255],
+            material_kind: 11,
+            tex_idx: 0,
+            clearcoat: 0.9,
+        };
+        let mut bytes = Vec::from(*CAR_MAGIC);
+        bytes.extend_from_slice(&1u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes.extend_from_slice(bytemuck::bytes_of(&v1));
+
+        let car = BakedCar3d::from_bytes(&bytes).expect("parse v1");
+        assert_eq!(car.vertices.len(), 1);
+        assert_eq!(car.vertices[0].tangent, [1.0, 0.0, 0.0, 1.0]);
+        assert_eq!(car.vertices[0].pos, [1.0, 2.0, 3.0]);
+    }
+
+    #[test]
+    fn fr3dcar2_preserves_tangent_and_three_pbr_textures() {
+        let v2 = CarVertex {
+            pos: [0.5, 1.0, -0.5],
+            normal: [0.0, 1.0, 0.0],
+            uv: [0.1, 0.2],
+            color: [255, 255, 255, 255],
+            material_kind: 11,
+            tex_idx: 0,
+            clearcoat: 0.85,
+            tangent: [0.0, 0.0, 1.0, -1.0],
+        };
+        let mut bytes = Vec::from(*CAR_MAGIC_V2);
+        bytes.extend_from_slice(&1u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes.extend_from_slice(&3u32.to_le_bytes());
+        bytes.extend_from_slice(bytemuck::bytes_of(&v2));
+        for px in [[255u8, 0, 0, 255], [128, 128, 255, 255], [255, 128, 0, 255]] {
+            bytes.extend_from_slice(&1u32.to_le_bytes());
+            bytes.extend_from_slice(&1u32.to_le_bytes());
+            bytes.extend_from_slice(&px);
+        }
+
+        let car = BakedCar3d::from_bytes(&bytes).expect("parse v2");
+        assert_eq!(std::mem::size_of::<CarVertex>(), 64);
+        assert_eq!(car.vertices[0].tangent, [0.0, 0.0, 1.0, -1.0]);
+        assert_eq!(car.textures.len(), 3);
+        assert_eq!(car.textures[1].rgba, vec![128, 128, 255, 255]);
     }
 }

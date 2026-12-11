@@ -147,11 +147,15 @@ pub struct Renderer3d {
     pub last_camera: crate::Camera3dState,
 
     albedo_bgl: wgpu::BindGroupLayout,
+    car_tex_bgl: wgpu::BindGroupLayout,
     fx_depth_bgl: wgpu::BindGroupLayout,
     post_bgl: wgpu::BindGroupLayout,
     albedo_sampler: wgpu::Sampler,
     linear_sampler: wgpu::Sampler,
     default_white_bg: wgpu::BindGroup,
+    default_car_tex_bg: wgpu::BindGroup,
+    flat_normal_view: wgpu::TextureView,
+    neutral_orm_view: wgpu::TextureView,
 
     frame_buf: wgpu::Buffer,
     frame_bg: wgpu::BindGroup,
@@ -224,6 +228,7 @@ fn car_vertex_layout() -> wgpu::VertexBufferLayout<'static> {
         wgpu::VertexAttribute { offset: 36, shader_location: 4, format: wgpu::VertexFormat::Uint32 },
         wgpu::VertexAttribute { offset: 40, shader_location: 5, format: wgpu::VertexFormat::Uint32 },
         wgpu::VertexAttribute { offset: 44, shader_location: 6, format: wgpu::VertexFormat::Float32 },
+        wgpu::VertexAttribute { offset: 48, shader_location: 7, format: wgpu::VertexFormat::Float32x4 },
     ];
     wgpu::VertexBufferLayout {
         array_stride: std::mem::size_of::<CarVertex>() as u64,
@@ -419,6 +424,42 @@ impl Renderer3d {
             },
         );
         let white_view = white_tex.create_view(&wgpu::TextureViewDescriptor::default());
+        let white_srgb_tex = Self::upload_texture_ex(
+            &device,
+            &queue,
+            &BakedTexture {
+                width: 1,
+                height: 1,
+                rgba: vec![255, 255, 255, 255],
+            },
+            true,
+            false,
+        );
+        let white_srgb_view = white_srgb_tex.create_view(&wgpu::TextureViewDescriptor::default());
+        let flat_normal_tex = Self::upload_texture_ex(
+            &device,
+            &queue,
+            &BakedTexture {
+                width: 1,
+                height: 1,
+                rgba: vec![128, 128, 255, 255],
+            },
+            false,
+            true,
+        );
+        let flat_normal_view = flat_normal_tex.create_view(&wgpu::TextureViewDescriptor::default());
+        let neutral_orm_tex = Self::upload_texture_ex(
+            &device,
+            &queue,
+            &BakedTexture {
+                width: 1,
+                height: 1,
+                rgba: vec![255, 128, 0, 255],
+            },
+            false,
+            false,
+        );
+        let neutral_orm_view = neutral_orm_tex.create_view(&wgpu::TextureViewDescriptor::default());
         let wet_view_ref = wet_gpu.as_ref().map_or(&white_view, |w| &w.output_view);
 
         // Group 0 (Main Scene): FrameUniforms + CSM Shadow Array + Wet Surface + Live Env Cubemap
@@ -565,6 +606,59 @@ impl Renderer3d {
             ],
         });
 
+        // Group 1 (Cars): sRGB Albedo + Sampler + Normal Map + ORM Map
+        let car_tex_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("3d-car-tex-bgl"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 3,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+            ],
+        });
+        let default_car_tex_bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("3d-default-car-tex-bg"),
+            layout: &car_tex_bgl,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&white_srgb_view) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&albedo_sampler) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&flat_normal_view) },
+                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::TextureView(&neutral_orm_view) },
+            ],
+        });
+
         // Group 2: Dynamic Per-Car Draw Uniforms
         let car_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("3d-car-bgl"),
@@ -697,7 +791,7 @@ impl Renderer3d {
         });
         let car_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("3d-car-layout"),
-            bind_group_layouts: &[Some(&frame_bgl), Some(&albedo_bgl), Some(&car_bgl)],
+            bind_group_layouts: &[Some(&frame_bgl), Some(&car_tex_bgl), Some(&car_bgl)],
             immediate_size: 0,
         });
         let pass_only_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -712,7 +806,7 @@ impl Renderer3d {
         });
         let shadow_car_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("3d-shadow-car-layout"),
-            bind_group_layouts: &[Some(&pass_bgl), Some(&albedo_bgl), Some(&car_bgl)],
+            bind_group_layouts: &[Some(&pass_bgl), Some(&car_tex_bgl), Some(&car_bgl)],
             immediate_size: 0,
         });
         let post_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -1046,11 +1140,15 @@ impl Renderer3d {
             camera_rig: CameraRig3d::new(),
             last_camera: crate::Camera3dState::default(),
             albedo_bgl,
+            car_tex_bgl,
             fx_depth_bgl,
             post_bgl,
             albedo_sampler,
             linear_sampler,
             default_white_bg,
+            default_car_tex_bg,
+            flat_normal_view,
+            neutral_orm_view,
             frame_buf,
             frame_bg,
             pass_dyn_buf,
@@ -1100,9 +1198,44 @@ impl Renderer3d {
         queue: &wgpu::Queue,
         tex: &BakedTexture,
     ) -> wgpu::Texture {
+        Self::upload_texture_ex(device, queue, tex, false, false)
+    }
+
+    fn upload_texture_ex(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        tex: &BakedTexture,
+        srgb: bool,
+        is_normal: bool,
+    ) -> wgpu::Texture {
+        #[inline]
+        fn srgb_u8_to_lin(c: u8) -> f32 {
+            let s = f32::from(c) / 255.0;
+            if s <= 0.04045 {
+                s / 12.92
+            } else {
+                ((s + 0.055) / 1.055).powf(2.4)
+            }
+        }
+        #[inline]
+        fn lin_to_srgb_u8(v: f32) -> u8 {
+            let c = v.clamp(0.0, 1.0);
+            let s = if c <= 0.0031308 {
+                c * 12.92
+            } else {
+                1.055 * c.powf(1.0 / 2.4) - 0.055
+            };
+            (s * 255.0).round().clamp(0.0, 255.0) as u8
+        }
+
         let w = tex.width.max(1);
         let h = tex.height.max(1);
         let mip_count = (w.max(h).ilog2() + 1).max(1);
+        let format = if srgb {
+            wgpu::TextureFormat::Rgba8UnormSrgb
+        } else {
+            wgpu::TextureFormat::Rgba8Unorm
+        };
         let gpu_tex = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("3d-baked-tex"),
             size: wgpu::Extent3d {
@@ -1113,7 +1246,7 @@ impl Renderer3d {
             mip_level_count: mip_count,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
+            format,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
         });
@@ -1162,53 +1295,109 @@ impl Renderer3d {
                     let sx0 = (nx * 2).min(cur_w - 1);
                     let sx1 = (sx0 + 1).min(cur_w - 1);
                     let coords = [(sx0, sy0), (sx1, sy0), (sx0, sy1), (sx1, sy1)];
-                    let mut wr = 0u32;
-                    let mut wg = 0u32;
-                    let mut wb = 0u32;
-                    let mut wsum = 0u32;
-                    let mut pr = 0u32;
-                    let mut pg = 0u32;
-                    let mut pb = 0u32;
-                    let mut asum = 0u32;
-                    let mut amin = 255u8;
-                    let mut amax = 0u8;
-                    for (sx, sy) in coords {
-                        let off = ((sy * cur_w + sx) * 4) as usize;
-                        let r = u32::from(cur_rgba[off]);
-                        let g = u32::from(cur_rgba[off + 1]);
-                        let b = u32::from(cur_rgba[off + 2]);
-                        let a = cur_rgba[off + 3];
-                        let au = u32::from(a);
-                        pr += r;
-                        pg += g;
-                        pb += b;
-                        asum += au;
-                        amin = amin.min(a);
-                        amax = amax.max(a);
-                        if au > 0 {
-                            wr += r * au;
-                            wg += g * au;
-                            wb += b * au;
-                            wsum += au;
-                        }
-                    }
-                    let (r_out, g_out, b_out) = if let (Some(r), Some(g), Some(b)) =
-                        (wr.checked_div(wsum), wg.checked_div(wsum), wb.checked_div(wsum))
-                    {
-                        (r.min(255) as u8, g.min(255) as u8, b.min(255) as u8)
-                    } else {
-                        ((pr / 4) as u8, (pg / 4) as u8, (pb / 4) as u8)
-                    };
-                    let mut a_avg = (asum / 4) as f32;
-                    // Preserve thin alpha-cutout structure (e.g. chain-link fences) across mip levels
-                    if amin < 32 && amax > 200 {
-                        a_avg = (a_avg * 1.15).min(255.0);
-                    }
                     let dst = ((ny * next_w + nx) * 4) as usize;
-                    next_rgba[dst] = r_out;
-                    next_rgba[dst + 1] = g_out;
-                    next_rgba[dst + 2] = b_out;
-                    next_rgba[dst + 3] = a_avg.round().clamp(0.0, 255.0) as u8;
+                    if is_normal {
+                        let (mut nx_s, mut ny_s, mut nz_s) = (0.0f32, 0.0f32, 0.0f32);
+                        for (sx, sy) in coords {
+                            let off = ((sy * cur_w + sx) * 4) as usize;
+                            nx_s += f32::from(cur_rgba[off]) * (2.0 / 255.0) - 1.0;
+                            ny_s += f32::from(cur_rgba[off + 1]) * (2.0 / 255.0) - 1.0;
+                            nz_s += f32::from(cur_rgba[off + 2]) * (2.0 / 255.0) - 1.0;
+                        }
+                        let len = (nx_s * nx_s + ny_s * ny_s + nz_s * nz_s).sqrt();
+                        let (rx, ry, rz) = if len > 1e-4 {
+                            (nx_s / len, ny_s / len, nz_s / len)
+                        } else {
+                            (0.0, 0.0, 1.0)
+                        };
+                        next_rgba[dst] = ((rx * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next_rgba[dst + 1] = ((ry * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next_rgba[dst + 2] = ((rz * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next_rgba[dst + 3] = 255;
+                    } else if srgb {
+                        let (mut wr, mut wg, mut wb, mut wsum) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
+                        let (mut pr, mut pg, mut pb) = (0.0f32, 0.0f32, 0.0f32);
+                        let (mut asum, mut amin, mut amax) = (0u32, 255u8, 0u8);
+                        for (sx, sy) in coords {
+                            let off = ((sy * cur_w + sx) * 4) as usize;
+                            let r = srgb_u8_to_lin(cur_rgba[off]);
+                            let g = srgb_u8_to_lin(cur_rgba[off + 1]);
+                            let b = srgb_u8_to_lin(cur_rgba[off + 2]);
+                            let a = cur_rgba[off + 3];
+                            let af = f32::from(a) / 255.0;
+                            pr += r;
+                            pg += g;
+                            pb += b;
+                            asum += u32::from(a);
+                            amin = amin.min(a);
+                            amax = amax.max(a);
+                            if a > 0 {
+                                wr += r * af;
+                                wg += g * af;
+                                wb += b * af;
+                                wsum += af;
+                            }
+                        }
+                        let (lr, lg, lb) = if wsum > 1e-5 {
+                            (wr / wsum, wg / wsum, wb / wsum)
+                        } else {
+                            (pr * 0.25, pg * 0.25, pb * 0.25)
+                        };
+                        let mut a_avg = (asum / 4) as f32;
+                        if amin < 32 && amax > 200 {
+                            a_avg = (a_avg * 1.15).min(255.0);
+                        }
+                        next_rgba[dst] = lin_to_srgb_u8(lr);
+                        next_rgba[dst + 1] = lin_to_srgb_u8(lg);
+                        next_rgba[dst + 2] = lin_to_srgb_u8(lb);
+                        next_rgba[dst + 3] = a_avg.round().clamp(0.0, 255.0) as u8;
+                    } else {
+                        let mut wr = 0u32;
+                        let mut wg = 0u32;
+                        let mut wb = 0u32;
+                        let mut wsum = 0u32;
+                        let mut pr = 0u32;
+                        let mut pg = 0u32;
+                        let mut pb = 0u32;
+                        let mut asum = 0u32;
+                        let mut amin = 255u8;
+                        let mut amax = 0u8;
+                        for (sx, sy) in coords {
+                            let off = ((sy * cur_w + sx) * 4) as usize;
+                            let r = u32::from(cur_rgba[off]);
+                            let g = u32::from(cur_rgba[off + 1]);
+                            let b = u32::from(cur_rgba[off + 2]);
+                            let a = cur_rgba[off + 3];
+                            let au = u32::from(a);
+                            pr += r;
+                            pg += g;
+                            pb += b;
+                            asum += au;
+                            amin = amin.min(a);
+                            amax = amax.max(a);
+                            if au > 0 {
+                                wr += r * au;
+                                wg += g * au;
+                                wb += b * au;
+                                wsum += au;
+                            }
+                        }
+                        let (r_out, g_out, b_out) = if let (Some(r), Some(g), Some(b)) =
+                            (wr.checked_div(wsum), wg.checked_div(wsum), wb.checked_div(wsum))
+                        {
+                            (r.min(255) as u8, g.min(255) as u8, b.min(255) as u8)
+                        } else {
+                            ((pr / 4) as u8, (pg / 4) as u8, (pb / 4) as u8)
+                        };
+                        let mut a_avg = (asum / 4) as f32;
+                        if amin < 32 && amax > 200 {
+                            a_avg = (a_avg * 1.15).min(255.0);
+                        }
+                        next_rgba[dst] = r_out;
+                        next_rgba[dst + 1] = g_out;
+                        next_rgba[dst + 2] = b_out;
+                        next_rgba[dst + 3] = a_avg.round().clamp(0.0, 255.0) as u8;
+                    }
                 }
             }
             cur_w = next_w;
@@ -1468,14 +1657,26 @@ impl Renderer3d {
                 .write_buffer(&ibuf, 0, bytemuck::cast_slice(&baked.indices));
         }
         let tex_bind_group = baked.textures.first().map(|t| {
-            let gpu_tex = Self::upload_texture(&self.device, &self.queue, t);
-            let view = gpu_tex.create_view(&wgpu::TextureViewDescriptor::default());
+            let gpu_tex = Self::upload_texture_ex(&self.device, &self.queue, t, true, false);
+            let albedo_view = gpu_tex.create_view(&wgpu::TextureViewDescriptor::default());
+            let normal_view_owned = baked.textures.get(1).map(|nt| {
+                Self::upload_texture_ex(&self.device, &self.queue, nt, false, true)
+                    .create_view(&wgpu::TextureViewDescriptor::default())
+            });
+            let orm_view_owned = baked.textures.get(2).map(|ot| {
+                Self::upload_texture_ex(&self.device, &self.queue, ot, false, false)
+                    .create_view(&wgpu::TextureViewDescriptor::default())
+            });
+            let normal_view = normal_view_owned.as_ref().unwrap_or(&self.flat_normal_view);
+            let orm_view = orm_view_owned.as_ref().unwrap_or(&self.neutral_orm_view);
             self.device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some("3d-car-tex-bg"),
-                layout: &self.albedo_bgl,
+                layout: &self.car_tex_bgl,
                 entries: &[
-                    wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
+                    wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&albedo_view) },
                     wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.albedo_sampler) },
+                    wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(normal_view) },
+                    wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::TextureView(orm_view) },
                 ],
             })
         });
@@ -2286,7 +2487,7 @@ impl Renderer3d {
             if ci <= 2 {
                 spass.set_pipeline(&self.shadow_car_pipeline);
                 spass.set_bind_group(0, &self.pass_dyn_bg, &[dyn_off]);
-                spass.set_bind_group(1, &self.default_white_bg, &[]);
+                spass.set_bind_group(1, &self.default_car_tex_bg, &[]);
                 for cmd in &car_draws {
                     if let Some(gpu_car) = self.cars.get(&cmd.model_id) {
                         spass.set_bind_group(2, &self.car_dyn_bg, &[cmd.dyn_offset]);
@@ -2356,7 +2557,7 @@ impl Renderer3d {
             pass.set_bind_group(0, &self.frame_bg, &[]);
             for cmd in &car_draws {
                 if let Some(gpu_car) = self.cars.get(&cmd.model_id) {
-                    let bg = gpu_car.tex_bind_group.as_ref().unwrap_or(&self.default_white_bg);
+                    let bg = gpu_car.tex_bind_group.as_ref().unwrap_or(&self.default_car_tex_bg);
                     pass.set_bind_group(1, bg, &[]);
                     pass.set_bind_group(2, &self.car_dyn_bg, &[cmd.dyn_offset]);
                     pass.set_vertex_buffer(0, gpu_car.vbuf.slice(..));
@@ -2661,6 +2862,7 @@ fn build_gt_wing_gpu(device: &wgpu::Device) -> GpuCar {
                     tex_idx: u32::MAX,
                     material_kind: mat,
                     clearcoat: cc,
+                    tangent: [1.0, 0.0, 0.0, 1.0],
                 });
             }
             indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
