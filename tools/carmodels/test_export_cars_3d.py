@@ -8,7 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from export_cars_3d import (
     MAT_GLASS,
@@ -20,6 +20,7 @@ from export_cars_3d import (
     build_jobs,
     classify_material,
     classify_node,
+    compute_tangents,
     finalize_car_data,
     pack_texture_atlas,
 )
@@ -30,6 +31,7 @@ from parametric_wheels import (
     generate_wheel_assembly,
     select_wheel_style,
 )
+from pbr_maps import BUCKET_DETAIL, BUCKET_FLAT, BUCKET_PAINT, synthesize_normal_and_orm, upscale_tile_2x
 from refine_geometry_blender import BLENDER_BIN, refine_bodies_batch
 
 
@@ -61,9 +63,10 @@ class TestWheelClassification(unittest.TestCase):
         for path in cars:
             with open(path, "rb") as f:
                 data = f.read()
+            stride = 64 if data[:8] == b"FR3DCAR2" else 48
             v_cnt, i_cnt, n_cnt, _ = struct.unpack_from("<4I", data, 8)
             v_off = 24
-            i_off = v_off + v_cnt * 48
+            i_off = v_off + v_cnt * stride
             n_off = i_off + i_cnt * 4
             nodes = {}
             for k in range(n_cnt):
@@ -72,7 +75,7 @@ class TestWheelClassification(unittest.TestCase):
                     idxs = struct.unpack_from(f"<{ic}I", data, i_off + fi * 4)
                     xs, ys, zs = [], [], []
                     for idx in set(idxs):
-                        x, y, z = struct.unpack_from("<3f", data, v_off + idx * 48)
+                        x, y, z = struct.unpack_from("<3f", data, v_off + idx * stride)
                         xs.append(x)
                         ys.append(y)
                         zs.append(z)
@@ -362,6 +365,88 @@ class TestCanonicalTwinDonors(unittest.TestCase):
         j_c30 = jobs["gran-turismo/gt_simulation_c_30n"]
         self.assertEqual(j_c30["glb_game"], "gran-turismo")
         self.assertEqual(j_c30["visual_donor_id"], "gran-turismo/gt_simulation_c_30n")
+
+
+class TestPbrMapsAndTangents(unittest.TestCase):
+    def test_upscale_tile_2x_doubles_small_tiles_and_preserves_alpha(self):
+        im = Image.new("RGBA", (64, 64), (20, 40, 200, 0))
+        ImageDraw.Draw(im).rectangle([16, 16, 48, 48], fill=(220, 40, 40, 255))
+        up = upscale_tile_2x(im)
+        self.assertEqual(up.size, (128, 128))
+        self.assertEqual(up.getpixel((4, 4))[3], 0)
+        self.assertEqual(up.getpixel((64, 64))[3], 255)
+        big = Image.new("RGBA", (1024, 1024), (10, 20, 30, 255))
+        self.assertEqual(upscale_tile_2x(big).size, (1024, 1024))
+
+    def test_synthesize_normal_and_orm_gates_paint_vs_detail(self):
+        atlas = Image.new("RGBA", (128, 64), (200, 30, 30, 255))
+        d = ImageDraw.Draw(atlas)
+        # Left tile (BUCKET_PAINT): panel seam at x=32; smooth interior at (12, 32)
+        d.line([(32, 0), (32, 63)], fill=(30, 5, 5, 255), width=2)
+        # Right tile (BUCKET_DETAIL): high-contrast grille slats
+        for y in range(4, 60, 6):
+            d.line([(68, y), (124, y)], fill=(20, 20, 20, 255), width=2)
+        uv_rects = {0: (0.0, 0.0, 0.5, 1.0), 1: (0.5, 0.0, 0.5, 1.0)}
+        norm, orm = synthesize_normal_and_orm(atlas, {0: BUCKET_PAINT, 1: BUCKET_DETAIL}, uv_rects, pad_px=0)
+        # Smooth paint spot stays flat (128, 128, 248) and neutral AO/rough (255, 128, 0)
+        self.assertEqual(norm.getpixel((12, 32))[:3], (128, 128, 248))
+        self.assertEqual(orm.getpixel((12, 32))[:3], (255, 128, 0))
+        # Dark shutline seam bevels normal and reduces AO
+        self.assertNotEqual(norm.getpixel((31, 32))[0], 128)
+        self.assertLess(orm.getpixel((32, 32))[0], 240)
+        # Flat bucket stays neutral even over dark strokes
+        norm_f, orm_f = synthesize_normal_and_orm(atlas, {0: BUCKET_FLAT, 1: BUCKET_FLAT}, uv_rects, pad_px=0)
+        self.assertEqual(norm_f.getpixel((31, 32))[:3], (128, 128, 248))
+        self.assertEqual(orm_f.getpixel((32, 32))[:3], (255, 128, 0))
+
+    def test_compute_tangents_and_fr3dcar2_serialization(self):
+        import tempfile
+
+        pos = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)]
+        nrm = [(0.0, 1.0, 0.0)] * 4
+        uv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        idx = [0, 1, 2, 0, 2, 3]
+        tans = compute_tangents(pos, nrm, uv, idx)
+        self.assertEqual(len(tans), 4)
+        for tx, ty, tz, tw in tans:
+            self.assertAlmostEqual(tx * tx + ty * ty + tz * tz, 1.0, places=4)
+            self.assertAlmostEqual(ty, 0.0, places=4)
+            self.assertIn(tw, (-1.0, 1.0))
+
+        # Degenerate UV fallback stays orthogonal to normal
+        deg_tans = compute_tangents(pos, nrm, [(0.0, 0.0)] * 4, idx)
+        self.assertEqual(len(deg_tans), 4)
+        for tx, ty, tz, _tw in deg_tans:
+            self.assertAlmostEqual(tx * tx + ty * ty + tz * tz, 1.0, places=4)
+            self.assertAlmostEqual(ty, 0.0, places=4)
+
+        atlas = Image.new("RGBA", (8, 8), (200, 40, 40, 255))
+        norm, orm = synthesize_normal_and_orm(atlas, {0: BUCKET_PAINT}, {0: (0.0, 0.0, 1.0, 1.0)}, pad_px=0)
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = os.path.join(tmp, "v2.fr3d")
+            prep = {
+                "id": "gran-turismo-4/test_v2",
+                "ok": True,
+                "job": {
+                    "id": "gran-turismo-4/test_v2",
+                    "game": "gran-turismo-4",
+                    "name": "Test V2",
+                    "parametric_wheels": False,
+                },
+                "out_path": out_path,
+                "atlas_img": atlas,
+                "normal_img": norm,
+                "orm_img": orm,
+                "uv_rects": {0: (0.0, 0.0, 1.0, 1.0)},
+                "node_buckets": {0: [(pos, nrm, uv, idx, (255, 255, 255, 255), MAT_LIVERY, 0, 0.85)], 1: [], 2: [], 3: [], 4: []},
+            }
+            _, ok, _ = finalize_car_data(prep)
+            self.assertTrue(ok)
+            with open(out_path, "rb") as rf:
+                raw = rf.read()
+            self.assertEqual(raw[:8], b"FR3DCAR2")
+            vc, ic, nc, tc = struct.unpack_from("<4I", raw, 8)
+            self.assertEqual((vc, ic, nc, tc), (4, 6, 1, 3))
 
 
 if __name__ == "__main__":

@@ -40,6 +40,13 @@ from parametric_wheels import (
     measure_wheel_bounds,
     select_wheel_style,
 )
+from pbr_maps import (
+    BUCKET_DETAIL,
+    BUCKET_FLAT,
+    BUCKET_PAINT,
+    synthesize_normal_and_orm,
+    upscale_tile_2x,
+)
 from refine_geometry_blender import BLENDER_BIN, refine_bodies_batch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -577,6 +584,81 @@ def _lin_to_srgb_u8(c: float) -> int:
     return int(round((c ** (1.0 / 2.2)) * 255.0))
 
 
+def _fallback_tangent(nx: float, ny: float, nz: float) -> tuple[float, float, float, float]:
+    """Returns a unit tangent orthogonal to `(nx, ny, nz)` when UVs are degenerate."""
+    rx, ry, rz = (0.0, 1.0, 0.0) if abs(nx) > 0.9 else (1.0, 0.0, 0.0)
+    dot_nr = nx * rx + ny * ry + nz * rz
+    tx, ty, tz = rx - nx * dot_nr, ry - ny * dot_nr, rz - nz * dot_nr
+    t_len = math.sqrt(tx * tx + ty * ty + tz * tz)
+    if t_len > 1e-6:
+        return (tx / t_len, ty / t_len, tz / t_len, 1.0)
+    return (0.0, 0.0, 1.0, 1.0)
+
+
+def compute_tangents(
+    pos: list[tuple[float, float, float]],
+    nrm: list[tuple[float, float, float]],
+    uv: list[tuple[float, float]],
+    idx: list[int],
+) -> list[tuple[float, float, float, float]]:
+    """Computes Gram-Schmidt orthonormalized Lengyel tangents (`tx, ty, tz, sign`)."""
+    nv = len(pos)
+    if nv == 0:
+        return []
+    t1x = [0.0] * nv
+    t1y = [0.0] * nv
+    t1z = [0.0] * nv
+    t2x = [0.0] * nv
+    t2y = [0.0] * nv
+    t2z = [0.0] * nv
+
+    for ti in range(0, len(idx) - 2, 3):
+        i0, i1, i2 = idx[ti], idx[ti + 1], idx[ti + 2]
+        p0, p1, p2 = pos[i0], pos[i1], pos[i2]
+        w0, w1, w2 = uv[i0], uv[i1], uv[i2]
+        du1 = w1[0] - w0[0]
+        dv1 = w1[1] - w0[1]
+        du2 = w2[0] - w0[0]
+        dv2 = w2[1] - w0[1]
+        det = du1 * dv2 - du2 * dv1
+        if abs(det) <= 1e-10:
+            continue
+        inv = max(-1e6, min(1e6, 1.0 / det))
+        dx1, dy1, dz1 = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        dx2, dy2, dz2 = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+        sx = (dv2 * dx1 - dv1 * dx2) * inv
+        sy = (dv2 * dy1 - dv1 * dy2) * inv
+        sz = (dv2 * dz1 - dv1 * dz2) * inv
+        bx = (du1 * dx2 - du2 * dx1) * inv
+        by = (du1 * dy2 - du2 * dy1) * inv
+        bz = (du1 * dz2 - du2 * dz1) * inv
+        for vi in (i0, i1, i2):
+            t1x[vi] += sx
+            t1y[vi] += sy
+            t1z[vi] += sz
+            t2x[vi] += bx
+            t2y[vi] += by
+            t2z[vi] += bz
+
+    out: list[tuple[float, float, float, float]] = []
+    for i in range(nv):
+        nx, ny, nz = nrm[i]
+        ax, ay, az = t1x[i], t1y[i], t1z[i]
+        dot_nt = nx * ax + ny * ay + nz * az
+        px, py, pz = ax - nx * dot_nt, ay - ny * dot_nt, az - nz * dot_nt
+        ln = math.sqrt(px * px + py * py + pz * pz)
+        if ln <= 1e-6:
+            out.append(_fallback_tangent(nx, ny, nz))
+            continue
+        tx, ty, tz = px / ln, py / ln, pz / ln
+        cx = ny * tz - nz * ty
+        cy = nz * tx - nx * tz
+        cz = nx * ty - ny * tx
+        sign = -1.0 if (cx * t2x[i] + cy * t2y[i] + cz * t2z[i]) < 0.0 else 1.0
+        out.append((tx, ty, tz, sign))
+    return out
+
+
 def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> list:
     """Recomputes smooth area-weighted geometric normals welded across split primitives
     and across the Z=0 centerline within `crease_deg`, deduplicating matching vertices so
@@ -892,10 +974,37 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     mid_x = 0.5 * (min_x + max_x)
     mid_z = 0.5 * (min_z + max_z)
 
-    # Pack all referenced images into one clean RGBA8 atlas!
+    # Upscale small legacy tiles (`<=512px`) with replicate-padded Lanczos, pack atlas,
+    # and synthesize material-gated Normal & ORM maps (`FR3DCAR2`).
     used_img_ids = {pr[7] for pr in raw_prims if pr[7] is not None}
-    used_imgs = {k: decoded_imgs[k] for k in used_img_ids if k in decoded_imgs}
+    used_imgs = {}
+    for k in used_img_ids:
+        if k not in decoded_imgs:
+            continue
+        im = decoded_imgs[k]
+        if game != "midnight-club-los-angeles":
+            im = upscale_tile_2x(im, max_src_dim=512)
+        used_imgs[k] = im
     atlas_img, uv_rects = pack_texture_atlas(used_imgs)
+
+    tile_buckets: dict[int, int] = {}
+    for _nb, _wp, _wn, _wu, _ir, _rgba, mk, img_idx, cc in raw_prims:
+        if img_idx is None:
+            continue
+        if mk in (MAT_GLASS, MAT_CHROME, MAT_HEADLAMP, MAT_TAILLAMP, MAT_REVERSE):
+            tb = BUCKET_FLAT
+        elif mk in (MAT_PAINT, MAT_LIVERY) and cc >= 0.65:
+            tb = BUCKET_PAINT
+        else:
+            tb = BUCKET_DETAIL
+        # Preserve glossy panel protection when a tile mixes paint & trim (e.g. GT1 body sheet)
+        prev = tile_buckets.get(img_idx)
+        if prev is None or tb == BUCKET_PAINT or (prev == BUCKET_FLAT and tb == BUCKET_DETAIL):
+            tile_buckets[img_idx] = tb
+
+    normal_img, orm_img = (None, None)
+    if atlas_img is not None:
+        normal_img, orm_img = synthesize_normal_and_orm(atlas_img, tile_buckets, uv_rects)
 
     # Group transformed vertices/indices by node_id (0=body, 1..4=wheels)
     node_buckets: dict[int, list] = {0: [], 1: [], 2: [], 3: [], 4: []}
@@ -909,6 +1018,8 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
         "job": job,
         "out_path": str(out_path),
         "atlas_img": atlas_img,
+        "normal_img": normal_img,
+        "orm_img": orm_img,
         "uv_rects": uv_rects,
         "node_buckets": node_buckets,
     }
@@ -923,6 +1034,8 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
     game = job.get("glb_game", job["game"])
     out_path = pathlib.Path(prep["out_path"])
     atlas_img = prep["atlas_img"]
+    normal_img = prep.get("normal_img")
+    orm_img = prep.get("orm_img")
     uv_rects = prep["uv_rects"]
     node_buckets = prep["node_buckets"]
 
@@ -963,8 +1076,79 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
     final_verts = bytearray()
     final_indices: list[int] = []
     final_nodes: list[tuple[int, int, int, float, float, float]] = []
-    pack_v = struct.Struct("<3f3f2f4B2If").pack
+    pack_v = struct.Struct("<3f3f2f4B2If4f").pack
+    vertex_stride = 64
     caliper_nodes: list[tuple[int, list, tuple[float, float, float]]] = []
+
+    def append_primitive(
+        s_pos: list,
+        w_nrm: list,
+        w_uv: list,
+        idx_raw: list[int],
+        rgba8: tuple[int, int, int, int],
+        mk: int,
+        tex_slot: int,
+        clearcoat: float,
+        rect: tuple[float, float, float, float] | None,
+        piv: tuple[float, float, float],
+        already_centered: bool,
+    ) -> None:
+        if rect is not None:
+            vert_cache: dict[tuple[int, int, int], int] = {}
+            r_u0, r_v0, r_du, r_dv = rect
+            p_pos: list[tuple[float, float, float]] = []
+            p_nrm: list[tuple[float, float, float]] = []
+            p_uv: list[tuple[float, float]] = []
+            p_idx: list[int] = []
+            for ti in range(0, len(idx_raw) - 2, 3):
+                i0, i1, i2 = idx_raw[ti], idx_raw[ti + 1], idx_raw[ti + 2]
+                nu = _normalize_tri_uv_axis((w_uv[i0][0], w_uv[i1][0], w_uv[i2][0]))
+                nv = _normalize_tri_uv_axis((w_uv[i0][1], w_uv[i1][1], w_uv[i2][1]))
+                for k, vi in enumerate((i0, i1, i2)):
+                    u = r_u0 + nu[k] * r_du
+                    v = r_v0 + nv[k] * r_dv
+                    ckey = (vi, round(u * 65536.0), round(v * 65536.0))
+                    out_local = vert_cache.get(ckey)
+                    if out_local is None:
+                        out_local = len(p_pos)
+                        vert_cache[ckey] = out_local
+                        if already_centered:
+                            p_pos.append(s_pos[vi])
+                        else:
+                            p_pos.append((s_pos[vi][0] - piv[0], s_pos[vi][1] - piv[1], s_pos[vi][2] - piv[2]))
+                        p_nrm.append(w_nrm[vi])
+                        p_uv.append((u, v))
+                    p_idx.append(out_local)
+        else:
+            if already_centered:
+                p_pos = list(s_pos)
+            else:
+                p_pos = [(p[0] - piv[0], p[1] - piv[1], p[2] - piv[2]) for p in s_pos]
+            p_nrm = list(w_nrm)
+            p_uv = list(w_uv)
+            p_idx = list(idx_raw)
+
+        p_tan = compute_tangents(p_pos, p_nrm, p_uv, p_idx)
+        v_base = len(final_verts) // vertex_stride
+        for j in range(len(p_pos)):
+            px, py, pz = p_pos[j]
+            nx, ny, nz = p_nrm[j]
+            u, v = p_uv[j]
+            tx, ty, tz, tw = p_tan[j]
+            final_verts.extend(
+                pack_v(
+                    px, py, pz,
+                    nx, ny, nz,
+                    u, v,
+                    rgba8[0], rgba8[1], rgba8[2], rgba8[3],
+                    mk,
+                    tex_slot,
+                    clearcoat,
+                    tx, ty, tz, tw,
+                )
+            )
+        for ix in p_idx:
+            final_indices.append(v_base + ix)
 
     for node_id in (0, 1, 2, 3, 4):
         prims = node_buckets[node_id]
@@ -997,57 +1181,7 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
             rect = uv_rects.get(img_idx) if img_idx is not None else None
             tex_slot = 0 if rect is not None else 0xFFFFFFFF
             mk = MAT_LIVERY if (rect is not None and mat_kind == MAT_LIVERY) else (MAT_PAINT if (rect is None and mat_kind == MAT_LIVERY) else mat_kind)
-            if rect is not None:
-                # Per-triangle coherent UV normalization avoids snapping u=1.0/v=1.0/u=2.0 backwards across atlas tile
-                vert_cache: dict[tuple[int, int, int], int] = {}
-                r_u0, r_v0, r_du, r_dv = rect
-                for ti in range(0, len(idx_raw) - 2, 3):
-                    i0, i1, i2 = idx_raw[ti], idx_raw[ti + 1], idx_raw[ti + 2]
-                    nu = _normalize_tri_uv_axis((w_uv[i0][0], w_uv[i1][0], w_uv[i2][0]))
-                    nv = _normalize_tri_uv_axis((w_uv[i0][1], w_uv[i1][1], w_uv[i2][1]))
-                    for k, vi in enumerate((i0, i1, i2)):
-                        u = r_u0 + nu[k] * r_du
-                        v = r_v0 + nv[k] * r_dv
-                        ckey = (vi, round(u * 65536.0), round(v * 65536.0))
-                        out_vi = vert_cache.get(ckey)
-                        if out_vi is None:
-                            out_vi = len(final_verts) // 48
-                            vert_cache[ckey] = out_vi
-                            if already_centered:
-                                px, py, pz = s_pos[vi]
-                            else:
-                                px, py, pz = s_pos[vi][0] - piv[0], s_pos[vi][1] - piv[1], s_pos[vi][2] - piv[2]
-                            nx, ny, nz = w_nrm[vi]
-                            final_verts += pack_v(
-                                px, py, pz,
-                                nx, ny, nz,
-                                u, v,
-                                rgba8[0], rgba8[1], rgba8[2], rgba8[3],
-                                mk,
-                                tex_slot,
-                                clearcoat,
-                            )
-                        final_indices.append(out_vi)
-            else:
-                v_base = len(final_verts) // 48
-                for j in range(len(s_pos)):
-                    if already_centered:
-                        px, py, pz = s_pos[j]
-                    else:
-                        px, py, pz = s_pos[j][0] - piv[0], s_pos[j][1] - piv[1], s_pos[j][2] - piv[2]
-                    nx, ny, nz = w_nrm[j]
-                    u, v = w_uv[j]
-                    final_verts += pack_v(
-                        px, py, pz,
-                        nx, ny, nz,
-                        u, v,
-                        rgba8[0], rgba8[1], rgba8[2], rgba8[3],
-                        mk,
-                        tex_slot,
-                        clearcoat,
-                    )
-                for ix in idx_raw:
-                    final_indices.append(v_base + ix)
+            append_primitive(s_pos, w_nrm, w_uv, idx_raw, rgba8, mk, tex_slot, clearcoat, rect, piv, already_centered)
 
         final_nodes.append((node_id, first_idx, len(final_indices) - first_idx, piv[0], piv[1], piv[2]))
 
@@ -1055,41 +1189,27 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
     for cal_nid, cal_prims, piv in caliper_nodes:
         first_idx = len(final_indices)
         for s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, _img_idx, clearcoat in cal_prims:
-            v_base = len(final_verts) // 48
-            for j in range(len(s_pos)):
-                px, py, pz = s_pos[j]
-                nx, ny, nz = w_nrm[j]
-                u, v = w_uv[j]
-                final_verts += pack_v(
-                    px, py, pz,
-                    nx, ny, nz,
-                    u, v,
-                    rgba8[0], rgba8[1], rgba8[2], rgba8[3],
-                    mat_kind,
-                    0xFFFFFFFF,
-                    clearcoat,
-                )
-            for ix in idx_raw:
-                final_indices.append(v_base + ix)
+            append_primitive(s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, 0xFFFFFFFF, clearcoat, None, piv, True)
         final_nodes.append((cal_nid, first_idx, len(final_indices) - first_idx, piv[0], piv[1], piv[2]))
 
-    v_count = len(final_verts) // 48
+    textures = [t for t in (atlas_img, normal_img, orm_img) if t is not None]
+    v_count = len(final_verts) // vertex_stride
     i_count = len(final_indices)
-    t_count = 1 if atlas_img is not None else 0
+    t_count = len(textures)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_path.with_suffix(".fr3d.tmp")
     with open(tmp_path, "wb") as f:
-        f.write(b"FR3DCAR1")
+        f.write(b"FR3DCAR2")
         f.write(struct.pack("<4I", v_count, i_count, len(final_nodes), t_count))
         f.write(final_verts)
         f.write(struct.pack(f"<{i_count}I", *final_indices))
         for nid, fi, ic, px, py, pz in final_nodes:
             f.write(struct.pack("<3I3f", nid, fi, ic, px, py, pz))
-        if atlas_img is not None:
-            aw, ah = atlas_img.size
+        for tex in textures:
+            aw, ah = tex.size
             f.write(struct.pack("<2I", aw, ah))
-            f.write(atlas_img.tobytes())
+            f.write(tex.tobytes())
     tmp_path.replace(out_path)
     return (car_id, True, f"{v_count}v/{i_count // 3}t/{len(final_nodes)}n")
 
