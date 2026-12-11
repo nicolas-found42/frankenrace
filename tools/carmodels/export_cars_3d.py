@@ -656,7 +656,7 @@ def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> lis
 
 def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     car_id = job["id"]
-    game = job["game"]
+    game = job.get("glb_game", job["game"])
     glb_path = pathlib.Path(job["glb"])
     out_path = pathlib.Path(job["out"])
     target_length_m = float(job["length_m"])
@@ -920,7 +920,7 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
 
     job = prep["job"]
     car_id = job["id"]
-    game = job["game"]
+    game = job.get("glb_game", job["game"])
     out_path = pathlib.Path(prep["out_path"])
     atlas_img = prep["atlas_img"]
     uv_rects = prep["uv_rects"]
@@ -1101,10 +1101,11 @@ def _finalize_pair(pair: tuple[dict[str, Any], list[tuple] | None]) -> tuple[str
 def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     prep = prepare_car_data(job)
     refined = None
-    if prep.get("ok") and job.get("refine_geometry", False) and job["game"] != "midnight-club-los-angeles":
+    glb_game = job.get("glb_game", job["game"])
+    if prep.get("ok") and job.get("refine_geometry", False) and glb_game != "midnight-club-los-angeles":
         ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
         if ext_prims:
-            res = refine_bodies_batch([(job["game"], ext_prims)], workers=1)
+            res = refine_bodies_batch([(glb_game, ext_prims)], workers=1)
             refined = res[0]
     return finalize_car_data(prep, refined)
 
@@ -1118,16 +1119,21 @@ def build_jobs(
 ) -> list[dict[str, Any]]:
     fr_cat = json.loads(FRANKENRACE_CATALOG.read_text())
     twin_wb_by_id: dict[str, float] = {}
+    visual_donor_by_id: dict[str, str] = {}
     if twins_path is not None and twins_path.is_file():
         twins_data = json.loads(twins_path.read_text())
         for fam in twins_data.get("families", []):
             wb = fam.get("canonical_wheelbase_m")
             cid_canon = fam.get("canonical_id")
-            if wb is None:
-                continue
             for m in fam.get("members", []):
                 mid = m.get("car_id")
-                if mid and mid != cid_canon:
+                if not mid:
+                    continue
+                donor_id = m.get("visual_donor_id")
+                uses_donor = bool(donor_id and donor_id != mid and m.get("livery_compatible", True))
+                if uses_donor:
+                    visual_donor_by_id[mid] = donor_id
+                if wb is not None and (mid != cid_canon or uses_donor):
                     twin_wb_by_id[mid] = float(wb)
     cm_models = json.loads(DEALERSHIP_CARS_JSON.read_text())
     cm_by_id = {}
@@ -1160,7 +1166,15 @@ def build_jobs(
         cm = cm_by_id.get(cid)
         if not cm:
             continue
-        glb = DEALERSHIP_DIR / cm["model"]["source"]["glb"]
+        donor_id = visual_donor_by_id.get(cid, cid)
+        cm_donor = cm_by_id.get(donor_id) or cm
+        donor_glb = DEALERSHIP_DIR / cm_donor["model"]["source"]["glb"]
+        if donor_glb.is_file():
+            glb = donor_glb
+            glb_game = cm_donor["game"]
+        else:
+            glb = DEALERSHIP_DIR / cm["model"]["source"]["glb"]
+            glb_game = c["game"]
         if not glb.is_file():
             continue
         out_p = OUT_CARS_DIR / f"{cid}.fr3d"
@@ -1169,6 +1183,8 @@ def build_jobs(
         jobs.append({
             "id": cid,
             "game": c["game"],
+            "glb_game": glb_game,
+            "visual_donor_id": donor_id if glb == donor_glb else cid,
             "name": c.get("name", ""),
             "year": c.get("year"),
             "glb": str(glb),
@@ -1215,11 +1231,12 @@ def main() -> None:
             refine_indices: list[int] = []
             refine_items: list[tuple[str, list[tuple]]] = []
             for idx, prep in enumerate(preps):
-                if prep.get("ok") and prep["job"]["game"] != "midnight-club-los-angeles" and prep["node_buckets"][0]:
+                glb_game = prep["job"].get("glb_game", prep["job"]["game"]) if prep.get("ok") else ""
+                if prep.get("ok") and glb_game != "midnight-club-los-angeles" and prep["node_buckets"][0]:
                     ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
                     if ext_prims:
                         refine_indices.append(idx)
-                        refine_items.append((prep["job"]["game"], ext_prims))
+                        refine_items.append((glb_game, ext_prims))
             if refine_items:
                 ref_out = refine_bodies_batch(refine_items, workers=n_w)
                 for r_i, orig_i in enumerate(refine_indices):

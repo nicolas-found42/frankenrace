@@ -15,7 +15,9 @@ from export_cars_3d import (
     MAT_LIVERY,
     MAT_PAINT,
     MAT_TRIM,
+    REPO_ROOT,
     _recompute_welded_body_normals,
+    build_jobs,
     classify_material,
     classify_node,
     finalize_car_data,
@@ -330,6 +332,36 @@ class TestBlenderRefinement(unittest.TestCase):
             self.assertEqual(cid, "gran-turismo-4/test_car")
             self.assertEqual(len(prep["node_buckets"][0][0][0]), 4)
             self.assertEqual(prep["node_buckets"][0][1][0], trim_orig[0])
+
+
+class TestCanonicalTwinDonors(unittest.TestCase):
+    def test_build_jobs_selects_visual_donor_and_respects_livery_flag(self):
+        twins_path = REPO_ROOT / "assets/cars/canonical_twins.json"
+        if not twins_path.is_file():
+            self.skipTest("canonical_twins.json not present")
+        only = {
+            "gran-turismo-4/gt4_niss0046",
+            "gran-turismo/gt_simulation_hnsxn",
+            "gran-turismo/gt_simulation_c_30n",
+        }
+        jobs = {
+            j["id"]: j
+            for j in build_jobs(only, hero_only=False, force=True, twins_path=twins_path)
+        }
+        if not jobs:
+            self.skipTest("dealership GLBs not available")
+        # GT4 Skyline R34 borrows MCLA donor GLB while scaling to GT4 canonical wheelbase
+        j_r34 = jobs["gran-turismo-4/gt4_niss0046"]
+        self.assertEqual(j_r34["glb_game"], "midnight-club-los-angeles")
+        self.assertEqual(j_r34["visual_donor_id"], "midnight-club-los-angeles/mcla_vp_nsn_skyline_99")
+        self.assertIsNotNone(j_r34["target_wheelbase_m"])
+        # GT1 NSX borrows GT4 Acura NSX donor
+        j_nsx = jobs["gran-turismo/gt_simulation_hnsxn"]
+        self.assertEqual(j_nsx["glb_game"], "gran-turismo-4")
+        # Special anniversary GT1 Camaro keeps its native GLB (livery_compatible=False)
+        j_c30 = jobs["gran-turismo/gt_simulation_c_30n"]
+        self.assertEqual(j_c30["glb_game"], "gran-turismo")
+        self.assertEqual(j_c30["visual_donor_id"], "gran-turismo/gt_simulation_c_30n")
 
 
 if __name__ == "__main__":
