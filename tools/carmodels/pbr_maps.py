@@ -44,11 +44,22 @@ def _replicate_pad_rgba(img: Image.Image, pad: int = 4) -> Image.Image:
     return out
 
 
+def _bleed_rgb_into_transparent(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
+    """Propagates opaque neighbor RGB into transparent pixels so resampling never bleeds black halos."""
+    mask = alpha.point(lambda a: 255 if a >= 32 else 0)
+    filled = Image.new("RGB", rgb.size, (0, 0, 0))
+    for radius in (2, 1):
+        for dx, dy in ((-radius, 0), (radius, 0), (0, -radius), (0, radius)):
+            filled.paste(rgb, (dx, dy), mask)
+    filled.paste(rgb, (0, 0), mask)
+    return filled
+
+
 def upscale_tile_2x(img: Image.Image, max_src_dim: int = 512) -> Image.Image:
     """Replicate-padded 2x Lanczos upscale with edge-aware RGB micro-sharpening.
 
-    Leaves textures larger than `max_src_dim` untouched and sharpens RGB channels
-    separately from alpha so cutout wheel-arch borders never develop ringing halos.
+    Bleeds opaque neighbor RGB into transparent pixels before filtering RGB so
+    cutout wheel-arch borders never develop dark or chroma-key ringing halos.
     """
     src = img.convert("RGBA")
     w, h = src.size
@@ -57,15 +68,22 @@ def upscale_tile_2x(img: Image.Image, max_src_dim: int = 512) -> Image.Image:
 
     pad = 4
     padded = _replicate_pad_rgba(src, pad=pad)
-    up_padded = padded.resize(((w + 2 * pad) * 2, (h + 2 * pad) * 2), Image.Resampling.LANCZOS)
-    up = up_padded.crop((2 * pad, 2 * pad, 2 * pad + 2 * w, 2 * pad + 2 * h))
+    r, g, b, a = padded.split()
+    has_cutout = a.getextrema()[0] < 255
+    rgb_src = Image.merge("RGB", (r, g, b))
+    if has_cutout:
+        rgb_src = _bleed_rgb_into_transparent(rgb_src, a)
 
-    r, g, b, a = up.split()
-    rgb_sharp = Image.merge("RGB", (r, g, b)).filter(
-        ImageFilter.UnsharpMask(radius=1.0, percent=60, threshold=4)
-    )
-    sr, sg, sb = rgb_sharp.split()
-    return Image.merge("RGBA", (sr, sg, sb, a))
+    new_sz = ((w + 2 * pad) * 2, (h + 2 * pad) * 2)
+    rgb_up = rgb_src.resize(new_sz, Image.Resampling.BILINEAR if has_cutout else Image.Resampling.LANCZOS)
+    if not has_cutout:
+        rgb_up = rgb_up.filter(ImageFilter.UnsharpMask(radius=1.0, percent=60, threshold=4))
+    a_up = a.resize(new_sz, Image.Resampling.BILINEAR)
+
+    crop_box = (2 * pad, 2 * pad, 2 * pad + 2 * w, 2 * pad + 2 * h)
+    sr, sg, sb = rgb_up.crop(crop_box).split()
+    sa = a_up.crop(crop_box)
+    return Image.merge("RGBA", (sr, sg, sb, sa))
 
 
 def synthesize_normal_and_orm(

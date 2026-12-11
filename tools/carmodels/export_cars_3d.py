@@ -927,8 +927,14 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
                 else:
                     nb = 3 if cz < 0.0 else 4
 
-            # Encode `alpha_cutout` hint in vertex color alpha: 128 for MASK/BLEND cutouts so transparent arch borders discard cleanly.
-            v_alpha = 128 if alpha_mode in ("MASK", "BLEND") else 255
+            # Encode `alpha_cutout` hint in vertex color alpha:
+            # 64 for strict GT1 MASK wheel-arch cutouts; 128 for general MASK/BLEND; 255 for OPAQUE.
+            if game == "gran-turismo" and alpha_mode == "MASK":
+                v_alpha = 64
+            elif alpha_mode in ("MASK", "BLEND"):
+                v_alpha = 128
+            else:
+                v_alpha = 255
             if mat_kind == MAT_PAINT:
                 rgba8 = (accent_rgba[0], accent_rgba[1], accent_rgba[2], v_alpha)
             else:

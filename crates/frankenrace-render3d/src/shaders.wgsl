@@ -774,12 +774,15 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     var ao = 1.0;
 
     if (car_u.flags.w > 0.5 && in.mat_kind == 11u) {
+        if (in.color.a < 0.35 && tex_s.a < 0.48) {
+            discard;
+        }
         if (in.color.a < 0.75 && tex_s.a < 0.02) {
             discard;
         }
         // Suppress un-premultiplied RGB spikes on low-alpha UV borders without punching holes in GT4 bumpers
         var tex_rgb = tex_s.rgb;
-        if (in.color.a < 0.75 && tex_s.a < 0.35) {
+        if (in.color.a >= 0.35 && in.color.a < 0.75 && tex_s.a < 0.35) {
             tex_rgb *= smoothstep(0.05, 0.35, tex_s.a);
         }
         // albedo_tex uses Rgba8UnormSrgb hardware sRGB->linear decoding; modulate by linearized vertex tint

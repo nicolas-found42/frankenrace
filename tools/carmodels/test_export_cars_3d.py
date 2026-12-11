@@ -375,6 +375,9 @@ class TestPbrMapsAndTangents(unittest.TestCase):
         self.assertEqual(up.size, (128, 128))
         self.assertEqual(up.getpixel((4, 4))[3], 0)
         self.assertEqual(up.getpixel((64, 64))[3], 255)
+        # Transparent pixel immediately adjacent to opaque red cutout keeps red RGB (no black halo bleed)
+        edge_px = up.getpixel((30, 64))
+        self.assertGreater(edge_px[0], 150)
         big = Image.new("RGBA", (1024, 1024), (10, 20, 30, 255))
         self.assertEqual(upscale_tile_2x(big).size, (1024, 1024))
 
