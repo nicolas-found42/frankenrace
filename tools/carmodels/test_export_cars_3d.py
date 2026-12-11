@@ -17,6 +17,7 @@ from export_cars_3d import (
     MAT_PAINT,
     MAT_TRIM,
     REPO_ROOT,
+    _gt4_reflection_passes,
     _recompute_welded_body_normals,
     build_jobs,
     classify_material,
@@ -122,6 +123,22 @@ class TestMaterialClassification(unittest.TestCase):
         )
         self.assertIsNotNone(res)
         self.assertEqual(res[0], MAT_LIVERY)
+
+    def test_gt4_reflection_pass_requires_matching_opaque_surface(self):
+        base = {"name": "body/set0/tex53/mat1/OPAQUE/paint0"}
+        reflection = {"name": "body/set0/tex54/mat-1/BLEND/paint0", "alphaMode": "BLEND"}
+        bounds = {"min": [-0.78, 0.61, -0.74], "max": [0.78, 1.01, 1.18]}
+        gltf = {"materials": [base, reflection], "accessors": [bounds, dict(bounds)]}
+        mesh = {"primitives": [{"attributes": {"POSITION": i}, "material": i} for i in (1, 0)]}
+        self.assertEqual(_gt4_reflection_passes(gltf, mesh), {0})
+        base["alphaMode"] = "MASK"
+        self.assertEqual(_gt4_reflection_passes(gltf, mesh), set())
+        base["alphaMode"] = "OPAQUE"
+        base["name"] = "body/set0/tex53/mat1/OPAQUE/paint1"
+        self.assertEqual(_gt4_reflection_passes(gltf, mesh), set())
+        base["name"] = "body/set0/tex53/mat1/OPAQUE/paint0"
+        gltf["accessors"][1]["max"] = [0.8, 1.2, 1.18]
+        self.assertEqual(_gt4_reflection_passes(gltf, mesh), set())
 
     def test_gt4_cyan_mask_and_blend_window_map_to_glass(self):
         for mat_name, am in (

@@ -736,6 +736,28 @@ def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> lis
     return out_prims
 
 
+def _gt4_reflection_passes(gltf: dict, mesh: dict) -> set[int]:
+    """The paired BLEND pass carries environment masks, not visible window colors."""
+    opaque = set()
+    overlays = {}
+    for index, prim in enumerate(mesh.get("primitives", [])):
+        pos = prim.get("attributes", {}).get("POSITION")
+        mat = prim.get("material")
+        if prim.get("mode", 4) != 4 or pos is None or mat is None or mat >= len(gltf.get("materials", [])):
+            continue
+        accessor = gltf["accessors"][pos]
+        if "min" not in accessor or "max" not in accessor:
+            continue
+        bounds = tuple(accessor["min"] + accessor["max"])
+        material = gltf["materials"][mat]
+        name = material.get("name", "")
+        if name.endswith("/mat-1/BLEND/paint0") and material.get("alphaMode") == "BLEND":
+            overlays[index] = bounds
+        elif name.endswith("/OPAQUE/paint0") and material.get("alphaMode", "OPAQUE") == "OPAQUE":
+            opaque.add(bounds)
+    return {index for index, bounds in overlays.items() if bounds in opaque}
+
+
 def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     car_id = job["id"]
     game = job.get("glb_game", job["game"])
@@ -839,7 +861,8 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             continue
 
         mesh = meshes[mi]
-        for prim in mesh.get("primitives", []):
+        overlays = _gt4_reflection_passes(gltf, mesh) if game == "gran-turismo-4" and node_bucket == 0 else set()
+        for prim_index, prim in enumerate(mesh.get("primitives", [])):
             if prim.get("mode", 4) != 4:
                 continue
             attrs = prim.get("attributes", {})
@@ -890,6 +913,10 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             if mat_res is None:
                 continue
             mat_kind, clearcoat = mat_res
+            # Preserve the normal glass path for clear lenses. Only suppress
+            # masks that would otherwise be painted over their opaque backing.
+            if prim_index in overlays and mat_kind == MAT_LIVERY:
+                continue
 
             pos_raw = read_accessor(gltf, bin_buf, attrs["POSITION"])
             nrm_raw = read_accessor(gltf, bin_buf, attrs["NORMAL"]) if "NORMAL" in attrs else None
