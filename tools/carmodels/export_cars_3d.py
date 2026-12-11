@@ -40,6 +40,7 @@ from parametric_wheels import (
     measure_wheel_bounds,
     select_wheel_style,
 )
+from refine_geometry_blender import BLENDER_BIN, refine_bodies_batch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 CARMODELS_ROOT = pathlib.Path("/Users/nicolas/Documents/github/carmodels")
@@ -352,13 +353,16 @@ def classify_material(
     ):
         return None
 
-    # Gran Turismo 4: `mat-1` + `BLEND` (and `mat1/MASK` sharing cyan glass textures) draws windows.
+    # Gran Turismo 4: `mat-1` + `BLEND` (and `mat1/MASK` sharing cyan glass textures) draws windows;
+    # non-glass `mat-1+vc/BLEND` overlays are coplanar PS2 glow passes that Z-fight opaque headlights.
     if game == "gran-turismo-4" and node_id == 0 and tex_avg_rgba is not None:
         ar, ag, ab, _aa = tex_avg_rgba
         is_cyan_glass = (ab >= ar + 22 and ag >= ar + 16 and ar < 65)
         is_dark_glass = (alpha_mode == "BLEND" and "mat-1" in lo and max(ar, ag, ab) < 70)
         if is_cyan_glass or is_dark_glass:
             return (MAT_GLASS, 1.0)
+        if alpha_mode == "BLEND" and "mat-1+vc" in lo:
+            return None
     elif game == "gran-turismo-4" and node_id == 0 and alpha_mode == "BLEND" and "mat-1" in lo:
         return (MAT_GLASS, 1.0)
 
@@ -650,7 +654,7 @@ def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> lis
     return out_prims
 
 
-def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
+def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     car_id = job["id"]
     game = job["game"]
     glb_path = pathlib.Path(job["glb"])
@@ -667,7 +671,7 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     try:
         gltf, bin_buf = read_glb(glb_path)
     except Exception as e:
-        return (car_id, False, f"read_glb: {e}")
+        return {"id": car_id, "ok": False, "msg": f"read_glb: {e}"}
 
     nodes = gltf.get("nodes", [])
     meshes = gltf.get("meshes", [])
@@ -855,7 +859,7 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
             raw_prims.append((nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
     if not raw_prims:
-        return (car_id, False, "no geometry primitives found")
+        return {"id": car_id, "ok": False, "msg": "no geometry primitives found"}
 
     # Compute overall bounding box & uniform scale:
     # 1) When scaling to a canonical twin wheelbase (`target_wheelbase_m`), compute raw 3D
@@ -899,8 +903,47 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
-    # Recompute smooth welded geometric normals across split primitives for GT1 (55°), GT4/MC3/FR2 (42°)
-    if node_buckets[0]:
+    return {
+        "id": car_id,
+        "ok": True,
+        "job": job,
+        "out_path": str(out_path),
+        "atlas_img": atlas_img,
+        "uv_rects": uv_rects,
+        "node_buckets": node_buckets,
+    }
+
+
+def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = None) -> tuple[str, bool, str]:
+    if not prep.get("ok"):
+        return (prep["id"], False, prep.get("msg", "prepare failed"))
+
+    job = prep["job"]
+    car_id = job["id"]
+    game = job["game"]
+    out_path = pathlib.Path(prep["out_path"])
+    atlas_img = prep["atlas_img"]
+    uv_rects = prep["uv_rects"]
+    node_buckets = prep["node_buckets"]
+
+    if refined_body is not None and node_buckets[0]:
+        # Re-integrate refined exterior primitives (`mat_kind != MAT_TRIM`) while keeping
+        # untextured inner wheel-well liners untouched so they never poke through doors.
+        ext_indices = [i for i, pr in enumerate(node_buckets[0]) if pr[5] != MAT_TRIM]
+        if len(ext_indices) == len(refined_body):
+            body_out = list(node_buckets[0])
+            for orig_i, (r_pos, r_nrm, r_uv, r_idx) in zip(ext_indices, refined_body):
+                orig_prim = body_out[orig_i]
+                if r_pos and r_idx:
+                    body_out[orig_i] = (r_pos, r_nrm, r_uv, r_idx, orig_prim[4], orig_prim[5], orig_prim[6], orig_prim[7])
+            if game == "gran-turismo":
+                for i, pr in enumerate(body_out):
+                    if pr[5] == MAT_TRIM:
+                        inset_pos = [(p[0] * 0.992, max(0.0, p[1] * 0.972), p[2] * 0.955) for p in pr[0]]
+                        body_out[i] = (inset_pos, *pr[1:])
+            node_buckets[0] = body_out
+    elif node_buckets[0]:
+        # Fallback: recompute smooth welded geometric normals across split primitives
         if game == "gran-turismo":
             node_buckets[0] = _recompute_welded_body_normals(node_buckets[0], crease_deg=55.0)
         elif game in ("gran-turismo-4", "midnight-club-3-remix", "ford-racing-2"):
@@ -1051,6 +1094,21 @@ def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     return (car_id, True, f"{v_count}v/{i_count // 3}t/{len(final_nodes)}n")
 
 
+def _finalize_pair(pair: tuple[dict[str, Any], list[tuple] | None]) -> tuple[str, bool, str]:
+    return finalize_car_data(pair[0], pair[1])
+
+
+def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
+    prep = prepare_car_data(job)
+    refined = None
+    if prep.get("ok") and job.get("refine_geometry", False) and job["game"] != "midnight-club-los-angeles":
+        ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
+        if ext_prims:
+            res = refine_bodies_batch([(job["game"], ext_prims)], workers=1)
+            refined = res[0]
+    return finalize_car_data(prep, refined)
+
+
 def build_jobs(
     only_ids: set[str] | None,
     hero_only: bool,
@@ -1130,6 +1188,7 @@ def main() -> None:
     ap.add_argument("--only", nargs="*", help="Specific car IDs to export")
     ap.add_argument("--twins", type=pathlib.Path, help="Optional canonical_twins.json for uniform wheelbase scaling")
     ap.add_argument("--no-parametric-wheels", action="store_true", help="Keep original low-poly wheel geometry")
+    ap.add_argument("--no-refine-geometry", action="store_true", help="Skip Blender crease-weighted subdivision/bevel pass")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
@@ -1141,17 +1200,41 @@ def main() -> None:
         print("Nothing to export (all requested .fr3d cars already up to date).")
         return
 
+    do_refine = (not args.no_refine_geometry) and BLENDER_BIN.is_file()
     t0 = time.time()
     ok, fail = 0, 0
-    with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, min(args.workers, len(jobs)))) as ex:
-        for cid, success, msg in ex.map(export_one_car, jobs):
-            if success:
-                ok += 1
-            else:
-                fail += 1
-                print(f"  [FAIL] {cid}: {msg}", file=sys.stderr)
-            if (ok + fail) <= 16 or (ok + fail) % 200 == 0 or (ok + fail) == len(jobs):
-                print(f"  [{ok + fail:4d}/{len(jobs)}] {cid}: {msg}", flush=True)
+    batch_sz = 64
+    for start in range(0, len(jobs), batch_sz):
+        chunk = jobs[start : start + batch_sz]
+        n_w = max(1, min(args.workers, len(chunk)))
+        with concurrent.futures.ProcessPoolExecutor(max_workers=n_w) as ex:
+            preps = list(ex.map(prepare_car_data, chunk))
+
+        refined_map: dict[int, list[tuple] | None] = {}
+        if do_refine:
+            refine_indices: list[int] = []
+            refine_items: list[tuple[str, list[tuple]]] = []
+            for idx, prep in enumerate(preps):
+                if prep.get("ok") and prep["job"]["game"] != "midnight-club-los-angeles" and prep["node_buckets"][0]:
+                    ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
+                    if ext_prims:
+                        refine_indices.append(idx)
+                        refine_items.append((prep["job"]["game"], ext_prims))
+            if refine_items:
+                ref_out = refine_bodies_batch(refine_items, workers=n_w)
+                for r_i, orig_i in enumerate(refine_indices):
+                    refined_map[orig_i] = ref_out[r_i]
+
+        with concurrent.futures.ProcessPoolExecutor(max_workers=n_w) as ex:
+            fin_args = [(preps[i], refined_map.get(i)) for i in range(len(preps))]
+            for cid, success, msg in ex.map(_finalize_pair, fin_args):
+                if success:
+                    ok += 1
+                else:
+                    fail += 1
+                    print(f"  [FAIL] {cid}: {msg}", file=sys.stderr)
+                if (ok + fail) <= 16 or (ok + fail) % 200 == 0 or (ok + fail) == len(jobs):
+                    print(f"  [{ok + fail:4d}/{len(jobs)}] {cid}: {msg}", flush=True)
     print(f"Exported {ok}/{len(jobs)} 3D cars ({fail} failed) in {time.time() - t0:.1f}s!")
 
 

@@ -18,6 +18,7 @@ from export_cars_3d import (
     _recompute_welded_body_normals,
     classify_material,
     classify_node,
+    finalize_car_data,
     pack_texture_atlas,
 )
 from parametric_wheels import (
@@ -27,6 +28,7 @@ from parametric_wheels import (
     generate_wheel_assembly,
     select_wheel_style,
 )
+from refine_geometry_blender import BLENDER_BIN, refine_bodies_batch
 
 
 class TestWheelClassification(unittest.TestCase):
@@ -219,6 +221,115 @@ class TestParametricWheels(unittest.TestCase):
     def test_style_selection_deterministic(self):
         self.assertEqual(select_wheel_style("gran-turismo-4/gt4_niss0046", "Skyline GT-R", 1999), "jdm_6")
         self.assertEqual(select_wheel_style("gran-turismo-4/gt4_chev0003", "Chevelle SS", 1970), "muscle_5")
+
+
+class TestBlenderRefinement(unittest.TestCase):
+    def test_refine_bodies_batch_increases_tris_and_preserves_bounds(self):
+        if not BLENDER_BIN.is_file():
+            self.skipTest("Blender binary not installed")
+        # Simple cube body
+        pos = [
+            (-1.0, 0.0, -0.5), (1.0, 0.0, -0.5), (1.0, 1.0, -0.5), (-1.0, 1.0, -0.5),
+            (-1.0, 0.0, 0.5), (1.0, 0.0, 0.5), (1.0, 1.0, 0.5), (-1.0, 1.0, 0.5),
+        ]
+        nrm = [(0.0, 1.0, 0.0)] * 8
+        uv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)] * 2
+        idx = [
+            0, 2, 1, 0, 3, 2,
+            4, 5, 6, 4, 6, 7,
+            0, 1, 5, 0, 5, 4,
+            2, 3, 7, 2, 7, 6,
+            0, 4, 7, 0, 7, 3,
+            1, 2, 6, 1, 6, 5,
+        ]
+        prim = (pos, nrm, uv, idx, (255, 255, 255, 255), MAT_LIVERY, None, 0.86)
+        out = refine_bodies_batch([("gran-turismo-4", [prim])], workers=1)
+        self.assertIsNotNone(out[0])
+        r_pos, r_nrm, r_uv, r_idx = out[0][0]
+        self.assertGreater(len(r_idx) // 3, len(idx) // 3)
+        self.assertEqual(len(r_pos), len(r_nrm))
+        self.assertEqual(len(r_pos), len(r_uv))
+        xs = [p[0] for p in r_pos]
+        self.assertGreater(max(xs) - min(xs), 1.8)
+
+    def test_gt4_non_glass_mat1vc_blend_skipped(self):
+        self.assertIsNone(
+            classify_material(
+                "mat-1+vc",
+                "body",
+                0,
+                True,
+                (1.0, 1.0, 1.0, 1.0),
+                0.0,
+                0.5,
+                "BLEND",
+                (0.0, 0.0, 0.0),
+                "gran-turismo-4",
+                tex_avg_rgba=(220, 140, 40, 255),
+            )
+        )
+        self.assertEqual(
+            classify_material(
+                "mat-1+vc",
+                "body",
+                0,
+                True,
+                (1.0, 1.0, 1.0, 1.0),
+                0.0,
+                0.5,
+                "BLEND",
+                (0.0, 0.0, 0.0),
+                "gran-turismo-4",
+                tex_avg_rgba=(10, 45, 75, 255),
+            ),
+            (MAT_GLASS, 1.0),
+        )
+
+    def test_finalize_car_data_keeps_trim_untouched(self):
+        import tempfile
+
+        ext_orig = (
+            [(-1.0, 0.2, -0.5), (1.0, 0.2, -0.5), (0.0, 0.9, 0.5)],
+            [(0.0, 1.0, 0.0)] * 3,
+            [(0.0, 0.0), (1.0, 0.0), (0.5, 1.0)],
+            [0, 1, 2],
+            (255, 255, 255, 255),
+            MAT_LIVERY,
+            None,
+            0.86,
+        )
+        trim_orig = (
+            [(-0.9, 0.0, -0.4), (0.9, 0.0, -0.4), (0.0, 0.4, 0.4)],
+            [(0.0, 1.0, 0.0)] * 3,
+            [(0.0, 0.0)] * 3,
+            [0, 1, 2],
+            (0, 0, 0, 255),
+            MAT_TRIM,
+            None,
+            0.0,
+        )
+        refined_ext = [(ext_orig[0] + [(0.0, 0.6, 0.0)], [(0.0, 1.0, 0.0)] * 4, ext_orig[2] + [(0.5, 0.5)], [0, 1, 3, 1, 2, 3])]
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = os.path.join(tmp, "car.fr3d")
+            prep = {
+                "id": "gran-turismo-4/test_car",
+                "ok": True,
+                "job": {
+                    "id": "gran-turismo-4/test_car",
+                    "game": "gran-turismo-4",
+                    "name": "Test Car",
+                    "parametric_wheels": False,
+                },
+                "out_path": out_path,
+                "atlas_img": Image.new("RGBA", (4, 4), (255, 255, 255, 255)),
+                "uv_rects": {},
+                "node_buckets": {0: [ext_orig, trim_orig], 1: [], 2: [], 3: [], 4: []},
+            }
+            cid, ok, _msg = finalize_car_data(prep, refined_body=refined_ext)
+            self.assertTrue(ok)
+            self.assertEqual(cid, "gran-turismo-4/test_car")
+            self.assertEqual(len(prep["node_buckets"][0][0][0]), 4)
+            self.assertEqual(prep["node_buckets"][0][1][0], trim_orig[0])
 
 
 if __name__ == "__main__":
