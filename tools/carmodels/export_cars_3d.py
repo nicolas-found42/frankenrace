@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Export all 1,262 Frankenrace vehicles from carmodels GLBs (read-only) into memory-mappable
-FR3DCAR1 `.fr3d` files in `assets3d/cars/<game>/<slug>.fr3d`.
+FR3DCAR2 `.fr3d` files in `assets3d/cars/<game>/<slug>.fr3d`.
 
 Features:
-  - Pure Python + Pillow + multiprocessing (zero Blender launch overhead; ~0.06s/car!)
+  - Python + Pillow + multiprocessing with optional headless Blender refinement
   - Exact right-handed coordinate alignment (+X forward, +Y up, +Z right, tires grounded at Y=0)
   - True physical scale matching `assets/cars/catalog.json` `length_m`
-  - Automatic 5-node hierarchy (`0`=body, `1..=4`=re-centered `[FL, FR, RL, RR]` wheel pivots)
+  - Articulated node hierarchy (`0`=body, `1..=4`=re-centered `[FL, FR, RL, RR]` wheel pivots, optional stationary calipers 5..8)
   - Skips flat `drop_shadow` planes so native 4-cascade shadows + contact AO shine cleanly
   - Material classification into clearcoat paint, tinted glass, rubber, trim, chrome, alloy,
     brake rotors, calipers, emissive headlamps/taillamps, and textured racing liveries
-  - Packs all per-car embedded GLB PNG textures into a single padded RGBA8 atlas per car
-    so each vehicle renders in minimal Metal draw calls with zero texture-bind thrashing.
+  - Packs referenced textures into a padded albedo atlas with matching normal and ORM maps.
 
 Usage:
   python3 tools/carmodels/export_cars_3d.py --hero           # Export default grid + hero icons
@@ -1372,7 +1371,7 @@ def build_jobs(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Export carmodels GLBs to FR3DCAR1 .fr3d")
+    ap = argparse.ArgumentParser(description="Export carmodels GLBs to FR3DCAR2 .fr3d")
     ap.add_argument("--hero", action="store_true", help="Export default grid & hero cars only")
     ap.add_argument("--all", action="store_true", help="Export all 1,262 vehicles")
     ap.add_argument("--only", nargs="*", help="Specific car IDs to export")
