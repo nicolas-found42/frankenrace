@@ -154,7 +154,7 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
 
     is_gt1 = game == "gran-turismo"
     weld_dist = 1.0e-3 if is_gt1 else 5.0e-4
-    crease_cos = math.cos(math.radians(32.0 if is_gt1 else 38.0))
+    crease_cos = math.cos(math.radians(48.0 if is_gt1 else 38.0))
 
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -220,7 +220,13 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
         dot_n = f0.normal.dot(f1.normal)
         sharp_angle = dot_n < crease_cos
 
-        if mat_diff:
+        if is_gt1 and (mat_diff or uv_diff) and not sharp_angle:
+            # Palette changes split a continuous panel into separate primitives.
+            # Keep the UV seam without embossing its outline into the body.
+            e[crease_layer] = 0.15
+            e.seam = True
+            e.smooth = True
+        elif mat_diff:
             e[crease_layer] = 1.0
             e.seam = True
             e.smooth = False
@@ -229,7 +235,7 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
             e.seam = True
             e.smooth = not sharp_angle
         elif sharp_angle:
-            e[crease_layer] = 1.0 if is_gt1 else 0.85
+            e[crease_layer] = 0.85
             e.smooth = False
         else:
             e[crease_layer] = 0.0
@@ -259,13 +265,13 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
         p.use_smooth = True
 
     sub = obj.modifiers.new("Subsurf", "SUBSURF")
-    sub.levels = 1
-    sub.render_levels = 1
+    sub.levels = 2 if is_gt1 else 1
+    sub.render_levels = sub.levels
     sub.uv_smooth = "PRESERVE_CORNERS"
     sub.boundary_smooth = "PRESERVE_CORNERS"
 
     es = obj.modifiers.new("EdgeSplit", "EDGE_SPLIT")
-    es.split_angle = math.radians(42.0)
+    es.split_angle = math.radians(52.0 if is_gt1 else 42.0)
     es.use_edge_angle = True
     es.use_edge_sharp = True
 

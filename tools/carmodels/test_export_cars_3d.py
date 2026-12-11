@@ -290,6 +290,26 @@ class TestParametricWheels(unittest.TestCase):
 
 
 class TestBlenderRefinement(unittest.TestCase):
+    @unittest.skipUnless(BLENDER_BIN.is_file(), "Blender binary not installed")
+    def test_gt1_shallow_palette_seam_keeps_uv_split_and_shared_normals(self):
+        def patch(x0, y0, x1, y1):
+            pos = [(x0, y0, 0), (x0, y0, 1), (x1, y1, 1), (x1, y1, 0)]
+            return pos, [], [(0, 0), (0, 1), (1, 1), (1, 0)], [0, 1, 2, 0, 2, 3]
+
+        prims = [patch(-1, 0, 0, 0.25), patch(0, 0.25, 1, 0)]
+        left, right = refine_bodies_batch([("gran-turismo", prims)], workers=1)[0]
+        def seam(prim):
+            pos, normals, uv, _ = prim
+            return {round(p[2], 4): (n, t[0]) for p, n, t in zip(pos, normals, uv) if abs(p[0]) < 1e-5}
+
+        a, b = seam(left), seam(right)
+        self.assertEqual(a.keys(), b.keys())
+        self.assertGreaterEqual(len(a), 3)
+        for z, (normal, u) in a.items():
+            self.assertGreater(sum(x * y for x, y in zip(normal, b[z][0])), 0.99)
+            self.assertAlmostEqual(u, 1.0, places=5)
+            self.assertAlmostEqual(b[z][1], 0.0, places=5)
+
     def test_refine_bodies_batch_increases_tris_and_preserves_bounds(self):
         if not BLENDER_BIN.is_file():
             self.skipTest("Blender binary not installed")
