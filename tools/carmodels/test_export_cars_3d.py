@@ -17,6 +17,7 @@ from export_cars_3d import (
     MAT_PAINT,
     MAT_TRIM,
     REPO_ROOT,
+    _fr2_livery_material,
     _gt4_reflection_passes,
     _recompute_welded_body_normals,
     build_jobs,
@@ -123,6 +124,21 @@ class TestMaterialClassification(unittest.TestCase):
         )
         self.assertIsNotNone(res)
         self.assertEqual(res[0], MAT_LIVERY)
+
+    def test_stock_car_uses_matching_mapped_livery_only_for_swatch(self):
+        materials = [
+            {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": i}}}
+            for i, name in enumerate(("TAURUS_512C", "other", "TAURUS_512C", "TAURUS_512C"))
+        ]
+        mappings = [{"material": i, "variants": [i]} for i in (0, 1, 2, 3)]
+        prim = {"material": 0, "extensions": {"KHR_materials_variants": {"mappings": mappings}}}
+        sizes = [(8, 8), (512, 512), (512, 512), (512, 512)]
+        self.assertEqual(_fr2_livery_material(prim, materials, sizes.__getitem__), 2)
+        sizes[0] = (128, 128)
+        self.assertEqual(_fr2_livery_material(prim, materials, sizes.__getitem__), 0)
+        sizes[0] = (8, 8)
+        mappings.clear()
+        self.assertEqual(_fr2_livery_material(prim, materials, sizes.__getitem__), 0)
 
     def test_gt4_reflection_pass_requires_matching_opaque_surface(self):
         base = {"name": "body/set0/tex53/mat1/OPAQUE/paint0"}

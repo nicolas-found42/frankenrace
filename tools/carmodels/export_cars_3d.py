@@ -30,7 +30,7 @@ import re
 import struct
 import sys
 import time
-from typing import Any
+from typing import Any, Callable
 
 from PIL import Image
 
@@ -736,6 +736,32 @@ def _recompute_welded_body_normals(prims: list, crease_deg: float = 48.0) -> lis
     return out_prims
 
 
+def _fr2_livery_material(
+    prim: dict, materials: list[dict], texture_size: Callable[[int], tuple[int, int] | None]
+) -> int | None:
+    """Some stock bodies default to an 8px paint chip before their full race liveries."""
+    default = prim.get("material")
+    mappings = prim.get("extensions", {}).get("KHR_materials_variants", {}).get("mappings", [])
+    if not mappings or default is None or not 0 <= default < len(materials):
+        return default
+
+    def size(index: int) -> tuple[int, int] | None:
+        pbr = materials[index].get("pbrMetallicRoughness", {})
+        tex = pbr.get("baseColorTexture", {}).get("index")
+        return texture_size(tex) if tex is not None else None
+
+    name = materials[default].get("name")
+    if name and size(default) == (8, 8):
+        for mapping in mappings:
+            variant = mapping.get("material")
+            if variant is None or not 0 <= variant < len(materials) or materials[variant].get("name") != name:
+                continue
+            dimensions = size(variant)
+            if dimensions and min(dimensions) >= 64:
+                return variant
+    return default
+
+
 def _gt4_reflection_passes(gltf: dict, mesh: dict) -> set[int]:
     """The paired BLEND pass carries environment masks, not visible window colors."""
     opaque = set()
@@ -836,6 +862,10 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
         except Exception:
             return None
 
+    def texture_size(tex_idx: int) -> tuple[int, int] | None:
+        image = load_image_idx(tex_idx)
+        return decoded_imgs[image].size if image is not None else None
+
     # Coordinate conversion: glTF -> Frankenrace (+X forward, +Y up, +Z right)
     # Note: Ford Racing 2 GLBs are left-handed (+Z forward, +Y up, +X right), so mapping
     # `(gx, gy, gz) -> (gz, gy, gx)` preserves true left/right orientation (fixing mirrored
@@ -868,7 +898,10 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             attrs = prim.get("attributes", {})
             if "POSITION" not in attrs:
                 continue
-            mat_idx = prim.get("material")
+            mat_idx = (
+                _fr2_livery_material(prim, materials, texture_size)
+                if fr2 and node_bucket == 0 else prim.get("material")
+            )
             mat = materials[mat_idx] if (mat_idx is not None and mat_idx < len(materials)) else {}
             mat_name = mat.get("name", "")
             # GT4 GLBs embed alternate paint swatches as `.../paint1`, `.../paint2`, etc.
