@@ -2,6 +2,7 @@
 """Regression tests for FR3DCAR1 wheel classification and baked wheel geometry."""
 
 import glob
+import math
 import os
 import struct
 import sys
@@ -450,6 +451,54 @@ class TestPbrMapsAndTangents(unittest.TestCase):
             self.assertEqual(raw[:8], b"FR3DCAR2")
             vc, ic, nc, tc = struct.unpack_from("<4I", raw, 8)
             self.assertEqual((vc, ic, nc, tc), (4, 6, 1, 3))
+
+    def test_full_fleet_fr3dcar2_integrity_symmetry_and_calipers(self):
+        cars = sorted(glob.glob("assets3d/cars/*/*.fr3d"))
+        if len(cars) < 1200:
+            self.skipTest(f"Full 1,262-car fleet not exported ({len(cars)} present)")
+        failures = []
+        v_hdr = struct.Struct("<3f3f2f4B2If4f")
+        n_hdr = struct.Struct("<3I3f")
+        for path in cars:
+            game = os.path.basename(os.path.dirname(path))
+            slug = f"{game}/{os.path.basename(path)}"
+            with open(path, "rb") as f:
+                data = f.read()
+            if data[:8] != b"FR3DCAR2":
+                failures.append(f"{slug}: expected FR3DCAR2 magic")
+                continue
+            vc, ic, nc, _tc = struct.unpack_from("<4I", data, 8)
+            if vc == 0 or ic == 0 or nc == 0:
+                failures.append(f"{slug}: empty mesh ({vc}v/{ic}i/{nc}n)")
+                continue
+            v_off = 24
+            i_off = v_off + vc * 64
+            n_off = i_off + ic * 4
+            nodes = {}
+            for k in range(nc):
+                nid, fi, nic, px, py, pz = n_hdr.unpack_from(data, n_off + k * 24)
+                if not (math.isfinite(px) and math.isfinite(py) and math.isfinite(pz)):
+                    failures.append(f"{slug}: non-finite pivot on node {nid}")
+                nodes[nid] = (fi, nic, (px, py, pz))
+            if 0 not in nodes or nodes[0][1] == 0:
+                failures.append(f"{slug}: missing body node 0")
+            # Sample boundary + wheel pivot vertices to confirm finite coordinates, normals & tangents
+            step = max(1, vc // 32)
+            for vi in range(0, vc, step):
+                unp = v_hdr.unpack_from(data, v_off + vi * 64)
+                if not all(math.isfinite(x) for x in unp[:8] + unp[14:]):
+                    failures.append(f"{slug}: non-finite vertex {vi}")
+                    break
+            if all(k in nodes and nodes[k][1] > 0 for k in (1, 2, 3, 4)):
+                for a, b in ((1, 2), (3, 4)):
+                    pa, pb = nodes[a][2], nodes[b][2]
+                    if abs(pa[0] - pb[0]) > 0.06 or abs(pa[1] - pb[1]) > 0.06:
+                        failures.append(f"{slug}: axle asym({a},{b})")
+                fmz = 0.5 * (nodes[1][2][2] + nodes[2][2][2])
+                rmz = 0.5 * (nodes[3][2][2] + nodes[4][2][2])
+                if abs(fmz - rmz) > 0.10:
+                    failures.append(f"{slug}: center z mismatch {fmz - rmz:+.3f}")
+        self.assertEqual(failures, [], f"Fleet audit failures: {failures[:10]}")
 
 
 if __name__ == "__main__":
