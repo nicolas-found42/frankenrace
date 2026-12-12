@@ -110,7 +110,7 @@ class PhotoAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "disagrees on photo"):
             audit.verified_scores([bad], keys, target, full)
         axles = audit.read_csv(audit.REPORTS / "gt4-axle-ratings.csv")
-        self.assertEqual(len(axles), 3)
+        self.assertEqual(len(axles), 4)
         previous = {r["car_id"]: r for r in wheels}
         for row in axles:
             self.assertEqual(row["before_archive_sha256"], previous[row["car_id"]]["archive_sha256"])

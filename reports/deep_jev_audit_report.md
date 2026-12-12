@@ -12,7 +12,15 @@
 
 ## Current GT4 results
 
-**730 GT4 models average 84.03 against 36 matched real-car panels and 80.24 against the 585 individual photographs.** Compared with the original GT4 fleet, 534 improved, 194 declined and two tied. The full 1,248-car fleet averages **80.80** and **77.03**, respectively. No car reached 100. These figures include the four passes below and exclude the independent GT1 experiment.
+**730 GT4 models average 84.02 against 36 matched real-car panels and 80.23 against the 585 individual photographs.** Compared with the original GT4 fleet, 534 improved, 194 declined and two tied. The full 1,248-car fleet averages **80.79** and **77.03**, respectively. No car reached 100. These figures include the material, wheel, axle and door work below and exclude the independent GT1 experiment.
+
+### Model T follow-up
+
+The next lowest 22 included the 1915 Ford Model T. The rear axle appeared above the windshield and the front beam projected out to the side. I moved the complete front assembly back between the original hubs and rotated the rear assembly with its shaft under the chassis. The angle is a fit to the mesh, not a factory measurement. Both wheel pairs shifted laterally with the recentered body by 356 mm. Packed rim positions in wheel space, normals, tangents, materials and texture blocks were unchanged.
+
+The [Model T row](gt4-axle-ratings.csv) fell from 77.05 to **73.68** against matched panels and from 73.67 to **70.57** across individual photographs. Visibility changed from 19 criteria to 22. The common-criteria difference was +0.02. The 22-car batch went from 75.61 to 75.45. Jev favored the new panel continuity and wheel openings in both row orders. Overall fixed-view preference was mixed. For three moving close-ups with steering and braking, both orders favored attachment, fewer stray parts and overall realism. The windscreen still looks opaque.
+
+A related trial combined the Daihatsu Midget’s two overlapping front draws. [M+ documents the original single front wheel](https://www.mplus.org.hk/en/collection/objects/midget-three-wheeled-truck-model-mp5-2016682/). The parked comparison tied and the motion review changed with row order. I kept its existing archive. The trial does not enter the scores.
 
 ### Doors in driving position
 
@@ -29,7 +37,7 @@ The original lowest 22 for this pass moved from 75.58 to 75.80. Across the two c
 
 All eight wheels kept their original texture blocks, normals, tangents, UVs and materials. Local vertex differences stayed below 0.000001 m. The chassis and wheel pivots moved together by 364 mm on the Suzuki and 164 mm on the Sera. A second export reproduced both archives and the two four-view sheets byte for byte.
 
-Replay the current fleet in capture order.
+Replay the current fleet. The axle file includes the later Model T follow-up. The door file covers two other IDs, so applying it last gives the same ranking.
 
 ```sh
 python3 tools/carmodels/car_photo_audit.py \
@@ -39,9 +47,9 @@ python3 tools/carmodels/car_photo_audit.py \
   --updates reports/gt4-door-ratings.csv
 ```
 
-### Front axle placement
+### Initial axle placement
 
-**[Axle corrections 9d2b1f3](https://github.com/nicolas-found42/frankenrace/commit/9d2b1f327056cfce5c9a336378aa71b0d237941d) · [Three fresh ratings and paired comparisons](gt4-axle-ratings.csv)**
+**[Axle corrections 9d2b1f3](https://github.com/nicolas-found42/frankenrace/commit/9d2b1f327056cfce5c9a336378aa71b0d237941d) · [Axle ratings and paired comparisons](gt4-axle-ratings.csv)**
 
 After all three passes, **GT4 averages 84.03** against the matched panels and **80.24** across the 585 photographs. Against the original 730 GT4 entries, 534 rose, 194 fell and two tied. The full eligible fleet averages **80.80** and **77.04** respectively. No entry reached 100. The following stage reports preserve intermediate results.
 

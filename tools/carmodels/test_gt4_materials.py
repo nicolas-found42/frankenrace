@@ -213,6 +213,38 @@ class GT4AxleTests(unittest.TestCase):
             self.assertIsNone(export.gt4_axles.reviewed_mesh("sample", data + b"!"))
             self.assertIsNone(export.gt4_axles.reviewed_mesh("other", data))
 
+    def test_model_t_hub_alignment_and_frame_boundary(self):
+        front = (1.1507, 1.09535, 0.7785)
+        rear = (0.99305, 2.23185, 0.7785)
+        frame = (0.5, 0.311, 0.3898)
+        points = [front] * 18 + [rear] * 8 + [frame] * 54
+        points[18] = (0.06953, 0.70829, 0.80998)
+        normals = [(1, 0, 0)] * len(points)
+        export.gt4_axles.place_axle("ford0013", 12, 0, False, points, normals, [], [])
+        self.assertLess(math.dist(points[17], (1.27, 0.0721, 0)), 1e-6)
+        self.assertLess(math.dist(points[25], (-1.27, 0.0721, 0)), 1e-6)
+        self.assertLess(math.dist(points[18], frame[:2] + (0.03148,)), 0.02)
+        self.assertEqual(points[26:], [frame] * 54)
+        self.assertEqual(normals[17], (1, 0, 0))
+        self.assertAlmostEqual(math.dist(normals[18], (0, 0, 0)), 1)
+        self.assertGreater(normals[18][1], 0.7)
+        self.assertEqual(normals[26:], [(1, 0, 0)] * 54)
+        for index in (18, 26):
+            with self.assertRaisesRegex(ValueError, "cuts across"):
+                export.gt4_axles.place_axle(
+                    "ford0013", 12, 0, False, points, normals, [], [index - 1, index, index + 1],
+                )
+
+    def test_model_t_does_not_move_wheel_primitives_or_unrelated_body(self):
+        for primitive in (12, 22, 33, 44, 55, 66, 67):
+            for node in range(5):
+                if not node and primitive != 67:
+                    continue
+                point = (1.27, 0.0721, -0.7381)
+                points = [point]
+                export.gt4_axles.place_axle("ford0013", primitive, node, False, points, [], [], [])
+                self.assertEqual(points, [point])
+
     def test_benz_both_rim_faces_steer_with_the_same_single_tire(self):
         for side, node in [(-1, 1), (1, 2)]:
             for tire in (False, True):
