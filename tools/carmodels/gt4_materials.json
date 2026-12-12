@@ -1,0 +1,2042 @@
+{
+  "ac__0014": {
+    "sha256": "6575994dac8d569e515bd24085afcc952c1e7743945c8c75e7cd664eb28fcfd8",
+    "materials": {
+      "body/set0/tex33/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "acra0002": {
+    "sha256": "583417a13169478b4d35939600890c6e9faccdc3fd5ea2a314b367df58430b4e",
+    "materials": {
+      "body/set0/tex71/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "acra0012": {
+    "sha256": "735d1d717c7dce5aa01c5c099c8d53b2568f41382a0ff37ce468b54265d03153",
+    "materials": {
+      "body/set0/tex31/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "alfa0002": {
+    "sha256": "fbe85e6368b86fd50ea70f318f9ec304548ded9674d9ee5f04fa1fb876c1fa4b",
+    "materials": {
+      "body/set0/tex23/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "alfa0004": {
+    "sha256": "74c987cd9f1db1f5180b03c760a7847fdbcf2fe87ee41a8da334aa2d242c8a1e",
+    "materials": {
+      "body/set0/tex22/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "alfa0008": {
+    "sha256": "c1f79d2bc58d88bd09bd029dc1577047e2bea8db13765edf38a5df1f6432e73d",
+    "materials": {
+      "body/set0/tex24/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "alfa0011": {
+    "sha256": "c5d7f3ed701fa7070536d76b4f980cbba978c792a8d9b8935f7a8cc287b87f5f",
+    "materials": {
+      "body/set0/tex33/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "alfa0012": {
+    "sha256": "008d07d22550dae5f52c601d4b4a68fe940bee832fc3785cf3a9c84849e09872",
+    "materials": {
+      "body/set0/tex23/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "alpr0001": {
+    "sha256": "d3b2e1bbed6a5728512ef2f834cf979b5e717f0ce2aabda639e5beb6faec3e01",
+    "materials": {
+      "body/set0/tex51/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "asl_0001": {
+    "sha256": "b842d7855898fc5bfeb3e1ea8f506c9e8e19858cf99f96d6a29c286e7f03dd5b",
+    "materials": {
+      "body/set0/tex37/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "asl_0002": {
+    "sha256": "ab8f0ed79a5eae8729e65d7d9c7a107c3cd62c210bc7f9417f7f50978e478cdb",
+    "materials": {
+      "body/set0/tex44/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "asmt0002": {
+    "sha256": "85a9f3ff12b4bd5fb6b32b77cf2c43f541802be8da0efcafab22ae49ee1cc8f1",
+    "materials": {
+      "body/set0/tex50/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "asmt0003": {
+    "sha256": "d48b9408a737de231964caebb5f0e0e14a3f87d7e76df671dfa0025a468b4a13",
+    "materials": {
+      "body/set0/tex37/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "atbc0001": {
+    "sha256": "3585ed1d7a95b75423c421fb1a0b760466516e5e7fafec5a86190175e574830d",
+    "materials": {
+      "body/set0/tex43/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0001": {
+    "sha256": "c0309232f26ff0066887c50f5295680c834806afd75d9dfa56041b1dbe76839e",
+    "materials": {
+      "body/set0/tex21/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0004": {
+    "sha256": "a0fce6e9b43d173061281d725247e56daddb1d6afba3678c98aef3e0cdec407d",
+    "materials": {
+      "body/set0/tex23/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0005": {
+    "sha256": "3d828f217f461cca51024722bb0b56021ae5bee9b06270bea408fe47e2a4561f",
+    "materials": {
+      "body/set0/tex48/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0006": {
+    "sha256": "4e8cda28b16a4f68f060196da45ba88e15762d82e0857344f02aae164f4d6de6",
+    "materials": {
+      "body/set0/tex20/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0007": {
+    "sha256": "a5ccc3b222aab8472ab37528ca47ec08b81420c42395d57d71096e98c2ab3f60",
+    "materials": {
+      "body/set0/tex42/mat11/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0008": {
+    "sha256": "a9cf4711481b090441743afc0fd7141054b91a5391ac1c9d0fcd82e0dd2d4186",
+    "materials": {
+      "body/set0/tex46/mat11/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0009": {
+    "sha256": "16a0d2e0ebb59eb58a7eaae24bce03179519e6aecaa58ea3bdf9c078492debb0",
+    "materials": {
+      "body/set0/tex34/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0012": {
+    "sha256": "93afe6048edef292e60127b06d00d4f32d5f541a71805541847495a02b697821",
+    "materials": {
+      "body/set0/tex34/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0013": {
+    "sha256": "9118def53062319f962f8a68e1b2b9c1d07ae6b4f5b35875c26c648664f08836",
+    "materials": {
+      "body/set0/tex58/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "audi0017": {
+    "sha256": "b26d67bc5177df50f8df9824091def27f907358a419bbf30e7e34a56fd88029c",
+    "materials": {
+      "body/set0/tex31/mat2/OPAQUE/paint0": "lens",
+      "body/set0/tex8/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "bltz0001": {
+    "sha256": "301bff6916abf41731edf57b206ea5ceb61e5be53fe13ee9ffd197fbc2a794b5",
+    "materials": {
+      "body/set0/tex37/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0002": {
+    "sha256": "1b9b04ddcc53808b34e527e8bae9267dcffa2d640065090f106a6d61c2d11b8d",
+    "materials": {
+      "body/set0/tex25/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0003": {
+    "sha256": "4960a33eaa69cb50e2ff4894a22c922df86880374f85b3271f0f555e93f283c2",
+    "materials": {
+      "body/set0/tex29/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0006": {
+    "sha256": "d78ba833833f0d48ee535c55822d0f8b1d0ede6e28f0b99e6b86e51ef8b1b510",
+    "materials": {
+      "body/set0/tex25/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0009": {
+    "sha256": "328bca3497308a190af0ee40374c8b73f135a67a87ebdffcdbd111933ad8ecf1",
+    "materials": {
+      "body/set0/tex55/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0010": {
+    "sha256": "db84eee1b68ce48628e79ec384c2864e09e7db17156652f69f94a8ccca4b57a1",
+    "materials": {
+      "body/set0/tex27/mat2/OPAQUE/paint0": "lens",
+      "body/set0/tex29/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0011": {
+    "sha256": "69d79fdf1369cf7028401246101ae8dee33f4c59a32f2a02caed208312a4231f",
+    "materials": {
+      "body/set0/tex21/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex23/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0012": {
+    "sha256": "180bccdcd2a09b457251216ed98e836eda4672fe6ebb6587427c09095c46a9a4",
+    "materials": {
+      "body/set0/tex25/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0014": {
+    "sha256": "a9883cc5a05fd48ce0825302c18a33be7fa9230f332f2be58e6089b1952ffa67",
+    "materials": {
+      "body/set0/tex36/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex47/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "bmw_0015": {
+    "sha256": "b54de9dedde3aa4150aabc0f30b8b8fd03db22b1f99a2ca9f44fe9d91dc11b13",
+    "materials": {
+      "body/set0/tex50/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "cadi0001": {
+    "sha256": "a65ceabda6d6c47b1de82b2cbd1da5b81b05667f577ac230d35a899a4f9fdf85",
+    "materials": {
+      "body/set0/tex19/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "calw0001": {
+    "sha256": "6e0268028b20150d7aed1d565c98ffde143be789fa24c1e5378f5d4e5f99b457",
+    "materials": {
+      "body/set0/tex37/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "chev0004": {
+    "sha256": "941e976bf20ffecfdbfd8e253420cf2c05b4eac29273d6f271b60385cf7acde5",
+    "materials": {
+      "body/set0/tex28/mat8/OPAQUE/paint0": "lens"
+    }
+  },
+  "chev0009": {
+    "sha256": "758215e52a3b112baa44977dfc09f6aba06d8377e754cced120607443789b970",
+    "materials": {
+      "body/set0/tex50/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "chev0015": {
+    "sha256": "4f981023b8d7a68fcca80cfb650f0fb172d7b29ccfd8b5e646023df23eaff25e",
+    "materials": {
+      "body/set0/tex28/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "chev0016": {
+    "sha256": "3eb2dc07643c21e2021f6382cbb3178354425b27c940b4162d0fcd5d8f625614",
+    "materials": {
+      "body/set0/tex56/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "chev0017": {
+    "sha256": "8866824e58d68a46a4017d75af1e252c548c08411953d02c1fe2c6265519ec23",
+    "materials": {
+      "body/set0/tex27/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "chry0001": {
+    "sha256": "87ff22c190a2df8516399c9468f28e1422b24369c120d9522aa26d98ee0725f7",
+    "materials": {
+      "body/set0/tex69/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "chry0004": {
+    "sha256": "4b95becee904c871715cf78c092653a7957c101ccb87d671cb7d4cb39c41d00c",
+    "materials": {
+      "body/set0/tex25/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "chry0009": {
+    "sha256": "0cf07f71ebcef89d45bf1959fc7b2f0ef0efea142e2367435129a679cef9fd75",
+    "materials": {
+      "body/set0/tex34/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "citr0001": {
+    "sha256": "29b7e097b7cf1d1a540b9138fcaf97d848828a3558df488316103261f9c5d0bf",
+    "materials": {
+      "body/set0/tex40/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "citr0002": {
+    "sha256": "1252c589a7084df28529d16d54b2e655aca13b3298fd2a88c4d9365fa2cd322c",
+    "materials": {
+      "body/set0/tex36/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "citr0003": {
+    "sha256": "68cdd02bc9d07c19971823aa08a919973bc8f8b72e27f9c631cac0ac0da78f56",
+    "materials": {
+      "body/set0/tex52/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "citr0004": {
+    "sha256": "59fd1b42dffc3fe43c9691c22a7b70257bbc7f501b542573354a1515d0732634",
+    "materials": {
+      "body/set0/tex31/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "cthm0001": {
+    "sha256": "cd4c62cd1ecbf51c25b08e1e5bbddba6ef923d82aa134b206d7f0ae19d0f472c",
+    "materials": {
+      "body/set0/tex40/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0004": {
+    "sha256": "0814fb3e5c8a729920eeace613996d0e9ae2227be4b001ba0b7129e8c90d1148",
+    "materials": {
+      "body/set0/tex37/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0005": {
+    "sha256": "9306726b0112a4316b9a1be129d3fe1dea42289ab4034081d82b92b978d465d5",
+    "materials": {
+      "body/set0/tex52/mat16/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0007": {
+    "sha256": "ed8a3dde2ed3d99e86300d75cba83e615ff90d0d0324609eae815b79da7830bb",
+    "materials": {
+      "body/set0/tex43/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0013": {
+    "sha256": "010b84a821bb63275243d4b8933034b7aec22b94bd3ed29d8389c87015072bed",
+    "materials": {
+      "body/set0/tex23/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0014": {
+    "sha256": "97765361b2fbaf402f9c14d7c999a85eaafd41e85dcb11e06134ed1d14fd0476",
+    "materials": {
+      "body/set0/tex23/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0015": {
+    "sha256": "8c033ae5581e4677395eb0c47efefc232543abde572e65c93ce70b1916bf5c92",
+    "materials": {
+      "body/set0/tex24/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "daih0016": {
+    "sha256": "60baa105f224d6f7612ea4dc52a47bcf23b03e660240a8cd770568b001152224",
+    "materials": {
+      "body/set0/tex29/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "dodg0002": {
+    "sha256": "3f5bc1a47bc432d269c716281916712a1d292186388fa89f547db27f7502b466",
+    "materials": {
+      "body/set0/tex27/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "dodg0003": {
+    "sha256": "0fe4e19f136d1e613654f6171bdaeb1aa488d3f0ec8fca92c328fc8b54c0d198",
+    "materials": {
+      "body/set0/tex30/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex51/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "dodg0005": {
+    "sha256": "63397e5e8c8e139b21234dc75ba60aaca5ac91afac801823239adbfd64711963",
+    "materials": {
+      "body/set0/tex44/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "egle0001": {
+    "sha256": "8f50e497603ad24ce2de80834892be3b08472beb4a78f0b3274958067866b5e7",
+    "materials": {
+      "body/set0/tex38/mat10/OPAQUE/paint0": "lens"
+    }
+  },
+  "fdeu0001": {
+    "sha256": "e76cdf391c30a9894fd1fabc55d5459fa971197eb61edb2e58339d0e48c6480c",
+    "materials": {
+      "body/set0/tex19/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "fdeu0002": {
+    "sha256": "fe9a5ddcd829ef58bf0c2db30352b61a901a5c7735e9fea179b7004811cc4827",
+    "materials": {
+      "body/set0/tex55/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "fdeu0004": {
+    "sha256": "4c91395cf96d0379ab1b351c03d25883c12896f78e88e0ada19c9c3e8b6de0ec",
+    "materials": {
+      "body/set0/tex83/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "fdeu0005": {
+    "sha256": "0cf0ad8428032f4858720d651d1f0fc347ac0bd31239d1e57a983c788fc6d8ce",
+    "materials": {
+      "body/set0/tex25/mat8/OPAQUE/paint0": "lens",
+      "body/set0/tex34/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "fdeu0006": {
+    "sha256": "9b014a97cc88c9ab983c1b4c583892d6cc35dc74802cc43d0694d5e583550844",
+    "materials": {
+      "body/set0/tex33/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "fiat0003": {
+    "sha256": "ec071f4b7d020c744d0c4a47540990c38c221c33688a32032831a5099f21f22b",
+    "materials": {
+      "body/set0/tex24/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "fiat0005": {
+    "sha256": "b4af1556bb71b751da43c04ac37a3e8faf719d4a768b72ded44a60eb7c5d4f0d",
+    "materials": {
+      "body/set0/tex43/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0003": {
+    "sha256": "82768f6004da00043568afcac400d59824e5eb0e14153a78f088ed758fb93f3d",
+    "materials": {
+      "body/set0/tex41/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex42/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0004": {
+    "sha256": "c24ce7c51e208264854c40fafd22289a9cbb7e08225f4d8686a4ead2bbb2047c",
+    "materials": {
+      "body/set0/tex10/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex31/mat2/OPAQUE/paint0": "lens",
+      "body/set0/tex32/mat2/OPAQUE/paint0": "lens",
+      "body/set0/tex9/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0005": {
+    "sha256": "bbae982456804ad2f0e088951a64785b56d7723d279bd088267dbed25e382822",
+    "materials": {
+      "body/set0/tex41/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0011": {
+    "sha256": "22d44915a51b9011169f5d47fc6cdb2c5f43762579e9ab4a6f330de0607a7c26",
+    "materials": {
+      "body/set0/tex27/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex64/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0012": {
+    "sha256": "fac70fcbf4a840a87b67741be8cef84d22cc9ee36c3376500581903455600abe",
+    "materials": {
+      "body/set0/tex31/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0013": {
+    "sha256": "68f302939f2c13b9e28866bbb136d29890dbebe25caa011444707c3fc26ec363",
+    "materials": {
+      "body/set0/tex44/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0014": {
+    "sha256": "4f28dbff82aef26f6322df9ada42416f7eaa9ba16382988a7d35c0ca8b365263",
+    "materials": {
+      "body/set0/tex18/mat8/OPAQUE/paint0": "lens",
+      "body/set0/tex19/mat8/OPAQUE/paint0": "lens",
+      "body/set0/tex46/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex47/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "ford0015": {
+    "sha256": "6bd78efde84387aa1f38d80171cb8683a170c5f4bc42e7f3e6c77cd93f6abeea",
+    "materials": {
+      "body/set0/tex38/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex39/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "fpv_0001": {
+    "sha256": "79f8db04e78c2b9807e4ef7afc793e8ef41de1ed7493feb48ddf05b58036d92d",
+    "materials": {
+      "body/set0/tex36/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "fpv_0002": {
+    "sha256": "bdc0db09ee045132d09a9b93fb6d6e0ab95d5e88628bc0ab45a3bc24437ea948",
+    "materials": {
+      "body/set0/tex33/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "glet0001": {
+    "sha256": "67c25a2b0128bbf153f7ebd05f9a2a17b24ddce49bd17753131dbd3e1af3aac6",
+    "materials": {
+      "body/set0/tex25/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0001": {
+    "sha256": "75d10e50cf8f6d70b98a6ddf2c2eddf0f5bbd8895b8cdf9679821e31c0ffb291",
+    "materials": {
+      "body/set0/tex28/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0008": {
+    "sha256": "783b54ffdaac65584e653fd6fd55193d90f2bdb7aa5e7eaa57eefc67bc72ad55",
+    "materials": {
+      "body/set0/tex42/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0011": {
+    "sha256": "576aa572d1f4dfb959fb9c0457341ed164d17d7fadd873c1b555cd7797165f91",
+    "materials": {
+      "body/set0/tex32/mat4/OPAQUE/paint0": "lens",
+      "body/set0/tex46/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0012": {
+    "sha256": "60936e28aab05116ad999bccae9dcc26361bd2be58e63516b72e01db1c411446",
+    "materials": {
+      "body/set0/tex29/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0013": {
+    "sha256": "75c5df961a553d6f423db5f57b2a2c5ee36b3171d8c7535d60e216a1419cc435",
+    "materials": {
+      "body/set0/tex47/mat10/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0014": {
+    "sha256": "fe3c4b325454604b4253de73fc695ff498f3278e2b8efdfe0795c6b562696514",
+    "materials": {
+      "body/set0/tex26/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0015": {
+    "sha256": "363938064825d3aad616f94954fe41986f142e77ea38c87d5b4f49adc7d9e5de",
+    "materials": {
+      "body/set0/tex73/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0018": {
+    "sha256": "94ba8471497da4532d9898c814d18061cc1f9610bc6cb8b586a9abb276cbaafe",
+    "materials": {
+      "body/set0/tex20/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0019": {
+    "sha256": "c7b9efb331e423262aec56fbb96cc4af53b98b9610bc8f5ed8dc6f276004e5ce",
+    "materials": {
+      "body/set0/tex74/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0020": {
+    "sha256": "866a3682739f658197af40aa015df32dd856b75da820eb191b7c0224b0f1695f",
+    "materials": {
+      "body/set0/tex51/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0027": {
+    "sha256": "5b5ec9445bb4572d5b56b64844951511e9af2585a69a05208cff26690afe5161",
+    "materials": {
+      "body/set0/tex23/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0028": {
+    "sha256": "8557fd778d401a398d6846756e8f53ed9c6e3c76da03c21844b5f365db32834b",
+    "materials": {
+      "body/set0/tex20/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0029": {
+    "sha256": "c60fbfae5a74b4e4f951d2b3358976634ea81c3c6e61cd8aa0a8256b81148b52",
+    "materials": {
+      "body/set0/tex26/mat5/OPAQUE/paint0": "lens",
+      "body/set0/tex34/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0035": {
+    "sha256": "4f88323f552e63b9e09c7dbc48f14de4bbf180edbec8da390acc02f8896ff729",
+    "materials": {
+      "body/set0/tex32/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0036": {
+    "sha256": "354a83ce5b7fa04138f38d96038e31b392fe26f5cffe5e1a90a23b7b28fe7b87",
+    "materials": {
+      "body/set0/tex30/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0038": {
+    "sha256": "ea9318d121a43b5ab44b78a80839d1d5fed6ed66571a8bdacf3cab3d73f3bdd1",
+    "materials": {
+      "body/set0/tex40/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0041": {
+    "sha256": "436dd0ce7b954d9b1468337dfa973d0672ca5fff7c268e99014e24565ead4755",
+    "materials": {
+      "body/set0/tex20/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0044": {
+    "sha256": "3ade00602cb91ee29ff736cce62f406bf294bf29ee5603cdac63be475fc9a3e2",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0045": {
+    "sha256": "3ae91cdb46f0d54d96baaf7862f08fef61f6aba400a813107adbe692f235c0aa",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0046": {
+    "sha256": "c4e80b2f4aa261cae40834086aedc1bae23940c5c5dda0cd70725b0f4615063c",
+    "materials": {
+      "body/set0/tex22/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0049": {
+    "sha256": "ffa71daf6b1ada89ae80e50f8fdbbf6a6f030d1fc557521c10b6734a49ee1d68",
+    "materials": {
+      "body/set0/tex41/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0052": {
+    "sha256": "b12918562d62989ee1bbe9b070e36b0d101c9f0be61173eff060473e6920d470",
+    "materials": {
+      "body/set0/tex42/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0055": {
+    "sha256": "56b3427c758085cfdeca0af09140c4a5da88b1c80697a709adae851c1b072f01",
+    "materials": {
+      "body/set0/tex42/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0057": {
+    "sha256": "0e26b702e5bc24e5f0b0c021d7441572f177b5ab797cedd8972987e24a5b7566",
+    "materials": {
+      "body/set0/tex41/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0059": {
+    "sha256": "8192d6cbc96f3d4c080145e66575c08f4336595332c0004f98f8fea4fba887ab",
+    "materials": {
+      "body/set0/tex52/mat8/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0062": {
+    "sha256": "439150241a98ce2fb53eff890629a8162fdaf2801e572f9d0d9c24e4f99733ab",
+    "materials": {
+      "body/set0/tex37/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0064": {
+    "sha256": "8faa009d16c8b350a86903415ed396271572c0a0dba7ff78160b701746989ea2",
+    "materials": {
+      "body/set0/tex23/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0065": {
+    "sha256": "f4446da0adbba36e2a3c837f0fc499147d801bab915f4200f86e579fb3126370",
+    "materials": {
+      "body/set0/tex71/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0066": {
+    "sha256": "39fc778c34c89cdcdf25399a0208f0c96035ac3954423cd7f8a271e7b9898848",
+    "materials": {
+      "body/set0/tex71/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex74/mat8/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0067": {
+    "sha256": "95161a0014697590888b13bf93e750161d9685bde40c1e32c333a26d1c3def31",
+    "materials": {
+      "body/set0/tex71/mat8/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0068": {
+    "sha256": "4f164cd32abdc6018003ede77b62388a170d50370d7746463fd878ad946efa59",
+    "materials": {
+      "body/set0/tex73/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0069": {
+    "sha256": "614174a7c10504f33c91db6c43d21b20a99fd8a5fa0a1f0487839ed22ef9a8eb",
+    "materials": {
+      "body/set0/tex32/mat2/OPAQUE/paint0": "lens",
+      "body/set0/tex46/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0070": {
+    "sha256": "fa81e0385b19a7fee681c11cd112ee70e76ec12f1f0fe6a178b6d934f9a81540",
+    "materials": {
+      "body/set0/tex34/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex44/mat10/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0081": {
+    "sha256": "d1d6d67337e5f678da9e4bc1220d3c01a4a15301455376c46d537c3f58888a03",
+    "materials": {
+      "body/set0/tex74/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0082": {
+    "sha256": "793c32dd7a7ae449435b4373d30945326c0ef44e595a3fdc2a5c50f4f0dfcf28",
+    "materials": {
+      "body/set0/tex24/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hond0084": {
+    "sha256": "73b9d5934a93ef7d556a08e8274565412f14dd80d081b02bc875d41f37b96936",
+    "materials": {
+      "body/set0/tex25/mat11/OPAQUE/paint0": "lens"
+    }
+  },
+  "hpa_0001": {
+    "sha256": "b955ec1b62bac718fee275a1f22f7d266cb3a9a6f646859ef5b6311fbd4db293",
+    "materials": {
+      "body/set0/tex31/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "hydi0001": {
+    "sha256": "2ce6c5d2800fbce4b5e787b18dc619342aeeba5e3adb2fc540db5bc0bc6f7ac6",
+    "materials": {
+      "body/set0/tex27/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "hydi0002": {
+    "sha256": "ee550e2f133950cac5b4426db27e52ab57f8ebfd7c983515fcc18d9ea8382895",
+    "materials": {
+      "body/set0/tex19/mat9/OPAQUE/paint0": "lens",
+      "body/set0/tex21/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "infi0001": {
+    "sha256": "3941a0f1189ea232a6dfce2ae7d11827f983ee1b35a71ef99b2a68c8580ba75e",
+    "materials": {
+      "body/set0/tex25/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex41/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex41/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "infi0003": {
+    "sha256": "3507e247659e4e00b6d1af61205f7ad2d1608abae374b4d86b8f2051d24f0844",
+    "materials": {
+      "body/set0/tex37/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "isuz0001": {
+    "sha256": "9557e7f33837a734a374bbacf9b7945f987b4b6cd3ad0d6e45de15bdc02f4472",
+    "materials": {
+      "body/set0/tex18/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "jagu0001": {
+    "sha256": "15f9edc2b68b705d69f2bd83ede9acbbdd008acf24ad6fd12dd5a9941966afa6",
+    "materials": {
+      "body/set0/tex45/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "jagu0002": {
+    "sha256": "db8d451e0628043827f619cc48c125e33df888268f33c14745a64efb358c5ffc",
+    "materials": {
+      "body/set0/tex27/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "jagu0005": {
+    "sha256": "3c510e888835606119fbf5e2968b677be2ced50c47b8fe65bee2ace0bad18bf9",
+    "materials": {
+      "body/set0/tex29/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "jagu0006": {
+    "sha256": "d638f2248f31a063d80a30e6f97a815d5c43776bff6b28da47ce97a1e8901b35",
+    "materials": {
+      "body/set0/tex34/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "lnca0001": {
+    "sha256": "22edafe5c40bce077dc280650fd7fd645e5e82b0083d5b52f189565890b98b81",
+    "materials": {
+      "body/set0/tex52/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "lnca0005": {
+    "sha256": "57fef0f3acec316155eab8a2142f3e4af2279523ea2210731b92c76854470f90",
+    "materials": {
+      "body/set0/tex31/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "lndr0001": {
+    "sha256": "fe429550d40eee830814403414e4df64106636bc548e3e47644b3888b3e0f36e",
+    "materials": {
+      "body/set0/tex39/mat13/OPAQUE/paint0": "lens"
+    }
+  },
+  "lotu0001": {
+    "sha256": "b7c49a8a78a9cbccd8c21b8ba5e2ce6823acfe23c7a24071f8754cae7d41f37a",
+    "materials": {
+      "body/set0/tex48/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "lotu0003": {
+    "sha256": "2efea724c982059af2a6651dcb69034aa928704e5226c9c1e49cc09049be9b85",
+    "materials": {
+      "body/set0/tex36/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "lotu0005": {
+    "sha256": "f7a9a2659755920f920d280fb4876c06f449ec3b82e159722edcb90576b31009",
+    "materials": {
+      "body/set0/tex22/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "lxus0001": {
+    "sha256": "5189e5583acbbf81adaf4015397607a31fcabcab75085fb9a1379d45769ddd07",
+    "materials": {
+      "body/set0/tex36/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "lxus0003": {
+    "sha256": "257376cae0f157c9cd2017a219886f1a194d25e4dcc1e37d43fca27c18e627fb",
+    "materials": {
+      "body/set0/tex32/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "lxus0004": {
+    "sha256": "ff668652317a10b4b6f01a72342085e7ffbe11f55f81a9c972b52c9ca02303e8",
+    "materials": {
+      "body/set0/tex64/mat0/OPAQUE/paint0": "lens",
+      "wheel_front/set0/tex1/mat1/BLEND/paint0": "rim_mask",
+      "wheel_rear/set0/tex1/mat1/BLEND/paint0": "rim_mask"
+    }
+  },
+  "lxus0007": {
+    "sha256": "071c88390c67619c44d9ca59de9e8b8f348f73d0ab6faa6350e1db3cfdb711b3",
+    "materials": {
+      "body/set0/tex35/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex37/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "lxus0008": {
+    "sha256": "ab23dbe1640651dcfdb73ef03ce912134376ab637abe76f0e1b3e7a84b326c84",
+    "materials": {
+      "body/set0/tex35/mat9/OPAQUE/paint0": "lens",
+      "body/set0/tex37/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "lxus0009": {
+    "sha256": "700131b93d3b1296bd33fe391e05edeed8cfcfe4b27ca66323965e93765e5f6c",
+    "materials": {
+      "body/set0/tex35/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex38/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "lxus0010": {
+    "sha256": "93a23038a3074535fb660dddbcba737c659c088890f38d9750e14cfe487041e0",
+    "materials": {
+      "body/set0/tex36/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0004": {
+    "sha256": "7460c1ea1054bd25cfa0770c2d9a879bb3331aba741dbbafa8455fd79bcdc641",
+    "materials": {
+      "body/set0/tex21/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex45/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0006": {
+    "sha256": "20ca065bb18fd1c93ac1314a263d895e3c20f214c9094fd950053ecd28315f39",
+    "materials": {
+      "wheel_front/set0/tex1/mat1/BLEND/paint0": "rim_mask",
+      "wheel_rear/set0/tex1/mat1/BLEND/paint0": "rim_mask"
+    }
+  },
+  "mazd0008": {
+    "sha256": "f437677139c5ed32f5c07ce7cd86dc41664686fc0450bbc2ebd368436978e1ca",
+    "materials": {
+      "body/set0/tex38/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0021": {
+    "sha256": "61470a85b764ceaec4fd8482da76e6425927a7db041a1947b5c8d2320742dbfc",
+    "materials": {
+      "body/set0/tex25/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0028": {
+    "sha256": "974d6768202f7c928152fb5ac30213b8d2508456682fc3462aedf408810048e5",
+    "materials": {
+      "body/set0/tex38/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0029": {
+    "sha256": "06b0fa65bd7aa4a45fae87bd907e32b41bedf3fc55fcc253fb0970fc1ead1e92",
+    "materials": {
+      "body/set0/tex38/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0060": {
+    "sha256": "701a85f01d5c665b79dfb0c38965f9accf0b862a939c1bc394959312816b3a50",
+    "materials": {
+      "body/set0/tex60/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0062": {
+    "sha256": "9c5983d1b465048fbdf19a1c63ef9422a6995363bf4b13b1c6989623ba51d274",
+    "materials": {
+      "body/set0/tex41/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0084": {
+    "sha256": "3c7ffe17dbb7b06b98cec8f767a06d8c8793bb242f3a30faff18b52542ea2124",
+    "materials": {
+      "body/set0/tex31/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0086": {
+    "sha256": "9230ecd5a456d5a03dca76cf7d4248dc96d44d1d43f710ecaae5724643126a2c",
+    "materials": {
+      "body/set0/tex41/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0089": {
+    "sha256": "14e12c2113691c16a0ddca7017147af4e4e6c92b202bdbd98b862ea6e0b53231",
+    "materials": {
+      "body/set0/tex41/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0092": {
+    "sha256": "3d2389adf21b9e5449ed98ae664bf3b2247687591fbc4b937d58c7dd2c2c3b81",
+    "materials": {
+      "body/set0/tex52/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0001": {
+    "sha256": "151db22842f60f09436d8ae7ce8d2e66184e7036de620b5f25d5a26ff20ac156",
+    "materials": {
+      "body/set0/tex49/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0002": {
+    "sha256": "3396eec81ea490cd81ae8a709b08e46a0d017e2e8cb12712f14d910b88b8e407",
+    "materials": {
+      "body/set0/tex34/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0004": {
+    "sha256": "9bf9a3fe08babd83695439f51802586c6e5fa45e2a0c912197062fec20a015b1",
+    "materials": {
+      "body/set0/tex43/mat11/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0009": {
+    "sha256": "448adfe5a0919e595254c98ee2f36380c36ae96c737bb8ff3744af5f0c7904bf",
+    "materials": {
+      "body/set0/tex16/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0010": {
+    "sha256": "f664abe757e8586309f5618cfb94c307e95adcd91a071ed060ed12a08d53b3c1",
+    "materials": {
+      "body/set0/tex16/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0012": {
+    "sha256": "b68d3e36e3cbb5c2c7480b65216432434d0ff43b7277c26bce94e4ac04320d54",
+    "materials": {
+      "body/set0/tex37/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0013": {
+    "sha256": "767553dcb76164dd0fa21b3ceb703efb13027d9c84b56c600ca0569482770674",
+    "materials": {
+      "body/set0/tex15/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0015": {
+    "sha256": "fb04c7e8e63dcb3603d9684611870abad9e61e84b698ef3bc45ebf5890994eeb",
+    "materials": {
+      "body/set0/tex47/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0016": {
+    "sha256": "9796dd55bc26390bb2f94e2394389fd9384fcddb9048d0c421ac3702d5e4eb13",
+    "materials": {
+      "body/set0/tex48/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0017": {
+    "sha256": "9852cade0b0ddf1787382036f44673c040ae0e84b823cca96242e217cd1778d9",
+    "materials": {
+      "body/set0/tex48/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mbnz0018": {
+    "sha256": "99e2298a98d07bfd1b5f4516d9ff6b72b6927bff2b82073455b474dbf599e2ec",
+    "materials": {
+      "body/set0/tex45/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mcln0001": {
+    "sha256": "4a63f76a430ecb7f862565d19693737d60e46c10e4b6bbfde54de663fa97e421",
+    "materials": {
+      "body/set0/tex30/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mg_30002": {
+    "sha256": "51b3991f6e2f2e922fa02386100d51c770ab31e40d58b7cbafdeb6346391a4b7",
+    "materials": {
+      "body/set0/tex25/mat15/OPAQUE/paint0": "lens"
+    }
+  },
+  "mine0002": {
+    "sha256": "cf45895d868a27f08da65c28a09d6158e34ffbc1ee198b45bfc3d78013fba910",
+    "materials": {
+      "body/set0/tex46/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mini0001": {
+    "sha256": "278b23174d5e66998c1ec52eae9b59a596a4307ec8531334a0a5806a459b4425",
+    "materials": {
+      "body/set0/tex33/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mini0002": {
+    "sha256": "35dc52f576e73fc9f7b78fe2fba6b93a5f502ea15e5d4e9877531c011cdb82e0",
+    "materials": {
+      "body/set0/tex35/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mini0003": {
+    "sha256": "d29e330bc2e9ae951177584b3be1c3d2711cc469375791569c35b95622900cba",
+    "materials": {
+      "body/set0/tex36/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0001": {
+    "sha256": "235d41a6102f0ed8e7bafff7780e083d4103e3340f87e337776947adae7cfb39",
+    "materials": {
+      "body/set0/tex31/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0004": {
+    "sha256": "6fa7009678b8ef2e3a2bacef3ed1301f3d4499ff051ccf784eeb789aa3b15185",
+    "materials": {
+      "body/set0/tex47/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0006": {
+    "sha256": "d34b0c819d511d706d8e45404f741ca319f5b22165716d8dbd293564a5a18642",
+    "materials": {
+      "body/set0/tex41/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0009": {
+    "sha256": "ede32aef64cccc38652ecd7dd55d4f74b129b82e524ff27bd9b4a04683d9655b",
+    "materials": {
+      "body/set0/tex42/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0011": {
+    "sha256": "9dc934fc9eee87416ac681bb58145ece7964e6a4f8d2bce99f63835eb2f4be09",
+    "materials": {
+      "body/set0/tex36/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0014": {
+    "sha256": "c7ccbfab16d49d4a66a0ec6233553d650b5a417d2a1583e1e722f5dec61bd7ed",
+    "materials": {
+      "body/set0/tex51/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0015": {
+    "sha256": "6cfa63c86a9b02aa3cf1995ceddf234ca36c3ac60ee0e72e249a1f63b0ffd253",
+    "materials": {
+      "body/set0/tex38/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0016": {
+    "sha256": "cf6fd4381d6e2a591ea9c30dde0f143ddaf7b640da474b784fe3a3cc876372c2",
+    "materials": {
+      "body/set0/tex37/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0017": {
+    "sha256": "d78c2b496ad860f349d3aebf100dbb8aa51b6e25cbbb6580190f56946d95a818",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0018": {
+    "sha256": "be727eb269d4bfec03af120c6d85c16192b444896728b3fe75ba6e9bf3c0d6e4",
+    "materials": {
+      "body/set0/tex53/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0019": {
+    "sha256": "0d869bd34d771ce3ca27bf98a163e0d6ed9c83168f544c3627581bccb72a17e3",
+    "materials": {
+      "body/set0/tex40/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0020": {
+    "sha256": "a9f5e9c95462a5a5f50262f74dec1af2a196d7288f40dd7bdc6a31e86ac4df25",
+    "materials": {
+      "body/set0/tex32/mat10/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0021": {
+    "sha256": "d8bb5b61d18cd05b1f2d7f7fdb8ae9c1c3f1e74ff1605a6c8785364ee2e61e18",
+    "materials": {
+      "body/set0/tex62/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex64/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0025": {
+    "sha256": "fe8db09bda8c9222b1fff7800f5fc2cb866cf02d77e940adee25bfdd77aa39d8",
+    "materials": {
+      "body/set0/tex41/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0026": {
+    "sha256": "d7fd33fd7503b9dc7eeede244e5217ad971efc2bdc2a663f061cd5de14e0312f",
+    "materials": {
+      "body/set0/tex46/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0027": {
+    "sha256": "207052e1239b4f1f79ba296da496068c46065f8ca641080901985cd09e05cdf8",
+    "materials": {
+      "body/set0/tex39/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0028": {
+    "sha256": "2515282b72dd1f54ef5dd2ffe954d801fbb795e086114e49dd9697455c19d768",
+    "materials": {
+      "body/set0/tex38/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0030": {
+    "sha256": "becf6d762962f7f489504c83805daf71292fee9d799b7af91454212bc126ac7b",
+    "materials": {
+      "body/set0/tex53/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0031": {
+    "sha256": "4c0ab786816e4a9627cb3d9018e37f4f1b2410bc6e7ea79ed94152a4d6117ca8",
+    "materials": {
+      "body/set0/tex49/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0032": {
+    "sha256": "4bffc76390687462223a456c01fe55c71d4cb6527dcf3e011fbe9eff4357bc12",
+    "materials": {
+      "body/set0/tex48/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0033": {
+    "sha256": "80cf143b2c07074c9e6cf3f8f07b6e166492373df15cd2e8616d9a8cd1844a29",
+    "materials": {
+      "body/set0/tex42/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0034": {
+    "sha256": "d191e20d9bcefcaf8fe99e3b51e808d2194e2425d644b5f2976b3c6afec8eb33",
+    "materials": {
+      "body/set0/tex47/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0035": {
+    "sha256": "38525ab149863b94750601db26a842fc5f70473e528d9f450433d75e6f84a5ee",
+    "materials": {
+      "body/set0/tex48/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0040": {
+    "sha256": "03fdb487f572847f099876cc9451495de5be9eafd5d003d77dcd5606d89a666d",
+    "materials": {
+      "body/set0/tex42/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0041": {
+    "sha256": "1b67fe549107ba344424631f9d1e53c1b1255e21d7e1338684f8d48a0ab5f4ef",
+    "materials": {
+      "body/set0/tex47/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0045": {
+    "sha256": "4b172b22ed4a58ccc4e1d646d735975609cfa02694bda5193d090f04efd1ec07",
+    "materials": {
+      "body/set0/tex31/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0046": {
+    "sha256": "8890206386da65c0d0471f6a20389d0273734217ff74165d7068f0accfce6ccd",
+    "materials": {
+      "body/set0/tex47/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0054": {
+    "sha256": "481b429cf20a8be2002eb8687c776e0ac243369374c534a4a54e89dbd0d7c4b8",
+    "materials": {
+      "body/set0/tex35/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0055": {
+    "sha256": "daee55f06d1f64ecf9c71cfd95ab89b721143c34794dc5426b7774b3edc6a54e",
+    "materials": {
+      "body/set0/tex31/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0056": {
+    "sha256": "a99217535ed36faad020413da7d1efeb113fe869d698786e4ec7393240ecb21a",
+    "materials": {
+      "body/set0/tex35/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0058": {
+    "sha256": "222aa63cd2f1ac1d8dc8b9aa5e19b4091ab158d118278c201e0815cf862c1d64",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0060": {
+    "sha256": "a73aaa9da5bf445359bfbfc4c0f5df1e182cd68098aa3904727e4bea4f51206b",
+    "materials": {
+      "body/set0/tex32/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0061": {
+    "sha256": "b29e988dc726ad6a216ead4bc388c4185d13b40dad73039d749f65dcf855cbc5",
+    "materials": {
+      "body/set0/tex33/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0063": {
+    "sha256": "cdeff0f66f4968ae5fe224e7925ee5a33a7a05a07601c601daeb05b6d931f400",
+    "materials": {
+      "body/set0/tex34/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0065": {
+    "sha256": "9a72a82f52995baf85ce9d7864e866e2a56c0a0a53c61a49a46d72010e007cb4",
+    "materials": {
+      "body/set0/tex32/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0067": {
+    "sha256": "0576d9e0628693b9fafa5db31af5782e1429e497e034607c2deefcd5128a3710",
+    "materials": {
+      "body/set0/tex38/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex39/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex40/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0070": {
+    "sha256": "bb048e5b79b98ea3daa75012653a85a7c57b713bedbb0bb1ff82c0761777eff8",
+    "materials": {
+      "body/set0/tex42/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex43/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex44/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "mrcs0001": {
+    "sha256": "b72287b78db8418c806966e6f876a825ed1fdffbd492cbac7c039d585cb579b0",
+    "materials": {
+      "body/set0/tex17/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "mugn0001": {
+    "sha256": "9189334eaf8618cd459908783815f5152bacdcca025febce4e3ccba96ae4ad28",
+    "materials": {
+      "body/set0/tex23/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "nism0001": {
+    "sha256": "a3ca9dc9579c9089523453cb9e27fab936940755f0a15528655cfad09c773233",
+    "materials": {
+      "body/set0/tex52/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "nism0006": {
+    "sha256": "bd41a52cdf6e9be56b1546c27b836b261296c01fabeedd92b964fa6e7cd083aa",
+    "materials": {
+      "body/set0/tex56/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "nism0007": {
+    "sha256": "5ba2c9ada15c99ea4c40e0f41eeea708eb2a3684d8bd75bbe8d3d9f706216f2c",
+    "materials": {
+      "body/set0/tex47/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0004": {
+    "sha256": "332d62a5f832ac20f669bc8a4cde2b71adbeefd8ce6544353719a0b70957562d",
+    "materials": {
+      "body/set0/tex46/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0008": {
+    "sha256": "292f9f58974e7051fd3af2825f28bd411490679bc85d45d12577d61cd3686d20",
+    "materials": {
+      "body/set0/tex50/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0020": {
+    "sha256": "c907e019a9fdae740f3613c35550ebef1e6ba8441d71d5185f8f4d226c4b5af0",
+    "materials": {
+      "body/set0/tex38/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0021": {
+    "sha256": "e455f91cc893c1373eb9922d5e9e5646793ac62665c146389edd377e4c4732d9",
+    "materials": {
+      "body/set0/tex32/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0022": {
+    "sha256": "a03fdb01ff9548db631a96e25f2dbc15b44b6b4363e199c843b0e1f37432f870",
+    "materials": {
+      "body/set0/tex31/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0029": {
+    "sha256": "40993392490aab9d7f185b45a73c82b106a886af58901add8d59b578ebdc58ff",
+    "materials": {
+      "body/set0/tex28/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0031": {
+    "sha256": "938935b511ef161bc796cef78bb1b447066a0d6563119eb41d8402f53f1f08cd",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex34/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex5/mat14/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0033": {
+    "sha256": "33643d60ad7f4ce5d810cdaaba0b54e612843c701e5b0d0e9109d7c6f48ebfec",
+    "materials": {
+      "body/set0/tex33/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0045": {
+    "sha256": "296f57ef58357284ac7641233021f4d557cf46e80b1fea93deb9d2201636cb24",
+    "materials": {
+      "body/set0/tex32/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0047": {
+    "sha256": "398db5f37a14d18a18404c22b16466065c7599fe480ed6c25ea872a254b79a2e",
+    "materials": {
+      "body/set0/tex23/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0048": {
+    "sha256": "df4982184da802f7d5bf8a5fc6fb8443572a20d8a658996ddaccba1eb11039c9",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0049": {
+    "sha256": "3fa751f252df2f7c3f49c11d090e26cf8dfd582c60ee43f1403371c290b5d0d4",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0050": {
+    "sha256": "cdd69b5eeb3a8dc336f8b2d30aeb2f3d40715693849cf33a8d410ed64b5c00f4",
+    "materials": {
+      "body/set0/tex32/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0051": {
+    "sha256": "6bd161d8ce3ff00d396ac4d962276bf09087c66d96c77e3dd25edaf8fea28055",
+    "materials": {
+      "body/set0/tex32/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0052": {
+    "sha256": "bbf6044c2dc269834b927782d8a558d1bfbadec04331b051d9a587feffddea32",
+    "materials": {
+      "body/set0/tex23/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0053": {
+    "sha256": "a21cb0f73b009283d56c4097e30a6a00e57b4ce1e82e3fe546fd745c4521f679",
+    "materials": {
+      "body/set0/tex32/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0054": {
+    "sha256": "05ca5f94fb087a25b291b7e98bbc09bc215c42449f612354bab80f6cb9ceee09",
+    "materials": {
+      "body/set0/tex32/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0055": {
+    "sha256": "da9ed4993dced4bfcc27cf83d514bc18d6f3e152c9f7455e3635be1e0cfb8116",
+    "materials": {
+      "body/set0/tex28/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0063": {
+    "sha256": "054514b4bfc51a8cdb10298d6ae70b09e664fec1dff62516ba7e431dc3a80faa",
+    "materials": {
+      "body/set0/tex44/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0082": {
+    "sha256": "82289322e4eb2127c3e9a837019eb94403b676422d87b2a12379d7c297bf7e9d",
+    "materials": {
+      "body/set0/tex48/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0085": {
+    "sha256": "696bdefafc99d7a96c25d2dbef8cda6e46823b449b8babff80fb0db6db0fdd17",
+    "materials": {
+      "body/set0/tex29/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0086": {
+    "sha256": "67a30a8c8c9bb5ff1244f948e27a197205c35cdd7c10dd48314ab15f63089b38",
+    "materials": {
+      "body/set0/tex32/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0087": {
+    "sha256": "eef300769be97a0b3fcd6290a89975b25ddd64301fe169f0cf8347adb70e8eff",
+    "materials": {
+      "body/set0/tex33/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0088": {
+    "sha256": "a8c07430791c21e9fcabf509fed93a50ded0b5750633b1202f22d57a3b767b84",
+    "materials": {
+      "body/set0/tex35/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0090": {
+    "sha256": "2dff74f619dc33dba93972cb3a6084b3656df54a6aa9db89fb72e81e6987e727",
+    "materials": {
+      "body/set0/tex33/mat7/OPAQUE/paint0": "lens",
+      "body/set0/tex43/mat11/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0091": {
+    "sha256": "ccb8c8eaa956842ea4f2bc507854436908d04c47a7f59d124facf67431034558",
+    "materials": {
+      "body/set0/tex36/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0099": {
+    "sha256": "0171a16914c8d7f3708eaa68230d95335c2c931ff5fb0a742b35240dd75bfd99",
+    "materials": {
+      "body/set0/tex36/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "niss0122": {
+    "sha256": "8838b2ada3805072f6e3a25f21855138dda2e9afa677a31cd3ee9434022d6884",
+    "materials": {
+      "body/set0/tex47/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "opel0001": {
+    "sha256": "5788e5e5f826eb7157c5b74303612635507c06b95bc7aa9bb88ee7f8a5e6553f",
+    "materials": {
+      "body/set0/tex38/mat6/OPAQUE/paint0": "lens",
+      "body/set0/tex40/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "opel0004": {
+    "sha256": "ea0b70a4676885187090f279af30acc55f7c9d4b3e290b2a8f2bb18eced0c306",
+    "materials": {
+      "body/set0/tex22/mat8/OPAQUE/paint0": "lens"
+    }
+  },
+  "opra0002": {
+    "sha256": "0613e0ffed6bd3ca8d9db61d1ee8794ca48279f90ec4c49ea93eb9a61e8d0922",
+    "materials": {
+      "body/set0/tex46/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "peug0003": {
+    "sha256": "1290cdc5570d67449937906901798645c9a91b4cb996e8657d51aff0c8fd565f",
+    "materials": {
+      "body/set0/tex25/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "peug0005": {
+    "sha256": "5c59156c5356391e73f799c7d8c08d52b5cca9bc6ba40061e6d7a31c37af43a4",
+    "materials": {
+      "body/set0/tex59/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "peug0009": {
+    "sha256": "eaa405d741286f02c3b47854792e319f691533ff6135948d770b4b6bc4feae78",
+    "materials": {
+      "body/set0/tex59/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "pont0002": {
+    "sha256": "41c57a5d457d1b0b13918be0bab53b927f2237f1a422b02efeb47eee16ee65a0",
+    "materials": {
+      "body/set0/tex54/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "pont0004": {
+    "sha256": "de1db85ba5b9a9241b5babe768e9c3f6f35b3f8f779b9020026ccf69eeeb2a9f",
+    "materials": {
+      "body/set0/tex28/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "prot0001": {
+    "sha256": "40f0218885d2736b12cf22c88454587262b5b03ca6ca340d7b24153e91b34019",
+    "materials": {
+      "body/set0/tex40/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "re__0001": {
+    "sha256": "81ab40d4666dd09c6f5daf9747c97dd686671166e1f7d7b7362dd4a791b0b4bd",
+    "materials": {
+      "body/set0/tex16/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "re__0007": {
+    "sha256": "e8e6a87ba2804550ad248b47dfa3fd43623ee929dc31d4fe5400dbef9599f591",
+    "materials": {
+      "body/set0/tex42/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "re__0008": {
+    "sha256": "2505215f0e705383d79c1f349c72d5d34eade8098ff690cdbaeac1bca494e333",
+    "materials": {
+      "body/set0/tex43/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "re__0009": {
+    "sha256": "8cc352434f9467db979eab928c7bd7f9086973dcc0db4006ac11ba9f526661a4",
+    "materials": {
+      "body/set0/tex35/mat18/OPAQUE/paint0": "lens"
+    }
+  },
+  "ruf_0002": {
+    "sha256": "71f5ee021b931569e3285f523e6608718694a8022e9515450222a226812a2330",
+    "materials": {
+      "body/set0/tex34/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "ruf_0003": {
+    "sha256": "3be5655c3cc762e8b42fe458204cb7733f49eff40ca74684db2f95430aad31de",
+    "materials": {
+      "body/set0/tex33/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "ruf_0004": {
+    "sha256": "edd5113fe77a7eb71cf8bc5de9929c04c1a39e2abe9f554f11dc6effccf36b6e",
+    "materials": {
+      "body/set0/tex31/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "seat0001": {
+    "sha256": "16af0234117267573448839d37a8b9ad58995b20815ff0143d227acaf059dba4",
+    "materials": {
+      "body/set0/tex53/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "slby0001": {
+    "sha256": "2e33c947eb89c78cd3c32b72c5900dbf7850860d60ca10e5948df5b5fb6b2384",
+    "materials": {
+      "body/set0/tex30/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "slby0003": {
+    "sha256": "5e6c5e126cc5a181bfcfa0379a1f0f0083b6ea0adc44b62f8b3c45009c3d0a57",
+    "materials": {
+      "body/set0/tex31/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "spon0001": {
+    "sha256": "cf0b9dcf3a01ceee752ecae1298f10ebb053a292e4e73f2e944b9b90c6d567fd",
+    "materials": {
+      "body/set0/tex28/mat5/OPAQUE/paint0": "lens",
+      "body/set0/tex38/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "spon0002": {
+    "sha256": "f485bd6a40e2f2c6cf8582d05446686faacf66fad5629f9f3a97868b98caf85a",
+    "materials": {
+      "body/set0/tex22/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "spon0004": {
+    "sha256": "a507e656a5d13f8779ba3bd52bd936a8be7acd8bdec85fa439b21072ee9da92f",
+    "materials": {
+      "body/set0/tex20/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "spon0005": {
+    "sha256": "597aa9dd4ddc065f732c7eea8016876d2233a9b6f78fc825ddb5230bc3b57e1e",
+    "materials": {
+      "body/set0/tex76/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0001": {
+    "sha256": "d2186c4037a2a82dfe2941b60a455e1794b47a146ee42d1b35d1ad039458a0db",
+    "materials": {
+      "body/set0/tex23/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0002": {
+    "sha256": "e81bbb08f97618468cff4eeefe789e1c7b882fe889f4a01d39c2b96e4ed105c1",
+    "materials": {
+      "body/set0/tex33/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0003": {
+    "sha256": "fa101475a95b4ab44c96c507515ac61ee90d57a0b4e3b939a783a86f89a88cb5",
+    "materials": {
+      "body/set0/tex20/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0005": {
+    "sha256": "bce899ffa34f88fb8176156894e6303de351186d1e26a128e32f2d942f515da5",
+    "materials": {
+      "body/set0/tex38/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0009": {
+    "sha256": "cb0b72f5ffaf70b5774210181fe9defdafd89650de4cbe238d3263a8694bb1ae",
+    "materials": {
+      "body/set0/tex40/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0010": {
+    "sha256": "90c1770f8531a0ee91c810c2f18e286053f325deb9aaa26fae6278336356b8f0",
+    "materials": {
+      "body/set0/tex33/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0011": {
+    "sha256": "a6b2b13b5d67e139ec63f1f8f7cdb44866caa1ba62153222793a966add259791",
+    "materials": {
+      "body/set0/tex24/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0012": {
+    "sha256": "072fcd03750720a32b62dc1d256de57f2e925fa53f30223f70a863d56880e4d7",
+    "materials": {
+      "body/set0/tex54/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0013": {
+    "sha256": "c9070eb351260240514ca839aef11adac5d753b7d30e41908b4ef0a60b1a5b24",
+    "materials": {
+      "body/set0/tex14/mat9/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0014": {
+    "sha256": "3030a0eade818d0e4762a426e2d0a65b4a6678f871db985a3a0828858bcc54c3",
+    "materials": {
+      "body/set0/tex20/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0015": {
+    "sha256": "0a73d777f4f392c32e9c85d2e62be89a2ec80cbcac32222d7b58dcde56c1b440",
+    "materials": {
+      "body/set0/tex33/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0016": {
+    "sha256": "1d476467665b25de5b91a30a6f524c87199bedfb1c12e54eada5fe3b8bad8e00",
+    "materials": {
+      "body/set0/tex33/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0017": {
+    "sha256": "bda5494167351088fcab0656672c780d753e70fb9aff34626e62396f86fcd946",
+    "materials": {
+      "body/set0/tex39/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0018": {
+    "sha256": "530eeaaa9301e20240425c79b8f57e372c58e8f758dcfec80b81d92a204c9369",
+    "materials": {
+      "body/set0/tex39/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0020": {
+    "sha256": "2df902496d81a0a989916e1f866c917ba31a94e50aa0e6a76762ab3899f0d53e",
+    "materials": {
+      "body/set0/tex34/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0021": {
+    "sha256": "f1ab4ade3149ed91024386b55668c71a9913723bd0323812d868f35873860128",
+    "materials": {
+      "body/set0/tex42/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0027": {
+    "sha256": "40e23f78dcbf0d49780e432c53896e9e2e512b734f0d26a4fed6348f64d02dad",
+    "materials": {
+      "body/set0/tex37/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0029": {
+    "sha256": "1b772634d11cc40d6c9fbb98863c3d96f05d4bd6c9fc02a3d6c5347555d2ba5a",
+    "materials": {
+      "body/set0/tex22/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "suzk0001": {
+    "sha256": "6a47bcf4d6f6ea6f91b8f453247902350dcbb995fd704c34881f437869102757",
+    "materials": {
+      "body/set0/tex24/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "suzk0003": {
+    "sha256": "d363833522f63131d97686baf87cd6edf38a710d42f2592a31e62744c7b0518e",
+    "materials": {
+      "body/set0/tex46/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "suzk0004": {
+    "sha256": "7374cc2c6104ade68dd29ff01eeb318dd565e4faceb7e11f6376e13b48e2aeab",
+    "materials": {
+      "body/set0/tex52/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "suzk0006": {
+    "sha256": "cec51476b56c6b1466adae2609006daec60eb4238c54ae842343d122d1b5c17f",
+    "materials": {
+      "body/set0/tex36/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "suzk0007": {
+    "sha256": "d823caf0145528b0966618935adf4f243223cf1b2d3250038be1d989af7bad42",
+    "materials": {
+      "body/set0/tex24/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "suzk0009": {
+    "sha256": "480af982c7bbe37724ff15c56e5ca7d17b3ddf67a7f234705047fccaead2866f",
+    "materials": {
+      "body/set0/tex44/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "tkir0001": {
+    "sha256": "3f7e8f21761839355279d96a3b65b957c4864dc602f13a81a36f041c4851740a",
+    "materials": {
+      "body/set0/tex35/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0006": {
+    "sha256": "0eb6f932180f259cfb349c54498651d775f5ec3dc28cd1bbd0c1a4611c6059ee",
+    "materials": {
+      "body/set0/tex42/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0008": {
+    "sha256": "7865b8aaa77390a454aea53340d7d1fda227d23d8b49092f62ef36872c22688d",
+    "materials": {
+      "body/set0/tex37/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0010": {
+    "sha256": "fde4007651552e9a4c2d9446b17da48db39fa1ba843a0ac20c1f7fa415e61a2e",
+    "materials": {
+      "body/set0/tex32/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0011": {
+    "sha256": "786016ab57671f499f14cac76ce8dbc44e982cac7cea00163955e824b853167a",
+    "materials": {
+      "body/set0/tex39/mat8/OPAQUE/paint0": "lens",
+      "body/set0/tex45/mat8/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0016": {
+    "sha256": "8ce148b35ea9d2ffa6b2fc83f2aa5334f2c3945fefd975e7a6175cd41f8ed343",
+    "materials": {
+      "body/set0/tex22/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0017": {
+    "sha256": "61354b231026d492fd4d69ec576fbf8b6818aab8436cf3ab4c6df3e5280e638b",
+    "materials": {
+      "body/set0/tex28/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0018": {
+    "sha256": "3ef905afe0f4e2752d2c764c86440248707005241306994f5faf41389ca859ad",
+    "materials": {
+      "body/set0/tex70/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0023": {
+    "sha256": "1b80820eeb0361cd16f3f7f157ceff5e2b8bb1b216f754e3eb765e3e8cc6985e",
+    "materials": {
+      "body/set0/tex49/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0024": {
+    "sha256": "a620db6074e1f9b84ee03e44d74e06757df87968e6ca786d2407f1a24faa16e3",
+    "materials": {
+      "body/set0/tex24/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0027": {
+    "sha256": "fdd60ec8d0bfaa6eb004ad65c6ac22b94f310612b9b54b1ec852922548c4568a",
+    "materials": {
+      "body/set0/tex22/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0028": {
+    "sha256": "f634f44df7c21fa7df347b5ab0743677b49b9a05abaa66de105022f055552d6e",
+    "materials": {
+      "body/set0/tex15/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0032": {
+    "sha256": "afae2c7c3bd23b6091be9a618c284825a3e46477a80f52b42b060663af51ef57",
+    "materials": {
+      "body/set0/tex39/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0034": {
+    "sha256": "9dd4e944501c787accc68e2d0bfee3461cad730e025c8f81506bba66b7b8a11e",
+    "materials": {
+      "body/set0/tex48/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0035": {
+    "sha256": "cdb70c1a4a2087587517723e0472bba4dba4950062f768786f58f84985533681",
+    "materials": {
+      "body/set0/tex16/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0040": {
+    "sha256": "4f325685b02879ec2f2de29894c7b6d28639eaea2250a349716f1f6020db245a",
+    "materials": {
+      "body/set0/tex17/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex20/mat0/OPAQUE/paint0": "lens",
+      "body/set0/tex4/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0043": {
+    "sha256": "b3c4482825dbea410d8567038c569b604f0350bc5383b537321d7db6c11156d7",
+    "materials": {
+      "body/set0/tex96/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0048": {
+    "sha256": "f204a67542a0ad954805c008aa2192c19604515e6f7e9aae4dcf48c32363b637",
+    "materials": {
+      "body/set0/tex29/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0050": {
+    "sha256": "e9adfbccbba081a1a4943193df37dc502f78be430a1e127107b3ea176274d487",
+    "materials": {
+      "body/set0/tex56/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0054": {
+    "sha256": "787f45eef7685d37a25bd30bce8e0f8a921e792f136ee6cd72b02ab1b1af46f7",
+    "materials": {
+      "body/set0/tex28/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0055": {
+    "sha256": "3b34769e1c65786a86921fddb8cb00ea5b93e18f4b8c0c187829d2e2d42a7cb2",
+    "materials": {
+      "body/set0/tex42/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0065": {
+    "sha256": "74bc65fa3f89f0cf9f10e13f64e505829d55481cfabdbebd8c1783fa6536fdce",
+    "materials": {
+      "body/set0/tex41/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0068": {
+    "sha256": "dd115ce8eb476f13e117cb2add43f99b060f2f7fb0cc79f5681c1c6920ca6d9d",
+    "materials": {
+      "body/set0/tex20/mat5/OPAQUE/paint0": "lens",
+      "body/set0/tex5/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0070": {
+    "sha256": "938e84b084978a85882281994f27178c2188a166e4972e551fc8ce643245c552",
+    "materials": {
+      "body/set0/tex45/mat4/OPAQUE/paint0": "lens",
+      "body/set0/tex46/mat4/OPAQUE/paint0": "lens",
+      "body/set0/tex47/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0071": {
+    "sha256": "83d8d29c406d546a126819ea6a4ebb8061d84dc961bbcfd732117217f05c5d8d",
+    "materials": {
+      "body/set0/tex35/mat4/OPAQUE/paint0": "lens",
+      "body/set0/tex36/mat4/OPAQUE/paint0": "lens",
+      "body/set0/tex37/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0073": {
+    "sha256": "223546a256bb04928fa2c493099b5a286f0e27baf92c6a1f7c5d682f22900c72",
+    "materials": {
+      "body/set0/tex16/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex5/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0075": {
+    "sha256": "e46b4889616488a12d3af5024651d18569e9b124a7c357dd15557b415a5d7440",
+    "materials": {
+      "body/set0/tex20/mat5/OPAQUE/paint0": "lens",
+      "body/set0/tex5/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "tr_20001": {
+    "sha256": "fd307ff902401e2a97840f239726db722270653f4402b6b263536eb90df1a08b",
+    "materials": {
+      "body/set0/tex28/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "tvr_0001": {
+    "sha256": "106d29c0813bf8a5f60cde8da43e0eb6bb4dee8b25a8faea9d682ce7fac494b9",
+    "materials": {
+      "body/set0/tex51/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "tvr_0002": {
+    "sha256": "16ce2f2acdd848cb4181c9db5ae229dafd61fdf6cc0a381c43b49748e8566c89",
+    "materials": {
+      "body/set0/tex39/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex40/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex41/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex42/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex43/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex44/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex46/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex47/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex48/mat-1/BLEND/paint0": "reflection"
+    }
+  },
+  "tvr_0005": {
+    "sha256": "d57da30be9e0089861069d7bf2075e88b6b1324ab7f4880333d68bada215772d",
+    "materials": {
+      "body/set0/tex33/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex34/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex35/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex37/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex38/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex39/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex40/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex41/mat-1/BLEND/paint0": "reflection",
+      "body/set0/tex7/mat-1/BLEND/paint0": "reflection"
+    }
+  },
+  "tvr_0006": {
+    "sha256": "5c301e91732d53f4f2eb7767129fc9b5c05d58f2355fc3c592b68a0c67caf064",
+    "materials": {
+      "body/set0/tex10/mat12/OPAQUE/paint0": "lens",
+      "body/set0/tex15/mat12/OPAQUE/paint0": "lens",
+      "body/set0/tex41/mat8/OPAQUE/paint0": "lens",
+      "body/set0/tex54/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "tvr_0007": {
+    "sha256": "40cd46937e48ea38cba6aa1a860113369052a2b4e5ed92125c9ee8a88f456eb0",
+    "materials": {
+      "body/set0/tex48/mat2/OPAQUE/paint0": "lens",
+      "body/set0/tex49/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0001": {
+    "sha256": "806f2c1a9defca7c84be5e8c21e786822bc742cc53ed3c0fbfb41743634675a6",
+    "materials": {
+      "body/set0/tex44/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0005": {
+    "sha256": "7c63270c07ed274f0f5af3f29dd12cf59a09c9795076b502c64ec5461f56f84a",
+    "materials": {
+      "body/set0/tex41/mat5/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0007": {
+    "sha256": "380972b3fe700986b932261d325ff7317ef527e19313346ec47524a54ce68af4",
+    "materials": {
+      "body/set0/tex30/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0009": {
+    "sha256": "2864e8e1ebbeb4dd1bac3f8491bc1c2c41acdbcd2cbeb9120d77bbe6fc5b2030",
+    "materials": {
+      "body/set0/tex52/mat17/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0010": {
+    "sha256": "6320ac0a738dd64eeede76192b9aa6b02c17427054226f563777ff4859ee92dc",
+    "materials": {
+      "body/set0/tex22/mat3/OPAQUE/paint0": "lens",
+      "body/set0/tex24/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0011": {
+    "sha256": "f7fa50f01e22ba7df81a24e7e4be70dacd0f56945df769178d26c0ed8fd3d04f",
+    "materials": {
+      "body/set0/tex32/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0012": {
+    "sha256": "72762fc457567864e366dac819d80c028d5d476694e351d6e26f9ea6c57f69bb",
+    "materials": {
+      "body/set0/tex35/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "vw__0015": {
+    "sha256": "bc360485ce68f2e5f233b71e14e8aff311019752054a6c83ee522441ef978e22",
+    "materials": {
+      "body/set0/tex34/mat7/OPAQUE/paint0": "lens"
+    }
+  },
+  "vxhl0004": {
+    "sha256": "77f7cae1570f9974e49ecffa3b71c3956882724775fe9d5ede12226232693cde",
+    "materials": {
+      "body/set0/tex37/mat6/OPAQUE/paint0": "lens",
+      "body/set0/tex39/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "vxhl0005": {
+    "sha256": "9891670ef308d6875ce8d7d06eed52ae02c9dc7d9ac4ec8681e5ee20a47d84a5",
+    "materials": {
+      "body/set0/tex36/mat6/OPAQUE/paint0": "lens"
+    }
+  },
+  "vxhl0006": {
+    "sha256": "a157089c8a77ea5e2786ce660bcf2202f1231807397c6dd6b9d04f27ccc73543",
+    "materials": {
+      "body/set0/tex39/mat3/OPAQUE/paint0": "lens"
+    }
+  },
+  "vxhl0007": {
+    "sha256": "abcecf02679c01cef0b3ef0cc9d74980638f64fdc1a626198875a7f74f230044",
+    "materials": {
+      "body/set0/tex15/mat9/OPAQUE/paint0": "lens"
+    }
+  }
+}
