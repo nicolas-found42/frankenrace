@@ -36,6 +36,7 @@ from typing import Any, Callable
 from PIL import Image
 
 from parametric_wheels import (
+    align_gt4_wheel_normals,
     fit_wheel,
     inset_brakes,
     profile_palette_wheel,
@@ -1425,6 +1426,8 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
                 if wheel_game == "gran-turismo" and len(prims) == 1:
                     prims = profile_palette_wheel(node_id, prims[0], raw_r, raw_w)
                 elif wheel_game in ("gran-turismo-4", "midnight-club-3-remix"):
+                    if wheel_game == "gran-turismo-4":
+                        prims = align_gt4_wheel_normals(prims)
                     brakes, fixed = inset_brakes(node_id, prims, raw_r, raw_w)
                     prims.extend(brakes)
                     if fixed:

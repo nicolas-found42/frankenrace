@@ -39,6 +39,7 @@ from parametric_wheels import (
     MAT_CALIPER,
     MAT_ROTOR,
     MAT_RUBBER,
+    align_gt4_wheel_normals,
     inset_brakes,
     profile_palette_wheel,
     wheel_bounds,
@@ -358,6 +359,34 @@ class TestOriginalWheels(unittest.TestCase):
             prep = prepare_car_data(job)
         self.assertFalse(prep["ok"])
         self.assertIn("original.glb", prep["msg"])
+
+    def test_gt4_sidewalls_correct_only_the_axial_normal_component(self):
+        for node in range(1, 5):
+            rim = self.wheel(node)
+            side = -1 if node in (1, 3) else 1
+            tread = [(-1, 0, 0), (1, 0, 0), (0, 1, 0), (0, -1, 0)]
+            normals = tread + [(0.6, 0, -0.8 * side), (0, 0, side)]
+            tire = (rim[0], normals, *rim[2:7], 0.0)
+            rotor = (*rim[:5], MAT_ROTOR, None, 0.35)
+            fixed = align_gt4_wheel_normals([rim, tire, rotor])
+            self.assertIs(fixed[2], rotor)
+            self.assertEqual(fixed[0][1], [(0, 0, -side)] * 6)
+            self.assertEqual(fixed[1][1], tread + [(0.6, 0, 0.8 * side), (0, 0, -side)])
+            for before, after in zip((rim, tire), fixed):
+                self.assertEqual(before[0], after[0])
+                self.assertEqual(before[2:], after[2:])
+            self.assertIs(align_gt4_wheel_normals(fixed), fixed)
+
+    def test_gt4_requires_two_inward_textured_sidewalls(self):
+        rim = self.wheel(2)
+        for tire in [
+            rim,
+            (*rim[:-1], 0.0),  # Only one side points in.
+            (rim[0], [(0, 0, -1)] * 6, rim[2], [0, 1, 4], *rim[4:7], 0.0),
+            (rim[0], [(0, 0, -1)] * 5 + [(0, 0, 1)], *rim[2:6], None, 0.0),
+        ]:
+            parts = [rim, tire]
+            self.assertIs(align_gt4_wheel_normals(parts), parts)
 
     def test_inset_brakes_leave_native_face_and_require_clearance(self):
         for n in (1, 2, 3, 4):
