@@ -1,5 +1,49 @@
 # Deep Jev audit of car models
 
+## GT1 body refinement
+
+**12 December 2026 · [Exporter 20433e8](https://github.com/nicolas-found42/frankenrace/commit/20433e8) · [278 new measurements](gt1-surface-ratings.csv)**
+
+**The lowest nine improved from 65.10 to 68.11.** The fixed photo comparison rose on 208 of the 278 rebuilt cars and fell on 70. The updated ranking combines their new measurements with the previous 970 unchanged entries. **None of the 1,248 scored 100.** The 14 models outside the four-wheel-node audit remain outside this ranking.
+
+| Original selection | Matched before | Matched after | All photos before | All photos after |
+| --- | ---: | ---: | ---: | ---: |
+| Lowest nine | 65.10 | 68.11 | 61.19 | 64.28 |
+| Next 36 native GT1 | 67.66 | 71.12 | 63.85 | 67.29 |
+| Remaining 233 native GT1 | 72.72 | 73.86 | 68.84 | 69.97 |
+| All 278 rebuilt | 71.81 | 73.32 | 67.94 | 69.44 |
+| Updated fleet | 80.21 | 80.54 | 76.46 | 76.79 |
+
+**What changed.** The GT1 source puts several palette passes on identical triangles. Welding the surfaces could discard a pass or leave a flat decal cutting through the curved shell. The exporter now orders overlapping passes by transparency, uses strong contrast to resolve ambiguous opaque pairs and retains separate UV coordinates on a shared surface. Blender corrects inconsistent winding before placing the artwork. A linear copy of the original cage limits how far subdivision can slide graphics along the panel. Rebuild with Blender enabled to see these changes.
+
+**How the decisions changed between batches.** Disabling subdivision raised the first nine to 66.35 but lost graphics on the Demio. The first layered pass reached 67.50 and exposed inward-facing lamps. Correcting winding restored the lenses. Adding wheel-well liners moved a 27-car sample from 70.22 to 70.20 and left a visible edge, so those liners were dropped. After reranking, a stronger curvature adjustment with revised layer ordering gained 1.88 on 24 selected cars but only 0.06 on a separate random sample of 36. I kept the original curvature adjustment and narrowed the opaque-layer change to 11 affected cars. That restored the Civic sedan's headlamps and the full width of the Demio's rear lamps. Several iterations share cars, so these are diagnostic comparisons.
+
+**What Jev saw.** Each car has a body sheet, a separate pair of wheel crops and its original 13-question score. The [reference panels](photo-panels.csv), [585 individual views](photo-views.csv), questions and visibility threshold stayed fixed. Restricting each comparison to features visible in both builds gave a mean gain of 1.56. The largest improvements on those shared features were shell closure, graphic edges and graphic shape. Mean visible coverage rose from 28.85 to 28.93 of 30. The original composite rose from 23.78 to 26.07 on the affected cars.
+
+For a second check, Jev compared the before and after screenshots in both row orders. A win or loss requires agreement in both orders. The table counts matching ties separately from disagreement. The 1,946 retained response IDs cover three scoring calls and four paired calls per car. Identical requests reused their response.
+
+| Paired question | New preferred | Old preferred | Tie | Mixed |
+| --- | ---: | ---: | ---: | ---: |
+| Overall exterior | 67 | 1 | 113 | 97 |
+| Shell continuity | 83 | 11 | 57 | 127 |
+| Graphic shape | 150 | 21 | 12 | 95 |
+| Lamp detail | 57 | 1 | 133 | 87 |
+| Arch fit | 32 | 2 | 146 | 98 |
+| Overall wheels | 0 | 0 | 246 | 32 |
+| Rim appearance | 2 | 6 | 141 | 129 |
+
+**Original rims.** All 1,112 wheel assemblies retained their original pivots and indexed vertex data, including positions, normals, UVs, materials and tangents. All 278 texture blocks matched byte for byte. A second export matched all 278 reviewed archives. The CSV includes SHA-256 hashes for each archive, body sheet and axle crop. Wheel appearance votes can change when the surrounding body changes.
+
+**Remaining problems.** The Viper GTS-R (`gt_simulation_d_pgr`) fell from 64.40 to 63.83 despite the closed gap behind its flag. Both row orders preferred its new shell. Overall preference was mixed. The largest numerical drop was `gt_simulation_ccrcn`, down 5.57 to 67.75. The only consistent overall preference for the old exterior was `gt_simulation_vgr5r`. The next low group includes the Viper, both Demios and the Supra `gt_simulation_tspnr`. Inspect the roof profile, soft lettering and wheel openings. The open Benz carriage remains fourth-lowest with just 11 usable criteria.
+
+Reproduce the combined ranking offline with the following command. Omit the update file for the frozen baseline below.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py --updates reports/gt1-surface-ratings.csv
+```
+
+## Baseline before GT1 body refinement
+
 **12 December 2026 · Expanded rubric · [Merged build 0236ed4](https://github.com/nicolas-found42/frankenrace/commit/0236ed4d358c72333ba224fcc3158cb053ed0727)**
 
 **Start with the GT1 cars.** They account for 48 of the 50 lowest scores against matched photographs and all 50 against the larger photo collection. The two lists share 47 IDs. On GT1, the biggest average gaps are visible wheel depth and door seams. Across the fleet, upper body contours, headlamp detail and windscreen shading are furthest from the real cars.

@@ -58,6 +58,36 @@ class PhotoAuditTests(unittest.TestCase):
             else:
                 self.assertEqual(len({r["car_id"] for r in rows}), count)
 
+    def test_saved_surface_pass_reproduces_photo_scores(self):
+        keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
+        target = audit.reference(audit.read_csv(audit.REPORTS / "photo-panels.csv"), keys)
+        full = audit.reference(audit.read_csv(audit.REPORTS / "photo-views.csv"), keys)
+        rows = audit.read_csv(audit.REPORTS / "car-ratings.csv")
+        batch = audit.read_csv(audit.REPORTS / "gt1-surface-ratings.csv")
+        self.assertEqual(len(batch), 278)
+        ranking, changes = audit.rerank(rows, batch, keys, target)
+        self.assertEqual(len(ranking), len(rows))
+        self.assertEqual(len(changes), len(batch))
+        for row in batch:
+            visible = audit.observed(row, keys)
+            for field, value in audit.compare(visible, target).items():
+                self.assertEqual(str(value), row[field])
+            self.assertEqual(audit.compare(visible, full)["photo"], float(row["all_views"]))
+            for field in ("archive_sha256", "sheet_sha256", "axle_sha256"):
+                self.assertRegex(row[field], r"^[a-f0-9]{64}$")
+
+    def test_rerank_keeps_untouched_cars_and_compares_like_for_like(self):
+        row = dict(car_id="a", photo=25, a=1, b=0, visible_a=1, visible_b=1)
+        baseline = [row, dict(row, car_id="b", photo=65)]
+        updated = dict(row, photo=100, a=2, visible_b=0)
+        args = ["a", "b"], {"a": 2, "b": 2}
+        ranked, delta = audit.rerank(baseline, [updated], *args)
+        self.assertEqual(ranked, [baseline[1], updated])
+        self.assertEqual(delta, [50])
+        for invalid in ([updated, updated], [dict(updated, car_id="c")], [dict(updated, visible_a=0)]):
+            with self.assertRaises(ValueError):
+                audit.rerank(baseline, invalid, *args)
+
 
 if __name__ == "__main__":
     unittest.main()
