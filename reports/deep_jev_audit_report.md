@@ -1,12 +1,30 @@
 # Deep Jev audit of car models
 
+## GT4 windscreens
+
+**The three-car average rose from 73.46 to 75.57** against the same 36 real-car panels. The lowest 22 at the start of this pass rose from 75.45 to 75.74. The 730 GT4 cars now average **84.03**, or 80.24 across all 585 individual photos. The combined fleet still rounds to 81.13 and 77.37. No model reached 100. The new lowest GT4 cars are the Benz (65.07), Daimler (67.40) and Tank Car (73.90).
+
+| [Fresh ratings](gt4-windscreen-ratings.csv) | Matched panels | All photos | Same visible criteria | Visible count |
+| --- | ---: | ---: | ---: | ---: |
+| Toyota Motor Triathlon Race Car | 72.99 → 75.72 | 70.38 → 72.45 | +0.71 | 21 → 20 |
+| Ford Model T Tourer | 73.68 → 77.08 | 70.57 → 73.44 | +0.98 | 22 → 21 |
+| Jay Leno Tank Car | 73.70 → 73.90 | 72.41 → 72.75 | +0.58 | 19 → 18 |
+
+**How much came from visibility?** The mean improvement on criteria visible in both versions was 0.76 points, smaller than the 2.11-point headline gain. Jev rated Ford windscreen shading higher but marked its visibility at 0.65, below the 0.70 threshold. That rating drops out of the new score. The Model T lost the paired whole-car panel continuity comparison. All three overall exterior comparisons tied in both row orders.
+
+**What changed in the captures?** The original glass blocked the cockpit. Removing low-alpha pixels exposed the steering wheels but also removed the reflections. A second draw now blends sky and environment reflections into the view through the pane. The original trim still writes depth. This applies only to four reviewed materials on three exact body revisions. The Tank Car also had a second opaque layer over the windscreen. All 12 sets of indexed wheel vertices, pivots and the three packed texture blocks matched the previous archives byte for byte.
+
+**Additional reference checks.** The references below inform separate close-ups and do not enter the 100-point controls. With the [1915 Ford gallery](https://www.leftcoastclassics.com/1915-ford-model-t-touring/) above the two rows of renders, Jev preferred the new split windscreen in both orders. The [Tank Car road photo](https://www.joyride.com/celebrities/jay-leno-blastolene-special-tank-car) yielded mixed choices. [Toyota’s promotional front view](https://media.toyota.co.uk/vehicles/mtrc/) yielded ties. On three frames from each moving orbit, both orders favored the new Ford and Tank Car glass. The Tank Car trim favored the previous version. Toyota glass preference depended on row order.
+
+**Limits.** The shader approximates tint from texture opacity. The frame and glass share a range that does not cast shadows. Transparent draws sort by vehicle center, so intersecting windscreens have no per-pixel ordering guarantee. With the existing archives, all 730 GT4 front three-quarter views matched their archived PNGs byte for byte. Rain, low light, daylight, a paint override and motion were checked locally. Reproducing these screenshots requires the rebuilt exporter output and the updated renderer.
+
 ## Combined GT1 and GT4 results
 
-**The 1,248 eligible cars averaged 81.13 against the 36 real-car panels and 77.37 against all 585 photographs.** The baseline averages were 80.21 and 76.46. Across the two projects, 767 cars improved, 266 declined and 215 tied. The highest score was 92.71. **No model reached the real-car target of 100.**
+**The 1,248 eligible cars averaged 81.13 against the 36 real-car panels and 77.37 against all 585 photographs.** The baseline averages were 80.21 and 76.46. Across the two projects, 768 cars improved, 265 declined and 215 tied. The highest score was 92.71. **No model reached the real-car target of 100.**
 
-These results combine the latest saved Jev ratings for 278 GT1 surfaces, 730 GT4 models and 27 other cars with shared bodies. All 1,035 installed archives matched the SHA-256 hashes of their latest measurements. The other 213 cars retained their baseline ratings. The two reviews below also show the effect of each project in isolation. Within GT4, the Benz (65.07) and Daimler (67.40) remain lowest.
+These results combine the latest saved Jev ratings for 278 GT1 surfaces, 730 GT4 models and 27 other cars with shared bodies. All 1,035 installed archives matched the SHA-256 hashes of their latest measurements. The other 213 cars retained their baseline ratings. The earlier reviews below also show the effect of each project in isolation. Within GT4, the Benz (65.07) and Daimler (67.40) remain lowest.
 
-Replay both projects together in capture order. The later axle and door measurements replace earlier ratings for those cars.
+Replay both projects together in capture order. The later axle, door and windscreen measurements replace earlier ratings for those cars.
 
 ```sh
 python3 tools/carmodels/car_photo_audit.py \
@@ -14,7 +32,8 @@ python3 tools/carmodels/car_photo_audit.py \
   --updates reports/gt4-material-ratings.csv \
   --updates reports/gt4-wheel-ratings.csv \
   --updates reports/gt4-axle-ratings.csv \
-  --updates reports/gt4-door-ratings.csv
+  --updates reports/gt4-door-ratings.csv \
+  --updates reports/gt4-windscreen-ratings.csv
 ```
 
 ## GT1 body refinement
@@ -71,7 +90,7 @@ python3 tools/carmodels/car_photo_audit.py --updates reports/gt1-surface-ratings
 
 [All vehicle ratings, lowest first](car-ratings.csv) · [Matched controls](photo-panels.csv) · [Individual photographs and ratings](photo-views.csv) · [Rendering research](car-audit-research.md) · [Original audit](#historical-results-for-pr-17)
 
-## Current GT4 results
+## GT4 results before the windscreen pass
 
 **730 GT4 models average 84.02 against 36 matched real-car panels and 80.23 against the 585 individual photographs.** Compared with the original GT4 fleet, 534 improved, 194 declined and two tied. The full 1,248-car fleet averages **80.79** and **77.03**, respectively. No car reached 100. These figures include the material, wheel, axle and door work below and exclude the independent GT1 experiment.
 
