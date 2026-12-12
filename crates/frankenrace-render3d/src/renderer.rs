@@ -1069,7 +1069,10 @@ impl Renderer3d {
                     compilation_options: Default::default(),
                     buffers: &[Some(car_vertex_layout())],
                 },
-                primitive: wgpu::PrimitiveState { cull_mode: None, ..Default::default() },
+                primitive: wgpu::PrimitiveState {
+                    cull_mode: None,
+                    ..Default::default()
+                },
                 depth_stencil: Some(wgpu::DepthStencilState {
                     format: wgpu::TextureFormat::Depth32Float,
                     depth_write_enabled: Some(write),
@@ -1095,7 +1098,10 @@ impl Renderer3d {
 
         let car_pipeline = make_car_pipeline("3d-car-pbr", "fs_car", None, true);
         let pane_pipeline = make_car_pipeline(
-            "3d-windscreen", "fs_pane", Some(wgpu::BlendState::ALPHA_BLENDING), false,
+            "3d-windscreen",
+            "fs_pane",
+            Some(wgpu::BlendState::ALPHA_BLENDING),
+            false,
         );
 
         // FX pipeline (with depth-buffer soft-particle fade)
@@ -2467,10 +2473,18 @@ impl Renderer3d {
                     custom,
                 };
                 let offset = (slot_idx as u64) * UNIFORM_STRIDE;
-                self.queue.write_buffer(&self.car_dyn_buf, offset, bytemuck::bytes_of(&cu));
-                if node.node_id == 0 && let Some(pane) = gpu_car.windscreen {
+                self.queue
+                    .write_buffer(&self.car_dyn_buf, offset, bytemuck::bytes_of(&cu));
+                if node.node_id == 0
+                    && let Some(pane) = gpu_car.windscreen
+                {
                     let range = pane.first_index..pane.first_index + pane.index_count;
-                    panes.push((cam.eye.distance_squared(car.pos_m), gpu_car, offset as u32, range));
+                    panes.push((
+                        cam.eye.distance_squared(car.pos_m),
+                        gpu_car,
+                        offset as u32,
+                        range,
+                    ));
                 }
                 car_draws.push(CarDrawCmd {
                     model_id: car.model_id.clone(),
@@ -2644,7 +2658,13 @@ impl Renderer3d {
             // Draw opaque trim into depth before blending the world or any glass.
             panes.sort_unstable_by(|a, b| b.0.total_cmp(&a.0));
             for &(_, car, offset, ref range) in &panes {
-                car.draw(&mut pass, range.clone(), offset, &self.car_dyn_bg, &self.default_car_tex_bg);
+                car.draw(
+                    &mut pass,
+                    range.clone(),
+                    offset,
+                    &self.car_dyn_bg,
+                    &self.default_car_tex_bg,
+                );
             }
 
             // 2d. World Translucent & Additive Neon (`sb=2`, `sb=3`)
@@ -2682,7 +2702,13 @@ impl Renderer3d {
                 pass.set_pipeline(&self.pane_pipeline);
                 pass.set_bind_group(0, &self.frame_bg, &[]);
                 for (_, car, offset, range) in panes {
-                    car.draw(&mut pass, range, offset, &self.car_dyn_bg, &self.default_car_tex_bg);
+                    car.draw(
+                        &mut pass,
+                        range,
+                        offset,
+                        &self.car_dyn_bg,
+                        &self.default_car_tex_bg,
+                    );
                 }
             }
         }
@@ -3026,7 +3052,10 @@ mod tests {
         let glass = take_windscreen(&mut nodes).unwrap();
         assert_eq!((glass.first_index, glass.index_count), (30, 3));
         assert!(take_windscreen(&mut nodes).is_none());
-        assert_eq!(nodes.iter().map(|n| n.node_id).collect::<Vec<_>>(), [0, 1, 2, 5, 9]);
+        assert_eq!(
+            nodes.iter().map(|n| n.node_id).collect::<Vec<_>>(),
+            [0, 1, 2, 5, 9]
+        );
     }
 
     #[test]
