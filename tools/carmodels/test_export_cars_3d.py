@@ -24,6 +24,7 @@ from export_cars_3d import (
     REPO_ROOT,
     _fr2_livery_material,
     _mount_original_wheels,
+    _order_palette_layers,
     _clamp_projected_uvs,
     _gt4_reflection_passes,
     _recompute_welded_body_normals,
@@ -440,7 +441,68 @@ class TestOriginalWheels(unittest.TestCase):
         self.assertIsNone(palette_face_tile(page, [(-0.5, 0.5)], tiles, 3)[0])
 
 
+class TestPaletteLayers(unittest.TestCase):
+    def test_opaque_lamp_survives_flat_paint_but_similar_detail_keeps_order(self):
+        pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        uv = [(0, 0), (1, 0), (0, 1)]
+        prims = [(pos, [], uv, [0, 1, 2], (255, 255, 255, 64), MAT_LIVERY, i, 0.8)
+                 for i in range(2)]
+        lamp = Image.new("RGBA", (10, 10), (0, 0, 0, 255))
+        lamp.paste((200, 200, 200, 255), (0, 0, 5, 10))
+        paint = Image.new("RGBA", lamp.size, (30, 30, 30, 255))
+        layers = _order_palette_layers(prims, {0: lamp, 1: paint})
+        self.assertEqual([p[6] for p in layers], [1, 0])
+        paint.paste((160, 160, 160, 255), (0, 0, 5, 10))
+        self.assertEqual(_order_palette_layers(prims, {0: lamp, 1: paint}), prims)
+
+    def test_masked_layers_sort_by_coverage_without_moving_neighbor(self):
+        pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0)]
+        uv = [(0, 0), (1, 0), (0, 1), (1, 1)]
+        images = {i: Image.new("RGBA", (16, 16), (0, 0, 0, 255)) for i in range(3)}
+        images[0].paste((0, 0, 0, 0), (0, 0, 8, 16))
+        images[1].paste((0, 0, 0, 0), (0, 0, 4, 16))
+
+        def patch(i, indices):
+            return pos, [], uv, indices, (255, 255, 255, 64), MAT_LIVERY, i, 0.8
+
+        prims = [patch(0, [1, 0, 2, 1, 2, 3]), patch(1, [2, 1, 0]), patch(2, [0, 1, 2])]
+        ordered = _order_palette_layers(prims, images)
+        self.assertEqual([(p[6], p[3]) for p in ordered], [
+            (0, [1, 2, 3]), (2, [0, 1, 2]), (1, [2, 1, 0]), (0, [1, 0, 2]),
+        ])
+        self.assertEqual(prims[0][3], [1, 0, 2, 1, 2, 3])
+
+    def test_overlapping_passes_in_one_palette_keep_distinct_uv_indices(self):
+        pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0)] * 2
+        uv = [(0.25, 0.25)] * 3 + [(0.75, 0.75)] * 3
+        tile = Image.new("RGBA", (8, 8), (0, 0, 0, 255))
+        tile.paste((0, 0, 0, 0), (0, 0, 4, 4))
+        prim = (pos, [], uv, list(range(6)), (255, 255, 255, 64), MAT_LIVERY, 0, 0.8)
+        ordered = _order_palette_layers([prim], {0: tile})
+        self.assertEqual([p[3] for p in ordered], [[3, 4, 5], [0, 1, 2]])
+
+
 class TestBlenderRefinement(unittest.TestCase):
+    @unittest.skipUnless(BLENDER_BIN.is_file(), "Blender binary not installed")
+    def test_gt1_three_palette_passes_follow_one_subdivided_surface(self):
+        pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        prims = [
+            (pos, [], [(x * 0.25 + i * 0.3, y) for x, y, _ in pos], order)
+            for i, order in enumerate(([0, 1, 2], [1, 0, 2], [2, 0, 1]))
+        ]
+        refined = refine_bodies_batch([("gran-turismo", prims)], workers=1)[0]
+        self.assertIsNotNone(refined)
+        points, normals, base_uv, indices = refined[0]
+        self.assertGreater(len(indices), 3)
+        for depth, (verts, _, uvs, tris) in enumerate(refined[1:], 1):
+            self.assertEqual(len(tris), len(indices))
+            for i, j in zip(indices, tris):
+                for axis in range(3):
+                    expected = points[i][axis] + depth * 0.0006 * normals[i][axis]
+                    self.assertAlmostEqual(verts[j][axis], expected, places=6)
+                self.assertAlmostEqual(uvs[j][0], base_uv[i][0] + depth * 0.3, places=6)
+                self.assertAlmostEqual(uvs[j][1], base_uv[i][1], places=6)
+
     @unittest.skipUnless(BLENDER_BIN.is_file(), "Blender binary not installed")
     def test_gt1_shallow_palette_seam_keeps_uv_split_and_shared_normals(self):
         def patch(x0, y0, x1, y1):

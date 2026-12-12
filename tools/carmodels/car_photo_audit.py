@@ -1,6 +1,7 @@
 """Reproduce the photo comparison offline, using saved Jev ratings.
 
     python3 tools/carmodels/car_photo_audit.py
+    python3 tools/carmodels/car_photo_audit.py --updates reports/gt1-surface-ratings.csv
     python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv
     python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv --updates reports/gt4-wheel-ratings.csv
     python3 tools/carmodels/car_photo_audit.py --questions body

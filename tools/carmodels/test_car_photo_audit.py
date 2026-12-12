@@ -1,4 +1,7 @@
+import io
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 import car_photo_audit as audit
 
@@ -57,6 +60,37 @@ class PhotoAuditTests(unittest.TestCase):
                 self.assertEqual(len({r["gallery"] for r in rows}), groups)
             else:
                 self.assertEqual(len({r["car_id"] for r in rows}), count)
+
+    def test_combined_fleet_replay(self):
+        args = ["car_photo_audit.py"]
+        for batch in ("gt1-surface", "gt4-material", "gt4-wheel", "gt4-axle", "gt4-door"):
+            args.extend(["--updates", str(audit.REPORTS / f"{batch}-ratings.csv")])
+        output = io.StringIO()
+        with patch("sys.argv", args), redirect_stdout(output):
+            audit.main()
+        summary = output.getvalue().splitlines()
+        self.assertIn("1248 vehicles, 36 reference panels, 30 criteria", summary)
+        self.assertIn("Photo comparison mean 81.13", summary)
+        self.assertIn("Individual photo comparison mean 77.37", summary)
+        self.assertIn("0 at 100. Lowest ten", summary)
+
+    def test_saved_surface_pass_reproduces_photo_scores(self):
+        keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
+        target = audit.reference(audit.read_csv(audit.REPORTS / "photo-panels.csv"), keys)
+        full = audit.reference(audit.read_csv(audit.REPORTS / "photo-views.csv"), keys)
+        rows = audit.read_csv(audit.REPORTS / "car-ratings.csv")
+        batch = audit.read_csv(audit.REPORTS / "gt1-surface-ratings.csv")
+        self.assertEqual(len(batch), 278)
+        ranking, changes = audit.rerank(rows, batch, keys, target)
+        self.assertEqual(len(ranking), len(rows))
+        self.assertEqual(len(changes), len(batch))
+        for row in batch:
+            visible = audit.observed(row, keys)
+            for field, value in audit.compare(visible, target).items():
+                self.assertEqual(str(value), row[field])
+            self.assertEqual(audit.compare(visible, full)["photo"], float(row["all_views"]))
+            for field in ("archive_sha256", "sheet_sha256", "axle_sha256"):
+                self.assertRegex(row[field], r"^[a-f0-9]{64}$")
 
     def test_saved_gt4_material_pass_reproduces_photo_scores(self):
         keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
