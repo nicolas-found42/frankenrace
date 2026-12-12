@@ -1,6 +1,7 @@
 """Reproduce the photo comparison offline, using saved Jev ratings.
 
     python3 tools/carmodels/car_photo_audit.py
+    python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv
     python3 tools/carmodels/car_photo_audit.py --questions body
     python3 tools/carmodels/car_photo_audit.py --questions wheel
 
@@ -105,9 +106,34 @@ def compare(scores, targets):
     }
 
 
+def rerank(rows, updates, keys, targets):
+    """Replace measured vehicles once, preserving the untouched fleet for comparison."""
+    current = {row["car_id"]: row for row in rows}
+    if len(current) != len(rows):
+        raise ValueError("duplicate baseline car")
+    seen = set()
+    changes = []
+    for row in updates:
+        identity = row["car_id"]
+        if identity not in current or identity in seen:
+            raise ValueError(f"unknown or repeated update for {identity}")
+        seen.add(identity)
+        before = observed(current[identity], keys)
+        after = observed(row, keys)
+        common = before.keys() & after.keys()
+        if not common:
+            raise ValueError(f"no comparable criteria for {identity}")
+        old, new = [compare({k: values[k] for k in common}, targets)["photo"]
+                    for values in (before, after)]
+        changes.append(new - old)
+        current[identity] = row
+    return sorted(current.values(), key=lambda r: (float(r["photo"]), r["car_id"])), changes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--questions", choices=["body", "wheel"])
+    parser.add_argument("--updates", type=Path, help="Rerank with a batch of fresh car ratings")
     args = parser.parse_args()
     rules = read_csv(REPORTS / "car-criteria.csv")
     if args.questions:
@@ -118,6 +144,11 @@ def main():
     targets = reference(controls, keys)
     all_views = reference(read_csv(REPORTS / "photo-views.csv"), keys)
     rows = read_csv(REPORTS / "car-ratings.csv")
+    if args.updates:
+        rows, changes = rerank(rows, read_csv(args.updates), keys, targets)
+        if not changes:
+            parser.error("no updates")
+        print(f"{len(changes)} cars measured again, mean change on common criteria {mean(changes):+.2f}")
     results = {}
     for row in rows:
         identity = row["car_id"]
@@ -138,6 +169,10 @@ def main():
     print(
         f"Individual photo comparison mean {mean(r['all_views'] for r in results.values()):.2f}"
     )
+    if args.updates:
+        print(f"{sum(r['photo'] == 100 for r in results.values())} at 100. Lowest ten")
+        for identity, result in list(results.items())[:10]:
+            print(identity, result["photo"], result["observed"], result["largest_gap"])
     for key, target in targets.items():
         values = [r[key] for row in rows if key in (r := observed(row, [key]))]
         if values:

@@ -2,15 +2,46 @@
 
 **12 December 2026 · Expanded rubric · [Merged build 0236ed4](https://github.com/nicolas-found42/frankenrace/commit/0236ed4d358c72333ba224fcc3158cb053ed0727)**
 
-**Start with the GT1 cars.** They account for 48 of the 50 lowest scores against matched photographs and all 50 against the larger photo collection. The two lists share 47 IDs. On GT1, the biggest average gaps are visible wheel depth and door seams. Across the fleet, upper body contours, headlamp detail and windscreen shading are furthest from the real cars.
+**The baseline prioritized GT1.** They account for 48 of the 50 lowest scores against matched photographs and all 50 against the larger photo collection. The two lists share 47 IDs. On GT1, the biggest average gaps are visible wheel depth and door seams. Across the fleet, upper body contours, headlamp detail and windscreen shading are furthest from the real cars.
 
 **100 represents a real car.** The 1,248 eligible models averaged **80.21** against comparable photo panels and **76.46** against the full collection of **585 photographs of nine cars**. No model reached 100. Even held-out real photos averaged 96.64. Use this comparison to choose what to inspect. It cannot certify photorealism.
 
-**The assets stayed fixed.** I reran the 13 original questions and added [30 criteria](car-criteria.csv), each with an independent visibility check. The old composite went from 40.59 to 40.55 on the same images. The much higher photo comparison uses a different zero point and different questions. It measures no gain in the build.
+**The baseline assets stayed fixed.** I reran the 13 original questions and added [30 criteria](car-criteria.csv), each with an independent visibility check. The old composite went from 40.59 to 40.55 on the same images. The much higher photo comparison uses a different zero point and different questions. It measures no gain in the build.
 
 [All vehicle ratings, lowest first](car-ratings.csv) · [Matched controls](photo-panels.csv) · [Individual photographs and ratings](photo-views.csv) · [Rendering research](car-audit-research.md) · [Original audit](#historical-results-for-pr-17)
 
-## Fleet results
+## GT4 material review
+
+**[Export 52987b0](https://github.com/nicolas-found42/frankenrace/commit/52987b07cf1efc228dd16fb962940a9d93a92822) · [355 fresh ratings and paired comparisons](gt4-material-ratings.csv) · [Reviewed materials](../tools/carmodels/gt4_materials.json)**
+
+GT4 moved from **83.07 to 83.63** against the same real cars. The first 14 entries in the original GT4 ranking moved from 73.58 to 75.42 as a group. Seven improved and seven kept their previous exports. The comparison below starts from the fixed audit above and includes only this GT4 change. The separate GT1 surface experiment is excluded.
+
+| Population | Entries | Matched panels before → after | All photos before → after | Up / same / down |
+| --- | ---: | ---: | ---: | ---: |
+| Changed GT4 entries | 328 | 83.46 → 84.69 | 79.63 → 80.85 | 267 / 0 / 61 |
+| All GT4 entries | 730 | 83.07 → 83.63 | 79.30 → 79.85 | 267 / 402 / 61 |
+| All changed entries including shared bodies | 355 | 83.17 → 84.42 | 79.35 → 80.59 | 292 / 0 / 63 |
+| Full eligible fleet | 1,248 | 80.21 → 80.56 | 76.46 → 76.81 | 292 / 893 / 63 |
+
+The 27 shared-body entries comprise 16 GT1, ten MC3 and one Ford Racing 2 car. The 355 entries gained 1.28 points on average when comparing only criteria visible in both captures of each car. Each unchanged entry keeps its saved ratings. **Zero entries reached 100.** A real car remains the target.
+
+### What the renders showed
+
+- **Headlamps.** The exporter treated some low-alpha covers as solid bodywork. A broad cutout trial exposed original projectors on some cars and left gaps in painted lamps on others. The retained pass uses the existing strict mask on 378 reviewed materials. It reveals baked optics or geometry, without simulating lens refraction. On the 305 changed GT4 cars with visible optics in both captures, headlamp detail rose from 0.92 to 1.40 on the 0–2 scale.
+- **Paint.** White reflection layers hid the body colors on two TVRs. Removing their draw indices recovered the original red and blue-green surfaces. The two scores went from 75.16 and 75.29 to 81.56 and 82.48. Keeping those layers in placement and atlas calculations avoided a wheel-pivot shift of up to 1.2 mm seen in the first attempt.
+- **Original rims.** After reranking, a five-car test found that black-and-white passes hid shaded wheel faces. Jev preferred the restored Mazda Kusabi and Lexus rims in both row orders. The other three retained their stock passes. The Kusabi moved from 71.78 to 76.46. Across 353 cars, pivots, indexed wheel attributes and texture blocks matched the baseline exactly. On the other two, all eight wheel assemblies matched outside the removed mask triangles, including original texture blocks and pivots.
+
+### Review limits and remaining work
+
+The audit used the fixed 36 panels and 585 individual photographs of nine real vehicles. The same pinned Jev model reviewed the four-view sheets and separate wheel crops. Two extra comparisons swapped before and after rows. The 355 exterior comparisons produced 127 consistent wins, five consistent losses, 95 ties and 128 mixed results. Light detail had 130 consistent wins, zero consistent losses, 108 ties and 117 mixed results. The comparison columns in the CSV record both-order decisions and signed probability differences. Positive differences favor the new export. The archive, sheet and axle hashes identify the local evidence.
+
+A morning and evening check covered 45 candidates from the opposite side, including the largest declines and all consistent exterior losses. Three changes were excluded after close inspection. The largest retained decline was the striped Ford GT (`gt4_ford0014`, 83.66 → 80.08). Its projectors are visible but dark and both exterior comparisons were ties. The separate stock GT (`gt4_ford0015`) rose from 75.55 to 77.88. These are selected visual repairs. Comparisons made during selection do not establish how a new car will perform.
+
+The Benz and Daimler carriages remain lowest at 66.34 and 68.73, with only 11 and 13 applicable visible criteria. They remain in the totals. Next in the GT4 ranking are `gt4_niss0114` (74.14), `gt4_toyt0030` (74.33), `gt4_hond0026` (74.66) and `gt4_org_0001` (74.83). The open-wheel vehicles and race liveries need separate inspection. A source revision with a different SHA-256 uses the previous export rules until reviewed.
+
+Reproduce the fleet comparison offline with `python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv`. This validates the saved scores and reranks all 1,248 eligible IDs. It does not capture new frames or contact Jev.
+
+## Baseline fleet results
 
 | Family | IDs | Prior 13 | Fresh 13 | Raw 30 | Matched photos | All photos | Visible / 30 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
