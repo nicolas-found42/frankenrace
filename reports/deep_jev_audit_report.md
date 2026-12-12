@@ -10,6 +10,35 @@
 
 [All vehicle ratings, lowest first](car-ratings.csv) · [Matched controls](photo-panels.csv) · [Individual photographs and ratings](photo-views.csv) · [Rendering research](car-audit-research.md) · [Original audit](#historical-results-for-pr-17)
 
+## Current GT4 results
+
+**[Axle corrections 9d2b1f3](https://github.com/nicolas-found42/frankenrace/commit/9d2b1f327056cfce5c9a336378aa71b0d237941d) · [Three fresh ratings and paired comparisons](gt4-axle-ratings.csv)**
+
+After all three passes, **GT4 averages 84.03** against the matched panels and **80.24** across the 585 photographs. Against the original 730 GT4 entries, 534 rose, 194 fell and two tied. The full eligible fleet averages **80.80** and **77.04** respectively. No entry reached 100. The following stage reports preserve intermediate results.
+
+Reranking after the wheel pass exposed three placement errors among the bottom four. The original rims were present, but the front wheels or axle sat outside the supporting structure. [Mercedes-Benz documents the three-wheel Benz and four-wheel Daimler layouts](https://media.mercedes-benz.com/en/article/a46ba4bd-44a0-4e65-98b6-6ac83a38ff20). The exact positions below come from the local meshes.
+
+| Model | Wheel pass → current | Visible criteria | Change |
+| --- | ---: | ---: | --- |
+| Benz Patent Motor Wagen | 69.02 → 65.07 | 11 | Move both wire faces into the central fork. Use one tire and one steering and spin transform. |
+| Daimler Motor Carriage | 69.54 → 67.40 | 13 | Centre the front springs and beam, then place the original spoke faces against the two tire shoulders. Front pivot spacing rises from 45 mm to 1,165 mm. |
+| Jay Leno Tank Car | 73.35 → 73.70 | 19 | Move the displaced beam between the front hubs and omit detached strips that protruded above the cockpit and below the road. |
+
+**The three-car mean fell from 70.64 to 68.72.** On criteria visible in both captures, the mean change was −1.69. The fixed camera clips part of the Tank Car, and the central Benz wheel is now further from the side camera. The comparison still uses the same 30 criteria, visibility threshold and photo controls. Both carriage scores include fewer than half the criteria. The Toyota Motor Triathlon remains third at 72.99.
+
+**Why retain this change?** In both row orders, Jev preferred the corrected exterior continuity and wheel openings for all three cars. Four supplemental full-vehicle views per version at different distances and times of day also favored all three for front-wheel attachment and fewer floating parts. Overall, those views favored the Benz and Tank Car in both orders and were mixed for the Daimler. These targeted questions never enter the score.
+
+The corrections require the reviewed GLB hashes. Comparing packed triangles confirmed unchanged rim shape, normals, UVs, color, material data and texture blocks. The Benz still has four simulation slots. Its empty left-front draw range avoids drawing the duplicate tire, and the right-front transform drives both original faces together. The change is visual only. The static captures do not verify suspension travel under load.
+
+Replay the current fleet in capture order.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py \
+  --updates reports/gt4-material-ratings.csv \
+  --updates reports/gt4-wheel-ratings.csv \
+  --updates reports/gt4-axle-ratings.csv
+```
+
 ## GT4 wheel review
 
 **[Export d0db0b0](https://github.com/nicolas-found42/frankenrace/commit/d0db0b06576ccead49145145c3280df949adf76e) · [730 wheel ratings, paired judgments and capture hashes](gt4-wheel-ratings.csv)**
