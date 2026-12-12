@@ -1128,7 +1128,8 @@ def _order_palette_layers(prims: list, images: dict[int, Image.Image]) -> list:
 
     GLB primitive order groups palettes, so an opaque base can follow its
     lamp or lettering mask. Use a 36-point interior grid on the source UV
-    triangle. A sparse pass belongs above the paint. Ties keep source order.
+    triangle. A sparse pass belongs above the paint. On two opaque passes,
+    favor detail over a flat backing color, retaining source order on ties.
     """
     groups = {}
     for i, (pos, _, uv, idx, _, kind, image, _) in enumerate(prims):
@@ -1138,21 +1139,29 @@ def _order_palette_layers(prims: list, images: dict[int, Image.Image]) -> list:
             key = tuple(sorted(pos[j] for j in idx[start:start + 3]))
             groups.setdefault(key, []).append((i, start))
 
-    def uncovered(entry: tuple[int, int]) -> int:
+    def mask_detail(entry: tuple[int, int]) -> tuple[int, int]:
         i, start = entry
         _, _, uv, idx, _, _, image, _ = prims[i]
         a, b, c = (uv[j] for j in idx[start:start + 3])
         tile = images[image]
         w, h = tile.size
         count = 0
+        brightness = []
         for x in range(1, 9):
             for y in range(1, 10 - x):
                 z = 10 - x - y
                 u = (a[0] * x + b[0] * y + c[0] * z) * 0.1
                 v = (a[1] * x + b[1] * y + c[1] * z) * 0.1
                 pixel = min(w - 1, max(0, int(u * w))), min(h - 1, max(0, int(v * h)))
-                count += tile.getpixel(pixel)[3] < 128
-        return count
+                red, green, blue, alpha = tile.getpixel(pixel)
+                count += alpha < 128
+                brightness.append(red + green + blue)
+        return count, max(brightness) - min(brightness)
+
+    def priority(column: tuple) -> tuple[int, float]:
+        mask, detail = zip(*(mask_detail(entry) for entry in column))
+        holes = sum(mask)
+        return holes, sum(detail) / len(detail)
 
     pairs = {}
     for stack in groups.values():
@@ -1165,9 +1174,20 @@ def _order_palette_layers(prims: list, images: dict[int, Image.Image]) -> list:
     for materials, faces in pairs.items():
         # Keep one order across a palette combination even when a particular
         # triangle is entirely inside a solid letter.
-        counts = [sum(map(uncovered, column)) for column in zip(*faces)]
+        counts = [priority(column) for column in zip(*faces)]
+        # Both opaque passes can have meaningful detail. Only put the first
+        # one above the second if its contrast is substantial and at least
+        # 80% higher. Otherwise keep the native order.
+        use_detail = (len(counts) == 2 and materials[0] != materials[1]
+                      and counts[0][0] == counts[1][0] == 0
+                      and counts[0][1] >= max(0.2 * 3 * 255, 1.8 * counts[1][1]))
         for stack in faces:
-            order = counts if len(set(materials)) == len(materials) else list(map(uncovered, stack))
+            if len(set(materials)) != len(materials):
+                order = [mask_detail(entry)[0] for entry in stack]
+            elif use_detail:
+                order = [1, 0]
+            else:
+                order = [holes for holes, _ in counts]
             for depth, index in enumerate(sorted(range(len(stack)), key=order.__getitem__)):
                 depths[stack[index]] = depth
 
@@ -1292,8 +1312,9 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
-    if game == "gran-turismo":
-        node_buckets[0] = _order_palette_layers(node_buckets[0], decoded_imgs)
+    layered_body = None
+    if game == "gran-turismo" and job.get("refine_geometry"):
+        layered_body = _order_palette_layers(node_buckets[0], decoded_imgs)
 
     if is_viper:
         # This preview omits both detachable front panels. Do not cover
@@ -1312,6 +1333,7 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
         "orm_img": orm_img,
         "uv_rects": uv_rects,
         "node_buckets": node_buckets,
+        "layered_body": layered_body,
     }
 
 
@@ -1332,9 +1354,10 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
     if refined_body is not None and node_buckets[0]:
         # Re-integrate refined exterior primitives (`mat_kind != MAT_TRIM`) while keeping
         # untextured inner wheel-well liners untouched so they never poke through doors.
-        ext_indices = [i for i, pr in enumerate(node_buckets[0]) if pr[5] != MAT_TRIM]
+        body = prep.get("layered_body") or node_buckets[0]
+        ext_indices = [i for i, pr in enumerate(body) if pr[5] != MAT_TRIM]
         if len(ext_indices) == len(refined_body):
-            body_out = list(node_buckets[0])
+            body_out = list(body)
             for orig_i, (r_pos, r_nrm, r_uv, r_idx) in zip(ext_indices, refined_body):
                 orig_prim = body_out[orig_i]
                 if r_pos and r_idx:
@@ -1510,12 +1533,17 @@ def _refine_body(game: str) -> bool:
     return game not in ("midnight-club-los-angeles", "gran-turismo-4")
 
 
+def _exterior_primitives(prep: dict[str, Any]) -> list[tuple]:
+    body = prep.get("layered_body") or prep["node_buckets"][0]
+    return [pr for pr in body if pr[5] != MAT_TRIM]
+
+
 def export_one_car(job: dict[str, Any]) -> tuple[str, bool, str]:
     prep = prepare_car_data(job)
     refined = None
     glb_game = job.get("glb_game", job["game"])
     if prep.get("ok") and job.get("refine_geometry", False) and _refine_body(glb_game):
-        ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
+        ext_prims = _exterior_primitives(prep)
         if ext_prims:
             res = refine_bodies_batch([(glb_game, ext_prims)], workers=1)
             refined = res[0]
@@ -1633,6 +1661,8 @@ def main() -> None:
         return
 
     do_refine = (not args.no_refine_geometry) and BLENDER_BIN.is_file()
+    for job in jobs:
+        job["refine_geometry"] = do_refine
     t0 = time.time()
     ok, fail = 0, 0
     batch_sz = 64
@@ -1649,7 +1679,7 @@ def main() -> None:
             for idx, prep in enumerate(preps):
                 glb_game = prep["job"].get("glb_game", prep["job"]["game"]) if prep.get("ok") else ""
                 if prep.get("ok") and _refine_body(glb_game) and prep["node_buckets"][0]:
-                    ext_prims = [pr for pr in prep["node_buckets"][0] if pr[5] != MAT_TRIM]
+                    ext_prims = _exterior_primitives(prep)
                     if ext_prims:
                         refine_indices.append(idx)
                         refine_items.append((glb_game, ext_prims))

@@ -413,6 +413,19 @@ class TestOriginalWheels(unittest.TestCase):
 
 
 class TestPaletteLayers(unittest.TestCase):
+    def test_opaque_lamp_survives_flat_paint_but_similar_detail_keeps_order(self):
+        pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        uv = [(0, 0), (1, 0), (0, 1)]
+        prims = [(pos, [], uv, [0, 1, 2], (255, 255, 255, 64), MAT_LIVERY, i, 0.8)
+                 for i in range(2)]
+        lamp = Image.new("RGBA", (10, 10), (0, 0, 0, 255))
+        lamp.paste((200, 200, 200, 255), (0, 0, 5, 10))
+        paint = Image.new("RGBA", lamp.size, (30, 30, 30, 255))
+        layers = _order_palette_layers(prims, {0: lamp, 1: paint})
+        self.assertEqual([p[6] for p in layers], [1, 0])
+        paint.paste((160, 160, 160, 255), (0, 0, 5, 10))
+        self.assertEqual(_order_palette_layers(prims, {0: lamp, 1: paint}), prims)
+
     def test_masked_layers_sort_by_coverage_without_moving_neighbor(self):
         pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0)]
         uv = [(0, 0), (1, 0), (0, 1), (1, 1)]
