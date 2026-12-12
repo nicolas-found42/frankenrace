@@ -64,7 +64,7 @@ class PhotoAuditTests(unittest.TestCase):
         full = audit.reference(audit.read_csv(audit.REPORTS / "photo-views.csv"), keys)
         rows = audit.read_csv(audit.REPORTS / "car-ratings.csv")
         batch = audit.read_csv(audit.REPORTS / "gt4-material-ratings.csv")
-        self.assertEqual(len(batch), 355)
+        self.assertEqual(len(batch), 363)
         ranking, changes = audit.rerank(rows, batch, keys, target)
         self.assertEqual(len(ranking), len(rows))
         self.assertEqual(len(changes), len(batch))
@@ -72,8 +72,8 @@ class PhotoAuditTests(unittest.TestCase):
         gt4 = [float(r["photo"]) - baseline[r["car_id"]] for r in ranking
                if r["car_id"].startswith("gran-turismo-4/")]
         self.assertEqual(len(gt4), 730)
-        self.assertEqual(sum(d > 0 for d in gt4), 267)
-        self.assertEqual(sum(d < 0 for d in gt4), 61)
+        self.assertEqual(sum(d > 0 for d in gt4), 273)
+        self.assertEqual(sum(d < 0 for d in gt4), 63)
         for row in batch:
             visible = audit.observed(row, keys)
             for field, value in audit.compare(visible, target).items():

@@ -256,6 +256,7 @@ def classify_material(
     source_shader: str = "",
     shader_category: str = "",
     tex_avg_rgba: tuple[int, int, int, int] | None = None,
+    body_texture: bool = False,
 ) -> tuple[int, float] | None:
     """Returns `(material_kind, clearcoat)` or `None` to skip (`drop_shadow`, transparent lamp covers, zero-alpha placeholders)."""
     lo = mat_name.lower()
@@ -370,7 +371,7 @@ def classify_material(
     if game == "gran-turismo-4" and node_id == 0 and tex_avg_rgba is not None:
         ar, ag, ab, _aa = tex_avg_rgba
         # Teal bodywork uses the same palette. Keep its wheel-arch alpha mask.
-        window_pass = alpha_mode == "BLEND" or "/mat1/mask/" in lo
+        window_pass = alpha_mode == "BLEND" or ("/mat1/mask/" in lo and not body_texture)
         is_cyan_glass = window_pass and ab >= ar + 22 and ag >= ar + 16 and ar < 65
         is_dark_glass = (alpha_mode == "BLEND" and "mat-1" in lo and max(ar, ag, ab) < 70)
         if is_cyan_glass or is_dark_glass:
@@ -1029,6 +1030,7 @@ def _read_primitives(
                 source_shader,
                 shader_category,
                 tex_avg,
+                body_texture=node_bucket == 0 and passes.get(mat_name) == "body_texture",
             )
             if mat_res is None:
                 continue

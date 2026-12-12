@@ -53,6 +53,17 @@
       "body/set0/tex51/mat4/OPAQUE/paint0": "lens"
     }
   },
+  "alpr0002": {
+    "sha256": "8ef77240df48163afcb2d02b1ae15ca727a975e70e2b3cde027b77445074b60e",
+    "materials": {
+      "body/set0/tex24/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex25/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex26/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex32/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex34/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex36/mat1/MASK/paint0": "body_texture"
+    }
+  },
   "asl_0001": {
     "sha256": "b842d7855898fc5bfeb3e1ea8f506c9e8e19858cf99f96d6a29c286e7f03dd5b",
     "materials": {
@@ -339,6 +350,34 @@
       "body/set0/tex29/mat6/OPAQUE/paint0": "lens"
     }
   },
+  "dmlr0001": {
+    "sha256": "fd5b7149ed4750bbe714586e811d4ad00c098e70c85ffbc3bf5f8e24291b67b6",
+    "materials": {
+      "body/set0/tex1/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex10/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex11/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex2/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex20/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex21/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex22/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex23/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex3/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex30/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex38/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex5/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex53/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex56/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex57/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex6/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex60/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex61/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex63/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex7/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex71/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex73/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex8/mat1/MASK/paint0": "body_texture"
+    }
+  },
   "dodg0002": {
     "sha256": "3f5bc1a47bc432d269c716281916712a1d292186388fa89f547db27f7502b466",
     "materials": {
@@ -480,6 +519,21 @@
     "sha256": "67c25a2b0128bbf153f7ebd05f9a2a17b24ddce49bd17753131dbd3e1af3aac6",
     "materials": {
       "body/set0/tex25/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "gntt0001": {
+    "sha256": "fa92baf678dfc1b2e28480583ba18b7812ff12c440884b68d9c6c93d8e57b5f4",
+    "materials": {
+      "body/set0/tex15/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex16/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex23/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex24/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex25/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex26/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex30/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex33/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex36/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex37/mat1/MASK/paint0": "body_texture"
     }
   },
   "hond0001": {
@@ -739,7 +793,12 @@
   "isuz0001": {
     "sha256": "9557e7f33837a734a374bbacf9b7945f987b4b6cd3ad0d6e45de15bdc02f4472",
     "materials": {
-      "body/set0/tex18/mat5/OPAQUE/paint0": "lens"
+      "body/set0/tex18/mat5/OPAQUE/paint0": "lens",
+      "body/set0/tex19/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex20/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex21/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex22/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex23/mat1/MASK/paint0": "body_texture"
     }
   },
   "jagu0001": {
@@ -800,6 +859,22 @@
     "sha256": "f7a9a2659755920f920d280fb4876c06f449ec3b82e159722edcb90576b31009",
     "materials": {
       "body/set0/tex22/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "lotu0014": {
+    "sha256": "dc9bc08c5756fdfbac18c80f3f23e800a0d80b964147f9eb0aeb496a7c7a581a",
+    "materials": {
+      "body/set0/tex11/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex12/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex13/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex16/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex20/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex21/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex22/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex24/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex26/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex27/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex30/mat1/MASK/paint0": "body_texture"
     }
   },
   "lxus0001": {
@@ -1041,6 +1116,16 @@
     "sha256": "d34b0c819d511d706d8e45404f741ca319f5b22165716d8dbd293564a5a18642",
     "materials": {
       "body/set0/tex41/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "mits0007": {
+    "sha256": "b98327866853f126142ea33b749a8ae55f265ebdc3333f87a57af74ca2d13a5b",
+    "materials": {
+      "body/set0/tex22/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex23/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex26/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex30/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex53/mat1/MASK/paint0": "body_texture"
     }
   },
   "mits0009": {
@@ -1447,6 +1532,23 @@
       "body/set0/tex36/mat4/OPAQUE/paint0": "lens"
     }
   },
+  "niss0112": {
+    "sha256": "68ed92cd9f0f1f9bfde03829f7be60a4a6a00fb05550447cd728b25705c9814f",
+    "materials": {
+      "body/set0/tex10/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex15/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex16/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex29/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex30/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex31/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex32/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex33/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex35/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex36/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex38/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex9/mat1/MASK/paint0": "body_texture"
+    }
+  },
   "niss0122": {
     "sha256": "8838b2ada3805072f6e3a25f21855138dda2e9afa677a31cd3ee9434022d6884",
     "materials": {
@@ -1602,7 +1704,14 @@
   "subr0002": {
     "sha256": "e81bbb08f97618468cff4eeefe789e1c7b882fe889f4a01d39c2b96e4ed105c1",
     "materials": {
-      "body/set0/tex33/mat7/OPAQUE/paint0": "lens"
+      "body/set0/tex33/mat7/OPAQUE/paint0": "lens",
+      "body/set0/tex22/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex23/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex24/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex25/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex26/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex6/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex9/mat1/MASK/paint0": "body_texture"
     }
   },
   "subr0003": {
@@ -1675,6 +1784,22 @@
     "sha256": "530eeaaa9301e20240425c79b8f57e372c58e8f758dcfec80b81d92a204c9369",
     "materials": {
       "body/set0/tex39/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "subr0019": {
+    "sha256": "e1dbe7c463a860b69170dddf1e6cf4f6d838bf3cf19ecc9d944c936928c4f228",
+    "materials": {
+      "body/set0/tex12/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex29/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex30/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex33/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex34/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex37/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex41/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex42/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex6/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex7/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex8/mat1/MASK/paint0": "body_texture"
     }
   },
   "subr0020": {
@@ -1833,13 +1958,30 @@
     "materials": {
       "body/set0/tex17/mat0/OPAQUE/paint0": "lens",
       "body/set0/tex20/mat0/OPAQUE/paint0": "lens",
-      "body/set0/tex4/mat1/OPAQUE/paint0": "lens"
+      "body/set0/tex4/mat1/OPAQUE/paint0": "lens",
+      "body/set0/tex18/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex4/mat1/MASK/paint0": "body_texture"
     }
   },
   "toyt0043": {
     "sha256": "b3c4482825dbea410d8567038c569b604f0350bc5383b537321d7db6c11156d7",
     "materials": {
       "body/set0/tex96/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0046": {
+    "sha256": "31c580ca52033e58b511e17e45cac3454e3b3416204592d988cd588cb6066e4a",
+    "materials": {
+      "body/set0/tex22/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex23/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex24/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex25/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex26/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex34/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex65/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex66/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex69/mat1/MASK/paint0": "body_texture",
+      "body/set0/tex72/mat1/MASK/paint0": "body_texture"
     }
   },
   "toyt0048": {

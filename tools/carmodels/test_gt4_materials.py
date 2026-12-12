@@ -49,6 +49,7 @@ def sample_glb(names):
 class GT4MaterialTests(unittest.TestCase):
     def test_manifest_only_targets_known_pass_types(self):
         patterns = {
+            "body_texture": r"body/set0/tex\d+/mat1/MASK/paint0$",
             "lens": r"body/set\d+/tex\d+/mat\d+/OPAQUE/paint0$",
             "reflection": r"body/set\d+/tex\d+/mat-1/BLEND/paint0$",
             "rim_mask": r"wheel_(front|rear)/set\d+/tex\d+/mat\d+/BLEND/paint0$",
@@ -59,6 +60,19 @@ class GT4MaterialTests(unittest.TestCase):
                 self.assertTrue(entry["materials"])
                 for name, layer in entry["materials"].items():
                     self.assertRegex(name, patterns[layer])
+
+    def test_blue_body_exception_preserves_window_and_layer_defaults(self):
+        def classify(layer, mode, reviewed):
+            return export.classify_material(
+                f"body/set0/tex12/{layer}/{'BLEND' if mode == 'BLEND' else 'MASK'}/paint0", "body", 0, True,
+                (1, 1, 1, 1), 0, 0.7, mode, (0, 0, 0), "gran-turismo-4",
+                tex_avg_rgba=(24, 40, 81, 207), body_texture=reviewed,
+            )[0]
+
+        for mode in ("MASK", "OPAQUE"):
+            self.assertEqual(classify("mat1", mode, False), export.MAT_GLASS)
+            self.assertEqual(classify("mat1", mode, True), export.MAT_LIVERY)
+        self.assertEqual(classify("mat-1", "BLEND", True), export.MAT_GLASS)
 
     def test_materials_are_scoped_to_donor_revision_game_and_node(self):
         lens = "body/set0/tex1/mat0/OPAQUE/paint0"
