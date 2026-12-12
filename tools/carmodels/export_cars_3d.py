@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import io
 import json
 import math
@@ -29,11 +30,15 @@ import re
 import struct
 import sys
 import time
+from functools import cache
 from typing import Any, Callable
 
 from PIL import Image
 
+import gt4_axles
+import gt4_doors
 from parametric_wheels import (
+    align_gt4_wheel_normals,
     fit_wheel,
     inset_brakes,
     profile_palette_wheel,
@@ -177,7 +182,10 @@ def read_accessor(gltf: dict, bin_buf: bytes, acc_idx: int) -> list[tuple]:
 
 
 def read_glb(path: pathlib.Path) -> tuple[dict, bytes]:
-    raw = path.read_bytes()
+    return _decode_glb(path, path.read_bytes())
+
+
+def _decode_glb(path: pathlib.Path, raw: bytes) -> tuple[dict, bytes]:
     if len(raw) < 20 or raw[:4] != b"glTF":
         raise ValueError(f"Not a GLB: {path}")
     total_len = struct.unpack_from("<I", raw, 8)[0]
@@ -251,6 +259,7 @@ def classify_material(
     source_shader: str = "",
     shader_category: str = "",
     tex_avg_rgba: tuple[int, int, int, int] | None = None,
+    body_texture: bool = False,
 ) -> tuple[int, float] | None:
     """Returns `(material_kind, clearcoat)` or `None` to skip (`drop_shadow`, transparent lamp covers, zero-alpha placeholders)."""
     lo = mat_name.lower()
@@ -365,7 +374,7 @@ def classify_material(
     if game == "gran-turismo-4" and node_id == 0 and tex_avg_rgba is not None:
         ar, ag, ab, _aa = tex_avg_rgba
         # Teal bodywork uses the same palette. Keep its wheel-arch alpha mask.
-        window_pass = alpha_mode == "BLEND" or "/mat1/mask/" in lo
+        window_pass = alpha_mode == "BLEND" or ("/mat1/mask/" in lo and not body_texture)
         is_cyan_glass = window_pass and ab >= ar + 22 and ag >= ar + 16 and ar < 65
         is_dark_glass = (alpha_mode == "BLEND" and "mat-1" in lo and max(ar, ag, ab) < 70)
         if is_cyan_glass or is_dark_glass:
@@ -863,12 +872,31 @@ def _gt4_reflection_passes(gltf: dict, mesh: dict) -> set[int]:
     return {index for index, bounds in overlays.items() if bounds in opaque}
 
 
+@cache
+def _gt4_materials() -> dict:
+    return json.loads(pathlib.Path(__file__).with_name("gt4_materials.json").read_text())
+
+
+def _gt4_passes(path: pathlib.Path, raw: bytes) -> dict[str, str]:
+    """Use the reviewed donor GLB. Material numbers change across body revisions."""
+    entry = _gt4_materials().get(path.stem)
+    if entry is None or hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+        return {}
+    return entry["materials"]
+
+
 def _read_primitives(
     glb_path: pathlib.Path, game: str, accent_rgba: tuple[int, int, int, int],
     is_viper: bool = False, wheels_only: bool = False,
 ) -> tuple[list[tuple], dict[int, Image.Image]]:
     """Decode one GLB into car-local coordinates before body placement."""
-    gltf, bin_buf = read_glb(glb_path)
+    raw = glb_path.read_bytes()
+    gltf, bin_buf = _decode_glb(glb_path, raw)
+    passes = _gt4_passes(glb_path, raw) if game == "gran-turismo-4" else {}
+    gt4_body = game == "gran-turismo-4" and not wheels_only
+    axle = gt4_axles.reviewed_mesh(glb_path.stem, raw) if gt4_body else None
+    door = gt4_doors.reviewed_pose(glb_path.stem, raw) if gt4_body else None
+    del raw
     nodes = gltf.get("nodes", [])
     meshes = gltf.get("meshes", [])
     materials = gltf.get("materials", [])
@@ -1008,6 +1036,7 @@ def _read_primitives(
                 source_shader,
                 shader_category,
                 tex_avg,
+                body_texture=node_bucket == 0 and passes.get(mat_name) == "body_texture",
             )
             if mat_res is None:
                 continue
@@ -1019,6 +1048,9 @@ def _read_primitives(
             if prim_index in overlays and mat_kind == MAT_LIVERY:
                 continue
 
+            # Look up the original material before the cabin-height fallback
+            # can turn a tall TVR reflection layer into a solid pane of glass.
+            layer = passes.get(mat_name) if mat_kind == MAT_LIVERY else None
             pos_raw = read_accessor(gltf, bin_buf, attrs["POSITION"])
             nrm_raw = read_accessor(gltf, bin_buf, attrs["NORMAL"]) if "NORMAL" in attrs else None
             uv_raw = read_accessor(gltf, bin_buf, attrs["TEXCOORD_0"]) if "TEXCOORD_0" in attrs else None
@@ -1078,9 +1110,10 @@ def _read_primitives(
                 else:
                     nb = 3 if cz < 0.0 else 4
 
-            # Encode `alpha_cutout` hint in vertex color alpha:
-            # 64 for strict GT1 MASK wheel-arch cutouts; 128 for general MASK/BLEND; 255 for OPAQUE.
-            if game == "gran-turismo" and alpha_mode == "MASK":
+            # Decals and grilles can share the same alpha as a covered lamp.
+            # Only open verified lenses with original optics underneath.
+            # Shader cutouts use 0.48 for strict masks and 0.02 for general masks.
+            if (game == "gran-turismo" and alpha_mode == "MASK") or (node_bucket == 0 and layer == "lens"):
                 v_alpha = 64
             elif alpha_mode in ("MASK", "BLEND"):
                 v_alpha = 128
@@ -1094,6 +1127,17 @@ def _read_primitives(
                     _lin_to_srgb_u8(base_rgba[1]),
                     _lin_to_srgb_u8(base_rgba[2]),
                     v_alpha,
+                )
+            # Keep mask positions and texture slots for body centering, wheel
+            # bounds, brake offsets and UV packing. Omit only the draw indices.
+            # On the two reviewed rims the mask obscures the shaded spoke mesh.
+            if (nb == 0 and layer == "reflection") or (nb != 0 and layer == "rim_mask"):
+                idx_raw = []
+            if door and nb == 0:
+                gt4_doors.close_door(door, prim_index, w_pos, w_nrm, idx_raw)
+            if axle:
+                nb = gt4_axles.place_axle(
+                    axle, prim_index, nb, mat_name.startswith("tire_"), w_pos, w_nrm, w_uv, idx_raw,
                 )
             raw_prims.append((nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
@@ -1309,6 +1353,8 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     # Group transformed vertices/indices by node_id (0=body, 1..4=wheels)
     node_buckets: dict[int, list] = {0: [], 1: [], 2: [], 3: [], 4: []}
     for nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat in raw_prims:
+        if nb == 0 and not idx_raw:
+            continue
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
@@ -1477,6 +1523,8 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
                 if wheel_game == "gran-turismo" and len(prims) == 1:
                     prims = profile_palette_wheel(node_id, prims[0], raw_r, raw_w)
                 elif wheel_game in ("gran-turismo-4", "midnight-club-3-remix"):
+                    if wheel_game == "gran-turismo-4":
+                        prims = align_gt4_wheel_normals(prims)
                     brakes, fixed = inset_brakes(node_id, prims, raw_r, raw_w)
                     prims.extend(brakes)
                     if fixed:
@@ -1487,6 +1535,8 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
 
         first_idx = len(final_indices)
         for s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat in prims:
+            if not idx_raw:
+                continue
             rect = uv_rects.get(img_idx) if img_idx is not None else None
             tex_slot = 0 if rect is not None else 0xFFFFFFFF
             mk = MAT_LIVERY if (rect is not None and mat_kind == MAT_LIVERY) else (MAT_PAINT if (rect is None and mat_kind == MAT_LIVERY) else mat_kind)

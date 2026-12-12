@@ -1,4 +1,7 @@
+import io
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 import car_photo_audit as audit
 
@@ -58,6 +61,19 @@ class PhotoAuditTests(unittest.TestCase):
             else:
                 self.assertEqual(len({r["car_id"] for r in rows}), count)
 
+    def test_combined_fleet_replay(self):
+        args = ["car_photo_audit.py"]
+        for batch in ("gt1-surface", "gt4-material", "gt4-wheel", "gt4-axle", "gt4-door"):
+            args.extend(["--updates", str(audit.REPORTS / f"{batch}-ratings.csv")])
+        output = io.StringIO()
+        with patch("sys.argv", args), redirect_stdout(output):
+            audit.main()
+        summary = output.getvalue().splitlines()
+        self.assertIn("1248 vehicles, 36 reference panels, 30 criteria", summary)
+        self.assertIn("Photo comparison mean 81.13", summary)
+        self.assertIn("Individual photo comparison mean 77.37", summary)
+        self.assertIn("0 at 100. Lowest ten", summary)
+
     def test_saved_surface_pass_reproduces_photo_scores(self):
         keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
         target = audit.reference(audit.read_csv(audit.REPORTS / "photo-panels.csv"), keys)
@@ -75,6 +91,73 @@ class PhotoAuditTests(unittest.TestCase):
             self.assertEqual(audit.compare(visible, full)["photo"], float(row["all_views"]))
             for field in ("archive_sha256", "sheet_sha256", "axle_sha256"):
                 self.assertRegex(row[field], r"^[a-f0-9]{64}$")
+
+    def test_saved_gt4_material_pass_reproduces_photo_scores(self):
+        keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
+        target = audit.reference(audit.read_csv(audit.REPORTS / "photo-panels.csv"), keys)
+        full = audit.reference(audit.read_csv(audit.REPORTS / "photo-views.csv"), keys)
+        rows = audit.read_csv(audit.REPORTS / "car-ratings.csv")
+        batch = audit.read_csv(audit.REPORTS / "gt4-material-ratings.csv")
+        self.assertEqual(len(batch), 363)
+        ranking, changes = audit.rerank(rows, batch, keys, target)
+        self.assertEqual(len(ranking), len(rows))
+        self.assertEqual(len(changes), len(batch))
+        baseline = {r["car_id"]: float(r["photo"]) for r in rows}
+        gt4 = [float(r["photo"]) - baseline[r["car_id"]] for r in ranking
+               if r["car_id"].startswith("gran-turismo-4/")]
+        self.assertEqual(len(gt4), 730)
+        self.assertEqual(sum(d > 0 for d in gt4), 273)
+        self.assertEqual(sum(d < 0 for d in gt4), 63)
+        for row in batch:
+            visible = audit.observed(row, keys)
+            for field, value in audit.compare(visible, target).items():
+                self.assertEqual(str(value), row[field])
+            self.assertEqual(audit.compare(visible, full)["photo"], float(row["all_views"]))
+            for field in ("archive_sha256", "sheet_sha256", "axle_sha256"):
+                self.assertRegex(row[field], r"^[a-f0-9]{64}$")
+
+    def test_wheel_review_replaces_every_gt4_row_after_material_review(self):
+        keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
+        target = audit.reference(audit.read_csv(audit.REPORTS / "photo-panels.csv"), keys)
+        full = audit.reference(audit.read_csv(audit.REPORTS / "photo-views.csv"), keys)
+        baseline = audit.read_csv(audit.REPORTS / "car-ratings.csv")
+        materials = audit.read_csv(audit.REPORTS / "gt4-material-ratings.csv")
+        wheels = audit.read_csv(audit.REPORTS / "gt4-wheel-ratings.csv")
+        prior, _ = audit.rerank(baseline, materials, keys, target)
+        current, changes = audit.rerank(prior, wheels, keys, target)
+        self.assertEqual(len(changes), 730)
+        before = {r["car_id"]: r for r in prior}
+        self.assertEqual({r["car_id"] for r in wheels}, {k for k in before if k.startswith("gran-turismo-4/")})
+        for row in wheels:
+            previous = before[row["car_id"]]
+            self.assertEqual(row["prior"], previous["rerun"])
+            if "archive_sha256" in previous:
+                self.assertEqual(row["before_archive_sha256"], previous["archive_sha256"])
+            for field in ("before_archive_sha256", "archive_sha256", "sheet_sha256", "axle_sha256"):
+                self.assertRegex(row[field], r"^[a-f0-9]{64}$")
+            self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
+        scores = audit.verified_scores(current, keys, target, full)
+        self.assertEqual(len(scores), 1248)
+        self.assertEqual(sum(r["photo"] > float(before[k]["photo"]) for k, r in scores.items()), 453)
+        self.assertEqual(sum(r["photo"] < float(before[k]["photo"]) for k, r in scores.items()), 275)
+        bad = dict(wheels[0], photo="100")
+        with self.assertRaisesRegex(ValueError, "disagrees on photo"):
+            audit.verified_scores([bad], keys, target, full)
+        axles = audit.read_csv(audit.REPORTS / "gt4-axle-ratings.csv")
+        self.assertEqual(len(axles), 4)
+        previous = {r["car_id"]: r for r in wheels}
+        for row in axles:
+            self.assertEqual(row["before_archive_sha256"], previous[row["car_id"]]["archive_sha256"])
+            self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
+        final, _ = audit.rerank(current, axles, keys, target)
+        self.assertEqual(len(audit.verified_scores(final, keys, target, full)), 1248)
+        doors = audit.read_csv(audit.REPORTS / "gt4-door-ratings.csv")
+        self.assertEqual(len(doors), 2)
+        for row in doors:
+            self.assertEqual(row["before_archive_sha256"], previous[row["car_id"]]["archive_sha256"])
+            self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
+        closed, _ = audit.rerank(final, doors, keys, target)
+        self.assertEqual(len(audit.verified_scores(closed, keys, target, full)), 1248)
 
     def test_rerank_keeps_untouched_cars_and_compares_like_for_like(self):
         row = dict(car_id="a", photo=25, a=1, b=0, visible_a=1, visible_b=1)

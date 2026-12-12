@@ -7,8 +7,10 @@ import math
 
 MAT_RUBBER = 2
 MAT_TRIM = 3
+MAT_ALLOY = 5
 MAT_ROTOR = 6
 MAT_CALIPER = 7
+MAT_LIVERY = 11
 
 # Primitive tuple layout matching `export_cars_3d.py`:
 # (pos_list, nrm_list, uv_list, idx_list, rgba8, mat_kind, img_idx_or_none, clearcoat)
@@ -22,6 +24,37 @@ PrimTuple = tuple[
     int | None,
     float,
 ]
+
+
+def align_gt4_wheel_normals(prims: list[PrimTuple]) -> list[PrimTuple]:
+    """Repair a mirrored axle component in GT4 previews before tangent generation.
+
+    The tread still points radially outwards. On the sidewalls and spokes
+    the Z component alone disagrees with the indexed faces. Use the whole
+    wheel so thin spokes and inset surfaces keep their original smoothing.
+    """
+    # Left and right wheels have opposite winding. Compare both sidewalls
+    # against the wheel centre instead. Only use the uncoated textured tire,
+    # never a rim recess or a brake disc, to infer the source convention.
+    sides = {-1: [], 1: []}
+    for positions, normals, _, indices, _, kind, image, coat in prims:
+        if kind != MAT_LIVERY or image is None or coat != 0:
+            continue
+        for index in set(indices):
+            z, nz = positions[index][2], normals[index][2]
+            if abs(z) > 1e-6 and abs(nz) > 0.75:
+                side = 1 if z > 0 else -1
+                sides[side].append(side * nz)
+    if any(not values or sum(values) >= -0.75 * len(values) for values in sides.values()):
+        return prims
+    corrected = []
+    for prim in prims:
+        positions, normals, uv, indices, color, kind, image, coat = prim
+        if kind in (MAT_ALLOY, MAT_LIVERY):
+            normals = [(x, y, -z) for x, y, z in normals]
+            prim = (positions, normals, uv, indices, color, kind, image, coat)
+        corrected.append(prim)
+    return corrected
 
 
 def _normalize(v: tuple[float, float, float]) -> tuple[float, float, float]:

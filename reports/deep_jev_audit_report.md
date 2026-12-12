@@ -1,5 +1,22 @@
 # Deep Jev audit of car models
 
+## Combined GT1 and GT4 results
+
+**The 1,248 eligible cars averaged 81.13 against the 36 real-car panels and 77.37 against all 585 photographs.** The baseline averages were 80.21 and 76.46. Across the two projects, 767 cars improved, 266 declined and 215 tied. The highest score was 92.71. **No model reached the real-car target of 100.**
+
+These results combine the latest saved Jev ratings for 278 GT1 surfaces, 730 GT4 models and 27 other cars with shared bodies. All 1,035 installed archives matched the SHA-256 hashes of their latest measurements. The other 213 cars retained their baseline ratings. The two reviews below also show the effect of each project in isolation. Within GT4, the Benz (65.07) and Daimler (67.40) remain lowest.
+
+Replay both projects together in capture order. The later axle and door measurements replace earlier ratings for those cars.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py \
+  --updates reports/gt1-surface-ratings.csv \
+  --updates reports/gt4-material-ratings.csv \
+  --updates reports/gt4-wheel-ratings.csv \
+  --updates reports/gt4-axle-ratings.csv \
+  --updates reports/gt4-door-ratings.csv
+```
+
 ## GT1 body refinement
 
 **12 December 2026 · [Exporter 20433e8](https://github.com/nicolas-found42/frankenrace/commit/20433e8) · [278 new measurements](gt1-surface-ratings.csv)**
@@ -36,7 +53,7 @@ For a second check, Jev compared the before and after screenshots in both row or
 
 **Remaining problems.** The Viper GTS-R (`gt_simulation_d_pgr`) fell from 64.40 to 63.83 despite the closed gap behind its flag. Both row orders preferred its new shell. Overall preference was mixed. The largest numerical drop was `gt_simulation_ccrcn`, down 5.57 to 67.75. The only consistent overall preference for the old exterior was `gt_simulation_vgr5r`. The next low group includes the Viper, both Demios and the Supra `gt_simulation_tspnr`. Inspect the roof profile, soft lettering and wheel openings. The open Benz carriage remains fourth-lowest with just 11 usable criteria.
 
-Reproduce the combined ranking offline with the following command. Omit the update file for the frozen baseline below.
+Reproduce the GT1-only update offline with the following command. Omit the update file for the frozen baseline below.
 
 ```sh
 python3 tools/carmodels/car_photo_audit.py --updates reports/gt1-surface-ratings.csv
@@ -46,15 +63,152 @@ python3 tools/carmodels/car_photo_audit.py --updates reports/gt1-surface-ratings
 
 **12 December 2026 · Expanded rubric · [Merged build 0236ed4](https://github.com/nicolas-found42/frankenrace/commit/0236ed4d358c72333ba224fcc3158cb053ed0727)**
 
-**Start with the GT1 cars.** They account for 48 of the 50 lowest scores against matched photographs and all 50 against the larger photo collection. The two lists share 47 IDs. On GT1, the biggest average gaps are visible wheel depth and door seams. Across the fleet, upper body contours, headlamp detail and windscreen shading are furthest from the real cars.
+**The baseline prioritized GT1.** They account for 48 of the 50 lowest scores against matched photographs and all 50 against the larger photo collection. The two lists share 47 IDs. On GT1, the biggest average gaps are visible wheel depth and door seams. Across the fleet, upper body contours, headlamp detail and windscreen shading are furthest from the real cars.
 
 **100 represents a real car.** The 1,248 eligible models averaged **80.21** against comparable photo panels and **76.46** against the full collection of **585 photographs of nine cars**. No model reached 100. Even held-out real photos averaged 96.64. Use this comparison to choose what to inspect. It cannot certify photorealism.
 
-**The assets stayed fixed.** I reran the 13 original questions and added [30 criteria](car-criteria.csv), each with an independent visibility check. The old composite went from 40.59 to 40.55 on the same images. The much higher photo comparison uses a different zero point and different questions. It measures no gain in the build.
+**The baseline assets stayed fixed.** I reran the 13 original questions and added [30 criteria](car-criteria.csv), each with an independent visibility check. The old composite went from 40.59 to 40.55 on the same images. The much higher photo comparison uses a different zero point and different questions. It measures no gain in the build.
 
 [All vehicle ratings, lowest first](car-ratings.csv) · [Matched controls](photo-panels.csv) · [Individual photographs and ratings](photo-views.csv) · [Rendering research](car-audit-research.md) · [Original audit](#historical-results-for-pr-17)
 
-## Fleet results
+## Current GT4 results
+
+**730 GT4 models average 84.02 against 36 matched real-car panels and 80.23 against the 585 individual photographs.** Compared with the original GT4 fleet, 534 improved, 194 declined and two tied. The full 1,248-car fleet averages **80.79** and **77.03**, respectively. No car reached 100. These figures include the material, wheel, axle and door work below and exclude the independent GT1 experiment.
+
+### Model T follow-up
+
+The next lowest 22 included the 1915 Ford Model T. The rear axle appeared above the windshield and the front beam projected out to the side. I moved the complete front assembly back between the original hubs and rotated the rear assembly with its shaft under the chassis. The angle is a fit to the mesh, not a factory measurement. Both wheel pairs shifted laterally with the recentered body by 356 mm. Packed rim positions in wheel space, normals, tangents, materials and texture blocks were unchanged.
+
+The [Model T row](gt4-axle-ratings.csv) fell from 77.05 to **73.68** against matched panels and from 73.67 to **70.57** across individual photographs. Visibility changed from 19 criteria to 22. The common-criteria difference was +0.02. The 22-car batch went from 75.61 to 75.45. Jev favored the new panel continuity and wheel openings in both row orders. Overall fixed-view preference was mixed. For three moving close-ups with steering and braking, both orders favored attachment, fewer stray parts and overall realism. The windscreen still looks opaque.
+
+A related trial combined the Daihatsu Midget’s two overlapping front draws. [M+ documents the original single front wheel](https://www.mplus.org.hk/en/collection/objects/midget-three-wheeled-truck-model-mp5-2016682/). The parked comparison tied and the motion review changed with row order. I kept its existing archive. The trial does not enter the scores.
+
+### Doors in driving position
+
+After the axle pass, the Suzuki GSX-R/4 was among the lowest 22. Checking all 730 sets of packed wheel pivots revealed another large lateral offset on the Toyota Sera. Their static source models had an open door on one side. The exporter centered each car using its widest points, so the open door also shifted the entire chassis relative to its driving line.
+
+I fitted a rigid transform to corresponding points on the opposite closed side, rotating the original door and its normals before centering. The Suzuki swings horizontally. The Sera also needs vertical rotation. I omitted the Sera’s extended supports and a translucent black shadow that rendered as an opaque patch. Both corrections require the exact source file and leave the wheel-only import path alone.
+
+| [Two fresh ratings](gt4-door-ratings.csv) | Matched panels | Individual photos | Visible criteria |
+| --- | ---: | ---: | ---: |
+| Suzuki GSX-R/4 | 77.41 → 82.26 | 74.38 → 79.29 | 20 |
+| Toyota Sera | 83.76 → 78.08 | 79.96 → 74.20 | 28 |
+
+The original lowest 22 for this pass moved from 75.58 to 75.80. Across the two corrected vehicles the mean fell by 0.42 points. On criteria visible in both versions the changes were +4.67 and −4.74. In both row orders Jev preferred both corrected exteriors for continuity, shape and overall appearance. Additional views from four angles favored door fit on both cars. Those views tied on overall appearance for the Suzuki and favored the revised Toyota. The Sera still has a weak pillar edge. The independent comparisons do not enter the score.
+
+All eight wheels kept their original texture blocks, normals, tangents, UVs and materials. Local vertex differences stayed below 0.000001 m. The chassis and wheel pivots moved together by 364 mm on the Suzuki and 164 mm on the Sera. A second export reproduced both archives and the two four-view sheets byte for byte.
+
+Replay the GT4 updates in isolation. The axle file includes the later Model T follow-up. The door file covers two other IDs, so applying it last gives the same ranking.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py \
+  --updates reports/gt4-material-ratings.csv \
+  --updates reports/gt4-wheel-ratings.csv \
+  --updates reports/gt4-axle-ratings.csv \
+  --updates reports/gt4-door-ratings.csv
+```
+
+### Initial axle placement
+
+**[Axle corrections 9d2b1f3](https://github.com/nicolas-found42/frankenrace/commit/9d2b1f327056cfce5c9a336378aa71b0d237941d) · [Axle ratings and paired comparisons](gt4-axle-ratings.csv)**
+
+After all three passes, **GT4 averages 84.03** against the matched panels and **80.24** across the 585 photographs. Against the original 730 GT4 entries, 534 rose, 194 fell and two tied. The full eligible fleet averages **80.80** and **77.04** respectively. No entry reached 100. The following stage reports preserve intermediate results.
+
+Reranking after the wheel pass exposed three placement errors among the bottom four. The original rims were present, but the front wheels or axle sat outside the supporting structure. [Mercedes-Benz documents the three-wheel Benz and four-wheel Daimler layouts](https://media.mercedes-benz.com/en/article/a46ba4bd-44a0-4e65-98b6-6ac83a38ff20). The exact positions below come from the local meshes.
+
+| Model | Wheel pass → current | Visible criteria | Change |
+| --- | ---: | ---: | --- |
+| Benz Patent Motor Wagen | 69.02 → 65.07 | 11 | Move both wire faces into the central fork. Use one tire and one steering and spin transform. |
+| Daimler Motor Carriage | 69.54 → 67.40 | 13 | Centre the front springs and beam, then place the original spoke faces against the two tire shoulders. Front pivot spacing rises from 45 mm to 1,165 mm. |
+| Jay Leno Tank Car | 73.35 → 73.70 | 19 | Move the displaced beam between the front hubs and omit detached strips that protruded above the cockpit and below the road. |
+
+**The three-car mean fell from 70.64 to 68.72.** On criteria visible in both captures, the mean change was −1.69. The fixed camera clips part of the Tank Car, and the central Benz wheel is now further from the side camera. The comparison still uses the same 30 criteria, visibility threshold and photo controls. Both carriage scores include fewer than half the criteria. The Toyota Motor Triathlon remains third at 72.99.
+
+**Why retain this change?** In both row orders, Jev preferred the corrected exterior continuity and wheel openings for all three cars. Four supplemental full-vehicle views per version at different distances and times of day also favored all three for front-wheel attachment and fewer floating parts. Overall, those views favored the Benz and Tank Car in both orders and were mixed for the Daimler. These targeted questions never enter the score.
+
+The corrections require the reviewed GLB hashes. Comparing packed triangles confirmed unchanged rim shape, normals, UVs, color, material data and texture blocks. The Benz still has four simulation slots. Its empty left-front draw range avoids drawing the duplicate tire, and the right-front transform drives both original faces together. The change is visual only. The static captures do not verify suspension travel under load.
+
+I also captured 24 frames with braking and steering inputs or autodrive at Dijon. Jev preferred the corrected Benz and Tank Car for attachment, fewer floating parts and overall appearance in both orders. The Daimler attachment comparison changed with row order and the other two questions tied. These sampled frames cannot establish continuous suspension contact.
+
+## GT4 wheel review
+
+**[Export d0db0b0](https://github.com/nicolas-found42/frankenrace/commit/d0db0b06576ccead49145145c3280df949adf76e) · [730 wheel ratings, paired judgments and capture hashes](gt4-wheel-ratings.csv)**
+
+GT4 now averages **84.03** against the same 36 real-car panels. Its original average was 83.07. The previous [material pass](#gt4-material-review) raised that to 83.64. After reranking, the lowest 22 cars gained another 0.94 points on average. The improvement is easiest to see on the edge of the rim and in the shading between spokes. **No vehicle reached 100.**
+
+| Comparison | Cars | Matched panels | All 585 photos | Up / same / down |
+| --- | ---: | ---: | ---: | ---: |
+| Lowest GT4 batch after materials → wheels | 22 | 75.21 → 76.15 | 71.83 → 72.78 | 17 / 0 / 5 |
+| GT4 after materials → wheels | 730 | 83.64 → 84.03 | 79.86 → 80.25 | 453 / 2 / 275 |
+| GT4 baseline → both passes | 730 | 83.07 → 84.03 | 79.30 → 80.25 | 536 / 2 / 192 |
+| Eligible fleet baseline → both passes | 1,248 | 80.21 → 80.80 | 76.46 → 77.04 | 561 / 493 / 194 |
+
+The final row retains the 27 shared-body updates and excludes the independent GT1 experiment. Each car counts once. Restricting each comparison to criteria visible in both captures gives a gain of 0.39 across GT4 for wheel shading alone and 0.71 for the lowest 22.
+
+### Why the wheels looked flat
+
+The source tread normals pointed radially outwards, but both sidewalls pointed towards the wheel centre along the axle. The shader turns a normal towards the viewer when necessary. That reverses all three components together and can put the highlight on the wrong side of a curved rim. Correcting only the axial component improved alignment with the indexed surfaces on all 2,920 GT4 wheels. The mean area-weighted absolute dot product of each triangle normal with its averaged vertex normal rose from 0.879 to 0.964. This measures geometric agreement, independent of Jev.
+
+The exporter checks both sides of each centred tire before changing textured and alloy normals. It regenerates tangents before packing. Comparing all 730 archives with the material pass found identical positions, UVs, colors, material parameters, indices, pivots and texture blocks. Body and brake vertices were unchanged. All original rims remain in place.
+
+### What Jev could see
+
+The same pinned Jev model rated fresh three-quarter, side and wheel views. Each paired comparison ran in both row orders. A win or loss requires agreement in both orders. On the Nissan R390 road car, the lower lip and spoke edges became clearer and the score rose from 74.14 to 75.58. The Fairlady Z Concept LM fell from 81.37 to 78.65 and lost both wheel comparisons. Its outer ring still looks very bright against the sidewall.
+
+| Paired judgment | New | Prior | Tie | Mixed |
+| --- | ---: | ---: | ---: | ---: |
+| Rim detail | 312 | 39 | 18 | 361 |
+| Overall wheel appearance | 212 | 33 | 59 | 426 |
+| Wheel fit | 133 | 60 | 0 | 537 |
+| Overall exterior | 2 | 1 | 643 | 84 |
+
+Where visible in both captures, the lip edge rose from 1.35 to 1.44 on 727 cars, spoke relief from 1.19 to 1.26 on 728, and metal finish from 1.30 to 1.38 on 729. Rubber finish fell from 1.38 to 1.35 on 702. The legacy clipping estimate rose from 0.47 to 0.49 even though geometry was fixed. In the reranked bottom 22, a separate opposite-side check at two distances in morning and evening light returned 20 exterior ties and two mixed results.
+
+**Limits.** The early 22-car trial and the full rebuild used different surrounding cars. Even where wheel crops were identical, background pixels on the full sheets changed. The trial had 15 gains and the final capture had 17. Small differences in individual scores need visual inspection. The Tank Car's standard crop cuts off part of one wheel. The Benz and Daimler remain lowest at 69.02 and 69.54 with 12 and 13 visible criteria. The Toyota Motor Triathlon (72.99) and Tank Car (73.35) both declined.
+
+**Follow-up trials on the new lowest 22.** Some tire lettering reads backwards. Reversing the full texture also reversed tread direction. Reversing just the sidewall improved the matched mean by 0.30, but the paired wheel verdicts included three losses and one win. Extra tire segments reduced that gain to a 0.02 decline. Moving lettering out from behind the lip produced seven consistent wheel losses. These experimental mappings and geometry are excluded.
+
+Replay both stages in order. The second CSV compares against the material stage. Its `prior` column is the previous legacy score. The `before_archive_sha256` and `archive_sha256` fields identify the input and output archives.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py \
+  --updates reports/gt4-material-ratings.csv \
+  --updates reports/gt4-wheel-ratings.csv
+```
+
+## GT4 material review
+
+**[Export c71740a](https://github.com/nicolas-found42/frankenrace/commit/c71740ad5448ba1d9623fe9a192c7a243edae96d) · [363 fresh ratings and paired comparisons](gt4-material-ratings.csv) · [Reviewed materials](../tools/carmodels/gt4_materials.json)**
+
+GT4 moved from **83.07 to 83.64** against the same real cars. The first 14 entries in the original GT4 ranking moved from 73.58 to 75.41 as a group. Seven improved, six kept their previous exports and the Daimler fell 0.06 points. The comparison below starts from the fixed audit above and includes only this GT4 change. The separate GT1 surface experiment is excluded.
+
+| Population | Entries | Matched panels before → after | All photos before → after | Up / same / down |
+| --- | ---: | ---: | ---: | ---: |
+| Changed GT4 entries | 336 | 83.39 → 84.63 | 79.58 → 80.80 | 273 / 0 / 63 |
+| All GT4 entries | 730 | 83.07 → 83.64 | 79.30 → 79.86 | 273 / 394 / 63 |
+| All changed entries including shared bodies | 363 | 83.12 → 84.37 | 79.31 → 80.55 | 298 / 0 / 65 |
+| Full eligible fleet | 1,248 | 80.21 → 80.57 | 76.46 → 76.81 | 298 / 885 / 65 |
+
+The 27 shared-body entries comprise 16 GT1, ten MC3 and one Ford Racing 2 car. The 363 entries gained 1.28 points on average when comparing only criteria visible in both captures of each car. Each unchanged entry keeps its saved ratings. **Zero entries reached 100.** A real car remains the target.
+
+### What the renders showed
+
+- **Headlamps.** The exporter treated some low-alpha covers as solid bodywork. A broad cutout trial exposed original projectors on some cars and left gaps in painted lamps on others. The retained pass uses the existing strict mask on 378 reviewed materials. It reveals baked optics or geometry, without simulating lens refraction. On the 311 changed GT4 cars with visible optics in both captures, headlamp detail rose from 0.92 to 1.40 on the 0–2 scale.
+- **Paint.** White reflection layers hid the body colors on two TVRs. Removing their draw indices recovered the original red and blue-green surfaces. The two scores went from 75.16 and 75.29 to 81.56 and 82.48. Keeping those layers in placement and atlas calculations avoided a wheel-pivot shift of up to 1.2 mm seen in the first attempt.
+- **Original rims.** After reranking, a five-car test found that black-and-white passes hid shaded wheel faces. Jev preferred the restored Mazda Kusabi and Lexus rims in both row orders. The other three retained their stock passes. The Kusabi moved from 71.78 to 76.46. Across 350 cars, pivots, indexed wheel attributes and texture blocks matched the baseline exactly. On the Mazda and Lexus, all eight wheel assemblies matched outside the removed mask triangles, including original texture blocks and pivots.
+- **Blue paint and lettering.** In the next batch, a color test mistook 102 textured surfaces on 11 vehicles for glass. It hid the Calsonic graphics on the Nissan (77.78 → 79.14) and the blue paint on one Subaru (80.79 → 88.33). Three cars also received lamp changes. Keeping the original texture on the Daimler improved material fidelity while its score fell from 68.73 to 68.67 and one fewer criterion was visible. All 44 wheels kept their pivot and indexed geometry. Five cars repacked the atlas. The wheel UVs moved by whole texels to within 0.002 texel, and sampled wheel colors matched at each indexed corner and its four adjacent texels.
+
+### Review limits and remaining work
+
+The audit used the fixed 36 panels and 585 individual photographs of nine real vehicles. The same pinned Jev model reviewed the four-view sheets and separate wheel crops. Two extra comparisons swapped before and after rows. The 363 exterior comparisons produced 128 consistent wins, five consistent losses, 97 ties and 133 mixed results. Light detail had 135 consistent wins, zero consistent losses, 109 ties and 119 mixed results. The comparison columns in the CSV record both-order decisions and signed probability differences. Positive differences favor the new export. The archive, sheet and axle hashes identify the local evidence.
+
+A morning and evening check covered 45 candidates from the opposite side, including the largest first-pass declines and all consistent exterior losses. Three changes were excluded after close inspection. The later blue-paint pass used the standard audit cameras. Its largest decline was 2.27 points on the Minolta Toyota. The largest retained decline was the striped Ford GT (`gt4_ford0014`, 83.66 → 80.08). Its projectors are visible but dark and both exterior comparisons were ties. The separate stock GT (`gt4_ford0015`) rose from 75.55 to 77.88. These are selected visual repairs. Comparisons made during selection do not establish how a new car will perform.
+
+The Benz and Daimler carriages remain lowest at 66.34 and 68.67, with only 11 and 12 applicable visible criteria. They remain in the totals. Next in the GT4 ranking are `gt4_niss0114` (74.14), `gt4_toyt0030` (74.33), `gt4_hond0026` (74.66) and `gt4_org_0001` (74.83). The open-wheel vehicles and race liveries need separate inspection. A source revision with a different SHA-256 uses the previous export rules until reviewed.
+
+Reproduce the fleet comparison offline with `python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv`. This validates the saved scores and reranks all 1,248 eligible IDs. It does not capture new frames or contact Jev.
+
+## Baseline fleet results
 
 | Family | IDs | Prior 13 | Fresh 13 | Raw 30 | Matched photos | All photos | Visible / 30 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
