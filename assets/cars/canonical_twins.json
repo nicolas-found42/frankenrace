@@ -7,8 +7,16 @@
     "ford-racing-2",
     "midnight-club-3-remix"
   ],
+  "visual_authority_order": [
+    "midnight-club-los-angeles",
+    "gran-turismo-4",
+    "midnight-club-3-remix",
+    "ford-racing-2",
+    "gran-turismo"
+  ],
   "family_count": 77,
   "non_canonical_member_count": 94,
+  "visual_donor_upgrade_count": 92,
   "families": [
     {
       "family_id": "twin_001_gt4_acra0002",
@@ -16,12 +24,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Acura INTEGRA Type-R '01",
       "canonical_wheelbase_m": 2.57,
+      "visual_canonical_id": "gran-turismo-4/gt4_acra0002",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Acura INTEGRA Type-R '01",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_acra0002",
           "game": "gran-turismo-4",
           "name": "Acura INTEGRA Type-R '01",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_acra0002",
           "verification": "canonical_authority"
         },
         {
@@ -29,6 +42,8 @@
           "game": "gran-turismo",
           "name": "INTEGRA Type-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_acra0002",
           "verification": "jev:auto(p=0.95)"
         }
       ]
@@ -39,12 +54,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Acura NSX '91",
       "canonical_wheelbase_m": 2.53,
+      "visual_canonical_id": "gran-turismo-4/gt4_acra0003",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Acura NSX '91",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_acra0003",
           "game": "gran-turismo-4",
           "name": "Acura NSX '91",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_acra0003",
           "verification": "canonical_authority"
         },
         {
@@ -52,6 +72,8 @@
           "game": "gran-turismo",
           "name": "NSX '91",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_acra0003",
           "verification": "jev:auto(p=0.99)"
         }
       ]
@@ -62,12 +84,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Acura NSX '04",
       "canonical_wheelbase_m": 2.53,
+      "visual_canonical_id": "gran-turismo-4/gt4_acra0014",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Acura NSX '04",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_acra0014",
           "game": "gran-turismo-4",
           "name": "Acura NSX '04",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_acra0014",
           "verification": "canonical_authority"
         },
         {
@@ -75,6 +102,8 @@
           "game": "gran-turismo",
           "name": "NSX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_acra0014",
           "verification": "jev:auto(p=0.80)"
         }
       ]
@@ -85,12 +114,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Aston Martin DB9 Coupe '03",
       "canonical_wheelbase_m": 2.74,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vpd_am_db9_08",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "Aston Martin DB9 '08",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_asmt0005",
           "game": "gran-turismo-4",
           "name": "Aston Martin DB9 Coupe '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_am_db9_08",
           "verification": "canonical_authority"
         },
         {
@@ -98,6 +132,8 @@
           "game": "midnight-club-los-angeles",
           "name": "Aston Martin DB9 '08",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_am_db9_08",
           "verification": "jev:auto(p=0.86)"
         }
       ]
@@ -108,12 +144,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "BUICK GNX '87",
       "canonical_wheelbase_m": 2.746,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_buk_grandnational_87",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "1987 GRAND NATIONAL GNX",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_buic0001",
           "game": "gran-turismo-4",
           "name": "BUICK GNX '87",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_buk_grandnational_87",
           "verification": "canonical_authority"
         },
         {
@@ -121,6 +162,8 @@
           "game": "midnight-club-los-angeles",
           "name": "1987 GRAND NATIONAL GNX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_buk_grandnational_87",
           "verification": "jev:auto(p=0.85)"
         }
       ]
@@ -131,12 +174,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Cadillac CIEN '02",
       "canonical_wheelbase_m": 2.75,
+      "visual_canonical_id": "gran-turismo-4/gt4_cadi0001",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Cadillac CIEN '02",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_cadi0001",
           "game": "gran-turismo-4",
           "name": "Cadillac CIEN '02",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_cadi0001",
           "verification": "canonical_authority"
         },
         {
@@ -144,6 +192,8 @@
           "game": "midnight-club-3-remix",
           "name": "Cien '02",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_cadi0001",
           "verification": "Identical Cadillac CIEN '02 one-off concept"
         }
       ]
@@ -154,12 +204,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Camaro Z28 302 '69",
       "canonical_wheelbase_m": 2.743,
+      "visual_canonical_id": "gran-turismo-4/gt4_chev0001",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Chevrolet Camaro Z28 302 '69",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0001",
           "game": "gran-turismo-4",
           "name": "Chevrolet Camaro Z28 302 '69",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0001",
           "verification": "canonical_authority"
         },
         {
@@ -167,6 +222,8 @@
           "game": "midnight-club-3-remix",
           "name": "Z28 '69",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0001",
           "verification": "Same 1969 Camaro Z28"
         }
       ]
@@ -177,12 +234,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Corvette Stingray L46 350 (C3) '69",
       "canonical_wheelbase_m": 2.489,
+      "visual_canonical_id": "gran-turismo-4/gt4_chev0002",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Chevrolet Corvette Stingray L46 350 (C3) '69",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0002",
           "game": "gran-turismo-4",
           "name": "Chevrolet Corvette Stingray L46 350 (C3) '69",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0002",
           "verification": "canonical_authority"
         },
         {
@@ -190,6 +252,8 @@
           "game": "midnight-club-3-remix",
           "name": "Corvette '68",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0002",
           "verification": "jev:auto(p=0.86)"
         }
       ]
@@ -200,12 +264,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Chevelle SS 454 '70",
       "canonical_wheelbase_m": 2.845,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "Chevrolet Chevelle '70",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0003",
           "game": "gran-turismo-4",
           "name": "Chevrolet Chevelle SS 454 '70",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70",
           "verification": "canonical_authority"
         },
         {
@@ -213,6 +282,8 @@
           "game": "midnight-club-3-remix",
           "name": "Chevelle '70",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70",
           "verification": "jev:auto(p=0.92)"
         },
         {
@@ -220,6 +291,8 @@
           "game": "midnight-club-los-angeles",
           "name": "Chevrolet Chevelle '70",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_chv_chevelle_70",
           "verification": "1970 Chevelle SS 454 coupe (MCLA omits SS in display name; same 1724kg/354kW big-block)"
         }
       ]
@@ -230,12 +303,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Camaro Z28 Coupe '97",
       "canonical_wheelbase_m": 2.568,
+      "visual_canonical_id": "gran-turismo-4/gt4_chev0005",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Chevrolet Camaro Z28 Coupe '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0005",
           "game": "gran-turismo-4",
           "name": "Chevrolet Camaro Z28 Coupe '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0005",
           "verification": "canonical_authority"
         },
         {
@@ -243,6 +321,8 @@
           "game": "gran-turismo",
           "name": "Camaro Z28 30th Anniversary",
           "is_canonical": false,
+          "livery_compatible": false,
+          "visual_donor_id": "gran-turismo/gt_simulation_c_30n",
           "verification": "1997 Camaro Z28 30th Anniv has identical 212.56kW / F-body Z28 specs to GT4 Z28 '97"
         },
         {
@@ -250,6 +330,8 @@
           "game": "gran-turismo",
           "name": "Camaro Z28",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0005",
           "verification": "jev:auto(p=0.88)"
         }
       ]
@@ -260,12 +342,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Corvette GRAND SPORT (C4) '96",
       "canonical_wheelbase_m": 2.443,
+      "visual_canonical_id": "gran-turismo-4/gt4_chev0006",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Chevrolet Corvette GRAND SPORT (C4) '96",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0006",
           "game": "gran-turismo-4",
           "name": "Chevrolet Corvette GRAND SPORT (C4) '96",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0006",
           "verification": "canonical_authority"
         },
         {
@@ -273,6 +360,8 @@
           "game": "gran-turismo",
           "name": "Corvette '96 GRAND SPORT",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0006",
           "verification": "jev:auto(p=0.96)"
         }
       ]
@@ -283,12 +372,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Corvette Coupe (C2) '63",
       "canonical_wheelbase_m": 2.489,
+      "visual_canonical_id": "gran-turismo-4/gt4_chev0011",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Chevrolet Corvette Coupe (C2) '63",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0011",
           "game": "gran-turismo-4",
           "name": "Chevrolet Corvette Coupe (C2) '63",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0011",
           "verification": "canonical_authority"
         },
         {
@@ -296,6 +390,8 @@
           "game": "midnight-club-3-remix",
           "name": "Corvette '63",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_chev0011",
           "verification": "jev:auto(p=0.95)"
         }
       ]
@@ -306,12 +402,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Chevrolet Camaro SS '69",
       "canonical_wheelbase_m": 2.743,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_chv_camaross_69",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "1969 CAMARO RS SS",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_chev0014",
           "game": "gran-turismo-4",
           "name": "Chevrolet Camaro SS '69",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_chv_camaross_69",
           "verification": "canonical_authority"
         },
         {
@@ -319,6 +420,8 @@
           "game": "midnight-club-los-angeles",
           "name": "1969 CAMARO RS SS",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_chv_camaross_69",
           "verification": "jev:auto(p=0.92)"
         }
       ]
@@ -329,12 +432,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Dodge VIPER GTS '99",
       "canonical_wheelbase_m": 2.443,
+      "visual_canonical_id": "gran-turismo-4/gt4_dodg0002",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Dodge VIPER GTS '99",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0002",
           "game": "gran-turismo-4",
           "name": "Dodge VIPER GTS '99",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_dodg0002",
           "verification": "canonical_authority"
         },
         {
@@ -342,6 +450,8 @@
           "game": "gran-turismo",
           "name": "Viper GTS",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_dodg0002",
           "verification": "jev:auto(p=0.84)"
         }
       ]
@@ -352,12 +462,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Dodge SRT4 '03",
       "canonical_wheelbase_m": 2.667,
+      "visual_canonical_id": "gran-turismo-4/gt4_dodg0003",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Dodge SRT4 '03",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0003",
           "game": "gran-turismo-4",
           "name": "Dodge SRT4 '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_dodg0003",
           "verification": "canonical_authority"
         },
         {
@@ -365,6 +480,8 @@
           "game": "midnight-club-3-remix",
           "name": "Srt4 '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_dodg0003",
           "verification": "jev:auto(p=0.88)"
         }
       ]
@@ -375,12 +492,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Dodge Charger 440 R/T '70",
       "canonical_wheelbase_m": 2.972,
+      "visual_canonical_id": "gran-turismo-4/gt4_dodg0007",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Dodge Charger 440 R/T '70",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_dodg0007",
           "game": "gran-turismo-4",
           "name": "Dodge Charger 440 R/T '70",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_dodg0007",
           "verification": "canonical_authority"
         },
         {
@@ -388,6 +510,8 @@
           "game": "midnight-club-3-remix",
           "name": "Charger '69",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_dodg0007",
           "verification": "Same 2nd-gen B-body Charger ('69/'70)"
         }
       ]
@@ -398,12 +522,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Ford FOCUS Rally Car '99",
       "canonical_wheelbase_m": 2.635,
+      "visual_canonical_id": "gran-turismo-4/gt4_fdeu0001",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Ford FOCUS Rally Car '99",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_fdeu0001",
           "game": "gran-turismo-4",
           "name": "Ford FOCUS Rally Car '99",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_fdeu0001",
           "verification": "canonical_authority"
         },
         {
@@ -411,6 +540,8 @@
           "game": "ford-racing-2",
           "name": "1999 FOCUS RALLY CAR",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_fdeu0001",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -421,12 +552,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Ford FOCUS ST170 '03",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_frd_focus_04",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "2004 SVT FOCUS",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_fdeu0007",
           "game": "gran-turismo-4",
           "name": "Ford FOCUS ST170 '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_frd_focus_04",
           "verification": "canonical_authority"
         },
         {
@@ -434,6 +570,8 @@
           "game": "ford-racing-2",
           "name": "SVT FOCUS",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_frd_focus_04",
           "verification": "jev:auto(p=0.99)"
         },
         {
@@ -441,6 +579,8 @@
           "game": "midnight-club-los-angeles",
           "name": "2004 SVT FOCUS",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_frd_focus_04",
           "verification": "jev:auto(p=0.93)"
         }
       ]
@@ -451,12 +591,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Ford GT '05",
       "canonical_wheelbase_m": 2.71,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "2006 GT",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_ford0006",
           "game": "gran-turismo-4",
           "name": "Ford GT '05",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
           "verification": "canonical_authority"
         },
         {
@@ -464,6 +609,8 @@
           "game": "ford-racing-2",
           "name": "FORD GT",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
           "verification": "jev:auto(p=0.82)"
         },
         {
@@ -471,6 +618,8 @@
           "game": "midnight-club-los-angeles",
           "name": "2006 GT",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_frd_gt_06",
           "verification": "jev:auto(p=0.89)"
         }
       ]
@@ -481,12 +630,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Honda CR-X del Sol SiR '92",
       "canonical_wheelbase_m": 2.37,
+      "visual_canonical_id": "gran-turismo-4/gt4_hond0003",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Honda CR-X del Sol SiR '92",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_hond0003",
           "game": "gran-turismo-4",
           "name": "Honda CR-X del Sol SiR '92",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0003",
           "verification": "canonical_authority"
         },
         {
@@ -494,6 +648,8 @@
           "game": "gran-turismo",
           "name": "del Sol Si-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0003",
           "verification": "jev:auto(p=0.94)"
         }
       ]
@@ -504,12 +660,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Honda NSX Type S Zero '97",
       "canonical_wheelbase_m": 2.53,
+      "visual_canonical_id": "gran-turismo-4/gt4_hond0004",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Honda NSX Type S Zero '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_hond0004",
           "game": "gran-turismo-4",
           "name": "Honda NSX Type S Zero '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0004",
           "verification": "canonical_authority"
         },
         {
@@ -517,6 +678,8 @@
           "game": "gran-turismo",
           "name": "NSX TypeS Zero",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0004",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -527,12 +690,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Honda NSX '93",
       "canonical_wheelbase_m": 2.53,
+      "visual_canonical_id": "gran-turismo-4/gt4_hond0074",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Honda NSX '93",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_hond0074",
           "game": "gran-turismo-4",
           "name": "Honda NSX '93",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0074",
           "verification": "canonical_authority"
         },
         {
@@ -540,6 +708,8 @@
           "game": "gran-turismo",
           "name": "NSX '93",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0074",
           "verification": "jev:auto(p=0.94)"
         }
       ]
@@ -550,12 +720,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Honda CIVIC TYPE R (EK) '97",
       "canonical_wheelbase_m": 2.62,
+      "visual_canonical_id": "gran-turismo-4/gt4_hond0082",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Honda CIVIC TYPE R (EK) '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_hond0082",
           "game": "gran-turismo-4",
           "name": "Honda CIVIC TYPE R (EK) '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_hond0082",
           "verification": "canonical_authority"
         },
         {
@@ -563,6 +738,8 @@
           "game": "gran-turismo",
           "name": "CIVIC (Racer)",
           "is_canonical": false,
+          "livery_compatible": false,
+          "visual_donor_id": "gran-turismo/gt_simulation_hcvrn",
           "verification": "jev:review(p=0.55)"
         }
       ]
@@ -573,12 +750,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Lotus Elise 111R '04",
       "canonical_wheelbase_m": 2.3,
+      "visual_canonical_id": "gran-turismo-4/gt4_lotu0010",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Lotus Elise 111R '04",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_lotu0010",
           "game": "gran-turismo-4",
           "name": "Lotus Elise 111R '04",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_lotu0010",
           "verification": "canonical_authority"
         },
         {
@@ -586,6 +768,8 @@
           "game": "midnight-club-3-remix",
           "name": "Elise '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_lotu0010",
           "verification": "jev:auto(p=0.85)"
         }
       ]
@@ -596,12 +780,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Lexus SC430 '01",
       "canonical_wheelbase_m": 2.62,
+      "visual_canonical_id": "gran-turismo-4/gt4_lxus0004",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Lexus SC430 '01",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_lxus0004",
           "game": "gran-turismo-4",
           "name": "Lexus SC430 '01",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_lxus0004",
           "verification": "canonical_authority"
         },
         {
@@ -609,6 +798,8 @@
           "game": "midnight-club-3-remix",
           "name": "Sc430 '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_lxus0004",
           "verification": "jev:auto(p=0.96)"
         }
       ]
@@ -619,12 +810,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mazda RX-7 Type RZ (FD) '00",
       "canonical_wheelbase_m": 2.425,
+      "visual_canonical_id": "gran-turismo-4/gt4_mazd0024",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mazda RX-7 Type RZ (FD) '00",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mazd0024",
           "game": "gran-turismo-4",
           "name": "Mazda RX-7 Type RZ (FD) '00",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0024",
           "verification": "canonical_authority"
         },
         {
@@ -632,6 +828,8 @@
           "game": "gran-turismo",
           "name": "RX-7 FD Type-RZ",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0024",
           "verification": "jev:auto(p=0.86)"
         }
       ]
@@ -642,12 +840,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mazda DEMIO (J) '99",
       "canonical_wheelbase_m": 2.39,
+      "visual_canonical_id": "gran-turismo-4/gt4_mazd0057",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mazda DEMIO (J) '99",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mazd0057",
           "game": "gran-turismo-4",
           "name": "Mazda DEMIO (J) '99",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0057",
           "verification": "canonical_authority"
         },
         {
@@ -655,6 +858,8 @@
           "game": "gran-turismo",
           "name": "DEMIO GL-X",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0057",
           "verification": "jev:auto(p=0.96)"
         },
         {
@@ -662,6 +867,8 @@
           "game": "gran-turismo",
           "name": "DEMIO GL",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0057",
           "verification": "jev:auto(p=0.94)"
         }
       ]
@@ -672,12 +879,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mazda RX-7 GT-X (FC, J) '90",
       "canonical_wheelbase_m": 2.43,
+      "visual_canonical_id": "gran-turismo-4/gt4_mazd0064",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mazda RX-7 GT-X (FC, J) '90",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mazd0064",
           "game": "gran-turismo-4",
           "name": "Mazda RX-7 GT-X (FC, J) '90",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0064",
           "verification": "canonical_authority"
         },
         {
@@ -685,6 +897,8 @@
           "game": "gran-turismo",
           "name": "RX-7 FC GT-X",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0064",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -695,12 +909,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mazda RX-7 Type R (FD, J) '91",
       "canonical_wheelbase_m": 2.425,
+      "visual_canonical_id": "gran-turismo-4/gt4_mazd0076",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mazda RX-7 Type R (FD, J) '91",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mazd0076",
           "game": "gran-turismo-4",
           "name": "Mazda RX-7 Type R (FD, J) '91",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0076",
           "verification": "canonical_authority"
         },
         {
@@ -708,6 +927,8 @@
           "game": "gran-turismo",
           "name": "RX-7 FD '91 Type-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mazd0076",
           "verification": "jev:auto(p=0.94)"
         }
       ]
@@ -718,12 +939,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mercedes-Benz SL 55 AMG (R230) '02",
       "canonical_wheelbase_m": 2.56,
+      "visual_canonical_id": "gran-turismo-4/gt4_mbnz0001",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mercedes-Benz SL 55 AMG (R230) '02",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mbnz0001",
           "game": "gran-turismo-4",
           "name": "Mercedes-Benz SL 55 AMG (R230) '02",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mbnz0001",
           "verification": "canonical_authority"
         },
         {
@@ -731,6 +957,8 @@
           "game": "midnight-club-3-remix",
           "name": "Sl55 AMG '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mbnz0001",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -741,12 +969,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mercedes-Benz SL 65 AMG (R230) '04",
       "canonical_wheelbase_m": 2.56,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_mbz_sl65_07",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "2007 SL65 AMG",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mbnz0014",
           "game": "gran-turismo-4",
           "name": "Mercedes-Benz SL 65 AMG (R230) '04",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_mbz_sl65_07",
           "verification": "canonical_authority"
         },
         {
@@ -754,6 +987,8 @@
           "game": "midnight-club-los-angeles",
           "name": "2007 SL65 AMG",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_mbz_sl65_07",
           "verification": "jev:auto(p=0.92)"
         }
       ]
@@ -764,12 +999,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mercedes-Benz SLR McLaren '03",
       "canonical_wheelbase_m": 2.7,
+      "visual_canonical_id": "gran-turismo-4/gt4_mbnz0018",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mercedes-Benz SLR McLaren '03",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mbnz0018",
           "game": "gran-turismo-4",
           "name": "Mercedes-Benz SLR McLaren '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mbnz0018",
           "verification": "canonical_authority"
         },
         {
@@ -777,6 +1017,8 @@
           "game": "midnight-club-3-remix",
           "name": "SLR Mclaren '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mbnz0018",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -787,12 +1029,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi ECLIPSE GT '95",
       "canonical_wheelbase_m": 2.51,
+      "visual_canonical_id": "gran-turismo-4/gt4_mits0006",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mitsubishi ECLIPSE GT '95",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0006",
           "game": "gran-turismo-4",
           "name": "Mitsubishi ECLIPSE GT '95",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0006",
           "verification": "canonical_authority"
         },
         {
@@ -800,6 +1047,8 @@
           "game": "gran-turismo",
           "name": "ECLIPSE GT",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0006",
           "verification": "jev:auto(p=0.80)"
         }
       ]
@@ -810,12 +1059,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi FTO GPX '94",
       "canonical_wheelbase_m": 2.5,
+      "visual_canonical_id": "gran-turismo-4/gt4_mits0030",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mitsubishi FTO GPX '94",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0030",
           "game": "gran-turismo-4",
           "name": "Mitsubishi FTO GPX '94",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0030",
           "verification": "canonical_authority"
         },
         {
@@ -823,6 +1077,8 @@
           "game": "gran-turismo",
           "name": "FTO '94 GPX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0030",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -833,12 +1089,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi FTO GR '94",
       "canonical_wheelbase_m": 2.5,
+      "visual_canonical_id": "gran-turismo-4/gt4_mits0031",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mitsubishi FTO GR '94",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0031",
           "game": "gran-turismo-4",
           "name": "Mitsubishi FTO GR '94",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0031",
           "verification": "canonical_authority"
         },
         {
@@ -846,6 +1107,8 @@
           "game": "gran-turismo",
           "name": "FTO '94 GR",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0031",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -856,12 +1119,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi FTO GPX '97",
       "canonical_wheelbase_m": 2.5,
+      "visual_canonical_id": "gran-turismo-4/gt4_mits0032",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mitsubishi FTO GPX '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0032",
           "game": "gran-turismo-4",
           "name": "Mitsubishi FTO GPX '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0032",
           "verification": "canonical_authority"
         },
         {
@@ -869,6 +1137,8 @@
           "game": "gran-turismo",
           "name": "FTO GPX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0032",
           "verification": "jev:auto(p=0.99)"
         }
       ]
@@ -879,12 +1149,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi FTO GR '97",
       "canonical_wheelbase_m": 2.5,
+      "visual_canonical_id": "gran-turismo-4/gt4_mits0033",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mitsubishi FTO GR '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0033",
           "game": "gran-turismo-4",
           "name": "Mitsubishi FTO GR '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0033",
           "verification": "canonical_authority"
         },
         {
@@ -892,6 +1167,8 @@
           "game": "gran-turismo",
           "name": "FTO GR",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0033",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -902,12 +1179,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi 3000GT MR (J) '95",
       "canonical_wheelbase_m": 2.47,
+      "visual_canonical_id": "gran-turismo-4/gt4_mits0061",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Mitsubishi 3000GT MR (J) '95",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0061",
           "game": "gran-turismo-4",
           "name": "Mitsubishi 3000GT MR (J) '95",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0061",
           "verification": "canonical_authority"
         },
         {
@@ -915,6 +1197,8 @@
           "game": "gran-turismo",
           "name": "GTO '95 MR",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_mits0061",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -925,12 +1209,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi 3000GT VR-4 Turbo (J) '98",
       "canonical_wheelbase_m": 2.47,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_mit_3000gt_99",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "1999 3000GT VR-4",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0069",
           "game": "gran-turismo-4",
           "name": "Mitsubishi 3000GT VR-4 Turbo (J) '98",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_mit_3000gt_99",
           "verification": "canonical_authority"
         },
         {
@@ -938,6 +1227,8 @@
           "game": "midnight-club-los-angeles",
           "name": "1999 3000GT VR-4",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_mit_3000gt_99",
           "verification": "jev:auto(p=0.96)"
         }
       ]
@@ -948,12 +1239,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Mitsubishi Eclipse GT '06",
       "canonical_wheelbase_m": 2.575,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "Mitsubishi Eclipse '09",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_mits0071",
           "game": "gran-turismo-4",
           "name": "Mitsubishi Eclipse GT '06",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
           "verification": "canonical_authority"
         },
         {
@@ -961,6 +1257,8 @@
           "game": "midnight-club-los-angeles",
           "name": "Mitsubishi Eclipse '09",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_mit_eclipse_09",
           "verification": "Same 4th-gen Eclipse GT V6 (197.6kW vs 196.4kW, WB 2.573 vs 2.575m)"
         }
       ]
@@ -971,12 +1269,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "NISMO 400R '96",
       "canonical_wheelbase_m": 2.72,
+      "visual_canonical_id": "gran-turismo-4/gt4_nism0002",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "NISMO 400R '96",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_nism0002",
           "game": "gran-turismo-4",
           "name": "NISMO 400R '96",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_nism0002",
           "verification": "canonical_authority"
         },
         {
@@ -984,6 +1287,8 @@
           "game": "gran-turismo",
           "name": "NISMO 400R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_nism0002",
           "verification": "jev:auto(p=0.90)"
         }
       ]
@@ -994,12 +1299,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan 350Z (Z33) '03",
       "canonical_wheelbase_m": 2.65,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0004",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan 350Z (Z33) '03",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0004",
           "game": "gran-turismo-4",
           "name": "Nissan 350Z (Z33) '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0004",
           "verification": "canonical_authority"
         },
         {
@@ -1007,6 +1317,8 @@
           "game": "midnight-club-3-remix",
           "name": "350Z '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0004",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -1017,12 +1329,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SILVIA K's (S13) '88",
       "canonical_wheelbase_m": 2.475,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0005",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SILVIA K's (S13) '88",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0005",
           "game": "gran-turismo-4",
           "name": "Nissan SILVIA K's (S13) '88",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0005",
           "verification": "canonical_authority"
         },
         {
@@ -1030,6 +1347,8 @@
           "game": "gran-turismo",
           "name": "S13 SILVIA '88 K's 1800cc",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0005",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -1040,12 +1359,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R Vspec II (R32) '94",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0007",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R Vspec II (R32) '94",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0007",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R Vspec II (R32) '94",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0007",
           "verification": "canonical_authority"
         },
         {
@@ -1053,6 +1377,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE GT-R Vspec II",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0007",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -1063,12 +1389,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE COUPE 350GT '03",
       "canonical_wheelbase_m": 2.85,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0022",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE COUPE 350GT '03",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0022",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE COUPE 350GT '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0022",
           "verification": "canonical_authority"
         },
         {
@@ -1076,6 +1407,8 @@
           "game": "midnight-club-3-remix",
           "name": "G35 '05",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0022",
           "verification": "MC3 G35 '05 Coupe == GT4 Skyline Coupe 350GT '03 (JDM G35 Coupe, L=4.627m)"
         }
       ]
@@ -1086,12 +1419,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan 350Z Roadster (Z33) '03",
       "canonical_wheelbase_m": 2.65,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_nsn_350z_06",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "2006 350Z ROADSTER",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0032",
           "game": "gran-turismo-4",
           "name": "Nissan 350Z Roadster (Z33) '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_nsn_350z_06",
           "verification": "canonical_authority"
         },
         {
@@ -1099,6 +1437,8 @@
           "game": "midnight-club-los-angeles",
           "name": "2006 350Z ROADSTER",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_nsn_350z_06",
           "verification": "jev:auto(p=0.84)"
         }
       ]
@@ -1109,12 +1449,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SILVIA K's (S13) '91",
       "canonical_wheelbase_m": 2.475,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0037",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SILVIA K's (S13) '91",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0037",
           "game": "gran-turismo-4",
           "name": "Nissan SILVIA K's (S13) '91",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0037",
           "verification": "canonical_authority"
         },
         {
@@ -1122,6 +1467,8 @@
           "game": "gran-turismo",
           "name": "S13 SILVIA '91 K's 2000cc",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0037",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -1132,12 +1479,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R V-spec (R34) '99",
       "canonical_wheelbase_m": 2.665,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vp_nsn_skyline_99",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "1999 SKYLINE GT-R V-SPEC",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0046",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R V-spec (R34) '99",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_nsn_skyline_99",
           "verification": "canonical_authority"
         },
         {
@@ -1145,6 +1497,8 @@
           "game": "midnight-club-los-angeles",
           "name": "1999 SKYLINE GT-R V-SPEC",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vp_nsn_skyline_99",
           "verification": "jev:auto(p=0.96)"
         }
       ]
@@ -1155,12 +1509,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R M-spec Nur (R34) '02",
       "canonical_wheelbase_m": 2.665,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0054",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R M-spec Nur (R34) '02",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0054",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R M-spec Nur (R34) '02",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0054",
           "verification": "canonical_authority"
         },
         {
@@ -1168,6 +1527,8 @@
           "game": "midnight-club-3-remix",
           "name": "Skyline '02",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0054",
           "verification": "jev:auto(p=0.90)"
         }
       ]
@@ -1178,12 +1539,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R (R33) '95",
       "canonical_wheelbase_m": 2.72,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0069",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R (R33) '95",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0069",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R (R33) '95",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0069",
           "verification": "canonical_authority"
         },
         {
@@ -1191,6 +1557,8 @@
           "game": "gran-turismo",
           "name": "R33SKYLINE '95 GT-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0069",
           "verification": "jev:auto(p=0.98)"
         },
         {
@@ -1198,6 +1566,8 @@
           "game": "gran-turismo",
           "name": "R33SKYLINE GT-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0069",
           "verification": "jev:auto(p=0.95)"
         }
       ]
@@ -1208,12 +1578,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R Vspec (R33) '95",
       "canonical_wheelbase_m": 2.72,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0070",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R Vspec (R33) '95",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0070",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R Vspec (R33) '95",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0070",
           "verification": "canonical_authority"
         },
         {
@@ -1221,6 +1596,8 @@
           "game": "gran-turismo",
           "name": "R33SKYLINE '95 GT-R Vspec",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0070",
           "verification": "jev:auto(p=0.97)"
         },
         {
@@ -1228,6 +1605,8 @@
           "game": "gran-turismo",
           "name": "R33SKYLINE GT-R Vspec",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0070",
           "verification": "jev:auto(p=0.95)"
         }
       ]
@@ -1238,12 +1617,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R (R32) '89",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0077",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R (R32) '89",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0077",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R (R32) '89",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0077",
           "verification": "canonical_authority"
         },
         {
@@ -1251,6 +1635,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE '89 GT-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0077",
           "verification": "jev:auto(p=0.99)"
         }
       ]
@@ -1261,12 +1647,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R (R32) '91",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0078",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R (R32) '91",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0078",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R (R32) '91",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0078",
           "verification": "canonical_authority"
         },
         {
@@ -1274,6 +1665,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE '91 GT-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0078",
           "verification": "jev:auto(p=0.99)"
         },
         {
@@ -1281,6 +1674,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE '91 GT-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0078",
           "verification": "jev:auto(p=0.99)"
         }
       ]
@@ -1291,12 +1686,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GT-R Vspec (R32) '93",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0080",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GT-R Vspec (R32) '93",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0080",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GT-R Vspec (R32) '93",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0080",
           "verification": "canonical_authority"
         },
         {
@@ -1304,6 +1704,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE GT-R Vspec",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0080",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -1314,12 +1716,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GTS-t Type M (R32) '89",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0083",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GTS-t Type M (R32) '89",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0083",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GTS-t Type M (R32) '89",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0083",
           "verification": "canonical_authority"
         },
         {
@@ -1327,6 +1734,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE GTS-t TypeM",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0083",
           "verification": "jev:auto(p=0.99)"
         }
       ]
@@ -1337,12 +1746,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SKYLINE GTS25 Type S (R32) '91",
       "canonical_wheelbase_m": 2.615,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0084",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SKYLINE GTS25 Type S (R32) '91",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0084",
           "game": "gran-turismo-4",
           "name": "Nissan SKYLINE GTS25 Type S (R32) '91",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0084",
           "verification": "canonical_authority"
         },
         {
@@ -1350,6 +1764,8 @@
           "game": "gran-turismo",
           "name": "R32SKYLINE GTS25 TypeS",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0084",
           "verification": "jev:auto(p=0.91)"
         }
       ]
@@ -1360,12 +1776,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SILVIA Q's (S13) '88",
       "canonical_wheelbase_m": 2.475,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0101",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SILVIA Q's (S13) '88",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0101",
           "game": "gran-turismo-4",
           "name": "Nissan SILVIA Q's (S13) '88",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0101",
           "verification": "canonical_authority"
         },
         {
@@ -1373,6 +1794,8 @@
           "game": "gran-turismo",
           "name": "S13 SILVIA Q's 1800cc",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0101",
           "verification": "jev:auto(p=0.97)"
         },
         {
@@ -1380,6 +1803,8 @@
           "game": "gran-turismo",
           "name": "S13 SILVIA '88 Q's 1800cc",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0101",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -1390,12 +1815,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SILVIA Q's (S13) '91",
       "canonical_wheelbase_m": 2.475,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0102",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SILVIA Q's (S13) '91",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0102",
           "game": "gran-turismo-4",
           "name": "Nissan SILVIA Q's (S13) '91",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0102",
           "verification": "canonical_authority"
         },
         {
@@ -1403,6 +1833,8 @@
           "game": "gran-turismo",
           "name": "S13 SILVIA '91 Q's 2000cc",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0102",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -1413,12 +1845,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SILVIA K's AERO (S14) '93",
       "canonical_wheelbase_m": 2.525,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0106",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SILVIA K's AERO (S14) '93",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0106",
           "game": "gran-turismo-4",
           "name": "Nissan SILVIA K's AERO (S14) '93",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0106",
           "verification": "canonical_authority"
         },
         {
@@ -1426,6 +1863,8 @@
           "game": "gran-turismo",
           "name": "S14 SILVIA K's",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0106",
           "verification": "jev:auto(p=0.88)"
         }
       ]
@@ -1436,12 +1875,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan SILVIA Q's AERO (S14) '96",
       "canonical_wheelbase_m": 2.525,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0107",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan SILVIA Q's AERO (S14) '96",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0107",
           "game": "gran-turismo-4",
           "name": "Nissan SILVIA Q's AERO (S14) '96",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0107",
           "verification": "canonical_authority"
         },
         {
@@ -1449,6 +1893,8 @@
           "game": "gran-turismo",
           "name": "S14 SILVIA '95 Q's",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0107",
           "verification": "jev:auto(p=0.93)"
         },
         {
@@ -1456,6 +1902,8 @@
           "game": "gran-turismo",
           "name": "S14 SILVIA Q's",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0107",
           "verification": "jev:auto(p=0.93)"
         }
       ]
@@ -1466,12 +1914,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Nissan PRIMERA 2.0Te (J) '90",
       "canonical_wheelbase_m": 2.55,
+      "visual_canonical_id": "gran-turismo-4/gt4_niss0116",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Nissan PRIMERA 2.0Te (J) '90",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_niss0116",
           "game": "gran-turismo-4",
           "name": "Nissan PRIMERA 2.0Te (J) '90",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0116",
           "verification": "canonical_authority"
         },
         {
@@ -1479,6 +1932,8 @@
           "game": "gran-turismo",
           "name": "PRIMERA '90 2.0Te",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_niss0116",
           "verification": "jev:auto(p=0.89)"
         }
       ]
@@ -1489,12 +1944,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "SILEIGHTY '98",
       "canonical_wheelbase_m": 2.475,
+      "visual_canonical_id": "gran-turismo-4/gt4_org_0002",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "SILEIGHTY '98",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_org_0002",
           "game": "gran-turismo-4",
           "name": "SILEIGHTY '98",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_org_0002",
           "verification": "canonical_authority"
         },
         {
@@ -1502,6 +1962,8 @@
           "game": "gran-turismo",
           "name": "SILEIGHTY",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_org_0002",
           "verification": "jev:auto(p=0.92)"
         }
       ]
@@ -1512,12 +1974,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Subaru IMPREZA Sedan WRX STi Version II (GC) '95",
       "canonical_wheelbase_m": 2.52,
+      "visual_canonical_id": "gran-turismo-4/gt4_subr0024",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Subaru IMPREZA Sedan WRX STi Version II (GC) '95",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_subr0024",
           "game": "gran-turismo-4",
           "name": "Subaru IMPREZA Sedan WRX STi Version II (GC) '95",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_subr0024",
           "verification": "canonical_authority"
         },
         {
@@ -1525,6 +1992,8 @@
           "game": "gran-turismo",
           "name": "IMPREZA '95 Sedan WRX-STi version II",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_subr0024",
           "verification": "jev:auto(p=0.95)"
         }
       ]
@@ -1535,12 +2004,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Subaru IMPREZA Sedan WRX STi Version III (GC) '96",
       "canonical_wheelbase_m": 2.52,
+      "visual_canonical_id": "gran-turismo-4/gt4_subr0025",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Subaru IMPREZA Sedan WRX STi Version III (GC) '96",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_subr0025",
           "game": "gran-turismo-4",
           "name": "Subaru IMPREZA Sedan WRX STi Version III (GC) '96",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_subr0025",
           "verification": "canonical_authority"
         },
         {
@@ -1548,6 +2022,8 @@
           "game": "gran-turismo",
           "name": "IMPREZA Sedan WRX-STi version III",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_subr0025",
           "verification": "jev:auto(p=0.94)"
         },
         {
@@ -1555,6 +2031,8 @@
           "game": "gran-turismo",
           "name": "IMPREZA '96 Sedan WRX-STi version III",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_subr0025",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -1565,12 +2043,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota COROLLA LEVIN GT-APEX (AE86) '83",
       "canonical_wheelbase_m": 2.4,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0001",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota COROLLA LEVIN GT-APEX (AE86) '83",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0001",
           "game": "gran-turismo-4",
           "name": "Toyota COROLLA LEVIN GT-APEX (AE86) '83",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0001",
           "verification": "canonical_authority"
         },
         {
@@ -1578,6 +2061,8 @@
           "game": "gran-turismo",
           "name": "AE86 COROLLA LEVIN GT-APEX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0001",
           "verification": "jev:auto(p=0.99)"
         }
       ]
@@ -1588,12 +2073,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota CELICA GT-FOUR (ST205) '98",
       "canonical_wheelbase_m": 2.535,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0003",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota CELICA GT-FOUR (ST205) '98",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0003",
           "game": "gran-turismo-4",
           "name": "Toyota CELICA GT-FOUR (ST205) '98",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0003",
           "verification": "canonical_authority"
         },
         {
@@ -1601,6 +2091,8 @@
           "game": "gran-turismo",
           "name": "CELICA GT-FOUR",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0003",
           "verification": "jev:auto(p=0.94)"
         },
         {
@@ -1608,6 +2100,8 @@
           "game": "gran-turismo",
           "name": "CELICA GT-FOUR",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0003",
           "verification": "jev:auto(p=0.91)"
         }
       ]
@@ -1618,12 +2112,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota SPRINTER TRUENO GT-APEX (AE86) '83",
       "canonical_wheelbase_m": 2.4,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0005",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota SPRINTER TRUENO GT-APEX (AE86) '83",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0005",
           "game": "gran-turismo-4",
           "name": "Toyota SPRINTER TRUENO GT-APEX (AE86) '83",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0005",
           "verification": "canonical_authority"
         },
         {
@@ -1631,6 +2130,8 @@
           "game": "gran-turismo",
           "name": "AE86 SPRINTER TRUENO GT-APEX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0005",
           "verification": "jev:auto(p=0.99)"
         },
         {
@@ -1638,6 +2139,8 @@
           "game": "gran-turismo",
           "name": "AE86 SPRINTER TRUENO GT-APEX",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0005",
           "verification": "jev:auto(p=0.98)"
         }
       ]
@@ -1648,12 +2151,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota SUPRA RZ '97",
       "canonical_wheelbase_m": 2.55,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0006",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota SUPRA RZ '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0006",
           "game": "gran-turismo-4",
           "name": "Toyota SUPRA RZ '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0006",
           "verification": "canonical_authority"
         },
         {
@@ -1661,6 +2169,8 @@
           "game": "gran-turismo",
           "name": "SUPRA RZ",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0006",
           "verification": "jev:auto(p=0.96)"
         },
         {
@@ -1668,6 +2178,8 @@
           "game": "gran-turismo",
           "name": "SUPRA '95 RZ",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0006",
           "verification": "jev:auto(p=0.95)"
         },
         {
@@ -1675,6 +2187,8 @@
           "game": "gran-turismo",
           "name": "SUPRA RZ",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0006",
           "verification": "jev:auto(p=0.96)"
         },
         {
@@ -1682,6 +2196,8 @@
           "game": "midnight-club-3-remix",
           "name": "Supra '98",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0006",
           "verification": "Same A80 Toyota Supra RZ Twin-Turbo '97/'98"
         }
       ]
@@ -1692,12 +2208,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota SPRINTER TRUENO BZ-R '98",
       "canonical_wheelbase_m": 2.465,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0017",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota SPRINTER TRUENO BZ-R '98",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0017",
           "game": "gran-turismo-4",
           "name": "Toyota SPRINTER TRUENO BZ-R '98",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0017",
           "verification": "canonical_authority"
         },
         {
@@ -1705,6 +2226,8 @@
           "game": "gran-turismo",
           "name": "SPRINTER TRUENO BZG",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0017",
           "verification": "jev:auto(p=0.82)"
         }
       ]
@@ -1715,12 +2238,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota MR2 GT-S '97",
       "canonical_wheelbase_m": 2.4,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0026",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota MR2 GT-S '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0026",
           "game": "gran-turismo-4",
           "name": "Toyota MR2 GT-S '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0026",
           "verification": "canonical_authority"
         },
         {
@@ -1728,6 +2256,8 @@
           "game": "gran-turismo",
           "name": "MR2 GT-S",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0026",
           "verification": "jev:auto(p=0.87)"
         }
       ]
@@ -1738,12 +2268,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota STARLET Glanza V '97",
       "canonical_wheelbase_m": 2.3,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0048",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota STARLET Glanza V '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0048",
           "game": "gran-turismo-4",
           "name": "Toyota STARLET Glanza V '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0048",
           "verification": "canonical_authority"
         },
         {
@@ -1751,6 +2286,8 @@
           "game": "gran-turismo",
           "name": "STARLET GLANZA V",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0048",
           "verification": "jev:auto(p=0.95)"
         }
       ]
@@ -1761,12 +2298,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota SUPRA SZ-R '97",
       "canonical_wheelbase_m": 2.55,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0055",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota SUPRA SZ-R '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0055",
           "game": "gran-turismo-4",
           "name": "Toyota SUPRA SZ-R '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0055",
           "verification": "canonical_authority"
         },
         {
@@ -1774,6 +2316,8 @@
           "game": "gran-turismo",
           "name": "SUPRA '95 SZ-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0055",
           "verification": "jev:auto(p=0.94)"
         },
         {
@@ -1781,6 +2325,8 @@
           "game": "gran-turismo",
           "name": "SUPRA SZ-R",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0055",
           "verification": "jev:auto(p=0.97)"
         }
       ]
@@ -1791,12 +2337,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Toyota SUPRA 3.0GT Turbo A '88",
       "canonical_wheelbase_m": 2.595,
+      "visual_canonical_id": "gran-turismo-4/gt4_toyt0056",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Toyota SUPRA 3.0GT Turbo A '88",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_toyt0056",
           "game": "gran-turismo-4",
           "name": "Toyota SUPRA 3.0GT Turbo A '88",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0056",
           "verification": "canonical_authority"
         },
         {
@@ -1804,6 +2355,8 @@
           "game": "gran-turismo",
           "name": "MA70 SUPRA GT Turbo Limited",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_toyt0056",
           "verification": "jev:auto(p=0.89)"
         }
       ]
@@ -1814,12 +2367,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "TVR Cerbera Speed Six '97",
       "canonical_wheelbase_m": 2.566,
+      "visual_canonical_id": "gran-turismo-4/gt4_tvr_0001",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "TVR Cerbera Speed Six '97",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_tvr_0001",
           "game": "gran-turismo-4",
           "name": "TVR Cerbera Speed Six '97",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_tvr_0001",
           "verification": "canonical_authority"
         },
         {
@@ -1827,6 +2385,8 @@
           "game": "gran-turismo",
           "name": "Cerbera",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_tvr_0001",
           "verification": "jev:auto(p=0.84)"
         }
       ]
@@ -1837,12 +2397,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "TVR Griffith 500 '94",
       "canonical_wheelbase_m": 2.282,
+      "visual_canonical_id": "gran-turismo-4/gt4_tvr_0003",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "TVR Griffith 500 '94",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_tvr_0003",
           "game": "gran-turismo-4",
           "name": "TVR Griffith 500 '94",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_tvr_0003",
           "verification": "canonical_authority"
         },
         {
@@ -1850,6 +2415,8 @@
           "game": "gran-turismo",
           "name": "Griffith 500",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_tvr_0003",
           "verification": "TVR Griffith 500 == TVR Griffith 500 '94"
         }
       ]
@@ -1860,12 +2427,17 @@
       "canonical_game": "gran-turismo-4",
       "canonical_name": "Volkswagen Golf IV R32 '03",
       "canonical_wheelbase_m": 2.52,
+      "visual_canonical_id": "gran-turismo-4/gt4_vw_0007",
+      "visual_canonical_game": "gran-turismo-4",
+      "visual_canonical_name": "Volkswagen Golf IV R32 '03",
       "members": [
         {
           "car_id": "gran-turismo-4/gt4_vw_0007",
           "game": "gran-turismo-4",
           "name": "Volkswagen Golf IV R32 '03",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_vw_0007",
           "verification": "canonical_authority"
         },
         {
@@ -1873,6 +2445,8 @@
           "game": "midnight-club-3-remix",
           "name": "Golfr32 '04",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "gran-turismo-4/gt4_vw_0007",
           "verification": "Same Mk4 Golf IV R32 '03/'04 AWD after MC3 AWD drivetrain fix"
         }
       ]
@@ -1883,12 +2457,17 @@
       "canonical_game": "midnight-club-los-angeles",
       "canonical_name": "Chevrolet Impala '64",
       "canonical_wheelbase_m": 2.802346,
+      "visual_canonical_id": "midnight-club-los-angeles/mcla_vpd_chv_impala_64",
+      "visual_canonical_game": "midnight-club-los-angeles",
+      "visual_canonical_name": "Chevrolet Impala '64",
       "members": [
         {
           "car_id": "midnight-club-los-angeles/mcla_vpd_chv_impala_64",
           "game": "midnight-club-los-angeles",
           "name": "Chevrolet Impala '64",
           "is_canonical": true,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_chv_impala_64",
           "verification": "canonical_authority"
         },
         {
@@ -1896,6 +2475,8 @@
           "game": "midnight-club-3-remix",
           "name": "Impala '64",
           "is_canonical": false,
+          "livery_compatible": true,
+          "visual_donor_id": "midnight-club-los-angeles/mcla_vpd_chv_impala_64",
           "verification": "Same 1964 Chevrolet Impala"
         }
       ]

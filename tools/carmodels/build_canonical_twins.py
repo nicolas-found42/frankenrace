@@ -25,7 +25,26 @@ AUTHORITY_RANK = {
     "midnight-club-3-remix": 4,
 }
 
+# Visual fidelity authority for 3D geometry/material donor substitution (Pass 4):
+# prefer MCLA (~105k tris) -> GT4 (~7.4k tris + emblems) -> MC3 (~8k tris) -> FR2 -> GT1 (~530 tris).
+VISUAL_AUTHORITY_RANK = {
+    "midnight-club-los-angeles": 0,
+    "gran-turismo-4": 1,
+    "midnight-club-3-remix": 2,
+    "ford-racing-2": 3,
+    "gran-turismo": 4,
+}
+
 OPEN_TOP = re.compile(r"\b(roadster|convertible|spyder|spider|cabriolet|targa|drophead)\b", re.I)
+SPECIAL_LIVERY_RE = re.compile(
+    r"\b(racer|rally|wrc|lm|gt\d|jgtc|touring|anniversary|spoon|mugen|mine'?s|toms|castrol|pennzoil|calsonic|xanavi|takata|arta|raybrig|mobil)\b",
+    re.I,
+)
+
+
+def has_special_livery(car_id: str, name: str) -> bool:
+    """Return True if the vehicle carries a race or special-edition livery."""
+    return bool(SPECIAL_LIVERY_RE.search(name)) or car_id.endswith("_r")
 
 
 def merged_dt(cid: str, gt: dict, add: dict, mcdt: dict) -> str:
@@ -115,6 +134,7 @@ def build_manifest() -> dict[str, Any]:
 
     families = []
     member_map: dict[str, str] = {}
+    visual_upgrade_count = 0
     for idx, (canon_id, member_ids) in enumerate(sorted(groups.items()), 1):
         c_canon = by_id[canon_id]
         wb = resolve_canonical_wheelbase(canon_id, gt, add, mg)
@@ -122,6 +142,9 @@ def build_manifest() -> dict[str, Any]:
         gt4_count = sum(1 for m in member_ids if by_id[m]["game"] == "gran-turismo-4")
         if gt4_count > 1:
             raise ValueError(f"Multiple GT4 vehicles merged into one family at {canon_id}: {member_ids}")
+        vis_id = min(member_ids, key=lambda m: (VISUAL_AUTHORITY_RANK[by_id[m]["game"]], m))
+        c_vis = by_id[vis_id]
+        vis_special = has_special_livery(vis_id, c_vis["name"])
         members_out = []
         # Deterministic ordering: canonical member first, then sorted lower-authority members
         ordered_members = [canon_id] + sorted(m for m in member_ids if m != canon_id)
@@ -130,11 +153,18 @@ def build_manifest() -> dict[str, Any]:
             rec = meta_by_member.get(mid)
             if mid != canon_id:
                 member_map[mid] = canon_id
+            compatible = has_special_livery(mid, mc["name"]) == vis_special
+            use_vis_donor = compatible and (VISUAL_AUTHORITY_RANK[mc["game"]] > VISUAL_AUTHORITY_RANK[c_vis["game"]])
+            donor_id = vis_id if use_vis_donor else mid
+            if use_vis_donor:
+                visual_upgrade_count += 1
             members_out.append({
                 "car_id": mid,
                 "game": mc["game"],
                 "name": mc["name"],
                 "is_canonical": mid == canon_id,
+                "livery_compatible": compatible,
+                "visual_donor_id": donor_id,
                 "verification": (
                     "canonical_authority"
                     if mid == canon_id
@@ -147,14 +177,19 @@ def build_manifest() -> dict[str, Any]:
             "canonical_game": c_canon["game"],
             "canonical_name": c_canon["name"],
             "canonical_wheelbase_m": wb,
+            "visual_canonical_id": vis_id,
+            "visual_canonical_game": c_vis["game"],
+            "visual_canonical_name": c_vis["name"],
             "members": members_out,
         })
 
     return {
         "schema_version": 1,
         "authority_order": ["gran-turismo-4", "gran-turismo", "midnight-club-los-angeles", "ford-racing-2", "midnight-club-3-remix"],
+        "visual_authority_order": ["midnight-club-los-angeles", "gran-turismo-4", "midnight-club-3-remix", "ford-racing-2", "gran-turismo"],
         "family_count": len(families),
         "non_canonical_member_count": len(member_map),
+        "visual_donor_upgrade_count": visual_upgrade_count,
         "families": families,
     }
 

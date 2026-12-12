@@ -50,7 +50,7 @@ struct CarUniforms {
     model: mat4x4<f32>,
     accent: vec4<f32>,      // rgb = linear paint override, w = brake_heat (0..1)
     flags: vec4<f32>,       // x = headlamp_on, y = braking, z = reverse, w = use_texture (0=proc, 1=tex, 2=tex+paint_override)
-    custom: vec4<f32>,      // rgb = rim metallic tint, w = rim_override_mode (0=stock, 1=alloy_mat, 2=wheel_node_tex)
+    custom: vec4<f32>,      // rgb = rim metallic tint, w = rim mode (-1=stock wheel, 0=body, 1=alloy tint, 2=wheel tint)
 }
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
@@ -63,6 +63,8 @@ struct CarUniforms {
 // Optional active albedo texture for world/car draw calls
 @group(1) @binding(0) var albedo_tex: texture_2d<f32>;
 @group(1) @binding(1) var albedo_samp: sampler;
+@group(1) @binding(2) var car_normal_tex: texture_2d<f32>;
+@group(1) @binding(3) var car_orm_tex: texture_2d<f32>;
 
 // Per-car draw uniforms (dynamic offset)
 @group(2) @binding(0) var<uniform> car_u: CarUniforms;
@@ -257,6 +259,63 @@ fn eval_car_contact_ao(world_pos: vec3<f32>) -> f32 {
     return clamp(ao, 0.12, 1.0);
 }
 
+// ---- Dual-normal PBR GGX + Kelemen Clearcoat BRDF for vehicles ----
+fn eval_car_pbr_direct(
+    n_base: vec3<f32>,
+    n_coat: vec3<f32>,
+    v: vec3<f32>,
+    l: vec3<f32>,
+    albedo: vec3<f32>,
+    metallic: f32,
+    roughness: f32,
+    clearcoat: f32,
+) -> vec3<f32> {
+    let ndl_base = max(dot(n_base, l), 0.0);
+    let ndl_coat = max(dot(n_coat, l), 0.0);
+    if (ndl_base <= 0.0 && ndl_coat <= 0.0) {
+        return vec3<f32>(0.0);
+    }
+    let ndv_base = max(dot(n_base, v), 0.001);
+    let h = normalize(v + l);
+    let vdh = max(dot(v, h), 0.0);
+
+    var cc_spec = 0.0;
+    var base_atten = 1.0;
+    if (clearcoat > 0.01) {
+        let cc_f = 0.04 + 0.96 * pow(1.0 - vdh, 5.0);
+        base_atten = 1.0 - cc_f * clamp(clearcoat, 0.0, 1.0);
+        if (ndl_coat > 0.0) {
+            let ndh_c = max(dot(n_coat, h), 0.0);
+            let cc_a2 = 0.0045;
+            let cc_d_den = ndh_c * ndh_c * (cc_a2 - 1.0) + 1.0;
+            let cc_d = cc_a2 / (PI * cc_d_den * cc_d_den + 1e-5);
+            cc_spec = min(cc_d * cc_f * clearcoat * 0.34, 5.2) * ndl_coat;
+        }
+    }
+
+    var out_c = vec3<f32>(cc_spec);
+    if (ndl_base > 0.0) {
+        let ndh_b = max(dot(n_base, h), 0.0);
+        let r = clamp(roughness, 0.045, 1.0);
+        let a = r * r;
+        let a2 = a * a;
+        let denom = ndh_b * ndh_b * (a2 - 1.0) + 1.0;
+        let d_ggx = a2 / (PI * denom * denom + 1e-5);
+
+        let k = (r + 1.0) * (r + 1.0) * 0.125;
+        let gv = ndv_base / (ndv_base * (1.0 - k) + k);
+        let gl = ndl_base / (ndl_base * (1.0 - k) + k);
+        let g_vis = gv * gl;
+
+        let f0 = mix(vec3<f32>(0.04), albedo, metallic);
+        let fresnel = f0 + (vec3<f32>(1.0) - f0) * pow(1.0 - vdh, 5.0);
+        let spec = min((d_ggx * g_vis) * fresnel / (4.0 * ndv_base * ndl_base + 1e-4), vec3<f32>(6.0));
+        let kd = (vec3<f32>(1.0) - fresnel) * (1.0 - metallic);
+        out_c += (kd * albedo / PI + spec) * ndl_base * base_atten;
+    }
+    return out_c;
+}
+
 // ---- PBR GGX + Dual-Lobe Clearcoat BRDF ----
 fn eval_pbr_direct(
     n: vec3<f32>,
@@ -408,6 +467,7 @@ struct CarVertIn {
     @location(4) material_kind: u32,
     @location(5) tex_idx: u32,
     @location(6) clearcoat: f32,
+    @location(7) tangent: vec4<f32>,
 }
 
 @vertex
@@ -648,6 +708,8 @@ struct CarVertOut {
     @location(3) color: vec4<f32>,
     @location(4) @interpolate(flat) mat_kind: u32,
     @location(5) clearcoat: f32,
+    @location(6) world_tangent: vec4<f32>,
+    @location(7) local_pos: vec3<f32>,
 }
 
 @vertex
@@ -658,41 +720,76 @@ fn vs_car(v: CarVertIn) -> CarVertOut {
     out.world_pos = wp.xyz;
     let wn = (car_u.model * vec4<f32>(v.normal, 0.0)).xyz;
     out.world_normal = normalize(wn);
+    let raw_wt = (car_u.model * vec4<f32>(v.tangent.xyz, 0.0)).xyz;
+    let wt_len = length(raw_wt);
+    out.world_tangent = vec4<f32>(
+        select(vec3<f32>(1.0, 0.0, 0.0), raw_wt / max(wt_len, 1e-5), wt_len > 1e-4),
+        v.tangent.w
+    );
     out.uv = v.uv;
     out.color = v.color;
     out.mat_kind = v.material_kind;
     out.clearcoat = v.clearcoat;
+    out.local_pos = v.pos;
     return out;
 }
 
 @fragment
 fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
-    var n = normalize(in.world_normal);
+    var n_coat = normalize(in.world_normal);
     let v = normalize(frame.camera_pos.xyz - in.world_pos);
     // Double-sided donor car meshes (e.g. GT1 RX-7 wheel hubs) can carry inward-pointing normals;
     // align with view hemisphere so Fresnel never spikes to 1.0 pure white on tire faces.
-    if (dot(n, v) < 0.0) {
-        n = -n;
+    if (dot(n_coat, v) < 0.0) {
+        n_coat = -n_coat;
     }
+
+    // Unconditional texture samples satisfy WGSL derivative uniformity before branch selection
+    let tex_s = textureSample(albedo_tex, albedo_samp, in.uv);
+    let n_tex = textureSample(car_normal_tex, albedo_samp, in.uv).xyz * 2.0 - 1.0;
+    let orm_s = textureSample(car_orm_tex, albedo_samp, in.uv);
+
+    var n_base = n_coat;
+    var tangent_x = vec3<f32>(1.0, 0.0, 0.0);
+    var tangent_y = vec3<f32>(0.0, 0.0, 1.0);
+    let t_proj = in.world_tangent.xyz - n_coat * dot(in.world_tangent.xyz, n_coat);
+    let t_len = length(t_proj);
+    if (t_len > 1e-4) {
+        tangent_x = t_proj / t_len;
+        tangent_y = cross(n_coat, tangent_x) * in.world_tangent.w;
+        if (car_u.flags.w > 0.5 && in.mat_kind == 11u) {
+            n_base = normalize(tangent_x * n_tex.x + tangent_y * n_tex.y + n_coat * max(n_tex.z, 0.12));
+        }
+    } else {
+        let up_ref = select(vec3<f32>(0.0, 1.0, 0.0), vec3<f32>(1.0, 0.0, 0.0), abs(n_coat.y) > 0.9);
+        tangent_x = normalize(cross(up_ref, n_coat));
+        tangent_y = cross(n_coat, tangent_x);
+    }
+
     var albedo = pow(in.color.rgb, vec3<f32>(2.2));
+    let stock_wheel = car_u.custom.w < -0.5;
     var metallic = 0.1;
     var roughness = 0.30;
     var clearcoat = in.clearcoat;
     var emissive = vec3<f32>(0.0);
+    var ao = 1.0;
 
     if (car_u.flags.w > 0.5 && in.mat_kind == 11u) {
-        let tex_s = textureSample(albedo_tex, albedo_samp, in.uv);
+        if (in.color.a < 0.35 && tex_s.a < 0.48) {
+            discard;
+        }
         if (in.color.a < 0.75 && tex_s.a < 0.02) {
             discard;
         }
         // Suppress un-premultiplied RGB spikes on low-alpha UV borders without punching holes in GT4 bumpers
         var tex_rgb = tex_s.rgb;
-        if (in.color.a < 0.75 && tex_s.a < 0.35) {
+        if (in.color.a >= 0.35 && in.color.a < 0.75 && tex_s.a < 0.35) {
             tex_rgb *= smoothstep(0.05, 0.35, tex_s.a);
         }
-        // Respect glTF 2.0 baseColorFactor * baseColorTexture (e.g. dark GT4 tire & MCLA trim tint)
-        albedo = pow(tex_rgb, vec3<f32>(2.2)) * pow(in.color.rgb, vec3<f32>(2.2));
-        // Custom GT4 Pat0 paint override on clearcoat body panels (preserves panel seams & decals)
+        // albedo_tex uses Rgba8UnormSrgb hardware sRGB->linear decoding; modulate by linearized vertex tint
+        albedo = tex_rgb * pow(in.color.rgb, vec3<f32>(2.2));
+        ao = clamp(orm_s.r, 0.35, 1.0);
+        // Custom GT4 Paint0/accent override on clearcoat body panels (preserves panel seams & decals)
         if (car_u.flags.w > 1.5 && in.clearcoat > 0.72) {
             let luma = dot(albedo, vec3<f32>(0.299, 0.587, 0.114));
             let painted = car_u.accent.rgb * (0.45 + 0.95 * clamp(luma, 0.08, 1.0));
@@ -720,7 +817,7 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             clearcoat = max(clearcoat, 0.96);
         }
         case 1u: { // Tinted Windshield / Window Glass
-            albedo = vec3<f32>(0.014, 0.022, 0.034);
+            albedo = vec3<f32>(0.007, 0.010, 0.012);
             metallic = 0.05;
             roughness = 0.04;
             clearcoat = 1.0;
@@ -738,15 +835,17 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             clearcoat = 0.25;
         }
         case 4u: { // Chrome / Exhaust Tips
-            albedo = vec3<f32>(0.88, 0.90, 0.94);
+            // Keep source metal tints on stock wheels. Exhaust chrome is separate.
+            albedo = select(vec3<f32>(0.88, 0.90, 0.94), albedo, stock_wheel);
             metallic = 0.96;
-            roughness = 0.07;
+            roughness = select(0.07, 0.11, stock_wheel);
             clearcoat = 0.5;
         }
         case 5u: { // Brushed Alloy Rim (with optional custom Garage rim finish)
-            albedo = select(vec3<f32>(0.74, 0.77, 0.82), car_u.custom.rgb, car_u.custom.w > 0.5);
+            let alloy = select(vec3<f32>(0.74, 0.77, 0.82), albedo, stock_wheel);
+            albedo = select(alloy, car_u.custom.rgb, car_u.custom.w > 0.5);
             metallic = 0.90;
-            roughness = 0.17;
+            roughness = select(0.17, 0.20, stock_wheel);
             clearcoat = 0.55;
         }
         case 6u: { // Vented Brake Disc Rotor (glows hot orange-red under braking!)
@@ -793,36 +892,78 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
                 roughness = 0.88;
                 clearcoat = 0.0;
             } else {
-                metallic = select(0.22, 0.04, is_matte_part);
-                roughness = select(0.28, 0.72, is_matte_part);
-                clearcoat = select(clamp(in.clearcoat, 0.45, 0.80), in.clearcoat * 0.35, is_matte_part);
+                metallic = select(0.24, 0.04, is_matte_part);
+                roughness = select(0.25, 0.72, is_matte_part);
+                clearcoat = select(clamp(in.clearcoat, 0.45, 0.85), in.clearcoat * 0.35, is_matte_part);
+            }
+            if (car_u.flags.w > 0.5) {
+                let r_mult = mix(0.65, 1.35, orm_s.g);
+                roughness = clamp(roughness * r_mult, 0.045, 0.98);
+                metallic = clamp(metallic + orm_s.b * 0.35, 0.0, 0.96);
             }
         }
     }
 
+    // Textured rim faces are often pre-lit. Preserve the baked hue and shadow
+    // pattern, and let bright metal respond to the environment independently
+    // of the dark tire and painted openings on the same atlas tile.
+    if (stock_wheel && in.mat_kind == 11u && in.clearcoat >= 0.4) {
+        let bright = max(albedo.r, max(albedo.g, albedo.b));
+        let metal_mask = smoothstep(0.012, 0.12, bright);
+        albedo *= 1.0 + (0.85 + 1.65 * (1.0 - smoothstep(0.035, 0.26, bright))) * metal_mask * (1.0 - bright);
+        metallic = mix(0.02, 0.48, metal_mask);
+        roughness = mix(0.81, 0.28, metal_mask);
+        clearcoat = 0.32 * metal_mask;
+    }
+
+    // Distance-faded local-space metallic flake perturbation on base paint layer while clearcoat stays smooth
+    if (in.mat_kind == 0u || (in.mat_kind == 11u && clearcoat > 0.65)) {
+        let cam_dist = length(frame.camera_pos.xyz - in.world_pos);
+        let flake_fade = 1.0 - smoothstep(4.0, 14.0, cam_dist);
+        if (flake_fade > 0.01) {
+            let fp = in.local_pos.xz * 260.0 + in.local_pos.yy * 180.0;
+            let fx = hash21(floor(fp)) - 0.5;
+            let fy = hash21(floor(fp + vec2<f32>(37.0, 91.0))) - 0.5;
+            n_base = normalize(n_base + (tangent_x * fx + tangent_y * fy) * (0.036 * flake_fade));
+        }
+    }
+
     let sun_l = normalize(frame.sun_dir.xyz);
-    let ndl = max(dot(n, sun_l), 0.0);
-    let shadow = select(1.0, sample_csm_shadow(in.world_pos + n * 0.025, ndl), ndl > 0.001);
+    let ndl = max(dot(n_coat, sun_l), max(dot(n_base, sun_l), 0.0));
+    let shadow = select(1.0, sample_csm_shadow(in.world_pos + n_coat * 0.025, ndl), ndl > 0.001);
 
     // Vehicles fully receive environment shadows (e.g. overhead Laguna Seca bridge) with realistic darkening
-    var lit = eval_pbr_direct(n, v, sun_l, albedo, metallic, roughness, clearcoat)
+    var lit = eval_car_pbr_direct(n_base, n_coat, v, sun_l, albedo, metallic, roughness, clearcoat)
         * frame.sun_color.rgb * frame.sun_dir.w * shadow;
 
     let env_shadow_scale = mix(0.46, 1.0, shadow);
-    let hemi = n.y * 0.5 + 0.5;
+    let hemi = n_base.y * 0.5 + 0.5;
     let amb = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, hemi);
-    lit += albedo * amb * (1.0 - metallic * 0.65) * 0.52 * mix(0.62, 1.0, shadow);
+    let indirect_diffuse = albedo * amb * (1.0 - metallic * 0.65) * 0.52 * ao * mix(0.62, 1.0, shadow);
 
-    // Live 256^2 x 6 city reflection cubemap on clearcoat paint, glass & chrome (Lagarde roughness-attenuated Fresnel prevents frosted white halos on matte rubber tires!)
-    let refl = reflect(-v, n);
-    let ndv = max(dot(n, v), 0.04);
+    // Dual-normal IBL: smooth clearcoat lacquer over normal-mapped/flake base metal
+    let refl_base = reflect(-v, n_base);
+    let refl_coat = reflect(-v, n_coat);
+    let ndv_base = max(dot(n_base, v), 0.04);
+    let ndv_coat = max(dot(n_coat, v), 0.04);
     let f0 = mix(vec3<f32>(0.04), albedo, metallic);
-    let fres = f0 + (max(vec3<f32>(1.0 - roughness), f0) - f0) * pow(1.0 - ndv, 5.0);
-    let cc_fres = (0.04 + 0.96 * pow(1.0 - ndv, 5.0)) * clearcoat;
-    let env_rad = sample_env_ibl(refl, roughness);
-    lit += env_rad * (fres * (1.0 - roughness * 0.82) + vec3<f32>(cc_fres * 0.22)) * env_shadow_scale;
+    let fres = f0 + (max(vec3<f32>(1.0 - roughness), f0) - f0) * pow(1.0 - ndv_base, 5.0);
+    let cc_fres = (0.04 + 0.96 * pow(1.0 - ndv_coat, 5.0)) * clearcoat;
+    let env_base = sample_env_ibl(refl_base, roughness);
+    let env_coat = sample_env_ibl(refl_coat, 0.04);
+    // The lacquer reflects a fraction of the environment before it reaches the base.
+    let indirect_specular = env_base * fres * (1.0 - roughness * 0.82) * ao * env_shadow_scale;
+    let painted = in.mat_kind == 0u || (in.mat_kind == 11u && clearcoat > 0.65);
+    // Strict cutout liveries combine paint with pre-shaded glass on the
+    // same palette sheet. Avoid a second bright sky reflection on dark areas.
+    let palette_mask = in.mat_kind == 11u && in.color.a < 0.35;
+    let value = max(albedo.r, max(albedo.g, albedo.b));
+    let coat_gain = select(1.0, smoothstep(0.015, 0.15, value), palette_mask);
+    let coat = cc_fres * select(0.24, 0.24 + 0.48 * coat_gain, painted);
+    lit += (indirect_diffuse + indirect_specular) * (1.0 - coat)
+         + env_coat * coat * env_shadow_scale;
 
-    lit += eval_dynamic_lights(in.world_pos, n, v, albedo, metallic, roughness, clearcoat);
+    lit += eval_dynamic_lights(in.world_pos, n_base, v, albedo, metallic, roughness, clearcoat);
     lit += emissive;
 
     return vec4<f32>(apply_fog(lit, in.world_pos), 1.0);
