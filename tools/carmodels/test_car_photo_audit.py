@@ -68,6 +68,12 @@ class PhotoAuditTests(unittest.TestCase):
         ranking, changes = audit.rerank(rows, batch, keys, target)
         self.assertEqual(len(ranking), len(rows))
         self.assertEqual(len(changes), len(batch))
+        baseline = {r["car_id"]: float(r["photo"]) for r in rows}
+        gt4 = [float(r["photo"]) - baseline[r["car_id"]] for r in ranking
+               if r["car_id"].startswith("gran-turismo-4/")]
+        self.assertEqual(len(gt4), 730)
+        self.assertEqual(sum(d > 0 for d in gt4), 267)
+        self.assertEqual(sum(d < 0 for d in gt4), 61)
         for row in batch:
             visible = audit.observed(row, keys)
             for field, value in audit.compare(visible, target).items():

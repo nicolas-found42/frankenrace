@@ -19,6 +19,8 @@ def sample_glb(names):
     image = io.BytesIO()
     Image.new("RGBA", (2, 2), (180, 180, 180, 99)).save(image, format="PNG")
     positions = struct.pack("<9f", 1, 0.7, -1, 1, 1, -1, 0, 1, -1)
+    # The overlay overhangs the base. Dropping its bounds would shift the pivot.
+    positions += struct.pack("<9f", 1.2, 0.7, -1, 1.2, 1, -1, 0, 1, -1)
     data = positions + image.getvalue()
     materials = [
         {"name": name, "alphaMode": name.split("/")[-2],
@@ -26,7 +28,7 @@ def sample_glb(names):
         for name in names
     ]
     mesh = {"primitives": [
-        {"material": i, "attributes": {"POSITION": 0}} for i in range(len(names))
+        {"material": i, "attributes": {"POSITION": int(i == 1)}} for i in range(len(names))
     ]}
     model = {
         "nodes": [{"name": "body", "mesh": 0}, {"name": "wheel_front_left", "mesh": 0}],
@@ -34,7 +36,8 @@ def sample_glb(names):
         "textures": [{"source": 0}], "images": [{"bufferView": 1}],
         "bufferViews": [{"byteLength": len(positions)},
                         {"byteOffset": len(positions), "byteLength": len(image.getvalue())}],
-        "accessors": [{"componentType": 5126, "count": 3, "type": "VEC3", "bufferView": 0}],
+        "accessors": [{"componentType": 5126, "count": 3, "type": "VEC3", "bufferView": 0,
+                       "byteOffset": offset} for offset in (0, 36)],
     }
     header = json.dumps(model).encode()
     header += b" " * (-len(header) % 4)
@@ -84,3 +87,37 @@ class GT4MaterialTests(unittest.TestCase):
             self.assertEqual(export._gt4_passes(Path("other.glb"), data), {})
             path.write_bytes(data.replace(b"tex3", b"tex4"))
             self.assertEqual(layers(), original * 2)
+
+    def test_mask_keeps_wheel_bounds_and_atlas_but_emits_no_triangles(self):
+        face = "wheel_front/set0/tex0/mat0/OPAQUE/paint0"
+        mask = "wheel_front/set0/tex1/mat1/BLEND/paint0"
+        data = sample_glb([face, mask])
+        entry = {"sha256": hashlib.sha256(data).hexdigest(), "materials": {mask: "rim_mask"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sample.glb"
+            path.write_bytes(data)
+            out = path.with_suffix(".fr3d")
+            job = dict(id="test", game="gran-turismo-4", glb=path,
+                       out=out, length_m=4, accent_hex="#ffffff")
+
+            def capture(catalog):
+                with patch.object(export, "_gt4_materials", return_value=catalog):
+                    _, ok, message = export.export_one_car(job)
+                self.assertTrue(ok, message)
+                raw = out.read_bytes()
+                vertices, indices, nodes = struct.unpack_from("<3I", raw, 8)
+                first = 24 + vertices * 64
+                offset = first + indices * 4
+                end = offset + nodes * 24
+                wheel = next(row for row in struct.iter_unpack("<3I3f", raw[offset:end]) if row[0] == 1)
+                _, start, count, *pivot = wheel
+                corners = struct.unpack_from(f"<{count}I", raw, first + start * 4)
+                return pivot, [raw[24 + n * 64:24 + (n + 1) * 64] for n in corners], raw[end:]
+
+            pivot, original, atlas = capture({})
+            current, restored, packed = capture({"sample": entry})
+            self.assertEqual(current, pivot)
+            self.assertEqual(len(original), 6)
+            self.assertEqual(restored, original[:3])
+            self.assertTrue(atlas)
+            self.assertEqual(packed, atlas)
