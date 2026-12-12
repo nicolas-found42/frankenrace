@@ -144,6 +144,34 @@ def refine_bodies_batch(
     return results
 
 
+def _anchor_palette_panels(ev_mesh: Any) -> None:
+    """Limit sliding along a panel while retaining most of the normal displacement."""
+    from mathutils import Vector
+    xy_data = ev_mesh.uv_layers["SourceXY"].data
+    z_data = ev_mesh.uv_layers["SourceZ"].data
+    points = {}
+    # EdgeSplit can give a single point multiple normals. Apply one position
+    # to all of its copies so a crease cannot open a gap in the shell.
+    offsets = {}
+    for loop in ev_mesh.loops:
+        index = loop.vertex_index
+        if index in points:
+            continue
+        x, y = xy_data[loop.index].uv
+        base = Vector((x, y, z_data[loop.index].uv.x))
+        vert = ev_mesh.vertices[index]
+        key = tuple(base) + tuple(vert.co)
+        if key not in offsets:
+            delta = vert.co - base
+            normal = vert.normal
+            bend = normal * delta.dot(normal)
+            # Keep 80% of the curvature but only 20% of tangential motion.
+            offsets[key] = base + delta * 0.20 + bend * 0.60
+        points[index] = offsets[key]
+    for index, point in points.items():
+        ev_mesh.vertices[index].co = point
+    ev_mesh.update()
+
 def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
     import bpy  # type: ignore
     import bmesh  # type: ignore
@@ -158,11 +186,14 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
 
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    prim_verts: list[list[Any]] = []
+    # Each palette pass needs its own UVs, but only one copy of the
+    # surface may participate in welding and subdivision.
+    overlays = [bm.loops.layers.uv.new(f"Overlay{i}") for i in range(2)] if is_gt1 else []
+    layers = [(i,) for i in range(n_prims)]
+    surfaces = {}
 
-    for pos, uv, idx in prims:
+    for prim_id, (pos, uv, idx) in enumerate(prims):
         vlist = [bm.verts.new(p) for p in pos]
-        prim_verts.append(vlist)
         for ti in range(0, len(idx) - 2, 3):
             i0, i1, i2 = idx[ti], idx[ti + 1], idx[ti + 2]
             if i0 == i1 or i1 == i2 or i0 == i2:
@@ -170,11 +201,30 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
             v0, v1, v2 = vlist[i0], vlist[i1], vlist[i2]
             if v0 == v1 or v1 == v2 or v0 == v2:
                 continue
+            if is_gt1:
+                corners = (i0, i1, i2)
+                key = tuple(sorted(pos[k] for k in corners))
+                if key in surfaces:
+                    f = surfaces[key]
+                    stack = layers[f.material_index]
+                    if len(stack) > len(overlays):
+                        raise ValueError("too many stacked GT1 palette passes")
+                    overlay = overlays[len(stack) - 1]
+                    stack = (*stack, prim_id)
+                    if stack not in layers:
+                        layers.append(stack)
+                    f.material_index = layers.index(stack)
+                    by_point = {pos[k]: uv[k] for k in corners}
+                    for loop in f.loops:
+                        loop[overlay].uv = by_point[tuple(loop.vert.co)]
+                    continue
             try:
                 f = bm.faces.new((v0, v1, v2))
             except ValueError:
                 continue
-            f.material_index = len(prim_verts) - 1
+            if is_gt1:
+                surfaces[key] = f
+            f.material_index = prim_id
             f.smooth = True
             u0 = uv[i0] if i0 < len(uv) else (0.0, 0.0)
             u1 = uv[i1] if i1 < len(uv) else (0.0, 0.0)
@@ -188,11 +238,13 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
         return None
 
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=weld_dist)
+    if is_gt1:
+        # Mixed face winding otherwise pushes some headlamp overlays inward.
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     bm.normal_update()
 
     # Tag creases, seams, and sharp edges before quad conversion & subdivision
     crease_layer = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
-    bevel_edges = []
 
     def loop_uv_at(face, vert):
         for lp in face.loops:
@@ -250,12 +302,24 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
         cmp_seam=True,
         cmp_sharp=True,
         cmp_uvs=True,
+        cmp_materials=is_gt1,
         cmp_vcols=False,
     )
 
     me = bpy.data.meshes.new("car_body_tmp")
-    for mi in range(n_prims):
+    for mi in range(len(layers)):
         me.materials.append(None)
+    if is_gt1:
+        # Interpolate an undeformed reference in lockstep with linear UVs.
+        # Catmull-Clark alone drags artwork along sparsely sampled doors.
+        xy = bm.loops.layers.uv.new("SourceXY")
+        z = bm.loops.layers.uv.new("SourceZ")
+        for f in bm.faces:
+            for loop in f.loops:
+                co = loop.vert.co
+                loop[xy].uv = (co.x, co.y)
+                loop[z].uv = (co.z, 0.0)
+
     bm.to_mesh(me)
     bm.free()
 
@@ -267,7 +331,7 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
     sub = obj.modifiers.new("Subsurf", "SUBSURF")
     sub.levels = 2 if is_gt1 else 1
     sub.render_levels = sub.levels
-    sub.uv_smooth = "PRESERVE_CORNERS"
+    sub.uv_smooth = "NONE" if is_gt1 else "PRESERVE_CORNERS"
     sub.boundary_smooth = "PRESERVE_CORNERS"
 
     es = obj.modifiers.new("EdgeSplit", "EDGE_SPLIT")
@@ -279,8 +343,11 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
     ev_obj = obj.evaluated_get(deps)
     ev_mesh = ev_obj.to_mesh()
 
+    if is_gt1:
+        _anchor_palette_panels(ev_mesh)
+
     # Triangulate quads/n-gons cleanly using polygon fan while preserving exact corner_normals & UVs
-    uv_data = ev_mesh.uv_layers["UVMap"].data if "UVMap" in ev_mesh.uv_layers else None
+    base_uv = ev_mesh.uv_layers["UVMap"].data if "UVMap" in ev_mesh.uv_layers else None
     corner_normals = ev_mesh.corner_normals
     verts_co = ev_mesh.vertices
 
@@ -290,48 +357,54 @@ def _blender_process_one(game: str, prims: list[tuple]) -> list[tuple] | None:
     per_prim_idx: list[list[int]] = [[] for _ in range(n_prims)]
     per_prim_dedup: list[dict[tuple[int, int, int, int, int, int, int, int], int]] = [{} for _ in range(n_prims)]
 
+    uv_maps = [base_uv] + [ev_mesh.uv_layers[f"Overlay{i}"].data for i in range(len(overlays))]
     for poly in ev_mesh.polygons:
-        mi = poly.material_index
-        if mi < 0 or mi >= n_prims or poly.loop_total < 3:
+        slot = poly.material_index
+        if slot < 0 or slot >= len(layers) or poly.loop_total < 3:
             continue
-        ls = poly.loop_start
-        lt = poly.loop_total
-        dedup = per_prim_dedup[mi]
-        p_pos = per_prim_pos[mi]
-        p_nrm = per_prim_nrm[mi]
-        p_uv = per_prim_uv[mi]
-        p_idx = per_prim_idx[mi]
+        for depth, mi in enumerate(layers[slot]):
+            uv_data = uv_maps[depth]
+            ls = poly.loop_start
+            lt = poly.loop_total
+            dedup = per_prim_dedup[mi]
+            p_pos = per_prim_pos[mi]
+            p_nrm = per_prim_nrm[mi]
+            p_uv = per_prim_uv[mi]
+            p_idx = per_prim_idx[mi]
 
-        def emit_loop(li: int) -> int:
-            lp = ev_mesh.loops[li]
-            co = verts_co[lp.vertex_index].co
-            nv = corner_normals[li].vector
-            uv_xy = uv_data[li].uv if uv_data is not None else (0.0, 0.0)
-            dk = (
-                round(co.x * 10000.0),
-                round(co.y * 10000.0),
-                round(co.z * 10000.0),
-                round(nv.x * 1024.0),
-                round(nv.y * 1024.0),
-                round(nv.z * 1024.0),
-                round(uv_xy[0] * 65536.0),
-                round(uv_xy[1] * 65536.0),
-            )
-            vi = dedup.get(dk)
-            if vi is None:
-                vi = len(p_pos)
-                dedup[dk] = vi
-                p_pos.append((float(co.x), float(co.y), float(co.z)))
-                p_nrm.append((float(nv.x), float(nv.y), float(nv.z)))
-                p_uv.append((float(uv_xy[0]), float(uv_xy[1])))
-            return vi
+            def emit_loop(li: int) -> int:
+                lp = ev_mesh.loops[li]
+                nv = corner_normals[li].vector
+                co = verts_co[lp.vertex_index].co
+                if depth:
+                    # Separate coincident passes by 0.6 mm to avoid depth ties.
+                    co = co + nv * (depth * 0.0006)
+                uv_xy = uv_data[li].uv if uv_data is not None else (0.0, 0.0)
+                dk = (
+                    round(co.x * 10000.0),
+                    round(co.y * 10000.0),
+                    round(co.z * 10000.0),
+                    round(nv.x * 1024.0),
+                    round(nv.y * 1024.0),
+                    round(nv.z * 1024.0),
+                    round(uv_xy[0] * 65536.0),
+                    round(uv_xy[1] * 65536.0),
+                )
+                vi = dedup.get(dk)
+                if vi is None:
+                    vi = len(p_pos)
+                    dedup[dk] = vi
+                    p_pos.append((float(co.x), float(co.y), float(co.z)))
+                    p_nrm.append((float(nv.x), float(nv.y), float(nv.z)))
+                    p_uv.append((float(uv_xy[0]), float(uv_xy[1])))
+                return vi
 
-        v0 = emit_loop(ls)
-        for k in range(1, lt - 1):
-            v1 = emit_loop(ls + k)
-            v2 = emit_loop(ls + k + 1)
-            if v0 != v1 and v1 != v2 and v0 != v2:
-                p_idx.extend((v0, v1, v2))
+            v0 = emit_loop(ls)
+            for k in range(1, lt - 1):
+                v1 = emit_loop(ls + k)
+                v2 = emit_loop(ls + k + 1)
+                if v0 != v1 and v1 != v2 and v0 != v2:
+                    p_idx.extend((v0, v1, v2))
 
     ev_obj.to_mesh_clear()
     bpy.data.objects.remove(obj, do_unlink=True)

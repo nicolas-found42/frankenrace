@@ -1123,6 +1123,66 @@ def _mount_original_wheels(
     return body
 
 
+def _order_palette_layers(prims: list, images: dict[int, Image.Image]) -> list:
+    """Order coincident GT1 passes by coverage, leaving unrelated faces alone.
+
+    GLB primitive order groups palettes, so an opaque base can follow its
+    lamp or lettering mask. Use a 36-point interior grid on the source UV
+    triangle. A sparse pass belongs above the paint. Ties keep source order.
+    """
+    groups = {}
+    for i, (pos, _, uv, idx, _, kind, image, _) in enumerate(prims):
+        if image not in images or kind == MAT_TRIM:
+            continue
+        for start in range(0, len(idx), 3):
+            key = tuple(sorted(pos[j] for j in idx[start:start + 3]))
+            groups.setdefault(key, []).append((i, start))
+
+    def uncovered(entry: tuple[int, int]) -> int:
+        i, start = entry
+        _, _, uv, idx, _, _, image, _ = prims[i]
+        a, b, c = (uv[j] for j in idx[start:start + 3])
+        tile = images[image]
+        w, h = tile.size
+        count = 0
+        for x in range(1, 9):
+            for y in range(1, 10 - x):
+                z = 10 - x - y
+                u = (a[0] * x + b[0] * y + c[0] * z) * 0.1
+                v = (a[1] * x + b[1] * y + c[1] * z) * 0.1
+                pixel = min(w - 1, max(0, int(u * w))), min(h - 1, max(0, int(v * h)))
+                count += tile.getpixel(pixel)[3] < 128
+        return count
+
+    pairs = {}
+    for stack in groups.values():
+        if len(stack) > 1:
+            pairs.setdefault(tuple(i for i, _ in stack), []).append(stack)
+    if not pairs:
+        return prims
+
+    depths = {}
+    for materials, faces in pairs.items():
+        # Keep one order across a palette combination even when a particular
+        # triangle is entirely inside a solid letter.
+        counts = [sum(map(uncovered, column)) for column in zip(*faces)]
+        for stack in faces:
+            order = counts if len(set(materials)) == len(materials) else list(map(uncovered, stack))
+            for depth, index in enumerate(sorted(range(len(stack)), key=order.__getitem__)):
+                depths[stack[index]] = depth
+
+    batches = {}
+    for i, pr in enumerate(prims):
+        for start in range(0, len(pr[3]), 3):
+            depth = depths.get((i, start), 0)
+            batches.setdefault((depth, i), []).extend(pr[3][start:start + 3])
+    result = []
+    for (_, i), indices in sorted(batches.items()):
+        pr = prims[i]
+        result.append((*pr[:3], indices, *pr[4:]))
+    return result
+
+
 def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     car_id = job["id"]
     game = job.get("glb_game", job["game"])
@@ -1231,6 +1291,9 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     for nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat in raw_prims:
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
         node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
+
+    if game == "gran-turismo":
+        node_buckets[0] = _order_palette_layers(node_buckets[0], decoded_imgs)
 
     if is_viper:
         # This preview omits both detachable front panels. Do not cover
