@@ -1,25 +1,12 @@
-#!/usr/bin/env python3
-"""Parametric 3D wheel, tire, vented brake rotor, and stationary caliper generator.
-
-Generates high-poly, pivot-centered assemblies matching `CarNodeRange` in
-`crates/frankenrace-render3d/src/asset_format.rs`:
-- `node_id 1..=4`: `[FL, FR, RL, RR]` rotating + steering assembly
-  (profiled 40-seg tire `MAT_RUBBER`, multi-spoke alloy/chrome rim `MAT_ALLOY`/`MAT_CHROME`,
-   central lug nuts, and vented brake rotor `MAT_ROTOR`).
-- `node_id 5..=8`: `[FL, FR, RL, RR]` stationary 4-piston brake caliper (`MAT_CALIPER`)
-  sharing the exact wheel pivot so `renderer.rs` steers front calipers without spinning them.
-"""
+"""Retain native wheel faces and fit tires and brakes in wheel-local space."""
 
 from __future__ import annotations
 
 import math
-import re
-from typing import Iterable
+
 
 MAT_RUBBER = 2
 MAT_TRIM = 3
-MAT_CHROME = 4
-MAT_ALLOY = 5
 MAT_ROTOR = 6
 MAT_CALIPER = 7
 
@@ -35,84 +22,6 @@ PrimTuple = tuple[
     int | None,
     float,
 ]
-
-
-def _parse_year(year: int | str | None, text: str) -> int | None:
-    if isinstance(year, int):
-        return year
-    for src in (str(year or ""), text):
-        m = re.search(r"\b(19\d\d|20\d\d)\b", src)
-        if m:
-            return int(m.group(1))
-        m2 = re.search(r"'(\d\d)\b", src)
-        if m2:
-            yy = int(m2.group(1))
-            return 1900 + yy if yy >= 30 else 2000 + yy
-    return None
-
-
-def select_wheel_style(car_id: str, car_name: str = "", year: int | str | None = None) -> str:
-    """Deterministically picks one of 6 era/make-appropriate rim styles."""
-    lo = f"{car_id} {car_name}".lower()
-    yr = _parse_year(year, lo)
-    if yr is not None and yr < 1978:
-        if any(k in lo for k in ("camaro", "chevelle", "charger", "challenger", "mustang", "cobra", "corvette", "cuda", "gto", "firebird", "belair", "thunderbird")):
-            return "muscle_5"
-        return "vintage_dish"
-    if any(k in lo for k in ("bbs", "bmw", "m3", "m5", "porsche", "ruf", "golf", "golfr32", "audi", "sl65", "amg", "merc", "dtm", "touring")):
-        return "mesh_12"
-    if any(k in lo for k in ("skyline", "nr32", "niss", "supra", "nsx", "hnsx", "rx7", "rx-7", "a_a7r", "350z", "evo", "impreza", "wrx", "silvia", "s15", "integra", "civic")):
-        return "jdm_6"
-    if any(k in lo for k in ("camaro", "chevelle", "mustang", "viper", "corvette", "challenger", "charger", "ford_gt", "ford0006")):
-        return "classic_5"
-    if yr is not None and yr >= 2003:
-        return "split_y_10"
-    return "classic_5"
-
-
-def measure_wheel_bounds(prims: Iterable[PrimTuple]) -> tuple[float, float]:
-    """Measures raw `(tire_radius_m, tire_width_m)` from a wheel's centered vertex cloud."""
-    max_r = 0.0
-    zs: list[float] = []
-    for s_pos, *_rest in prims:
-        for x, y, z in s_pos:
-            r = math.hypot(x, y)
-            if r > max_r:
-                max_r = r
-            zs.append(z)
-    if max_r <= 0.05 or not zs:
-        return (0.33, 0.23)
-    width = max(0.12, min(0.42, max(zs) - min(zs)))
-    radius = max(0.18, min(0.55, max_r))
-    return (radius, width)
-
-
-def clamp_wheel_for_arch(
-    pivot: tuple[float, float, float],
-    radius: float,
-    width: float,
-    body_prims: list[PrimTuple],
-) -> tuple[float, float]:
-    """Probes `body_prims` near the wheel arch to guard against fender clipping."""
-    px, py, pz = pivot
-    min_arch_dist = radius * 1.5
-    hits = 0
-    for s_pos, *_rest in body_prims:
-        for x, y, z in s_pos:
-            dx = x - px
-            dy = y - py
-            if dy > 0.02 and abs(dx) < radius * 1.15 and abs(z - pz) < width * 0.65:
-                d = math.hypot(dx, dy)
-                if 0.65 * radius < d < radius * 1.35:
-                    hits += 1
-                    if d < min_arch_dist:
-                        min_arch_dist = d
-    if hits >= 3:
-        safe_r = max(0.88 * radius, min(radius, min_arch_dist * 0.965))
-    else:
-        safe_r = radius
-    safe_w = min(width, safe_r * 1.15)
-    return (safe_r, safe_w)
 
 
 def _normalize(v: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -141,11 +50,13 @@ class _MeshBuf:
     ) -> None:
         e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
         e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
-        fn = _normalize((
-            e1[1] * e2[2] - e1[2] * e2[1],
-            e1[2] * e2[0] - e1[0] * e2[2],
-            e1[0] * e2[1] - e1[1] * e2[0],
-        ))
+        fn = _normalize(
+            (
+                e1[1] * e2[2] - e1[2] * e2[1],
+                e1[2] * e2[0] - e1[0] * e2[2],
+                e1[0] * e2[1] - e1[1] * e2[0],
+            )
+        )
         base = len(self.pos)
         self.pos.extend((p0, p1, p2, p3))
         self.nrm.extend((fn, fn, fn, fn))
@@ -160,12 +71,14 @@ class _MeshBuf:
         w_vec: tuple[float, float, float],
     ) -> None:
         """Adds an outward-oriented hexahedron spanned by `origin + (+/-0.5)u + (+/-0.5)v + (+/-0.5)w`."""
+
         def pt(su: float, sv: float, sw: float) -> tuple[float, float, float]:
             return (
                 origin[0] + su * u_vec[0] + sv * v_vec[0] + sw * w_vec[0],
                 origin[1] + su * u_vec[1] + sv * v_vec[1] + sw * w_vec[1],
                 origin[2] + su * u_vec[2] + sv * v_vec[2] + sw * w_vec[2],
             )
+
         # Ensure (u x v) . w > 0 so faces point outward
         cx = u_vec[1] * v_vec[2] - u_vec[2] * v_vec[1]
         cy = u_vec[2] * v_vec[0] - u_vec[0] * v_vec[2]
@@ -247,204 +160,152 @@ class _MeshBuf:
         )
 
 
-def _add_spoke_beam(
-    buf: _MeshBuf,
-    angle_rad: float,
-    r_inner: float,
-    r_outer: float,
-    w_inner: float,
-    w_outer: float,
-    z_inner: float,
-    z_outer: float,
-    thickness: float,
-    side_sign: float,
-) -> None:
-    """Adds a 3D tapered beveled spoke beam from `r_inner` to `r_outer`."""
-    ca, sa = math.cos(angle_rad), math.sin(angle_rad)
-    tx, ty = -sa, ca  # Tangential unit vector
-    p_in = (r_inner * ca, r_inner * sa, z_inner)
-    p_out = (r_outer * ca, r_outer * sa, z_outer)
-
-    def section(p: tuple[float, float, float], width: float) -> list[tuple[float, float, float]]:
-        hw, ht = width * 0.5, thickness * 0.5
-        bevel = min(hw * 0.30, ht * 0.42)
-        # Two shoulder facets catch highlights independently of the machined face.
-        return [(p[0] + tx * t, p[1] + ty * t, p[2] + side_sign * z)
-                for t, z in ((-hw + bevel, ht), (hw - bevel, ht),
-                             (hw, ht - bevel), (hw, -ht), (-hw, -ht), (-hw, ht - bevel))]
-
-    inner, outer = section(p_in, w_inner), section(p_out, w_outer)
-    for i in range(len(inner)):
-        a, b = (i - 1, i) if side_sign > 0 else (i, i - 1)
-        buf.add_quad_flat(inner[a], outer[a], outer[b], inner[b])
+def wheel_bounds(prims: list[PrimTuple]) -> tuple[tuple[float, float, float], float, float]:
+    axes = list(zip(*(pt for pr in prims for pt in pr[0])))
+    center = tuple((min(v) + max(v)) * 0.5 for v in axes)
+    radius = max(math.hypot(x - center[0], y - center[1]) for x, y in zip(*axes[:2]))
+    return center, radius, max(axes[2]) - min(axes[2])
 
 
-def generate_wheel_assembly(
-    node_id: int,
-    radius: float,
-    width: float,
-    style: str,
-) -> tuple[list[PrimTuple], list[PrimTuple]]:
-    """Generates `(rotating_wheel_prims, stationary_caliper_prims)` centered at `(0, 0, 0)`.
+def fit_wheel(prims: list[PrimTuple], target: list[PrimTuple]) -> list[PrimTuple]:
+    """Fit the original assembly to a body donor's axle, without changing its face proportions."""
+    (cx, cy, cz), r, w = wheel_bounds(prims)
+    (tx, ty, tz), tr, tw = wheel_bounds(target)
+    if min(r, w, tr, tw) <= 1e-6:
+        raise ValueError("degenerate wheel bounds")
+    radial, axial = tr / r, tw / w
+    fitted = []
+    for pos, nrm, *attrs in prims:
+        points = [(tx + (x - cx) * radial, ty + (y - cy) * radial, tz + (z - cz) * axial) for x, y, z in pos]
+        normals = [_normalize((x, y, z * radial / axial)) for x, y, z in nrm]
+        fitted.append((points, normals, *attrs))
+    return fitted
 
-    `node_id` is in `1..=4` (`FL=1, FR=2, RL=3, RR=4`).
+
+def profile_palette_wheel(node_id: int, prim: PrimTuple, radius: float, width: float) -> list[PrimTuple]:
+    """Revolve a shallow dish under the GT1 face, keeping its actual hub and perimeter UVs.
+
+    The source face is a fan in a shared body sheet. Find the fan geometrically,
+    so reordered triangles and opposite axles retain their authored orientation.
     """
+    pos, _, uv, indices, color, kind, image, coat = prim
+    side = -1 if node_id in (1, 3) else 1
+    if image is None or width <= 0 or radius <= 0:
+        return [prim]
+    rim = {}
+    centers = set()
+    for i in range(0, len(indices), 3):
+        tri = indices[i : i + 3]
+        if any(pos[k][2] * side < width * 0.49 for k in tri):
+            continue
+        for k in tri:
+            x, y, _ = pos[k]
+            r = math.hypot(x, y)
+            if r < 0.01 * radius:
+                centers.add(uv[k])
+            elif r > 0.98 * radius:
+                rim[math.atan2(y, x)] = uv[k]
+    if len(centers) != 1 or len(rim) != 16:
+        return [prim]
+
+    hub = centers.pop()
+    samples = sorted(rim.items())
+    # A slight recess at the hub, a rounded shoulder and two tread channels.
+    # No spoke layout, badge, cap, lug pattern or paint is generated.
+    half = side * width / 2
+    profile = [
+        (0.08, 0.85),
+        (0.24, 0.84),
+        (0.55, 0.92),
+        (0.68, 0.97),
+        (0.79, 0.98),
+        (0.89, 1.0),
+        (0.95, 0.96),
+        (0.985, 0.87),
+        (1.0, 0.73),
+        (1.0, 0.42),
+        (0.989, 0.38),
+        (1.0, 0.34),
+        (1.0, -0.34),
+        (0.989, -0.38),
+        (1.0, -0.42),
+        (1.0, -0.73),
+        (0.985, -0.87),
+        (0.95, -0.96),
+        (0.88, -1.0),
+        (0.001, -1.0),
+    ]
+    shoulder = 7
+    wheel = _MeshBuf(kind, color, coat)
+    wheel.add_lathe_profile([(r * radius, z * half) for r, z in profile], 64, side)
+    # The supplied fan can be mirrored or rotated. Interpolate between its
+    # actual UV samples, including the segment crossing the angle seam.
+    stride = len(profile)
+    for i in range(64):
+        a = math.tau * i / 64
+        a = (a - samples[0][0]) % math.tau + samples[0][0]
+        j = max(k for k, (angle, _) in enumerate(samples) if angle <= a)
+        lo, start = samples[j]
+        hi, end = samples[(j + 1) % len(samples)]
+        t = (a - lo) / ((hi - lo) % math.tau)
+        edge = tuple(u + (v - u) * t for u, v in zip(start, end))
+        for k, (fraction, _) in enumerate(profile):
+            wheel.uv[i * stride + k] = tuple(c + fraction * (v - c) for c, v in zip(hub, edge))
+    center = len(wheel.pos)
+    wheel.pos.append((0.0, 0.0, 0.85 * half))
+    wheel.uv.append(hub)
+    wheel.nrm.append((0.0, 0.0, float(side)))
+    for i in range(64):
+        wheel.idx.extend((center, i * stride, ((i + side) % 64) * stride))
+    # Keep the face artwork including painted sidewall lettering. Give the
+    # tread its own opaque rubber surface rather than stretching the face over it.
+    face, tread = [], []
+    for i in range(0, len(wheel.idx), 3):
+        tri = wheel.idx[i : i + 3]
+        (face if center in tri or min(v % stride for v in tri) < shoulder else tread).extend(tri)
+
+    def section(idx, rgba, material, texture, finish):
+        remap = {v: i for i, v in enumerate(dict.fromkeys(idx))}
+        return (
+            [wheel.pos[v] for v in remap],
+            [wheel.nrm[v] for v in remap],
+            [wheel.uv[v] for v in remap],
+            [remap[v] for v in idx],
+            rgba,
+            material,
+            texture,
+            finish,
+        )
+
+    return [section(face, color, kind, image, coat), section(tread, (22, 24, 28, 255), MAT_RUBBER, None, 0.0)]
+
+
+def inset_brakes(node_id: int, prims: list[PrimTuple], radius: float, width: float):
+    """Fit brakes behind open source rims only where there is axial clearance."""
     side_sign = -1.0 if node_id in (1, 3) else 1.0
     is_front = node_id in (1, 2)
-    hw = width * 0.5
-    r_rim = radius * 0.72
-    r_lip = r_rim * 0.96
+    if any(pr[5] in (MAT_ROTOR, MAT_CALIPER) for pr in prims):
+        return [], []
+    r_rim = radius * 0.67
     r_hub = r_rim * 0.27
-    z_out = side_sign * hw
-    z_in = -side_sign * hw
-
-    # 1. Profiled 40-segment tire (MAT_RUBBER)
-    tire = _MeshBuf(MAT_RUBBER, (22, 24, 28, 255), 0.0)
-    tire_prof = [
-        (r_rim * 0.94, z_out * 0.80),
-        (r_rim * 1.01, z_out * 0.92),
-        (radius * 0.758, z_out * 0.946),
-        (radius * 0.772, z_out * 0.984),
-        (radius * 0.787, z_out * 0.965),
-        (radius * 0.86, z_out),
-        (radius * 0.921, z_out * 0.98),
-        (radius * 0.946, z_out * 0.94),
-        (radius * 0.962, z_out * 0.942),
-        (radius * 0.995, z_out * 0.84),
-        (radius * 1.00, 0.0),
-        (radius * 0.995, z_in * 0.84),
-        (radius * 0.955, z_in * 0.95),
-        (radius * 0.86, z_in * 1.00),
-        (r_rim * 1.01, z_in * 0.92),
-        (r_rim * 0.94, z_in * 0.80),
+    z_in = -side_sign * width * 0.5
+    back_z = z_in * 0.86
+    face = [
+        z * side_sign for pr in prims for x, y, z in pr[0] if 0.13 * radius < math.hypot(x, y) < r_rim * 0.9
     ]
-    tire.add_lathe_profile(tire_prof, 40, side_sign)
-
-    # 2. Rim barrel + machined lip + inner wheel well cap
-    lip_mat = MAT_CHROME if style in ("mesh_12", "muscle_5", "vintage_dish") else MAT_ALLOY
-    lip = _MeshBuf(lip_mat, (215, 222, 232, 255), 0.65)
-    lip_prof = [
-        (r_rim * 0.895, z_in * 0.76),
-        (r_rim * 0.895, z_out * 0.63),
-        (r_rim * 0.913, z_out * 0.72),
-        (r_rim * 0.934, z_out * 0.74),
-        (r_rim * 0.946, z_out * 0.88),
-        (r_rim * 0.963, z_out * 0.945),
-        (r_rim * 1.003, z_out * 0.948),
-        (r_rim * 1.017, z_out * 0.91),
-    ]
-    lip.add_lathe_profile(lip_prof, 40, side_sign)
-
-    # Dark inner wheel-well backing disc behind the rotor
+    if not face or min(face) < -width * 0.12 or width < 0.12:
+        return [], []
+    z_rotor = side_sign * min(0.0, min(face) - 0.03)
+    if side_sign * (z_rotor - back_z) <= 0.023:
+        return [], []
     backing = _MeshBuf(MAT_TRIM, (24, 26, 30, 255), 0.15)
-    back_z = z_in * 0.62
-    backing.add_lathe_profile(
-        [(0.02, back_z), (r_rim * 0.91, back_z), (r_rim * 0.91, z_in * 0.82)],
-        24,
-        side_sign,
-    )
-
-    # 3. Sculpted alloy spokes + center hub + 5 chrome lug nuts
-    spoke_rgb = (206, 178, 92, 255) if style == "mesh_12" else (210, 216, 226, 255)
-    spokes = _MeshBuf(MAT_ALLOY, spoke_rgb, 0.58)
-    z_spoke_out = z_out * (0.74 if style in ("jdm_6", "split_y_10", "classic_5") else 0.60)
-    z_spoke_in = z_out * 0.54
-    spokes.add_lathe_profile(
-        [
-            (0.01, z_spoke_in + side_sign * 0.012),
-            (r_hub * 0.92, z_spoke_in + side_sign * 0.010),
-            (r_hub * 1.05, z_spoke_in - side_sign * 0.018),
-            (0.01, z_spoke_in - side_sign * 0.020),
-        ],
-        20,
-        side_sign,
-    )
-
-    if style == "jdm_6":
-        for si in range(6):
-            ang = (2.0 * math.pi * si) / 6.0
-            _add_spoke_beam(spokes, ang, r_hub * 0.82, r_lip, r_rim * 0.17, r_rim * 0.14, z_spoke_in, z_spoke_out, 0.024, side_sign)
-    elif style == "split_y_10":
-        r_fork = r_hub + (r_lip - r_hub) * 0.32
-        for si in range(5):
-            base_a = (2.0 * math.pi * si) / 5.0
-            _add_spoke_beam(spokes, base_a, r_hub * 0.80, r_fork, r_rim * 0.16, r_rim * 0.14, z_spoke_in, z_spoke_out * 0.90, 0.022, side_sign)
-            for sub in (-0.21, 0.21):
-                p0 = (r_fork * 0.96 * math.cos(base_a), r_fork * 0.96 * math.sin(base_a))
-                p1 = (r_lip * math.cos(base_a + sub), r_lip * math.sin(base_a + sub))
-                dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-                seg_len = math.hypot(dx, dy)
-                ux, uy = dx / seg_len, dy / seg_len
-                tx, ty = -uy, ux
-                hw_b = r_rim * 0.048
-                # Oriented tapered arm from fork to outer lip
-                a0 = (p0[0] - tx * hw_b, p0[1] - ty * hw_b, z_spoke_out * 0.92)
-                a1 = (p0[0] + tx * hw_b, p0[1] + ty * hw_b, z_spoke_out * 0.92)
-                b0 = (p1[0] - tx * hw_b * 0.85, p1[1] - ty * hw_b * 0.85, z_spoke_out)
-                b1 = (p1[0] + tx * hw_b * 0.85, p1[1] + ty * hw_b * 0.85, z_spoke_out)
-                c0 = (a0[0], a0[1], z_spoke_in * 0.92)
-                c1 = (a1[0], a1[1], z_spoke_in * 0.92)
-                d0 = (b0[0], b0[1], z_spoke_in * 0.96)
-                d1 = (b1[0], b1[1], z_spoke_in * 0.96)
-                if side_sign > 0.0:
-                    spokes.add_quad_flat(a0, b0, b1, a1)
-                    spokes.add_quad_flat(a1, b1, d1, c1)
-                    spokes.add_quad_flat(c1, d1, d0, c0)
-                    spokes.add_quad_flat(c0, d0, b0, a0)
-                else:
-                    spokes.add_quad_flat(a0, a1, b1, b0)
-                    spokes.add_quad_flat(a1, c1, d1, b1)
-                    spokes.add_quad_flat(c1, c0, d0, d1)
-                    spokes.add_quad_flat(c0, a0, b0, d0)
-    elif style == "mesh_12":
-        for si in range(6):
-            base_a = (2.0 * math.pi * si) / 6.0
-            for sub in (-0.18, 0.18):
-                _add_spoke_beam(spokes, base_a + sub, r_hub * 0.78, r_lip, r_rim * 0.065, r_rim * 0.055, z_spoke_in, z_spoke_out, 0.018, side_sign)
-    elif style == "muscle_5":
-        for si in range(5):
-            ang = (2.0 * math.pi * si) / 5.0
-            _add_spoke_beam(spokes, ang, r_hub * 0.85, r_lip * 0.96, r_rim * 0.22, r_rim * 0.18, z_spoke_in, z_spoke_out * 0.92, 0.026, side_sign)
-    elif style == "vintage_dish":
-        spokes.add_lathe_profile(
-            [(r_hub * 0.8, z_spoke_out), (r_lip * 0.92, z_spoke_out * 0.88), (r_lip * 0.92, z_spoke_out * 0.76), (r_hub * 0.8, z_spoke_out * 0.80)],
-            28,
-            side_sign,
-        )
-        for si in range(8):
-            ang = (2.0 * math.pi * si) / 8.0
-            _add_spoke_beam(spokes, ang, r_hub * 0.95, r_lip * 0.90, r_rim * 0.10, r_rim * 0.10, z_spoke_out * 0.92, z_spoke_out * 0.96, 0.016, side_sign)
-    else:  # classic_5
-        for si in range(5):
-            ang = (2.0 * math.pi * si) / 5.0
-            _add_spoke_beam(spokes, ang, r_hub * 0.82, r_lip, r_rim * 0.19, r_rim * 0.13, z_spoke_in, z_spoke_out, 0.024, side_sign)
-
-    # Center cap & 5 chrome lug nuts
-    chrome_detail = _MeshBuf(MAT_CHROME, (230, 236, 245, 255), 0.75)
-    chrome_detail.add_lathe_profile(
-        [(0.005, z_spoke_in + side_sign * 0.020), (r_hub * 0.42, z_spoke_in + side_sign * 0.018), (r_hub * 0.46, z_spoke_in + side_sign * 0.002)],
-        16,
-        side_sign,
-    )
-    r_lug = r_hub * 0.68
-    for li in range(5):
-        la = (2.0 * math.pi * li) / 5.0
-        lx, ly = r_lug * math.cos(la), r_lug * math.sin(la)
-        lug_s = r_rim * 0.055
-        chrome_detail.add_box_oriented(
-            (lx, ly, z_spoke_in + side_sign * 0.012),
-            (lug_s, 0.0, 0.0),
-            (0.0, lug_s, 0.0),
-            (0.0, 0.0, 0.018),
-        )
-
-    # 4. Vented brake disc rotor (`MAT_ROTOR`, rotates with wheel & glows under braking!)
+    backing.add_lathe_profile([(0.001, back_z), (r_rim, back_z)], 32, side_sign)
+    # Vented brake disc rotor (`MAT_ROTOR`, rotates with wheel & glows under braking!)
     r_rotor = r_rim * 0.76
-    z_rotor = z_out * 0.18
     rotor = _MeshBuf(MAT_ROTOR, (145, 150, 160, 255), 0.35)
     rotor.add_lathe_profile(
         [
-            (r_hub * 0.94, z_spoke_in),
+            (r_hub * 0.94, z_rotor + side_sign * 0.012),
             (r_rotor * 0.54, z_rotor + side_sign * 0.014),
             (r_rotor * 0.57, z_rotor + side_sign * 0.009),
             (r_rotor * 0.60, z_rotor + side_sign * 0.011),
@@ -461,11 +322,13 @@ def generate_wheel_assembly(
     for slot in range(18):
         a = slot * math.tau / 18
         z = z_rotor + side_sign * 0.0115
-        points = [(r_rotor * r * math.cos(a + t), r_rotor * r * math.sin(a + t), z)
-                  for r, t in ((0.69, 0), (0.925, 0.11), (0.925, 0.136), (0.69, 0.035))]
+        points = [
+            (r_rotor * r * math.cos(a + t), r_rotor * r * math.sin(a + t), z)
+            for r, t in ((0.69, 0), (0.925, 0.11), (0.925, 0.136), (0.69, 0.035))
+        ]
         backing.add_quad_flat(*(points if side_sign > 0 else reversed(points)))
 
-    # 5. Stationary 4-piston curved brake caliper (`MAT_CALIPER`, node_id 5..=8, steered without spinning!)
+    # Stationary 4-piston curved brake caliper (`MAT_CALIPER`, node_id 5..=8, steered without spinning!)
     caliper = _MeshBuf(MAT_CALIPER, (195, 24, 24, 255), 0.75)
     cal_center_ang = 2.35 if is_front else 0.78
     r_cal = r_rotor * 0.84
@@ -483,13 +346,4 @@ def generate_wheel_assembly(
             (0.0, 0.0, cal_w),
         )
 
-    rotating_prims = [
-        tire.to_prim(),
-        lip.to_prim(),
-        backing.to_prim(),
-        spokes.to_prim(),
-        chrome_detail.to_prim(),
-        rotor.to_prim(),
-    ]
-    caliper_prims = [caliper.to_prim()]
-    return rotating_prims, caliper_prims
+    return [backing.to_prim(), rotor.to_prim()], [caliper.to_prim()]

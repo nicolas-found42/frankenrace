@@ -1,5 +1,7 @@
 # Improving MC3, GT4, and GT1 Car Model Quality Toward MCLA Fidelity
 
+This historical study predates the [original rim correction](original-rim-research.md). The current exporter retains each catalog car’s own rims.
+
 Research date: December 11, 2026
 
 ## Executive Recommendation

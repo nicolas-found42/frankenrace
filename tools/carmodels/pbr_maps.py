@@ -7,6 +7,8 @@ car texture atlases into crisp `FR3DCAR2` `[albedo, normal, orm]` triplets.
 
 from __future__ import annotations
 
+import math
+
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 BUCKET_FLAT = 0
@@ -84,6 +86,43 @@ def upscale_tile_2x(img: Image.Image, max_src_dim: int = 512) -> Image.Image:
     sr, sg, sb = rgb_up.crop(crop_box).split()
     sa = a_up.crop(crop_box)
     return Image.merge("RGBA", (sr, sg, sb, sa))
+
+
+def palette_face_tile(
+    image: Image.Image, uv: list[tuple[float, float]],
+    tiles: dict[tuple[int, ...], tuple[int, Image.Image]], source: int,
+) -> tuple[int | None, list[tuple[float, float]]]:
+    """Give the wheel its own padded detail tile, without altering the shared body sheet."""
+    if not uv:
+        return None, uv
+    w, h = image.size
+    xs, ys = zip(*uv)
+    x0, y0 = math.floor(min(xs) * w), math.floor(min(ys) * h)
+    x1, y1 = math.ceil(max(xs) * w), math.ceil(max(ys) * h)
+    if not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
+        return None, uv
+    key = (source, x0, y0, x1, y1)
+    if key not in tiles:
+        crop = image.crop((x0, y0, x1, y1))
+        # Filter straight RGB only after transparent pixels have borrowed
+        # edge color. Sharpen luminance separately from coverage.
+        alpha = crop.getchannel("A")
+        rgb = _bleed_rgb_into_transparent(crop.convert("RGB"), alpha)
+        size = (4 * crop.width, 4 * crop.height)
+        y, cb, cr = rgb.resize(size, Image.Resampling.LANCZOS).convert("YCbCr").split()
+        y = y.filter(ImageFilter.UnsharpMask(radius=2, percent=105, threshold=5))
+        tile = Image.merge("YCbCr", (y, cb, cr)).convert("RGB")
+        tile.putalpha(alpha.resize(size, Image.Resampling.BILINEAR))
+        # GLB images have nonnegative indices. Keep generated faces disjoint.
+        tiles[key] = (-1 - len(tiles), tile)
+    index, tile = tiles[key]
+
+    # Atlas rectangles already inset the outer texel centers.
+    def remap(value, offset, length):
+        return max(0.0, min(1.0, ((value - offset) * 4 - 0.5) / (length - 1)))
+
+    mapped = [(remap(u * w, x0, tile.width), remap(v * h, y0, tile.height)) for u, v in uv]
+    return index, mapped
 
 
 def synthesize_normal_and_orm(

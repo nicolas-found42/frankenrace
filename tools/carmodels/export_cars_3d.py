@@ -34,16 +34,17 @@ from typing import Any, Callable
 from PIL import Image
 
 from parametric_wheels import (
-    clamp_wheel_for_arch,
-    generate_wheel_assembly,
-    measure_wheel_bounds,
-    select_wheel_style,
+    fit_wheel,
+    inset_brakes,
+    profile_palette_wheel,
+    wheel_bounds,
 )
 from pbr_maps import (
     BUCKET_DETAIL,
     BUCKET_FLAT,
     BUCKET_PAINT,
     synthesize_normal_and_orm,
+    palette_face_tile,
     upscale_tile_2x,
 )
 from refine_geometry_blender import BLENDER_BIN, refine_bodies_batch
@@ -862,26 +863,12 @@ def _gt4_reflection_passes(gltf: dict, mesh: dict) -> set[int]:
     return {index for index, bounds in overlays.items() if bounds in opaque}
 
 
-def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
-    car_id = job["id"]
-    game = job.get("glb_game", job["game"])
-    is_viper = job.get("visual_donor_id", car_id) == "midnight-club-3-remix/mc3_vp_viper_03"
-    glb_path = pathlib.Path(job["glb"])
-    out_path = pathlib.Path(job["out"])
-    target_length_m = float(job["length_m"])
-    accent_hex = job["accent_hex"].lstrip("#")
-    accent_rgba = (
-        int(accent_hex[0:2], 16),
-        int(accent_hex[2:4], 16),
-        int(accent_hex[4:6], 16),
-        255,
-    ) if len(accent_hex) == 6 else (200, 36, 42, 255)
-
-    try:
-        gltf, bin_buf = read_glb(glb_path)
-    except Exception as e:
-        return {"id": car_id, "ok": False, "msg": f"read_glb: {e}"}
-
+def _read_primitives(
+    glb_path: pathlib.Path, game: str, accent_rgba: tuple[int, int, int, int],
+    is_viper: bool = False, wheels_only: bool = False,
+) -> tuple[list[tuple], dict[int, Image.Image]]:
+    """Decode one GLB into car-local coordinates before body placement."""
+    gltf, bin_buf = read_glb(glb_path)
     nodes = gltf.get("nodes", [])
     meshes = gltf.get("meshes", [])
     materials = gltf.get("materials", [])
@@ -966,7 +953,7 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             continue
         full_name = node_ancestors.get(ni, n.get("name", ""))
         node_bucket = classify_node(full_name)
-        if node_bucket is None:
+        if node_bucket is None or (wheels_only and node_bucket == 0):
             continue
 
         mesh = meshes[mi]
@@ -979,7 +966,7 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
                 continue
             mat_idx = (
                 _fr2_livery_material(prim, materials, texture_size)
-                if fr2 and node_bucket == 0 else prim.get("material")
+                if fr2 else prim.get("material")
             )
             mat = materials[mat_idx] if (mat_idx is not None and mat_idx < len(materials)) else {}
             mat_name = mat.get("name", "")
@@ -1025,6 +1012,8 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             if mat_res is None:
                 continue
             mat_kind, clearcoat = mat_res
+            if node_bucket != 0 and tex_ref is not None and img_idx is None:
+                raise ValueError(f"unreadable wheel texture {tex_ref} on {full_name}")
             # Preserve the normal glass path for clear lenses. Only suppress
             # masks that would otherwise be painted over their opaque backing.
             if prim_index in overlays and mat_kind == MAT_LIVERY:
@@ -1108,6 +1097,56 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
                 )
             raw_prims.append((nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
+    return raw_prims, decoded_imgs
+
+
+def _mount_original_wheels(
+    raw_prims: list[tuple], decoded_imgs: dict[int, Image.Image],
+    original: list[tuple], images: dict[int, Image.Image],
+) -> list[tuple]:
+    """Keep donor body coordinates, replacing each wheel and its image dependencies."""
+    body = [pr for pr in raw_prims if pr[0] == 0]
+    new_ids = {}
+    for node in range(1, 5):
+        target = [pr[1:] for pr in raw_prims if pr[0] == node]
+        source = [pr[1:] for pr in original if pr[0] == node]
+        if not source or not target:
+            raise ValueError(f"missing wheel {node} on source or body donor")
+        for pr in fit_wheel(source, target):
+            image = pr[6]
+            if image is not None:
+                if image not in new_ids:
+                    new_ids[image] = max(decoded_imgs, default=-1) + 1
+                    decoded_imgs[new_ids[image]] = images[image]
+                image = new_ids[image]
+            body.append((node, *pr[:6], image, pr[7]))
+    return body
+
+
+def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
+    car_id = job["id"]
+    game = job.get("glb_game", job["game"])
+    is_viper = job.get("visual_donor_id", car_id) == "midnight-club-3-remix/mc3_vp_viper_03"
+    glb_path = pathlib.Path(job["glb"])
+    out_path = pathlib.Path(job["out"])
+    target_length_m = float(job["length_m"])
+    accent_hex = job["accent_hex"].lstrip("#")
+    accent_rgba = (
+        int(accent_hex[0:2], 16),
+        int(accent_hex[2:4], 16),
+        int(accent_hex[4:6], 16),
+        255,
+    ) if len(accent_hex) == 6 else (200, 36, 42, 255)
+
+    try:
+        raw_prims, decoded_imgs = _read_primitives(glb_path, game, accent_rgba, is_viper)
+        wheel_path = pathlib.Path(job.get("wheel_glb", glb_path))
+        if wheel_path != glb_path:
+            original, images = _read_primitives(wheel_path, job["game"], accent_rgba, wheels_only=True)
+            raw_prims = _mount_original_wheels(raw_prims, decoded_imgs, original, images)
+    except Exception as e:
+        return {"id": car_id, "ok": False, "msg": f"load body and original wheels: {e}"}
+
     if not raw_prims:
         return {"id": car_id, "ok": False, "msg": "no geometry primitives found"}
 
@@ -1144,13 +1183,24 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
 
     # Upscale small legacy tiles (`<=512px`) with replicate-padded Lanczos, pack atlas,
     # and synthesize material-gated Normal & ORM maps (`FR3DCAR2`).
-    used_img_ids = {pr[7] for pr in raw_prims if pr[7] is not None}
-    used_imgs = {}
-    for k in used_img_ids:
+    # A GT1 wheel shares a palette page with body decals. Isolate its small
+    # UV footprint before filtering so its normals and mips stay independent.
+    face_tiles = {}
+    if job["game"] == "gran-turismo" and job.get("parametric_wheels", True):
+        for i, pr in enumerate(raw_prims):
+            if not pr[0] or pr[7] is None:
+                continue
+            tile, uv = palette_face_tile(decoded_imgs[pr[7]], pr[3], face_tiles, pr[7])
+            if tile is not None:
+                raw_prims[i] = (*pr[:3], uv, *pr[4:7], tile, pr[8])
+    used_img_ids = {pr[7] for pr in raw_prims if pr[7] is not None and pr[7] >= 0}
+    wheel_images = {pr[7] for pr in raw_prims if pr[0] != 0 and pr[7] is not None}
+    used_imgs = {index: im for index, im in face_tiles.values()}
+    for k in sorted(used_img_ids):
         if k not in decoded_imgs:
             continue
         im = decoded_imgs[k]
-        if game != "midnight-club-los-angeles":
+        if game != "midnight-club-los-angeles" or k in wheel_images:
             im = upscale_tile_2x(im, max_src_dim=512)
         used_imgs[k] = im
     atlas_img, uv_rects = pack_texture_atlas(used_imgs)
@@ -1171,6 +1221,8 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
             tile_buckets[img_idx] = tb
 
     normal_img, orm_img = (None, None)
+    if atlas_img is None and used_imgs:
+        return {"id": car_id, "ok": False, "msg": "texture atlas cannot fit original wheel and body tiles"}
     if atlas_img is not None:
         normal_img, orm_img = synthesize_normal_and_orm(atlas_img, tile_buckets, uv_rects)
 
@@ -1198,16 +1250,6 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
         "uv_rects": uv_rects,
         "node_buckets": node_buckets,
     }
-
-
-def _arch_surfaces(game: str, body: list[tuple]) -> list[tuple]:
-    # GT1 models cut wheel openings into the texture. Subdivision adds
-    # vertices inside these transparent regions and on the inset well liner.
-    # Neither surface is a physical fender edge. Trust the original tire size
-    # there, but continue to test any solid exterior geometry.
-    if game == "gran-turismo":
-        return [p for p in body if p[5] != MAT_TRIM and p[4][3] != 64]
-    return body
 
 
 def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = None) -> tuple[str, bool, str]:
@@ -1247,17 +1289,13 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
         elif game in ("gran-turismo-4", "midnight-club-3-remix", "ford-racing-2"):
             node_buckets[0] = _recompute_welded_body_normals(node_buckets[0], crease_deg=42.0)
 
-    # Re-center wheel nodes (1..=4) around their exact geometric axle center (`pivot`),
-    # optionally upgrading legacy non-MCLA 4-wheel cars with parametric 3D rims/tires/rotors & calipers (5..=8).
-    use_parametric_wheels = (
-        bool(job.get("parametric_wheels", True))
-        and game != "midnight-club-los-angeles"
-        and all(node_buckets[k] for k in (1, 2, 3, 4))
+    # The catalog car owns the wheel design even when its body comes from a twin.
+    wheel_game = job["game"]
+    refine_wheels = (
+        job.get("parametric_wheels", True)
+        and wheel_game in ("gran-turismo", "gran-turismo-4", "midnight-club-3-remix")
+        and all(node_buckets[k] for k in range(1, 5))
     )
-    car_name = str(job.get("name", ""))
-    car_year = job.get("year")
-    wheel_style = select_wheel_style(car_id, car_name, car_year)
-    arch_surfaces = _arch_surfaces(game, node_buckets[0])
 
     final_verts = bytearray()
     final_indices: list[int] = []
@@ -1342,23 +1380,22 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
             continue
         already_centered = False
         if node_id in (1, 2, 3, 4):
-            xs = [p[0] for pr in prims for p in pr[0]]
-            ys = [p[1] for pr in prims for p in pr[0]]
-            zs = [p[2] for pr in prims for p in pr[0]]
-            piv = (0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (min(zs) + max(zs)))
-            if use_parametric_wheels:
-                centered_raw = [
-                    ([(p[0] - piv[0], p[1] - piv[1], p[2] - piv[2]) for p in pr[0]], *pr[1:])
+            piv, raw_r, raw_w = wheel_bounds(prims)
+            if refine_wheels:
+                # Source wheels already have an axle and fitted diameter. Sampling
+                # arbitrary nearby body vertices also hits liners and brake parts.
+                prims = [
+                    ([(x - piv[0], y - piv[1], z - piv[2]) for x, y, z in pr[0]], *pr[1:])
                     for pr in prims
                 ]
-                raw_r, raw_w = measure_wheel_bounds(centered_raw)
-                safe_r, safe_w = clamp_wheel_for_arch(piv, raw_r, raw_w, arch_surfaces)
-                if safe_r < raw_r:
-                    piv = (piv[0], max(safe_r, piv[1] - (raw_r - safe_r)), piv[2])
-                prims, cal_prims = generate_wheel_assembly(node_id, safe_r, safe_w, wheel_style)
+                if wheel_game == "gran-turismo" and len(prims) == 1:
+                    prims = profile_palette_wheel(node_id, prims[0], raw_r, raw_w)
+                elif wheel_game in ("gran-turismo-4", "midnight-club-3-remix"):
+                    brakes, fixed = inset_brakes(node_id, prims, raw_r, raw_w)
+                    prims.extend(brakes)
+                    if fixed:
+                        caliper_nodes.append((node_id + 4, fixed, piv))
                 already_centered = True
-                if cal_prims:
-                    caliper_nodes.append((node_id + 4, cal_prims, piv))
         else:
             piv = (0.0, 0.0, 0.0)
 
@@ -1479,13 +1516,16 @@ def build_jobs(
         if not cm:
             continue
         donor_id = visual_donor_by_id.get(cid, cid)
-        cm_donor = cm_by_id.get(donor_id) or cm
+        original_glb = DEALERSHIP_DIR / cm["model"]["source"]["glb"]
+        if donor_id not in cm_by_id:
+            donor_id = cid
+        cm_donor = cm_by_id[donor_id]
         donor_glb = DEALERSHIP_DIR / cm_donor["model"]["source"]["glb"]
         if donor_glb.is_file():
             glb = donor_glb
             glb_game = cm_donor["game"]
         else:
-            glb = DEALERSHIP_DIR / cm["model"]["source"]["glb"]
+            glb = original_glb
             glb_game = c["game"]
         if not glb.is_file():
             continue
@@ -1500,6 +1540,7 @@ def build_jobs(
             "name": c.get("name", ""),
             "year": c.get("year"),
             "glb": str(glb),
+            "wheel_glb": str(original_glb),
             "out": str(out_p),
             "length_m": c.get("length_m", 4.4),
             "target_wheelbase_m": twin_wb_by_id.get(cid),
@@ -1515,7 +1556,7 @@ def main() -> None:
     ap.add_argument("--all", action="store_true", help="Export all 1,262 vehicles")
     ap.add_argument("--only", nargs="*", help="Specific car IDs to export")
     ap.add_argument("--twins", type=pathlib.Path, help="Optional canonical_twins.json for uniform wheelbase scaling")
-    ap.add_argument("--no-parametric-wheels", action="store_true", help="Keep original low-poly wheel geometry")
+    ap.add_argument("--no-parametric-wheels", action="store_true", help="Keep stock wheel geometry without tire profiling or added brakes")
     ap.add_argument("--no-refine-geometry", action="store_true", help="Skip Blender crease-weighted subdivision/bevel pass")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--force", action="store_true")
@@ -1565,6 +1606,8 @@ def main() -> None:
                 if (ok + fail) <= 16 or (ok + fail) % 200 == 0 or (ok + fail) == len(jobs):
                     print(f"  [{ok + fail:4d}/{len(jobs)}] {cid}: {msg}", flush=True)
     print(f"Exported {ok}/{len(jobs)} 3D cars ({fail} failed) in {time.time() - t0:.1f}s!")
+    if fail:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

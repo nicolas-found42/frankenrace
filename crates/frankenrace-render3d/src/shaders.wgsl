@@ -50,7 +50,7 @@ struct CarUniforms {
     model: mat4x4<f32>,
     accent: vec4<f32>,      // rgb = linear paint override, w = brake_heat (0..1)
     flags: vec4<f32>,       // x = headlamp_on, y = braking, z = reverse, w = use_texture (0=proc, 1=tex, 2=tex+paint_override)
-    custom: vec4<f32>,      // rgb = rim metallic tint, w = rim_override_mode (0=stock, 1=alloy_mat, 2=wheel_node_tex)
+    custom: vec4<f32>,      // rgb = rim metallic tint, w = rim mode (-1=stock wheel, 0=body, 1=alloy tint, 2=wheel tint)
 }
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
@@ -767,6 +767,7 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     }
 
     var albedo = pow(in.color.rgb, vec3<f32>(2.2));
+    let stock_wheel = car_u.custom.w < -0.5;
     var metallic = 0.1;
     var roughness = 0.30;
     var clearcoat = in.clearcoat;
@@ -834,15 +835,17 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             clearcoat = 0.25;
         }
         case 4u: { // Chrome / Exhaust Tips
-            albedo = vec3<f32>(0.88, 0.90, 0.94);
+            // Keep source metal tints on stock wheels. Exhaust chrome is separate.
+            albedo = select(vec3<f32>(0.88, 0.90, 0.94), albedo, stock_wheel);
             metallic = 0.96;
-            roughness = 0.07;
+            roughness = select(0.07, 0.11, stock_wheel);
             clearcoat = 0.5;
         }
         case 5u: { // Brushed Alloy Rim (with optional custom Garage rim finish)
-            albedo = select(vec3<f32>(0.74, 0.77, 0.82), car_u.custom.rgb, car_u.custom.w > 0.5);
+            let alloy = select(vec3<f32>(0.74, 0.77, 0.82), albedo, stock_wheel);
+            albedo = select(alloy, car_u.custom.rgb, car_u.custom.w > 0.5);
             metallic = 0.90;
-            roughness = 0.17;
+            roughness = select(0.17, 0.20, stock_wheel);
             clearcoat = 0.55;
         }
         case 6u: { // Vented Brake Disc Rotor (glows hot orange-red under braking!)
@@ -899,6 +902,18 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
                 metallic = clamp(metallic + orm_s.b * 0.35, 0.0, 0.96);
             }
         }
+    }
+
+    // Textured rim faces are often pre-lit. Preserve the baked hue and shadow
+    // pattern, and let bright metal respond to the environment independently
+    // of the dark tire and painted openings on the same atlas tile.
+    if (stock_wheel && in.mat_kind == 11u && in.clearcoat >= 0.4) {
+        let bright = max(albedo.r, max(albedo.g, albedo.b));
+        let metal_mask = smoothstep(0.012, 0.12, bright);
+        albedo *= 1.0 + (0.85 + 1.65 * (1.0 - smoothstep(0.035, 0.26, bright))) * metal_mask * (1.0 - bright);
+        metallic = mix(0.02, 0.48, metal_mask);
+        roughness = mix(0.81, 0.28, metal_mask);
+        clearcoat = 0.32 * metal_mask;
     }
 
     // Distance-faded local-space metallic flake perturbation on base paint layer while clearcoat stays smooth

@@ -1,5 +1,7 @@
 # Car model fidelity and fleet visual review
 
+This historical study predates the [original rim correction](original-rim-research.md). The current exporter retains each catalog car’s own rims.
+
 Research conducted on 2026-12-11. This extends the [earlier car model research](car-model-quality-research.md) and uses the local deep blind audit (`reports/deep_jev_audit_report.md`) as the quality reference. The recommendations are based on upstream source and the current exporter and shader. The local experiments below distinguish the changes tested from proposals for future trials.
 
 ## Fleet outcome

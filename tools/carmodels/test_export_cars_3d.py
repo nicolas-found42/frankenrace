@@ -16,13 +16,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image, ImageDraw
 
 from export_cars_3d import (
+    prepare_car_data,
     MAT_GLASS,
     MAT_LIVERY,
     MAT_PAINT,
     MAT_TRIM,
     REPO_ROOT,
     _fr2_livery_material,
-    _arch_surfaces,
+    _mount_original_wheels,
     _clamp_projected_uvs,
     _gt4_reflection_passes,
     _recompute_welded_body_normals,
@@ -37,11 +38,12 @@ from export_cars_3d import (
 from parametric_wheels import (
     MAT_CALIPER,
     MAT_ROTOR,
-    clamp_wheel_for_arch,
-    generate_wheel_assembly,
-    select_wheel_style,
+    MAT_RUBBER,
+    inset_brakes,
+    profile_palette_wheel,
+    wheel_bounds,
 )
-from pbr_maps import BUCKET_DETAIL, BUCKET_FLAT, BUCKET_PAINT, synthesize_normal_and_orm, upscale_tile_2x
+from pbr_maps import BUCKET_DETAIL, BUCKET_FLAT, BUCKET_PAINT, palette_face_tile, synthesize_normal_and_orm, upscale_tile_2x
 from refine_geometry_blender import BLENDER_BIN, refine_bodies_batch
 
 
@@ -308,61 +310,105 @@ class TestAtlasAndWelding(unittest.TestCase):
                     self.assertGreater(cross[1], 0)
 
 
-class TestParametricWheels(unittest.TestCase):
-    def test_wheel_profile_faces_out_and_rotor_marks_spin_with_it(self):
-        for node, sign in [(1, -1), (2, 1)]:
-            rotating, fixed = generate_wheel_assembly(node, 0.33, 0.24, "jdm_6")
-            tire, lip, backing, spokes, _, rotor = rotating
-            for (x, y, z), (nx, ny, nz) in zip(tire[0], tire[1]):
-                if abs(z) < 0.001:
-                    self.assertGreater(nx * x + ny * y, 0.32)
-            exposed = max(range(len(lip[0])), key=lambda i: sign * lip[0][i][2])
-            self.assertGreater(sign * lip[1][exposed][2], 0)
-            self.assertTrue(any(z * sign > 0 for x, y, z in backing[0]))
-            self.assertGreater(len(spokes[0]), 6 * 4 * 4)
-            self.assertEqual(rotor[5], MAT_ROTOR)
-            self.assertEqual([pr[5] for pr in fixed], [MAT_CALIPER])
+class TestOriginalWheels(unittest.TestCase):
+    @staticmethod
+    def wheel(node, texture=0, radius=0.3, width=0.2):
+        # Unequal spoke holes, per-axle UVs and tint make incorrect swaps visible.
+        side = -1 if node in (1, 3) else 1
+        points = [(-radius, 0, 0), (radius, 0, 0), (0, radius, 0), (0, -radius, 0),
+                  (0.07, 0.02, side * width / 2), (0, 0, -side * width / 2)]
+        return (points, [(0, 0, side)] * 6, [(node / 8, i / 8) for i in range(6)],
+                [0, 1, 4, 1, 2, 4, 2, 3, 5], (100, 60, 20 + node, 255), MAT_LIVERY, texture, 0.45)
 
+    def test_four_original_wheels_fit_donor_but_keep_topology_and_maps(self):
+        body = (0, *self.wheel(1))
+        original = [(n, *self.wheel(n)) for n in range(1, 5)]
+        donor = [body]
+        for n in range(1, 5):
+            points, *attrs = self.wheel(n, radius=0.36, width=0.16)
+            placed = [(x + n, y + 0.36, z - 0.8) for x, y, z in points]
+            donor.append((n, placed, *attrs))
+        images = {0: Image.new("RGBA", (4, 4), "red")}
+        source = {0: Image.new("RGBA", (8, 8), "gold")}
+        mounted = _mount_original_wheels(donor, images, original, source)
+        self.assertIs(mounted[0], body)
+        self.assertEqual(images[0].size, (4, 4))
+        self.assertEqual(len(images), 2)
+        for expected, actual in zip(original, mounted[1:], strict=True):
+            self.assertEqual(actual[0], expected[0])
+            self.assertEqual(actual[3:7], expected[3:7])
+            self.assertIs(images[actual[7]], source[0])
+            center, radius, width = wheel_bounds([actual[1:]])
+            for a, b in zip(center, (expected[0], 0.36, -0.8)):
+                self.assertAlmostEqual(a, b)
+            self.assertAlmostEqual(radius, 0.36)
+            self.assertAlmostEqual(width, 0.16)
+            self.assertAlmostEqual(actual[1][4][0] - expected[0], 0.07 * 1.2)
+        with self.assertRaisesRegex(ValueError, "missing wheel 4"):
+            _mount_original_wheels(donor, images, original[:-1], source)
 
-    def test_all_six_styles_centered_round_and_emit_calipers(self):
-        styles = ("jdm_6", "split_y_10", "classic_5", "mesh_12", "muscle_5", "vintage_dish")
-        for st in styles:
-            for nid in (1, 2, 3, 4):
-                rot, cal = generate_wheel_assembly(nid, 0.33, 0.24, st)
-                self.assertGreater(len(rot), 4)
-                self.assertEqual(len(cal), 1)
-                self.assertEqual(cal[0][5], MAT_CALIPER)
-                self.assertTrue(any(pr[5] == MAT_ROTOR for pr in rot))
-                xs = [p[0] for pr in rot for p in pr[0]]
-                ys = [p[1] for pr in rot for p in pr[0]]
-                zs = [p[2] for pr in rot for p in pr[0]]
-                self.assertAlmostEqual(max(xs) - min(xs), 0.66, places=2)
-                self.assertAlmostEqual(max(ys) - min(ys), 0.66, places=2)
-                self.assertAlmostEqual(max(zs) - min(zs), 0.24, places=2)
+    def test_missing_catalog_wheels_cannot_silently_publish_donor_rims(self):
+        job = {
+            "id": "gran-turismo/source", "game": "gran-turismo",
+            "glb": "donor.glb", "glb_game": "gran-turismo-4",
+            "wheel_glb": "original.glb", "out": "unused.fr3d",
+            "length_m": 4.0, "accent_hex": "#224466",
+        }
+        with patch("export_cars_3d._read_primitives", side_effect=[([], {}), FileNotFoundError("original.glb")]):
+            prep = prepare_car_data(job)
+        self.assertFalse(prep["ok"])
+        self.assertIn("original.glb", prep["msg"])
 
-    def test_gt1_masked_sheet_and_well_backing_do_not_reduce_tire_radius(self):
-        def panel(kind, alpha):
-            points = [(0.28, 0.08, 0), (0.0, 0.28, 0), (-0.28, 0.08, 0)]
-            return (points, [], [], [0, 1, 2], (255, 255, 255, alpha), kind, None, 0.5)
+    def test_inset_brakes_leave_native_face_and_require_clearance(self):
+        for n in (1, 2, 3, 4):
+            side = -1 if n in (1, 3) else 1
+            source = self.wheel(n)
+            rotating, fixed = inset_brakes(n, [source], 0.3, 0.2)
+            self.assertEqual(rotating[-1][5], MAT_ROTOR)
+            self.assertEqual([p[5] for p in fixed], [MAT_CALIPER])
+            self.assertLess(max(side * v[2] for p in rotating + fixed for v in p[0]), 0.1)
+            self.assertEqual(inset_brakes(n, [source, *rotating], 0.3, 0.2), ([], []))
+            self.assertEqual(inset_brakes(n, [source], 0.3, 0.06), ([], []))
 
-        body = [panel(MAT_LIVERY, 64), panel(MAT_TRIM, 255)]
-        raw = (0.33, 0.20)
-        pivot = (0, 0, 0)
-        self.assertEqual(clamp_wheel_for_arch(pivot, *raw, _arch_surfaces("gran-turismo", body)), raw)
-        self.assertLess(clamp_wheel_for_arch(pivot, *raw, _arch_surfaces("gran-turismo-4", body))[0], raw[0])
-        body.append(panel(MAT_LIVERY, 255))
-        self.assertEqual(_arch_surfaces("gran-turismo", body), body[-1:])
+    def test_profile_preserves_mirrored_hub_and_outer_uv_on_both_sides(self):
+        for n in (1, 2, 3, 4):
+            side = -1 if n in (1, 3) else 1
+            angles = [i * math.tau / 16 for i in range(16)]
+            points = [(math.cos(a), math.sin(a), side * 0.1) for a in angles] + [(0, 0, side * 0.1)]
+            uv = [(0.4 + side * x * 0.2, 0.5 - y * 0.3) for x, y, _ in points]
+            indices = [v for i in range(16) for v in (16, i, (i + 1) % 16)]
+            source = (points, [], uv, indices, (255, 255, 255, 64), MAT_LIVERY, 13, 0.45)
+            face, tread = profile_palette_wheel(n, source, 1, 0.2)
+            self.assertEqual(face[4:], source[4:])
+            self.assertEqual(tread[5], MAT_RUBBER)
+            self.assertIn(uv[-1], face[2])
+            self.assertGreater(len(face[3]), len(indices))
+            for (x, y, z), (u, v), normal in zip(face[0], face[2], face[1], strict=True):
+                self.assertAlmostEqual(u, 0.4 + side * x * 0.2, delta=0.005)
+                self.assertAlmostEqual(v, 0.5 - y * 0.3, delta=0.007)
+                self.assertGreater(normal[2] * side, 0)
+            self.assertAlmostEqual(wheel_bounds([face, tread])[1], 1)
+            self.assertAlmostEqual(wheel_bounds([face, tread])[2], 0.2)
 
-    def test_arch_clearance_clamps_oversized_wheel(self):
-        # Body fender vertices at radius 0.30 around pivot (1.3, 0.33, -0.75) should clamp 0.34 down
-        body_pts = [(1.3 + 0.30 * c, 0.33 + 0.30 * s, -0.75) for c, s in ((0.0, 1.0), (0.7, 0.7), (-0.7, 0.7), (0.5, 0.86))]
-        body_prims = [(body_pts, [(0, 1, 0)] * len(body_pts), [(0, 0)] * len(body_pts), [0, 1, 2], (255, 255, 255, 255), MAT_LIVERY, None, 0.8)]
-        safe_r, _safe_w = clamp_wheel_for_arch((1.3, 0.33, -0.75), 0.34, 0.22, body_prims)
-        self.assertLess(safe_r, 0.30)
+    def test_unknown_topology_is_never_replaced_with_a_preset(self):
+        for node in range(1, 5):
+            original = self.wheel(node)
+            self.assertEqual(profile_palette_wheel(node, original, 0.3, 0.2), [original])
 
-    def test_style_selection_deterministic(self):
-        self.assertEqual(select_wheel_style("gran-turismo-4/gt4_niss0046", "Skyline GT-R", 1999), "jdm_6")
-        self.assertEqual(select_wheel_style("gran-turismo-4/gt4_chev0003", "Chevelle SS", 1970), "muscle_5")
+    def test_palette_face_isolated_from_adjacent_body_pixels_and_reused(self):
+        page = Image.new("RGBA", (16, 16), "lime")
+        page.paste((210, 80, 20, 255), (2, 4, 10, 12))
+        uv = [(2.5 / 16, 4.5 / 16), (9.5 / 16, 11.5 / 16)]
+        tiles = {}
+        index, normalized = palette_face_tile(page, uv, tiles, 3)
+        self.assertEqual(palette_face_tile(page, uv, tiles, 3), (index, normalized))
+        self.assertEqual(len(tiles), 1)
+        self.assertLess(index, 0)
+        tile = next(iter(tiles.values()))[1]
+        self.assertEqual(tile.size, (32, 32))
+        self.assertLess(tile.getchannel("G").getextrema()[1], 85)
+        self.assertAlmostEqual(normalized[0][0], 1.5 / 31)
+        self.assertIsNone(palette_face_tile(page, [(-0.5, 0.5)], tiles, 3)[0])
 
 
 class TestBlenderRefinement(unittest.TestCase):
@@ -532,12 +578,15 @@ class TestCanonicalTwinDonors(unittest.TestCase):
         self.assertEqual(j_r34["glb_game"], "midnight-club-los-angeles")
         self.assertEqual(j_r34["visual_donor_id"], "midnight-club-los-angeles/mcla_vp_nsn_skyline_99")
         self.assertIsNotNone(j_r34["target_wheelbase_m"])
+        self.assertEqual(Path(j_r34["wheel_glb"]).name, "gt4_niss0046.glb")
+        self.assertNotEqual(j_r34["wheel_glb"], j_r34["glb"])
         # GT1 NSX borrows GT4 Acura NSX donor
         j_nsx = jobs["gran-turismo/gt_simulation_hnsxn"]
         self.assertEqual(j_nsx["glb_game"], "gran-turismo-4")
         # Special anniversary GT1 Camaro keeps its native GLB (livery_compatible=False)
         j_c30 = jobs["gran-turismo/gt_simulation_c_30n"]
         self.assertEqual(j_c30["glb_game"], "gran-turismo")
+        self.assertEqual(j_c30["wheel_glb"], j_c30["glb"])
         self.assertEqual(j_c30["visual_donor_id"], "gran-turismo/gt_simulation_c_30n")
 
 
@@ -653,6 +702,10 @@ class TestPbrMapsAndTangents(unittest.TestCase):
                 nodes[nid] = (fi, nic, (px, py, pz))
             if 0 not in nodes or nodes[0][1] == 0:
                 failures.append(f"{slug}: missing body node 0")
+            for caliper in range(5, 9):
+                if caliper in nodes:
+                    if caliper - 4 not in nodes or nodes[caliper][2] != nodes[caliper - 4][2]:
+                        failures.append(f"{slug}: unmatched caliper {caliper}")
             # Sample boundary + wheel pivot vertices to confirm finite coordinates, normals & tangents
             step = max(1, vc // 32)
             for vi in range(0, vc, step):

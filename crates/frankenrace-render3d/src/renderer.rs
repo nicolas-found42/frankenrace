@@ -2409,6 +2409,8 @@ impl Renderer3d {
                         rgb[2],
                         if is_wheel_node && has_tex { 2.0 } else { 1.0 },
                     ]
+                } else if is_wheel_node {
+                    [0.0, 0.0, 0.0, -1.0]
                 } else {
                     [0.0; 4]
                 };
