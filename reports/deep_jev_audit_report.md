@@ -12,6 +12,35 @@
 
 ## Current GT4 results
 
+**730 GT4 models average 84.03 against 36 matched real-car panels and 80.24 against the 585 individual photographs.** Compared with the original GT4 fleet, 534 improved, 194 declined and two tied. The full 1,248-car fleet averages **80.80** and **77.03**, respectively. No car reached 100. These figures include the four passes below and exclude the independent GT1 experiment.
+
+### Doors in driving position
+
+After the axle pass, the Suzuki GSX-R/4 was among the lowest 22. Checking all 730 sets of packed wheel pivots revealed another large lateral offset on the Toyota Sera. Their static source models had an open door on one side. The exporter centered each car using its widest points, so the open door also shifted the entire chassis relative to its driving line.
+
+I fitted a rigid transform to corresponding points on the opposite closed side, rotating the original door and its normals before centering. The Suzuki swings horizontally. The Sera also needs vertical rotation. I omitted the Sera’s extended supports and a translucent black shadow that rendered as an opaque patch. Both corrections require the exact source file and leave the wheel-only import path alone.
+
+| [Two fresh ratings](gt4-door-ratings.csv) | Matched panels | Individual photos | Visible criteria |
+| --- | ---: | ---: | ---: |
+| Suzuki GSX-R/4 | 77.41 → 82.26 | 74.38 → 79.29 | 20 |
+| Toyota Sera | 83.76 → 78.08 | 79.96 → 74.20 | 28 |
+
+The original lowest 22 for this pass moved from 75.58 to 75.80. Across the two corrected vehicles the mean fell by 0.42 points. On criteria visible in both versions the changes were +4.67 and −4.74. In both row orders Jev preferred both corrected exteriors for continuity, shape and overall appearance. Additional views from four angles favored door fit on both cars. Those views tied on overall appearance for the Suzuki and favored the revised Toyota. The Sera still has a weak pillar edge. The independent comparisons do not enter the score.
+
+All eight wheels kept their original texture blocks, normals, tangents, UVs and materials. Local vertex differences stayed below 0.000001 m. The chassis and wheel pivots moved together by 364 mm on the Suzuki and 164 mm on the Sera. A second export reproduced both archives and the two four-view sheets byte for byte.
+
+Replay the current fleet in capture order.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py \
+  --updates reports/gt4-material-ratings.csv \
+  --updates reports/gt4-wheel-ratings.csv \
+  --updates reports/gt4-axle-ratings.csv \
+  --updates reports/gt4-door-ratings.csv
+```
+
+### Front axle placement
+
 **[Axle corrections 9d2b1f3](https://github.com/nicolas-found42/frankenrace/commit/9d2b1f327056cfce5c9a336378aa71b0d237941d) · [Three fresh ratings and paired comparisons](gt4-axle-ratings.csv)**
 
 After all three passes, **GT4 averages 84.03** against the matched panels and **80.24** across the 585 photographs. Against the original 730 GT4 entries, 534 rose, 194 fell and two tied. The full eligible fleet averages **80.80** and **77.04** respectively. No entry reached 100. The following stage reports preserve intermediate results.
@@ -30,14 +59,7 @@ Reranking after the wheel pass exposed three placement errors among the bottom f
 
 The corrections require the reviewed GLB hashes. Comparing packed triangles confirmed unchanged rim shape, normals, UVs, color, material data and texture blocks. The Benz still has four simulation slots. Its empty left-front draw range avoids drawing the duplicate tire, and the right-front transform drives both original faces together. The change is visual only. The static captures do not verify suspension travel under load.
 
-Replay the current fleet in capture order.
-
-```sh
-python3 tools/carmodels/car_photo_audit.py \
-  --updates reports/gt4-material-ratings.csv \
-  --updates reports/gt4-wheel-ratings.csv \
-  --updates reports/gt4-axle-ratings.csv
-```
+I also captured 24 frames with braking and steering inputs or autodrive at Dijon. Jev preferred the corrected Benz and Tank Car for attachment, fewer floating parts and overall appearance in both orders. The Daimler attachment comparison changed with row order and the other two questions tied. These sampled frames cannot establish continuous suspension contact.
 
 ## GT4 wheel review
 

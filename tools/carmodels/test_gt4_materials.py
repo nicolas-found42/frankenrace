@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import math
 import struct
 import tempfile
 import unittest
@@ -135,6 +136,73 @@ class GT4MaterialTests(unittest.TestCase):
             self.assertEqual(restored, original[:3])
             self.assertTrue(atlas)
             self.assertEqual(packed, atlas)
+
+
+class GT4DoorTests(unittest.TestCase):
+    def test_only_exact_body_uses_pose_even_with_shared_wheel_mesh(self):
+        name = "body/set0/tex1/mat1/MASK/paint0"
+        data = sample_glb([name])
+        doors = export.gt4_doors
+        pose = doors._SUZUKI._replace(ranges={0: (0, 3)})
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            doors._REVISIONS, {"test": (hashlib.sha256(data).hexdigest(), pose)}
+        ):
+            path = Path(tmp) / "test.glb"
+            path.write_bytes(data)
+            self.assertIsNone(doors.reviewed_pose("test", data + b"!"))
+            self.assertIsNone(doors.reviewed_pose("other", data))
+            args = (path, "gran-turismo-4", (255, 255, 255, 255))
+            body, wheel = export._read_primitives(*args)[0]
+            self.assertNotEqual(body[1], wheel[1])
+            self.assertEqual(export._read_primitives(*args, wheels_only=True)[0], [wheel])
+
+    def test_door_moves_rigidly_with_normals_and_preserves_other_vertices(self):
+        doors = export.gt4_doors
+        for pose in (doors._SUZUKI, doors._SERA):
+            for primitive, (start, end) in pose.ranges.items():
+                points = [(0.0, 0.0, 0.0)] * start + [(0.5, 0.6, 0.8)] * (end - start + 1)
+                points[start + 1] = (1.5, 0.6, 0.8)
+                normals = [(1.0, 0.0, 0.0)] * len(points)
+                before = points.copy()
+                indices = [start, start + 1, start + 2]
+                doors.close_door(pose, primitive, points, normals, indices)
+                self.assertEqual(points[:start] + points[end:], before[:start] + before[end:])
+                self.assertNotEqual(points[start], before[start])
+                self.assertAlmostEqual(math.dist(points[start], points[start + 1]), 1.0)
+                for axis in range(3):
+                    self.assertAlmostEqual(points[start + 1][axis] - points[start][axis], normals[start][axis])
+                self.assertEqual(indices, [start, start + 1, start + 2])
+
+    def test_suzuki_closed_landmark_and_shared_triangle_guard(self):
+        doors = export.gt4_doors
+        points = [(0.616, 0.6546, 0.8111)] * 6
+        normals = [(0.0, 1.0, 0.0)] * 6
+        doors.close_door(doors._SUZUKI, 31, points, normals, [0, 1, 2])
+        self.assertLess(math.dist(points[0], (0.6424, 0.6546, 0.7403)), 0.0002)
+        with self.assertRaisesRegex(ValueError, "cuts across"):
+            doors.close_door(doors._SUZUKI, 32, points, normals, [0, 1, 4])
+
+    def test_sera_landmarks_match_opposite_side_within_a_millimetre(self):
+        doors = export.gt4_doors
+        # Mesh positions before closure and corresponding opposite landmarks
+        # reflected about the car's longitudinal plane, in local metres.
+        for primitive, vertex, source, target in [
+            (30, 66, (-0.1720751, 1.748152, 0.6891854), (-0.6325995, 0.8891636, 0.6337482)),
+            (50, 28, (0.8289625, 0.6301928, 0.7792116), (0.8306237, 0.5742002, 0.774424)),
+            (87, 6, (-0.1292942, 1.658211, 0.8975486), (-0.5741849, 0.6957275, 0.7455447)),
+        ]:
+            points = [source] * 100
+            doors.close_door(doors._SERA, primitive, points, [(0, 1, 0)] * 100, [])
+            self.assertLess(math.dist(points[vertex], target), 0.001)
+
+    def test_only_sera_suppresses_extended_supports_and_shadow(self):
+        doors = export.gt4_doors
+        for primitive in (54, 55, 92):
+            indices = [0, 1, 2]
+            doors.close_door(doors._SUZUKI, primitive, [], [], indices)
+            self.assertEqual(indices, [0, 1, 2])
+            doors.close_door(doors._SERA, primitive, [], [], indices)
+            self.assertEqual(indices, [])
 
 
 class GT4AxleTests(unittest.TestCase):

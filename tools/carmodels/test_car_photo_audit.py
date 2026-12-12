@@ -117,6 +117,13 @@ class PhotoAuditTests(unittest.TestCase):
             self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
         final, _ = audit.rerank(current, axles, keys, target)
         self.assertEqual(len(audit.verified_scores(final, keys, target, full)), 1248)
+        doors = audit.read_csv(audit.REPORTS / "gt4-door-ratings.csv")
+        self.assertEqual(len(doors), 2)
+        for row in doors:
+            self.assertEqual(row["before_archive_sha256"], previous[row["car_id"]]["archive_sha256"])
+            self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
+        closed, _ = audit.rerank(final, doors, keys, target)
+        self.assertEqual(len(audit.verified_scores(closed, keys, target, full)), 1248)
 
     def test_rerank_keeps_untouched_cars_and_compares_like_for_like(self):
         row = dict(car_id="a", photo=25, a=1, b=0, visible_a=1, visible_b=1)
