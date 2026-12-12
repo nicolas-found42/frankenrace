@@ -135,3 +135,56 @@ class GT4MaterialTests(unittest.TestCase):
             self.assertEqual(restored, original[:3])
             self.assertTrue(atlas)
             self.assertEqual(packed, atlas)
+
+
+class GT4AxleTests(unittest.TestCase):
+    def test_mesh_guard_rejects_file_drift_and_renames(self):
+        data = b"reviewed"
+        with patch.dict(export.gt4_axles._REVISIONS, {"sample": hashlib.sha256(data).hexdigest()}):
+            self.assertEqual(export.gt4_axles.reviewed_mesh("sample", data), "sample")
+            self.assertIsNone(export.gt4_axles.reviewed_mesh("sample", data + b"!"))
+            self.assertIsNone(export.gt4_axles.reviewed_mesh("other", data))
+
+    def test_benz_both_rim_faces_steer_with_the_same_single_tire(self):
+        for side, node in [(-1, 1), (1, 2)]:
+            for tire in (False, True):
+                points = [(0.725, y, side * (0.6995 + z)) for y, z in [(0, 0), (0.1, 0.02), (-0.1, 0.02)]]
+                indices = [2, 0, 1]
+                actual = export.gt4_axles.place_axle("benz0001", 0, node, tire, points, [], [], indices)
+                self.assertAlmostEqual(points[0][2], 0.0)
+                self.assertAlmostEqual(points[1][2], side * 0.02)
+                if tire and node == 1:
+                    self.assertEqual(indices, [])
+                else:
+                    self.assertEqual(actual, 2)
+                    self.assertEqual(indices, [2, 0, 1])
+
+    def test_daimler_centres_beam_and_moves_faces_onto_opposite_shoulders(self):
+        beam = [(0.65, 0, 0.04), (0.65, 0, 1.17)] * 4 + [(0, 0, 0.5)]
+        export.gt4_axles.place_axle("dmlr0001", 72, 0, False, beam, [], [], [])
+        self.assertAlmostEqual(beam[0][2], -0.565)
+        self.assertAlmostEqual(beam[1][2], 0.565)
+        for side, node in [(-1, 1), (1, 2)]:
+            rim = [(0.65, 0, side * z) for z in (-0.05, 0.095)]
+            tire = [(0.65, 0, 0)]
+            for part in (rim, tire):
+                export.gt4_axles.place_axle("dmlr0001", 0, node, part is tire, part, [], [], [])
+            self.assertAlmostEqual(tire[0][2], side * 0.582)
+            for x, y, z in rim:
+                self.assertLess(abs(z - tire[0][2]), 0.026)
+            rear = rim.copy()
+            export.gt4_axles.place_axle("dmlr0001", 0, node + 2, False, rear, [], [], [])
+            self.assertEqual(rear, rim)
+
+    def test_tank_beam_and_strip_can_share_a_material(self):
+        points = [(0, 0, 1.0325)] * 37
+        normals, uv = list(range(37)), list(range(37))
+        indices = [0, 1, 2, 8, 9, 10, 36, 35, 34]
+        export.gt4_axles.place_axle("jay_0001", 2, 0, False, points, normals, uv, indices)
+        self.assertEqual(points[:26], [(2.425, 0.29915, 0.0)] * 26)
+        self.assertEqual(points[26:], [(0, 0, 1.0325)] * 3)
+        self.assertEqual(indices, [0, 1, 2, 28, 27, 26])
+        self.assertEqual(normals, list(range(8, 37)))
+        self.assertEqual(uv, normals)
+        with self.assertRaisesRegex(ValueError, "cuts across"):
+            export.gt4_axles.place_axle("jay_0001", 45, 0, False, points, normals, uv, [19, 20, 21])

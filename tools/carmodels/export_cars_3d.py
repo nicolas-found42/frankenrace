@@ -35,6 +35,7 @@ from typing import Any, Callable
 
 from PIL import Image
 
+import gt4_axles
 from parametric_wheels import (
     align_gt4_wheel_normals,
     fit_wheel,
@@ -891,6 +892,7 @@ def _read_primitives(
     raw = glb_path.read_bytes()
     gltf, bin_buf = _decode_glb(glb_path, raw)
     passes = _gt4_passes(glb_path, raw) if game == "gran-turismo-4" else {}
+    axle = gt4_axles.reviewed_mesh(glb_path.stem, raw) if game == "gran-turismo-4" and not wheels_only else None
     del raw
     nodes = gltf.get("nodes", [])
     meshes = gltf.get("meshes", [])
@@ -1128,6 +1130,10 @@ def _read_primitives(
             # On the two reviewed rims the mask obscures the shaded spoke mesh.
             if (nb == 0 and layer == "reflection") or (nb != 0 and layer == "rim_mask"):
                 idx_raw = []
+            if axle:
+                nb = gt4_axles.place_axle(
+                    axle, prim_index, nb, mat_name.startswith("tire_"), w_pos, w_nrm, w_uv, idx_raw,
+                )
             raw_prims.append((nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
     return raw_prims, decoded_imgs
