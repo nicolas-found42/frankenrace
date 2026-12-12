@@ -349,6 +349,14 @@ class TestOriginalWheels(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing wheel 4"):
             _mount_original_wheels(donor, images, original[:-1], source)
 
+    def test_original_wheel_swap_preserves_the_body_windscreen(self):
+        body, pane = (0, *self.wheel(1)), (10, *self.wheel(1))
+        wheels = [(n, *self.wheel(n)) for n in range(1, 5)]
+        images = {0: Image.new("RGBA", (4, 4), "red")}
+        mounted = _mount_original_wheels([body, *wheels, pane], images, wheels, images.copy())
+        self.assertIs(mounted[1], pane)
+        self.assertEqual([p[0] for p in mounted], [0, 10, 1, 2, 3, 4])
+
     def test_missing_catalog_wheels_cannot_silently_publish_donor_rims(self):
         job = {
             "id": "gran-turismo/source", "game": "gran-turismo",

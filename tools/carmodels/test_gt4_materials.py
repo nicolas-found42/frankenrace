@@ -50,6 +50,8 @@ def sample_glb(names):
 class GT4MaterialTests(unittest.TestCase):
     def test_manifest_only_targets_known_pass_types(self):
         patterns = {
+            "windscreen": r"body/set0/tex\d+/mat\d+/OPAQUE/paint0$",
+            "windscreen_reflection": r"body/set0/tex\d+/mat-1\+vc/BLEND/paint0$",
             "body_texture": r"body/set0/tex\d+/mat1/MASK/paint0$",
             "lens": r"body/set\d+/tex\d+/mat\d+/OPAQUE/paint0$",
             "reflection": r"body/set\d+/tex\d+/mat-1/BLEND/paint0$",
@@ -102,6 +104,41 @@ class GT4MaterialTests(unittest.TestCase):
             self.assertEqual(export._gt4_passes(Path("other.glb"), data), {})
             path.write_bytes(data.replace(b"tex3", b"tex4"))
             self.assertEqual(layers(), original * 2)
+
+    def test_windscreen_range_requires_exact_body_and_preserves_wheel_draw(self):
+        pane = "body/set0/tex1/mat6/OPAQUE/paint0"
+        overlay = "body/set0/tex2/mat-1/BLEND/paint0"
+        body = "body/set0/tex3/mat6/OPAQUE/paint0"
+        data = sample_glb([pane, overlay, body])
+        entry = {"sha256": hashlib.sha256(data).hexdigest(),
+                 "materials": {pane: "windscreen", overlay: "windscreen_reflection"}}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            export, "_gt4_materials", return_value={"test": entry}
+        ):
+            path = Path(tmp) / "test.glb"
+            path.write_bytes(data)
+            out = path.with_suffix(".fr3d")
+            job = dict(id="test", game="gran-turismo-4", glb=path,
+                       out=out, length_m=4, accent_hex="#ffffff")
+            _, ok, reason = export.export_one_car(job)
+            self.assertTrue(ok, reason)
+            raw = out.read_bytes()
+            vertices, indices, nodes = struct.unpack_from("<3I", raw, 8)
+            start = 24 + 64 * vertices
+            offset = start + 4 * indices
+            ranges = {n: (first, count) for n, first, count, *_ in
+                      struct.iter_unpack("<3I3f", raw[offset:offset + 24 * nodes])}
+            self.assertEqual({n: count for n, (_, count) in ranges.items()}, {0: 3, 1: 9, 10: 3})
+            first, count = ranges[10]
+            for vertex in struct.unpack_from(f"<{count}I", raw, start + first * 4):
+                self.assertEqual(struct.unpack_from("<BII", raw, 24 + vertex * 64 + 35),
+                                 (64, export.MAT_LIVERY, 0))
+            wheels, _ = export._read_primitives(path, job["game"], (0, 0, 0, 255), wheels_only=True)
+            self.assertEqual([p[0] for p in wheels], [1, 1, 1])
+            path.write_bytes(data.replace(b"tex3", b"tex4"))
+            stale, _ = export._read_primitives(path, job["game"], (0, 0, 0, 255))
+            self.assertEqual([p[0] for p in stale], [0, 0, 0, 1, 1, 1])
+            self.assertTrue(all(p[4] for p in stale))
 
     def test_mask_keeps_wheel_bounds_and_atlas_but_emits_no_triangles(self):
         face = "wheel_front/set0/tex0/mat0/OPAQUE/paint0"
