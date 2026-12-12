@@ -1,0 +1,348 @@
+# Deep Jev audit of car models
+
+**12 December 2026 · Expanded rubric · [Merged build 0236ed4](https://github.com/nicolas-found42/frankenrace/commit/0236ed4d358c72333ba224fcc3158cb053ed0727)**
+
+**Start with the GT1 cars.** They account for 48 of the 50 lowest scores against matched photographs and all 50 against the larger photo collection. The two lists share 47 IDs. On GT1, the biggest average gaps are visible wheel depth and door seams. Across the fleet, upper body contours, headlamp detail and windscreen shading are furthest from the real cars.
+
+**100 represents a real car.** The 1,248 eligible models averaged **80.21** against comparable photo panels and **76.46** against the full collection of **585 photographs of nine cars**. No model reached 100. Even held-out real photos averaged 96.64. Use this comparison to choose what to inspect. It cannot certify photorealism.
+
+**The assets stayed fixed.** I reran the 13 original questions and added [30 criteria](car-criteria.csv), each with an independent visibility check. The old composite went from 40.59 to 40.55 on the same images. The much higher photo comparison uses a different zero point and different questions. It measures no gain in the build.
+
+[All vehicle ratings, lowest first](car-ratings.csv) · [Matched controls](photo-panels.csv) · [Individual photographs and ratings](photo-views.csv) · [Rendering research](car-audit-research.md) · [Original audit](#historical-results-for-pr-17)
+
+## Fleet results
+
+| Family | IDs | Prior 13 | Fresh 13 | Raw 30 | Matched photos | All photos | Visible / 30 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MCLA | 61 | 50.13 | 50.14 | 63.63 | 85.17 | 81.64 | 27.67 |
+| MC3 | 83 | 43.87 | 44.03 | 58.91 | 80.34 | 76.89 | 26.95 |
+| GT4 | 730 | 45.78 | 45.72 | 61.11 | 83.07 | 79.30 | 28.28 |
+| GT1 | 339 | 26.65 | 26.64 | 50.79 | 73.06 | 69.20 | 28.78 |
+| FR2 | 35 | 42.89 | 42.70 | 59.53 | 80.68 | 77.27 | 26.97 |
+| All | 1248 | 40.59 | 40.55 | 58.24 | 80.21 | 76.46 | 28.26 |
+
+**Prior 13 and Fresh 13** use the original scoring formula. Only the six ratings and four defect probabilities affect that number. The rerun’s mean absolute per-car change was 0.91, the median was 0.72 and 96 grades changed. The same 235-car subset averaged 41.90 on this rerun. The original blur question flagged 1,216 sheets at or above 0.50. The best legacy rerun score was 65.10.
+
+**Raw 30** is the average visible rating multiplied by 50. **Matched photos** uses four sets of front, side, rear and wheel views per real vehicle. **All photos** uses the full set of 585 individual images at varied scales. The latter asks about the feature in a single image, without a panel name. Camera distance, subject mix, background, lighting, cropping and question context all vary. The 3.75-point difference measures sensitivity to that choice.
+
+Of 37,440 possible new ratings, 35,269 met the visibility threshold. All 30 were usable on 347 entries. Their matched mean was 79.25. The 1,222 entries with at least 24 usable ratings averaged 80.25. The other 26 remain in the fleet figures and need a framing or applicability check before scheduling work. The historical eligibility rule counts wheel nodes and includes some motorcycles.
+
+## Which batches to improve first
+
+I compared the three lowest matched results and the highest in each family with the actual renders and separate axle views. The suggestions below are experiments for a future build.
+
+1. **GT1 graphics and wheel faces.** The red graphics on the Demio (`gt_simulation_a_emr`, 64.16, 29 visible) break up around the front arch. On the Supra (`gt_simulation_tsprr`, 64.39, 30 visible), door lettering bleeds into gray and the five-spoke face loses its edge against the dark tire. On `gt_simulation_d_pgr` (64.40, 28 visible), the fine gold pattern reads much better than the panel lines beneath the window. Inspect the original texture and UV seams before filtering. Keep each source rim, isolate rubber from metal and verify relief in a second oblique view. These three scores span less than the median change on repeat.
+2. **GT4 lamps and wheel shading.** On `gt4_mazd0006` (71.78), the bright spoke faces show almost no depth and the lamps fade into the nose. Inspect the wheel material, normal directions and lens separation in the same light. The top result, `gt4_mini0003` (92.82, 28 visible), retains distinct lamp rings and wheel detail, while its windshield still reads as a dark sheet.
+3. **MCLA and MC3 glass and trim.** The white lamp rectangles on `mcla_vp_vw_scirocco_88` and the nearly uniform dark glass on `mc3_vp_slr_mclaren_04` are useful comparisons for lens and reflection work. Check the open cockpit of `mcla_vp_frd_cobra_04` against a matching design before interpreting a low windscreen rating.
+4. **FR2 curved bodywork and tire profiles.** `49_coupe_movie` (69.42, 23 visible) has flat bands across the hood and a whitewall with little rim contrast. On `focus_fr200` (75.17), the lower body edge kinks between the axles. Compare silhouettes, tire circles and side lighting without changing the original wheel covers.
+5. **Set aside low-coverage outliers for separate review.** The open carriages `gt4_benz0001` and `gt4_dmlr0001` have just 11 and 13 usable checks. The chopper `mc3_vp_delegance_03` has 17. Jev still returned headlamp or windscreen ratings on some unsuitable designs. A visibility estimate cannot guarantee that the vehicle should have a feature.
+
+## The 30 additional criteria
+
+Each row uses the same 1,248 eligible IDs. **Seen** counts ratings with visibility of at least 0.70. Columns use the native 0–2 scale. **Gap** is matched target minus fleet mean among visible cases, sorted largest first. The [rubric](car-criteria.csv) gives each view and all three anchors. The zero anchor describes a conspicuous problem, one an intermediate treatment and two a well-resolved feature.
+
+| # | Key | What to inspect | Seen | Fleet | Matched | All photos | Gap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `roof_curve` | Upper silhouette | 1210 | 0.773 | 1.505 | 1.650 | 0.732 |
+| 6 | `headlight_optics` | Visible headlamp lens detail | 1110 | 0.959 | 1.685 | 1.915 | 0.726 |
+| 13 | `windscreen` | Windscreen shading | 1243 | 1.024 | 1.750 | 1.770 | 0.726 |
+| 24 | `face_relief` | Rim face shading | 1246 | 1.066 | 1.710 | 1.770 | 0.644 |
+| 11 | `door_lines` | Door shut lines | 1215 | 1.060 | 1.675 | 1.700 | 0.615 |
+| 25 | `metal_finish` | Rim surface finish | 1247 | 1.306 | 1.875 | 1.880 | 0.569 |
+| 28 | `tire_roundness` | Visible outer tire arc | 1248 | 1.054 | 1.610 | 1.560 | 0.556 |
+| 2 | `nose_contour` | Front bumper corners | 1173 | 0.569 | 1.100 | 1.225 | 0.531 |
+| 9 | `mirror_form` | Near side mirror housing | 1143 | 1.052 | 1.530 | 1.690 | 0.478 |
+| 15 | `paint_flow` | Hood highlight transition | 1239 | 0.879 | 1.335 | 1.270 | 0.456 |
+| 14 | `pillar_edge` | Front windscreen pillar | 1224 | 1.245 | 1.700 | 1.720 | 0.455 |
+| 10 | `rear_seams` | Rear panel shut lines | 1214 | 1.361 | 1.795 | 1.785 | 0.434 |
+| 8 | `intake_relief` | Front air opening | 1038 | 0.869 | 1.250 | 1.375 | 0.381 |
+| 3 | `tail_contour` | Rear quarter contour | 1248 | 0.946 | 1.315 | 1.310 | 0.369 |
+| 19 | `mark_shape` | Printed motifs or lettering on bodywork | 703 | 1.450 | 1.810 | 1.840 | 0.360 |
+| 26 | `rubber_texture` | Tire sidewall texture | 1137 | 1.147 | 1.470 | 1.610 | 0.323 |
+| 22 | `hub_detail` | Wheel center detail | 1243 | 1.407 | 1.730 | 1.675 | 0.323 |
+| 17 | `trim_contrast` | Window surround material | 1209 | 0.917 | 1.235 | 1.600 | 0.318 |
+| 4 | `shell_closure` | Body shell between axles | 1243 | 1.636 | 1.935 | 1.930 | 0.299 |
+| 20 | `badge_detail` | Rear emblem or plate markings | 1155 | 0.660 | 0.940 | 1.400 | 0.280 |
+| 23 | `lip_edge` | Outer rim lip | 1247 | 1.293 | 1.560 | 1.540 | 0.267 |
+| 30 | `well_shadow` | Shadow inside the wheel opening | 1248 | 1.247 | 1.510 | 1.560 | 0.263 |
+| 18 | `mark_edges` | Body graphics such as stripes or lettering | 694 | 1.099 | 1.350 | 1.585 | 0.251 |
+| 16 | `paint_noise` | Paint on rear quarter | 1245 | 1.490 | 1.735 | 1.680 | 0.245 |
+| 12 | `glass_border` | Side window perimeter | 1187 | 1.516 | 1.750 | 1.780 | 0.234 |
+| 27 | `rubber_finish` | Tire rubber sheen | 1201 | 1.304 | 1.530 | 1.715 | 0.226 |
+| 5 | `sill_edge` | Lower sill edge | 1245 | 1.649 | 1.855 | 1.880 | 0.206 |
+| 7 | `tail_optics` | Visible tail lamp detail | 1228 | 1.004 | 1.180 | 1.370 | 0.176 |
+| 21 | `rim_design` | Rim face pattern | 1243 | 1.661 | 1.810 | 1.760 | 0.149 |
+| 29 | `arch_alignment` | Horizontal wheel centering within its fender | 1243 | 1.228 | 1.340 | 1.440 | 0.112 |
+
+The largest matched deficits are close together. With the full photo set, headlamp detail moves to first place, followed by the upper contour and windscreen. Rear markings move from a 0.94 matched target to 1.40 in the larger set. A close badge photo shows information a reduced rear view often loses. A low mark warrants a detail capture before changing the asset.
+
+## Real-car reference and calibration
+
+I used nine distinct vehicles from the linked Bring a Trailer galleries. Each contributed 42–79 exterior photos. The 585 source files had distinct SHA-256 digests. Every original had a long edge of at least 1,620 pixels and a short edge of at least 1,039. The individual-photo pass preserved aspect ratio within 1,440 × 1,440. The collection includes overcast coastal light, direct sun, backlighting, tree shade, studio backgrounds, distant profiles, three-quarter views and close-ups of wheels, markings and lamps.
+
+| Vehicle and source | Photos | Wide / tight / detail | Direct / mixed / diffuse | Raw 30 | Held out |
+| --- | --- | --- | --- | --- | --- |
+| [2004 Honda S2000](https://bringatrailer.com/listing/2004-honda-s2000-178/) | 56 | 41 / 7 / 8 | 0 / 12 / 44 | 76.69 | 96.67 |
+| [2002 Porsche 911 Turbo, silver](https://bringatrailer.com/listing/2002-porsche-911-turbo-149/) | 72 | 22 / 23 / 27 | 48 / 20 / 4 | 78.77 | 97.68 |
+| [2002 Porsche 911 Turbo, red](https://bringatrailer.com/listing/2002-porsche-911-turbo-135/) | 42 | 8 / 8 / 26 | 4 / 18 / 20 | 76.78 | 96.55 |
+| [2005 BMW M3, low sun](https://bringatrailer.com/listing/2005-bmw-m3-75/) | 63 | 5 / 40 / 18 | 24 / 33 / 6 | 78.00 | 97.78 |
+| [2005 BMW M3, tree shade](https://bringatrailer.com/listing/2005-bmw-m3-90/) | 54 | 32 / 7 / 15 | 0 / 53 / 1 | 79.22 | 98.30 |
+| [2006 Ford GT](https://bringatrailer.com/listing/2006-ford-gt-75/) | 74 | 13 / 31 / 30 | 65 / 9 / 0 | 73.93 | 94.30 |
+| [2006 Ford GT Heritage](https://bringatrailer.com/listing/2006-ford-gt-heritage-edition-6/) | 73 | 38 / 23 / 12 | 59 / 12 / 2 | 75.14 | 95.24 |
+| [2007 Porsche 911 GT3 RS](https://bringatrailer.com/listing/2007-porsche-911-gt3-rs-20/) | 79 | 27 / 18 / 34 | 55 / 24 / 0 | 77.57 | 97.51 |
+| [2008 Porsche 911 GT3 RS](https://bringatrailer.com/listing/2008-porsche-911-gt3-rs-19/) | 72 | 25 / 9 / 38 | 2 / 44 / 26 | 75.96 | 95.72 |
+
+The framing and lighting columns count Jev classifications. They describe appearances, without measured camera distances or light levels. The collection has 211 wide views, 166 tight views and 208 details. Jev labeled 257 direct, 225 mixed and 103 diffuse. The gallery links identify the sources. Panel and view numbers in the CSVs start at zero in each saved gallery. No third-party photos are distributed in this repository.
+
+**Calculation.** For each criterion, exclude visibility below 0.70. Take the median rating for each physical car, then the median across the cars with evidence. This gives one vote per car even when one gallery has more photos. Repeat independently for matched panels and individual photos. For each model, subtract its rating from the corresponding reference and keep positive shortfalls. Include zero for a feature meeting or exceeding the reference. Average over visible features and subtract 50 times that mean from 100. A strong feature cannot compensate for another feature’s deficit. The benchmark profile itself scores exactly 100. A model with incomplete coverage cannot establish perfection.
+
+**Calibration missed the absolute target.** Real panels averaged 76.90 on Raw 30 and 81.62 on the legacy composite. For the held-out test I removed each car’s four matched panels from the benchmark before comparing them. The 36 results ranged from 91.66 to 98.66. No independent photo panel reached 100. The matched metric expresses a distance from the reference profile. It leaves the original ratings unchanged. Neither the calibration nor the car selection supports treating 80 points as 80% realistic. The photos favor sports cars and lack equivalent vintage carriage, motorcycle, truck and full race-livery coverage.
+
+**Framing check.** Matched body panels use the historical 1,280 × 720 layout, including the stretched quadrant for the old questions. The 20 new body questions refer to the other three panels. Ten new wheel questions use separate 736 × 360 axle images. I checked the real wheel centers and adjusted the crop locations before scoring. Some side frames recur when a gallery has few true profiles. The 36 close wheel panels averaged 81.67 raw versus 80.46 from the corresponding side views. They reuse close photos in overlapping pairs. This is a framing check, not an independent sample.
+
+## Repeatability and rim identity
+
+- **Unchanged images.** On 40 additional matched repeats, eight per family, median absolute movement was 0.33 points and the maximum was 2.53. The largest flagged deficit changed on five. The test used seed 919 and the original score-ordered ID list.
+- **Blind matchups.** The same 40 left/right assignments gave the same overall winner in all 40. One geometry winner and one materials winner changed. The native GT4 versus MC3 geometry split is now 4–6. The MCLA versus MC3 materials split is now 6–4. Other splits are in the historical table below.
+- **Wheels.** Each of the 1,262 vehicles received ten new ratings, including the 14 outside the whole-car set. Those 14 used a single 1,260 × 426 crop of the full side capture. The wheel-only photo comparison averaged 82.50, with 12,421 usable ratings out of 12,620. The separate two-order comparison again asks which rendering looks better than its native reference.
+
+| Both orders | Restored | Source | Tie twice | Mixed | Same classification as before |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rim clarity | 955 | 17 | 87 | 203 | 1,192 |
+| Overall wheel | 927 | 6 | 146 | 183 | 1,189 |
+| Tire fit | 192 | 288 | 7 | 775 | 1,099 |
+
+Jev again favored the restored rim on all 339 GT1 entries. Their mean face relief was only 0.704 against a 1.710 photo target. A clearer printed pattern can still lack apparent depth. In both runs the native source won overall in both orders on `f150`, `focus_wrc`, `gt4_mits0036` and `gt4_toyt0003`. This rerun also favored `gt4_lxus0006` and `lightning_svt`, previously mixed. Check those six together. Keep source identity as a separate requirement.
+
+## Reproduction and evidence
+
+Run `python3 tools/carmodels/car_photo_audit.py` from the repository root. The [offline calculator](../tools/carmodels/car_photo_audit.py) reconstructs both photo comparisons from the three CSVs. Use `--questions body` or `--questions wheel` to print the new question sets. Each key has a raw score and a `visible_` probability. The calculator ignores low-visibility values even though the CSV preserves them. `met` counts the visible criteria at or above the matched target. `largest_gap` names the most pronounced shortfall.
+
+The live run requested `typesafe/jev-1.14` through [OpenRouter Decisions](https://openrouter.ai/docs/guides/community/jev) and received `typesafe/jev-1.14-20261014`. I used [Score](https://docs.typesafe.ai/primitives/score.md), [Noul](https://docs.typesafe.ai/primitives/noul.md) and Choice responses with opaque [image references](https://docs.typesafe.ai/images.md). All 1,248 saved sheet hashes matched the old CSV, and the 1,262 installed model files matched the reviewed candidate copies. I verified both row orders, answer IDs and types, score ranges and response IDs. The earlier structural readback remains historical.
+
+| Saved responses | Calls | Input tokens | Output tokens | Recorded USD |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy rubric | 1,248 | 5,480,675 | 356,928 | 0.230188 |
+| Added body and wheel checks | 2,510 | 9,788,507 | 1,289,022 | 0.411117 |
+| Unchanged repeats | 80 | 312,364 | 41,160 | 0.013119 |
+| Cross-family pairs | 40 | 127,600 | 6,680 | 0.005359 |
+| Native versus restored | 2,524 | 5,236,454 | 272,592 | 0.219931 |
+| Real controls and individual views | 729 | 4,456,030 | 726,178 | 0.187153 |
+| Total | 7,131 | 25,401,630 | 2,692,560 | 1.066868 |
+
+Totals cover the retained responses. Probes, interrupted attempts and review tools are outside this accounting. Screenshots, the source manifest, raw responses and interactive galleries remain local. The following sections preserve the preceding audit for comparison.
+
+---
+
+## Historical results for PR 17
+
+**12 December 2026 · [PR #17](https://github.com/nicolas-found42/frankenrace/pull/17) · [merge 0236ed4](https://github.com/nicolas-found42/frankenrace/commit/0236ed4d358c72333ba224fcc3158cb053ed0727)**
+
+**The merged build averages 40.59/100 across 1,248 vehicles.** The previous build with generic wheels averaged 43.89. On the fixed 235-car sample the mean moved from 41.59 to 41.83. The highest score is 64.92 for `gt4_peug0011`. **No vehicle reached S or 100.**
+
+**Against the generic build, 279 scores rose, one was unchanged and 968 fell.** The wheel assembly term accounts for 1.80 points of the 3.31-point decline and material separation for another 0.91. The evaluator flagged severe blur on 1,212 vehicles.
+
+The exporter restored each car’s original rim design across all 1,262 vehicles. GT1 shows the tradeoff most clearly. Jev preferred all 339 restored GT1 rim faces to their soft native references in both viewing orders. Against the earlier generic 3D wheels, the same cars lost 4.38 whole-car points on the wheel criterion alone. The rubric rewards visible 3D brakes and spoke depth. It does not score resemblance to a particular car’s original wheel.
+
+## Which comparison answers which question?
+
+| Question | Coverage | Evidence |
+| --- | ---: | --- |
+| How good does the complete car look? | 1,248 | Four-view sheets scored against the original rubric |
+| How did the original sample change? | 235 | Same catalog IDs, original versus merged |
+| Which car looks better in a matchup? | 40 | Original cross-family pairings and side assignments |
+| Is the native wheel design clearer? | 1,262 | Native reference versus restored, shown in both orders |
+| Did the original wheel survive export? | 5,020 assemblies | Geometry, atlas and pivot readback |
+
+The merged tree matches the reviewed head `46aea3b`. MCLA means Midnight Club Los Angeles, MC3 means Midnight Club 3 Remix, GT4 and GT1 are Gran Turismo 4 and the original Gran Turismo, and FR2 is Ford Racing 2. Family follows the catalog ID even when the body comes from another game.
+
+## 1. Whole-car results
+
+The columns compare the same 1,248 IDs. **Early V2** is the intermediate `78cc996` export. **Generic rims** uses the rendering changes through `832a686`, before the rim correction. **Restored rims** is the merged build. Change and up, same and down counts use the generic build as the baseline. No column represents the pre-PR main branch. Eligibility follows the original node-count rule. It excludes 14 two-node vehicles and still includes the Kawasaki ZX14, which has four wheel nodes. The wheel review includes all 1,262 IDs. Changes are calculated before rounding the means.
+
+| Family | Cars | Early V2 | Generic rims | Restored rims | Change | Up / same / down |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| MCLA | 61 | 48.30 | 49.91 | 50.13 | +0.22 | 33 / 0 / 28 |
+| MC3 | 83 | 43.00 | 45.44 | 43.87 | -1.56 | 27 / 0 / 56 |
+| GT4 | 730 | 43.34 | 47.82 | 45.78 | -2.04 | 215 / 1 / 514 |
+| GT1 | 339 | 30.19 | 33.59 | 26.65 | -6.94 | 1 / 0 / 338 |
+| FR2 | 35 | 43.52 | 47.73 | 42.89 | -4.84 | 3 / 0 / 32 |
+| All | 1,248 | 39.99 | 43.89 | 40.59 | -3.31 | 279 / 1 / 968 |
+
+| Family | Median | P10–P90 | Range | S / A / B / C / D |
+| --- | ---: | ---: | ---: | ---: |
+| MCLA | 50.57 | 41.52–58.77 | 36.85–61.45 | 0 / 15 / 39 / 7 / 0 |
+| MC3 | 43.72 | 35.40–52.08 | 30.16–58.95 | 0 / 3 / 46 / 34 / 0 |
+| GT4 | 46.67 | 34.78–55.33 | 19.08–64.92 | 0 / 82 / 421 / 214 / 13 |
+| GT1 | 25.14 | 17.89–38.69 | 12.16–50.63 | 0 / 0 / 21 / 95 / 223 |
+| FR2 | 43.13 | 32.96–53.60 | 31.67–58.12 | 0 / 2 / 16 / 17 / 0 |
+| All | 42.50 | 23.04–54.46 | 12.16–64.92 | 0 / 102 / 543 / 367 / 236 |
+
+The overall mean gives each catalog ID equal weight. The 1,248 fresh sheets have 1,226 distinct SHA-256 hashes. There are 21 groups of identical images covering 43 IDs. Averaging within each group and then weighting each distinct image equally gives **40.72**. This check does not identify the reason for each duplicate.
+
+GT4 contributes 730 observations. The original sample gives four families 50 observations each and FR2 35, so the two means answer different questions. Percentiles use the harness’s nearest sorted index. Grades use the unrounded composite with thresholds of 68 for S, 55 for A, 42 for B and 28 for C. Lower scores receive D.
+
+### Changes on the original 235 cars
+
+| Family | Cars | Original | Merged | Change | Up / same / down |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MCLA | 50 | 48.04 | 50.03 | +1.98 | 43 / 0 / 7 |
+| MC3 | 50 | 43.38 | 44.55 | +1.17 | 36 / 0 / 14 |
+| GT4 | 50 | 43.23 | 45.77 | +2.54 | 30 / 0 / 20 |
+| GT1 | 50 | 30.34 | 26.24 | -4.10 | 8 / 0 / 42 |
+| FR2 | 35 | 43.54 | 42.89 | -0.65 | 14 / 0 / 21 |
+| All | 235 | 41.59 | 41.83 | +0.24 | 131 / 0 / 104 |
+
+The original sample used seed `20261211` and stratified each family by donor status. All 235 newly rendered sheets matched the saved rerun byte for byte. The original results recorded 234 right-facing and one left-facing judgment, correcting the earlier claim of 235 right-facing. On the full merged set, Jev classified 1,238 as right-facing and flagged 49 sheets with at least one bimodal score. These are evaluator outputs.
+
+### Original versus borrowed bodywork
+
+| Family | Own body (n) | Donor body (n) | Wheel rating before → after |
+| --- | ---: | ---: | ---: |
+| MCLA | 50.13 (61) | — | 1.744 → 1.732 |
+| MC3 | 42.58 (66) | 48.89 (17) | 1.904 → 1.763 |
+| GT4 | 45.69 (719) | 51.69 (11) | 1.999 → 1.828 |
+| GT1 | 23.80 (278) | 39.63 (61) | 1.936 → 1.061 |
+| FR2 | 42.70 (32) | 44.91 (3) | 1.942 → 1.493 |
+| All | 40.40 (1156) | 42.95 (92) | 1.961 → 1.601 |
+
+Ninety-two vehicles use another model’s body. Each keeps its own wheel source. Group means describe different vehicles, so this split cannot establish the effect of swapping a body on any given car. The wheel rating is out of three and compares the generic and restored builds across each complete family.
+
+## 2. What moved the score?
+
+The first six rows are mean Jev ratings from zero to three. The last two show the share at or above 0.50 on the corresponding yes/no question. Those two diagnostics carry no direct score weight.
+
+| Criterion | MCLA | MC3 | GT4 | GT1 | FR2 | All |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Body silhouette | 1.620 | 1.352 | 1.377 | 1.021 | 1.296 | 1.288 |
+| Front and rear detail | 1.567 | 1.374 | 1.444 | 1.225 | 1.361 | 1.383 |
+| Wheel assembly | 1.732 | 1.763 | 1.828 | 1.061 | 1.493 | 1.601 |
+| Paint and clearcoat | 1.656 | 1.551 | 1.503 | 1.130 | 1.386 | 1.409 |
+| Texture and livery | 1.263 | 1.080 | 1.242 | 0.707 | 1.255 | 1.087 |
+| Material separation | 1.879 | 1.705 | 1.687 | 1.414 | 1.562 | 1.620 |
+| Visible wheel depth | 95% | 70% | 76% | 0% | 51% | 55% |
+| Modern HD standard | 38% | 7% | 11% | 0% | 3% | 9% |
+
+### Contribution to the change from generic wheels
+
+| Contribution in points | GT1 | All cars |
+| --- | ---: | ---: |
+| Body | -0.20 | -0.08 |
+| Lamp and trim detail | -0.18 | -0.08 |
+| Wheel assembly | -4.38 | -1.80 |
+| Paint | -0.35 | -0.24 |
+| Texture | -0.16 | -0.07 |
+| Material separation | -1.64 | -0.91 |
+| Net effect of penalties | -0.03 | -0.14 |
+
+A one-point change in the wheel rating shifts the composite by five points before clipping. For GT1 the wheel term changed by −4.38 points and the remaining terms together changed by −2.57. Across the fleet those figures were −1.80 and −1.51. These are arithmetic contributions. A wheel change can also affect how the evaluator rates surrounding material or bodywork.
+
+## 3. Defect signals
+
+Each cell counts scores at or above **0.50 / 0.70**. The second count is included in the first. A flag directs visual review. A parked screenshot cannot establish a mesh collision or temporal flicker.
+
+| Flag | MCLA | MC3 | GT4 | GT1 | FR2 | All |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arch or body clipping | 2 / 0 | 31 / 2 | 270 / 9 | 223 / 47 | 17 / 0 | 543 / 58 |
+| Window material | 0 / 0 | 1 / 0 | 35 / 3 | 25 / 3 | 2 / 0 | 63 / 6 |
+| Lighting or depth conflict | 28 / 7 | 15 / 2 | 80 / 10 | 100 / 14 | 8 / 0 | 231 / 33 |
+| Severe texture blur | 57 / 11 | 78 / 39 | 705 / 292 | 339 / 316 | 33 / 9 | 1,212 / 667 |
+
+### Cars to review first
+
+Rows 1–5 show the largest decreases. Rows 6–10 show the largest increases. The wheel column isolates the weighted change from that one criterion. Small differences need caution. On a fresh repeat of 40 unchanged sheets, eight from each family, the median absolute change was 0.66 points and the largest was 2.29. Three cars crossed a grade boundary. The repeat shifted the mean by +0.14 points. In the full comparison 702 declines exceeded that observed maximum. This small control measures repeatability. It cannot establish a confidence interval for the fleet mean.
+
+| ID | Generic | Merged | Change | Wheel points |
+| --- | ---: | ---: | ---: | ---: |
+| `gt_simulation_mecln` | 46.07 | 27.07 | -19.00 | -7.40 |
+| `gt_simulation_afo7n` | 48.93 | 31.86 | -17.07 | -4.45 |
+| `mach1_sixty` | 50.00 | 34.37 | -15.63 | -7.90 |
+| `gt_simulation_sipzr` | 30.60 | 15.43 | -15.17 | -5.60 |
+| `mach1_agent` | 56.57 | 41.61 | -14.96 | -7.40 |
+| `gt4_re_0006` | 47.03 | 55.08 | +8.05 | +0.95 |
+| `gt4_niss0050` | 48.22 | 55.90 | +7.68 | +1.55 |
+| `gt4_asmt0004` | 47.14 | 54.55 | +7.41 | +0.70 |
+| `gt4_hond0040` | 46.66 | 53.97 | +7.31 | +2.10 |
+| `gt4_re_0009` | 48.82 | 55.86 | +7.04 | +0.40 |
+
+### Lowest and highest five per family
+
+Each list starts at the extreme. These rankings use all eligible IDs.
+
+| Family | Low to high | High to low |
+| --- | ---: | ---: |
+| MCLA | `mcla_vp_kaw_ninja_zx14_06` 36.85<br>`mcla_vp_chv_camaro_06_dub` 37.47<br>`mcla_vpd_lr_sport_08` 37.85<br>`mcla_vpd_buk_riviera_63` 38.88<br>`mcla_vp_vw_scirocco_88` 39.50 | `mcla_vpd_mit_evox_08` 61.45<br>`mcla_vpd_aud_s5_08` 61.08<br>`mcla_vp_mbz_sl65_07` 59.98<br>`mcla_vp_vw_golf_07` 59.64<br>`mcla_vpd_am_db9_08` 59.46 |
+| MC3 | `mc3_vp_esprit_04` 30.16<br>`mc3_vp_d_f355_98` 31.40<br>`mc3_vp_d_diablo_98` 31.83<br>`mc3_vp_cad16_04` 31.86<br>`mc3_vp_wcc_cfl_03` 32.67 | `mc3_vp_gs430_04` 58.95<br>`mc3_vp_skyline_02` 56.41<br>`mc3_vp_d_magnum_05` 55.27<br>`mc3_vp_sc430_04` 54.65<br>`mc3_vp_fleetline_49` 53.25 |
+| GT4 | `gt4_mits0021` 19.08<br>`gt4_ream0001` 21.39<br>`gt4_dome0001` 23.30<br>`gt4_peug0001` 24.19<br>`gt4_lnca0001` 25.64 | `gt4_peug0011` 64.92<br>`gt4_vw_0015` 62.23<br>`gt4_nism0004` 61.92<br>`gt4_hond0064` 61.45<br>`gt4_re_0008` 61.35 |
+| GT1 | `gt_simulation_tsprr` 12.16<br>`gt_simulation_hcvor` 12.44<br>`gt_simulation_tsplr` 13.33<br>`gt_simulation_ns15r` 13.35<br>`gt_simulation_s_v4n` 13.51 | `gt_simulation_hnsnn` 50.63<br>`gt_simulation_hnsxn` 48.90<br>`gt_simulation_nv12n` 47.85<br>`gt_simulation_tceen` 46.47<br>`gt_simulation_mgtmn` 46.05 |
+| FR2 | `powerstroke` 31.67<br>`49_coupe_movie` 31.97<br>`49_coupe` 32.60<br>`f350` 32.96<br>`mach1_sixty` 34.37 | `lightning_svt` 58.12<br>`f100_1956` 58.00<br>`thunderbird_movie` 54.51<br>`ford_gt` 53.60<br>`f150` 51.08 |
+
+## 4. Blind matchups on the original sample
+
+Each cell gives **A wins / B wins / ties**. The forty pairs use seed `998877` and preserve the original two IDs and randomized left/right placement. Reassembling the pairs from the fresh front and wheel renders reproduced every current pair image byte for byte. These matchups compare different vehicles. The wheel tests below compare versions of one vehicle.
+
+| A versus B | Geometry | Materials | Overall |
+| --- | ---: | ---: | ---: |
+| MCLA vs native GT4 | 6 / 4 / 0 | 6 / 4 / 0 | 6 / 4 / 0 |
+| MCLA vs native MC3 | 6 / 4 / 0 | 7 / 3 / 0 | 6 / 4 / 0 |
+| MCLA vs native GT1 | 5 / 0 / 0 | 5 / 0 / 0 | 4 / 1 / 0 |
+| MCLA vs GT1 with donor | 4 / 1 / 0 | 3 / 2 / 0 | 3 / 2 / 0 |
+| Native GT4 vs native MC3 | 3 / 7 / 0 | 8 / 2 / 0 | 4 / 6 / 0 |
+
+The five donor-body GT1 matchups are too few to establish parity with MCLA. The merged GT1 entries won two of those five overall, compared with three in the original audit.
+
+## 5. Restored rim identity and appearance
+
+The reference uses catalog geometry, the corrected material lookup, no donor and no extra wheel profiling. The restored version uses the final body selection and refinement. The previous generic wheels are a separate whole-car baseline. The [rim study](../specs/original-rim-research.md) explains the source selection, filtering and fitting rules.
+
+- All **3,664 modeled wheels** retained the original indexed triangle corners after accounting for radius and width. Material kind, color, texture presence and clearcoat matched. The largest per-wheel mean nearest-texel RGB difference at sampled corners was at most 1.62 on a 0–255 scale.
+- All **1,356 GT1 painted faces** matched their own processed tiles byte for byte. The maximum deviation from the source fan’s fitted UV mapping was below 0.60 source pixels per axis. This checks image packing and alignment. It cannot establish whether filtering invented surface detail.
+- All **3,070 caliper pivots** matched their wheels. The relative positions of all four hubs agreed with the selected body within 0.001 mm after centering and normalizing wheelbase. This leaves absolute placement and dynamic clearance to test separately.
+
+### Wheel comparisons in both orders
+
+| Both orders | Rim clarity | Wheel quality | Tires and fit |
+| --- | ---: | ---: | ---: |
+| Restored | 951 | 926 | 188 |
+| Reference | 19 | 4 | 286 |
+| Tie twice | 87 | 155 | 8 |
+| Mixed | 205 | 177 | 780 |
+
+| Family | Entries | Restored | Reference | Two ties | Mixed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MCLA | 64 | 1 | 0 | 37 | 26 |
+| MC3 | 94 | 40 | 3 | 17 | 34 |
+| GT4 | 730 | 561 | 7 | 32 | 130 |
+| GT1 | 339 | 339 | 0 | 0 | 0 |
+| FR2 | 35 | 10 | 9 | 1 | 15 |
+| Donor subset | 92 | 76 | 3 | 5 | 8 |
+
+Each comparison used 1920 × 1080 side captures at yaw 1.50, pitch 0.07 and distance 4.5. Two visible axle crops shared a row. Two-wheel entries used one wider crop. A hash chose the first ordering. The second reversed the same pixels. Mixed includes a preference paired with a tie and opposite winners. Both orders use the same evaluator. The donor subset overlaps the family rows.
+
+**Fit remains uncertain.** The source won more consistent fit judgments and 780 results changed with order. Jev preferred the source twice for overall wheel quality on `f150`, `focus_wrc`, `gt4_mits0036` and `gt4_toyt0003`. The Focus also changed body. On a targeted 86-car panel, removing brake inserts won 30 fit comparisons and lost eight, but won zero overall and lost 41. In a 151-car lighting test the previous renderer won 10 rim comparisons and lost 55. These panels deliberately included weaker cases.
+
+## 6. What the renders show and what to test next
+
+Parentheses give the merged score and its change from the generic-wheel build. The observations below come from direct inspection of the rendered sheets. The proposed tests have not been run across the fleet.
+
+1. **GT1 wheel faces.** `gt_simulation_tsplr` (13.33, -9.27) has its white five-spoke face back. Bright speckling remains on the tire and the door graphic is soft. The dark spokes on `gt_simulation_tsprr` (12.16, -9.54) merge into the shadow behind the rim. Test separate rubber and rim masks on both cars. Preserve the cap, spoke count and outer lip. Require a second, oblique capture before accepting modeled depth inferred from a printed face.
+2. **Bodywork and materials.** `mc3_vp_viper_03` (34.66, -0.35) now has a continuous hood and grille. The prior missing-nose diagnosis is historical. Its corners remain sharp. `gt4_hond0005` (43.02, -3.75) retains gold spokes and darker lamp covers. Inspect the same surfaces in motion to distinguish stable reflections from depth conflicts.
+3. **Framing.** On the FR2 Powerstroke, the audit crop cuts off much of the front wheel. On the Kawasaki ZX14 the same crop contains a motorcycle wheel. Keep the original framing for historical comparisons and run the hub-centered view separately before diagnosing either vehicle.
+4. **Fit and detail.** Start with `gt_simulation_tsprr` (12.16) and the family minima above. Compare full side views with steering and suspension travel, then check mesh clearance. Review texture blur separately from wheel depth so improvements to one cannot hide losses in the other.
+
+## Method and reproducibility
+
+- The local harness used `typesafe/jev-1.14`. The recorded revision was `typesafe/jev-1.14-20261014`. Image handles hid catalog names and family labels from the evaluator. Visible liveries can still identify a car.
+- At Dijon-Prenois, each whole-car sheet has two 640 × 360 three-quarter views, a reduced side view and a 486 × 360 crop stretched to 640 × 360. The stretch affects apparent roundness. Use the original side capture for geometry. The camera uses yaw 0.55, 1.57 and 2.55, pitches 0.16, 0.07 and 0.18, distances 3.8, 4.0 and 3.8, daylight at 13.5 hours, eight parked steps and no HUD.
+- Body silhouette and texture sharpness each carry 20%. Front and rear detail, wheel assembly, paint and material separation each carry 15%. Divide the weighted result by three and multiply by 100. For each defect, subtract twice the probability above 0.50 times its cap. Arch and lighting caps are eight points each. Window and blur caps are ten each. Clamp to 0–100.
+- All 1,248 sheets were rendered again. The 235 matching sheets reused their verified scores. The remaining 1,013 received new judgments. Every composite, grade and bimodal flag was recomputed from the stored answers. The [comparison tool](../tools/carmodels/compare_car_audits.py) checks ID and evaluator agreement. The [earlier study](../specs/car-model-fidelity-research.md) documents the prior runs and resolution controls.
+- The per-car files, frame captures and raw responses are local. The public [PR evidence](https://github.com/nicolas-found42/frankenrace/pull/17) includes 21 native frames. Its earlier whole-car table predates this merged-build rerun.
+
+| Current evidence | Input tokens / output tokens / recorded USD |
+| --- | ---: |
+| 1,248 whole-car judgments | 5,480,675 / 356,928 / $0.230188 |
+| 40 cross-family matchups | 127,600 / 6,680 / $0.005359 |
+| 2,524 wheel comparisons | 5,236,454 / 272,592 / $0.219931 |
+| 40 unchanged-sheet repeats | 175,671 / 11,440 / $0.007378 |
+
+Usage covers the listed responses, including reused scores. It excludes earlier builds and alternative treatments.

@@ -1,0 +1,31 @@
+key,region,subject,poor,partial,strong
+roof_curve,SIDE,upper silhouette,Polygon steps interrupt curved sections,A few angular turns show on curves,Curves flow smoothly around intentional corners
+nose_contour,FRONT_3Q,front bumper corners,Coarse slabs form the corners,Small facets break the corner radius,Even curves define the corners
+tail_contour,REAR_3Q,rear quarter contour,Large flats interrupt the rounded quarter,Some segments show along the bend,The contour turns smoothly into the tail
+shell_closure,SIDE,body shell between axles,Daylight shows through broken panels,Small cracks interrupt the shell,Body panels meet continuously around designed openings
+sill_edge,SIDE,lower sill edge,The sill ends in broken or projecting shards,The sill edge has small irregular jogs,A continuous lower edge joins the arches
+headlight_optics,FRONT_3Q,visible headlamp lens detail,Each lamp is a single painted patch,Large lens shapes can be distinguished,Distinct optical elements read inside the housing
+tail_optics,REAR_3Q,visible tail lamp detail,Colors merge into a single blotch,Lens segments have soft divisions,Lens segments have crisp internal structure
+intake_relief,FRONT_3Q,front air opening,A flat color patch suggests a vent,A shallow border suggests a recess,Inner walls visibly separate the opening from its back
+mirror_form,FRONT_3Q,near side mirror housing,The mirror appears as a flat shard,A boxlike housing stands out,A sculpted housing has a distinct mounting stalk
+rear_seams,REAR_3Q,rear panel shut lines,Panel edges dissolve into the body,Partial seams indicate panel breaks,Narrow continuous seams define the rear panels
+door_lines,SIDE,door shut lines,The doors merge into a slab,The door outline fades in places,Fine continuous lines trace the door perimeter
+glass_border,SIDE,side window perimeter,Glass bleeds onto nearby panels,Some of the boundary looks ragged,A crisp boundary follows the frame
+windscreen,FRONT_3Q,windscreen shading,A solid painted patch covers the opening,Uniform tint gives little sense of glass,Reflected surroundings or transparent depth read as glass
+pillar_edge,SIDE,front windscreen pillar,The pillar fragments or vanishes,The pillar varies unevenly in thickness,The pillar reads as a clean continuous support
+paint_flow,FRONT_3Q,hood highlight transition,Large abrupt shading patches break the hood,Some banding crosses the highlight,A smooth tonal gradient describes the hood
+paint_noise,REAR_3Q,paint on rear quarter,Strong scattered bright specks obscure paint,Fine grain distracts in some areas,The finish reads evenly at this scale
+trim_contrast,SIDE,window surround material,Trim and adjacent paint look fused,Only a change in color defines trim,Trim has a distinct surface finish
+mark_edges,SIDE,body graphics such as stripes or lettering,Large blurred blocks obscure the design,Edges are soft but the design reads,Crisp contours preserve fine strokes
+mark_shape,SIDE,printed motifs or lettering on bodywork,Severe local stretching distorts the print,Small kinks skew part of the design,Printed shapes retain consistent proportions
+badge_detail,REAR_3Q,rear emblem or plate markings,Marks collapse to blobs,Large shapes are readable,Fine individual strokes remain clear
+rim_design,AXLES,rim face pattern,The design dissolves into shadow or blur,The main pattern reads with soft edges,Distinct shapes define the face including solid covers
+hub_detail,AXLES,wheel center detail,The center appears as a featureless smear,A simple center shape reads,Crisp cap or fastener shapes mark the center
+lip_edge,AXLES,outer rim lip,The lip disappears into rubber,An uneven thin line traces the lip,A sharply defined ring follows the tire
+face_relief,AXLES,rim face shading,The face reads as a flat print,Shading suggests shallow relief,Occlusion and highlights describe distinct depth planes
+metal_finish,AXLES,rim surface finish,Flat gray or black fill obscures form,Broad plastic shading conveys some form,Directional highlights trace the wheel finish
+rubber_texture,AXLES,tire sidewall texture,Large blocks or bright speckles dominate the rubber,Small noisy patches interrupt the sidewall,A clean tire surface retains fine tonal detail
+rubber_finish,AXLES,tire rubber sheen,The rubber shines like polished metal,Uniform dark fill resembles plastic,Restrained highlights describe matte rubber
+tire_roundness,AXLES,visible outer tire arc,Long straight segments form a polygon,Small angular steps interrupt the arc,A smooth arc follows the visible circumference
+arch_alignment,AXLES,horizontal wheel centering within its fender,Wheel sits hard against one side of the opening,The fore and aft gaps look uneven,The wheel looks centered in the opening
+well_shadow,AXLES,shadow inside the wheel opening,The well is brightly exposed or shows light leaks,Uniform black fill flattens the cavity,Gradual shadow separates tire from inner fender
