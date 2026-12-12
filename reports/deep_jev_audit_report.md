@@ -10,6 +10,52 @@
 
 [All vehicle ratings, lowest first](car-ratings.csv) · [Matched controls](photo-panels.csv) · [Individual photographs and ratings](photo-views.csv) · [Rendering research](car-audit-research.md) · [Original audit](#historical-results-for-pr-17)
 
+## GT4 wheel review
+
+**[Export d0db0b0](https://github.com/nicolas-found42/frankenrace/commit/d0db0b06576ccead49145145c3280df949adf76e) · [730 wheel ratings, paired judgments and capture hashes](gt4-wheel-ratings.csv)**
+
+GT4 now averages **84.03** against the same 36 real-car panels. Its original average was 83.07. The previous [material pass](#gt4-material-review) raised that to 83.64. After reranking, the lowest 22 cars gained another 0.94 points on average. The improvement is easiest to see on the edge of the rim and in the shading between spokes. **No vehicle reached 100.**
+
+| Comparison | Cars | Matched panels | All 585 photos | Up / same / down |
+| --- | ---: | ---: | ---: | ---: |
+| Lowest GT4 batch after materials → wheels | 22 | 75.21 → 76.15 | 71.83 → 72.78 | 17 / 0 / 5 |
+| GT4 after materials → wheels | 730 | 83.64 → 84.03 | 79.86 → 80.25 | 453 / 2 / 275 |
+| GT4 baseline → both passes | 730 | 83.07 → 84.03 | 79.30 → 80.25 | 536 / 2 / 192 |
+| Eligible fleet baseline → both passes | 1,248 | 80.21 → 80.80 | 76.46 → 77.04 | 561 / 493 / 194 |
+
+The final row retains the 27 shared-body updates and excludes the independent GT1 experiment. Each car counts once. Restricting each comparison to criteria visible in both captures gives a gain of 0.39 across GT4 for wheel shading alone and 0.71 for the lowest 22.
+
+### Why the wheels looked flat
+
+The source tread normals pointed radially outwards, but both sidewalls pointed towards the wheel centre along the axle. The shader turns a normal towards the viewer when necessary. That reverses all three components together and can put the highlight on the wrong side of a curved rim. Correcting only the axial component improved alignment with the indexed surfaces on all 2,920 GT4 wheels. The mean area-weighted absolute dot product of each triangle normal with its averaged vertex normal rose from 0.879 to 0.964. This measures geometric agreement, independent of Jev.
+
+The exporter checks both sides of each centred tire before changing textured and alloy normals. It regenerates tangents before packing. Comparing all 730 archives with the material pass found identical positions, UVs, colors, material parameters, indices, pivots and texture blocks. Body and brake vertices were unchanged. All original rims remain in place.
+
+### What Jev could see
+
+The same pinned Jev model rated fresh three-quarter, side and wheel views. Each paired comparison ran in both row orders. A win or loss requires agreement in both orders. On the Nissan R390 road car, the lower lip and spoke edges became clearer and the score rose from 74.14 to 75.58. The Fairlady Z Concept LM fell from 81.37 to 78.65 and lost both wheel comparisons. Its outer ring still looks very bright against the sidewall.
+
+| Paired judgment | New | Prior | Tie | Mixed |
+| --- | ---: | ---: | ---: | ---: |
+| Rim detail | 312 | 39 | 18 | 361 |
+| Overall wheel appearance | 212 | 33 | 59 | 426 |
+| Wheel fit | 133 | 60 | 0 | 537 |
+| Overall exterior | 2 | 1 | 643 | 84 |
+
+Where visible in both captures, the lip edge rose from 1.35 to 1.44 on 727 cars, spoke relief from 1.19 to 1.26 on 728, and metal finish from 1.30 to 1.38 on 729. Rubber finish fell from 1.38 to 1.35 on 702. The legacy clipping estimate rose from 0.47 to 0.49 even though geometry was fixed. In the reranked bottom 22, a separate opposite-side check at two distances in morning and evening light returned 20 exterior ties and two mixed results.
+
+**Limits.** The early 22-car trial and the full rebuild used different surrounding cars. Even where wheel crops were identical, background pixels on the full sheets changed. The trial had 15 gains and the final capture had 17. Small differences in individual scores need visual inspection. The Tank Car's standard crop cuts off part of one wheel. The Benz and Daimler remain lowest at 69.02 and 69.54 with 12 and 13 visible criteria. The Toyota Motor Triathlon (72.99) and Tank Car (73.35) both declined.
+
+**Follow-up trials on the new lowest 22.** Some tire lettering reads backwards. Reversing the full texture also reversed tread direction. Reversing just the sidewall improved the matched mean by 0.30, but the paired wheel verdicts included three losses and one win. Extra tire segments reduced that gain to a 0.02 decline. Moving lettering out from behind the lip produced seven consistent wheel losses. These experimental mappings and geometry are excluded.
+
+Replay both stages in order. The second CSV compares against the material stage. Its `prior` column is the previous legacy score. The `before_archive_sha256` and `archive_sha256` fields identify the input and output archives.
+
+```sh
+python3 tools/carmodels/car_photo_audit.py \
+  --updates reports/gt4-material-ratings.csv \
+  --updates reports/gt4-wheel-ratings.csv
+```
+
 ## GT4 material review
 
 **[Export c71740a](https://github.com/nicolas-found42/frankenrace/commit/c71740ad5448ba1d9623fe9a192c7a243edae96d) · [363 fresh ratings and paired comparisons](gt4-material-ratings.csv) · [Reviewed materials](../tools/carmodels/gt4_materials.json)**

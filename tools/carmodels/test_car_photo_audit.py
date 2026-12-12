@@ -82,6 +82,34 @@ class PhotoAuditTests(unittest.TestCase):
             for field in ("archive_sha256", "sheet_sha256", "axle_sha256"):
                 self.assertRegex(row[field], r"^[a-f0-9]{64}$")
 
+    def test_wheel_review_replaces_every_gt4_row_after_material_review(self):
+        keys = [r["key"] for r in audit.read_csv(audit.REPORTS / "car-criteria.csv")]
+        target = audit.reference(audit.read_csv(audit.REPORTS / "photo-panels.csv"), keys)
+        full = audit.reference(audit.read_csv(audit.REPORTS / "photo-views.csv"), keys)
+        baseline = audit.read_csv(audit.REPORTS / "car-ratings.csv")
+        materials = audit.read_csv(audit.REPORTS / "gt4-material-ratings.csv")
+        wheels = audit.read_csv(audit.REPORTS / "gt4-wheel-ratings.csv")
+        prior, _ = audit.rerank(baseline, materials, keys, target)
+        current, changes = audit.rerank(prior, wheels, keys, target)
+        self.assertEqual(len(changes), 730)
+        before = {r["car_id"]: r for r in prior}
+        self.assertEqual({r["car_id"] for r in wheels}, {k for k in before if k.startswith("gran-turismo-4/")})
+        for row in wheels:
+            previous = before[row["car_id"]]
+            self.assertEqual(row["prior"], previous["rerun"])
+            if "archive_sha256" in previous:
+                self.assertEqual(row["before_archive_sha256"], previous["archive_sha256"])
+            for field in ("before_archive_sha256", "archive_sha256", "sheet_sha256", "axle_sha256"):
+                self.assertRegex(row[field], r"^[a-f0-9]{64}$")
+            self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
+        scores = audit.verified_scores(current, keys, target, full)
+        self.assertEqual(len(scores), 1248)
+        self.assertEqual(sum(r["photo"] > float(before[k]["photo"]) for k, r in scores.items()), 453)
+        self.assertEqual(sum(r["photo"] < float(before[k]["photo"]) for k, r in scores.items()), 275)
+        bad = dict(wheels[0], photo="100")
+        with self.assertRaisesRegex(ValueError, "disagrees on photo"):
+            audit.verified_scores([bad], keys, target, full)
+
     def test_rerank_keeps_untouched_cars_and_compares_like_for_like(self):
         row = dict(car_id="a", photo=25, a=1, b=0, visible_a=1, visible_b=1)
         baseline = [row, dict(row, car_id="b", photo=65)]

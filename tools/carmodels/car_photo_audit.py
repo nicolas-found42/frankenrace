@@ -2,6 +2,7 @@
 
     python3 tools/carmodels/car_photo_audit.py
     python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv
+    python3 tools/carmodels/car_photo_audit.py --updates reports/gt4-material-ratings.csv --updates reports/gt4-wheel-ratings.csv
     python3 tools/carmodels/car_photo_audit.py --questions body
     python3 tools/carmodels/car_photo_audit.py --questions wheel
 
@@ -130,25 +131,8 @@ def rerank(rows, updates, keys, targets):
     return sorted(current.values(), key=lambda r: (float(r["photo"]), r["car_id"])), changes
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--questions", choices=["body", "wheel"])
-    parser.add_argument("--updates", type=Path, help="Rerank with a batch of fresh car ratings")
-    args = parser.parse_args()
-    rules = read_csv(REPORTS / "car-criteria.csv")
-    if args.questions:
-        print(json.dumps(questions(rules, args.questions), indent=2))
-        return
-    keys = [r["key"] for r in rules]
-    controls = read_csv(REPORTS / "photo-panels.csv")
-    targets = reference(controls, keys)
-    all_views = reference(read_csv(REPORTS / "photo-views.csv"), keys)
-    rows = read_csv(REPORTS / "car-ratings.csv")
-    if args.updates:
-        rows, changes = rerank(rows, read_csv(args.updates), keys, targets)
-        if not changes:
-            parser.error("no updates")
-        print(f"{len(changes)} cars measured again, mean change on common criteria {mean(changes):+.2f}")
+def verified_scores(rows, keys, targets, all_views):
+    """Validate every stage, including rows superseded by a later capture."""
     results = {}
     for row in rows:
         identity = row["car_id"]
@@ -161,6 +145,31 @@ def main():
             if str(value) != row[field]:
                 raise ValueError(f"{identity} disagrees on {field}")
         results[identity] = result
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--questions", choices=["body", "wheel"])
+    parser.add_argument("--updates", type=Path, action="append", default=[],
+                        help="Rerank with fresh ratings. Repeat in capture order.")
+    args = parser.parse_args()
+    rules = read_csv(REPORTS / "car-criteria.csv")
+    if args.questions:
+        print(json.dumps(questions(rules, args.questions), indent=2))
+        return
+    keys = [r["key"] for r in rules]
+    controls = read_csv(REPORTS / "photo-panels.csv")
+    targets = reference(controls, keys)
+    all_views = reference(read_csv(REPORTS / "photo-views.csv"), keys)
+    rows = read_csv(REPORTS / "car-ratings.csv")
+    results = verified_scores(rows, keys, targets, all_views)
+    for path in args.updates:
+        rows, changes = rerank(rows, read_csv(path), keys, targets)
+        if not changes:
+            parser.error(f"no updates in {path}")
+        results = verified_scores(rows, keys, targets, all_views)
+        print(f"{path.name} · {len(changes)} cars measured again, mean change on common criteria {mean(changes):+.2f}")
     print(
         f"{len(results)} vehicles, {len(controls)} reference panels, {len(keys)} criteria"
     )
