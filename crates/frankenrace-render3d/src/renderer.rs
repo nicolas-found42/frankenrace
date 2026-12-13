@@ -14,7 +14,7 @@ use glam::{Mat4, Vec3, Vec4};
 
 use crate::asset_format::{
     BakedCar3d, BakedTexture, BakedWorld3d, CarNodeRange, CarVertex, StreetlampPoint,
-    WorldDrawGroup, WorldVertex, find_assets3d_dir,
+    WINDSCREEN_NODE, WorldDrawGroup, WorldVertex, find_assets3d_dir,
 };
 use crate::camera::CameraRig3d;
 use crate::procedural_track::build_procedural_track;
@@ -118,7 +118,32 @@ struct GpuCar {
     vbuf: wgpu::Buffer,
     ibuf: wgpu::Buffer,
     nodes: Vec<CarNodeRange>,
+    windscreen: Option<CarNodeRange>,
     tex_bind_group: Option<wgpu::BindGroup>,
+}
+
+// Unlike the opaque body, the thin sheet must not cast a solid shadow or
+// consume another dynamic transform. Its trim and glass share the body slot.
+fn take_windscreen(nodes: &mut Vec<CarNodeRange>) -> Option<CarNodeRange> {
+    let index = nodes.iter().position(|n| n.node_id == WINDSCREEN_NODE)?;
+    Some(nodes.remove(index))
+}
+
+impl GpuCar {
+    fn draw(
+        &self,
+        pass: &mut wgpu::RenderPass<'_>,
+        indices: std::ops::Range<u32>,
+        offset: u32,
+        uniforms: &wgpu::BindGroup,
+        fallback: &wgpu::BindGroup,
+    ) {
+        pass.set_bind_group(1, self.tex_bind_group.as_ref().unwrap_or(fallback), &[]);
+        pass.set_bind_group(2, uniforms, &[offset]);
+        pass.set_vertex_buffer(0, self.vbuf.slice(..));
+        pass.set_index_buffer(self.ibuf.slice(..), wgpu::IndexFormat::Uint32);
+        pass.draw_indexed(indices, 0, 0..1);
+    }
 }
 
 struct RenderTargets {
@@ -187,6 +212,7 @@ pub struct Renderer3d {
     world_translucent_pipeline: wgpu::RenderPipeline,
     world_additive_pipeline: wgpu::RenderPipeline,
     car_pipeline: wgpu::RenderPipeline,
+    pane_pipeline: wgpu::RenderPipeline,
     fx_pipeline: wgpu::RenderPipeline,
     bloom_extract_pipeline: wgpu::RenderPipeline,
     kawase_down_pipeline: wgpu::RenderPipeline,
@@ -1033,37 +1059,50 @@ impl Renderer3d {
             mk_world_pipeline("3d-world-additive", Some(additive_blend), false);
 
         // Car PBR + Clearcoat + Cubemap IBL pipeline
-        let car_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("3d-car-pbr"),
-            layout: Some(&car_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vs_car"),
-                compilation_options: Default::default(),
-                buffers: &[Some(car_vertex_layout())],
-            },
-            primitive: wgpu::PrimitiveState { cull_mode: None, ..Default::default() },
-            depth_stencil: Some(wgpu::DepthStencilState {
-                format: wgpu::TextureFormat::Depth32Float,
-                depth_write_enabled: Some(true),
-                depth_compare: Some(wgpu::CompareFunction::Less),
-                stencil: Default::default(),
-                bias: Default::default(),
-            }),
-            multisample: Default::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fs_car"),
-                compilation_options: Default::default(),
-                targets: &[Some(wgpu::ColorTargetState {
-                    format: hdr_format,
-                    blend: None,
-                    write_mask: wgpu::ColorWrites::ALL,
-                })],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let make_car_pipeline = |label, entry, blend, write| {
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(label),
+                layout: Some(&car_layout),
+                vertex: wgpu::VertexState {
+                    module: &shader,
+                    entry_point: Some("vs_car"),
+                    compilation_options: Default::default(),
+                    buffers: &[Some(car_vertex_layout())],
+                },
+                primitive: wgpu::PrimitiveState {
+                    cull_mode: None,
+                    ..Default::default()
+                },
+                depth_stencil: Some(wgpu::DepthStencilState {
+                    format: wgpu::TextureFormat::Depth32Float,
+                    depth_write_enabled: Some(write),
+                    depth_compare: Some(wgpu::CompareFunction::Less),
+                    stencil: Default::default(),
+                    bias: Default::default(),
+                }),
+                multisample: Default::default(),
+                fragment: Some(wgpu::FragmentState {
+                    module: &shader,
+                    entry_point: Some(entry),
+                    compilation_options: Default::default(),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: hdr_format,
+                        blend,
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                }),
+                multiview_mask: None,
+                cache: None,
+            })
+        };
+
+        let car_pipeline = make_car_pipeline("3d-car-pbr", "fs_car", None, true);
+        let pane_pipeline = make_car_pipeline(
+            "3d-windscreen",
+            "fs_pane",
+            Some(wgpu::BlendState::ALPHA_BLENDING),
+            false,
+        );
 
         // FX pipeline (with depth-buffer soft-particle fade)
         let fx_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -1190,6 +1229,7 @@ impl Renderer3d {
             world_translucent_pipeline,
             world_additive_pipeline,
             car_pipeline,
+            pane_pipeline,
             fx_pipeline,
             bloom_extract_pipeline,
             kawase_down_pipeline,
@@ -1654,7 +1694,7 @@ impl Renderer3d {
         if self.cars.contains_key(&car.model_id) {
             return;
         }
-        let baked = load_baked_car_from(find_assets3d_dir(), &car.model_id);
+        let mut baked = load_baked_car_from(find_assets3d_dir(), &car.model_id);
 
         let vbuf = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("3d-car-vbuf"),
@@ -1717,6 +1757,7 @@ impl Renderer3d {
             GpuCar {
                 vbuf,
                 ibuf,
+                windscreen: take_windscreen(&mut baked.nodes),
                 nodes: baked.nodes,
                 tex_bind_group,
             },
@@ -2325,6 +2366,7 @@ impl Renderer3d {
             dyn_offset: u32,
         }
         let mut car_draws = Vec::with_capacity(64);
+        let mut panes = Vec::new();
         let mut slot_idx = 0usize;
 
         for car in &effective_snap.cars {
@@ -2431,7 +2473,19 @@ impl Renderer3d {
                     custom,
                 };
                 let offset = (slot_idx as u64) * UNIFORM_STRIDE;
-                self.queue.write_buffer(&self.car_dyn_buf, offset, bytemuck::bytes_of(&cu));
+                self.queue
+                    .write_buffer(&self.car_dyn_buf, offset, bytemuck::bytes_of(&cu));
+                if node.node_id == 0
+                    && let Some(pane) = gpu_car.windscreen
+                {
+                    let range = pane.first_index..pane.first_index + pane.index_count;
+                    panes.push((
+                        cam.eye.distance_squared(car.pos_m),
+                        gpu_car,
+                        offset as u32,
+                        range,
+                    ));
+                }
                 car_draws.push(CarDrawCmd {
                     model_id: car.model_id.clone(),
                     first_index: node.first_index,
@@ -2591,16 +2645,26 @@ impl Renderer3d {
             pass.set_bind_group(0, &self.frame_bg, &[]);
             for cmd in &car_draws {
                 if let Some(gpu_car) = self.cars.get(&cmd.model_id) {
-                    let bg = gpu_car
-                        .tex_bind_group
-                        .as_ref()
-                        .unwrap_or(&self.default_car_tex_bg);
-                    pass.set_bind_group(1, bg, &[]);
-                    pass.set_bind_group(2, &self.car_dyn_bg, &[cmd.dyn_offset]);
-                    pass.set_vertex_buffer(0, gpu_car.vbuf.slice(..));
-                    pass.set_index_buffer(gpu_car.ibuf.slice(..), wgpu::IndexFormat::Uint32);
-                    pass.draw_indexed(cmd.first_index..cmd.first_index + cmd.index_count, 0, 0..1);
+                    gpu_car.draw(
+                        &mut pass,
+                        cmd.first_index..cmd.first_index + cmd.index_count,
+                        cmd.dyn_offset,
+                        &self.car_dyn_bg,
+                        &self.default_car_tex_bg,
+                    );
                 }
+            }
+
+            // Draw opaque trim into depth before blending the world or any glass.
+            panes.sort_unstable_by(|a, b| b.0.total_cmp(&a.0));
+            for &(_, car, offset, ref range) in &panes {
+                car.draw(
+                    &mut pass,
+                    range.clone(),
+                    offset,
+                    &self.car_dyn_bg,
+                    &self.default_car_tex_bg,
+                );
             }
 
             // 2d. World Translucent & Additive Neon (`sb=2`, `sb=3`)
@@ -2632,6 +2696,19 @@ impl Renderer3d {
                         pass.set_bind_group(1, bg, &[]);
                         pass.draw_indexed(g.first_index..g.first_index + g.index_count, 0, 0..1);
                     }
+                }
+            }
+            if !panes.is_empty() {
+                pass.set_pipeline(&self.pane_pipeline);
+                pass.set_bind_group(0, &self.frame_bg, &[]);
+                for (_, car, offset, range) in panes {
+                    car.draw(
+                        &mut pass,
+                        range,
+                        offset,
+                        &self.car_dyn_bg,
+                        &self.default_car_tex_bg,
+                    );
                 }
             }
         }
@@ -2932,6 +3009,7 @@ fn build_gt_wing_gpu(device: &wgpu::Device) -> GpuCar {
     GpuCar {
         vbuf,
         ibuf,
+        windscreen: None,
         nodes: vec![CarNodeRange {
             node_id: 0,
             first_index: 0,
@@ -2961,6 +3039,24 @@ fn load_baked_car_from(root: Option<std::path::PathBuf>, model_id: &str) -> Bake
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windscreen_is_separate_from_shadow_and_wheel_draws() {
+        let node = |node_id| CarNodeRange {
+            node_id,
+            first_index: 3 * node_id,
+            index_count: 3,
+            pivot: [0.0; 3],
+        };
+        let mut nodes = vec![node(0), node(1), node(10), node(2), node(5), node(9)];
+        let glass = take_windscreen(&mut nodes).unwrap();
+        assert_eq!((glass.first_index, glass.index_count), (30, 3));
+        assert!(take_windscreen(&mut nodes).is_none());
+        assert_eq!(
+            nodes.iter().map(|n| n.node_id).collect::<Vec<_>>(),
+            [0, 1, 2, 5, 9]
+        );
+    }
 
     #[test]
     #[should_panic(expected = "could not locate assets3d/cars/ directory")]

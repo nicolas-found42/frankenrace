@@ -63,7 +63,7 @@ class PhotoAuditTests(unittest.TestCase):
 
     def test_combined_fleet_replay(self):
         args = ["car_photo_audit.py"]
-        for batch in ("gt1-surface", "gt4-material", "gt4-wheel", "gt4-axle", "gt4-door"):
+        for batch in ("gt1-surface", "gt4-material", "gt4-wheel", "gt4-axle", "gt4-door", "gt4-windscreen"):
             args.extend(["--updates", str(audit.REPORTS / f"{batch}-ratings.csv")])
         output = io.StringIO()
         with patch("sys.argv", args), redirect_stdout(output):
@@ -158,6 +158,15 @@ class PhotoAuditTests(unittest.TestCase):
             self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
         closed, _ = audit.rerank(final, doors, keys, target)
         self.assertEqual(len(audit.verified_scores(closed, keys, target, full)), 1248)
+        glass = audit.read_csv(audit.REPORTS / "gt4-windscreen-ratings.csv")
+        self.assertEqual(len(glass), 3)
+        prior = {r["car_id"]: r for r in closed}
+        for row in glass:
+            old = prior[row["car_id"]]
+            self.assertEqual(row["before_archive_sha256"], old["archive_sha256"])
+            self.assertEqual(row["prior"], old["rerun"])
+        current, _ = audit.rerank(closed, glass, keys, target)
+        self.assertEqual(len(audit.verified_scores(current, keys, target, full)), 1248)
 
     def test_rerank_keeps_untouched_cars_and_compares_like_for_like(self):
         row = dict(car_id="a", photo=25, a=1, b=0, visible_a=1, visible_b=1)

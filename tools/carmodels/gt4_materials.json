@@ -484,6 +484,7 @@
   "ford0013": {
     "sha256": "68f302939f2c13b9e28866bbb136d29890dbebe25caa011444707c3fc26ec363",
     "materials": {
+      "body/set0/tex40/mat6/OPAQUE/paint0": "windscreen",
       "body/set0/tex44/mat6/OPAQUE/paint0": "lens"
     }
   },
@@ -823,6 +824,13 @@
     "sha256": "d638f2248f31a063d80a30e6f97a815d5c43776bff6b28da47ce97a1e8901b35",
     "materials": {
       "body/set0/tex34/mat1/OPAQUE/paint0": "lens"
+    }
+  },
+  "jay_0001": {
+    "sha256": "972dd5bfe04c42da1e4258e97859f99707d38d04e192c6c742fbb13236816ed9",
+    "materials": {
+      "body/set0/tex47/mat4/OPAQUE/paint0": "windscreen",
+      "body/set0/tex48/mat-1+vc/BLEND/paint0": "windscreen_reflection"
     }
   },
   "lnca0001": {
@@ -1933,6 +1941,13 @@
     "sha256": "f634f44df7c21fa7df347b5ab0743677b49b9a05abaa66de105022f055552d6e",
     "materials": {
       "body/set0/tex15/mat0/OPAQUE/paint0": "lens"
+    }
+  },
+  "toyt0030": {
+    "sha256": "d4156e4ad43df5e797c2bb8b2d827a56f43aa9b01a87cdeb56c54c7e15541800",
+    "materials": {
+      "body/set0/tex37/mat2/OPAQUE/paint0": "windscreen",
+      "body/set0/tex38/mat5/OPAQUE/paint0": "windscreen"
     }
   },
   "toyt0032": {

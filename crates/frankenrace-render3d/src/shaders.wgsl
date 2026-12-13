@@ -734,6 +734,28 @@ fn vs_car(v: CarVertIn) -> CarVertOut {
     return out;
 }
 
+const STRICT_ALPHA_CUTOFF: f32 = 0.48;
+
+// Only reviewed two-sided windscreens enter this pass. The opaque frame has
+// already written depth in fs_car. Blend only the side facing the eye.
+@fragment
+fn fs_pane(in: CarVertOut) -> @location(0) vec4<f32> {
+    let tex = textureSample(albedo_tex, albedo_samp, in.uv);
+    let v = normalize(frame.camera_pos.xyz - in.world_pos);
+    let n = normalize(in.world_normal);
+    let ndv = dot(n, v);
+    if (tex.a >= STRICT_ALPHA_CUTOFF || ndv <= 0.0) {
+        discard;
+    }
+    // Approximate both air/glass interfaces at normal incidence. Use the
+    // authored opacity for absorption, leaving the cabin and road visible.
+    let f = 0.08 + 0.92 * pow(1.0 - clamp(ndv, 0.0, 1.0), 5.0);
+    let alpha = f + (1.0 - f) * tex.a * 0.71;
+    let env = sample_env_ibl(reflect(-v, n), 0.04);
+    // Straight-alpha blending multiplies the reflected radiance by alpha.
+    return vec4<f32>(apply_fog(env * f / alpha, in.world_pos), alpha);
+}
+
 @fragment
 fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     var n_coat = normalize(in.world_normal);
@@ -775,7 +797,7 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
     var ao = 1.0;
 
     if (car_u.flags.w > 0.5 && in.mat_kind == 11u) {
-        if (in.color.a < 0.35 && tex_s.a < 0.48) {
+        if (in.color.a < 0.35 && tex_s.a < STRICT_ALPHA_CUTOFF) {
             discard;
         }
         if (in.color.a < 0.75 && tex_s.a < 0.02) {

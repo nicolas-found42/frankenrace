@@ -116,12 +116,16 @@ pub struct CarVertex {
     pub tangent: [f32; 4],
 }
 
-/// 5-node (plus optional active wing / calipers) vehicle mesh hierarchy.
+/// Optional rigid body range containing a two-sided pane with an opaque frame.
+pub const WINDSCREEN_NODE: u32 = 10;
+
+/// Vehicle mesh hierarchy including optional calipers, active wing and windscreen.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
 pub struct CarNodeRange {
     /// `0` = body, `1..=4` = `[FL, FR, RL, RR]` wheels (centered at pivot!),
     /// `5..=8` = `[FL, FR, RL, RR]` stationary calipers/hubs, `9` = active rear wing.
+    /// `10` = windscreen in body coordinates.
     pub node_id: u32,
     pub first_index: u32,
     pub index_count: u32,

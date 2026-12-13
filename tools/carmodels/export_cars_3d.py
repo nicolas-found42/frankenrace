@@ -6,7 +6,7 @@ Features:
   - Python + Pillow + multiprocessing with optional headless Blender refinement
   - Exact right-handed coordinate alignment (+X forward, +Y up, +Z right, tires grounded at Y=0)
   - True physical scale matching `assets/cars/catalog.json` `length_m`
-  - Articulated node hierarchy (`0`=body, `1..=4`=re-centered `[FL, FR, RL, RR]` wheel pivots, optional stationary calipers 5..8)
+  - Articulated node hierarchy (`0`=body, `1..=4`=re-centered `[FL, FR, RL, RR]` wheel pivots, optional calipers 5..8 and windscreen 10)
   - Skips flat `drop_shadow` planes so native 4-cascade shadows + contact AO shine cleanly
   - Material classification into clearcoat paint, tinted glass, rubber, trim, chrome, alloy,
     brake rotors, calipers, emissive headlamps/taillamps, and textured racing liveries
@@ -74,6 +74,8 @@ MAT_HEADLAMP = 8
 MAT_TAILLAMP = 9
 MAT_REVERSE = 10
 MAT_LIVERY = 11
+# Body-space textured frame and two-sided transparent glazing, rendered in two passes.
+WINDSCREEN_NODE = 10
 
 # Component type byte sizes and struct format chars for glTF 2.0 accessors
 COMP_FMT = {
@@ -1119,6 +1121,14 @@ def _read_primitives(
                 v_alpha = 128
             else:
                 v_alpha = 255
+            if gt4_body and nb == 0:
+                if layer == "windscreen" and img_idx is not None:
+                    nb = WINDSCREEN_NODE
+                    v_alpha = 64
+                elif passes.get(mat_name) == "windscreen_reflection":
+                    # The Tank Car also has an opaque copy over the clear pane.
+                    # Retain bounds and texture packing but suppress this draw.
+                    idx_raw = []
             if mat_kind == MAT_PAINT:
                 rgba8 = (accent_rgba[0], accent_rgba[1], accent_rgba[2], v_alpha)
             else:
@@ -1149,7 +1159,7 @@ def _mount_original_wheels(
     original: list[tuple], images: dict[int, Image.Image],
 ) -> list[tuple]:
     """Keep donor body coordinates, replacing each wheel and its image dependencies."""
-    body = [pr for pr in raw_prims if pr[0] == 0]
+    body = [pr for pr in raw_prims if pr[0] in (0, WINDSCREEN_NODE)]
     new_ids = {}
     for node in range(1, 5):
         target = [pr[1:] for pr in raw_prims if pr[0] == node]
@@ -1312,13 +1322,13 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     face_tiles = {}
     if job["game"] == "gran-turismo" and job.get("parametric_wheels", True):
         for i, pr in enumerate(raw_prims):
-            if not pr[0] or pr[7] is None:
+            if pr[0] not in (1, 2, 3, 4) or pr[7] is None:
                 continue
             tile, uv = palette_face_tile(decoded_imgs[pr[7]], pr[3], face_tiles, pr[7])
             if tile is not None:
                 raw_prims[i] = (*pr[:3], uv, *pr[4:7], tile, pr[8])
     used_img_ids = {pr[7] for pr in raw_prims if pr[7] is not None and pr[7] >= 0}
-    wheel_images = {pr[7] for pr in raw_prims if pr[0] != 0 and pr[7] is not None}
+    wheel_images = {pr[7] for pr in raw_prims if pr[0] in (1, 2, 3, 4) and pr[7] is not None}
     used_imgs = {index: im for index, im in face_tiles.values()}
     for k in sorted(used_img_ids):
         if k not in decoded_imgs:
@@ -1350,8 +1360,8 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     if atlas_img is not None:
         normal_img, orm_img = synthesize_normal_and_orm(atlas_img, tile_buckets, uv_rects)
 
-    # Group transformed vertices/indices by node_id (0=body, 1..4=wheels)
-    node_buckets: dict[int, list] = {0: [], 1: [], 2: [], 3: [], 4: []}
+    # Group transformed vertices by node, including optional body-space glass.
+    node_buckets: dict[int, list] = {n: [] for n in (0, 1, 2, 3, 4, WINDSCREEN_NODE)}
     for nb, w_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat in raw_prims:
         if nb == 0 and not idx_raw:
             continue
@@ -1506,8 +1516,8 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
         for ix in p_idx:
             final_indices.append(v_base + ix)
 
-    for node_id in (0, 1, 2, 3, 4):
-        prims = node_buckets[node_id]
+    for node_id in (0, 1, 2, 3, 4, WINDSCREEN_NODE):
+        prims = node_buckets.get(node_id)
         if not prims:
             continue
         already_centered = False
