@@ -1248,7 +1248,13 @@ impl WeekendSim {
             dt,
         );
         self.cars[i].wear = new_wear;
-        self.cars[i].grip = new_grip;
+        let handling = self.effective_running_gear(self.cars[i].name);
+        self.cars[i].grip = if let Some(f) = handling.forza {
+            // Replace the linear wear term, keeping the wet/dry compound response.
+            new_grip / (1.0 - 0.13 * new_wear) * f.tire.wear_scale(new_wear)
+        } else {
+            new_grip
+        };
 
         // 3. Java shared driver (when AI or finished)
         if (!self.cars[i].is_player || self.auto_drive || self.cars[i].finished)
@@ -1276,7 +1282,6 @@ impl WeekendSim {
             return None;
         }
 
-        let handling = self.effective_running_gear(self.cars[i].name);
         // 5. Kotlin manual controls
         if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
             let gamepad = input.active_gamepad();
@@ -1398,7 +1403,12 @@ impl WeekendSim {
             })
             .collect();
         let route = self.active_route();
-        let slices = crate::dynamics::chassis_substeps(dt);
+        let slices = frame
+            .iter()
+            .flatten()
+            .map(|car| crate::dynamics::vehicle_substeps(dt, &car.gear))
+            .max()
+            .unwrap_or(1);
         let h = dt / slices as f64;
         let scale = crate::WORLD_UNITS_PER_METER;
         let is_lab = self.mode == crate::lab::SimMode::Lab;

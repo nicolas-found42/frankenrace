@@ -3,6 +3,7 @@ pub mod car_catalog;
 pub mod chassis_suspension;
 pub mod driveline;
 pub mod dynamics;
+pub mod forza;
 pub mod hybrid;
 pub mod lab;
 pub mod lab_recorder;

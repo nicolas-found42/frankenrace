@@ -56,6 +56,7 @@ impl Chassis {
         let rear_circumference =
             (self.left_rear_circumference + self.right_rear_circumference) / 2.0;
         RunningGear {
+            forza: None,
             source: "Stanford Revs Corvette 004; measured setup and explicit estimates",
             length_m: 4.4,
             width_m: 1.8,

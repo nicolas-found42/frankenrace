@@ -5,7 +5,7 @@ use crate::chassis_suspension::{
 };
 use crate::driveline::{
     WHEEL_SLIP_SOFT_SPEED, split_axle_torque, step_awd_front_fraction, step_turbo_boost,
-    step_wheel_rotation,
+    step_wheel_with_compound,
 };
 use crate::motorcycle::step_lean;
 use crate::tire::{OPTIMAL_TIRE_TEMP_C, step_tire_temp, wet_weather_grip_factor};
@@ -19,6 +19,12 @@ const MAX_SUBSTEP_S: f64 = 1.0 / 240.0;
 
 pub(crate) fn chassis_substeps(dt: f64) -> usize {
     (dt / MAX_SUBSTEP_S).next_down().ceil().max(1.0) as usize
+}
+pub(crate) fn vehicle_substeps(dt: f64, spec: &RunningGear) -> usize {
+    spec.forza.map_or_else(
+        || chassis_substeps(dt),
+        |f| (dt * f.hz).next_down().ceil().max(1.) as usize,
+    )
 }
 const SLIP_SOFT_SPEED: f64 = 2.0;
 /// Default maximum virtual axle-center steering angle.
@@ -189,7 +195,7 @@ pub(crate) fn advance_on_road_with_trace(
         return;
     }
 
-    let steps = chassis_substeps(dt);
+    let steps = vehicle_substeps(dt, spec);
     let step_s = dt / steps as f64;
     let mut motion = Motion {
         vx: car.vx / WORLD_UNITS_PER_METER,
@@ -217,7 +223,13 @@ pub(crate) fn advance_on_road_with_trace(
     };
     let steer_target = car.steer.clamp(-1.0, 1.0) * spec.steering_lock_rad;
     for substep_idx in 0..steps {
-        car.wheel_angle += (steer_target - car.wheel_angle) * -(-15.0 * step_s).exp_m1();
+        let delta = steer_target - car.wheel_angle;
+        car.wheel_angle += if let Some(rate) = spec.forza.and_then(|f| f.steer_rate) {
+            let max = rate * step_s;
+            delta.clamp(-max, max)
+        } else {
+            delta * -(-15.0 * step_s).exp_m1()
+        };
         let mut sub_trace = crate::lab_trace::SubstepTrace {
             substep_idx: substep_idx as u32,
             dt_s: step_s,
@@ -1027,7 +1039,8 @@ fn step_chassis_with_trace(
             let axle = usize::from(i >= 2);
             let side_sign = if i == FL || i == RL { 1.0 } else { -1.0 };
             let c_alpha = spec.cornering_stiffness_per_load[axle] * width_c_scales[axle];
-            let step_out = step_wheel_rotation(
+            let step_out = step_wheel_with_compound(
+                spec.forza.map(|f| f.tire),
                 state.wheels[i].omega_rad_s,
                 wheel_v_long[i],
                 wheel_slip_angle[i],
@@ -1542,9 +1555,12 @@ fn drive_force_with_policy_detailed(
                 .torque_curve
                 .first()
                 .is_some_and(|point| point[0] == 0.0 && point[1] > 0.0));
-    let launch_rpm = (0.48 * spec.torque_rpm)
-        .clamp(1500.0, 3300.0)
-        .min(0.72 * spec.redline_rpm);
+    let launch_rpm = spec.forza.and_then(|f| f.launch_rpm).map_or(
+        (0.48 * spec.torque_rpm)
+            .clamp(1500.0, 3300.0)
+            .min(0.72 * spec.redline_rpm),
+        |rpm| rpm.max(1.),
+    );
     let idle = idle_rpm(spec);
     // A rolling benchmark starts with the clutch engaged in the named gear.
     let coupled_recovery = matches!(policy, ShiftPolicy::LimitOnly);
@@ -1573,7 +1589,8 @@ fn drive_force_with_policy_detailed(
     let clutch = if direct_drive || coupled_recovery {
         1.0
     } else {
-        0.60 + 0.40 * (locked_rpm / launch_rpm).clamp(0.0, 1.0)
+        let initial = spec.forza.map_or(0.60, |f| f.clutch);
+        initial + (1.0 - initial) * (locked_rpm / launch_rpm).clamp(0.0, 1.0)
     };
     dt_trace.fuel_cut_factor = fuel;
     dt_trace.clutch_factor = clutch;
@@ -1768,6 +1785,7 @@ mod tests {
 
     fn fixture() -> RunningGear {
         RunningGear {
+            forza: None,
             source: "test fixture",
             mass_kg: 1250.0,
             is_motorcycle: false,

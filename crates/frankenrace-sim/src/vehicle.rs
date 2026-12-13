@@ -271,6 +271,8 @@ impl GarageSetup {
 
 #[derive(Debug, Clone, Copy, serde::Serialize)]
 pub struct RunningGear {
+    #[serde(skip)]
+    pub forza: Option<crate::forza::Handling>,
     pub source: &'static str,
     pub length_m: f64,
     pub width_m: f64,
@@ -362,7 +364,7 @@ pub struct RunningGear {
 }
 
 #[derive(Debug, Deserialize, Default)]
-struct Fields {
+pub(crate) struct Fields {
     length_m: Option<f64>,
     width_m: Option<f64>,
     height_m: Option<f64>,
@@ -555,12 +557,35 @@ fn field_is_present<T>(row: &Profile, pick: impl Fn(&Fields) -> Option<&T>) -> b
     pick(&row.values).is_some() || pick(&row.estimated).is_some()
 }
 
+impl Fields {
+    pub(crate) fn valid_forza(&self) -> bool {
+        self.gears
+            .as_ref()
+            .is_some_and(|g| (1..=8).contains(&g.len()) && g.iter().all(|v| *v > 0.))
+            && self
+                .torque_curve
+                .as_ref()
+                .is_some_and(|c| c.len() >= 2 && c.windows(2).all(|w| w[1][0] > w[0][0]))
+            && [
+                self.mass_kg,
+                self.wheelbase_m,
+                self.power_kw,
+                self.redline_rpm,
+                self.final_drive,
+                self.tire_radius_m,
+            ]
+            .iter()
+            .all(|v| v.is_some_and(|v| v > 0.))
+    }
+}
+
 impl RunningGear {
     fn assemble_raw(car: &CarModelSpec) -> (Self, DonorFieldFlags) {
         let catalog = mc3_handling_catalog();
         let mc3 = catalog.by_mc3_code(&car.code);
         let donor_handling = catalog.handling_for_car(car);
         let mut v = Self {
+            forza: None,
             source: if mc3.is_some() {
                 "MC3 game data + estimates"
             } else {
@@ -846,6 +871,24 @@ impl RunningGear {
     pub(crate) fn for_model(car: &CarModelSpec) -> Self {
         let cal = calibration_model();
         let (mut local, flags) = Self::assemble_raw(car);
+        if let Some(pack) = crate::forza::pack()
+            && let Some(id) = pack.identities.get(&car.id)
+        {
+            let stock = &pack.profiles[id];
+            local.overlay(&stock.fields);
+            local.source = "FM4 stock data + estimates";
+            local.torque_curve = stock.fields.torque_curve.as_deref().unwrap_or_default();
+            local.shift_time_s = stock.shift_s;
+            local.drive_efficiency = stock.efficiency;
+            local.forza = Some(crate::forza::Handling {
+                tire: &pack.compounds[&stock.compound],
+                steer_rate: Some(stock.steer_rate),
+                clutch: stock.clutch,
+                launch_rpm: Some(stock.launch_rpm),
+                hz: pack.hz,
+            });
+            return local;
+        }
         local.apply_mesh_geometry(car, &flags, cal);
         if let Some(canon_id) = canonical_twin_map().get(&car.id)
             && let Some(canon_car) = crate::car_catalog().by_id(canon_id)
@@ -856,6 +899,11 @@ impl RunningGear {
             return merged;
         }
         local.apply_calibration(car, &flags, cal);
+        if !local.is_motorcycle
+            && let Some(pack) = crate::forza::pack()
+        {
+            local.forza = pack.for_grip(local.tire_mu);
+        }
         local
     }
 
@@ -1379,7 +1427,9 @@ mod tests {
             assert!((0.0..1.0).contains(&v.front_weight));
             assert!(
                 v.torque_rpm.is_finite()
-                    && (v.torque_rpm > 0. || (v.electric_drive && v.torque_rpm == 0.)),
+                    && (v.torque_rpm > 0.
+                        || ((v.electric_drive || (v.forza.is_some() && v.cvt.is_some()))
+                            && v.torque_rpm == 0.)),
                 "{}",
                 car.id
             );

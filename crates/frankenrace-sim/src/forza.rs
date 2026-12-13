@@ -1,0 +1,320 @@
+//! Optional stock physics and articulated models built from local disc media.
+use crate::{CarModelSpec, vehicle::Fields};
+use serde::Deserialize;
+use std::{collections::HashMap, sync::OnceLock};
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct Pack {
+    pub cars: Vec<CarModelSpec>,
+    pub identities: HashMap<String, u32>,
+    pub profiles: HashMap<u32, Stock>,
+    pub compounds: HashMap<u32, Compound>,
+    pub hz: f64,
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct Stock {
+    pub fields: Fields,
+    pub clutch: f64,
+    pub launch_rpm: f64,
+    pub shift_s: f64,
+    pub steer_rate: f64,
+    pub efficiency: f64,
+    pub compound: u32,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Handling {
+    pub(crate) tire: &'static Compound,
+    pub(crate) clutch: f64,
+    pub(crate) launch_rpm: Option<f64>,
+    pub(crate) steer_rate: Option<f64>,
+    pub(crate) hz: f64,
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct Compound {
+    longitudinal: Axis,
+    lateral: Axis,
+    temperature: Effect,
+    wear: Effect,
+    camber_x: Effect,
+    camber_y: Effect,
+}
+
+#[derive(Debug, Deserialize)]
+struct Axis {
+    limit: f64,
+    loads: [f64; 2],
+    samples: [Vec<f64>; 2],
+}
+
+#[derive(Debug, Deserialize)]
+struct Effect {
+    low: f64,
+    high: f64,
+    values: Vec<f64>,
+}
+
+fn sample(values: &[f64], ratio: f64) -> f64 {
+    let index = ratio.clamp(0., 1.) * (values.len() - 1) as f64;
+    let i = (index as usize).min(values.len() - 2);
+    values[i] + (values[i + 1] - values[i]) * (index - i as f64)
+}
+
+impl Effect {
+    fn at(&self, x: f64) -> f64 {
+        sample(&self.values, (x - self.low) / (self.high - self.low))
+    }
+}
+
+impl Axis {
+    fn at(&self, slip: f64, load: f64) -> f64 {
+        let [min, max] = self.loads;
+        let [a, b] = self
+            .samples
+            .each_ref()
+            .map(|v| sample(v, slip / self.limit));
+        a + (b - a) * ((load - min) / (max - min)).clamp(0., 1.)
+    }
+}
+
+impl Compound {
+    pub(crate) fn wear_scale(&self, wear: f64) -> f64 {
+        self.wear.at(wear)
+    }
+
+    fn valid(&self) -> bool {
+        [&self.longitudinal, &self.lateral].iter().all(|a| {
+            a.limit > 0.
+                && a.loads[1] > a.loads[0]
+                && a.samples.iter().all(|v| v.len() >= 2 && v[0] == 0.)
+        }) && [
+            &self.temperature,
+            &self.wear,
+            &self.camber_x,
+            &self.camber_y,
+        ]
+        .iter()
+        .all(|e| e.high > e.low && e.values.len() >= 2)
+    }
+
+    // Each axis is a pair of pure-slip curves. Project the combined demand
+    // onto their radial envelope before returning wheel-frame forces.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn forces(
+        &self,
+        slip: f64,
+        angle: f64,
+        load: f64,
+        mu_x: f64,
+        mu_y: f64,
+        camber: f64,
+        side: f64,
+        temp: f64,
+    ) -> crate::tire::TireCombinedDetail {
+        use crate::tire::TireCombinedDetail;
+        if load <= 0. {
+            return TireCombinedDetail::default();
+        }
+        let thermal = self.temperature.at(temp * 1.8 + 32.);
+
+        let camber_scale = self.camber_y.at(camber.to_degrees());
+        let mx = mu_x * thermal * self.camber_x.at(camber.to_degrees());
+        let my = mu_y * thermal * camber_scale;
+        let sx = slip / 0.16;
+        let sy = angle.to_degrees() / 8.;
+        let sigma = sx.hypot(sy);
+        let radius = sigma.max(1e-9);
+        let fx = load * mx * self.longitudinal.at(sigma * 0.16, load) * sx / radius;
+        let thrust = 0.45 * load * side * camber.clamp(-0.18, 0.18) * my;
+        let fy = thrust - load * my * self.lateral.at(sigma * 8., load) * sy / radius;
+        let stiffness = load * mx * self.longitudinal.at(0.01, load) / 0.01;
+        TireCombinedDetail {
+            fx_n: fx,
+            fy_n: fy,
+            dfx_dkappa: stiffness / (1. + sigma * sigma),
+            thermal,
+            camber_scale,
+            load_scale: 1.,
+            mu_x_eff: mx,
+            mu_y_eff: my,
+            tan_alpha_peak: 8_f64.to_radians().tan(),
+            sigma,
+            camber_thrust_n: thrust,
+            fy_clamped: false,
+        }
+    }
+}
+
+impl Pack {
+    pub(crate) fn for_grip(&'static self, mu: f64) -> Option<Handling> {
+        // Vehicles without a stock FM4 identity keep their own suspension,
+        // gearbox and grip multipliers. Pick a tire family for the shape of the curve.
+        let family = if mu >= 1.25 {
+            8
+        } else if mu >= 1.12 {
+            6
+        } else if mu >= 1.0 {
+            4
+        } else {
+            2
+        };
+        Some(Handling {
+            clutch: 0.6,
+            tire: self.compounds.get(&family)?,
+            launch_rpm: None,
+            steer_rate: None,
+            hz: self.hz,
+        })
+    }
+
+    fn valid(&self) -> bool {
+        let mut ids = std::collections::HashSet::new();
+        (240.0..=600.0).contains(&self.hz)
+            && self.compounds.values().all(Compound::valid)
+            && self.cars.iter().all(|c| {
+                c.game == "forza-4"
+                    && c.id.strip_prefix("forza-4/").is_some_and(|code| {
+                        !code.is_empty()
+                            && code.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    })
+                    && ids.insert(&c.id)
+                    && self
+                        .identities
+                        .get(&c.id)
+                        .and_then(|id| self.profiles.get(id))
+                        .is_some_and(|p| {
+                            self.compounds.contains_key(&p.compound)
+                                && (0.0..=1.0).contains(&p.clutch)
+                                && p.launch_rpm >= 0.
+                                && p.shift_s >= 0.
+                                && p.efficiency > 0.
+                                && p.steer_rate > 0.
+                                && p.fields.valid_forza()
+                        })
+            })
+            && self.identities.len() == ids.len()
+    }
+}
+
+pub(crate) fn pack() -> Option<&'static Pack> {
+    static PACK: OnceLock<Option<Pack>> = OnceLock::new();
+    PACK.get_or_init(|| {
+        let path = crate::world_collider::find_assets3d_dir()?.join("forza-4.json");
+        if !path.exists() {
+            return None;
+        }
+        let parsed = std::fs::read(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|data| serde_json::from_slice::<Pack>(&data).map_err(|e| e.to_string()));
+        match parsed {
+            Ok(pack)
+                if pack.valid()
+                    && pack.cars.iter().all(|c| {
+                        path.with_file_name("cars")
+                            .join(&c.id)
+                            .with_extension("fr3d")
+                            .is_file()
+                    }) =>
+            {
+                Some(pack)
+            }
+            Ok(_) => {
+                eprintln!(
+                    "Incomplete FM4 pack or invalid profiles in {}",
+                    path.display()
+                );
+                None
+            }
+            Err(e) => {
+                eprintln!("Cannot load {}: {e}", path.display());
+                None
+            }
+        }
+    })
+    .as_ref()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_tire() -> Compound {
+        let axis = |limit| Axis {
+            limit,
+            loads: [1000., 3000.],
+            samples: [vec![0., 1., 0.8], vec![0., 0.8, 0.6]],
+        };
+        let effect = || Effect {
+            low: 0.,
+            high: 1.,
+            values: vec![1., 1.],
+        };
+        Compound {
+            longitudinal: axis(0.32),
+            lateral: axis(16.),
+            temperature: effect(),
+            wear: Effect {
+                low: 0.,
+                high: 1.,
+                values: vec![1., 0.7],
+            },
+            camber_x: effect(),
+            camber_y: effect(),
+        }
+    }
+
+    #[test]
+    fn interpolates_load_and_slip_without_extrapolating() {
+        let mut t = test_tire();
+        assert!(t.valid());
+        assert_eq!(t.longitudinal.at(0.08, 2000.), 0.45);
+        assert_eq!(t.longitudinal.at(1., 4000.), 0.6);
+        assert_eq!(t.wear_scale(1.5), 0.7);
+        assert_eq!(t.wear_scale(-0.2), 1.);
+        t.longitudinal.samples[0].clear();
+        assert!(!t.valid());
+    }
+
+    #[test]
+    fn simultaneous_slip_shares_force_and_mirrors_across_the_axle() {
+        let t = test_tire();
+        let force = |x, y: f64, load| t.forces(x, y.to_radians(), load, 1., 1., 0., 1., 85.);
+        let peak = force(0.16, 0., 2000.);
+        let combined = force(0.16, 8., 2000.);
+        let reverse = force(-0.16, -8., 2000.);
+        assert!((peak.fx_n - 1800.).abs() < 1e-8);
+        assert!(combined.fx_n > 0. && combined.fy_n < 0.);
+        assert!(combined.fx_n.hypot(combined.fy_n) < peak.fx_n);
+        assert_eq!(combined.fx_n, -reverse.fx_n);
+        assert_eq!(combined.fy_n, -reverse.fy_n);
+        assert_eq!(force(0.2, 15., 0.).fx_n, 0.);
+        assert!(force(0., 0., 2000.).dfx_dkappa > 0.);
+    }
+
+    #[test]
+    fn local_garage_uses_stock_identity_across_editions() {
+        use crate::{GameFilter, car_catalog};
+        let catalog = car_catalog();
+        let fm = GameFilter::from_slug("fm4");
+        assert_eq!(fm, GameFilter::Forza4);
+        let Some(pack) = pack() else {
+            assert_eq!(catalog.count_by_game(fm), 0);
+            assert_eq!(GameFilter::FordRacing2.next(), GameFilter::All);
+            return;
+        };
+        assert_eq!(catalog.count_by_game(fm), pack.cars.len());
+        assert_eq!(GameFilter::FordRacing2.next(), fm);
+        for model in &pack.cars {
+            let id = model.id.trim_end_matches("_slod");
+            assert_eq!(pack.identities[id], pack.identities[&model.id]);
+            let base = catalog.by_id(id).unwrap().running_gear();
+            let g = catalog.by_id(&model.id).unwrap().running_gear();
+            assert!(g.forza.is_some() && !g.torque_curve.is_empty());
+            assert!(std::ptr::eq(g.torque_curve, base.torque_curve));
+            assert_eq!(g.gears, base.gears);
+            assert_eq!(g.mass_kg, base.mass_kg);
+        }
+    }
+}
