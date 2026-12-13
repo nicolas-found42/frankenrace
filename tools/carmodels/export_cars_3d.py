@@ -983,7 +983,18 @@ def _read_primitives(
         if mi is None or mi >= len(meshes):
             continue
         full_name = node_ancestors.get(ni, n.get("name", ""))
-        node_bucket = classify_node(full_name)
+        if game == "forza-4":
+            # The archive encodes LF/RF/LR/RR in the group, including rotors.
+            # Cockpit steering wheels must stay attached to the cabin.
+            group = n.get("name", "").split("/")[0]
+            part, _, corner = group.partition("_")
+            node_bucket = 0
+            if part in ("tire", "rim", "rotor", "caliper"):
+                node_bucket = 1 + ("lf", "rf", "lr", "rr").index(corner)
+                if part == "caliper":
+                    node_bucket += 4
+        else:
+            node_bucket = classify_node(full_name)
         if node_bucket is None or (wheels_only and node_bucket == 0):
             continue
 
@@ -1023,6 +1034,14 @@ def _read_primitives(
             shader_category = str(mat.get("extras", {}).get("shader_category", ""))
             tex_ref = pbr.get("baseColorTexture", {}).get("index")
             img_idx = load_image_idx(tex_ref) if tex_ref is not None else None
+            # Opaque FM4 materials store useful RGB even under zero alpha.
+            # Keep a separate tile if a cutout also samples the same image.
+            if game == "forza-4" and img_idx is not None and alpha_mode == "OPAQUE":
+                opaque = len(images_meta) + img_idx
+                if opaque not in decoded_imgs:
+                    decoded_imgs[opaque] = decoded_imgs[img_idx].copy()
+                    decoded_imgs[opaque].putalpha(255)
+                img_idx = opaque
             tex_avg = img_avg_rgba.get(img_idx) if img_idx is not None else None
 
             mat_res = classify_material(
@@ -1134,7 +1153,9 @@ def _read_primitives(
                     # The Tank Car also has an opaque copy over the clear pane.
                     # Retain bounds and texture packing but suppress this draw.
                     idx_raw = []
-            if mat_kind == MAT_PAINT:
+            if game == "forza-4" and nb == 0 and mat_kind == MAT_GLASS and alpha_mode == "BLEND":
+                nb = WINDSCREEN_NODE
+            if mat_kind == MAT_PAINT and game != "forza-4":
                 rgba8 = (accent_rgba[0], accent_rgba[1], accent_rgba[2], v_alpha)
             else:
                 rgba8 = (
@@ -1372,7 +1393,7 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
         if nb == 0 and not idx_raw:
             continue
         s_pos = [((p[0] - mid_x) * scale, (p[1] - min_y) * scale, (p[2] - mid_z) * scale) for p in w_pos]
-        node_buckets[nb].append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
+        node_buckets.setdefault(nb, []).append((s_pos, w_nrm, w_uv, idx_raw, rgba8, mat_kind, img_idx, clearcoat))
 
     layered_body = None
     if game == "gran-turismo" and job.get("refine_geometry"):
@@ -1529,6 +1550,13 @@ def finalize_car_data(prep: dict[str, Any], refined_body: list[tuple] | None = N
         already_centered = False
         if node_id in (1, 2, 3, 4):
             piv, raw_r, raw_w = wheel_bounds(prims)
+            if game == "forza-4" and node_buckets.get(node_id + 4):
+                fixed = node_buckets[node_id + 4]
+                centered = [
+                    ([(x - piv[0], y - piv[1], z - piv[2]) for x, y, z in pr[0]], *pr[1:])
+                    for pr in fixed
+                ]
+                caliper_nodes.append((node_id + 4, centered, piv))
             if refine_wheels:
                 # Source wheels already have an axle and fitted diameter. Sampling
                 # arbitrary nearby body vertices also hits liners and brake parts.
