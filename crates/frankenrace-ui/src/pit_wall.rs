@@ -1,7 +1,7 @@
 use frankenrace_render::format::{
-    ACCENT_AMBER, ACCENT_AMBER_TEXT, ACCENT_XENON, BG_ELEVATED, BG_ROW_ALT, BG_ROW_EVEN,
-    BG_WELL, BORDER_BEVEL_HI, BORDER_HAIRLINE, TELEM_COLD, TELEM_OPTIMAL, TELEM_REDLINE, TEXT_DIM, TEXT_MUTED,
-    TEXT_PRIMARY, TEXT_SECONDARY, clean_car_title, clean_catalog_columns, display_driver_name,
+    ACCENT_LIME, ACCENT_LIME_TEXT, ACCENT_XENON, BG_ELEVATED, BG_ROW_ALT, BG_ROW_EVEN, BG_WELL,
+    BORDER_BEVEL_HI, BORDER_HAIRLINE, TELEM_COLD, TELEM_OPTIMAL, TEXT_DIM, TEXT_MUTED,
+    TEXT_PRIMARY, clean_car_title, clean_catalog_columns, display_driver_name,
     sanitize_scenario_title,
 };
 use frankenrace_render::render_lap_plot;
@@ -28,11 +28,10 @@ use crate::state::{
     AppState, GarageSubTab, PIT_WALL_OVERLAY_WIDTH_PX, PIT_WALL_WIDTH_PX, PitTab,
 };
 use crate::theme::{
-    BG_RAIL, BG_RAIL_OVERLAY, ChevronDir, body_text, chamfered_plate, collapsible_bar,
-    console_row_button, display_font, ghost_button, hairline_divider, homologation_stamp,
-    micro_tab_button, mode_tab_button, mono_font, mono_text, muted_text, pill_button,
-    pill_button_dis, primary_button, section_bar, spec_hairline_strip, status_badge, ui_font,
-    vector_chevron, well_box,
+    BG_RAIL, BG_RAIL_OVERLAY, ChevronDir, body_text, collapsible_bar, console_row_button,
+    display_font, ghost_button, hairline_divider, homologation_stamp, micro_tab_button,
+    mode_tab_button, mono_font, mono_text, muted_text, pill_button, pill_button_dis,
+    primary_button, section_bar, spec_hairline_strip, ui_font, vector_chevron, well_box,
 };
 
 fn trim_chars(input: &str, max_chars: usize) -> String {
@@ -88,7 +87,7 @@ fn render_ruler_track_canvas(
             painter
                 .fill(
                     Rect::new(x0, 3.0, x1, h - 3.0),
-                    ACCENT_AMBER.with_alpha(0.36),
+                    ACCENT_LIME.with_alpha(0.36),
                 )
                 .draw();
         }
@@ -104,7 +103,7 @@ fn render_ruler_track_canvas(
         painter
             .fill(
                 Rect::new(2.0, 3.0, cur_x, h - 3.0),
-                ACCENT_AMBER.with_alpha(0.28),
+                ACCENT_LIME.with_alpha(0.28),
             )
             .draw();
     }
@@ -124,10 +123,13 @@ fn render_ruler_track_canvas(
             .draw();
     }
 
-    // Sharp 4px x 14px amber vertical slider cursor + FM2/GT4 downward pointer triangle
+    // Sharp 4px x 14px lime vertical slider cursor + FM2/GT4 downward pointer triangle
     let cx0 = (cur_x - 2.0).clamp(1.0, (w - 5.0).max(1.0));
     painter
-        .fill(Rect::new(cx0, 2.0, cx0 + 4.0, (h - 1.0).max(3.0)), ACCENT_AMBER)
+        .fill(
+            Rect::new(cx0, 2.0, cx0 + 4.0, (h - 1.0).max(3.0)),
+            ACCENT_LIME,
+        )
         .draw();
     let mut ptr = BezPath::new();
     ptr.move_to((cur_x - 3.5, 1.0));
@@ -141,15 +143,14 @@ fn render_ruler_track_canvas(
 
 fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let rows: Vec<_> = if state.sim.tower.is_empty() {
-        state
-            .sim
-            .cars
-            .iter()
+        let mut cars: Vec<_> = state.sim.cars.iter().collect();
+        cars.sort_by_key(|car| car.rank);
+        cars.into_iter()
             .enumerate()
             .map(|(i, c)| {
                 let comp = if c.compound == 1 { "W" } else { "S" };
                 let pos_col = match c.rank {
-                    1 => ACCENT_AMBER,
+                    1 => ACCENT_LIME,
                     2 => TEXT_PRIMARY,
                     3 => Color::from_rgb8(0xcd, 0x7f, 0x32),
                     _ => TEXT_MUTED,
@@ -171,7 +172,7 @@ fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
                                 FontWeight::MEDIUM
                             })
                             .color(if c.is_player {
-                                ACCENT_AMBER
+                                ACCENT_LIME
                             } else {
                                 TEXT_PRIMARY
                             })
@@ -181,9 +182,15 @@ fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(6.px()),
                 )
-                .height(24.px())
-                .padding(Padding::from_vh(2.px(), 6.px()))
-                .background_color(if i % 2 == 1 { BG_ROW_ALT } else { BG_ROW_EVEN })
+                .height(28.px())
+                .padding(Padding::from_vh(2.px(), 8.px()))
+                .background_color(if c.is_player {
+                    BG_ELEVATED
+                } else if i % 2 == 1 {
+                    BG_ROW_ALT
+                } else {
+                    BG_ROW_EVEN
+                })
             })
             .collect()
     } else {
@@ -201,7 +208,7 @@ fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     format!("+{:.2}s", (row.elapsed - leader_elapsed).max(0.0))
                 };
                 let pos_col = match idx {
-                    0 => ACCENT_AMBER,
+                    0 => ACCENT_LIME,
                     1 => TEXT_PRIMARY,
                     2 => Color::from_rgb8(0xcd, 0x7f, 0x32),
                     _ => TEXT_MUTED,
@@ -221,7 +228,7 @@ fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
                             } else {
                                 FontWeight::MEDIUM
                             })
-                            .color(if is_you { ACCENT_AMBER } else { TEXT_PRIMARY })
+                            .color(if is_you { ACCENT_LIME } else { TEXT_PRIMARY })
                             .flex(1.0),
                         mono_text(
                             format!("L{}S{} {:.1}s {gap}", row.lap, row.sector, row.duration),
@@ -231,15 +238,28 @@ fn timing_tower_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(6.px()),
                 )
-                .height(24.px())
-                .padding(Padding::from_vh(2.px(), 6.px()))
-                .background_color(if idx % 2 == 1 { BG_ROW_ALT } else { BG_ROW_EVEN })
+                .height(28.px())
+                .padding(Padding::from_vh(2.px(), 8.px()))
+                .background_color(if is_you {
+                    BG_ELEVATED
+                } else if idx % 2 == 1 {
+                    BG_ROW_ALT
+                } else {
+                    BG_ROW_EVEN
+                })
             })
             .collect()
     };
 
     flex_col((
-        section_bar("TIMING TOWER", Some(format!("{} CARS", state.sim.cars.len()))),
+        section_bar(
+            "TIMING TOWER",
+            Some(if state.sim.tower.is_empty() {
+                format!("{} CARS", state.sim.cars.len())
+            } else {
+                "SPLIT   GAP TO P1".into()
+            }),
+        ),
         flex_col(rows)
             .cross_axis_alignment(CrossAxisAlignment::Stretch)
             .padding(Padding::from_vh(4.px(), 4.px()))
@@ -260,9 +280,15 @@ fn race_grid_assignment_section(state: &AppState) -> impl WidgetView<AppState> +
             } else {
                 display_driver_name(drv)
             };
-            pill_button(trim_chars(short_lbl, 10), i == slot, move |s: &mut AppState| {
-                s.garage_slot = i;
-            })
+            pill_button(
+                short_lbl
+                    .split_once(". ")
+                    .map_or(short_lbl, |(_, surname)| surname),
+                i == slot,
+                move |s: &mut AppState| {
+                    s.garage_slot = i;
+                },
+            )
             .flex(1.0)
         })
         .collect();
@@ -292,6 +318,24 @@ fn race_grid_assignment_section(state: &AppState) -> impl WidgetView<AppState> +
     .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
+fn circuit_preview() -> impl WidgetView<AppState> {
+    sized_box(
+        canvas(|state: &mut AppState, _, scene: &mut Scene, size: Size| {
+            let mut painter = Painter::new(scene);
+            let (outline, _, _, _) = frankenrace_render::hud::route_outline(
+                &state.sim,
+                Rect::new(5., 5., size.width - 5., size.height - 5.),
+            );
+            painter.stroke(&outline, &Stroke::new(5.), BG_WELL).draw();
+            painter
+                .stroke(outline, &Stroke::new(2.25), ACCENT_LIME)
+                .draw();
+        })
+        .alt_text("Active course outline"),
+    )
+    .dims((68.px(), 54.px()))
+}
+
 fn circuit_selector_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
     let cat = track_catalog();
     let active = state.sim.active_route();
@@ -303,11 +347,15 @@ fn circuit_selector_section(state: &AppState) -> impl WidgetView<AppState> + use
         .active_city()
         .map_or("Classic Circuit", |c| c.name.as_str());
     let route_line = trim_chars(
-        &format!(
-            "{} | {}",
-            sanitize_scenario_title(city_name),
+        &if active.name.starts_with(city_name) {
             sanitize_scenario_title(&active.name)
-        ),
+        } else {
+            format!(
+                "{} · {}",
+                sanitize_scenario_title(city_name),
+                sanitize_scenario_title(&active.name)
+            )
+        },
         34,
     );
     let meta_items = vec![
@@ -320,12 +368,15 @@ fn circuit_selector_section(state: &AppState) -> impl WidgetView<AppState> + use
         section_bar("CIRCUIT & EVENT", Some(format!("{} tracks", cat.routes.len()))),
         flex_col((
             well_box(
-                flex_col((
-                    body_text(route_line),
-                    spec_hairline_strip(&meta_items),
+                flex_row((
+                    circuit_preview(),
+                    flex_col((body_text(route_line), spec_hairline_strip(&meta_items)))
+                        .cross_axis_alignment(CrossAxisAlignment::Start)
+                        .gap(3.px())
+                        .flex(1.),
                 ))
-                .cross_axis_alignment(CrossAxisAlignment::Start)
-                .gap(3.px()),
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(10.px()),
             ),
             pill_button(series_lbl, filter != CityFilter::All, |state: &mut AppState| {
                 let next = next_city_filter(state.track_city_filter);
@@ -367,7 +418,7 @@ fn circuit_selector_section(state: &AppState) -> impl WidgetView<AppState> + use
                         },
                     )
                     .flex(1.0),
-                    mono_text(format!("{surf} | {elev:+.1}m"), ACCENT_AMBER),
+                    mono_text(format!("{surf} | {elev:+.1}m"), ACCENT_LIME),
                 ))
                 .cross_axis_alignment(CrossAxisAlignment::Center)
                 .gap(6.px())
@@ -394,7 +445,7 @@ fn conditions_and_pit_section(state: &AppState) -> impl WidgetView<AppState> + u
             let pct = (state.sim.water[i] * 100.0).round() as i32;
             let yellow = state.sim.flags[i] != 0;
             let (bg, fg) = if yellow {
-                (ACCENT_AMBER, ACCENT_AMBER_TEXT)
+                (ACCENT_LIME, ACCENT_LIME_TEXT)
             } else if pct > 35 {
                 (TELEM_COLD, Color::WHITE)
             } else {
@@ -411,7 +462,11 @@ fn conditions_and_pit_section(state: &AppState) -> impl WidgetView<AppState> + u
                         .text_size(8.5)
                         .font(mono_font())
                         .weight(FontWeight::BOLD)
-                        .color(if yellow { ACCENT_AMBER_TEXT } else { TEXT_PRIMARY }),
+                        .color(if yellow {
+                            ACCENT_LIME_TEXT
+                        } else {
+                            TEXT_PRIMARY
+                        }),
                 ))
                 .cross_axis_alignment(CrossAxisAlignment::Center)
                 .gap(1.px()),
@@ -426,7 +481,7 @@ fn conditions_and_pit_section(state: &AppState) -> impl WidgetView<AppState> + u
     flex_col((
         section_bar("TIRE STRATEGY & PIT", None),
         flex_col((
-            flex_row((body_text(weather_now), mono_text(tire_status, ACCENT_AMBER)))
+            flex_row((body_text(weather_now), mono_text(tire_status, ACCENT_LIME)))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
                 .cross_axis_alignment(CrossAxisAlignment::Center),
             flex_row(sector_cells).gap(0.px()),
@@ -486,12 +541,9 @@ fn track_controls_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                 state.visual3d.camera_mode = state.visual3d.camera_mode.next_driving();
                 state.visual3d.reset_camera_drag();
             }),
-            flex_row((
-                muted_text("Time of Day"),
-                mono_text(tod_lbl, ACCENT_AMBER),
-            ))
-            .main_axis_alignment(MainAxisAlignment::SpaceBetween)
-            .cross_axis_alignment(CrossAxisAlignment::Center),
+            flex_row((muted_text("Time of Day"), mono_text(tod_lbl, ACCENT_LIME)))
+                .main_axis_alignment(MainAxisAlignment::SpaceBetween)
+                .cross_axis_alignment(CrossAxisAlignment::Center),
             slider(0.0, 23.95, f64::from(tod_h), |state: &mut AppState, v| {
                 state.visual3d.time_of_day_hours = v as f32;
                 state.visual3d.auto_time_cycle = false;
@@ -649,7 +701,7 @@ fn workshop_section(state: &AppState) -> impl WidgetView<AppState> + use<> {
                         r.wins
                     ),
                     if r.name == "YOU" {
-                        ACCENT_AMBER
+                        ACCENT_LIME
                     } else {
                         TEXT_PRIMARY
                     },
@@ -852,7 +904,7 @@ fn tune_calibrated_row(
                         setup.customized = true;
                         state.sim.set_slot_setup(slot, setup);
                     }),
-                    sized_box(mono_text(readout, ACCENT_AMBER))
+                    sized_box(mono_text(readout, ACCENT_LIME))
                         .padding(Padding::from_vh(2.px(), 6.px()))
                         .background_color(BG_WELL)
                         .border(BORDER_HAIRLINE, 1.px()),
@@ -935,7 +987,7 @@ fn garage_catalog_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                                 FontWeight::MEDIUM
                             })
                             .color(if is_equipped {
-                                ACCENT_AMBER_TEXT
+                                ACCENT_LIME_TEXT
                             } else {
                                 TEXT_MUTED
                             }),
@@ -948,12 +1000,13 @@ fn garage_catalog_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                                 FontWeight::MEDIUM
                             })
                             .color(if is_equipped {
-                                ACCENT_AMBER_TEXT
+                                ACCENT_LIME_TEXT
                             } else {
                                 TEXT_PRIMARY
                             })
                             .flex(1.0),
-                        is_equipped.then(|| vector_chevron(ChevronDir::Right, 9.0, ACCENT_AMBER_TEXT)),
+                        is_equipped
+                            .then(|| vector_chevron(ChevronDir::Right, 9.0, ACCENT_LIME_TEXT)),
                     ))
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(6.px()),
@@ -997,7 +1050,7 @@ fn garage_catalog_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                                 FontWeight::MEDIUM
                             })
                             .color(if filter != GameFilter::All {
-                                ACCENT_AMBER_TEXT
+                                ACCENT_LIME_TEXT
                             } else {
                                 TEXT_PRIMARY
                             }),
@@ -1005,7 +1058,7 @@ fn garage_catalog_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                             ChevronDir::Down,
                             8.0,
                             if filter != GameFilter::All {
-                                ACCENT_AMBER_TEXT
+                                ACCENT_LIME_TEXT
                             } else {
                                 TEXT_MUTED
                             },
@@ -1020,13 +1073,13 @@ fn garage_catalog_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                 )
                 .padding(Padding::from_vh(4.px(), 7.px()))
                 .background_color(if filter != GameFilter::All {
-                    ACCENT_AMBER
+                    ACCENT_LIME
                 } else {
                     crate::theme::BG_CONTROL
                 })
                 .border(
                     if filter != GameFilter::All {
-                        ACCENT_AMBER
+                        ACCENT_LIME
                     } else {
                         BORDER_HAIRLINE
                     },
@@ -1343,7 +1396,7 @@ fn tuning_garage_section(state: &AppState) -> impl WidgetView<AppState> + use<> 
                         "SETUP: FACTORY STOCK"
                     },
                     if setup.customized {
-                        ACCENT_AMBER
+                        ACCENT_LIME
                     } else {
                         TEXT_MUTED
                     },
@@ -1524,7 +1577,7 @@ fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<
                     .text_size(9.5)
                     .font(display_font())
                     .weight(FontWeight::BLACK)
-                    .color(ACCENT_AMBER),
+                    .color(ACCENT_LIME),
                 mono_text(plaque_code, TEXT_PRIMARY),
                 prose(plaque_src).text_size(10.0).text_color(TEXT_MUTED),
             ))
@@ -1548,7 +1601,25 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
         GarageSubTab::Showroom => Box::new(garage_showroom_section(state)),
     };
 
+    let route = state.sim.active_route();
     flex_col((
+        well_box(
+            flex_row((
+                circuit_preview(),
+                flex_col((
+                    mono_text(
+                        format!("CURRENT COURSE   {:.2} km", route.length_m / 1000.),
+                        TEXT_MUTED,
+                    ),
+                    body_text(trim_chars(&sanitize_scenario_title(&route.name), 29)),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Start)
+                .gap(4.px())
+                .flex(1.),
+            ))
+            .cross_axis_alignment(CrossAxisAlignment::Center)
+            .gap(10.px()),
+        ),
         sized_box(
             flex_row((
                 micro_tab_button("Catalog", sub == GarageSubTab::Catalog, |s: &mut AppState| {
@@ -1613,77 +1684,14 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
         ),
     };
 
-    let header_plate = sized_box(chamfered_plate(
-        8.0,
-        true,
-        flex_row((
-            flex_row((
-                label("PIT WALL")
-                    .text_size(14.5)
-                    .font(display_font())
-                    .weight(FontWeight::BLACK)
-                    .color(TEXT_PRIMARY),
-                status_badge("TELEM", BG_ELEVATED, BORDER_HAIRLINE, ACCENT_AMBER),
-            ))
-            .cross_axis_alignment(CrossAxisAlignment::Center)
-            .gap(6.px())
-            .flex(1.0),
-            // Utility Header Icon Toggles: Audio [M], HUD [H], Collapse [TAB]
-            flex_row((
-                button(
-                    label(if muted { "MUTE [M]" } else { "AUD [M]" })
-                        .text_size(9.5)
-                        .font(mono_font())
-                        .weight(FontWeight::BOLD)
-                        .color(if muted { TELEM_REDLINE } else { ACCENT_AMBER }),
-                    |s: &mut AppState| s.sim.audio.toggle_mute(),
-                )
-                .padding(Padding::from_vh(3.px(), 6.px()))
-                .background_color(BG_WELL)
-                .border(if muted { TELEM_REDLINE } else { BORDER_HAIRLINE }, 1.px())
-                .corner_radius(1.px()),
-                button(
-                    label("HUD [H]")
-                        .text_size(9.5)
-                        .font(mono_font())
-                        .weight(FontWeight::BOLD)
-                        .color(if show_hud { TEXT_PRIMARY } else { TEXT_DIM }),
-                    |s: &mut AppState| s.sim.show_hud = !s.sim.show_hud,
-                )
-                .padding(Padding::from_vh(3.px(), 6.px()))
-                .background_color(BG_WELL)
-                .border(BORDER_HAIRLINE, 1.px())
-                .corner_radius(1.px()),
-                button(
-                    flex_row((
-                        label("TAB")
-                            .text_size(9.5)
-                            .font(mono_font())
-                            .weight(FontWeight::BOLD)
-                            .color(TEXT_SECONDARY),
-                        vector_chevron(ChevronDir::Right, 8.0, TEXT_SECONDARY),
-                    ))
-                    .cross_axis_alignment(CrossAxisAlignment::Center)
-                    .gap(3.px()),
-                    |s: &mut AppState| s.pit_wall_open = false,
-                )
-                .padding(Padding::from_vh(3.px(), 6.px()))
-                .background_color(BG_WELL)
-                .border(BORDER_HAIRLINE, 1.px())
-                .corner_radius(1.px()),
-            ))
-            .cross_axis_alignment(CrossAxisAlignment::Center)
-            .gap(4.px()),
-        ))
-        .cross_axis_alignment(CrossAxisAlignment::Center)
-        .padding(Padding::from_vh(6.px(), 8.px())),
-    ))
-    .height(34.px());
-
+    let station = match tab {
+        PitTab::Lab => "TEST LAB",
+        PitTab::Garage => "GARAGE",
+        PitTab::Race => "PIT WALL",
+    };
     sized_box(
         flex_col((
-            header_plate,
-            // Flush 36px Mode Switcher (LAB | GARAGE | RACE) with 3px solid bottom amber bar
+            crate::theme::station_header(station),
             flex_row((
                 mode_tab_button("Lab", tab == PitTab::Lab, |s: &mut AppState| {
                     s.switch_tab(PitTab::Lab);
@@ -1699,20 +1707,57 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
                 .flex(1.0),
             ))
             .gap(2.px()),
-            // Scrollable Studio Content (zero persistent 3-button bottom footer)
-            portal(
-                sized_box(tab_body)
-                    .width(portal_w.px())
-                    .padding(Padding {
-                        left: 0.px(),
-                        right: 10.px(),
-                        top: 0.px(),
-                        bottom: 4.px(),
-                    }),
-            )
+            portal(sized_box(tab_body).width(portal_w.px()).padding(Padding {
+                left: 0.px(),
+                right: 10.px(),
+                top: 0.px(),
+                bottom: 4.px(),
+            }))
             .constrain_horizontal(true)
             .must_fill(true)
             .flex(1.0),
+            if state.keyboard_captured_by_ui() {
+                Box::new(
+                    flex_row((
+                        ghost_button(if muted { "Unmute" } else { "Mute" }, |s| {
+                            s.sim.audio.toggle_mute()
+                        })
+                        .flex(1.),
+                        ghost_button(if show_hud { "Hide HUD" } else { "Show HUD" }, |s| {
+                            s.sim.show_hud = !s.sim.show_hud
+                        })
+                        .flex(1.),
+                        ghost_button("Hide wall", |s| s.pit_wall_open = false).flex(1.),
+                    ))
+                    .gap(3.px()),
+                ) as Box<AnyWidgetView<AppState>>
+            } else {
+                Box::new(
+                    flex_row((
+                        crate::theme::keycap_button(
+                            "M",
+                            if muted { "Unmute" } else { "Mute" },
+                            false,
+                            false,
+                            |s| s.sim.audio.toggle_mute(),
+                        )
+                        .flex(1.),
+                        crate::theme::keycap_button(
+                            "H",
+                            if show_hud { "Hide HUD" } else { "Show HUD" },
+                            false,
+                            false,
+                            |s| s.sim.show_hud = !s.sim.show_hud,
+                        )
+                        .flex(1.),
+                        crate::theme::keycap_button("TAB", "Hide wall", false, false, |s| {
+                            s.pit_wall_open = false
+                        })
+                        .flex(1.),
+                    ))
+                    .gap(3.px()),
+                ) as Box<AnyWidgetView<AppState>>
+            },
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(5.px()),

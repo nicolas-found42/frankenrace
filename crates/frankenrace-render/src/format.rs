@@ -3,39 +3,80 @@ use masonry::imaging::{PaintSink, Painter};
 use masonry::kurbo::{BezPath, Rect, Stroke};
 use masonry::peniko::Color;
 
-// Spec 2 Color System & Donor Lineage Tokens
-pub const BG_WELL: Color = Color::from_rgb8(0x0a, 0x0b, 0x0d);
-pub const BG_PLATE: Color = Color::from_rgba8(20, 22, 26, 232); // #14161A @ 91% alpha
-pub const BG_PLATE_OPAQUE: Color = Color::from_rgb8(0x14, 0x16, 0x1a);
-pub const BG_ELEVATED: Color = Color::from_rgb8(0x1f, 0x22, 0x29);
-pub const BG_ROW_EVEN: Color = Color::from_rgb8(0x0e, 0x10, 0x13);
-pub const BG_ROW_ALT: Color = Color::from_rgb8(0x13, 0x16, 0x1b);
-pub const BG_CONTROL: Color = Color::from_rgb8(0x1b, 0x1e, 0x24);
-pub const BG_CONTROL_HOVER: Color = Color::from_rgb8(0x25, 0x29, 0x32);
-pub const BG_CONTROL_ACTIVE: Color = Color::from_rgb8(0x2d, 0x32, 0x3d);
-pub const BG_CONTROL_DISABLED: Color = Color::from_rgb8(0x10, 0x12, 0x16);
-
-pub const BORDER_BEVEL_HI: Color = Color::from_rgba8(255, 255, 255, 36); // rgba(255,255,255,0.14)
-pub const BORDER_BEVEL_LO: Color = Color::from_rgba8(0, 0, 0, 217); // rgba(0,0,0,0.85)
-pub const BORDER_HAIRLINE: Color = Color::from_rgb8(0x2c, 0x30, 0x38);
-
-pub const TEXT_PRIMARY: Color = Color::from_rgb8(0xf0, 0xf2, 0xf5);
-pub const TEXT_SECONDARY: Color = Color::from_rgb8(0xc8, 0xcd, 0xd6);
-pub const TEXT_MUTED: Color = Color::from_rgb8(0x8a, 0x90, 0x9e);
-pub const TEXT_DIM: Color = Color::from_rgb8(0x5c, 0x62, 0x70);
-
-pub const ACCENT_AMBER: Color = Color::from_rgb8(0xff, 0xb0, 0x00);
-pub const ACCENT_AMBER_TEXT: Color = Color::from_rgb8(0x0b, 0x0c, 0x0e);
-pub const ACCENT_AMBER_SOFT: Color = Color::from_rgba8(255, 176, 0, 34);
-pub const ACCENT_AMBER_BORDER: Color = Color::from_rgba8(255, 176, 0, 170);
+// Dark blue enamel, ultraviolet panels and high-visibility race numbers.
+pub const BG_WELL: Color = Color::from_rgb8(8, 11, 24);
+pub const BG_PLATE: Color = Color::from_rgba8(14, 19, 40, 244);
+pub const BG_PLATE_OPAQUE: Color = Color::from_rgb8(14, 19, 40);
+pub const BG_ELEVATED: Color = Color::from_rgb8(36, 43, 77);
+pub const BG_ROW_EVEN: Color = Color::from_rgb8(16, 22, 43);
+pub const BG_ROW_ALT: Color = Color::from_rgb8(23, 30, 55);
+pub const BG_CONTROL: Color = Color::from_rgb8(33, 41, 73);
+pub const BG_CONTROL_HOVER: Color = Color::from_rgb8(54, 65, 109);
+pub const BG_CONTROL_ACTIVE: Color = Color::from_rgb8(66, 76, 126);
+pub const BG_CONTROL_DISABLED: Color = Color::from_rgb8(20, 24, 42);
+pub const BORDER_BEVEL_HI: Color = Color::from_rgba8(186, 203, 255, 82);
+pub const BORDER_BEVEL_LO: Color = Color::from_rgba8(0, 0, 0, 180);
+pub const BORDER_HAIRLINE: Color = Color::from_rgb8(55, 66, 103);
+pub const TEXT_PRIMARY: Color = Color::from_rgb8(249, 250, 255);
+pub const TEXT_SECONDARY: Color = Color::from_rgb8(214, 223, 252);
+pub const TEXT_MUTED: Color = Color::from_rgb8(169, 182, 216);
+pub const TEXT_DIM: Color = Color::from_rgb8(127, 141, 176);
+pub const LIVERY: Color = Color::from_rgb8(82, 62, 221);
+pub const ACCENT_LIME: Color = Color::from_rgb8(218, 255, 54);
+pub const ACCENT_LIME_TEXT: Color = BG_WELL;
+pub const ACCENT_LIME_SOFT: Color = Color::from_rgba8(218, 255, 54, 34);
+pub const ACCENT_LIME_BORDER: Color = Color::from_rgba8(218, 255, 54, 170);
 
 pub const ACCENT_XENON: Color = Color::from_rgb8(0xdc, 0xe8, 0xff);
-pub const TELEM_REDLINE: Color = Color::from_rgb8(0xe6, 0x2e, 0x3a);
+pub const TELEM_REDLINE: Color = Color::from_rgb8(0xfc, 0x41, 0x5f);
 pub const TELEM_REDLINE_SOFT: Color = Color::from_rgba8(230, 46, 58, 38);
 pub const TELEM_REDLINE_BORDER: Color = Color::from_rgba8(230, 46, 58, 165);
-pub const TELEM_OPTIMAL: Color = Color::from_rgb8(0x34, 0xd0, 0x58);
-pub const TELEM_COLD: Color = Color::from_rgb8(0x3b, 0x82, 0xf6);
-pub const TELEM_PURPLE: Color = Color::from_rgb8(0xb8, 0x4d, 0xff);
+pub const TELEM_OPTIMAL: Color = Color::from_rgb8(0x42, 0xed, 0xad);
+pub const TELEM_COLD: Color = Color::from_rgb8(0x58, 0xb8, 0xff);
+pub const TELEM_PURPLE: Color = Color::from_rgb8(0xd1, 0x9b, 0xff);
+
+/// A cut from the same diagonal stripe used on instruments and the Pit Wall.
+pub fn stripe(rect: Rect, rake: f64) -> BezPath {
+    let mut path = BezPath::new();
+    path.move_to((rect.x0 + rake, rect.y0));
+    path.line_to((rect.x1, rect.y0));
+    path.line_to((rect.x1 - rake, rect.y1));
+    path.line_to((rect.x0, rect.y1));
+    path.close_path();
+    path
+}
+
+pub fn draw_race_mark<S: PaintSink + ?Sized>(painter: &mut Painter<'_, S>, x: f64, y: f64, h: f64) {
+    // A cut-out F on the same rake as the number plates, with two trailing speed lines.
+    let mut monogram = BezPath::new();
+    let point = |u: f64, v: f64| (x + h * (u + 0.36 * (1. - v)), y + v * h);
+    monogram.move_to(point(0.54, 0.));
+    for (u, v) in [
+        (1.3, 0.),
+        (1.3, 0.25),
+        (0.83, 0.25),
+        (0.83, 0.4),
+        (1.19, 0.4),
+        (1.19, 0.64),
+        (0.83, 0.64),
+        (0.83, 1.),
+        (0.54, 1.),
+    ] {
+        monogram.line_to(point(u, v));
+    }
+    monogram.close_path();
+    painter.fill(monogram, ACCENT_LIME).draw();
+    for (u, v) in [(0., 0.4), (0.26, 0.)] {
+        let (left, _) = point(u, 1.);
+        let (right, top) = point(u + 0.17, v);
+        painter
+            .fill(
+                stripe(Rect::new(left, top, right, y + h), 0.36 * h * (1. - v)),
+                Color::WHITE,
+            )
+            .draw();
+    }
+}
 
 /// Donor homologation decal colors `(bg, border, fg)`.
 pub fn homologation_colors(game_short: &str) -> (Color, Color, Color) {
@@ -300,16 +341,8 @@ pub fn draw_chamfered_plate<S: PaintSink + ?Sized>(
     painter.fill(&poly, bg).draw();
 
     if with_scanlines && h >= 10.0 {
-        let clip_rect = Rect::new(x, y, x + w, y + h);
-        painter.with_fill_clip(clip_rect, |painter| {
-            let scan_c = Color::from_rgba8(255, 255, 255, 10); // ~4% opacity
-            let mut sy = y + 1.0;
-            while sy < y + h - 1.0 {
-                painter
-                    .fill(Rect::new(x + 1.0, sy, x + w - 1.0, sy + 1.0), scan_c)
-                    .draw();
-                sy += 3.0;
-            }
+        painter.with_fill_clip(&poly, |painter| {
+            draw_scanlines(painter, Rect::new(x, y, x + w, y + h), 5);
         });
     }
 

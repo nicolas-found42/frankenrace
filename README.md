@@ -53,6 +53,7 @@ Ready to drive? Clear **AI drives my car** in the Pit Wall. The other cars keep 
 | Handbrake | Space |
 | Call for your selected tyres | P while driving manually |
 | Mute Zig DSP synthesizer | M |
+| Toggle the driving HUD in a live session | H |
 | Cycle 3D camera (Chase / Far / Bonnet / Bumper / Orbit / TV) | C |
 | Toggle collapsible Pit Wall & Garage Showroom drawer | Tab |
 | Restart session | R |

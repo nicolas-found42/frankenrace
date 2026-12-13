@@ -11,9 +11,10 @@ use masonry::parley::{FontContext, FontWeight, LayoutContext};
 use masonry::peniko::{BlendMode, Color};
 
 use crate::format::{
-    ACCENT_AMBER, ACCENT_XENON, BG_ELEVATED, BG_PLATE, BG_WELL, BORDER_BEVEL_HI, BORDER_BEVEL_LO,
-    BORDER_HAIRLINE, TELEM_COLD, TELEM_OPTIMAL, TELEM_PURPLE, TELEM_REDLINE, TEXT_DIM, TEXT_MUTED,
-    TEXT_PRIMARY, TEXT_SECONDARY, draw_chamfered_plate, sanitize_scenario_title,
+    ACCENT_LIME, ACCENT_XENON, BG_ELEVATED, BG_PLATE, BG_WELL, BORDER_BEVEL_HI, BORDER_BEVEL_LO,
+    BORDER_HAIRLINE, LIVERY, TELEM_COLD, TELEM_OPTIMAL, TELEM_PURPLE, TELEM_REDLINE, TEXT_MUTED,
+    TEXT_PRIMARY, TEXT_SECONDARY, draw_chamfered_plate, draw_race_mark, sanitize_scenario_title,
+    stripe,
 };
 use crate::text::{FontKind, TextAlign, draw_text, draw_text_shadowed, draw_text_skewed};
 
@@ -57,7 +58,7 @@ fn tire_temp_color(temp_c: f64) -> Color {
     } else if temp_c <= 95.0 {
         TELEM_OPTIMAL
     } else if temp_c <= 115.0 {
-        ACCENT_AMBER
+        ACCENT_LIME
     } else {
         TELEM_REDLINE
     }
@@ -79,47 +80,25 @@ fn clean_route_badge(sim: &WeekendSim) -> String {
     let route_clean = route.name.split(" (").next().unwrap_or(&route.name);
     let clean_city = sanitize_scenario_title(city_tag);
     let clean_route = sanitize_scenario_title(route_clean);
-    trim_chars(&format!("{clean_city} | {clean_route}"), 34).to_ascii_uppercase()
+    let name = if clean_route.starts_with(&clean_city) {
+        clean_route
+    } else {
+        format!("{clean_city} · {clean_route}")
+    };
+    trim_chars(&name, 29).to_ascii_uppercase()
 }
 
-/// Draws a `-8°` skewed horizontal gradient backing strip (linear-gradient fade) without rounded borders.
-fn draw_skewed_gradient_strip<S: PaintSink + ?Sized>(
-    painter: &mut Painter<'_, S>,
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
-    from_right: bool,
-) {
-    const STEPS: usize = 20;
-    let slant = h * (-8.0_f64).to_radians().tan();
-    let step_w = w / STEPS as f64;
-    for i in 0..STEPS {
-        let t = (i as f64 + 0.5) / STEPS as f64;
-        // Hold near-opaque smoked asphalt across the primary text region (0..55%),
-        // then ramp smoothly to transparent so white/grey broadcast text pops over bright sky.
-        let dist = if from_right { 1.0 - t } else { t };
-        let alpha_frac = if dist <= 0.55 {
-            1.0 - dist * 0.25
-        } else {
-            (1.0 - (dist - 0.55) / 0.45) * 0.86
-        };
-        let alpha = (alpha_frac.clamp(0.0, 1.0) * 238.0).round() as u8;
-        if alpha == 0 {
-            continue;
-        }
-        let sx0 = x + i as f64 * step_w;
-        let sx1 = sx0 + step_w + 0.6;
-        let mut strip = BezPath::new();
-        strip.move_to((sx0 - slant * 0.5, y));
-        strip.line_to((sx1 - slant * 0.5, y));
-        strip.line_to((sx1 + slant * 0.5, y + h));
-        strip.line_to((sx0 + slant * 0.5, y + h));
-        strip.close_path();
-        painter
-            .fill(&strip, Color::from_rgba8(10, 11, 13, alpha))
-            .draw();
-    }
+/// The same backing geometry keeps session and race clocks in a stable position.
+fn timing_backplate<S: PaintSink + ?Sized>(painter: &mut Painter<'_, S>, right: f64) {
+    painter
+        .fill(
+            stripe(Rect::new(right - 231., 20., right, 103.), 14.),
+            BG_PLATE,
+        )
+        .draw();
+    painter
+        .fill(stripe(Rect::new(right - 224., 20., right, 57.), 7.), LIVERY)
+        .draw();
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -153,7 +132,7 @@ fn draw_bevel_keycap<S: PaintSink + ?Sized>(
         y + 12.5,
         9.5,
         FontWeight::BOLD,
-        ACCENT_AMBER,
+        ACCENT_LIME.with_alpha(alpha),
         TextAlign::Center,
         FontKind::Mono,
     );
@@ -200,11 +179,7 @@ fn draw_keycap_legend<S: PaintSink + ?Sized>(
     }
 
     let items: &[(&str, &str)] = if garage_mode {
-        &[
-            ("L-DRAG", "Orbit"),
-            ("SCROLL", "Zoom"),
-            ("TAB", "Pit Wall"),
-        ]
+        &[("L-DRAG", "Orbit"), ("SCROLL", "Zoom")]
     } else if vw < 920.0 {
         &[
             ("WASD", "Drive"),
@@ -270,9 +245,13 @@ fn draw_lab_corners<S: PaintSink + ?Sized>(
     sim: &WeekendSim,
     vw: f64,
 ) {
-    // Top-left frameless Lab status strip (sanitized scenario title + tick counter + REC)
-    draw_skewed_gradient_strip(painter, 12.0, 14.0, 320.0, 56.0, false);
-
+    painter
+        .fill(stripe(Rect::new(20., 20., 331., 103.), 14.), BG_PLATE)
+        .draw();
+    painter
+        .fill(stripe(Rect::new(28., 20., 331., 57.), 7.), LIVERY)
+        .draw();
+    draw_race_mark(painter, 43., 30., 16.);
     let scenario_raw = sim
         .scenario_runner
         .active
@@ -281,24 +260,22 @@ fn draw_lab_corners<S: PaintSink + ?Sized>(
         .or(sim.lab.active_scenario_id.as_deref())
         .or(sim.lab.active_spot_id.as_deref())
         .unwrap_or("Free Roam (Open Pad)");
-    let scenario_title = trim_chars(&sanitize_scenario_title(scenario_raw), 28);
-
+    let scenario_title = trim_chars(&sanitize_scenario_title(scenario_raw), 22);
     draw_text_skewed(
         painter,
         font_cx,
         layout_cx,
         &scenario_title.to_ascii_uppercase(),
-        22.0,
-        38.0,
-        20.0,
+        80.,
+        46.,
+        21.,
         FontWeight::BLACK,
         TEXT_PRIMARY,
-        Some(Color::BLACK),
+        None,
         TextAlign::Left,
         FontKind::Display,
-        -8.0,
+        -5.,
     );
-
     let tick_info = if sim.lab.paused {
         format!("PAUSED | T#{}", sim.lab.sim_tick)
     } else {
@@ -309,12 +286,12 @@ fn draw_lab_corners<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         &tick_info,
-        22.0,
-        58.0,
-        11.0,
+        40.0,
+        76.0,
+        12.0,
         FontWeight::BOLD,
         if sim.lab.paused {
-            ACCENT_AMBER
+            ACCENT_LIME
         } else {
             TELEM_OPTIMAL
         },
@@ -323,8 +300,8 @@ fn draw_lab_corners<S: PaintSink + ?Sized>(
     );
 
     if sim.lab_recorder.is_some() {
-        let rx = 258.0;
-        let ry = 18.0;
+        let rx = 248.0;
+        let ry = 61.0;
         draw_chamfered_plate(
             painter,
             rx,
@@ -358,69 +335,66 @@ fn draw_lab_corners<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         &clean_route_badge(sim),
-        22.0,
-        82.0,
-        9.5,
+        37.0,
+        94.0,
+        11.0,
         FontWeight::BOLD,
         TEXT_SECONDARY,
         TextAlign::Left,
         FontKind::Sans,
     );
 
-    // Top-right Lab Clock + 120 Hz step badge (zero MUTED warning here)
-    draw_skewed_gradient_strip(painter, (vw - 290.0).max(0.0), 14.0, 278.0, 56.0, true);
-    let tr_r = vw - 22.0;
-    draw_text_shadowed(
+    let right = vw - 20.;
+    timing_backplate(painter, right);
+    draw_text(
         painter,
         font_cx,
         layout_cx,
         "LAB CLOCK",
-        tr_r - 92.0,
-        34.0,
-        10.0,
+        right - 209.,
+        44.,
+        11.,
         FontWeight::BOLD,
-        ACCENT_XENON,
-        TextAlign::Right,
+        TEXT_PRIMARY,
+        TextAlign::Left,
         FontKind::Sans,
     );
-    draw_text_skewed(
+    draw_text(
         painter,
         font_cx,
         layout_cx,
         &format_time(sim.race_time),
-        tr_r,
-        36.0,
-        18.0,
+        right - 20.,
+        47.,
+        23.,
         FontWeight::BOLD,
         TEXT_PRIMARY,
-        Some(Color::BLACK),
         TextAlign::Right,
         FontKind::Mono,
-        -4.0,
     );
-    draw_text_shadowed(
+    draw_text(
         painter,
         font_cx,
         layout_cx,
         "FIXED STEP",
-        tr_r - 92.0,
-        56.0,
-        10.0,
+        right - 212.,
+        84.,
+        12.,
         FontWeight::BOLD,
-        ACCENT_XENON,
-        TextAlign::Right,
+        TEXT_SECONDARY,
+        TextAlign::Left,
         FontKind::Sans,
     );
-    draw_text_shadowed(
+    draw_text(
         painter,
         font_cx,
         layout_cx,
-        &format!("120 Hz | {}x", sim.lab.time_scale()),
-        tr_r,
-        56.0,
-        12.0,
+        &format!("120 Hz   {}×", sim.lab.time_scale()),
+        right - 28.,
+        85.,
+        14.,
         FontWeight::BOLD,
-        ACCENT_AMBER,
+        ACCENT_LIME,
         TextAlign::Right,
         FontKind::Mono,
     );
@@ -435,7 +409,7 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
     vw: f64,
 ) {
     let rank = sim.cars[player_idx].rank;
-    let ordinal = sim.rt.ordinal(rank).to_ascii_uppercase();
+
     let car_count = sim.cars.len();
     let lap = sim.cars[player_idx].lap.clamp(1, sim.total_laps);
     let finished = sim.cars[player_idx].finished;
@@ -444,90 +418,82 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
     let lap_start = sim.cars[player_idx].lap_start_time;
     let best_lap = sim.cars[player_idx].best_lap;
 
-    // 1. Top-Left Skewed Broadcast POS & LAP plate (no card box, no cyan top bar)
-    draw_skewed_gradient_strip(painter, 12.0, 14.0, 290.0, 72.0, false);
-
-    let rank_color = match rank {
-        1 => ACCENT_AMBER,
-        2 => TEXT_PRIMARY,
-        3 => Color::from_rgb8(0xd9, 0x77, 0x06),
-        _ => TEXT_PRIMARY,
-    };
-
-    draw_text_shadowed(
+    painter
+        .fill(stripe(Rect::new(20., 20., 277., 103.), 14.), BG_PLATE)
+        .draw();
+    painter
+        .fill(stripe(Rect::new(24., 20., 146., 77.), 10.), ACCENT_LIME)
+        .draw();
+    painter
+        .fill(stripe(Rect::new(136., 20., 277., 77.), 10.), LIVERY)
+        .draw();
+    draw_race_mark(painter, 229., 31., 15.);
+    for (x, label, value, total, ink) in [
+        (48., "POS", rank.to_string(), car_count.to_string(), BG_WELL),
+        (
+            159.,
+            "LAP",
+            lap.to_string(),
+            sim.total_laps.to_string(),
+            Color::WHITE,
+        ),
+    ] {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            label,
+            x,
+            39.,
+            12.,
+            FontWeight::BLACK,
+            ink,
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        draw_text_skewed(
+            painter,
+            font_cx,
+            layout_cx,
+            &value,
+            x - 5.,
+            70.,
+            36.,
+            FontWeight::BLACK,
+            ink,
+            None,
+            TextAlign::Left,
+            FontKind::Display,
+            -6.,
+        );
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &format!("/ {total}"),
+            x + 35.,
+            69.,
+            19.,
+            FontWeight::BOLD,
+            ink,
+            TextAlign::Left,
+            FontKind::Display,
+        );
+    }
+    draw_text(
         painter,
         font_cx,
         layout_cx,
-        "POS",
-        24.0,
-        28.0,
-        10.0,
+        &clean_route_badge(sim),
+        36.,
+        95.,
+        11.,
         FontWeight::BOLD,
-        TEXT_SECONDARY,
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-    draw_text_shadowed(
-        painter,
-        font_cx,
-        layout_cx,
-        "LAP",
-        136.0,
-        28.0,
-        10.0,
-        FontWeight::BOLD,
-        TEXT_SECONDARY,
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-
-    draw_text_skewed(
-        painter,
-        font_cx,
-        layout_cx,
-        &ordinal,
-        22.0,
-        62.0,
-        36.0,
-        FontWeight::BLACK,
-        rank_color,
-        Some(Color::BLACK),
-        TextAlign::Left,
-        FontKind::Display,
-        -8.0,
-    );
-    draw_text_skewed(
-        painter,
-        font_cx,
-        layout_cx,
-        &format!("/{car_count}"),
-        84.0,
-        62.0,
-        16.0,
-        FontWeight::BOLD,
-        TEXT_MUTED,
-        Some(Color::BLACK),
-        TextAlign::Left,
-        FontKind::Display,
-        -8.0,
-    );
-    draw_text_skewed(
-        painter,
-        font_cx,
-        layout_cx,
-        &format!("{lap}/{}", sim.total_laps),
-        134.0,
-        62.0,
-        30.0,
-        FontWeight::BLACK,
         TEXT_PRIMARY,
-        Some(Color::BLACK),
         TextAlign::Left,
-        FontKind::Display,
-        -8.0,
+        FontKind::Sans,
     );
 
-    // Compact amber/green sector pips under POS/LAP
     let cleared = if finished {
         SECTOR_COUNT as i32
     } else if sim.phase == RacePhase::Countdown {
@@ -544,39 +510,22 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
     } else {
         -1
     };
-    if sim.phase != RacePhase::Countdown {
-        for s in 0..SECTOR_COUNT as i32 {
-            let sx = 24.0 + f64::from(s) * 29.0;
-            let bar = Rect::new(sx, 71.0, sx + 24.0, 75.0);
-            if s < cleared {
-                painter.fill(bar, TELEM_OPTIMAL).draw();
-            } else if s == active_sector {
-                painter.fill(bar, ACCENT_AMBER).draw();
-            } else {
-                painter
-                    .fill(bar, Color::from_rgba8(255, 255, 255, 38))
-                    .draw();
-            }
-        }
+    let pitch = 237. / SECTOR_COUNT as f64;
+    for s in 0..SECTOR_COUNT as i32 {
+        let x = 21. + f64::from(s) * pitch;
+        let fill = if s < cleared {
+            TELEM_OPTIMAL
+        } else if s == active_sector {
+            ACCENT_LIME
+        } else {
+            BORDER_HAIRLINE
+        };
+        painter
+            .fill(stripe(Rect::new(x, 106., x + pitch - 2., 111.), 1.5), fill)
+            .draw();
     }
-
-    draw_text_shadowed(
-        painter,
-        font_cx,
-        layout_cx,
-        &clean_route_badge(sim),
-        24.0,
-        93.0,
-        9.5,
-        FontWeight::BOLD,
-        TEXT_SECONDARY,
-        TextAlign::Left,
-        FontKind::Sans,
-    );
-
-    // 2. Top-Right Frameless Broadcast Timing Plate (CURRENT | BEST | DELTA; no MUTED text)
-    draw_skewed_gradient_strip(painter, (vw - 320.0).max(0.0), 14.0, 308.0, 72.0, true);
-    let tr_r = vw - 22.0;
+    let tr_r = vw - 20.;
+    timing_backplate(painter, tr_r);
     let cur_lap_sec = if sim.phase == RacePhase::Countdown {
         0.0
     } else if finished {
@@ -585,35 +534,32 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
         sim.race_time - lap_start
     };
 
-    draw_text_shadowed(
+    draw_text(
         painter,
         font_cx,
         layout_cx,
-        "CURRENT",
-        tr_r - 102.0,
-        34.0,
-        10.0,
+        if finished { "LAST LAP" } else { "LAP TIME" },
+        tr_r - 209.,
+        44.,
+        11.,
         FontWeight::BOLD,
-        ACCENT_XENON,
-        TextAlign::Right,
+        TEXT_PRIMARY,
+        TextAlign::Left,
         FontKind::Sans,
     );
-    draw_text_skewed(
+    draw_text(
         painter,
         font_cx,
         layout_cx,
         &format_time(cur_lap_sec),
-        tr_r,
-        36.0,
-        18.0,
-        FontWeight::BOLD,
+        tr_r - 20.,
+        47.,
+        23.,
+        FontWeight::BLACK,
         TEXT_PRIMARY,
-        Some(Color::BLACK),
         TextAlign::Right,
         FontKind::Mono,
-        -4.0,
     );
-
     let session_best = sim
         .cars
         .iter()
@@ -629,69 +575,50 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
     } else {
         TEXT_SECONDARY
     };
-    draw_text_shadowed(
-        painter,
-        font_cx,
-        layout_cx,
-        "BEST",
-        tr_r - 102.0,
-        56.0,
-        10.0,
-        FontWeight::BOLD,
-        ACCENT_XENON,
-        TextAlign::Right,
-        FontKind::Sans,
-    );
-    draw_text_shadowed(
-        painter,
-        font_cx,
-        layout_cx,
-        &format_time(best_lap),
-        tr_r,
-        56.0,
-        14.0,
-        FontWeight::BOLD,
-        best_col,
-        TextAlign::Right,
-        FontKind::Mono,
-    );
-
-    let (delta_str, delta_col) = if best_lap.is_finite() && last_lap.is_finite() {
+    let (delta, delta_col) = if best_lap.is_finite() && last_lap.is_finite() {
         let diff = last_lap - best_lap;
-        if diff <= 0.001 {
-            (format!("-{:.2}s", diff.abs()), TELEM_OPTIMAL)
-        } else {
-            (format!("+{diff:.2}s"), ACCENT_AMBER)
-        }
+        (
+            format!("{diff:+.2} s"),
+            if diff <= 0.001 {
+                TELEM_OPTIMAL
+            } else {
+                ACCENT_LIME
+            },
+        )
     } else {
-        ("--.--".to_string(), TEXT_SECONDARY)
+        ("±--.-- s".to_string(), TEXT_MUTED)
     };
-    draw_text_shadowed(
-        painter,
-        font_cx,
-        layout_cx,
-        "DELTA",
-        tr_r - 102.0,
-        75.0,
-        10.0,
-        FontWeight::BOLD,
-        ACCENT_XENON,
-        TextAlign::Right,
-        FontKind::Sans,
-    );
-    draw_text_shadowed(
-        painter,
-        font_cx,
-        layout_cx,
-        &delta_str,
-        tr_r,
-        75.0,
-        12.5,
-        FontWeight::BOLD,
-        delta_col,
-        TextAlign::Right,
-        FontKind::Mono,
-    );
+    for (y, label, value, color) in [
+        (76., "BEST LAP", format_time(best_lap), best_col),
+        (95., "DELTA vs BEST", delta, delta_col),
+    ] {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            label,
+            tr_r - 212.,
+            y,
+            11.,
+            FontWeight::BOLD,
+            TEXT_SECONDARY,
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            &value,
+            tr_r - 28.,
+            y,
+            15.,
+            FontWeight::BOLD,
+            color,
+            TextAlign::Right,
+            FontKind::Mono,
+        );
+    }
 }
 
 fn draw_start_gantry_5<S: PaintSink + ?Sized>(
@@ -708,7 +635,7 @@ fn draw_start_gantry_5<S: PaintSink + ?Sized>(
     let cw = 232.0;
     let ch = 50.0;
     let cx = (vw - cw) * 0.5;
-    let cy = 18.0;
+    let cy = if vw < 820. { 123. } else { 23. };
     let is_go = sim.phase != RacePhase::Countdown;
 
     draw_chamfered_plate(
@@ -782,25 +709,16 @@ fn draw_start_gantry_5<S: PaintSink + ?Sized>(
     }
 }
 
-fn draw_frameless_track_map<S: PaintSink + ?Sized>(
-    painter: &mut Painter<'_, S>,
-    sim: &WeekendSim,
-    vh: f64,
-    lab_mode: bool,
-) {
-    // Spec: Bottom-left frameless track spline (delete rounded container card)
-    let map_w = 152.0;
-    let map_h = 116.0;
-    let map_x = 20.0;
-    let map_y = if lab_mode {
-        vh - map_h - 14.0
-    } else {
-        vh - map_h - 42.0
-    };
-
+/// Fit the same projected route to a menu thumbnail or the driving HUD.
+/// Return the transform as well so all live markers use exactly the same scale.
+pub fn route_outline(sim: &WeekendSim, area: Rect) -> (BezPath, f64, f64, f64) {
+    let map_x = area.x0;
+    let map_y = area.y0;
+    let map_w = area.width();
+    let map_h = area.height();
     let span_x = (sim.track.max_x - sim.track.min_x).max(1.0);
     let span_y = (sim.track.max_y - sim.track.min_y).max(1.0);
-    let m_scale = ((map_w - 22.0) / span_x).min((map_h - 22.0) / span_y);
+    let m_scale = ((map_w) / span_x).min((map_h) / span_y);
     let m_off_x = map_x + map_w * 0.5 - (sim.track.min_x + sim.track.max_x) * 0.5 * m_scale;
     let m_off_y = map_y + map_h * 0.5 - (sim.track.min_y + sim.track.max_y) * 0.5 * m_scale;
 
@@ -827,16 +745,41 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
         full_path.close_path();
     }
 
-    // Spec 3.3: 5px #0A0B0D outer casing + 2.5px #D0D5DD inner tarmac line
+    (full_path, m_scale, m_off_x, m_off_y)
+}
+
+fn draw_frameless_track_map<S: PaintSink + ?Sized>(
+    painter: &mut Painter<'_, S>,
+    sim: &WeekendSim,
+    vh: f64,
+    lab_mode: bool,
+) {
+    let map_w = 184.0;
+    let map_h = 145.0;
+    let map_x = 20.0;
+    let map_y = if lab_mode {
+        vh - map_h - 14.0
+    } else {
+        vh - map_h - 42.0
+    };
+
+    let (full_path, m_scale, m_off_x, m_off_y) = route_outline(
+        sim,
+        Rect::new(
+            map_x + 11.,
+            map_y + 11.,
+            map_x + map_w - 11.,
+            map_y + map_h - 11.,
+        ),
+    );
     painter
-        .stroke(&full_path, &Stroke::new(5.0), BG_WELL)
+        .stroke(&full_path, &Stroke::new(13.), BG_WELL.with_alpha(0.38))
         .draw();
     painter
-        .stroke(
-            &full_path,
-            &Stroke::new(2.5),
-            Color::from_rgb8(0xd0, 0xd5, 0xdd),
-        )
+        .stroke(&full_path, &Stroke::new(8.0), BG_WELL)
+        .draw();
+    painter
+        .stroke(&full_path, &Stroke::new(3.8), Color::WHITE)
         .draw();
 
     // Subtle corner/sector tick marks along track sample points
@@ -883,7 +826,7 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
             .draw();
     }
 
-    // Triangular directional arrows for cars (amber/white player, silver/tinted rivals)
+    // Triangular directional arrows for cars (lime/white player, silver/tinted rivals)
     let mut marker_pos: Vec<(f64, f64)> = sim
         .cars
         .iter()
@@ -894,7 +837,7 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
             )
         })
         .collect();
-    let min_sep = 9.0_f64;
+    let min_sep = 13.0_f64;
     for _ in 0..4 {
         for i in 0..marker_pos.len() {
             for j in (i + 1)..marker_pos.len() {
@@ -926,7 +869,7 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
                 continue;
             }
             let (cx, cy) = marker_pos[idx];
-            let sz = if c.is_player { 6.2 } else { 4.8 };
+            let sz = if c.is_player { 10.5 } else { 5.5 };
             let dir_x = c.angle.cos();
             let dir_y = c.angle.sin();
             let perp_x = -dir_y;
@@ -939,67 +882,25 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
             tri.close_path();
 
             let fill = if c.is_player {
-                ACCENT_AMBER
+                ACCENT_LIME
             } else {
                 Color::from_rgb8(0xd0, 0xd5, 0xdd)
             };
+            if c.is_player {
+                painter.fill(Circle::new((cx, cy), 12.), BG_WELL).draw();
+                painter
+                    .stroke(Circle::new((cx, cy), 12.), &Stroke::new(1.6), ACCENT_LIME)
+                    .draw();
+            }
             painter.fill(&tri, fill).draw();
             painter
                 .stroke(
                     &tri,
                     &Stroke::new(if c.is_player { 1.4 } else { 1.0 }),
-                    if c.is_player { Color::WHITE } else { BG_WELL },
+                    BG_WELL,
                 )
                 .draw();
         }
-    }
-}
-
-fn draw_pedal_bar<S: PaintSink + ?Sized>(
-    painter: &mut Painter<'_, S>,
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
-    frac: f64,
-    fill_color: Color,
-) {
-    let clamped = frac.clamp(0.0, 1.0);
-    // Recessed vertical trough
-    painter
-        .fill(Rect::new(x, y, x + w, y + h), Color::from_rgb8(0x07, 0x08, 0x0a))
-        .draw();
-    painter
-        .stroke(Rect::new(x, y, x + w, y + h), &Stroke::new(1.0), BORDER_HAIRLINE)
-        .draw();
-    // 50% calibration side tick
-    let mid_y = y + h * 0.5;
-    painter
-        .stroke(
-            Line::new((x - 1.5, mid_y), (x + w + 1.5, mid_y)),
-            &Stroke::new(0.8),
-            Color::from_rgba8(255, 255, 255, 48),
-        )
-        .draw();
-
-    const SEGMENTS: usize = 14;
-    let inner_h = h - 3.0;
-    let seg_h = inner_h / SEGMENTS as f64;
-    let active_segs = ((clamped * SEGMENTS as f64).round() as usize).min(SEGMENTS);
-    for s in 0..SEGMENTS {
-        let sy1 = y + h - 1.5 - (s as f64) * seg_h;
-        let sy0 = sy1 - (seg_h - 1.4);
-        let col = if s < active_segs {
-            if s + 1 == active_segs {
-                // Bright leading peak segment cap
-                Color::from_rgba8(255, 255, 255, 235)
-            } else {
-                fill_color
-            }
-        } else {
-            Color::from_rgba8(255, 255, 255, 16)
-        };
-        painter.fill(Rect::new(x + 1.2, sy0, x + w - 1.2, sy1), col).draw();
     }
 }
 
@@ -1022,10 +923,10 @@ fn draw_assist_stencil<S: PaintSink + ?Sized>(
     } else if armed {
         ACCENT_XENON
     } else {
-        Color::from_rgb8(0x46, 0x4c, 0x58)
+        Color::from_rgb8(0x8a, 0x96, 0xb1)
     };
     let bg = if active {
-        ACCENT_AMBER
+        ACCENT_LIME
     } else if armed {
         Color::from_rgb8(0x16, 0x19, 0x20)
     } else {
@@ -1043,7 +944,7 @@ fn draw_assist_stencil<S: PaintSink + ?Sized>(
         painter
             .fill(
                 RoundedRect::new(x - 1.0, y - 1.0, x + w + 1.0, y + h + 1.0, 2.0),
-                Color::from_rgba8(255, 176, 0, 75),
+                Color::from_rgba8(218, 255, 54, 75),
             )
             .draw();
     }
@@ -1053,7 +954,7 @@ fn draw_assist_stencil<S: PaintSink + ?Sized>(
     let slit_col = if active {
         Color::from_rgb8(0x0b, 0x0c, 0x0e)
     } else if armed {
-        ACCENT_AMBER
+        ACCENT_LIME
     } else {
         Color::from_rgba8(255, 255, 255, 16)
     };
@@ -1068,7 +969,7 @@ fn draw_assist_stencil<S: PaintSink + ?Sized>(
         label,
         x + w * 0.5,
         y + h - 3.3 * f64::from(sc_f),
-        7.8 * sc_f,
+        9.0 * sc_f,
         FontWeight::EXTRA_BOLD,
         fg,
         TextAlign::Center,
@@ -1114,7 +1015,11 @@ fn draw_steering_pod<S: PaintSink + ?Sized>(
     let clamped = steer.clamp(-1.0, 1.0);
     let abs_steer = clamped.abs();
     let near_lock = abs_steer >= 0.80;
-    let accent = if near_lock { TELEM_REDLINE } else { ACCENT_AMBER };
+    let accent = if near_lock {
+        TELEM_REDLINE
+    } else {
+        ACCENT_LIME
+    };
 
     draw_chamfered_plate(
         painter,
@@ -1123,17 +1028,22 @@ fn draw_steering_pod<S: PaintSink + ?Sized>(
         pod_w,
         pod_h,
         11.0 * sc,
-        Color::from_rgba8(14, 16, 20, 244),
+        BG_PLATE,
         Color::from_rgba8(255, 255, 255, 48),
         Color::from_rgba8(0, 0, 0, 235),
         true,
     );
 
-    // Matching top-left amber telemetry keyline notch
+    // Matching top-left lime telemetry keyline notch
     painter
         .fill(
-            Rect::new(pod_x + 12.0 * sc, pod_y + 1.0, pod_x + 42.0 * sc, pod_y + 3.0),
-            ACCENT_AMBER,
+            Rect::new(
+                pod_x + 12.0 * sc,
+                pod_y + 1.0,
+                pod_x + 42.0 * sc,
+                pod_y + 3.0,
+            ),
+            ACCENT_LIME,
         )
         .draw();
 
@@ -1343,7 +1253,7 @@ fn draw_steering_pod<S: PaintSink + ?Sized>(
     draw_rim_band(painter, 0.5 * PI, 2.0 * sc, band_blue);
     draw_rim_band(painter, PI, 2.0 * sc, band_blue);
 
-    // Center horn boss & amber alignment pin
+    // Center horn boss & lime alignment pin
     let hub_r = 8.0 * sc;
     painter
         .fill(Circle::new((cx, cy), hub_r), Color::from_rgb8(0x16, 0x19, 0x1f))
@@ -1358,7 +1268,9 @@ fn draw_steering_pod<S: PaintSink + ?Sized>(
     painter
         .fill(Circle::new((cx, cy), 4.8 * sc), Color::from_rgb8(0x0c, 0x0e, 0x12))
         .draw();
-    painter.fill(Circle::new((cx, cy), 1.6 * sc), ACCENT_AMBER).draw();
+    painter
+        .fill(Circle::new((cx, cy), 1.6 * sc), ACCENT_LIME)
+        .draw();
 
     // Bottom recessed VFD steer angle pill
     let pill_w = 68.0 * sc;
@@ -1399,7 +1311,6 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     painter: &mut Painter<'_, S>,
     font_cx: &mut FontContext,
     layout_cx: &mut LayoutContext<BrushIndex>,
-    sim: &WeekendSim,
     player: &CarState,
     player_gear: &RunningGear,
     vw: f64,
@@ -1415,7 +1326,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     let cl_y = if lab_mode {
         vh - cl_h - 14.0
     } else {
-        vh - cl_h - 40.0
+        vh - cl_h - 49.0
     };
 
     // Option A: Left-Dock Satellite Steering Pod (88x134 docked 6px left of Brake bar)
@@ -1444,406 +1355,70 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         cl_w,
         cl_h,
         11.0 * sc,
-        Color::from_rgba8(14, 16, 20, 244),
+        BG_PLATE,
         Color::from_rgba8(255, 255, 255, 48),
         Color::from_rgba8(0, 0, 0, 235),
         true,
     );
 
-    // Subtle machined inner metallic frame rim & amber telemetry keyline notch at top-left
-    painter
-        .fill(
-            Rect::new(cl_x + 12.0 * sc, cl_y + 1.0, cl_x + 42.0 * sc, cl_y + 3.0),
-            ACCENT_AMBER,
-        )
-        .draw();
-
-    // Brushed interior divider separating Analog/VFD Left Bay from Enthusia VGS Right Bay
     let div_x = cl_x + 190.0 * sc;
     painter
         .stroke(
-            Line::new((div_x, cl_y + 9.0 * sc), (div_x, cl_y + cl_h - 9.0 * sc)),
-            &Stroke::new(1.0),
+            Line::new((div_x, cl_y + 10.), (div_x, cl_y + cl_h - 10.)),
+            &Stroke::new(1.),
             BORDER_HAIRLINE,
         )
         .draw();
-
-    // --- 1. Flanking Segmented Pedal Meters (Brake left, Throttle right) ---
-    let pedal_y = cl_y + 13.0 * sc;
-    let pedal_h = 88.0 * sc;
-    let b_x = cl_x + 9.0 * sc;
-    draw_pedal_bar(
-        painter,
-        b_x,
-        pedal_y,
-        7.0 * sc,
-        pedal_h,
-        player.brake,
-        TELEM_REDLINE,
-    );
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        "B",
-        b_x + 3.5 * sc,
-        pedal_y + pedal_h + 11.5 * sc,
-        8.0 * sc_f,
-        FontWeight::EXTRA_BOLD,
-        if player.brake > 0.05 { TELEM_REDLINE } else { TEXT_SECONDARY },
-        TextAlign::Center,
-        FontKind::Mono,
-    );
-
-    let t_x = div_x - 16.0 * sc;
-    draw_pedal_bar(
-        painter,
-        t_x,
-        pedal_y,
-        7.0 * sc,
-        pedal_h,
-        player.throttle,
-        TELEM_OPTIMAL,
-    );
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        "T",
-        t_x + 3.5 * sc,
-        pedal_y + pedal_h + 11.5 * sc,
-        8.0 * sc_f,
-        FontWeight::EXTRA_BOLD,
-        if player.throttle > 0.05 { TELEM_OPTIMAL } else { TEXT_SECONDARY },
-        TextAlign::Center,
-        FontKind::Mono,
-    );
-
-    // --- 2. Open-Cutout 215° Chrono Tachometer (145° -> 360°, zero numeral/LCD/tail overlap) ---
-    let t_cx = cl_x + 76.0 * sc;
-    let t_cy = cl_y + 60.0 * sc;
-    let t_r = 46.5 * sc;
-    let start_a = PI * (145.0 / 180.0); // lower-left (0 RPM clear left of LCD)
-    let sweep_a = PI * (215.0 / 180.0); // terminates at 360° (horizontal right, clear above LCD)
-    let redline_rpm = player_gear.redline_rpm.max(2000.0);
-    let max_k = (redline_rpm / 1000.0).ceil().clamp(9.0, 12.0);
-    let max_dial_rpm = max_k * 1000.0;
-    let red_start_k = (redline_rpm / 1000.0 - 0.5).clamp(6.5, max_k - 1.0);
-    let red_start_frac = (red_start_k / max_k).clamp(0.0, 1.0);
-    let rpm_frac = (player.dynamics.rpm / max_dial_rpm).clamp(0.0, 1.0);
-    let near_shift = player.dynamics.rpm >= redline_rpm * 0.88;
-
-    // Recessed circular dial bowl (layered concentric carbon dish + outer metallic bezel)
-    painter
-        .fill(
-            Circle::new((t_cx, t_cy), t_r + 5.0 * sc),
-            Color::from_rgb8(0x0b, 0x0d, 0x10),
-        )
-        .draw();
-    painter
-        .fill(
-            Circle::new((t_cx, t_cy), t_r - 2.0 * sc),
-            Color::from_rgb8(0x10, 0x13, 0x18),
-        )
-        .draw();
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(t_r + 4.5 * sc, t_r + 4.5 * sc),
-                start_a - 0.04,
-                sweep_a + 0.08,
-                0.0,
-            ),
-            &Stroke::new(1.5 * sc),
-            Color::from_rgba8(200, 214, 232, 65),
-        )
-        .draw();
-    // Subtle top-left crystal specular arc
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(t_r + 1.5 * sc, t_r + 1.5 * sc),
-                PI * 1.05,
-                PI * 0.42,
-                0.0,
-            ),
-            &Stroke::new(1.2 * sc),
-            Color::from_rgba8(255, 255, 255, 28),
-        )
-        .draw();
-
-    // Dark recessed scale track groove
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(t_r - 1.5 * sc, t_r - 1.5 * sc),
-                start_a,
-                sweep_a,
-                0.0,
-            ),
-            &Stroke::new(5.0 * sc),
-            Color::from_rgba8(255, 255, 255, 16),
-        )
-        .draw();
-
-    // Redline radial zone glow + crisp rim band
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(t_r - 2.0 * sc, t_r - 2.0 * sc),
-                start_a + sweep_a * red_start_frac,
-                sweep_a * (1.0 - red_start_frac),
-                0.0,
-            ),
-            &Stroke::new(6.0 * sc),
-            Color::from_rgba8(230, 46, 58, 75),
-        )
-        .draw();
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(t_r, t_r),
-                start_a + sweep_a * red_start_frac,
-                sweep_a * (1.0 - red_start_frac),
-                0.0,
-            ),
-            &Stroke::new(2.2 * sc),
-            TELEM_REDLINE,
-        )
-        .draw();
-
-    // Luminous swept RPM ribbon trailing needle (MCLA/MC3 inspired progressive ribbon)
-    if rpm_frac > 0.005 {
-        let normal_end = rpm_frac.min(red_start_frac);
-        if normal_end > 0.0 {
-            painter
-                .stroke(
-                    Arc::new(
-                        Point::new(t_cx, t_cy),
-                        Vec2::new(t_r - 2.0 * sc, t_r - 2.0 * sc),
-                        start_a,
-                        sweep_a * normal_end,
-                        0.0,
-                    ),
-                    &Stroke::new(5.5 * sc),
-                    Color::from_rgba8(255, 176, 0, 56),
-                )
-                .draw();
-            painter
-                .stroke(
-                    Arc::new(
-                        Point::new(t_cx, t_cy),
-                        Vec2::new(t_r, t_r),
-                        start_a,
-                        sweep_a * normal_end,
-                        0.0,
-                    ),
-                    &Stroke::new(2.0 * sc),
-                    ACCENT_AMBER,
-                )
-                .draw();
-        }
-        if rpm_frac > red_start_frac {
-            painter
-                .stroke(
-                    Arc::new(
-                        Point::new(t_cx, t_cy),
-                        Vec2::new(t_r - 2.0 * sc, t_r - 2.0 * sc),
-                        start_a + sweep_a * red_start_frac,
-                        sweep_a * (rpm_frac - red_start_frac),
-                        0.0,
-                    ),
-                    &Stroke::new(6.0 * sc),
-                    Color::from_rgba8(230, 46, 58, 130),
-                )
-                .draw();
-            painter
-                .stroke(
-                    Arc::new(
-                        Point::new(t_cx, t_cy),
-                        Vec2::new(t_r, t_r),
-                        start_a + sweep_a * red_start_frac,
-                        sweep_a * (rpm_frac - red_start_frac),
-                        0.0,
-                    ),
-                    &Stroke::new(2.5 * sc),
-                    Color::from_rgb8(0xff, 0x52, 0x5c),
-                )
-                .draw();
-        }
-    }
-
-    // Calibrated major (1000 RPM) & minor (500 RPM) radial ticks + clean numerals inside cut arc
-    let total_half_steps = (max_k as i32) * 2;
-    for step in 0..=total_half_steps {
-        let k_val = f64::from(step) * 0.5;
-        let frac = (k_val / max_k).clamp(0.0, 1.0);
-        let ang = start_a + sweep_a * frac;
-        let is_major = step % 2 == 0;
-        let is_red = k_val >= red_start_k;
-        let lit = rpm_frac >= frac - 0.01;
-        let r_in = if is_major { t_r - 7.5 * sc } else { t_r - 4.0 * sc };
-        let r_out = t_r + 1.2 * sc;
-        let tick_col = if is_red {
-            TELEM_REDLINE
-        } else if is_major && lit {
-            ACCENT_AMBER
-        } else if is_major {
-            TEXT_PRIMARY
-        } else {
-            TEXT_MUTED
+    let rpm = player.dynamics.rpm;
+    let revs = (rpm / player_gear.redline_rpm.max(2000.)).clamp(0., 1.);
+    let near_shift = revs >= 0.88;
+    // Normalise the sweep against this vehicle's redline, including high-revving bikes.
+    for i in 0..24 {
+        let x = cl_x + (13. + f64::from(i) * 7.) * sc;
+        let top = cl_y + (16. + f64::from(8 - i.min(8)) * 0.8) * sc;
+        let lit = revs * 24. > f64::from(i);
+        let color = match (lit, i >= 21) {
+            (true, true) => TELEM_REDLINE,
+            (true, false) => ACCENT_LIME,
+            (false, true) => Color::from_rgb8(134, 41, 67),
+            (false, false) => BORDER_HAIRLINE,
         };
         painter
-            .stroke(
-                Line::new(
-                    (t_cx + ang.cos() * r_in, t_cy + ang.sin() * r_in),
-                    (t_cx + ang.cos() * r_out, t_cy + ang.sin() * r_out),
-                ),
-                &Stroke::new((if is_major { 1.7 } else { 0.9 }) * sc),
-                tick_col,
-            )
-            .draw();
-
-        if is_major {
-            let num_r = t_r - 13.5 * sc;
-            draw_text(
-                painter,
-                font_cx,
-                layout_cx,
-                &format!("{}", step / 2),
-                t_cx + ang.cos() * num_r,
-                t_cy + ang.sin() * num_r + 2.8 * sc,
-                7.6 * sc_f,
-                FontWeight::EXTRA_BOLD,
-                if is_red {
-                    Color::from_rgb8(0xff, 0x62, 0x6b)
-                } else if lit {
-                    TEXT_PRIMARY
-                } else {
-                    TEXT_SECONDARY
-                },
-                TextAlign::Center,
-                FontKind::Mono,
-            );
-        }
-    }
-
-    // Dial engraving below 12 o'clock (clear of center hub & LCD)
-    draw_text(
-        painter,
-        font_cx,
-        layout_cx,
-        "x1000 r/min",
-        t_cx,
-        t_cy - 16.5 * sc,
-        6.2 * sc_f,
-        FontWeight::BOLD,
-        TEXT_DIM,
-        TextAlign::Center,
-        FontKind::Mono,
-    );
-
-    // Recessed Curved 7-LED Progressive Shift-Light Pod along upper-right dial shoulder
-    let lr = t_r + 7.5 * sc;
-    let pod_start = PI * (294.0 / 180.0);
-    let pod_sweep = PI * (58.0 / 180.0);
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(lr, lr),
-                pod_start,
-                pod_sweep,
-                0.0,
-            ),
-            &Stroke::new(9.6 * sc).with_caps(Cap::Round),
-            Color::from_rgb8(0x2c, 0x32, 0x3d),
-        )
-        .draw();
-    painter
-        .stroke(
-            Arc::new(
-                Point::new(t_cx, t_cy),
-                Vec2::new(lr, lr),
-                pod_start,
-                pod_sweep,
-                0.0,
-            ),
-            &Stroke::new(7.4 * sc).with_caps(Cap::Round),
-            Color::from_rgb8(0x07, 0x09, 0x0c),
-        )
-        .draw();
-
-    let shift_flash = (sim.race_time * 16.0).sin() > -0.15;
-    let red_ratio = (player.dynamics.rpm / redline_rpm).clamp(0.0, 1.15);
-    for led_idx in 0..7 {
-        let led_ang = PI * ((296.0 + f64::from(led_idx) * 9.0) / 180.0);
-        let lx = t_cx + led_ang.cos() * lr;
-        let ly = t_cy + led_ang.sin() * lr;
-        let thresh = 0.70 + f64::from(led_idx) * 0.042;
-        let active_led = red_ratio >= thresh && (red_ratio < 0.95 || shift_flash || led_idx < 5);
-        let on_col = match led_idx {
-            0..=1 => TELEM_OPTIMAL,
-            2..=4 => ACCENT_AMBER,
-            _ => TELEM_REDLINE,
-        };
-        let fill_c = if active_led {
-            on_col
-        } else {
-            Color::from_rgb8(0x28, 0x2e, 0x38)
-        };
-        if active_led {
-            painter
-                .fill(Circle::new((lx, ly), 3.8 * sc), on_col.with_alpha(0.40))
-                .draw();
-        }
-        painter.fill(Circle::new((lx, ly), 2.1 * sc), fill_c).draw();
-        painter
-            .stroke(
-                Circle::new((lx, ly), 2.1 * sc),
-                &Stroke::new(0.75),
-                if active_led {
-                    Color::WHITE
-                } else {
-                    Color::from_rgba8(255, 255, 255, 54)
-                },
+            .fill(
+                stripe(Rect::new(x, top, x + 9. * sc, cl_y + 30. * sc), 3.8 * sc),
+                color,
             )
             .draw();
     }
-
-    // --- 3. Sunken Dual-Cell VFD Digital Gear & Speed Core (clean bottom-right cutout) ---
-    let lcd_x = cl_x + 74.0 * sc;
-    let lcd_y = cl_y + 79.0 * sc;
-    let lcd_w = 91.0 * sc;
-    let lcd_h = 39.0 * sc;
-    let lcd_rect = RoundedRect::new(lcd_x, lcd_y, lcd_x + lcd_w, lcd_y + lcd_h, 2.0);
-    // Recessed smoked glass LCD pocket
-    painter
-        .fill(lcd_rect, Color::from_rgba8(9, 11, 14, 248))
-        .draw();
+    let x = |n: f64| cl_x + n * sc;
+    let y = |n: f64| cl_y + n * sc;
+    for (pos, mark) in [(13., "RPM"), (85., "50%"), (153., "100%")] {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            mark,
+            x(pos),
+            y(13.),
+            9. * sc_f,
+            FontWeight::BOLD,
+            TEXT_SECONDARY,
+            TextAlign::Left,
+            FontKind::Mono,
+        );
+    }
+    let gear_bg = if near_shift {
+        TELEM_REDLINE
+    } else {
+        ACCENT_LIME
+    };
+    let gear_fg = if near_shift { Color::WHITE } else { BG_WELL };
     painter
         .fill(
-            Rect::new(lcd_x + 1.0, lcd_y + 1.0, lcd_x + lcd_w - 1.0, lcd_y + 16.0 * sc),
-            Color::from_rgba8(255, 255, 255, 9),
+            stripe(Rect::new(x(11.), y(37.), x(66.), y(92.)), 9. * sc),
+            gear_bg,
         )
         .draw();
-    painter
-        .stroke(
-            lcd_rect,
-            &Stroke::new(1.1),
-            if near_shift {
-                Color::from_rgba8(230, 46, 58, 195)
-            } else {
-                Color::from_rgba8(255, 176, 0, 145)
-            },
-        )
-        .draw();
-
     let gear_str = if player.dynamics.reverse_selected {
         "R".to_string()
     } else if player_gear.cvt.is_some() || player_gear.hybrid.is_some() {
@@ -1855,142 +1430,118 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     };
     let kmh = (player.speed * KMH_PER_UNIT).round() as i32;
 
-    // Left Gear Monolith Block (shifts urgent crimson near redline)
-    let gear_bg = if near_shift { TELEM_REDLINE } else { ACCENT_AMBER };
-    let gear_fg = if near_shift {
-        Color::WHITE
-    } else {
-        Color::from_rgb8(0x0b, 0x0c, 0x0e)
-    };
-    let g_box = RoundedRect::new(
-        lcd_x + 3.5 * sc,
-        lcd_y + 3.5 * sc,
-        lcd_x + 30.5 * sc,
-        lcd_y + lcd_h - 3.5 * sc,
-        1.5,
-    );
-    painter.fill(g_box, gear_bg).draw();
     draw_text_skewed(
         painter,
         font_cx,
         layout_cx,
         &gear_str,
-        lcd_x + 17.0 * sc,
-        lcd_y + 28.5 * sc,
-        24.5 * sc_f,
+        x(39.),
+        y(78.),
+        39. * sc_f,
         FontWeight::BLACK,
         gear_fg,
         None,
         TextAlign::Center,
         FontKind::Display,
-        -8.0,
+        -5.,
     );
-
-    // Subtle VFD ghost "888" segments behind active km/h digits
-    draw_text(
+    draw_text_skewed(
         painter,
         font_cx,
         layout_cx,
-        "888",
-        lcd_x + lcd_w - 6.0 * sc,
-        lcd_y + 26.5 * sc,
-        24.0 * sc_f,
+        &kmh.to_string(),
+        x(144.),
+        y(89.),
+        49. * sc_f,
         FontWeight::BLACK,
-        Color::from_rgba8(255, 176, 0, 18),
+        Color::WHITE,
+        None,
         TextAlign::Right,
-        FontKind::Mono,
+        FontKind::Display,
+        -4.,
     );
     draw_text(
         painter,
         font_cx,
         layout_cx,
-        &format!("{kmh:>3}"),
-        lcd_x + lcd_w - 6.0 * sc,
-        lcd_y + 26.5 * sc,
-        24.0 * sc_f,
-        FontWeight::BLACK,
-        TEXT_PRIMARY,
+        "km/h",
+        x(181.),
+        y(88.),
+        12. * sc_f,
+        FontWeight::BOLD,
+        TEXT_SECONDARY,
         TextAlign::Right,
-        FontKind::Mono,
+        FontKind::Sans,
     );
     draw_text(
         painter,
         font_cx,
         layout_cx,
-        "KM/H",
-        lcd_x + lcd_w - 6.0 * sc,
-        lcd_y + 36.8 * sc,
-        7.5 * sc_f,
-        FontWeight::EXTRA_BOLD,
-        ACCENT_AMBER,
+        &format!("{rpm:.0} RPM"),
+        x(179.),
+        y(44.),
+        11. * sc_f,
+        FontWeight::BOLD,
+        TEXT_SECONDARY,
         TextAlign::Right,
         FontKind::Mono,
     );
-
-    // Sculpted Tapered Racing Needle + 3-Ring Machined Center Hub (drawn AFTER dial & rim)
-    let needle_ang = start_a + sweep_a * rpm_frac;
-    let dir = Vec2::new(needle_ang.cos(), needle_ang.sin());
-    let perp = Vec2::new(-dir.y, dir.x);
-    let tail = -5.5 * sc;
-    let tip = t_r - 2.2 * sc;
-    let w_tail = 2.4 * sc;
-    let w_tip = 0.65 * sc;
-
-    let make_needle = |dx: f64, dy: f64| {
-        let c = Vec2::new(t_cx + dx, t_cy + dy);
-        let p0 = c + dir * tail + perp * w_tail;
-        let p1 = c + dir * tip + perp * w_tip;
-        let p2 = c + dir * tip - perp * w_tip;
-        let p3 = c + dir * tail - perp * w_tail;
-        let mut path = BezPath::new();
-        path.move_to((p0.x, p0.y));
-        path.line_to((p1.x, p1.y));
-        path.line_to((p2.x, p2.y));
-        path.line_to((p3.x, p3.y));
-        path.close_path();
-        path
-    };
-
-    // Drop shadow
-    painter
-        .fill(make_needle(1.5 * sc, 2.0 * sc), Color::from_rgba8(0, 0, 0, 165))
-        .draw();
-    let needle_body_col = if near_shift {
-        TELEM_REDLINE
-    } else {
-        ACCENT_AMBER
-    };
-    painter.fill(make_needle(0.0, 0.0), needle_body_col).draw();
-    // Fine luminous xenon spine down center of needle
-    painter
-        .stroke(
-            Line::new(
-                (t_cx + dir.x * (5.0 * sc), t_cy + dir.y * (5.0 * sc)),
-                (t_cx + dir.x * (tip - 0.5 * sc), t_cy + dir.y * (tip - 0.5 * sc)),
-            ),
-            &Stroke::new(1.1 * sc).with_caps(Cap::Round),
-            Color::WHITE,
-        )
-        .draw();
-    // 3-ring machined aluminum center hub
-    painter
-        .fill(Circle::new((t_cx, t_cy), 6.2 * sc), Color::from_rgb8(0x1b, 0x1e, 0x25))
-        .draw();
-    painter
-        .stroke(
-            Circle::new((t_cx, t_cy), 5.6 * sc),
-            &Stroke::new(1.4 * sc),
-            Color::from_rgb8(0xd4, 0xdc, 0xe8),
-        )
-        .draw();
-    painter
-        .fill(Circle::new((t_cx, t_cy), 2.3 * sc), Color::from_rgb8(0x0b, 0x0d, 0x10))
-        .draw();
+    for (row, label, level, color) in [
+        (105., "THROTTLE", player.throttle, TELEM_OPTIMAL),
+        (121., "BRAKE", player.brake, TELEM_REDLINE),
+    ] {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            label,
+            x(13.),
+            y(row),
+            11. * sc_f,
+            FontWeight::BLACK,
+            TEXT_SECONDARY,
+            TextAlign::Left,
+            FontKind::Sans,
+        );
+        let meter = Rect::new(x(79.), y(row - 9.), x(179.), y(row));
+        painter.fill(meter, BORDER_HAIRLINE).draw();
+        painter
+            .stroke(meter, &Stroke::new(1.), color.with_alpha(0.9))
+            .draw();
+        if level > 0. {
+            painter
+                .fill(
+                    Rect::new(
+                        meter.x0,
+                        meter.y0,
+                        meter.x0 + meter.width() * level.clamp(0., 1.),
+                        meter.y1,
+                    ),
+                    color,
+                )
+                .draw();
+        }
+    }
 
     // --- 4. Right Bay: Enthusia VGS 4-Corner Chassis + Calibrated G-Bullseye + Stencil Assist Lenses ---
     let d = &player.dynamics;
     let rx = div_x + 7.0 * sc;
-    let ry = cl_y + 10.0 * sc;
+    let ry = cl_y + 18.0 * sc;
+    for (cx, label) in [(22., "TIRES"), (76., "G-FORCE")] {
+        draw_text(
+            painter,
+            font_cx,
+            layout_cx,
+            label,
+            rx + cx * sc,
+            cl_y + 15. * sc,
+            9.8 * sc_f,
+            FontWeight::BOLD,
+            TEXT_SECONDARY,
+            TextAlign::Center,
+            FontKind::Sans,
+        );
+    }
     // Subtle chassis axle & spine linkage connecting the 4 corners
     let strut_col = Color::from_rgb8(0x28, 0x2e, 0x3a);
     let axle_cx = rx + 22.0 * sc;
@@ -2061,7 +1612,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         let border_c = if w.locked {
             TELEM_REDLINE
         } else if w.abs_active {
-            ACCENT_AMBER
+            ACCENT_LIME
         } else {
             Color::from_rgba8(255, 255, 255, 130)
         };
@@ -2076,7 +1627,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
                 .fill(
                     Rect::new(sx_bar, ty + th - comp, sx_bar + 3.2 * sc, ty + th),
                     if comp > th * 0.78 {
-                        ACCENT_AMBER
+                        ACCENT_LIME
                     } else {
                         ACCENT_XENON
                     },
@@ -2092,7 +1643,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         &format!("{max_temp:.0}°C"),
         rx + 22.0 * sc,
         ry + 73.0 * sc,
-        9.0 * sc_f,
+        11.0 * sc_f,
         FontWeight::BOLD,
         tire_temp_color(max_temp),
         TextAlign::Center,
@@ -2154,13 +1705,24 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     let px = g_cx + (ay_g / 1.5).clamp(-1.0, 1.0) * (g_r - 3.5);
     let py = g_cy - (ax_g / 1.5).clamp(-1.0, 1.0) * (g_r - 3.5);
     painter
-        .stroke(Line::new((g_cx, g_cy), (px, py)), &Stroke::new(1.6 * sc), ACCENT_AMBER)
+        .stroke(
+            Line::new((g_cx, g_cy), (px, py)),
+            &Stroke::new(1.6 * sc),
+            ACCENT_LIME,
+        )
         .draw();
     painter
-        .fill(Circle::new((px, py), 4.5 * sc), Color::from_rgba8(255, 176, 0, 70))
+        .fill(
+            Circle::new((px, py), 4.5 * sc),
+            Color::from_rgba8(218, 255, 54, 70),
+        )
         .draw();
-    painter.fill(Circle::new((px, py), 2.8 * sc), ACCENT_AMBER).draw();
-    painter.fill(Circle::new((px, py), 1.1 * sc), Color::WHITE).draw();
+    painter
+        .fill(Circle::new((px, py), 2.8 * sc), ACCENT_LIME)
+        .draw();
+    painter
+        .fill(Circle::new((px, py), 1.1 * sc), Color::WHITE)
+        .draw();
 
     let g_total = ax_g.hypot(ay_g).min(4.0);
     draw_text(
@@ -2169,10 +1731,14 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         layout_cx,
         &format!("{g_total:.2}G"),
         g_cx,
-        ry + 68.0 * sc,
-        9.2 * sc_f,
+        ry + 73.0 * sc,
+        11. * sc_f,
         FontWeight::BOLD,
-        if g_total >= 0.80 { ACCENT_AMBER } else { ACCENT_XENON },
+        if g_total >= 0.80 {
+            ACCENT_LIME
+        } else {
+            ACCENT_XENON
+        },
         TextAlign::Center,
         FontKind::Mono,
     );
@@ -2184,7 +1750,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     let tcs_lvl = player_gear.assists.tcs_clamped();
     let assist_y = cl_y + cl_h - 23.0 * sc;
     let lens_w = 32.0 * sc;
-    let lens_h = 15.0 * sc;
+    let lens_h = 17.0 * sc;
     let lens_gap = 2.5 * sc;
     draw_assist_stencil(
         painter,
@@ -2258,7 +1824,6 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                     painter,
                     font_cx,
                     layout_cx,
-                    sim,
                     &player,
                     &player_gear,
                     hud_vw,
@@ -2268,6 +1833,10 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
             }
         }
         HudMode::Race => {
+            if !sim.started || sim.ended || sim.replay_open {
+                // Grid, classification and film controls own the stage.
+                return;
+            }
             draw_race_broadcast_corners(painter, font_cx, layout_cx, sim, player_idx, hud_vw);
             draw_frameless_track_map(painter, sim, vh, false);
             draw_start_gantry_5(painter, font_cx, layout_cx, sim, hud_vw);
@@ -2278,7 +1847,6 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                 painter,
                 font_cx,
                 layout_cx,
-                sim,
                 &player,
                 &player_gear,
                 hud_vw,
@@ -2306,11 +1874,11 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                         font_cx,
                         layout_cx,
                         &sim.banner_text,
-                        vw * 0.5,
-                        78.0,
+                        hud_vw * 0.5,
+                        149.0,
                         32.0,
                         FontWeight::BLACK,
-                        Color::from_rgba8(0xff, 0xb0, 0x00, a),
+                        Color::from_rgba8(218, 255, 54, a),
                         Some(Color::from_rgba8(0, 0, 0, a)),
                         TextAlign::Center,
                         FontKind::Display,
@@ -2321,8 +1889,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                         font_cx,
                         layout_cx,
                         &sim.banner_sub,
-                        vw * 0.5,
-                        101.0,
+                        hud_vw * 0.5,
+                        172.0,
                         13.5,
                         FontWeight::BOLD,
                         Color::from_rgba8(0xf0, 0xf2, 0xf5, a),
@@ -2332,8 +1900,8 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                 }
                 if sim.wrong_way_timer > 0.25 {
                     let pulse = (0.65 + 0.35 * (sim.race_time * 15.0).sin()) as f32;
-                    let ax = vw * 0.5 - 104.0;
-                    let ay = 122.0;
+                    let ax = hud_vw * 0.5 - 104.0;
+                    let ay = 184.0;
                     draw_chamfered_plate(
                         painter,
                         ax,
@@ -2351,7 +1919,7 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                         font_cx,
                         layout_cx,
                         "! WRONG WAY !",
-                        vw * 0.5,
+                        hud_vw * 0.5,
                         ay + 27.0,
                         20.0,
                         FontWeight::BLACK,

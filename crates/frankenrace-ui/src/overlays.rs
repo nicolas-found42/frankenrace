@@ -1,7 +1,7 @@
 use frankenrace_render::format::{
-    ACCENT_AMBER, ACCENT_AMBER_BORDER, ACCENT_AMBER_SOFT, ACCENT_AMBER_TEXT, ACCENT_XENON,
-    BG_ELEVATED, BG_ROW_ALT, BG_ROW_EVEN, BORDER_HAIRLINE, TELEM_OPTIMAL, TEXT_MUTED,
-    TEXT_PRIMARY, TEXT_SECONDARY, clean_car_title, display_driver_name,
+    ACCENT_LIME, ACCENT_LIME_BORDER, ACCENT_LIME_SOFT, ACCENT_LIME_TEXT, ACCENT_XENON, BG_ELEVATED,
+    BG_ROW_ALT, BG_ROW_EVEN, BORDER_HAIRLINE, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
+    clean_car_title, display_driver_name,
 };
 use frankenrace_sim::ROSTER;
 use masonry::layout::AsUnit;
@@ -9,17 +9,15 @@ use masonry::parley::FontWeight;
 use masonry::peniko::Color;
 use masonry::properties::Padding;
 use masonry::properties::types::{CrossAxisAlignment, MainAxisAlignment};
-use xilem::style::Style as _;
-use xilem::view::{
-    FlexExt as _, flex_col, flex_row, label, prose, sized_box, slider, text_input,
-};
 use xilem::WidgetView;
+use xilem::style::Style as _;
+use xilem::view::{FlexExt as _, flex_col, flex_row, label, sized_box, slider, text_input};
 
 use crate::state::{AppState, PitTab};
 use crate::theme::{
-    ChevronDir, chamfered_plate, chevron_button, display_font, hairline_divider,
-    homologation_stamp, mono_font, pill_button, pill_button_dis, primary_button,
-    spec_hairline_strip, status_badge, ui_font, well_box,
+    ChevronDir, chamfered_plate, chevron_button, display_font, homologation_stamp, mono_font,
+    mono_text, pill_button, pill_button_dis, primary_button, spec_hairline_strip, status_badge,
+    ui_font,
 };
 
 fn trim_chars(input: &str, max_chars: usize) -> String {
@@ -61,40 +59,53 @@ pub fn dealership_banner_overlay(state: &AppState) -> Option<impl WidgetView<App
         layout_str.to_string(),
         trans_str,
     ];
-    let banner_w = if state.is_rail_overlay() && state.pit_wall_open {
-        560.0
-    } else {
-        610.0
-    };
+    let compact = state.is_rail_overlay() && state.pit_wall_open;
+    let banner_w = if compact { 580.0 } else { 650.0 };
 
     Some(
         sized_box(chamfered_plate(
             12.0,
             true,
             flex_row((
+                (!compact).then(|| {
+                    flex_col((
+                        crate::theme::race_mark(),
+                        label("GARAGE")
+                            .font(display_font())
+                            .text_size(13.)
+                            .weight(FontWeight::BLACK)
+                            .color(TEXT_PRIMARY),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Center)
+                    .gap(5.px())
+                }),
                 flex_col((
                     flex_row((
                         homologation_stamp(&spec.game_short),
-                        label(trim_chars(&clean_car_title(spec), 30))
-                            .text_size(16.0)
-                            .font(display_font())
-                            .weight(FontWeight::BLACK)
-                            .color(TEXT_PRIMARY),
+                        label(trim_chars(
+                            &clean_car_title(spec),
+                            if slot > 0 { 18 } else { 24 },
+                        ))
+                        .text_size(if compact { 18. } else { 22. })
+                        .font(display_font())
+                        .weight(FontWeight::BLACK)
+                        .color(TEXT_PRIMARY),
                         (slot > 0).then(|| {
                             status_badge(
                                 drv.to_ascii_uppercase(),
                                 BG_ELEVATED,
                                 BORDER_HAIRLINE,
-                                ACCENT_AMBER,
+                                ACCENT_LIME,
                             )
                         }),
                     ))
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(8.px()),
                     spec_hairline_strip(&spec_items),
+                    crate::theme::power_scale(gear.power_kw, gear.operating_mass_kg()),
                 ))
-                .cross_axis_alignment(CrossAxisAlignment::Start)
-                .gap(3.px())
+                .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                .gap(5.px())
                 .flex(1.0),
                 flex_row((
                     chevron_button(ChevronDir::Left, false, |s: &mut AppState| {
@@ -118,7 +129,7 @@ pub fn dealership_banner_overlay(state: &AppState) -> Option<impl WidgetView<App
             .padding(Padding::from_vh(7.px(), 14.px()))
             .gap(10.px()),
         ))
-        .dims((banner_w.px(), 56.px())),
+        .dims((banner_w.px(), 102.px())),
     )
 }
 
@@ -135,7 +146,7 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
     let route = state.sim.active_route();
     let meta_note = format!(
         "{} | {} lap{} | {} cars",
-        route.name,
+        trim_chars(&route.name, 30),
         state.sim.total_laps,
         if state.sim.total_laps == 1 { "" } else { "s" },
         state.sim.grid.len()
@@ -154,12 +165,18 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
             let driver_display = display_driver_name(drv).to_string();
 
             let (pos_bg, pos_fg) = match i {
-                0 => (ACCENT_AMBER, ACCENT_AMBER_TEXT),
-                1 => (Color::from_rgb8(0xd0, 0xd5, 0xdd), ACCENT_AMBER_TEXT),
-                2 => (Color::from_rgb8(0xcd, 0x7f, 0x32), ACCENT_AMBER_TEXT),
+                0 => (ACCENT_LIME, ACCENT_LIME_TEXT),
+                1 => (Color::from_rgb8(0xd0, 0xd5, 0xdd), ACCENT_LIME_TEXT),
+                2 => (Color::from_rgb8(0xcd, 0x7f, 0x32), ACCENT_LIME_TEXT),
                 _ => (BG_ELEVATED, TEXT_PRIMARY),
             };
-            let row_bg = if i % 2 == 1 { BG_ROW_ALT } else { BG_ROW_EVEN };
+            let row_bg = if is_you {
+                BG_ELEVATED
+            } else if i % 2 == 1 {
+                BG_ROW_ALT
+            } else {
+                BG_ROW_EVEN
+            };
             let row_border = if is_you {
                 TEXT_PRIMARY
             } else {
@@ -181,15 +198,15 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
                     .background_color(pos_bg)
                     .corner_radius(0.px()),
                     homologation_stamp(&spec.game_short),
-                    label(format!("{:<11}", driver_display))
+                    label(format!("{:<12}", driver_display))
                         .text_size(12.0)
-                        .font(ui_font())
+                        .font(mono_font())
                         .weight(if is_you {
                             FontWeight::EXTRA_BOLD
                         } else {
                             FontWeight::SEMI_BOLD
                         })
-                        .color(if is_you { ACCENT_AMBER } else { TEXT_PRIMARY }),
+                        .color(if is_you { ACCENT_LIME } else { TEXT_PRIMARY }),
                     label(trim_chars(&clean_car_title(spec), 24))
                         .text_size(12.0)
                         .font(ui_font())
@@ -205,7 +222,7 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
                 .cross_axis_alignment(CrossAxisAlignment::Center)
                 .gap(8.px()),
             )
-            .height(30.px())
+            .height(36.px())
             .padding(Padding::from_vh(3.px(), 8.px()))
             .background_color(row_bg)
             .border(row_border, 1.px())
@@ -213,27 +230,31 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
         })
         .collect();
 
-    let start_label = format!("Start {}", state.sim.session.name());
+    let start_label = format!("Start {}  [Enter]", state.sim.session.name());
 
     Some(
         sized_box(chamfered_plate(
             14.0,
-            true,
+            false,
             flex_col((
                 flex_row((
+                    crate::theme::race_mark(),
                     label(session_title)
-                        .text_size(24.0)
+                        .text_size(28.0)
                         .font(display_font())
                         .weight(FontWeight::BLACK)
                         .color(TEXT_PRIMARY),
-                    label(meta_note)
-                        .text_size(11.5)
+                    label("STARTING GRID")
+                        .text_size(13.)
                         .font(mono_font())
-                        .color(ACCENT_AMBER),
+                        .color(ACCENT_LIME),
                 ))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
                 .cross_axis_alignment(CrossAxisAlignment::Center),
-                hairline_divider(),
+                label(meta_note)
+                    .text_size(13.)
+                    .font(mono_font())
+                    .color(TEXT_SECONDARY),
                 flex_col(grid_rows)
                     .cross_axis_alignment(CrossAxisAlignment::Stretch)
                     .gap(3.px()),
@@ -259,7 +280,7 @@ pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> 
             .padding(Padding::all(18.px()))
             .gap(10.px()),
         ))
-        .dims((532.px(), 262.px())),
+        .dims((562.px(), 309.px())),
     )
 }
 
@@ -272,7 +293,41 @@ pub fn result_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState
         return None;
     }
     let session_title = format!("{} CLASSIFICATION", state.sim.session.name()).to_ascii_uppercase();
-    let printout = state.sim.printout.clone();
+    // Keep the official COBOL times and order. Use tabular type so the columns line up.
+    let rows: Vec<_> = state
+        .sim
+        .printout
+        .lines()
+        .enumerate()
+        .map(|(i, line)| {
+            let player = line.split_whitespace().any(|word| word == "YOU");
+            sized_box(
+                label(line.to_owned())
+                    .font(mono_font())
+                    .text_size(15.)
+                    .weight(if player {
+                        FontWeight::BLACK
+                    } else {
+                        FontWeight::MEDIUM
+                    })
+                    .color(if player {
+                        ACCENT_LIME
+                    } else if i == 0 {
+                        TEXT_MUTED
+                    } else {
+                        TEXT_PRIMARY
+                    }),
+            )
+            .padding(Padding::from_vh(6.px(), 12.px()))
+            .background_color(if player {
+                BG_ELEVATED
+            } else if i % 2 == 0 {
+                BG_ROW_EVEN
+            } else {
+                BG_ROW_ALT
+            })
+        })
+        .collect();
     let next_label = state.sim.session.next_label().to_string();
     let replay_ready = state.sim.replay_available;
     let clip_note = state.sim.replay_clip_note.clone();
@@ -280,25 +335,33 @@ pub fn result_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState
     Some(
         sized_box(chamfered_plate(
             14.0,
-            true,
+            false,
             flex_col((
-                label(session_title)
-                    .text_size(22.0)
-                    .font(display_font())
-                    .weight(FontWeight::BLACK)
-                    .color(ACCENT_AMBER),
-                hairline_divider(),
-                well_box(
-                    prose(printout)
-                        .text_size(11.5)
-                        .text_color(TELEM_OPTIMAL),
-                ),
+                flex_row((
+                    crate::theme::race_mark(),
+                    label(session_title)
+                        .text_size(20.)
+                        .font(display_font())
+                        .weight(FontWeight::BLACK)
+                        .color(TEXT_PRIMARY)
+                        .flex(1.),
+                    label(format!("P{}", state.sim.player().finish_rank))
+                        .text_size(30.)
+                        .font(display_font())
+                        .weight(FontWeight::BLACK)
+                        .color(ACCENT_LIME),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Center)
+                .gap(10.px()),
+                flex_col(rows)
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .gap(2.px()),
                 (!clip_note.is_empty()).then(|| {
                     status_badge(
                         format!("Highlight: {}", trim_chars(&clip_note, 42)),
-                        ACCENT_AMBER_SOFT,
-                        ACCENT_AMBER_BORDER,
-                        ACCENT_AMBER,
+                        ACCENT_LIME_SOFT,
+                        ACCENT_LIME_BORDER,
+                        ACCENT_LIME,
                     )
                 }),
                 flex_row((
@@ -321,7 +384,7 @@ pub fn result_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState
             .padding(Padding::all(18.px()))
             .gap(10.px()),
         ))
-        .dims((520.px(), 400.px())),
+        .dims((520.px(), 301.px())),
     )
 }
 
@@ -357,6 +420,10 @@ pub fn replay_controls_overlay(state: &AppState) -> Option<impl WidgetView<AppSt
             true,
             flex_col((
                 flex_row((
+                    mono_text(
+                        format!("{:.1} / {:.1} s", playhead / 1000., duration / 1000.),
+                        ACCENT_LIME,
+                    ),
                     pill_button(play_label, playing, |state: &mut AppState| {
                         if state.sim.replay_playhead_ms >= f64::from(state.sim.replay_duration_ms) {
                             state.sim.replay_playhead_ms = 0.0;
@@ -406,12 +473,15 @@ pub fn replay_controls_overlay(state: &AppState) -> Option<impl WidgetView<AppSt
                 .cross_axis_alignment(CrossAxisAlignment::Center)
                 .gap(6.px()),
                 flex_row((
-                    label(hit_preview)
-                        .text_size(11.0)
-                        .font(mono_font())
-                        .color(ACCENT_AMBER),
+                    label(trim_chars(
+                        &hit_preview,
+                        if clip_note.is_empty() { 72 } else { 38 },
+                    ))
+                    .text_size(11.0)
+                    .font(mono_font())
+                    .color(ACCENT_LIME),
                     (!clip_note.is_empty()).then(|| {
-                        label(format!("Clip: {clip_note}"))
+                        label(format!("Clip: {}", trim_chars(&clip_note, 32)))
                             .text_size(11.0)
                             .font(ui_font())
                             .color(ACCENT_XENON)
@@ -423,7 +493,7 @@ pub fn replay_controls_overlay(state: &AppState) -> Option<impl WidgetView<AppSt
             .padding(Padding::all(10.px()))
             .gap(6.px()),
         ))
-        .dims((640.px(), 126.px())),
+        .dims((590.px(), 126.px())),
     )
 }
 
