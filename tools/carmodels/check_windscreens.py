@@ -1,4 +1,4 @@
-"""Local Metal regression for translucent car windscreens.
+"""Local Metal regression for translucent car glazing and headlamp reflectors.
 
 Build capture_3d in release mode and run this file directly with the regular
 assets3d directory available. Temporary test panels replace only the player
@@ -16,7 +16,7 @@ ROOT = Path.cwd()  # Run from the repository root.
 CAR = Path("cars/gran-turismo-4/gt4_ford0013.fr3d")
 
 
-def fixture(backing, pane=True, foreground=False, alpha=90):
+def fixture(backing, pane=True, foreground=False, alpha=90, backing_kind=11):
     # Opaque backing and a double-faced sheet. Test at normal incidence.
     vertices = bytearray()
     indices = []
@@ -29,7 +29,7 @@ def fixture(backing, pane=True, foreground=False, alpha=90):
                                         *tint, kind, 0, 0.3, 0, 1, 0, 1))
         indices.extend(start + i for i in (0, 1, 2, 0, 2, 3))
 
-    quad(0.6 if foreground else 0.0, 1, (*backing, 255), 11)
+    quad(0.6 if foreground else 0.0, 1, (*backing, 255), backing_kind)
     nodes.append((0, 0, 6))
     if pane:
         for normal in (1, -1):
@@ -54,14 +54,14 @@ def main():
                 if rel not in CAR.parents and rel != CAR:
                     (dst / rel).symlink_to(item)
 
-        def render(*args, **kwargs):
+        def render(*args, tod=12, **kwargs):
             (dst / CAR).write_bytes(fixture(*args, **kwargs))
             out = dst / "test.png"
             subprocess.run([ROOT / "target/release/examples/capture_3d",
                             "--car", "gran-turismo-4/gt4_ford0013", "--camera", "orbit",
                             "--orbit-yaw", "0", "--orbit-pitch", "0", "--orbit-dist", "4",
                             "--steps", "8", "--parked", "--no-hud", "--width", "640",
-                            "--height", "360", "--out", out],
+                            "--height", "360", "--tod", str(tod), "--out", out],
                            env=dict(os.environ, FRANKENRACE_ASSETS3D_DIR=str(dst)),
                            check=True, stdout=subprocess.DEVNULL)
             with Image.open(out) as im:
@@ -82,6 +82,17 @@ def main():
               f"{occluded=:.2f}  {frame=:.2f}")
         if reflection < 3 or transmitted < 10 or occluded > 1 or frame > 1:
             raise SystemExit("Windscreen reflection, transmission, trim or depth test failed")
+
+        def reflector(color, alpha=255, tod=12):
+            return render(color, pane=False, backing_kind=12, alpha=alpha, tod=tod)
+
+        gray = (96, 96, 96)
+        day, night = (ImageStat.Stat(reflector(gray, tod=t).convert("L")).mean[0] for t in (12, 22))
+        cutout = diff(reflector(dark, 122), reflector(bright, 122))
+        solid = diff(reflector(dark, 123), reflector(bright, 123))
+        print(f"Reflector  {day=:.2f}  {night=:.2f}  {cutout=:.2f}  {solid=:.2f}")
+        if night < day + 10 or cutout > 1 or solid < 10:
+            raise SystemExit("Headlamp night emission or texture alpha cutoff failed")
 
 
 if __name__ == "__main__":

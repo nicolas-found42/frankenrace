@@ -736,7 +736,7 @@ fn vs_car(v: CarVertIn) -> CarVertOut {
 
 const STRICT_ALPHA_CUTOFF: f32 = 0.48;
 
-// Only reviewed two-sided windscreens enter this pass. The opaque frame has
+// Reviewed windscreens and lamp covers share this pass. The opaque trim has
 // already written depth in fs_car. Blend only the side facing the eye.
 @fragment
 fn fs_pane(in: CarVertOut) -> @location(0) vec4<f32> {
@@ -904,6 +904,22 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
             albedo = vec3<f32>(0.85, 0.88, 0.92);
             roughness = 0.15;
             emissive = vec3<f32>(0.92, 0.96, 1.0) * (car_u.flags.z * 4.5);
+        }
+        case 12u: { // Textured headlamp reflector under a separate cover
+            if (tex_s.a < STRICT_ALPHA_CUTOFF) {
+                discard;
+            }
+            // The donor tile already contains dark baked lighting. Reduce its
+            // contrast for the metal base but retain it on the luminous parts.
+            let reflector = tex_s.rgb * albedo;
+            albedo = sqrt(reflector);
+            metallic = 0.58;
+            roughness = 0.21;
+            clearcoat = 0.08;
+            // Approximate sky light inside the housing, then apply the same
+            // night ramp and peak intensity as the solid headlamp material.
+            let fill = dot(frame.ambient_sky.rgb, vec3<f32>(0.2126, 0.7152, 0.0722));
+            emissive = reflector * (vec3<f32>(fill) + vec3<f32>(1.0, 0.95, 0.84) * (6.2 * car_u.flags.x));
         }
         default: { // Textured GT4/MC3/GT1 livery & wheels (`11`)
             // Respect per-vertex clearcoat so textured rubber tires stay rich dark matte while painted panels stay glossy.

@@ -221,7 +221,7 @@
   "cadi0001": {
     "sha256": "a65ceabda6d6c47b1de82b2cbd1da5b81b05667f577ac230d35a899a4f9fdf85",
     "materials": {
-      "body/set0/tex19/mat4/OPAQUE/paint0": "lens"
+      "body/set0/tex19/mat4/OPAQUE/paint0": "lamp_cover"
     }
   },
   "calw0001": {
@@ -233,7 +233,8 @@
   "chev0004": {
     "sha256": "941e976bf20ffecfdbfd8e253420cf2c05b4eac29273d6f271b60385cf7acde5",
     "materials": {
-      "body/set0/tex28/mat8/OPAQUE/paint0": "lens"
+      "body/set0/tex28/mat8/OPAQUE/paint0": "lamp_cover",
+      "body/set0/tex30/mat4/MASK/paint0": "headlamp_reflector"
     }
   },
   "chev0009": {
@@ -263,7 +264,8 @@
   "chry0001": {
     "sha256": "87ff22c190a2df8516399c9468f28e1422b24369c120d9522aa26d98ee0725f7",
     "materials": {
-      "body/set0/tex69/mat3/OPAQUE/paint0": "lens"
+      "body/set0/tex14/mat5/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex69/mat3/OPAQUE/paint0": "lamp_cover"
     }
   },
   "chry0004": {
@@ -317,7 +319,7 @@
   "daih0005": {
     "sha256": "9306726b0112a4316b9a1be129d3fe1dea42289ab4034081d82b92b978d465d5",
     "materials": {
-      "body/set0/tex52/mat16/OPAQUE/paint0": "lens"
+      "body/set0/tex52/mat16/OPAQUE/paint0": "lamp_cover"
     }
   },
   "daih0007": {
@@ -412,13 +414,14 @@
   "fdeu0002": {
     "sha256": "fe9a5ddcd829ef58bf0c2db30352b61a901a5c7735e9fea179b7004811cc4827",
     "materials": {
-      "body/set0/tex55/mat4/OPAQUE/paint0": "lens"
+      "body/set0/tex55/mat4/OPAQUE/paint0": "lamp_cover"
     }
   },
   "fdeu0004": {
     "sha256": "4c91395cf96d0379ab1b351c03d25883c12896f78e88e0ada19c9c3e8b6de0ec",
     "materials": {
-      "body/set0/tex83/mat1/OPAQUE/paint0": "lens"
+      "body/set0/tex14/mat1/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex83/mat1/OPAQUE/paint0": "lamp_cover"
     }
   },
   "fdeu0005": {
@@ -456,10 +459,10 @@
   "ford0004": {
     "sha256": "c24ce7c51e208264854c40fafd22289a9cbb7e08225f4d8686a4ead2bbb2047c",
     "materials": {
-      "body/set0/tex10/mat1/OPAQUE/paint0": "lens",
-      "body/set0/tex31/mat2/OPAQUE/paint0": "lens",
-      "body/set0/tex32/mat2/OPAQUE/paint0": "lens",
-      "body/set0/tex9/mat1/OPAQUE/paint0": "lens"
+      "body/set0/tex10/mat1/OPAQUE/paint0": "lamp_cover",
+      "body/set0/tex31/mat2/OPAQUE/paint0": "lamp_cover",
+      "body/set0/tex32/mat2/OPAQUE/paint0": "lamp_cover",
+      "body/set0/tex9/mat1/OPAQUE/paint0": "lamp_cover"
     }
   },
   "ford0005": {
@@ -485,7 +488,7 @@
     "sha256": "68f302939f2c13b9e28866bbb136d29890dbebe25caa011444707c3fc26ec363",
     "materials": {
       "body/set0/tex40/mat6/OPAQUE/paint0": "windscreen",
-      "body/set0/tex44/mat6/OPAQUE/paint0": "lens"
+      "body/set0/tex44/mat6/OPAQUE/paint0": "lamp_cover"
     }
   },
   "ford0014": {
@@ -836,7 +839,8 @@
   "lnca0001": {
     "sha256": "22edafe5c40bce077dc280650fd7fd645e5e82b0083d5b52f189565890b98b81",
     "materials": {
-      "body/set0/tex52/mat2/OPAQUE/paint0": "lens"
+      "body/set0/tex15/mat2/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex52/mat2/OPAQUE/paint0": "lamp_cover"
     }
   },
   "lnca0005": {
@@ -930,6 +934,13 @@
     "sha256": "93a23038a3074535fb660dddbcba737c659c088890f38d9750e14cfe487041e0",
     "materials": {
       "body/set0/tex36/mat2/OPAQUE/paint0": "lens"
+    }
+  },
+  "mazd0003": {
+    "sha256": "19bb36aac08e0b303dee27cf3c4ce046b91a785f342ddd993fe1cd3c7b3bf45d",
+    "materials": {
+      "body/set0/tex10/mat5/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex15/mat2/OPAQUE/paint0": "lamp_cover"
     }
   },
   "mazd0004": {
@@ -1117,7 +1128,9 @@
   "mits0004": {
     "sha256": "6fa7009678b8ef2e3a2bacef3ed1301f3d4499ff051ccf784eeb789aa3b15185",
     "materials": {
-      "body/set0/tex47/mat4/OPAQUE/paint0": "lens"
+      "body/set0/tex41/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex44/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex47/mat4/OPAQUE/paint0": "lamp_cover"
     }
   },
   "mits0006": {
@@ -1193,8 +1206,9 @@
   "mits0021": {
     "sha256": "d8bb5b61d18cd05b1f2d7f7fdb8ae9c1c3f1e74ff1605a6c8785364ee2e61e18",
     "materials": {
-      "body/set0/tex62/mat1/OPAQUE/paint0": "lens",
-      "body/set0/tex64/mat1/OPAQUE/paint0": "lens"
+      "body/set0/tex58/mat1/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex62/mat1/OPAQUE/paint0": "lamp_cover",
+      "body/set0/tex64/mat1/OPAQUE/paint0": "lamp_cover"
     }
   },
   "mits0025": {
@@ -1242,13 +1256,17 @@
   "mits0033": {
     "sha256": "80cf143b2c07074c9e6cf3f8f07b6e166492373df15cd2e8616d9a8cd1844a29",
     "materials": {
-      "body/set0/tex42/mat0/OPAQUE/paint0": "lens"
+      "body/set0/tex36/mat0/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex39/mat0/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex42/mat0/OPAQUE/paint0": "lamp_cover"
     }
   },
   "mits0034": {
     "sha256": "d191e20d9bcefcaf8fe99e3b51e808d2194e2425d644b5f2976b3c6afec8eb33",
     "materials": {
-      "body/set0/tex47/mat4/OPAQUE/paint0": "lens"
+      "body/set0/tex41/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex44/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex47/mat4/OPAQUE/paint0": "lamp_cover"
     }
   },
   "mits0035": {
@@ -1384,7 +1402,8 @@
   "niss0008": {
     "sha256": "292f9f58974e7051fd3af2825f28bd411490679bc85d45d12577d61cd3686d20",
     "materials": {
-      "body/set0/tex50/mat3/OPAQUE/paint0": "lens"
+      "body/set0/tex44/mat3/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex50/mat3/OPAQUE/paint0": "lamp_cover"
     }
   },
   "niss0020": {
@@ -1598,6 +1617,15 @@
     "sha256": "eaa405d741286f02c3b47854792e319f691533ff6135948d770b4b6bc4feae78",
     "materials": {
       "body/set0/tex59/mat4/OPAQUE/paint0": "lens"
+    }
+  },
+  "pnoz0001": {
+    "sha256": "418bed10570d35f1b27e5f0d7b200e7d9303e4b9cc08e1fd744b46a58af47bc4",
+    "materials": {
+      "body/set0/tex11/mat2/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex12/mat2/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex45/mat2/OPAQUE/paint0": "lamp_cover",
+      "body/set0/tex50/mat2/OPAQUE/paint0": "lamp_cover"
     }
   },
   "pont0002": {
@@ -1934,7 +1962,8 @@
   "toyt0027": {
     "sha256": "fdd60ec8d0bfaa6eb004ad65c6ac22b94f310612b9b54b1ec852922548c4568a",
     "materials": {
-      "body/set0/tex22/mat0/OPAQUE/paint0": "lens"
+      "body/set0/tex20/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex22/mat0/OPAQUE/paint0": "lamp_cover"
     }
   },
   "toyt0028": {
@@ -1953,7 +1982,8 @@
   "toyt0032": {
     "sha256": "afae2c7c3bd23b6091be9a618c284825a3e46477a80f52b42b060663af51ef57",
     "materials": {
-      "body/set0/tex39/mat1/OPAQUE/paint0": "lens"
+      "body/set0/tex15/mat0/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex39/mat1/OPAQUE/paint0": "lamp_cover"
     }
   },
   "toyt0034": {
@@ -1981,7 +2011,9 @@
   "toyt0043": {
     "sha256": "b3c4482825dbea410d8567038c569b604f0350bc5383b537321d7db6c11156d7",
     "materials": {
-      "body/set0/tex96/mat4/OPAQUE/paint0": "lens"
+      "body/set0/tex63/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex64/mat4/MASK/paint0": "headlamp_reflector",
+      "body/set0/tex96/mat4/OPAQUE/paint0": "lamp_cover"
     }
   },
   "toyt0046": {
@@ -2075,7 +2107,7 @@
   "tvr_0001": {
     "sha256": "106d29c0813bf8a5f60cde8da43e0eb6bb4dee8b25a8faea9d682ce7fac494b9",
     "materials": {
-      "body/set0/tex51/mat1/OPAQUE/paint0": "lens"
+      "body/set0/tex51/mat1/OPAQUE/paint0": "lamp_cover"
     }
   },
   "tvr_0002": {

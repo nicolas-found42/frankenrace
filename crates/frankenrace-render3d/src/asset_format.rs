@@ -106,7 +106,8 @@ pub struct CarVertex {
     /// Material bucket:
     /// `0` = clearcoat paint, `1` = glass, `2` = rubber/tire, `3` = dark trim,
     /// `4` = chrome/metal, `5` = alloy rim, `6` = brake rotor (glows!), `7` = caliper,
-    /// `8` = headlamp emissive, `9` = taillight/brake emissive, `10` = reverse lamp, `11` = textured livery.
+    /// `8` = headlamp emissive, `9` = taillight/brake emissive, `10` = reverse lamp, `11` = textured livery,
+    /// `12` = textured headlamp reflector.
     pub material_kind: u32,
     /// Texture index (`u32::MAX` = untextured solid material).
     pub tex_idx: u32,
@@ -116,16 +117,16 @@ pub struct CarVertex {
     pub tangent: [f32; 4],
 }
 
-/// Optional rigid body range containing a two-sided pane with an opaque frame.
+/// Optional rigid body range containing windscreens or lamp covers with opaque trim.
 pub const WINDSCREEN_NODE: u32 = 10;
 
-/// Vehicle mesh hierarchy including optional calipers, active wing and windscreen.
+/// Vehicle mesh hierarchy including optional calipers, active wing and glazing.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
 pub struct CarNodeRange {
     /// `0` = body, `1..=4` = `[FL, FR, RL, RR]` wheels (centered at pivot!),
     /// `5..=8` = `[FL, FR, RL, RR]` stationary calipers/hubs, `9` = active rear wing.
-    /// `10` = windscreen in body coordinates.
+    /// `10` = windscreen and lamp covers in body coordinates.
     pub node_id: u32,
     pub first_index: u32,
     pub index_count: u32,
