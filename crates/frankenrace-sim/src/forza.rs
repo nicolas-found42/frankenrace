@@ -19,6 +19,7 @@ pub(crate) struct Stock {
     pub launch_rpm: f64,
     pub shift_s: f64,
     pub steer_rate: f64,
+    pub steering: Steering,
     pub efficiency: f64,
     pub compound: u32,
 }
@@ -29,7 +30,24 @@ pub struct Handling {
     pub(crate) clutch: f64,
     pub(crate) launch_rpm: Option<f64>,
     pub(crate) steer_rate: Option<f64>,
+    pub(crate) steering: Option<Steering>,
     pub(crate) hz: f64,
+}
+
+#[derive(Debug, Deserialize, Clone, Copy)]
+pub(crate) struct Steering {
+    filtered: f64,
+    minimum: f64,
+    max_g: f64,
+}
+
+impl Steering {
+    // Approximate the pad filter with bicycle-model curvature and a slip allowance.
+    // The disc provides the angle bounds and acceleration limit, not the filter law.
+    pub(crate) fn scale(self, speed_mps: f64, wheelbase: f64, lock: f64) -> f64 {
+        let angle = (wheelbase * self.max_g * 9.80665).atan2(speed_mps.powi(2));
+        (angle + self.minimum).min(self.filtered).min(lock) / lock
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -165,6 +183,7 @@ impl Pack {
             tire: self.compounds.get(&family)?,
             launch_rpm: None,
             steer_rate: None,
+            steering: None,
             hz: self.hz,
         })
     }
@@ -191,6 +210,9 @@ impl Pack {
                                 && p.shift_s >= 0.
                                 && p.efficiency > 0.
                                 && p.steer_rate > 0.
+                                && p.steering.minimum > 0.
+                                && p.steering.filtered >= p.steering.minimum
+                                && p.steering.max_g > 0.
                                 && p.fields.valid_forza()
                         })
             })
@@ -263,6 +285,21 @@ mod tests {
             camber_x: effect(),
             camber_y: effect(),
         }
+    }
+
+    #[test]
+    fn filtered_steering_tapers_to_a_nonzero_high_speed_limit() {
+        let filter = Steering {
+            filtered: 0.5,
+            minimum: 0.09,
+            max_g: 1.,
+        };
+        let scale = |v| filter.scale(v, 2.6, 0.7);
+        assert_eq!(scale(0.), 0.5 / 0.7);
+        assert!(scale(0.) > scale(15.) && scale(15.) > scale(40.));
+        assert!(scale(100.) >= 0.09 / 0.7);
+        assert_eq!(scale(-25.), scale(25.));
+        assert_eq!(filter.scale(0., 2.6, 0.4), 1.);
     }
 
     #[test]

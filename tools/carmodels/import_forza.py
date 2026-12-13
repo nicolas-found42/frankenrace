@@ -264,6 +264,11 @@ def profile(db, car):
         "launch_rpm": start,
         "shift_s": gearbox["GearShiftTime"],
         "efficiency": 0.955 * car["GameTorqueScale"],
+        "steering": {
+            "filtered": math.radians(car["SteerMaxAngleFiltered"]),
+            "minimum": math.radians(car["SteerSpeedSensitiveMinMaxAngle"]),
+            "max_g": car["SteerSpeedSensitiveMaxGees"],
+        },
         "steer_rate": math.radians(car["SteerMaxAngVelTurning"]),
         "targets": [car[key] for key in BENCHMARKS],
     }

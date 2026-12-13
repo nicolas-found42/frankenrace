@@ -883,6 +883,7 @@ impl RunningGear {
             local.forza = Some(crate::forza::Handling {
                 tire: &pack.compounds[&stock.compound],
                 steer_rate: Some(stock.steer_rate),
+                steering: Some(stock.steering),
                 clutch: stock.clutch,
                 launch_rpm: Some(stock.launch_rpm),
                 hz: pack.hz,

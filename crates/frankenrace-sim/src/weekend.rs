@@ -1321,7 +1321,19 @@ impl WeekendSim {
             let c = &mut self.cars[i];
             c.ai_blocked_since_s = None;
             c.ai_reverse_until_s = None;
-            c.steer = new_steer;
+            let steer_scale = if !self.lab_pending_script
+                && !gamepad.is_some_and(|pad| pad.wheel)
+                && let Some(filter) = handling.forza.and_then(|f| f.steering)
+            {
+                filter.scale(
+                    c.speed / crate::WORLD_UNITS_PER_METER,
+                    handling.wheelbase_m,
+                    handling.steering_lock_rad,
+                )
+            } else {
+                1.0
+            };
+            c.steer = new_steer * steer_scale;
             c.throttle = gamepad.map_or_else(|| f64::from(pedals & 1), |pad| pad.throttle);
             c.brake = gamepad.map_or_else(|| f64::from((pedals >> 1) & 1), |pad| pad.brake);
             c.handbrake = (pedals & 4) != 0;
@@ -1359,8 +1371,12 @@ impl WeekendSim {
                     raw_brake: gamepad.map_or(f64::from(input.brake), |p| p.brake),
                     raw_handbrake: input.handbrake,
                     raw_reverse: input.reverse,
-                    filtered_steer: new_steer,
-                    script_or_ai_steer: if self.lab_pending_script { raw_steer } else { new_steer },
+                    filtered_steer: c.steer,
+                    script_or_ai_steer: if self.lab_pending_script {
+                        raw_steer
+                    } else {
+                        c.steer
+                    },
                     script_or_ai_throttle: c.throttle,
                     script_or_ai_brake: c.brake,
                     actuator_steer_rad: c.wheel_angle,
@@ -3860,6 +3876,33 @@ pub(crate) mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn stock_fm4_pad_uses_filtered_lock_while_a_physical_wheel_keeps_full_lock() {
+        let Some(model) = crate::car_catalog().by_id("forza-4/acu_nsx_97") else {
+            return;
+        };
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).unwrap();
+        sim.set_car_model(0, &model.id);
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let mut steer = |pad| {
+            let input = InputState {
+                gamepad: Some(pad),
+                ..InputState::default()
+            };
+            for _ in 0..30 {
+                sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+            }
+            sim.player().steer
+        };
+        let pad = steer(crate::GamepadInput::from_standard_axes(1., 0., 0.));
+        let wheel = steer(crate::GamepadInput::from_wheel_axes(1., 0., 0.));
+        assert!((pad - 29. / 42.).abs() < 1e-6, "{pad}");
+        assert_eq!(wheel, 1.);
     }
 
     #[test]
