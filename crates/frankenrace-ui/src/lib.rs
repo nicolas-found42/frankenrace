@@ -29,9 +29,7 @@ use crate::overlays::{
     dealership_banner_overlay, grid_sheet_overlay, replay_controls_overlay, result_sheet_overlay,
 };
 use crate::pit_wall::pit_wall_rail;
-use crate::theme::{
-    ACCENT_AMBER, ChevronDir, TEXT_PRIMARY, chamfered_plate, display_font, vector_chevron,
-};
+use crate::theme::{ACCENT_LIME, ChevronDir, chamfered_plate, display_font, vector_chevron};
 
 pub use state::{
     AppState, GarageSubTab, KeyCommand, LAB_DOCK_HEIGHT_PX, LabScenarioFilter,
@@ -46,13 +44,28 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
     let dealership_banner = dealership_banner_overlay(state);
     let pit_wall_open = state.pit_wall_open;
     let is_overlay_rail = state.is_rail_overlay();
+    let reserved = if is_overlay_rail && pit_wall_open {
+        PIT_WALL_OVERLAY_WIDTH_PX
+    } else {
+        0.
+    };
+    let inset = Padding {
+        left: 0.px(),
+        top: 0.px(),
+        right: reserved.px(),
+        bottom: 0.px(),
+    };
     let active_tab = state.active_tab;
-    let hide_tach_cluster = active_tab == PitTab::Lab && state.lab_open_telemetry;
+    let drawer_label = if state.keyboard_captured_by_ui() {
+        "PIT WALL"
+    } else {
+        "PIT WALL [TAB]"
+    };
 
     let drawer_pill_top = if active_tab == PitTab::Garage {
-        76.px()
+        126.px()
     } else {
-        94.px()
+        118.px()
     };
 
     let drawer_pill = (!pit_wall_open).then(|| {
@@ -62,12 +75,12 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
                 true,
                 button(
                     flex_row((
-                        vector_chevron(ChevronDir::Left, 9.0, ACCENT_AMBER),
-                        label("PIT WALL [TAB]")
+                        vector_chevron(ChevronDir::Left, 9.0, ACCENT_LIME),
+                        label(drawer_label)
                             .text_size(11.0)
                             .font(display_font())
                             .weight(FontWeight::BOLD)
-                            .color(ACCENT_AMBER),
+                            .color(ACCENT_LIME),
                     ))
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(5.px()),
@@ -125,16 +138,16 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
             sized_box(b)
                 .padding(Padding {
                     left: 16.px(),
-                    right: 16.px(),
+                    right: (16. + reserved).px(),
                     top: 14.px(),
                     bottom: 0.px(),
                 })
                 .alignment(UnitPoint::TOP)
         }),
         drawer_pill,
-        grid,
-        result,
-        replay_bar.map(|bar| bar.alignment(UnitPoint::BOTTOM)),
+        grid.map(|sheet| sized_box(sheet).padding(inset)),
+        result.map(|sheet| sized_box(sheet).padding(inset)),
+        replay_bar.map(|bar| sized_box(bar).padding(inset).alignment(UnitPoint::BOTTOM)),
     ));
 
     let bottom_bar = state.sim.is_lab_mode().then(|| lab_bottom_bar(state));
@@ -142,8 +155,6 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
         .cross_axis_alignment(CrossAxisAlignment::Stretch);
 
     let rail = pit_wall_open.then(|| pit_wall_rail(state));
-
-    let _ = (hide_tach_cluster, TEXT_PRIMARY);
 
     // At widths < 1280px, render the Pit Wall as a 340px translucent slide-over overlay
     // anchored to the right edge so the 3D car camera framing never shifts or gets crushed.

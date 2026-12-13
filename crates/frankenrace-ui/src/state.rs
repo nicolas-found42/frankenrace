@@ -19,6 +19,7 @@ pub const LAB_DOCK_HEIGHT_PX: f64 = 60.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyCommand {
     ToggleMute,
+    ToggleHud,
     CallPit,
     Restart,
     StartGrid,
@@ -336,6 +337,7 @@ pub struct AppState {
     pub lab_scenario_filter: LabScenarioFilter,
     pub lab_scenario_query: String,
     pub lab_scenario_page: usize,
+    pub lab_open_specs: bool,
     pub lab_open_telemetry: bool,
     pub lab_open_camera: bool,
     pub lab_open_map: bool,
@@ -385,7 +387,8 @@ impl AppState {
             lab_scenario_filter: LabScenarioFilter::All,
             lab_scenario_query: String::new(),
             lab_scenario_page: 0,
-            lab_open_telemetry: true,
+            lab_open_specs: false,
+            lab_open_telemetry: false,
             lab_open_camera: false,
             lab_open_map: false,
             lab_open_inspector: false,
@@ -580,6 +583,7 @@ impl AppState {
 
         for cmd in pending {
             match cmd {
+                KeyCommand::ToggleHud => self.sim.show_hud = !self.sim.show_hud,
                 KeyCommand::ToggleMute => {
                     self.sim.audio.toggle_mute();
                 }
@@ -599,7 +603,8 @@ impl AppState {
                     self.visual3d.snap_interpolation();
                 }
                 KeyCommand::StartGrid => {
-                    if !self.sim.is_lab_mode()
+                    if self.active_tab == PitTab::Race
+                        && !self.sim.is_lab_mode()
                         && !self.sim.started
                         && !self.sim.ended
                         && !self.sim.replay_open
@@ -767,8 +772,19 @@ impl AppState {
         self.frame_counter = self.frame_counter.wrapping_add(1);
 
         // Publish immutable 3D render snapshot for shared-device `FrankenraceRenderer`
-        let stage_frac = if !self.pit_wall_open || self.is_rail_overlay() {
+        let stage_frac = if !self.pit_wall_open {
             [0.0, 1.0]
+        } else if self.is_rail_overlay() {
+            // Center a stationary showroom car in the uncovered area. Keep the driving
+            // camera stable when the player opens the drawer during a race.
+            if self.active_tab == PitTab::Garage {
+                [
+                    0.,
+                    ((vw - PIT_WALL_OVERLAY_WIDTH_PX) / vw.max(1.)).clamp(0.4, 1.) as f32,
+                ]
+            } else {
+                [0., 1.]
+            }
         } else {
             let total = (vw + PIT_WALL_WIDTH_PX).max(640.0);
             [0.0, (vw / total).clamp(0.4, 0.92) as f32]
@@ -899,10 +915,19 @@ mod tests {
     #[test]
     fn garage_tab_captures_keyboard_during_live_race() {
         let control = Arc::new(Mutex::new(SharedControl::default()));
-        let mut state = AppState::new(true, control).expect("AppState");
-        assert!(state.keyboard_captured_by_ui(), "pre-start grid captures keys");
-
-        state.sim.start_from_grid();
+        let mut state = AppState::new(true, control.clone()).expect("AppState");
+        assert!(
+            state.keyboard_captured_by_ui(),
+            "pre-start grid captures keys"
+        );
+        state.active_tab = PitTab::Garage;
+        control.lock().unwrap().commands.push(KeyCommand::StartGrid);
+        state.advance_fixed_frame(1. / 60.);
+        assert!(!state.sim.started, "Garage searches cannot start a race");
+        state.active_tab = PitTab::Race;
+        control.lock().unwrap().commands.push(KeyCommand::StartGrid);
+        state.advance_fixed_frame(1. / 60.);
+        assert!(state.sim.started);
         assert!(
             !state.keyboard_captured_by_ui(),
             "Race tab releases keys for driving"
@@ -919,7 +944,26 @@ mod tests {
 
         state.switch_tab(PitTab::Lab);
         assert!(state.sim.is_lab_mode());
-        assert!(!state.keyboard_captured_by_ui(), "Lab tab releases keys immediately for driving");
+        assert!(
+            !state.keyboard_captured_by_ui(),
+            "Lab tab releases keys immediately for driving"
+        );
+    }
+
+    #[test]
+    fn hud_command_preserves_drawer_and_simulation() {
+        let control = Arc::new(Mutex::new(SharedControl::default()));
+        let mut state = AppState::new(true, control.clone()).expect("AppState");
+        state.sim.start_from_grid();
+        let visible = state.sim.show_hud;
+        let open = state.pit_wall_open;
+        for expected in [!visible, visible] {
+            control.lock().unwrap().commands.push(KeyCommand::ToggleHud);
+            state.advance_fixed_frame(1. / 60.);
+            assert_eq!(state.sim.show_hud, expected);
+            assert_eq!(state.pit_wall_open, open);
+            assert!(state.sim.started);
+        }
     }
 
     #[test]

@@ -1,5 +1,5 @@
 use frankenrace_render::format::{
-    ACCENT_AMBER, ACCENT_AMBER_TEXT, ACCENT_XENON, BG_ELEVATED, BG_PLATE_OPAQUE, BG_WELL,
+    ACCENT_LIME, ACCENT_LIME_TEXT, ACCENT_XENON, BG_ELEVATED, BG_PLATE_OPAQUE, BG_WELL,
     BORDER_HAIRLINE, TELEM_COLD, TELEM_OPTIMAL, TELEM_REDLINE, TELEM_REDLINE_BORDER,
     TELEM_REDLINE_SOFT, TEXT_DIM, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, clean_car_title,
     draw_scanlines, sanitize_scenario_title,
@@ -50,7 +50,7 @@ fn thermal_color(temp_c: f64) -> Color {
     } else if temp_c <= 95.0 {
         TELEM_OPTIMAL
     } else if temp_c <= 115.0 {
-        ACCENT_AMBER
+        ACCENT_LIME
     } else {
         TELEM_REDLINE
     }
@@ -118,10 +118,14 @@ fn render_corner_engineering_canvas(
             title,
             *x,
             hdr_y,
-            8.0,
+            9.0,
             FontWeight::BOLD,
-            TEXT_DIM,
-            if i == 4 { TextAlign::Right } else { TextAlign::Left },
+            TEXT_MUTED,
+            if i == 4 {
+                TextAlign::Right
+            } else {
+                TextAlign::Left
+            },
             FontKind::Mono,
         );
     }
@@ -217,7 +221,7 @@ fn render_corner_engineering_canvas(
             9.5,
             FontWeight::MEDIUM,
             if slip_deg.abs() > 6.0 {
-                ACCENT_AMBER
+                ACCENT_LIME
             } else {
                 TEXT_MUTED
             },
@@ -259,7 +263,7 @@ fn render_bottom_trace_canvas(
     );
     for (x_off, lbl, col) in [
         (w - 54.0, "AY", ACCENT_XENON),
-        (w - 30.0, "YAW", ACCENT_AMBER),
+        (w - 30.0, "YAW", ACCENT_LIME),
         (w - 6.0, "STR", TELEM_OPTIMAL),
     ] {
         draw_text(
@@ -302,7 +306,7 @@ fn render_bottom_trace_canvas(
         painter.with_fill_clip(plot_rect, |painter| {
             let channels = [
                 (1usize, 2.0_f64, ACCENT_XENON),
-                (2usize, 2.5_f64, ACCENT_AMBER),
+                (2usize, 2.5_f64, ACCENT_LIME),
                 (3usize, 0.7_f64, TELEM_OPTIMAL),
             ];
             for (idx, scale, col) in channels {
@@ -370,12 +374,16 @@ fn active_vehicle_strip(state: &AppState) -> impl WidgetView<AppState> + use<> {
     ];
 
     flex_col((
-        section_bar("ACTIVE VEHICLE", None),
         flex_col((
             flex_row((
                 flex_row((
                     homologation_stamp(&spec.game_short),
-                    body_text(trim_chars(&clean_car_title(spec), 26)),
+                    label(trim_chars(&clean_car_title(spec), 19))
+                        .font(crate::theme::display_font())
+                        .weight(FontWeight::BLACK)
+                        .text_size(19.)
+                        .color(TEXT_PRIMARY)
+                        .flex(1.),
                 ))
                 .cross_axis_alignment(CrossAxisAlignment::Center)
                 .gap(7.px())
@@ -388,7 +396,16 @@ fn active_vehicle_strip(state: &AppState) -> impl WidgetView<AppState> + use<> {
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
             .gap(6.px()),
-            spec_hairline_strip(&specs),
+            crate::theme::power_scale(gear.power_kw, gear.operating_mass_kg()),
+            collapsible_bar(
+                "Vehicle specifications",
+                layout_str,
+                state.lab_open_specs,
+                |s| {
+                    s.lab_open_specs = !s.lab_open_specs;
+                },
+            ),
+            state.lab_open_specs.then(|| spec_hairline_strip(&specs)),
         ))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .padding(Padding::from_vh(6.px(), 6.px()))
@@ -465,7 +482,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
         let tag = scenario_tag(s.kind);
         let display = trim_chars(&sanitize_scenario_title(s.name), 27);
         let lead_badge: Box<AnyWidgetView<AppState>> = if is_active {
-            Box::new(vector_chevron(ChevronDir::Right, 10.0, ACCENT_AMBER_TEXT))
+            Box::new(vector_chevron(ChevronDir::Right, 10.0, ACCENT_LIME_TEXT))
         } else {
             Box::new(
                 label(tag)
@@ -490,7 +507,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                         FontWeight::MEDIUM
                     })
                     .color(if is_active {
-                        ACCENT_AMBER_TEXT
+                        ACCENT_LIME_TEXT
                     } else {
                         TEXT_PRIMARY
                     })
@@ -500,7 +517,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                         .text_size(11.0)
                         .font(mono_font())
                         .weight(FontWeight::BOLD)
-                        .color(ACCENT_AMBER_TEXT)
+                        .color(ACCENT_LIME_TEXT)
                 }),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
@@ -523,7 +540,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
         let alt_stripe = (all_rows.len() % 2) == 1;
         let display = trim_chars(&sanitize_scenario_title(&sp.name), 27);
         let lead_badge: Box<AnyWidgetView<AppState>> = if is_active {
-            Box::new(vector_chevron(ChevronDir::Right, 10.0, ACCENT_AMBER_TEXT))
+            Box::new(vector_chevron(ChevronDir::Right, 10.0, ACCENT_LIME_TEXT))
         } else {
             Box::new(
                 label("SPOT")
@@ -548,7 +565,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                         FontWeight::MEDIUM
                     })
                     .color(if is_active {
-                        ACCENT_AMBER_TEXT
+                        ACCENT_LIME_TEXT
                     } else {
                         TEXT_PRIMARY
                     })
@@ -558,7 +575,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                         .text_size(11.0)
                         .font(mono_font())
                         .weight(FontWeight::BOLD)
-                        .color(ACCENT_AMBER_TEXT)
+                        .color(ACCENT_LIME_TEXT)
                 }),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
@@ -652,12 +669,17 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
     let status_msg = state.lab_status_msg.clone().map(|m| trim_chars(&m, 40));
 
     flex_col((
-        section_bar("SCENARIOS & OBSTACLES", Some(count_badge_str)),
+        section_bar("CHOOSE A TEST", Some(count_badge_str)),
         flex_col((
             well_box(
                 flex_col((
                     flex_row((
-                        body_text(active_title).flex(1.0),
+                        label(active_title)
+                            .font(crate::theme::display_font())
+                            .weight(FontWeight::BOLD)
+                            .text_size(15.)
+                            .color(TEXT_PRIMARY)
+                            .flex(1.),
                         flex_row((
                             chevron_button(ChevronDir::Left, false, |s: &mut AppState| {
                                 s.sim.cycle_lab_item(-1);
@@ -678,7 +700,7 @@ fn scenarios_and_spots_section(state: &AppState) -> impl WidgetView<AppState> + 
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(4.px()),
                     flex_row((
-                        mono_text(active_sub, ACCENT_AMBER).flex(1.0),
+                        mono_text(active_sub, TEXT_MUTED).flex(1.0),
                         has_active_item.then(|| {
                             ghost_button("× Free Roam", |s: &mut AppState| {
                                 s.sim.return_to_lab_freeroam();
@@ -764,9 +786,9 @@ fn live_telemetry_section(state: &AppState) -> impl WidgetView<AppState> + use<>
                             .dims((1.px(), 26.px()))
                             .background_color(BORDER_HAIRLINE),
                         vfd_cell(
-                            format!("GEAR {}", d.gear),
+                            format!("RPM · G{}", d.gear),
                             format!("{:.0}", d.rpm),
-                            ACCENT_AMBER,
+                            ACCENT_LIME,
                         )
                         .flex(1.0),
                         sized_box(label(""))
@@ -851,7 +873,10 @@ fn camera_and_lighting_section(state: &AppState) -> impl WidgetView<AppState> + 
                 .gap(4.px()),
                 flex_row((
                     muted_text("Time of Day"),
-                    mono_text(format!("{tod_label} ({})", state.sim.light.label()), ACCENT_AMBER),
+                    mono_text(
+                        format!("{tod_label} ({})", state.sim.light.label()),
+                        ACCENT_LIME,
+                    ),
                 ))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
                 .cross_axis_alignment(CrossAxisAlignment::Center),
@@ -947,7 +972,7 @@ fn map_and_traffic_section(state: &AppState) -> impl WidgetView<AppState> + use<
             flex_col((
                 flex_row((
                     body_text(trim_chars(&sanitize_scenario_title(&route.name), 26)),
-                    mono_text(format!("{:.2} km", route.length_m / 1000.0), ACCENT_AMBER),
+                    mono_text(format!("{:.2} km", route.length_m / 1000.0), ACCENT_LIME),
                 ))
                 .main_axis_alignment(MainAxisAlignment::SpaceBetween)
                 .cross_axis_alignment(CrossAxisAlignment::Center),
@@ -1065,7 +1090,7 @@ fn quick_inspector_section(state: &AppState) -> impl WidgetView<AppState> + use<
         }),
         open.then(|| {
             flex_col((
-                mono_text(session_label, ACCENT_AMBER),
+                mono_text(session_label, ACCENT_LIME),
                 report_err.map(|e| {
                     sized_box(mono_text(format!("Error: {}", trim_chars(&e, 34)), TELEM_REDLINE))
                         .padding(Padding::all(5.px()))

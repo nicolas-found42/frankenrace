@@ -77,6 +77,10 @@ mod desktop {
                     ctrl.input.handbrake = pressed;
                     true
                 }
+                KeyCode::KeyH if pressed && !repeat => {
+                    ctrl.commands.push(KeyCommand::ToggleHud);
+                    true
+                }
                 KeyCode::KeyM if pressed && !repeat => {
                     ctrl.commands.push(KeyCommand::ToggleMute);
                     true

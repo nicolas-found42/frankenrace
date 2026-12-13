@@ -241,7 +241,7 @@ fn save_cluster_closeup(
     let cl_y = if lab_mode {
         vh - cl_h - 14.0
     } else {
-        vh - cl_h - 40.0
+        vh - cl_h - 49.0
     };
     let pod_total = (88.0 * sc).round() + (6.0 * sc).round();
     let total_w = if cl_x - pod_total >= 8.0 {
@@ -610,6 +610,76 @@ fn main() {
             &runtime,
             &mut state,
             &out_dir.join("13_tachometer_braking_closeup.png"),
+        );
+    }
+
+    // Unscored layout and lighting holdouts. Run a real GP through classification and replay.
+    {
+        let mut state = new_headless_state();
+        state.switch_tab(PitTab::Race);
+        set_viewport_for_state(&mut state, 960, 620);
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            960,
+            620,
+            0.,
+            &out_dir.join("14_grid_minimum.png"),
+        );
+        state.visual3d.time_of_day_hours = 22.;
+        state.sim.auto_drive = true;
+        state.sim.start_from_grid();
+        for _ in 0..720 {
+            state.advance_fixed_frame(1. / 60.);
+        }
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            960,
+            620,
+            0.,
+            &out_dir.join("15_night_minimum.png"),
+        );
+        for _ in 0..18000 {
+            if state.sim.ended {
+                break;
+            }
+            state.sim.step(1. / 60., InputState::default(), 960., 620.);
+        }
+        assert!(state.sim.ended, "Expected a finished race");
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            960,
+            620,
+            0.,
+            &out_dir.join("16_classification.png"),
+        );
+        state.sim.open_replay();
+        assert!(state.sim.replay_open);
+        state.sim.seek_replay(12_000.);
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            960,
+            620,
+            0.,
+            &out_dir.join("17_replay.png"),
+        );
+        state.switch_tab(PitTab::Garage);
+        state.garage_slot = 1;
+        render_state_to_png(
+            &mut renderer,
+            &runtime,
+            &mut state,
+            960,
+            620,
+            0.,
+            &out_dir.join("18_garage_minimum.png"),
         );
     }
 }
