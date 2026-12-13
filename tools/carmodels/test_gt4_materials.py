@@ -51,6 +51,8 @@ class GT4MaterialTests(unittest.TestCase):
     def test_manifest_only_targets_known_pass_types(self):
         patterns = {
             "windscreen": r"body/set0/tex\d+/mat\d+/OPAQUE/paint0$",
+            "lamp_cover": r"body/set0/tex\d+/mat\d+/OPAQUE/paint0$",
+            "headlamp_reflector": r"body/set0/tex\d+/mat\d+/MASK/paint0$",
             "windscreen_reflection": r"body/set0/tex\d+/mat-1\+vc/BLEND/paint0$",
             "body_texture": r"body/set0/tex\d+/mat1/MASK/paint0$",
             "lens": r"body/set\d+/tex\d+/mat\d+/OPAQUE/paint0$",
@@ -139,6 +141,32 @@ class GT4MaterialTests(unittest.TestCase):
             stale, _ = export._read_primitives(path, job["game"], (0, 0, 0, 255))
             self.assertEqual([p[0] for p in stale], [0, 0, 0, 1, 1, 1])
             self.assertTrue(all(p[4] for p in stale))
+
+    def test_lamp_cover_and_reflector_are_independent_body_draws(self):
+        cover = "body/set0/tex1/mat6/OPAQUE/paint0"
+        reflector = "body/set0/tex2/mat1/MASK/paint0"
+        paint = "body/set0/tex3/mat6/OPAQUE/paint0"
+        data = sample_glb([cover, reflector, paint])
+        entry = {"sha256": hashlib.sha256(data).hexdigest(),
+                 "materials": {cover: "lamp_cover", reflector: "headlamp_reflector"}}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            export, "_gt4_materials", return_value={"test": entry}
+        ):
+            path = Path(tmp) / "test.glb"
+            path.write_bytes(data)
+
+            def draws(wheels_only=False):
+                prims, _ = export._read_primitives(path, "gran-turismo-4", (0, 0, 0, 255),
+                                                    wheels_only=wheels_only)
+                return [(p[0], p[5][3], p[6], p[7]) for p in prims]
+
+            wheel = [(1, alpha, export.MAT_LIVERY, 0) for alpha in (255, 128, 255)]
+            self.assertEqual(draws(), [(export.WINDSCREEN_NODE, 64, export.MAT_LIVERY, 0),
+                                       (0, 128, export.MAT_HEADLAMP_REFLECTOR, 0),
+                                       (0, 255, export.MAT_LIVERY, 0)] + wheel)
+            self.assertEqual(draws(wheels_only=True), wheel)
+            path.write_bytes(data.replace(b"tex3", b"tex4"))
+            self.assertEqual(draws(), [(0, *p[1:]) for p in wheel] + wheel)
 
     def test_mask_keeps_wheel_bounds_and_atlas_but_emits_no_triangles(self):
         face = "wheel_front/set0/tex0/mat0/OPAQUE/paint0"

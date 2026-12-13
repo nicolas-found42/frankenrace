@@ -63,15 +63,16 @@ class PhotoAuditTests(unittest.TestCase):
 
     def test_combined_fleet_replay(self):
         args = ["car_photo_audit.py"]
-        for batch in ("gt1-surface", "gt4-material", "gt4-wheel", "gt4-axle", "gt4-door", "gt4-windscreen"):
+        for batch in ("gt1-surface", "gt4-material", "gt4-wheel",
+                      "gt4-axle", "gt4-door", "gt4-windscreen", "gt4-headlamp"):
             args.extend(["--updates", str(audit.REPORTS / f"{batch}-ratings.csv")])
         output = io.StringIO()
         with patch("sys.argv", args), redirect_stdout(output):
             audit.main()
         summary = output.getvalue().splitlines()
         self.assertIn("1248 vehicles, 36 reference panels, 30 criteria", summary)
-        self.assertIn("Photo comparison mean 81.13", summary)
-        self.assertIn("Individual photo comparison mean 77.37", summary)
+        self.assertIn("Photo comparison mean 81.14", summary)
+        self.assertIn("Individual photo comparison mean 77.38", summary)
         self.assertIn("0 at 100. Lowest ten", summary)
 
     def test_saved_surface_pass_reproduces_photo_scores(self):
@@ -167,6 +168,17 @@ class PhotoAuditTests(unittest.TestCase):
             self.assertEqual(row["prior"], old["rerun"])
         current, _ = audit.rerank(closed, glass, keys, target)
         self.assertEqual(len(audit.verified_scores(current, keys, target, full)), 1248)
+
+        lamps = audit.read_csv(audit.REPORTS / "gt4-headlamp-ratings.csv")
+        self.assertEqual(len(lamps), 20)
+        prior = {r["car_id"]: r for r in current}
+        for row in lamps:
+            old = prior[row["car_id"]]
+            self.assertEqual(row["before_archive_sha256"], old["archive_sha256"])
+            self.assertNotEqual(row["before_archive_sha256"], row["archive_sha256"])
+            self.assertEqual(row["prior"], old["rerun"])
+        updated, _ = audit.rerank(current, lamps, keys, target)
+        self.assertEqual(len(audit.verified_scores(updated, keys, target, full)), 1248)
 
     def test_rerank_keeps_untouched_cars_and_compares_like_for_like(self):
         row = dict(car_id="a", photo=25, a=1, b=0, visible_a=1, visible_b=1)

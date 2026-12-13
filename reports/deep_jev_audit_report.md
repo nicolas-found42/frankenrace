@@ -1,5 +1,30 @@
 # Deep Jev audit of car models
 
+## GT4 headlamps
+
+**The [20 rebuilt cars](gt4-headlamp-ratings.csv) rose from 78.18 to 78.66 against the 36 real-car panels.** Twelve improved and eight declined. On criteria visible in both versions the mean gain was 0.48 points. Against all 585 photos the batch mean went from 74.365 to 74.852. Across 730 GT4 cars the new means are **84.04** and **80.25**.
+
+We ranked the cars with previously reviewed lens cutouts plus the Mazda and Panoz with opaque covers, then took the lowest 20 in that group. The exporter moved 25 covers to the windscreen draw so the renderer can show both the lamps and the reflections. On 14 cars, 19 separate textured reflector passes now brighten with the headlamp switch. Wheel pivots, indexed wheel and caliper data, packed textures and the combined body and glazing index counts matched the previous archives on all 20.
+
+| Selected changes | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Panoz Esperante GTR-1 Race Car | 76.56 | 78.82 | +2.26 |
+| Mitsubishi FTO GP Version R ’99 | 79.63 | 81.44 | +1.81 |
+| Mazda RX-8 Concept LM Race Car | 76.08 | 77.15 | +1.07 |
+| Ford Model T Tourer | 77.08 | 76.53 | −0.55 |
+| Ford Escort Rally Car | 77.01 | 76.26 | −0.75 |
+
+**What the close-ups show.** Jev compared six views per car in both row orders, with different distances, angles, wetness and time of day. Both orders had to agree to count a preference. In the CSV, `trial` means the new version, `native` means the previous version, and `mixed` means the two orders disagreed.
+
+| Headlamp question | New preferred | Previous preferred | Tie | Mixed |
+| --- | ---: | ---: | ---: | ---: |
+| Distinct internal elements | 4 | 1 | 8 | 7 |
+| Intact cover | 5 | 3 | 2 | 10 |
+| Reflections | 5 | 0 | 1 | 14 |
+| Overall realism | 3 | 0 | 2 | 15 |
+
+**Limits.** The full-car lamp comparison tied 15 times and split five times. The Panoz gained distinct bulbs but both close-up orders preferred the previous cover for continuity. In separate comparisons with three photos per family, Jev preferred the new [RX-8](https://commons.wikimedia.org/wiki/Category:Mazda_RX-8_Concept_at_IAA_2001) and [Panoz](https://commons.wikimedia.org/wiki/Category:Panoz_Esperante_GTR-1) on all four questions. The three [FTO](https://www.j-spec.com.au/featured/1997-Mitsubishi-FTO-GP_Version_R-16920.html) comparisons split. These family references are supplementary and do not change the nine real-car controls. The renderer still approximates reflector lighting from baked textures. It adds no optical geometry.
+
 ## GT4 windscreens
 
 **The three-car average rose from 73.46 to 75.57** against the same 36 real-car panels. The lowest 22 at the start of this pass rose from 75.45 to 75.74. The 730 GT4 cars now average **84.03**, or 80.24 across all 585 individual photos. The combined fleet still rounds to 81.13 and 77.37. No model reached 100. The new lowest GT4 cars are the Benz (65.07), Daimler (67.40) and Tank Car (73.90).
@@ -20,11 +45,11 @@
 
 ## Combined GT1 and GT4 results
 
-**The 1,248 eligible cars averaged 81.13 against the 36 real-car panels and 77.37 against all 585 photographs.** The baseline averages were 80.21 and 76.46. Across the two projects, 768 cars improved, 265 declined and 215 tied. The highest score was 92.71. **No model reached the real-car target of 100.**
+**The 1,248 eligible cars averaged 81.14 against the 36 real-car panels and 77.38 against all 585 photographs.** The baseline averages were 80.21 and 76.46. Across the two projects, 770 cars improved, 264 declined and 214 tied. The highest score was 92.71. **No model reached the real-car target of 100.**
 
 These results combine the latest saved Jev ratings for 278 GT1 surfaces, 730 GT4 models and 27 other cars with shared bodies. All 1,035 installed archives matched the SHA-256 hashes of their latest measurements. The other 213 cars retained their baseline ratings. The earlier reviews below also show the effect of each project in isolation. Within GT4, the Benz (65.07) and Daimler (67.40) remain lowest.
 
-Replay both projects together in capture order. The later axle, door and windscreen measurements replace earlier ratings for those cars.
+Replay both projects together in capture order. The later axle, door, windscreen and headlamp measurements replace earlier ratings for those cars.
 
 ```sh
 python3 tools/carmodels/car_photo_audit.py \
@@ -33,7 +58,8 @@ python3 tools/carmodels/car_photo_audit.py \
   --updates reports/gt4-wheel-ratings.csv \
   --updates reports/gt4-axle-ratings.csv \
   --updates reports/gt4-door-ratings.csv \
-  --updates reports/gt4-windscreen-ratings.csv
+  --updates reports/gt4-windscreen-ratings.csv \
+  --updates reports/gt4-headlamp-ratings.csv
 ```
 
 ## GT1 body refinement

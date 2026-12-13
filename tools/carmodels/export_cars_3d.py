@@ -6,7 +6,7 @@ Features:
   - Python + Pillow + multiprocessing with optional headless Blender refinement
   - Exact right-handed coordinate alignment (+X forward, +Y up, +Z right, tires grounded at Y=0)
   - True physical scale matching `assets/cars/catalog.json` `length_m`
-  - Articulated node hierarchy (`0`=body, `1..=4`=re-centered `[FL, FR, RL, RR]` wheel pivots, optional calipers 5..8 and windscreen 10)
+  - Articulated node hierarchy (`0`=body, `1..=4`=re-centered `[FL, FR, RL, RR]` wheel pivots, optional calipers 5..8 and glazing 10)
   - Skips flat `drop_shadow` planes so native 4-cascade shadows + contact AO shine cleanly
   - Material classification into clearcoat paint, tinted glass, rubber, trim, chrome, alloy,
     brake rotors, calipers, emissive headlamps/taillamps, and textured racing liveries
@@ -74,6 +74,7 @@ MAT_HEADLAMP = 8
 MAT_TAILLAMP = 9
 MAT_REVERSE = 10
 MAT_LIVERY = 11
+MAT_HEADLAMP_REFLECTOR = 12
 # Body-space textured frame and two-sided transparent glazing, rendered in two passes.
 WINDSCREEN_NODE = 10
 
@@ -1122,7 +1123,11 @@ def _read_primitives(
             else:
                 v_alpha = 255
             if gt4_body and nb == 0:
-                if layer == "windscreen" and img_idx is not None:
+                # Keep the textured reflector behind the transparent cover. It
+                # must stay in the opaque body draw so it can write depth.
+                if layer == "headlamp_reflector" and img_idx is not None:
+                    mat_kind = MAT_HEADLAMP_REFLECTOR
+                elif layer in ("windscreen", "lamp_cover") and img_idx is not None:
                     nb = WINDSCREEN_NODE
                     v_alpha = 64
                 elif passes.get(mat_name) == "windscreen_reflection":
@@ -1343,9 +1348,10 @@ def prepare_car_data(job: dict[str, Any]) -> dict[str, Any]:
     for _nb, _wp, _wn, _wu, _ir, _rgba, mk, img_idx, cc in raw_prims:
         if img_idx is None:
             continue
+        # Preserve the original livery tile treatment for reflector textures.
         if mk in (MAT_GLASS, MAT_CHROME, MAT_HEADLAMP, MAT_TAILLAMP, MAT_REVERSE):
             tb = BUCKET_FLAT
-        elif mk in (MAT_PAINT, MAT_LIVERY) and cc >= 0.65:
+        elif mk in (MAT_PAINT, MAT_LIVERY, MAT_HEADLAMP_REFLECTOR) and cc >= 0.65:
             tb = BUCKET_PAINT
         else:
             tb = BUCKET_DETAIL
