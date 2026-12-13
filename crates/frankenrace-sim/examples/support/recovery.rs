@@ -81,10 +81,12 @@ mod tests {
     fn fixture() -> (CarState, RunningGear) {
         let track = Runtimes::new(None).unwrap().build_track();
         let car = create_car(&track, CAR_DEFS[3], 0);
-        let gear = car_catalog()
+        let mut gear = car_catalog()
             .by_id("gran-turismo-4/gt4_bmw_0006")
             .unwrap()
             .running_gear();
+        // The reference calculation below assumes exactly one step at 240 Hz.
+        gear.forza = None;
         (car, gear)
     }
 
