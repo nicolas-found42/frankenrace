@@ -16,6 +16,8 @@ The [question file](racing-ui-rubric.json) is the source of the exact wording be
 | 86–95 | Recall, emotion and usability | 10 | Five player trials per question |
 | 96–100 | Competitive quality | 5 | Blind, matched comparisons |
 
+See the [December 14 review](racing-ui-v2-results.md) for the latest results, five simulated player profiles and open tests.
+
 ## How to score
 
 1. Lock the build, screens, events, competing titles and test tasks before each comparison. Keep the same sample across passes. Mark scripted fixtures explicitly. Keep alternate framings and close-ups as diagnostics.

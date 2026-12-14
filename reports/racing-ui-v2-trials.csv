@@ -1,0 +1,116 @@
+simulated_profile,task,answer,target,confidence,decision_id
+Mina,garage,Garage,Garage,0.97,gen-dec-1797279694-kYWP6SaKBzKvTjqUHjWo
+Mina,tuning,Tuning,Tuning,1,gen-dec-1797279694-mcJNMKfpKsY5w8k4im1m
+Mina,race,Race,Race,1,gen-dec-1797279694-M44kckdR26OFsgvCZblI
+Mina,start,Start Grand Prix,Start Grand Prix,1,gen-dec-1797279389-eAVqgsahwbMipjHM148P
+Mina,position,fourth,fourth,0.99,gen-dec-1797279694-0oTnkrVBKOx0V6xjPV0W
+Rui,garage,Garage,Garage,0.96,gen-dec-1797279694-IEnwOUOqzIYA8IapI8pj
+Rui,tuning,Tuning,Tuning,1,gen-dec-1797279694-9CyaCnSQZt2TGstyzTWp
+Rui,race,Race,Race,1,gen-dec-1797279694-kAekLPfDeD1o68HLVVdi
+Rui,start,Start Grand Prix,Start Grand Prix,1,gen-dec-1797279390-i0DQMXz6nhHo6RpkPbxQ
+Rui,position,fourth,fourth,0.96,gen-dec-1797279696-weHU1JqLlDJBaIjLCEv1
+Liv,garage,Garage,Garage,0.98,gen-dec-1797279695-oGHcdTe2v9KU0ILN0X1d
+Liv,tuning,Tuning,Tuning,1,gen-dec-1797279695-3NWdL1IjDQ2PuDoGlF9D
+Liv,race,Race,Race,1,gen-dec-1797279695-sfgnpFL86ik5OtAQTHFu
+Liv,start,Start Grand Prix,Start Grand Prix,1,gen-dec-1797279391-QmjUAljSYaUTbgEcc7sz
+Liv,position,fourth,fourth,0.98,gen-dec-1797279696-dMlcvHKzE5uVeuFVOUGh
+Noah,garage,Garage,Garage,0.92,gen-dec-1797279696-Vsk8Mqm3kkkVIj8H9qPu
+Noah,tuning,Tuning,Tuning,1,gen-dec-1797279696-UDJXleONE3rCXa8MEBwv
+Noah,race,Race,Race,1,gen-dec-1797279696-r8XcC4HIbhFZyfiZbjtk
+Noah,start,Start Grand Prix,Start Grand Prix,1,gen-dec-1797279391-cZ6U66j7z4nuNB2fFkqB
+Noah,position,fourth,fourth,1,gen-dec-1797279697-SIwn2hlsE8B8T4qSZoIx
+Sam,garage,Garage,Garage,0.96,gen-dec-1797279697-smfdJBEAHxzVsFujhTfx
+Sam,tuning,Tuning,Tuning,1,gen-dec-1797279697-uuAZHn04qcmE7t8C3cmc
+Sam,race,Race,Race,1,gen-dec-1797279697-6Woj0s6bE2Jt0bctgqxK
+Sam,start,Start Grand Prix,Start Grand Prix,1,gen-dec-1797279392-xFPoSUVavremcMmKJx2p
+Sam,position,fourth,fourth,0.98,gen-dec-1797279697-Y4U9wFhWhsFBkI7aGgAt
+Mina,adjust,Front Springs plus,Front Springs plus,0.99,gen-dec-1797279694-mSqtXbZOROD3f4ibuIBS
+Mina,verify,105%,105%,0.99,gen-dec-1797279621-0HVUpqRxujRoA9SwMRse
+Mina,warning,missed gate,missed gate,0.99,gen-dec-1797279694-Aw0FZgx2leq8tg7aIxc1
+Mina,split,lost 2.17s,lost 2.17s,0.99,gen-dec-1797279621-LvJE9YYQPinLa6j2X6zS
+Rui,adjust,Front Springs plus,Front Springs plus,0.99,gen-dec-1797279694-TAC7vGh8IFQepWox49uB
+Rui,verify,105%,105%,0.98,gen-dec-1797279621-nuJN7FBnLr7DQjoPhTaQ
+Rui,warning,missed gate,missed gate,0.99,gen-dec-1797279694-YStY8HUZ3DpX0k1t9kp0
+Rui,split,lost 2.17s,lost 2.17s,0.99,gen-dec-1797279621-TZ6mKYA7Wt7AUPZ8xM2R
+Liv,adjust,Front Springs plus,Front Springs plus,0.99,gen-dec-1797279694-1i7bV3KN47cT7GquozTg
+Liv,verify,105%,105%,0.99,gen-dec-1797279622-RfjwcyR6zErfiC4aVNOY
+Liv,warning,missed gate,missed gate,0.98,gen-dec-1797279694-2KyF6PNGzIGG39aX38t0
+Liv,split,lost 2.17s,lost 2.17s,0.98,gen-dec-1797279622-zeDcSpHjuy3IVQ9V8M1w
+Noah,adjust,Front Springs plus,Front Springs plus,0.99,gen-dec-1797279695-ZT4EBlXof4DxCHlaWO8o
+Noah,verify,105%,105%,1,gen-dec-1797279622-O7VhYys49mrahNSTNHoE
+Noah,warning,missed gate,missed gate,0.99,gen-dec-1797279695-Rlq0cOXo2k7S6JqSME8T
+Noah,split,lost 2.17s,lost 2.17s,0.94,gen-dec-1797279622-DsJsm0N3TkslOmeVkjnf
+Sam,adjust,Front Springs plus,Front Springs plus,0.99,gen-dec-1797279695-vYV8CxTJhW7XgvYNeE3A
+Sam,verify,105%,105%,0.99,gen-dec-1797279623-8vaQ8a0LJLCTkIAVBIRX
+Sam,warning,missed gate,missed gate,0.99,gen-dec-1797279695-hltHaz2LeKhCJpVPge2E
+Sam,split,lost 2.17s,lost 2.17s,0.98,gen-dec-1797279623-mHhdnTiYUGBAXDEhtkDW
+Mina,91,bottom,bottom,1,gen-dec-1797279453-pmLoSFRGp8ZBBkOx5WUi
+Mina,86,lower_right,lower_right,0.99,gen-dec-1797279730-eG1knRxSx0lX8lNUgfcE
+Mina,87,upper_left,upper_right,0.23,gen-dec-1797279730-5MiBgKqpTa38QgjQZRWy
+Mina,89,yes,yes,0.44,gen-dec-1797279730-uetDSZGBvG8r50zELBWJ
+Mina,90,yes,yes,0.8,gen-dec-1797279639-rJCoCRvnvJlhnC06fWZy
+Mina,95,tires,tires,1,gen-dec-1797279639-n2J8s8eLxZGch2hDkFIp
+Mina,96rev,bottom,top,0.92,gen-dec-1797279731-jtYstoqBNEZ6vu5TJHIv
+Mina,96,top,bottom,0.83,gen-dec-1797279731-S04n387FWtZMjb7YFSUj
+Mina,97rev,bottom,top,0.69,gen-dec-1797279731-mneLYnUXSnq4g27fZcQV
+Mina,97,bottom,bottom,0.4,gen-dec-1797279732-Y6x1HSXqr0AQMvdplh7h
+Mina,98rev,bottom,top,0.69,gen-dec-1797279732-S1GteOvhuhUxBp5zThBc
+Mina,98,top,bottom,0.63,gen-dec-1797279732-W1Bbe6LzhCxUUCq2FXav
+Mina,100rev,bottom,bottom,0.35,gen-dec-1797279641-4MZ5AeOzm4czfi1JRSPO
+Mina,100,top,top,0.47,gen-dec-1797279642-sOZgafznZ7LXpTuwoDC5
+Rui,91,top,top,1,gen-dec-1797279457-lElzJzMo6DOb83iju9VE
+Rui,86,lower_left,lower_left,0.97,gen-dec-1797279733-oSt9T1AVFBA7YTg2xtUc
+Rui,87,upper_right,upper_right,0.43,gen-dec-1797279733-Al21Bkh6vOUKtASO8mLh
+Rui,89,yes,yes,0.48,gen-dec-1797279733-nTL3UK0rDtxs8DNmBHZj
+Rui,90,yes,yes,0.7,gen-dec-1797279643-KVdU51GlmGD7LhKdF6Ki
+Rui,95,tires,tires,1,gen-dec-1797279643-9pIh4dJCsbKaXdj0e1l5
+Rui,96rev,top,bottom,0.76,gen-dec-1797279734-z2KtGuii7nuoDNSVAhtg
+Rui,96,bottom,top,0.95,gen-dec-1797279734-p8V6rnZ3NN1S7uIm4SOw
+Rui,97rev,bottom,top,0.61,gen-dec-1797279734-9E3qBj61uk1WLNBhHjsq
+Rui,97,bottom,bottom,0.45,gen-dec-1797279735-qIRAV18W4UQvPw7AiqqN
+Rui,98rev,top,bottom,0.67,gen-dec-1797279735-h9zmN0ToUtButnzVkY0l
+Rui,98,bottom,top,0.8,gen-dec-1797279735-KlEJ0JxIAENy83HQEOsC
+Rui,100rev,top,top,0.52,gen-dec-1797279644-91YcM0XtzE9cuuoRAPc8
+Rui,100,bottom,bottom,0.65,gen-dec-1797279645-1qvVEaH1O3YIBnOWeZop
+Liv,91,bottom,bottom,1,gen-dec-1797279461-3asJrtMqoN7lbIoTCfpJ
+Liv,86,upper_left,upper_left,0.91,gen-dec-1797279736-iPEeA9N6u0aYW6SGFzGY
+Liv,87,lower_right,lower_right,0.87,gen-dec-1797279736-lo9IhXRfl40s0zPtSl95
+Liv,89,yes,yes,0.8,gen-dec-1797279736-QSj90SGVpf8dQGnHN7e5
+Liv,90,yes,yes,0.82,gen-dec-1797279646-U7bvjM0t4yuaGR1Gnc0b
+Liv,95,tires,tires,1,gen-dec-1797279646-sm39l1uRaj8PVZL6Zt8d
+Liv,96rev,bottom,top,0.95,gen-dec-1797279737-KnuGpdC3VDbw4eZJb78a
+Liv,96,top,bottom,0.81,gen-dec-1797279737-A20kxGoPQb3lkVhf5gb9
+Liv,97rev,bottom,bottom,0.51,gen-dec-1797279737-WUbkbNANIwoBPxHepKOF
+Liv,97,bottom,top,0.71,gen-dec-1797279737-kRQiLZNJIUQKA419pFlC
+Liv,98rev,bottom,top,0.65,gen-dec-1797279737-YwOutwv6ZATuv0l5pdTt
+Liv,98,top,bottom,0.56,gen-dec-1797279738-hGTlHaD1f1YI53bdqfpL
+Liv,100rev,top,top,0.49,gen-dec-1797279648-4QbGwcd9n36O5kZV3ZfS
+Liv,100,bottom,bottom,0.49,gen-dec-1797279649-o8HzQky5UPfqwUTwwJka
+Noah,91,bottom,bottom,1,gen-dec-1797279464-1ctsnYVNBubnKlnFZLpH
+Noah,86,lower_left,lower_left,0.92,gen-dec-1797279739-ItIKFV6UppYxxBcbiURO
+Noah,87,lower_left,lower_left,0.53,gen-dec-1797279739-MDT5GeNSORGNJa9TwkTg
+Noah,89,yes,yes,0.38,gen-dec-1797279738-DP5l186PWTkNiKcuBFca
+Noah,90,yes,yes,0.76,gen-dec-1797279650-DmwLU1TqdwxmjtMtYzw6
+Noah,95,tires,tires,1,gen-dec-1797279650-f597ARdigX7sdrbevt1p
+Noah,96rev,top,bottom,0.88,gen-dec-1797279739-Ovvv2FkmYoCrMvIZsMTT
+Noah,96,bottom,top,0.93,gen-dec-1797279739-ZYvJf7zbanZ9ibLoXVHq
+Noah,97rev,bottom,bottom,0.31,gen-dec-1797279740-IF82ZrnoX7tYiqOK6OMF
+Noah,97,bottom,top,0.6,gen-dec-1797279740-sKIy29R6qkfnERCxlcoN
+Noah,98rev,top,bottom,0.8,gen-dec-1797279740-Fdo7JVWRSmig7Z8A87xs
+Noah,98,bottom,top,0.8,gen-dec-1797279740-3qvJGawfcKfikA0KtDKD
+Noah,100rev,top,top,0.35,gen-dec-1797279652-waXstgqbhox0Nr0MQPKd
+Noah,100,bottom,bottom,0.56,gen-dec-1797279653-uoXDdgkimYWNRz7015xN
+Sam,91,bottom,bottom,1,gen-dec-1797279468-W9DdIp2WvrUnCzUmE8Mt
+Sam,86,lower_right,lower_right,0.96,gen-dec-1797279741-8lQUFcbOkzB93mqjjVkR
+Sam,87,upper_right,upper_right,0.44,gen-dec-1797279742-JQuymB6gQTDxPOPUA2SH
+Sam,89,yes,yes,0.83,gen-dec-1797279741-8FkgtcOSSc7lqPSMuGKC
+Sam,90,yes,yes,0.82,gen-dec-1797279654-T8DQOsKnNjVcXCcPTXzt
+Sam,95,tires,tires,1,gen-dec-1797279654-pEpIiYy2PowpANGvwsDW
+Sam,96rev,top,bottom,0.92,gen-dec-1797279742-uRgPUkismE7ZV9VGPVvF
+Sam,96,bottom,top,0.92,gen-dec-1797279742-eSewZ9SS1jyPPXjPxLnp
+Sam,97rev,bottom,bottom,0.49,gen-dec-1797279742-GNZaO8YmTDR8QZKmNIai
+Sam,97,bottom,top,0.55,gen-dec-1797279743-mrUr1aZNfqqwi2WC9p1q
+Sam,98rev,top,bottom,0.75,gen-dec-1797279743-ERJvYAyXVYROVLeprbEO
+Sam,98,bottom,top,0.84,gen-dec-1797279743-mWwQuVYCNTQemY7i4X1F
+Sam,100rev,top,top,0.51,gen-dec-1797279656-7evowGiufWtCxcJ84cCe
+Sam,100,bottom,bottom,0.59,gen-dec-1797279657-DUO7yQ5MW4jAVIzqjAxJ

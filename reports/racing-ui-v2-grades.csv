@@ -1,0 +1,101 @@
+id,question,baseline,pass_1,pass_2,pass_3,pass_4,pass_5,pass_6,pass_7,pass_8,pass_9,controls,status
+01,Does a distinctive shape recur across separate parts of the interface?,0.7,0.65,0.65,0.6,0.75,0.65,0.6,0.8,0.75,0.8,0.91667,pass
+02,Does the interface suggest motorsport through its graphic forms even without reading the words?,1,1,1,1,1,1,1,1,1,1,1,pass
+03,"Does a custom illustration, emblem or diagram communicate something about the current activity?",0.85,0.75,0.85,0.85,0.8,0.75,0.85,0.85,0.8,0.8,0.75,pass
+04,Does the arrangement of the main elements create a recognizable silhouette?,0.55,0.55,0.6,0.5,0.6,0.6,0.7,0.65,0.55,0.65,0.5,below
+05,Do the shapes of the smaller details echo the main graphic motif?,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,below
+06,Does the display lettering have distinctive letterforms that give the screen character?,0.25,0.4,0.35,0.15,0.4,0.35,0.25,0.25,0.3,0.3,0.41667,below
+07,Do large numerals have a deliberate style that sets them apart from ordinary body text?,0.75,0.75,0.75,0.75,0.75,0.75,0.95,0.95,0.95,0.95,0.75,pass
+08,Is the spacing between letters in prominent headings visually even?,1,1,1,1,0.95,1,0.95,0.95,0.95,1,0.75,pass
+09,Can similar digits in the main readouts be distinguished at a glance?,1,1,0.95,1,1,0.95,1,1,0.95,1,0.75,pass
+10,Are units visibly paired with the figures they describe?,1,1,1,1,1,1,1,1,1,1,0.66667,pass
+11,Does the brightest accent draw attention to the most important state or action?,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.58333,below
+12,"Is the primary state identifiable from shape, text or position without relying on hue?",1,1,1,1,1,1,1,1,1,1,0.91667,pass
+13,Does the main information stand out against the scene behind it?,1,1,1,1,1,1,1,1,1,1,1,pass
+14,Do supporting colors recede behind the primary information?,1,1,1,1,1,1,1,1,1,1,1,pass
+15,Does the screen have a single clear starting point for the eye?,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.25,below
+16,"Do related elements share precise alignment along an edge, baseline or curve?",0.65,0.75,0.7,0.7,0.7,0.7,0.75,0.65,0.7,0.75,0.66667,below
+17,Is there visible space between groups that serve different purposes?,1,1,1,1,1,1,1,1,1,1,1,pass
+18,Do the outermost labels fit within the screen without clipping?,0.95,0.95,1,1,1,1,1,1,1,1,0.91667,pass
+19,Are decorative elements restrained enough to leave the main subject unobstructed?,0.85,0.85,0.85,0.85,0.95,0.9,0.8,0.8,0.85,0.85,0.83333,pass
+20,Does the interface frame the scene in a way that draws the eye toward its subject?,0.5,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.58333,below
+21,Can the driver read their position relative to the size of the field in one glance?,1,1,1,1,1,1,1,1,1,1,1,pass
+22,Can lap progress be distinguished from position by its visual treatment?,1,1,1,1,1,1,1,1,1,1,1,pass
+23,Is the current lap time clearly identified by its label?,1,1,1,1,1,1,1,1,1,1,0.66667,pass
+24,Can the driver tell which time a displayed gap or delta is measured against?,0.66667,0.5,0.16667,0.16667,0.66667,0.5,0.83333,0.66667,0.66667,0.83333,0,pass
+25,Can the driver tell whether time was gained or lost from a sign or shape?,0.33333,0.33333,0.5,0.33333,0.33333,0.5,0.5,0.5,0.5,0.5,0,below
+26,Does the vehicle instrument cluster have a distinctive outline that unifies its readings?,0.83333,1,1,0.83333,1,0.83333,1,1,1,1,0.5,pass
+27,Is speed the dominant value in the vehicle instruments?,0.5,0.83333,0.83333,0.66667,0.83333,0.83333,0.83333,1,0.83333,0.83333,0.83333,pass
+28,Can gear be distinguished from speed by its shape or placement?,1,1,1,1,1,1,1,1,1,1,0.5,pass
+29,Do the gauge markings form a precise rhythm along the rev scale?,0.5,0.5,0.5,0.5,0.66667,0.5,0.5,0.5,0.5,0.66667,0.83333,below
+30,Can the driver estimate the remaining rev range from the gauge at a glance?,1,1,1,1,1,1,1,1,1,0.83333,1,pass
+31,Is the shift or redline zone distinguished from the rest of the scale?,1,1,1,0.83333,1,0.83333,1,1,0.83333,1,0.66667,pass
+32,Can the driver's location be picked out immediately on the course outline?,1,1,1,1,1,1,1,1,1,1,0.66667,pass
+33,Does the map make the direction of travel clear?,1,1,1,1,1,1,1,1,1,1,0.66667,pass
+34,Does the course line remain distinct where it crosses complex scenery?,0.33333,0.33333,0.16667,0.33333,0.33333,0.33333,0.33333,0.16667,0.16667,0.16667,0.33333,below
+35,Is the road ahead through the next braking or turning point clear of overlays?,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.66667,below
+36,Can the driver see the edges of their own vehicle or cockpit without instrument panels cutting across them?,0,0,0,0,0,0,0,0,0,0,0.5,below
+37,Are vehicle condition indicators visually grouped by the part of the car they describe?,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.16667,below
+38,Do secondary instruments recede behind the speed and gear readings?,0.83333,0.66667,0.5,0.66667,0.66667,0.5,0.5,0.5,0.66667,0.5,0.5,below
+39,Is there a clear visual distinction between live driving data and available commands?,1,1,1,1,1,1,1,1,1,1,1,pass
+40,Does the driving display leave enough open space to spot nearby rivals?,1,1,1,1,1,1,1,1,1,1,1,pass
+41,Does the composition give the featured vehicle or racing event visual priority over its specifications?,0.85714,0.92857,0.92857,0.92857,0.92857,0.92857,0.92857,0.92857,0.92857,0.92857,0.83333,pass
+42,Does the interface leave the defining features of the featured vehicle or course visible?,0.92857,0.92857,0.85714,0.92857,0.85714,0.92857,0.85714,0.85714,0.85714,0.85714,0.83333,pass
+43,Does the presentation connect the selected vehicle or event name to its visual preview?,0.57143,0.64286,0.57143,0.64286,0.5,0.64286,0.64286,0.5,0.71429,0.64286,0.66667,below
+44,Does a graphic convey the magnitude of a performance value against a visible reference?,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.33333,pass
+45,Do technical labels use recognizable racing terminology appropriate to the activity?,1,1,1,1,1,1,1,1,1,1,1,pass
+46,Is the current activity distinguished from the options within it?,1,1,0.85714,0.78571,0.78571,0.78571,0.78571,0.78571,0.92857,0.78571,0.5,below
+47,Do related choices sit under a heading that describes their purpose?,1,1,1,1,1,1,1,1,1,1,1,pass
+48,Does the selected option stand out from its alternatives at a glance?,1,1,1,1,1,1,1,1,0.92857,0.92857,0.83333,pass
+49,Can alternatives be compared along a common visual axis?,0.57143,0.57143,0.64286,0.64286,0.57143,0.57143,0.57143,0.57143,0.78571,0.78571,0.83333,below
+50,Are repeated controls for the same action drawn with consistent shapes?,0.71429,0.78571,0.71429,0.71429,0.64286,0.71429,0.64286,0.64286,0.64286,0.64286,0.83333,below
+51,Is the primary next action visually stronger than adjacent actions?,0.85714,0.85714,0.78571,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.85714,0.66667,pass
+52,Is each visible input prompt placed next to the action it triggers?,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.66667,below
+53,Can the player see how to return to the previous activity?,0.35714,0.42857,1,1,1,1,1,1,1,1,1,pass
+54,Do utility controls occupy a quieter area than the primary choices?,1,1,1,1,1,1,1,1,1,1,0.66667,pass
+55,Do the controls carry the same visual motif as the screen heading?,0.78571,0.64286,0.71429,0.57143,0.78571,0.57143,0.57143,0.5,0.71429,0.57143,0.5,below
+56,"When a menu opens, does its direction of travel explain where it came from?",,,,,,,,,,1.0,,pass
+57,Does a selection change ease into its destination without a visible snap or rebound past the target?,,,,,,,,,,1.0,,pass
+58,"On a rapid reversal, does the transition continue smoothly from its current position?",,,,,,,,,,1.0,,pass
+59,"When a panel closes, does attention return to the control that opened it?",,,,,,,,,,0.5,,below
+60,"When the display changes density, do persistent controls retain predictable anchors?",,,,,,,,,,1.0,,pass
+61,"During acceleration, do the moving gauge elements convey a rising sense of speed?",,,,,,,,,,1.0,,pass
+62,"On a gear change, does the gauge show the rev drop in step with the shift?",,,,,,,,,,1.0,,pass
+63,Do the speed digits hold a steady alignment when crossing from two digits to three?,,,,,,,,,,1.0,,pass
+64,"Under hard braking, can the driver follow the falling speed without the digits smearing or flickering?",,,,,,,,,,1.0,,pass
+65,"As the car moves between sunlight and shadow, do the critical readings stay legible?",,,,,,,,,,1.0,,pass
+66,Does a shift cue arrive early enough for the driver to act before the rev limit?,,,,,,,,,,1.0,,pass
+67,"After an overtake, does the position change draw attention to the new rank?",,,,,,,,,,1.0,,pass
+68,Does a personal best receive a visibly different treatment from an ordinary lap?,,,,,,,,,,1.0,,pass
+69,Can the driver tell when a split changes from a gain to a loss during the lap?,,,,,,,,,,1.0,,pass
+70,Does a penalty message identify the action that caused it?,,,,,,,,,,1.0,,pass
+71,Does a vehicle warning point to the affected system while the driver can still respond?,,,,,,,,,,1.0,,pass
+72,"In a close pass, does the proximity cue point to the correct side of the car?",,,,,,,,,,1.0,,pass
+73,"When an alert and a reward coincide, does the urgent alert take visual priority?",,,,,,,,,,1.0,,pass
+74,Does a temporary message stay visible long enough to read once at normal speed?,,,,,,,,,,1.0,,pass
+75,"When a temporary message clears, does the driving display return to its prior layout?",,,,,,,,,,1.0,,pass
+76,Does the race introduction establish the character of the venue before showing the grid?,,,,,,,,,,1.0,,pass
+77,Does the vehicle reveal give the car an uninterrupted moment in view before details appear?,,,,,,,,,,1.0,,pass
+78,Does the start sequence build anticipation through the pacing of its visual cues?,,,,,,,,,,1.0,,pass
+79,Does the finish sequence make the result clear before presenting detailed statistics?,,,,,,,,,,1.0,,pass
+80,"During replay camera cuts, do overlays stay clear of the action being highlighted?",,,,,,,,,,1.0,,pass
+81,Does the selection sound coincide with the visible change of focus?,,,,,,,,,,1.0,,pass
+82,Can a player distinguish confirmation from cancellation by sound alone?,,,,,,,,,,0.5,,below
+83,Does the audible start signal coincide with the visual release to race?,,,,,,,,,,1.0,,pass
+84,Can a driver hear an urgent warning over the engine at high revs?,,,,,,,,,,0.5,,below
+85,Does the finish sound reinforce the outcome shown on screen?,,,,,,,,,,1.0,,pass
+86,"After a short exposure, can a player match an unbranded HUD to the correct game among four choices?",,,,,,,,,,1.0,,pass
+87,Can a player match an unseen menu to the HUD from the same game with logos hidden?,,,,,,,,,,0.8,,pass
+88,"After a ten-minute distraction, can a player describe a distinctive interface detail without prompting?",,,,,,,,,,,,open
+89,Does the player report feeling anticipation during the countdown?,,,,,,,,,,1.0,,pass
+90,Does the player report that the victory presentation made the win feel rewarding?,,,,,,,,,,1.0,,pass
+91,Can the player identify the faster of two matched silent acceleration clips from the instruments alone?,,,,,,,,,,0.5,,below
+92,Can a new player start the intended race without help or a wrong turn?,,,,,,,,,,1.0,,pass
+93,Can a player find and change a specified tuning value without opening an unrelated section?,,,,,,,,,,1.0,,pass
+94,Can a player correctly report their position after a one-second glance at a busy race?,,,,,,,,,,0.5,,below
+95,Can a player correctly identify an urgent warning during a corner without leaving the track?,,,,,,,,,,0.5,,below
+96,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",,,,,,,,,,0.0,,below
+97,"At equal display size, are instrument details at least as precisely drawn as the reference?",,,,,,,,,,0.5,,below
+98,"In matched garage views, is the presentation of the car at least as compelling as the reference?",,,,,,,,,,0.0,,below
+99,"At normal playback speed, is the transition between equivalent menus at least as polished as the reference?",,,,,,,,,,,,open
+100,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",,,,,,,,,,1.0,,pass

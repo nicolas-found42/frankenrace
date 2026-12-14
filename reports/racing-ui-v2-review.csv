@@ -1,0 +1,122 @@
+id,section,question,case,score,evidence
+56,motion,"When a menu opens, does its direction of travel explain where it came from?",Sequence,1,Drawer opens from the right edge at frames 227–231. The yellow Pit Wall control reappears there after closing.
+57,motion,Does a selection change ease into its destination without a visible snap or rebound past the target?,Sequence,1,Frames 10–20 show the underline easing from Lab to Garage. The station trace reaches 1 without overshoot.
+58,motion,"On a rapid reversal, does the transition continue smoothly from its current position?",Sequence,1,Close at 224 and reopen at 227. The interpolation reverses before the panel leaves the screen.
+59,motion,"When a panel closes, does attention return to the control that opened it?",Sequence,0.5,The Pit Wall button returns at 248–250. Its label is visible. The harness rebuilds the widget tree so restoration of keyboard focus remains unverified.
+60,motion,"When the display changes density, do persistent controls retain predictable anchors?",Sequence,1,Drawer closes over frames 240–248. Timing and revs follow the edge of the visible stage without covering the player.
+61,motion,"During acceleration, do the moving gauge elements convey a rising sense of speed?",Sequence,1,Frames 681–830 show the speed rise with the illuminated rev arc. The sweep starts again after each shift.
+62,motion,"On a gear change, does the gauge show the rev drop in step with the shift?",Sequence,1,Frames 400–403 show first to second and a fall from 8186 to 6942 rpm.
+63,motion,Do the speed digits hold a steady alignment when crossing from two digits to three?,Sequence,1,Frames 830–832 cross 99 to 100 km/h. The ones column and units stay fixed.
+64,motion,"Under hard braking, can the driver follow the falling speed without the digits smearing or flickering?",Sequence,1,Brake input starts at 889. Speed drops from 121 to 50 km/h by 951 with readable intermediate values.
+65,motion,"As the car moves between sunlight and shadow, do the critical readings stay legible?",Sequence,1,Frames 658–826 go from daylight to night. Dark plates preserve the clock and speed against street lamps and shadows.
+66,events,Does a shift cue arrive early enough for the driver to act before the rev limit?,Sequence,1,SHIFT and a red gear plate are visible by 380. First gear persists through 402.
+67,events,"After an overtake, does the position change draw attention to the new rank?",Sequence,1,At 11.62 s the rank changes to P3 and a green +1 PLACE flag appears. At 104.42 s a red flag indicates the loss.
+68,events,Does a personal best receive a visibly different treatment from an ordinary lap?,Sequence,1,Race event at 97.07 s displays a purple personal best with the previous lap time and final lap notice.
+69,events,Can the driver tell when a split changes from a gain to a loss during the lap?,Sequence,1,Compare 97.07 s with 104.78 s. A signed −9.27 s becomes +2.17 s against best and changes from green to red.
+70,events,Does a penalty message identify the action that caused it?,Sequence,1,Staged denial at 400 names expected gate 3 and actual gate 4. This tests presentation only.
+71,events,Does a vehicle warning point to the affected system while the driver can still respond?,Sequence,1,Staged wear at 334 is 82%. The message identifies tires and advises a stop while driving continues.
+72,events,"In a close pass, does the proximity cue point to the correct side of the car?",Sequence,1,At 11.18 s the blue car and arrow are left of the player. At 12.65 s the gray rival and arrow are on the right.
+73,events,"When an alert and a reward coincide, does the urgent alert take visual priority?",Sequence,1,Staged tire wear at 334 displaces the active personal best from 315.
+74,events,Does a temporary message stay visible long enough to read once at normal speed?,Sequence,1,The tire warning stays for 61 frames and the denied gate for about 90 frames at 30 fps.
+75,events,"When a temporary message clears, does the driving display return to its prior layout?",Sequence,1,Compare 399 and 500. The alert clears without moving speed or timing.
+76,cinematic,Does the race introduction establish the character of the venue before showing the grid?,Sequence,1,"Frames 73–97 show the Dijon-Prenois outline, distance, field and venue in the chase view before the grid appears."
+77,cinematic,Does the vehicle reveal give the car an uninterrupted moment in view before details appear?,Sequence,1,The car is visible alone in the main stage after frame 10. Specifications arrive after 0.45 s and the field comparison follows.
+78,cinematic,Does the start sequence build anticipation through the pacing of its visual cues?,Sequence,1,The staged red lamps build to green and GO at 206. The initial grid remains readable in the preceding frames.
+79,cinematic,Does the finish sequence make the result clear before presenting detailed statistics?,Sequence,1,P3 at 540 precedes classification at 598. The separate P1 exhibition shows VICTORY at 952.
+80,cinematic,"During replay camera cuts, do overlays stay clear of the action being highlighted?",Sequence,1,Replay frames 625 and 656 show close and far chase views across a seek and camera change. Controls remain below the car.
+81,audio,Does the selection sound coincide with the visible change of focus?,Sequence,1,A 780 Hz selection pulse starts on the Garage and Tuning clicks at frames 10 and 41.
+82,audio,Can a player distinguish confirmation from cancellation by sound alone?,Sequence,0.5,Audio only. The back cue at 60 falls from 659 to 392 Hz. The start confirmation at 109 rises from 523 to 784 Hz. Spectral evidence only. No independent listening trial.
+83,audio,Does the audible start signal coincide with the visual release to race?,Sequence,1,At frame 206 the green lights and GO coincide with the 880 Hz signal. Its upper note enters 20 ms later.
+84,audio,Can a driver hear an urgent warning over the engine at high revs?,Sequence,0.5,Two 1175 Hz pulses at 400 and 405 stand above the surrounding engine spectrum. The engine reads 8186 rpm at onset. Spectral evidence only. No independent listening trial.
+85,audio,Does the finish sound reinforce the outcome shown on screen?,Sequence,1,P3 at 540 has a brief 659 Hz chime. The P1 exhibition at 952 has a multitone ending spanning the display.
+86,player,"After a short exposure, can a player match an unbranded HUD to the correct game among four choices?",Mina,1,HUD match after grid exposure · chose lower_right · target lower_right · confidence 0.99
+86,player,"After a short exposure, can a player match an unbranded HUD to the correct game among four choices?",Rui,1,HUD match after grid exposure · chose lower_left · target lower_left · confidence 0.97
+86,player,"After a short exposure, can a player match an unbranded HUD to the correct game among four choices?",Liv,1,HUD match after grid exposure · chose upper_left · target upper_left · confidence 0.91
+86,player,"After a short exposure, can a player match an unbranded HUD to the correct game among four choices?",Noah,1,HUD match after grid exposure · chose lower_left · target lower_left · confidence 0.92
+86,player,"After a short exposure, can a player match an unbranded HUD to the correct game among four choices?",Sam,1,HUD match after grid exposure · chose lower_right · target lower_right · confidence 0.96
+87,player,Can a player match an unseen menu to the HUD from the same game with logos hidden?,Mina,0,Menu from the same game · chose upper_left · target upper_right · confidence 0.23
+87,player,Can a player match an unseen menu to the HUD from the same game with logos hidden?,Rui,1,Menu from the same game · chose upper_right · target upper_right · confidence 0.43
+87,player,Can a player match an unseen menu to the HUD from the same game with logos hidden?,Liv,1,Menu from the same game · chose lower_right · target lower_right · confidence 0.87
+87,player,Can a player match an unseen menu to the HUD from the same game with logos hidden?,Noah,1,Menu from the same game · chose lower_left · target lower_left · confidence 0.53
+87,player,Can a player match an unseen menu to the HUD from the same game with logos hidden?,Sam,1,Menu from the same game · chose upper_right · target upper_right · confidence 0.44
+88,player,"After a ten-minute distraction, can a player describe a distinctive interface detail without prompting?",Mina,,First impression used answer options. No unprompted delayed answer from the stateless model.
+88,player,"After a ten-minute distraction, can a player describe a distinctive interface detail without prompting?",Rui,,First impression used answer options. No unprompted delayed answer from the stateless model.
+88,player,"After a ten-minute distraction, can a player describe a distinctive interface detail without prompting?",Liv,,First impression used answer options. No unprompted delayed answer from the stateless model.
+88,player,"After a ten-minute distraction, can a player describe a distinctive interface detail without prompting?",Noah,,First impression used answer options. No unprompted delayed answer from the stateless model.
+88,player,"After a ten-minute distraction, can a player describe a distinctive interface detail without prompting?",Sam,,First impression used answer options. No unprompted delayed answer from the stateless model.
+89,player,Does the player report feeling anticipation during the countdown?,Mina,1,Predicted anticipation from countdown frames · chose yes · target yes · confidence 0.44
+89,player,Does the player report feeling anticipation during the countdown?,Rui,1,Predicted anticipation from countdown frames · chose yes · target yes · confidence 0.48
+89,player,Does the player report feeling anticipation during the countdown?,Liv,1,Predicted anticipation from countdown frames · chose yes · target yes · confidence 0.8
+89,player,Does the player report feeling anticipation during the countdown?,Noah,1,Predicted anticipation from countdown frames · chose yes · target yes · confidence 0.38
+89,player,Does the player report feeling anticipation during the countdown?,Sam,1,Predicted anticipation from countdown frames · chose yes · target yes · confidence 0.83
+90,player,Does the player report that the victory presentation made the win feel rewarding?,Mina,1,Predicted satisfaction from exhibition win frames · chose yes · target yes · confidence 0.8
+90,player,Does the player report that the victory presentation made the win feel rewarding?,Rui,1,Predicted satisfaction from exhibition win frames · chose yes · target yes · confidence 0.7
+90,player,Does the player report that the victory presentation made the win feel rewarding?,Liv,1,Predicted satisfaction from exhibition win frames · chose yes · target yes · confidence 0.82
+90,player,Does the player report that the victory presentation made the win feel rewarding?,Noah,1,Predicted satisfaction from exhibition win frames · chose yes · target yes · confidence 0.76
+90,player,Does the player report that the victory presentation made the win feel rewarding?,Sam,1,Predicted satisfaction from exhibition win frames · chose yes · target yes · confidence 0.82
+91,player,Can the player identify the faster of two matched silent acceleration clips from the instruments alone?,Mina,0.5,Higher speed in three silent samples · chose bottom · target bottom · confidence 1
+91,player,Can the player identify the faster of two matched silent acceleration clips from the instruments alone?,Rui,0.5,Higher speed in three silent samples · chose top · target top · confidence 1
+91,player,Can the player identify the faster of two matched silent acceleration clips from the instruments alone?,Liv,0.5,Higher speed in three silent samples · chose bottom · target bottom · confidence 1
+91,player,Can the player identify the faster of two matched silent acceleration clips from the instruments alone?,Noah,0.5,Higher speed in three silent samples · chose bottom · target bottom · confidence 1
+91,player,Can the player identify the faster of two matched silent acceleration clips from the instruments alone?,Sam,0.5,Higher speed in three silent samples · chose bottom · target bottom · confidence 1
+92,player,Can a new player start the intended race without help or a wrong turn?,Mina,1,Race → Start Grand Prix · Race and start executed at frames 72 and 109
+92,player,Can a new player start the intended race without help or a wrong turn?,Rui,1,Race → Start Grand Prix · Race and start executed at frames 72 and 109
+92,player,Can a new player start the intended race without help or a wrong turn?,Liv,1,Race → Start Grand Prix · Race and start executed at frames 72 and 109
+92,player,Can a new player start the intended race without help or a wrong turn?,Noah,1,Race → Start Grand Prix · Race and start executed at frames 72 and 109
+92,player,Can a new player start the intended race without help or a wrong turn?,Sam,1,Race → Start Grand Prix · Race and start executed at frames 72 and 109
+93,player,Can a player find and change a specified tuning value without opening an unrelated section?,Mina,1,Garage → Tuning → Front Springs plus → 105% · Click at 50 confirmed at 53
+93,player,Can a player find and change a specified tuning value without opening an unrelated section?,Rui,1,Garage → Tuning → Front Springs plus → 105% · Click at 50 confirmed at 53
+93,player,Can a player find and change a specified tuning value without opening an unrelated section?,Liv,1,Garage → Tuning → Front Springs plus → 105% · Click at 50 confirmed at 53
+93,player,Can a player find and change a specified tuning value without opening an unrelated section?,Noah,1,Garage → Tuning → Front Springs plus → 105% · Click at 50 confirmed at 53
+93,player,Can a player find and change a specified tuning value without opening an unrelated section?,Sam,1,Garage → Tuning → Front Springs plus → 105% · Click at 50 confirmed at 53
+94,player,Can a player correctly report their position after a one-second glance at a busy race?,Mina,0.5,"fourth · Still 08, no one-second limit"
+94,player,Can a player correctly report their position after a one-second glance at a busy race?,Rui,0.5,"fourth · Still 08, no one-second limit"
+94,player,Can a player correctly report their position after a one-second glance at a busy race?,Liv,0.5,"fourth · Still 08, no one-second limit"
+94,player,Can a player correctly report their position after a one-second glance at a busy race?,Noah,0.5,"fourth · Still 08, no one-second limit"
+94,player,Can a player correctly report their position after a one-second glance at a busy race?,Sam,0.5,"fourth · Still 08, no one-second limit"
+95,player,Can a player correctly identify an urgent warning during a corner without leaving the track?,Mina,0.5,Warning at frame 380 while auto-drive held the car on track · chose tires · target tires · confidence 1
+95,player,Can a player correctly identify an urgent warning during a corner without leaving the track?,Rui,0.5,Warning at frame 380 while auto-drive held the car on track · chose tires · target tires · confidence 1
+95,player,Can a player correctly identify an urgent warning during a corner without leaving the track?,Liv,0.5,Warning at frame 380 while auto-drive held the car on track · chose tires · target tires · confidence 1
+95,player,Can a player correctly identify an urgent warning during a corner without leaving the track?,Noah,0.5,Warning at frame 380 while auto-drive held the car on track · chose tires · target tires · confidence 1
+95,player,Can a player correctly identify an urgent warning during a corner without leaving the track?,Sam,0.5,Warning at frame 380 while auto-drive held the car on track · chose tires · target tires · confidence 1
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Mina,0,Graphic identity against New Star GP · chose top · target bottom · confidence 0.83
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Mina reversed,0,Graphic identity against New Star GP · chose bottom · target top · confidence 0.92
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Rui,0,Graphic identity against New Star GP · chose bottom · target top · confidence 0.95
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Rui reversed,0,Graphic identity against New Star GP · chose top · target bottom · confidence 0.76
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Liv,0,Graphic identity against New Star GP · chose top · target bottom · confidence 0.81
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Liv reversed,0,Graphic identity against New Star GP · chose bottom · target top · confidence 0.95
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Noah,0,Graphic identity against New Star GP · chose bottom · target top · confidence 0.93
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Noah reversed,0,Graphic identity against New Star GP · chose top · target bottom · confidence 0.88
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Sam,0,Graphic identity against New Star GP · chose bottom · target top · confidence 0.92
+96,comparison,"In a blind comparison of matched HUDs, is this game's visual identity at least as distinctive as the reference?",Sam reversed,0,Graphic identity against New Star GP · chose top · target bottom · confidence 0.92
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Mina,1,Instrument precision against Motorfest · chose bottom · target bottom · confidence 0.4
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Mina reversed,0,Instrument precision against Motorfest · chose bottom · target top · confidence 0.69
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Rui,1,Instrument precision against Motorfest · chose bottom · target bottom · confidence 0.45
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Rui reversed,0,Instrument precision against Motorfest · chose bottom · target top · confidence 0.61
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Liv,0,Instrument precision against Motorfest · chose bottom · target top · confidence 0.71
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Liv reversed,1,Instrument precision against Motorfest · chose bottom · target bottom · confidence 0.51
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Noah,0,Instrument precision against Motorfest · chose bottom · target top · confidence 0.6
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Noah reversed,1,Instrument precision against Motorfest · chose bottom · target bottom · confidence 0.31
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Sam,0,Instrument precision against Motorfest · chose bottom · target top · confidence 0.55
+97,comparison,"At equal display size, are instrument details at least as precisely drawn as the reference?",Sam reversed,1,Instrument precision against Motorfest · chose bottom · target bottom · confidence 0.49
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Mina,0,Car presentation against Motorfest · chose top · target bottom · confidence 0.63
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Mina reversed,0,Car presentation against Motorfest · chose bottom · target top · confidence 0.69
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Rui,0,Car presentation against Motorfest · chose bottom · target top · confidence 0.8
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Rui reversed,0,Car presentation against Motorfest · chose top · target bottom · confidence 0.67
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Liv,0,Car presentation against Motorfest · chose top · target bottom · confidence 0.56
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Liv reversed,0,Car presentation against Motorfest · chose bottom · target top · confidence 0.65
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Noah,0,Car presentation against Motorfest · chose bottom · target top · confidence 0.8
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Noah reversed,0,Car presentation against Motorfest · chose top · target bottom · confidence 0.8
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Sam,0,Car presentation against Motorfest · chose bottom · target top · confidence 0.84
+98,comparison,"In matched garage views, is the presentation of the car at least as compelling as the reference?",Sam reversed,0,Car presentation against Motorfest · chose top · target bottom · confidence 0.75
+99,comparison,"At normal playback speed, is the transition between equivalent menus at least as polished as the reference?",New Star GP,,Trailer cuts between customization screens. No uninterrupted equivalent transition.
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Mina,1,Road clarity against Motorfest · chose top · target top · confidence 0.47
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Mina reversed,1,Road clarity against Motorfest · chose bottom · target bottom · confidence 0.35
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Rui,1,Road clarity against Motorfest · chose bottom · target bottom · confidence 0.65
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Rui reversed,1,Road clarity against Motorfest · chose top · target top · confidence 0.52
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Liv,1,Road clarity against Motorfest · chose bottom · target bottom · confidence 0.49
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Liv reversed,1,Road clarity against Motorfest · chose top · target top · confidence 0.49
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Noah,1,Road clarity against Motorfest · chose bottom · target bottom · confidence 0.56
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Noah reversed,1,Road clarity against Motorfest · chose top · target top · confidence 0.35
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Sam,1,Road clarity against Motorfest · chose bottom · target bottom · confidence 0.59
+100,comparison,"With the same number of rivals in view, is the road at least as easy to follow as in the reference?",Sam reversed,1,Road clarity against Motorfest · chose top · target top · confidence 0.51
