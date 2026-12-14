@@ -340,7 +340,7 @@ fn lerp_angle_rad(a: f32, b: f32, t: f32) -> f32 {
 }
 
 /// Persistent visual-only accumulators (wheel spin angles, brake rotor glow, continuous clock).
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Visual3dTracker {
     pub wheel_spin_rad: [[f32; 4]; 4],
     pub brake_heat: [[f32; 4]; 4],

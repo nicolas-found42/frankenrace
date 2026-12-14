@@ -6,7 +6,7 @@
 //!
 //! Usage:
 //!   cargo run -p frankenrace-app --example ui_capture -- --out-dir <dir>
-//! Add --garage-switch for a single pick and two rapid scroll bursts at 60 fps.
+//! Add --garage-switch for a single pick, a six-car convoy and a scroll reversal at 60 fps.
 //! Add --sequence for 30 fps scripted motion and 48 kHz mono f32 audio.
 //! The synth mixes to disk only. No device is opened.
 
@@ -378,32 +378,52 @@ fn main() {
         use std::io::{BufWriter, Write};
         let mut audio = BufWriter::new(fs::File::create(out_dir.join("sound.f32")).unwrap());
         state.sim.audio.toggle_mute();
-        let original = state.sim.car_model_for("YOU").id.clone();
-        for frame in 0..360 {
-            let click = (frame == 30).then_some((755., 66.));
-            if (144..=174).step_by(6).any(|f| f == frame) {
+        // Match the concept's timing, then exercise batched wheel and swipe input.
+        let picks = [
+            (24, "subr0019"),
+            (144, "hond0031"),
+            (170, "dodg0007"),
+            (189, "lotu0010"),
+            (202, "ford0015"),
+            (211, "mits0027"),
+        ];
+        for frame in 0..540 {
+            if let Some((_, id)) = picks.iter().find(|(f, _)| *f == frame) {
                 state
+                    .sim
+                    .set_car_model(0, &format!("gran-turismo-4/gt4_{id}"));
+            }
+            match frame {
+                366 => state
                     .control
                     .lock()
                     .unwrap()
-                    .scroll_stage(480., 66., 0., -1.);
-            }
-            if (244..=280).step_by(6).any(|f| f == frame) {
-                state
+                    .scroll_stage(480., 66., 0., -3.),
+                377 => state
                     .control
                     .lock()
                     .unwrap()
-                    .scroll_stage(480., 410., 1., 0.);
+                    .scroll_stage(480., 66., 0., -2.),
+                405 => state
+                    .control
+                    .lock()
+                    .unwrap()
+                    .scroll_stage(480., 410., 2., 0.),
+                _ => {}
             }
-            let img = render_frame(&mut renderer, &runtime, &mut state, 1360, 820, 0., click);
-            if matches!(frame, 30 | 218 | 359) {
-                assert_eq!(state.sim.car_model_for("YOU").id == original, frame == 359);
-            }
-            if matches!(frame, 120 | 212 | 318) {
+            let img = render_frame(&mut renderer, &runtime, &mut state, 1360, 820, 0., None);
+            if matches!(frame, 120 | 245 | 352 | 385 | 420 | 539) {
                 let stage = shared_stage_3d();
                 let bridge = stage.lock().unwrap();
                 let snap = &bridge.latest;
-                assert!(snap.garage_motion.is_none());
+                let wide = matches!(frame, 245 | 385 | 420);
+                assert_eq!(snap.garage_motion.is_some(), wide);
+                assert_eq!(snap.cars.len(), if wide { 6 } else { 1 });
+                if frame == 245 {
+                    for (car, (_, id)) in snap.cars.iter().zip(picks) {
+                        assert!(car.model_id.ends_with(id));
+                    }
+                }
                 let model = state
                     .sim
                     .car_model_for(frankenrace_sim::ROSTER[state.garage_slot]);

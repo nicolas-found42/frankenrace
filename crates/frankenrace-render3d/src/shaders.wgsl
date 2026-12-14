@@ -43,7 +43,8 @@ struct FrameUniforms {
     env_params: vec4<f32>,      // x = env_cube_ready (0/1), y = showroom lighting, z = rendering_env_cube, w = active_car_shadows
     lights: array<LightPoint, 48>,
     spots: array<SpotBeam, 12>,
-    car_ao: array<CarShadowBox, 4>,
+    car_ao: array<CarShadowBox, 12>,
+    convoy: vec4<f32>,          // selected shadow index, wide shot weight, car height, reserved
 }
 
 struct CarUniforms {
@@ -445,7 +446,10 @@ fn studio(ray: vec3<f32>) -> vec3<f32> {
     let eye = frame.camera_pos.xyz;
     let floor_p = eye + ray * (-eye.y / min(-0.00001, ray.y));
     let p = floor_p.xz;
-    let radius = length(p);
+    // Widen the pool of light along with the camera to ground the outer cars.
+    let wide = frame.convoy.y;
+    let scale = mix(1.0, max(1.0, length(eye) / 8.3), wide);
+    let radius = length(p) / scale;
     let angle = atan2(ray.z, ray.x);
     let steel = vec3<f32>(0.087, 0.121, 0.185);
     let lamp = vec3<f32>(0.53, 0.79, 1.0);
@@ -457,7 +461,7 @@ fn studio(ray: vec3<f32>) -> vec3<f32> {
     let strip = abs(height - 0.021);
     let wall = steel * (0.032 + wash * 0.69) * (1.0 - edge * 0.32)
         + lamp * (exp(-strip * 400.0) * 0.46 + exp(-strip * 28.0) * 0.08) * intensity;
-    let ellipse = p * vec2<f32>(0.24, 0.36);
+    let ellipse = p * vec2<f32>(0.24, 0.36) / scale;
     let pool = 0.62 * exp(-dot(ellipse, ellipse));
     let ao = eval_car_contact_ao(floor_p);
     let mirror = 0.07 * exp(-abs(radius - 8.0) * 0.46) * intensity;
@@ -466,8 +470,30 @@ fn studio(ray: vec3<f32>) -> vec3<f32> {
     let tick = abs(fract(atan2(p.x, p.y) * 22.9183) - 0.5);
     let ticks = (1.0 - smoothstep(0.0, 0.012, tick))
         * (1.0 - smoothstep(0.04, 0.05, border)) * 0.54;
-    let ground = (steel * (pool * 2.0 + 0.15 + band + ticks) + lamp * mirror) * ao * ao;
-    return mix(ground, wall, smoothstep(8.0, 16.0, radius));
+    var marker = vec3<f32>(0.0);
+    if wide > 0.001 {
+        let chosen = frame.car_ao[u32(frame.convoy.x)];
+        let delta = p - chosen.pos_yaw.xz;
+        let q = abs(delta) - chosen.half_ext.xy - vec2<f32>(0.06, 0.10);
+        let line = abs(length(max(q, vec2<f32>(0.0))) + min(max(q.x, q.y), 0.0) - 0.18);
+        let glow = exp(-line * 28.0 / sqrt(scale)) * 0.85 + exp(-line * 5.0) * 0.2;
+        marker = vec3<f32>(0.74, 1.0, 0.11) * wide * glow;
+    }
+    let deck = (band + ticks) * (1.0 - wide);
+    let ground = (steel * (pool * 2.0 + 0.15 + deck) + lamp * mirror + marker) * ao * ao;
+    let background = mix(ground, wall, smoothstep(8.0, 16.0, radius));
+    if wide < 0.35 { return background; }
+
+    // A down chevron stays legible when the floor outline is edge-on.
+    let center = frame.car_ao[u32(frame.convoy.x)].pos_yaw.xyz;
+    let pointer = center + vec3<f32>(0.0, frame.convoy.z + 0.46, 0.0);
+    let axis = normalize(pointer - eye);
+    let right = normalize(cross(axis, vec3<f32>(0.0, 1.0, 0.0)));
+    let up = cross(right, axis);
+    let uv = vec2<f32>(dot(ray, right), dot(ray, up));
+    let mask = max(abs(uv.x) - 0.009, abs(uv.y - 0.65 * abs(uv.x)) - 0.0025);
+    let alpha = (1.0 - smoothstep(-0.0005, 0.0005, mask)) * smoothstep(0.35, 0.88, wide);
+    return mix(background, vec3<f32>(1.7, 2.5, 0.05), alpha);
 }
 
 @fragment

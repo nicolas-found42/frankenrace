@@ -638,7 +638,7 @@ impl AppState {
 
         self.sim.poll_lab_report_status();
 
-        let mut batch = false;
+        let mut steps = 0isize;
         let (pending, cam_drag_dx, cam_drag_dy, cam_scroll, cam_stick_x, cam_stick_y, live_win_w) =
             if let Ok(mut guard) = self.control.lock() {
                 self.input = guard.input;
@@ -649,9 +649,7 @@ impl AppState {
                 let picks = guard.garage_scroll_lines.trunc();
                 guard.garage_scroll_lines -= picks;
                 if self.active_tab == PitTab::Garage && picks != 0. {
-                    batch = picks.abs() > 1.;
-                    self.sim
-                        .cycle_slot_model(self.garage_slot, self.garage_filter, picks as isize);
+                    steps = picks as isize;
                 }
                 let sx = guard.cam_stick_x;
                 let sy = guard.cam_stick_y;
@@ -660,6 +658,31 @@ impl AppState {
             } else {
                 (Vec::new(), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
             };
+
+        // A high-resolution trackpad can cross multiple models between paints.
+        // Use a private tracker so previews never advance the live wheel or heat history.
+        let mut intermediate = Vec::new();
+        if steps != 0 {
+            let slot = self.garage_slot;
+            let step = steps.signum();
+            if steps.unsigned_abs() > 1 {
+                let mut preview = self.visual3d.clone();
+                let count = steps
+                    .unsigned_abs()
+                    .min(frankenrace_render3d::garage::MAX_CONVOY);
+                for i in (1..count).rev() {
+                    let delta = if i == count - 1 {
+                        steps - step * i as isize
+                    } else {
+                        step
+                    };
+                    self.sim.cycle_slot_model(slot, self.garage_filter, delta);
+                    let mut snap = preview.build_snapshot(&self.sim, 0., [0., 1.], Some(slot));
+                    intermediate.push(snap.cars.swap_remove(snap.showroom_car_index));
+                }
+            }
+            self.sim.cycle_slot_model(slot, self.garage_filter, step);
+        }
 
         if live_win_w > 100.0 {
             self.window_width = live_win_w;
@@ -915,8 +938,9 @@ impl AppState {
             stage_frac,
             showroom_slot,
         );
-        self.garage_switch.advance(&mut snap3d, dt as f32, batch);
-        if let Some(motion) = snap3d.garage_motion {
+        self.garage_switch
+            .advance(&mut snap3d, dt as f32, &intermediate);
+        if let Some(motion) = &snap3d.garage_motion {
             let (rpm, throttle, slip) = motion.sound();
             let displayed = &snap3d.cars[snap3d.showroom_car_index];
             if frankenrace_sim::car_catalog()

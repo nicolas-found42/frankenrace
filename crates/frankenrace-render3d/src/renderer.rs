@@ -17,6 +17,7 @@ use crate::asset_format::{
     WINDSCREEN_NODE, WorldDrawGroup, WorldVertex, find_assets3d_dir,
 };
 use crate::camera::CameraRig3d;
+use crate::garage::MAX_CONVOY;
 use crate::procedural_track::build_procedural_track;
 use crate::sky::evaluate_atmosphere;
 use crate::snapshot::{Camera3dMode, CarSnapshot3d, RenderSnapshot3d};
@@ -74,7 +75,8 @@ struct FrameUniforms {
     env_params: [f32; 4],
     lights: [GpuLightPoint; MAX_DYNAMIC_LIGHTS],
     spots: [GpuSpotBeam; MAX_DYNAMIC_SPOTS],
-    car_ao: [GpuCarShadowBox; 4],
+    car_ao: [GpuCarShadowBox; MAX_CONVOY],
+    convoy: [f32; 4],
 }
 
 #[repr(C)]
@@ -115,6 +117,8 @@ struct GpuWorld {
 }
 
 struct GpuCar {
+    // Some baked meshes are centered on the axles, others on the body.
+    body_center_x: f32,
     vbuf: wgpu::Buffer,
     ibuf: wgpu::Buffer,
     nodes: Vec<CarNodeRange>,
@@ -1753,9 +1757,21 @@ impl Renderer3d {
                 ],
             })
         });
+        let (rear, front) = baked
+            .vertices
+            .iter()
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), v| {
+                (lo.min(v.pos[0]), hi.max(v.pos[0]))
+            });
+        let body_center_x = if rear < front {
+            (rear + front) * 0.5
+        } else {
+            car.body_center_offset_m
+        };
         self.cars.insert(
             car.model_id.clone(),
             GpuCar {
+                body_center_x,
                 vbuf,
                 ibuf,
                 windscreen: take_windscreen(&mut baked.nodes),
@@ -2054,7 +2070,7 @@ impl Renderer3d {
             self.ensure_world(snap);
         }
         // Browsing a long catalog must not retain every full-resolution GPU
-        // model. Keep the current pair and the shared accessory when trimming.
+        // model. Keep the current convoy and the shared accessory when trimming.
         if showroom && self.cars.len() >= 16 {
             self.cars.retain(|id, _| {
                 id == "__gt_wing" || snap.cars.iter().any(|car| car.model_id == *id)
@@ -2094,7 +2110,7 @@ impl Renderer3d {
             }
             atmo.ambient_sky += Vec3::splat(0.11);
             atmo.ambient_ground += Vec3::splat(0.07);
-            // The Garage owns the two-car exchange. Standalone captures may
+            // The Garage supplies the complete moving lineup. Standalone captures may
             // instead supply the whole grid and request a single parked car.
             if snap.garage_motion.is_none() {
                 effective_snap.cars.swap(0, snap.showroom_car_index);
@@ -2115,19 +2131,32 @@ impl Renderer3d {
             }
         }
         if showroom && let Some(car) = effective_snap.cars.get(effective_snap.showroom_car_index) {
+            let (length, height) = snap
+                .garage_motion
+                .as_ref()
+                .map_or((car.length_m, car.height_m), |motion| {
+                    (motion.length, motion.height)
+                });
             let fit = if studio {
                 // Leave room for the banner and slot strip on compact stages.
-                (car.length_m / (3.55 * aspect))
-                    .max(car.height_m / 1.5)
-                    .clamp(0.9, 2.1)
+                (length / (3.55 * aspect)).max(height / 1.5).clamp(0.9, 2.1)
             } else {
-                (car.length_m / (4.5 * aspect)).clamp(0.88, 1.65)
+                (length / (4.5 * aspect)).clamp(0.88, 1.65)
             };
             effective_snap.orbit_distance_m *= fit;
         }
         let mut cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
-        if let Some(motion) = effective_snap.garage_motion {
+        if let Some(motion) = &snap.garage_motion {
             motion.stage(&mut effective_snap, &mut cam, aspect);
+            // Match visual bumpers to the layout without moving the shadow
+            // or changing the parked pose when the camera comes back down.
+            for car in &mut effective_snap.cars {
+                if let Some(mesh) = self.cars.get(&car.model_id) {
+                    let shift = (car.body_center_offset_m - mesh.body_center_x) * motion.marker;
+                    car.pos_m += car.forward_xz() * shift;
+                    car.body_center_offset_m -= shift;
+                }
+            }
         }
         self.last_camera = cam;
         let view = cam.view_matrix();
@@ -2265,7 +2294,7 @@ impl Renderer3d {
             }
         }
 
-        // ---- Gather 48 nearest streetlamps, 12 headlamp spot cones, and 4 car contact AO boxes ----
+        // ---- Gather 48 nearest streetlamps, 12 headlamp spot cones, and car contact AO boxes ----
         let mut gpu_lights = [GpuLightPoint {
             pos_radius: [0.0; 4],
             color_int: [0.0; 4],
@@ -2305,9 +2334,12 @@ impl Renderer3d {
             0.0
         };
 
-        let mut car_ao = [GpuCarShadowBox { pos_yaw: [0.0; 4], half_ext: [0.0; 4] }; 4];
+        let mut car_ao = [GpuCarShadowBox {
+            pos_yaw: [0.0; 4],
+            half_ext: [0.0; 4],
+        }; MAX_CONVOY];
         for (ci, car) in effective_snap.cars.iter().enumerate() {
-            if ci < 4 {
+            if ci < MAX_CONVOY {
                 let fwd = car.forward_xz();
                 let center = car.pos_m + fwd * car.body_center_offset_m;
                 let ao_half_w = if car.is_motorcycle {
@@ -2402,11 +2434,22 @@ impl Renderer3d {
                     0.
                 },
                 0.0,
-                effective_snap.cars.len().min(4) as f32,
+                effective_snap.cars.len().min(MAX_CONVOY) as f32,
             ],
             lights: gpu_lights,
             spots: gpu_spots,
             car_ao,
+            convoy: [
+                effective_snap.showroom_car_index as f32,
+                snap.garage_motion
+                    .as_ref()
+                    .map_or(0., |motion| motion.marker),
+                effective_snap
+                    .cars
+                    .get(effective_snap.showroom_car_index)
+                    .map_or(0., |c| c.height_m),
+                0.,
+            ],
         };
         self.queue
             .write_buffer(&self.frame_buf, 0, bytemuck::bytes_of(&frame_u));
@@ -3063,6 +3106,7 @@ fn build_gt_wing_gpu(device: &wgpu::Device) -> GpuCar {
         usage: wgpu::BufferUsages::INDEX,
     });
     GpuCar {
+        body_center_x: 0.,
         vbuf,
         ibuf,
         windscreen: None,
