@@ -206,6 +206,38 @@ pub fn frankenrace_property_set() -> DefaultProperties {
     properties
 }
 
+/// The same race number plate marks the selected garage slot and the on-track position.
+pub fn garage_plate(slot: usize) -> impl WidgetView<AppState> {
+    sized_box(
+        canvas(move |_, _, scene: &mut Scene, size: Size| {
+            let mut painter = Painter::new(scene);
+            let value = format!("{:02}", slot + 1);
+            painter
+                .fill(
+                    stripe(Rect::new(0., 0., size.width, size.height), 14.),
+                    LIVERY,
+                )
+                .draw();
+            for i in 0..3 {
+                let x = 7. + f64::from(i) * 11.;
+                painter
+                    .fill(stripe(Rect::new(x, 49., x + 15., 61.), 6.), ACCENT_LIME)
+                    .draw();
+            }
+            frankenrace_render::lettering::lettering(
+                &mut painter,
+                &value,
+                16.,
+                8.,
+                34.,
+                Color::WHITE,
+            );
+        })
+        .alt_text(format!("Garage slot {}", slot + 1)),
+    )
+    .dims((94.px(), 64.px()))
+}
+
 pub fn race_mark() -> impl WidgetView<AppState> {
     sized_box(
         canvas(|_, _, scene: &mut Scene, _| {
@@ -217,9 +249,9 @@ pub fn race_mark() -> impl WidgetView<AppState> {
 }
 
 /// Masthead for the active station. Keep the utility shortcuts outside this primary layer.
-pub fn station_header(name: &'static str) -> impl WidgetView<AppState> {
+pub fn station_header(name: &'static str, position: f64) -> impl WidgetView<AppState> {
     sized_box(zstack((
-        canvas(|_, _, scene: &mut Scene, size: Size| {
+        canvas(move |_, _, scene: &mut Scene, size: Size| {
             let mut painter = Painter::new(scene);
             let w = size.width;
             let h = size.height;
@@ -245,15 +277,23 @@ pub fn station_header(name: &'static str) -> impl WidgetView<AppState> {
                     }
                 }
             }
-            draw_race_mark(&mut painter, 10., (h - 22.) / 2., 22.);
+            let x = position * w / 3.;
+            painter
+                .fill(stripe(Rect::new(x, h - 4., x + w / 3., h), 2.), ACCENT_LIME)
+                .draw();
+            draw_race_mark(&mut painter, 9., (h - 22.) / 2., 22.);
+            frankenrace_render::lettering::lettering(
+                &mut painter,
+                "FRANKENRACE",
+                53.,
+                (h - 15.) / 2.,
+                15.,
+                Color::WHITE,
+            );
         })
-        .alt_text("Frankenrace flag"),
+        .alt_text("Frankenrace"),
         flex_row((
-            label("FRANKENRACE")
-                .text_size(18.)
-                .weight(FontWeight::BLACK)
-                .font(display_font())
-                .color(Color::WHITE),
+            label(""),
             label(name)
                 .text_size(14.)
                 .weight(FontWeight::BLACK)
@@ -270,6 +310,87 @@ pub fn station_header(name: &'static str) -> impl WidgetView<AppState> {
         }),
     )))
     .height(52.px())
+}
+
+/// Compare the field on one common scale. Selecting a driver changes the garage subject.
+pub fn grid_comparison(state: &AppState) -> impl WidgetView<AppState> + use<> {
+    use frankenrace_render::format::{clean_car_title, display_driver_name};
+    use frankenrace_sim::ROSTER;
+    let ratios = std::array::from_fn::<_, { ROSTER.len() }, _>(|i| {
+        let gear = state.sim.effective_running_gear_for_slot(i);
+        gear.power_kw * 1000. / gear.operating_mass_kg().max(1.)
+    });
+    let peak = ratios.iter().copied().fold(1., f64::max);
+    let items: Vec<_> = ROSTER
+        .iter()
+        .enumerate()
+        .map(|(i, name)| {
+            let active = i == state.garage_slot;
+            let ink = if active { ACCENT_LIME } else { TEXT_SECONDARY };
+            let ratio = ratios[i];
+            let mut car = clean_car_title(state.sim.car_model_for(name));
+            if car.chars().count() > 21 {
+                car = car.chars().take(20).collect();
+                car.push('…');
+            }
+            let driver = display_driver_name(name);
+            let surname = driver.split_once(". ").map_or(driver, |(_, s)| s);
+            button(
+                flex_col((
+                    flex_row((
+                        label(surname.to_ascii_uppercase())
+                            .font(display_font())
+                            .weight(FontWeight::BLACK)
+                            .text_size(14.)
+                            .color(ink),
+                        label(format!("{ratio:.0} kW/t"))
+                            .font(mono_font())
+                            .weight(FontWeight::BOLD)
+                            .text_size(12.)
+                            .color(ink),
+                    ))
+                    .main_axis_alignment(MainAxisAlignment::SpaceBetween),
+                    label(car)
+                        .font(ui_font())
+                        .text_size(12.)
+                        .color(TEXT_PRIMARY),
+                    sized_box(
+                        canvas(move |_, _, scene: &mut Scene, size: Size| {
+                            let mut painter = Painter::new(scene);
+                            let bar = |amount| {
+                                stripe(Rect::new(0., 0., amount * size.width, size.height), 3.)
+                            };
+                            painter.fill(bar(1.), BORDER_HAIRLINE).draw();
+                            painter
+                                .fill(
+                                    bar(ratio / peak),
+                                    if active { ACCENT_LIME } else { TEXT_MUTED },
+                                )
+                                .draw();
+                        })
+                        .alt_text("Power to weight relative to the field"),
+                    )
+                    .height(5.px()),
+                ))
+                .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                .gap(5.px()),
+                move |s: &mut AppState| {
+                    if s.garage_slot != i {
+                        s.sim.audio.play_selection();
+                        s.garage_slot = i;
+                        s.garage_page = 0;
+                        s.visual3d.snap_interpolation();
+                    }
+                },
+            )
+            .background_color(if active { LIVERY } else { BG_PLATE })
+            .padding(Padding::from_vh(8.px(), 10.px()))
+            .border(if active { ACCENT_LIME } else { BORDER_HAIRLINE }, 1.px())
+            .corner_radius(0.px())
+            .flex(1.)
+        })
+        .collect();
+    sized_box(flex_row(items).gap(5.px())).dims((824.px(), 68.px()))
 }
 
 /// The scale expands in steps for vehicles above 250 kW/t.
@@ -326,7 +447,26 @@ pub fn section_bar(
             .font(mono_font())
             .color(TEXT_MUTED)
     });
-    sized_box(
+    sized_box(zstack((
+        canvas(|_, _, scene: &mut Scene, size: Size| {
+            let mut painter = Painter::new(scene);
+            painter
+                .fill(
+                    stripe(Rect::new(0., 0., size.width, size.height), 7.),
+                    BG_ELEVATED,
+                )
+                .draw();
+            for i in 0..2 {
+                let left = f64::from(i) * 5.;
+                painter
+                    .fill(
+                        stripe(Rect::new(left, 0., left + 10., size.height), 7.),
+                        LIVERY,
+                    )
+                    .draw();
+            }
+        })
+        .alt_text(""),
         flex_row((
             label(title.into().to_ascii_uppercase())
                 .text_size(13.)
@@ -337,10 +477,9 @@ pub fn section_bar(
         ))
         .main_axis_alignment(MainAxisAlignment::SpaceBetween)
         .cross_axis_alignment(CrossAxisAlignment::Center)
-        .padding(Padding::from_vh(0.px(), 8.px())),
-    )
+        .padding(Padding::from_vh(0.px(), 16.px())),
+    )))
     .height(28.px())
-    .background_color(BG_ELEVATED)
 }
 
 pub fn hairline_divider() -> impl WidgetView<AppState> {
@@ -596,7 +735,26 @@ pub fn mode_tab_button(
     active: bool,
     on_click: impl Fn(&mut AppState) + Send + Sync + 'static,
 ) -> impl WidgetView<AppState> {
-    sized_box(
+    sized_box(zstack((
+        canvas(move |_, _, scene: &mut Scene, size: Size| {
+            let mut painter = Painter::new(scene);
+            let plate = stripe(Rect::new(0., 0., size.width, size.height), 8.);
+            painter
+                .fill(plate, if active { LIVERY } else { BG_ROW_ALT })
+                .draw();
+            if active {
+                for i in 0..2 {
+                    let right = size.width - 7. - f64::from(i) * 5.;
+                    painter
+                        .fill(
+                            stripe(Rect::new(right - 8., 3., right, size.height - 3.), 5.),
+                            Color::WHITE.with_alpha(0.28),
+                        )
+                        .draw();
+                }
+            }
+        })
+        .alt_text("Station tab"),
         button(
             label(title.into().to_ascii_uppercase())
                 .text_size(15.)
@@ -605,10 +763,10 @@ pub fn mode_tab_button(
                 .color(if active { Color::WHITE } else { TEXT_MUTED }),
             on_click,
         )
-        .background_color(if active { LIVERY } else { BG_PLATE_OPAQUE })
-        .border(if active { LIVERY } else { BORDER_HAIRLINE }, 1.px())
-        .corner_radius(2.px()),
-    )
+        .background_color(Color::TRANSPARENT)
+        .border(Color::TRANSPARENT, 0.px())
+        .corner_radius(0.px()),
+    )))
     .height(37.px())
 }
 

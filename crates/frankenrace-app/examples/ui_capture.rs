@@ -6,6 +6,8 @@
 //!
 //! Usage:
 //!   cargo run -p frankenrace-app --example ui_capture -- --out-dir <dir>
+//! Add --sequence for 30 fps scripted motion and 48 kHz mono f32 audio.
+//! The synth mixes to disk only. No device is opened.
 
 use std::cell::RefCell;
 use std::env;
@@ -81,7 +83,7 @@ fn set_viewport_for_state(state: &mut AppState, width: u32, height: u32) {
     } else {
         0.0
     };
-    let bar_h = if state.sim.is_lab_mode() {
+    let bar_h = if state.active_tab == PitTab::Lab {
         LAB_DOCK_HEIGHT_PX
     } else {
         0.0
@@ -100,14 +102,33 @@ fn render_state_image(
     height: u32,
     scroll_rail_y: f64,
 ) -> image::RgbaImage {
+    // Still captures show settled UI. The sequence harness keeps the live animation.
+    state.presentation.elapsed = 1.;
+    state.presentation.drawer = if state.pit_wall_open { 1. } else { 0. };
+    state.presentation.station = match state.active_tab {
+        PitTab::Lab => 0.,
+        PitTab::Garage => 1.,
+        PitTab::Race => 2.,
+    };
+    if state.sim.ended {
+        state.sim.feedback.finished_seconds = 2.;
+    }
+    render_frame(renderer, runtime, state, width, height, scroll_rail_y, None)
+}
+
+fn render_frame(
+    renderer: &mut FrankenraceRenderer,
+    runtime: &Arc<xilem::tokio::runtime::Runtime>,
+    state: &mut AppState,
+    width: u32,
+    height: u32,
+    scroll_rail_y: f64,
+    click: Option<(f64, f64)>,
+) -> image::RgbaImage {
     set_viewport_for_state(state, width, height);
     state.advance_fixed_frame(1.0 / 60.0);
 
-    let snap = shared_stage_3d()
-        .lock()
-        .expect("stage lock")
-        .latest
-        .clone();
+    let snap = shared_stage_3d().lock().expect("stage lock").latest.clone();
 
     let actions: Rc<RefCell<Vec<(ErasedAction, WidgetId)>>> = Rc::new(RefCell::new(Vec::new()));
     let actions_sink = Rc::clone(&actions);
@@ -135,9 +156,39 @@ fn render_state_image(
 
     // Pump layout -> CanvasSizeChanged -> rebuild -> redraw so Vello HUD & canvases paint!
     let mut visual_layers = render_root.redraw().0;
-    for _pass in 0..4 {
+    for pass in 0..6 {
+        if pass == 1
+            && let Some((x, y)) = click
+        {
+            use masonry::core::{PointerButton, PointerButtonEvent, PointerUpdate};
+            let pointer = PointerInfo {
+                pointer_id: None,
+                persistent_device_id: None,
+                pointer_type: PointerType::Mouse,
+            };
+            let ps = PointerState {
+                position: masonry::dpi::PhysicalPosition::new(x, y),
+                ..Default::default()
+            };
+            let event = PointerButtonEvent {
+                button: Some(PointerButton::Primary),
+                pointer,
+                state: ps.clone(),
+            };
+            let _ = render_root.handle_pointer_event(PointerEvent::Move(PointerUpdate {
+                pointer,
+                current: ps,
+                coalesced: vec![],
+                predicted: vec![],
+            }));
+            let _ = render_root.handle_pointer_event(PointerEvent::Down(event.clone()));
+            let _ = render_root.handle_pointer_event(PointerEvent::Up(event));
+        }
         let batch: Vec<(ErasedAction, WidgetId)> = actions.borrow_mut().drain(..).collect();
         if batch.is_empty() {
+            if pass == 0 && click.is_some() {
+                continue;
+            }
             break;
         }
         let mut need_logic_rebuild = false;
@@ -243,22 +294,13 @@ fn save_cluster_closeup(
     } else {
         vh - cl_h - 49.0
     };
-    let pod_total = (88.0 * sc).round() + (6.0 * sc).round();
-    let total_w = if cl_x - pod_total >= 8.0 {
-        cl_w + pod_total
-    } else {
-        cl_w
-    };
-    let left_x = if cl_x - pod_total >= 8.0 {
-        cl_x - pod_total
-    } else {
-        cl_x
-    };
+    let total_w = cl_w;
+    let left_x = cl_x;
     let pad = 12.0;
     let x0 = (left_x - pad).max(0.0).floor() as u32;
-    let y0 = (cl_y - pad).max(0.0).floor() as u32;
+    let y0 = (cl_y - 60. * sc - pad).max(0.0).floor() as u32;
     let cw = ((total_w + pad * 2.0).ceil() as u32).min(1360 - x0);
-    let ch = ((cl_h + pad * 2.0).ceil() as u32).min(820 - y0);
+    let ch = ((cl_h + 60. * sc + pad * 2.0).ceil() as u32).min(820 - y0);
     let cropped = image::imageops::crop_imm(&full, x0, y0, cw, ch).to_image();
     let zoomed = image::imageops::resize(
         &cropped,
@@ -304,8 +346,12 @@ fn drive_lab_ticks(state: &mut AppState, ticks: usize, throttle: bool, left: boo
 
 fn main() {
     let mut args = env::args().skip(1);
+    let mut sequence = false;
     let mut out_dir = PathBuf::from("ui_captures");
     while let Some(arg) = args.next() {
+        if arg == "--sequence" {
+            sequence = true;
+        }
         if arg == "--out-dir"
             && let Some(dir) = args.next()
         {
@@ -316,8 +362,13 @@ fn main() {
 
     let runtime = Arc::new(xilem::tokio::runtime::Runtime::new().expect("tokio runtime"));
     let (adapter, device, queue) = create_headless_metal();
-    let mut renderer = FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
+    let mut renderer =
+        FrankenraceRenderer::create_shared(adapter, device, queue).expect("renderer");
 
+    if sequence {
+        capture_sequence(&mut renderer, &runtime, &out_dir);
+        return;
+    }
     // 1. Lab default (1360x820): flattened sections, sanitized scenario title, expanded 10s trace deck, HUD tach auto-hidden
     {
         let mut state = new_headless_state();
@@ -443,7 +494,7 @@ fn main() {
         state.sim.start_from_grid();
         set_viewport_for_state(&mut state, 1360, 820);
         for _ in 0..40 {
-            state.tick_frame();
+            state.advance_fixed_frame(1. / 60.);
         }
         render_state_to_png(
             &mut renderer,
@@ -681,5 +732,271 @@ fn main() {
             0.,
             &out_dir.join("18_garage_minimum.png"),
         );
+    }
+}
+
+fn capture_sequence(
+    renderer: &mut FrankenraceRenderer,
+    runtime: &Arc<xilem::tokio::runtime::Runtime>,
+    out: &Path,
+) {
+    use frankenrace_ui::KeyCommand;
+    use std::io::{BufWriter, Write};
+    let mut audio = BufWriter::new(fs::File::create(out.join("sound.f32")).unwrap());
+    let mut log = BufWriter::new(fs::File::create(out.join("frames.csv")).unwrap());
+    writeln!(
+        log,
+        "frame,tab,subtab,wall,station,started,rank,kmh,gear,rpm,lap,split,wear,on_grass,springs,steer"
+    )
+    .unwrap();
+    let mut state = new_headless_state();
+    state.switch_tab(PitTab::Lab);
+    state.sim.audio.toggle_mute();
+    for frame in 0..1010 {
+        let mut click = None;
+        let command = match frame {
+            10 => {
+                click = Some((1165., 83.));
+                None
+            }
+            32 | 37 => {
+                click = Some((if frame == 32 { 385. } else { 178. }, 738.));
+                None
+            }
+            41 => {
+                click = Some((1165., 197.));
+                None
+            }
+            50 => {
+                click = Some((1323., 375.));
+                None
+            }
+            60 => Some(KeyCommand::Back),
+            72 => {
+                click = Some((1281., 83.));
+                None
+            }
+            109 => {
+                state.sim.auto_drive = true;
+                Some(KeyCommand::StartGrid)
+            }
+            224 | 227 | 240 => Some(KeyCommand::TogglePitWall),
+            // Cue fixtures exercise simultaneous alerts without editing any recorded result.
+            315 => {
+                state.sim.banner_text = "PERSONAL BEST".into();
+                state.sim.banner_sub = "FINAL LAP".into();
+                state.sim.banner_timer = 2.3;
+                None
+            }
+            334 => {
+                state
+                    .sim
+                    .cars
+                    .iter_mut()
+                    .find(|c| c.is_player)
+                    .unwrap()
+                    .wear = 0.82;
+                None
+            }
+            395 => {
+                state
+                    .sim
+                    .cars
+                    .iter_mut()
+                    .find(|c| c.is_player)
+                    .unwrap()
+                    .wear = 0.1;
+                None
+            }
+            400 => {
+                state.sim.feedback.denial =
+                    Some(("Crossing denied · expected gate 3, saw 4.".into(), 3.));
+                None
+            }
+            540 => {
+                // Skip long straights in the review reel. Sample real timing transitions.
+                let mut split = None;
+                let mut rank = state.sim.player().rank;
+                let mut best = false;
+                let mut near = [false; 2];
+                for _ in 0..18000 {
+                    if state.sim.player().finished {
+                        break;
+                    }
+                    let feedback = &state.sim.feedback;
+                    let record = !best
+                        && state.sim.banner_timer > 0.
+                        && state.sim.banner_text == "PERSONAL BEST";
+                    let side = frankenrace_sim::race_feedback::alongside(
+                        state.sim.player(),
+                        &state.sim.cars,
+                    );
+                    let alongside = side
+                        .iter()
+                        .enumerate()
+                        .any(|(i, active)| *active && !near[i]);
+                    if alongside
+                        || record
+                        || split != feedback.split
+                        || rank != state.sim.player().rank
+                    {
+                        if alongside {
+                            println!(
+                                "Alongside at {:.2} left={} right={}",
+                                state.sim.race_time, side[0], side[1]
+                            );
+                            for i in 0..2 {
+                                near[i] |= side[i];
+                            }
+                        }
+                        best |= record;
+                        rank = state.sim.player().rank;
+                        split = feedback.split;
+                        let time = state.sim.race_time;
+                        let hold = render_frame(renderer, runtime, &mut state, 1360, 820, 0., None);
+                        hold.save(out.join(format!("event-{time:.2}.png"))).unwrap();
+                        println!("Race {time:.2} P{rank}, {split:?} PB {record}");
+                    }
+                    state.sim.step(1. / 60., InputState::default(), 1360., 820.);
+                    if state.sim.player().finished {
+                        break;
+                    }
+                    let mut discard = [0.; 800];
+                    frankenrace_runtimes::ffi::zig_synth_mix(&mut discard, 1);
+                }
+                assert!(state.sim.player().finished);
+                None
+            }
+            598 => {
+                for _ in 0..18000 {
+                    if state.sim.ended {
+                        break;
+                    }
+                    state.sim.step(1. / 60., InputState::default(), 1360., 820.);
+                }
+                assert!(state.sim.ended);
+                None
+            }
+            622 => {
+                state.sim.open_replay();
+                None
+            }
+            642 => {
+                state.sim.seek_replay(12500.);
+                Some(KeyCommand::CycleCamera)
+            }
+            658 => {
+                state.visual3d.reset_camera();
+                state.switch_tab(PitTab::Lab);
+                state
+                    .sim
+                    .start_lab_scenario("launch_0_100_qmile_roll80_120");
+                state.control.lock().unwrap().input = InputState {
+                    throttle: true,
+                    ..Default::default()
+                };
+                None
+            }
+            889 => {
+                state.control.lock().unwrap().input = InputState {
+                    brake: true,
+                    ..Default::default()
+                };
+                None
+            }
+            952 => {
+                // A separate, intentionally uneven exhibition field exercises the victory cue.
+                state = new_headless_state();
+                state.sim.audio.toggle_mute();
+                state.pit_wall_open = false;
+                state.presentation.drawer = 0.;
+                for slot in 1..4 {
+                    state.sim.set_car_model(slot, "gran-turismo-4/gt4_fiat0001");
+                }
+                state.sim.auto_drive = true;
+                state.sim.start_gp_only();
+                for _ in 0..24000 {
+                    if state.sim.player().finished {
+                        break;
+                    }
+                    state.sim.step(1. / 60., InputState::default(), 1360., 820.);
+                    if !state.sim.player().finished {
+                        let mut discard = [0.; 800];
+                        frankenrace_runtimes::ffi::zig_synth_mix(&mut discard, 1);
+                    }
+                }
+                println!("Exhibition finish P{}", state.sim.player().finish_rank);
+                None
+            }
+            _ => None,
+        };
+        if let Some(command) = command {
+            state.control.lock().unwrap().commands.push(command);
+        }
+        if (658..826).contains(&frame) {
+            state.visual3d.time_of_day_hours = 11. + (frame - 658) as f32 / 16.;
+        }
+        let img = render_frame(renderer, runtime, &mut state, 1360, 820, 0., click);
+        // Fail on a lost pointer target or a navigation regression before grading footage.
+        match frame {
+            10 => assert_eq!(state.active_tab, PitTab::Garage),
+            32 => assert_eq!(state.garage_slot, 1),
+            37 => assert_eq!(state.garage_slot, 0),
+            35 | 39 => {
+                let stage = shared_stage_3d();
+                let bridge = stage.lock().expect("stage lock");
+                let snap = &bridge.latest;
+                let model = state
+                    .sim
+                    .car_model_for(frankenrace_sim::ROSTER[state.garage_slot]);
+                assert_eq!(snap.cars[snap.showroom_car_index].model_id, model.id);
+            }
+            41 => assert_eq!(state.garage_subtab, GarageSubTab::Tuning),
+            50 => assert!((state.sim.slot_setup(0).front_spring_scale - 1.05).abs() < 1e-5),
+            60 => assert_eq!(state.active_tab, PitTab::Lab),
+            72 => assert_eq!(state.active_tab, PitTab::Race),
+            110 => assert!(state.sim.started),
+            250 => assert_eq!(state.presentation.open_fraction(), 0.),
+            625 => assert!(state.sim.replay_open),
+            660 => assert!(state.sim.feedback.split.is_none()),
+            952 => assert_eq!(state.sim.player().finish_rank, 1),
+            _ => {}
+        }
+        img.save(out.join(format!("{frame:04}.png"))).unwrap();
+        let p = state.sim.player();
+        writeln!(
+            log,
+            "{frame},{:?},{:?},{:.3},{:.3},{},{},{:.1},{},{:.1},{},{},{:.2},{},{},{:.3}",
+            state.active_tab,
+            state.garage_subtab,
+            state.presentation.open_fraction(),
+            state.presentation.station,
+            state.sim.started,
+            p.rank,
+            p.speed * frankenrace_sim::KMH_PER_UNIT,
+            p.dynamics.gear,
+            p.dynamics.rpm,
+            p.lap,
+            state
+                .sim
+                .feedback
+                .split
+                .map_or(String::new(), |(_, d)| d.to_string()),
+            p.wear,
+            p.on_grass,
+            state.sim.slot_setup(0).front_spring_scale,
+            p.steer,
+        )
+        .unwrap();
+        let mut sound = [0.0; 1600];
+        frankenrace_runtimes::ffi::zig_synth_mix(&mut sound[..800], 1);
+        state.advance_fixed_frame(1. / 60.);
+        frankenrace_runtimes::ffi::zig_synth_mix(&mut sound[800..], 1);
+        for x in sound {
+            audio.write_all(&x.to_le_bytes()).unwrap();
+        }
+        if frame % 30 == 0 {
+            log.flush().unwrap();
+        }
     }
 }

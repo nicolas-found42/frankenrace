@@ -2060,7 +2060,7 @@ impl Renderer3d {
 
         let is_tokyo = self.world.as_ref().is_some_and(|w| w.is_tokyo);
         let rain = snap.showers.iter().copied().fold(0.0f32, f32::max);
-        let atmo = evaluate_atmosphere(snap.time_of_day_hours, snap.max_water, rain, is_tokyo);
+        let mut atmo = evaluate_atmosphere(snap.time_of_day_hours, snap.max_water, rain, is_tokyo);
 
         let sx0 = (snap.stage_x_range[0].clamp(0.0, 0.9) * width as f32).floor();
         let sx1 = (snap.stage_x_range[1].clamp(0.1, 1.0) * width as f32).ceil();
@@ -2074,8 +2074,15 @@ impl Renderer3d {
         // centered cleanly at (0, 0, 0) on the Shibuya / Times Square / San Marco / Gion pad!
         let mut effective_snap = snap.clone();
         if is_showroom_stage
-            && let Some(show_car) = effective_snap.cars.get(effective_snap.showroom_car_index).cloned()
+            && let Some(show_car) = effective_snap
+                .cars
+                .get(effective_snap.showroom_car_index)
+                .cloned()
         {
+            // Softbox fill keeps both flanks legible when rotating away from the sun.
+            atmo.ambient_sky += Vec3::new(0.45, 0.47, 0.54);
+            atmo.ambient_ground += Vec3::new(0.32, 0.30, 0.28);
+            atmo.exposure *= 1.14;
             let mut parked = show_car;
             parked.pos_m = Vec3::ZERO;
             parked.heading_rad = 0.0;
@@ -2087,6 +2094,14 @@ impl Renderer3d {
             effective_snap.cars = vec![parked];
             effective_snap.showroom_car_index = 0;
             effective_snap.player_index = 0;
+        }
+        // Preserve manual orbit and wheel zoom. Frame a larger car on wide stages
+        // and leave room for the door-to-door view on compact displays.
+        if snap.camera_mode == Camera3dMode::GarageShowroom
+            && let Some(car) = effective_snap.cars.get(effective_snap.showroom_car_index)
+        {
+            let fit = (car.length_m / (4.5 * aspect)).clamp(0.88, 1.65);
+            effective_snap.orbit_distance_m *= fit;
         }
         let cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
         self.last_camera = cam;

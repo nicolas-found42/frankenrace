@@ -71,6 +71,7 @@ pub struct WeekendSim {
     pub banner_text: String,
     pub banner_sub: String,
     pub banner_timer: f64,
+    pub feedback: crate::race_feedback::RaceFeedback,
     pub wrong_way_timer: f64,
     pub legend_fade_timer: f64,
     pub finished_count: i32,
@@ -277,6 +278,7 @@ impl WeekendSim {
             banner_text: String::new(),
             banner_sub: String::new(),
             banner_timer: 0.0,
+            feedback: Default::default(),
             wrong_way_timer: 0.0,
             legend_fade_timer: 9.0,
             finished_count: 0,
@@ -565,6 +567,7 @@ impl WeekendSim {
         if self.started {
             return;
         }
+        self.audio.play_panel(true);
         self.started = true;
     }
 
@@ -767,6 +770,7 @@ impl WeekendSim {
         self.banner_text.clear();
         self.banner_sub.clear();
         self.banner_timer = 0.0;
+        self.feedback = Default::default();
         self.wrong_way_timer = 0.0;
         self.legend_fade_timer = 9.0;
         self.cam_shake = 0.0;
@@ -954,6 +958,7 @@ impl WeekendSim {
         }
 
         if self.ended {
+            self.feedback.finished_seconds += dt;
             self.audio.silence_engine();
             return;
         }
@@ -1046,9 +1051,19 @@ impl WeekendSim {
                 self.last_weather_at = self.race_time;
             }
 
+            let previous_rank = self.player().rank;
             self.step_cars(dt, input);
             self.update_rankings();
             self.update_roof_signals();
+            let player = self.player();
+            let (gained, wear, finished) =
+                (previous_rank - player.rank, player.wear, player.finished);
+            if self
+                .feedback
+                .advance(dt, gained, wear, finished, self.wrong_way_timer > 0.25)
+            {
+                self.audio.play_warning();
+            }
 
             let p = self.player();
             let powertrain = self.effective_running_gear(p.name);
@@ -1669,6 +1684,7 @@ impl WeekendSim {
                 } else {
                     let lap_dur = self.race_time - c.lap_start_time;
                     c.last_lap_time = lap_dur;
+                    let personal_best = c.best_lap.is_finite() && lap_dur < c.best_lap;
                     if lap_dur < c.best_lap {
                         c.best_lap = lap_dur;
                     }
@@ -1698,7 +1714,13 @@ impl WeekendSim {
                             } else {
                                 format!("LAP {} / {}", c.lap, self.total_laps)
                             };
-                            self.banner_sub = format!("SPLIT  {}", format_time(lap_dur));
+                            if personal_best {
+                                self.banner_sub =
+                                    format!("{}   /   {}", self.banner_text, format_time(lap_dur));
+                                self.banner_text = "PERSONAL BEST".into();
+                            } else {
+                                self.banner_sub = format!("LAP TIME  {}", format_time(lap_dur));
+                            }
                             self.banner_timer = 2.3;
                         }
                     }
@@ -2235,6 +2257,7 @@ impl WeekendSim {
                             self.cars[i].next_cp
                         )
                     };
+                    self.feedback.denial = Some((self.ruling.clone(), 3.0));
                 }
                 return false;
             }
@@ -2242,6 +2265,14 @@ impl WeekendSim {
             let prev_t = self.last_split_at.get(&name).copied().unwrap_or(0.0);
             let sector = if seen == 0 { 6 } else { seen as i32 };
             let elapsed = self.race_time - prev_t;
+            let car = &self.cars[i];
+            if car.is_player {
+                self.feedback.crossing(
+                    sector as usize,
+                    self.race_time - car.lap_start_time,
+                    car.best_lap,
+                );
+            }
             let lap = self.cars[i].lap;
             let rank = self.cars[i].rank;
             let water = self.water[(sector - 1) as usize];
@@ -2988,6 +3019,7 @@ impl WeekendSim {
             return;
         }
         self.mode = crate::lab::SimMode::Lab;
+        self.feedback = Default::default();
         self.free_roam = true;
         self.auto_drive = false;
         self.replay_open = false;

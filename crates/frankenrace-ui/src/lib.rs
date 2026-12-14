@@ -15,6 +15,7 @@ use masonry::layout::{AsUnit, UnitPoint};
 use masonry::parley::FontWeight;
 use masonry::properties::Padding;
 use masonry::properties::types::CrossAxisAlignment;
+use xilem::WidgetView;
 use xilem::core::fork;
 use xilem::style::Style as _;
 use xilem::tokio::time;
@@ -22,7 +23,6 @@ use xilem::view::{
     FlexExt as _, ZStackExt as _, button, canvas, flex_col, flex_row, label, sized_box, task_raw,
     zstack,
 };
-use xilem::{AnyWidgetView, WidgetView};
 
 use crate::lab_panel::lab_bottom_bar;
 use crate::overlays::{
@@ -38,14 +38,26 @@ pub use state::{
 };
 
 pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
-    let grid = grid_sheet_overlay(state);
-    let result = result_sheet_overlay(state);
+    let time = state.presentation.elapsed;
+    let entering = state.active_tab == PitTab::Race
+        && !state.sim.started
+        && !state.sim.replay_open
+        && time < 0.85;
+    let finished = state.active_tab == PitTab::Race
+        && !state.sim.replay_open
+        && state.sim.player().finished
+        && state.sim.feedback.finished_seconds < 1.65;
+    let grid = grid_sheet_overlay(state).filter(|_| !entering);
+    let result = result_sheet_overlay(state).filter(|_| !finished);
     let replay_bar = replay_controls_overlay(state);
-    let dealership_banner = dealership_banner_overlay(state);
-    let pit_wall_open = state.pit_wall_open;
+    let dealership_banner = dealership_banner_overlay(state).filter(|_| time >= 0.45);
+    let callout = (entering || finished).then(|| overlays::session_callout(state, finished));
+    let lift = |delay: f64| 28. * (1. - ((time - delay) / 0.23).clamp(0., 1.)).powi(3);
+    let fraction = state.presentation.open_fraction();
+    let pit_wall_open = state.pit_wall_open || fraction > 0.;
     let is_overlay_rail = state.is_rail_overlay();
     let reserved = if is_overlay_rail && pit_wall_open {
-        PIT_WALL_OVERLAY_WIDTH_PX
+        PIT_WALL_OVERLAY_WIDTH_PX * fraction
     } else {
         0.
     };
@@ -85,7 +97,7 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
                     .cross_axis_alignment(CrossAxisAlignment::Center)
                     .gap(5.px()),
                     |state: &mut AppState| {
-                        state.pit_wall_open = true;
+                        state.set_wall(true);
                     },
                 )
                 .padding(Padding::from_vh(4.px(), 10.px()))
@@ -105,37 +117,50 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
     });
 
     let race_stage = zstack((
-        canvas(move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
-            state.viewport = (size.width, size.height);
-            let mode = match state.active_tab {
-                PitTab::Lab => HudMode::Lab,
-                PitTab::Garage => HudMode::Garage,
-                PitTab::Race => HudMode::Race,
-            };
-            let opts = HudRenderOptions {
-                mode,
-                hide_tach_cluster: state.active_tab == PitTab::Lab && state.lab_open_telemetry,
-                pit_wall_open: state.pit_wall_open,
-                right_inset: if is_overlay_rail && state.pit_wall_open {
-                    crate::state::PIT_WALL_OVERLAY_WIDTH_PX
-                } else {
-                    0.0
-                },
-            };
-            let (font_cx, layout_cx) = ctx.text_contexts();
-            render_hud_overlay_with_options(
-                &mut state.sim,
-                &mut state.resources,
-                font_cx,
-                layout_cx,
-                scene,
-                size,
-                opts,
-            );
-        })
+        canvas(
+            move |state: &mut AppState, ctx, scene: &mut Scene, size: Size| {
+                state.viewport = (size.width, size.height);
+                let mode = match state.active_tab {
+                    PitTab::Lab => HudMode::Lab,
+                    PitTab::Garage => HudMode::Garage,
+                    PitTab::Race => HudMode::Race,
+                };
+                let opts = HudRenderOptions {
+                    mode,
+                    hide_tach_cluster: state.active_tab == PitTab::Lab && state.lab_open_telemetry,
+                    pit_wall_open: state.pit_wall_open,
+                    right_inset: reserved,
+                };
+                let (font_cx, layout_cx) = ctx.text_contexts();
+                render_hud_overlay_with_options(
+                    &mut state.sim,
+                    &mut state.resources,
+                    font_cx,
+                    layout_cx,
+                    scene,
+                    size,
+                    opts,
+                );
+            },
+        )
         .alt_text("Frankenrace 3D Metal viewport & Vello HUD"),
+        callout.map(|view| {
+            sized_box(view)
+                .padding(Padding {
+                    left: 0.px(),
+                    right: reserved.px(),
+                    top: (if finished && !state.sim.ended && state.viewport.0 - reserved < 1100. {
+                        148.
+                    } else {
+                        45.
+                    })
+                    .px(),
+                    bottom: 0.px(),
+                })
+                .alignment(UnitPoint::TOP)
+        }),
         dealership_banner.map(|b| {
-            sized_box(b)
+            sized_box(xilem::view::transformed(b).translate((0., -lift(0.45))))
                 .padding(Padding {
                     left: 16.px(),
                     right: (16. + reserved).px(),
@@ -144,29 +169,59 @@ pub fn app_view(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
                 })
                 .alignment(UnitPoint::TOP)
         }),
+        (active_tab == PitTab::Garage
+            && time >= 0.65
+            && state.viewport.0 - reserved >= 860.
+            && state.viewport.1 >= 750.)
+            .then(|| {
+                sized_box(
+                    xilem::view::transformed(theme::grid_comparison(state))
+                        .translate((0., lift(0.65))),
+                )
+                .padding(Padding {
+                    left: 0.px(),
+                    right: reserved.px(),
+                    top: 0.px(),
+                    bottom: 50.px(),
+                })
+                .alignment(UnitPoint::BOTTOM)
+            }),
         drawer_pill,
-        grid.map(|sheet| sized_box(sheet).padding(inset)),
+        grid.map(|sheet| {
+            sized_box(xilem::view::transformed(sheet).translate((0., lift(0.85)))).padding(inset)
+        }),
         result.map(|sheet| sized_box(sheet).padding(inset)),
         replay_bar.map(|bar| sized_box(bar).padding(inset).alignment(UnitPoint::BOTTOM)),
     ));
 
-    let bottom_bar = state.sim.is_lab_mode().then(|| lab_bottom_bar(state));
+    let bottom_bar = (state.active_tab == PitTab::Lab).then(|| lab_bottom_bar(state));
     let left_stage = flex_col((race_stage.flex(1.0), bottom_bar))
         .cross_axis_alignment(CrossAxisAlignment::Stretch);
 
-    let rail = pit_wall_open.then(|| pit_wall_rail(state));
-
-    // At widths < 1280px, render the Pit Wall as a 340px translucent slide-over overlay
-    // anchored to the right edge so the 3D car camera framing never shifts or gets crushed.
-    let root_layout: Box<AnyWidgetView<AppState>> = if is_overlay_rail {
-        let overlay_rail = rail.map(|r| r.alignment(UnitPoint::RIGHT));
-        Box::new(zstack((left_stage, overlay_rail)))
+    let width = if is_overlay_rail {
+        PIT_WALL_OVERLAY_WIDTH_PX
     } else {
-        Box::new(
-            xilem::view::flex_row((left_stage.flex(1.0), rail))
-                .cross_axis_alignment(CrossAxisAlignment::Stretch),
-        )
+        PIT_WALL_WIDTH_PX
     };
+    let rail = pit_wall_open.then(|| {
+        xilem::view::transformed(pit_wall_rail(state))
+            .translate(((1. - fraction) * width, 0.))
+            .alignment(UnitPoint::RIGHT)
+    });
+    let root_layout = zstack((
+        sized_box(left_stage).padding(Padding {
+            left: 0.px(),
+            right: (if is_overlay_rail {
+                0.
+            } else {
+                fraction * width
+            })
+            .px(),
+            top: 0.px(),
+            bottom: 0.px(),
+        }),
+        rail,
+    ));
 
     fork(
         root_layout,

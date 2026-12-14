@@ -45,6 +45,10 @@ mod desktop {
             let Ok(mut ctrl) = self.control.lock() else {
                 return false;
             };
+            if code == KeyCode::Escape && pressed && !repeat {
+                ctrl.commands.push(KeyCommand::Back);
+                return true;
+            }
             if ctrl.ui_capturing_keys {
                 ctrl.input = Default::default();
                 if pressed && !repeat && code == KeyCode::Enter {

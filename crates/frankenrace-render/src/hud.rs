@@ -418,63 +418,65 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
     let lap_start = sim.cars[player_idx].lap_start_time;
     let best_lap = sim.cars[player_idx].best_lap;
 
+    // Oversized race numbers interlock with the two timing ribbons.
     painter
-        .fill(stripe(Rect::new(20., 20., 277., 103.), 14.), BG_PLATE)
+        .fill(stripe(Rect::new(16., 18., 278., 105.), 17.), BG_PLATE)
         .draw();
     painter
-        .fill(stripe(Rect::new(24., 20., 146., 77.), 10.), ACCENT_LIME)
+        .fill(stripe(Rect::new(20., 16., 151., 80.), 13.), ACCENT_LIME)
         .draw();
     painter
-        .fill(stripe(Rect::new(136., 20., 277., 77.), 10.), LIVERY)
+        .fill(stripe(Rect::new(136., 16., 279., 80.), 13.), LIVERY)
         .draw();
-    draw_race_mark(painter, 229., 31., 15.);
+    draw_race_mark(painter, 226., 25., 19.);
+    for row in 0..3 {
+        for col in 0..4 {
+            if (row + col) % 2 == 0 {
+                let u = 225. + f64::from(col) * 10. - f64::from(row) * 2.;
+                let v = 50. + f64::from(row) * 10.;
+                painter
+                    .fill(
+                        stripe(Rect::new(u, v, u + 12., v + 10.), 2.),
+                        Color::WHITE.with_alpha(0.32),
+                    )
+                    .draw();
+            }
+        }
+    }
     for (x, label, value, total, ink) in [
-        (48., "POS", rank.to_string(), car_count.to_string(), BG_WELL),
+        (33., "POS", rank.to_string(), car_count.to_string(), BG_WELL),
         (
-            159.,
+            145.,
             "LAP",
             lap.to_string(),
             sim.total_laps.to_string(),
             Color::WHITE,
         ),
     ] {
+        let height = if value.len() > 1 { 22. } else { 43. };
+        crate::lettering::lettering(painter, &value, x, 48. - height * 0.5, height, ink);
         draw_text(
             painter,
             font_cx,
             layout_cx,
             label,
-            x,
-            39.,
-            12.,
+            x + 50.,
+            41.,
+            13.,
             FontWeight::BLACK,
             ink,
             TextAlign::Left,
             FontKind::Sans,
-        );
-        draw_text_skewed(
-            painter,
-            font_cx,
-            layout_cx,
-            &value,
-            x - 5.,
-            70.,
-            36.,
-            FontWeight::BLACK,
-            ink,
-            None,
-            TextAlign::Left,
-            FontKind::Display,
-            -6.,
         );
         draw_text(
             painter,
             font_cx,
             layout_cx,
             &format!("/ {total}"),
-            x + 35.,
-            69.,
-            19.,
-            FontWeight::BOLD,
+            x + 46.,
+            68.,
+            18.,
+            FontWeight::BLACK,
             ink,
             TextAlign::Left,
             FontKind::Display,
@@ -547,18 +549,16 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
         TextAlign::Left,
         FontKind::Sans,
     );
-    draw_text(
+    let time = format_time(cur_lap_sec);
+    let units = (time.len() - 2) as f64 * 0.935 + 0.98;
+    let height = (131. / units).min(19.);
+    crate::lettering::lettering(
         painter,
-        font_cx,
-        layout_cx,
-        &format_time(cur_lap_sec),
-        tr_r - 20.,
-        47.,
-        23.,
-        FontWeight::BLACK,
-        TEXT_PRIMARY,
-        TextAlign::Right,
-        FontKind::Mono,
+        &time,
+        tr_r - 15. - units * height,
+        38. - height * 0.5,
+        height,
+        Color::WHITE,
     );
     let session_best = sim
         .cars
@@ -575,22 +575,35 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
     } else {
         TEXT_SECONDARY
     };
-    let (delta, delta_col) = if best_lap.is_finite() && last_lap.is_finite() {
-        let diff = last_lap - best_lap;
-        (
-            format!("{diff:+.2} s"),
-            if diff <= 0.001 {
+    // Hold the actual time gained against the previous best after a record.
+    let (label, delta, delta_col) = match sim.feedback.split {
+        Some((sector, delta)) => (
+            format!("S{sector} vs BEST"),
+            format!("{delta:+.2} s"),
+            if delta <= 0. {
                 TELEM_OPTIMAL
             } else {
-                ACCENT_LIME
+                TELEM_REDLINE
             },
-        )
-    } else {
-        ("±--.-- s".to_string(), TEXT_MUTED)
+        ),
+        None => (
+            "SPLIT vs BEST".to_string(),
+            "−GAIN +LOSS".to_string(),
+            TEXT_MUTED,
+        ),
     };
     for (y, label, value, color) in [
-        (76., "BEST LAP", format_time(best_lap), best_col),
-        (95., "DELTA vs BEST", delta, delta_col),
+        (
+            76.,
+            "BEST LAP",
+            if best_lap.is_finite() {
+                format_time(best_lap)
+            } else {
+                "SET LAP 1".to_string()
+            },
+            best_col,
+        ),
+        (96., label.as_str(), delta, delta_col),
     ] {
         draw_text(
             painter,
@@ -599,7 +612,7 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
             label,
             tr_r - 212.,
             y,
-            11.,
+            12.,
             FontWeight::BOLD,
             TEXT_SECONDARY,
             TextAlign::Left,
@@ -612,7 +625,11 @@ fn draw_race_broadcast_corners<S: PaintSink + ?Sized>(
             &value,
             tr_r - 28.,
             y,
-            15.,
+            if y == 96. && sim.feedback.split.is_none() {
+                12.
+            } else {
+                15.
+            },
             FontWeight::BOLD,
             color,
             TextAlign::Right,
@@ -754,8 +771,8 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
     vh: f64,
     lab_mode: bool,
 ) {
-    let map_w = 184.0;
-    let map_h = 145.0;
+    let map_w = if vh < 660. { 142. } else { 184. };
+    let map_h = if vh < 660. { 118. } else { 145. };
     let map_x = 20.0;
     let map_y = if lab_mode {
         vh - map_h - 14.0
@@ -763,6 +780,21 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
         vh - map_h - 42.0
     };
 
+    // Separate the route from the asphalt and painted kerbs on bright tracks.
+    painter
+        .fill(
+            stripe(
+                Rect::new(
+                    map_x - 4.,
+                    map_y - 4.,
+                    map_x + map_w + 5.,
+                    map_y + map_h + 4.,
+                ),
+                16.,
+            ),
+            BG_WELL.with_alpha(0.86),
+        )
+        .draw();
     let (full_path, m_scale, m_off_x, m_off_y) = route_outline(
         sim,
         Rect::new(
@@ -779,9 +811,38 @@ fn draw_frameless_track_map<S: PaintSink + ?Sized>(
         .stroke(&full_path, &Stroke::new(8.0), BG_WELL)
         .draw();
     painter
-        .stroke(&full_path, &Stroke::new(3.8), Color::WHITE)
+        .stroke(&full_path, &Stroke::new(4.5), Color::WHITE)
         .draw();
 
+    // Highlight the active sector using the actual checkpoint stations.
+    if !lab_mode
+        && sim.phase == RacePhase::Racing
+        && sim.track.pts_x.len() == frankenrace_sim::TRACK_N
+    {
+        let next = sim.player().next_cp.rem_euclid(SECTOR_COUNT as i32) as usize;
+        let begin = frankenrace_sim::CP_INDICES[(next + SECTOR_COUNT - 1) % SECTOR_COUNT] as usize;
+        let end = if next == 0 {
+            frankenrace_sim::TRACK_N
+        } else {
+            frankenrace_sim::CP_INDICES[next] as usize
+        };
+        let mut section = BezPath::new();
+        for station in begin..=end {
+            let i = station % frankenrace_sim::TRACK_N;
+            let pt = (
+                sim.track.pts_x[i] * m_scale + m_off_x,
+                sim.track.pts_y[i] * m_scale + m_off_y,
+            );
+            if station == begin {
+                section.move_to(pt);
+            } else {
+                section.line_to(pt);
+            }
+        }
+        painter
+            .stroke(section, &Stroke::new(5.), ACCENT_LIME)
+            .draw();
+    }
     // Subtle corner/sector tick marks along track sample points
     let n_pts = sim.track.pts_x.len();
     if n_pts >= 24 {
@@ -1317,8 +1378,8 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     vh: f64,
     lab_mode: bool,
 ) {
-    // Machined Asymmetric Instrument Cluster (308x134 standard; 286x124 compact on <760px viewports).
-    let sc: f64 = if vw < 760.0 { 286.0 / 308.0 } else { 1.0 };
+    // The instrument deck scales to leave the car visible beside a narrow Pit Wall.
+    let sc = (vw / 890.).clamp(0.68, 1.);
     let sc_f: f32 = sc as f32;
     let cl_w = (308.0 * sc).round();
     let cl_h = (134.0 * sc).round();
@@ -1329,11 +1390,10 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         vh - cl_h - 49.0
     };
 
-    // Option A: Left-Dock Satellite Steering Pod (88x134 docked 6px left of Brake bar)
+    // Keep the steering pod beside the map throughout the drawer animation.
     let pod_w = (88.0 * sc).round();
-    let pod_gap = (6.0 * sc).round();
-    let pod_x = cl_x - pod_gap - pod_w;
-    if pod_x >= 8.0 {
+    let pod_x = if vh < 660. { 178. } else { 220. };
+    if pod_x + pod_w < vw * 0.35 {
         draw_steering_pod(
             painter,
             font_cx,
@@ -1348,65 +1408,107 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         );
     }
 
+    let div_x = cl_x + 190. * sc;
     draw_chamfered_plate(
         painter,
-        cl_x,
+        div_x + 4. * sc,
         cl_y,
-        cl_w,
+        cl_w - 194. * sc,
         cl_h,
-        11.0 * sc,
+        10. * sc,
         BG_PLATE,
-        Color::from_rgba8(255, 255, 255, 48),
-        Color::from_rgba8(0, 0, 0, 235),
+        BORDER_HAIRLINE,
+        BG_WELL,
         true,
     );
 
-    let div_x = cl_x + 190.0 * sc;
+    let rpm = player.dynamics.rpm;
+    let revs = (rpm / player_gear.redline_rpm.max(2000.)).clamp(0., 1.);
+    let near_shift = revs >= 0.82
+        && !player.dynamics.reverse_selected
+        && player.dynamics.gear > 0
+        && player.dynamics.gear < player_gear.gear_count
+        && player_gear.cvt.is_none()
+        && player_gear.hybrid.is_none();
+    let x = |n: f64| cl_x + n * sc;
+    let y = |n: f64| cl_y + n * sc;
+    let hub = Point::new(x(94.), y(35.));
+    let rim = |r: f64, t: f64| {
+        let a = (0.83 + 1.34 * t) * PI;
+        Point::new(hub.x + r * sc * a.cos(), hub.y + r * sc * a.sin())
+    };
+    painter.fill(Circle::new(hub, 94. * sc), BG_PLATE).draw();
+    // Break the sweep into the same slanted flashes as the timing ribbon.
+    for i in 0..3 {
+        let a = x(5. + f64::from(i) * 11.);
+        painter
+            .fill(
+                stripe(Rect::new(a, y(130.), a + 15. * sc, y(136.)), 7. * sc),
+                LIVERY,
+            )
+            .draw();
+    }
     painter
         .stroke(
-            Line::new((div_x, cl_y + 10.), (div_x, cl_y + cl_h - 10.)),
-            &Stroke::new(1.),
+            Circle::new(hub, 93. * sc),
+            &Stroke::new(2. * sc),
             BORDER_HAIRLINE,
         )
         .draw();
-    let rpm = player.dynamics.rpm;
-    let revs = (rpm / player_gear.redline_rpm.max(2000.)).clamp(0., 1.);
-    let near_shift = revs >= 0.88;
-    // Normalise the sweep against this vehicle's redline, including high-revving bikes.
-    for i in 0..24 {
-        let x = cl_x + (13. + f64::from(i) * 7.) * sc;
-        let top = cl_y + (16. + f64::from(8 - i.min(8)) * 0.8) * sc;
-        let lit = revs * 24. > f64::from(i);
-        let color = match (lit, i >= 21) {
+    painter
+        .fill(
+            stripe(Rect::new(x(4.), y(83.), x(187.), y(134.)), 10. * sc),
+            BG_WELL,
+        )
+        .draw();
+    // Redline and tick positions follow the selected engine, including motorcycles.
+    for i in 0..=60 {
+        let f = f64::from(i) / 60.;
+        let color = match (revs >= f && revs > 0., f >= 0.85) {
             (true, true) => TELEM_REDLINE,
             (true, false) => ACCENT_LIME,
-            (false, true) => Color::from_rgb8(134, 41, 67),
+            (false, true) => Color::from_rgb8(176, 42, 64),
             (false, false) => BORDER_HAIRLINE,
         };
+        let tick = if i % 5 == 0 { 74. } else { 80. };
         painter
-            .fill(
-                stripe(Rect::new(x, top, x + 9. * sc, cl_y + 30. * sc), 3.8 * sc),
+            .stroke(
+                Line::new(rim(tick, f), rim(89., f)),
+                &Stroke::new(4.3 * sc),
                 color,
             )
             .draw();
     }
-    let x = |n: f64| cl_x + n * sc;
-    let y = |n: f64| cl_y + n * sc;
-    for (pos, mark) in [(13., "RPM"), (85., "50%"), (153., "100%")] {
+    // Keep the end labels clear of the speed unit and shift indicator.
+    let step = (player_gear.redline_rpm / 4_000.).round().max(1.) * 1000.;
+    for i in 1..=6 {
+        let f = f64::from(i) * step / player_gear.redline_rpm.max(2000.);
+        if f >= 0.90 {
+            break;
+        }
+        let pt = rim(65., f);
+        let mark = (step * f64::from(i) / 1000.) as i32;
         draw_text(
             painter,
             font_cx,
             layout_cx,
-            mark,
-            x(pos),
-            y(13.),
-            9. * sc_f,
+            &mark.to_string(),
+            pt.x,
+            pt.y + 4. * sc,
+            10.5 * sc_f,
             FontWeight::BOLD,
             TEXT_SECONDARY,
-            TextAlign::Left,
+            TextAlign::Center,
             FontKind::Mono,
         );
     }
+    painter
+        .stroke(
+            Line::new(rim(72., revs), rim(94., revs)),
+            &Stroke::new(3.3 * sc),
+            Color::WHITE,
+        )
+        .draw();
     let gear_bg = if near_shift {
         TELEM_REDLINE
     } else {
@@ -1415,7 +1517,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
     let gear_fg = if near_shift { Color::WHITE } else { BG_WELL };
     painter
         .fill(
-            stripe(Rect::new(x(11.), y(37.), x(66.), y(92.)), 9. * sc),
+            stripe(Rect::new(x(72.), y(-18.), x(116.), y(13.)), 9. * sc),
             gear_bg,
         )
         .draw();
@@ -1435,9 +1537,9 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         font_cx,
         layout_cx,
         &gear_str,
-        x(39.),
-        y(78.),
-        39. * sc_f,
+        x(94.),
+        y(7.),
+        28. * sc_f,
         FontWeight::BLACK,
         gear_fg,
         None,
@@ -1445,45 +1547,50 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         FontKind::Display,
         -5.,
     );
-    draw_text_skewed(
+    let speed = kmh.max(0).to_string();
+    let height = if speed.len() > 3 { 28. } else { 37. };
+    // Reserve three tabular places. The tens and ones columns never move.
+    crate::lettering::lettering(
         painter,
-        font_cx,
-        layout_cx,
-        &kmh.to_string(),
-        x(144.),
-        y(89.),
-        49. * sc_f,
-        FontWeight::BLACK,
+        &speed,
+        x(146. - 0.935 * speed.len() as f64 * height),
+        y(56. - height),
+        height * sc,
         Color::WHITE,
-        None,
-        TextAlign::Right,
-        FontKind::Display,
-        -4.,
     );
     draw_text(
         painter,
         font_cx,
         layout_cx,
         "km/h",
-        x(181.),
-        y(88.),
+        x(54.),
+        y(74.),
         12. * sc_f,
         FontWeight::BOLD,
-        TEXT_SECONDARY,
-        TextAlign::Right,
+        TEXT_PRIMARY,
+        TextAlign::Center,
         FontKind::Sans,
     );
+    let reading = if near_shift {
+        "SHIFT ▲".into()
+    } else {
+        format!("{rpm:.0} RPM")
+    };
     draw_text(
         painter,
         font_cx,
         layout_cx,
-        &format!("{rpm:.0} RPM"),
-        x(179.),
-        y(44.),
+        &reading,
+        x(121.),
+        y(74.),
         11. * sc_f,
         FontWeight::BOLD,
-        TEXT_SECONDARY,
-        TextAlign::Right,
+        if near_shift {
+            TELEM_REDLINE
+        } else {
+            TEXT_SECONDARY
+        },
+        TextAlign::Center,
         FontKind::Mono,
     );
     for (row, label, level, color) in [
@@ -1503,7 +1610,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
             TextAlign::Left,
             FontKind::Sans,
         );
-        let meter = Rect::new(x(79.), y(row - 9.), x(179.), y(row));
+        let meter = Rect::new(x(79.), y(row - 9.), x(171.), y(row));
         painter.fill(meter, BORDER_HAIRLINE).draw();
         painter
             .stroke(meter, &Stroke::new(1.), color.with_alpha(0.9))
@@ -1525,7 +1632,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
 
     // --- 4. Right Bay: Enthusia VGS 4-Corner Chassis + Calibrated G-Bullseye + Stencil Assist Lenses ---
     let d = &player.dynamics;
-    let rx = div_x + 7.0 * sc;
+    let rx = div_x + 8.0 * sc;
     let ry = cl_y + 18.0 * sc;
     for (cx, label) in [(22., "TIRES"), (76., "G-FORCE")] {
         draw_text(
@@ -1543,7 +1650,7 @@ fn draw_unified_cluster<S: PaintSink + ?Sized>(
         );
     }
     // Subtle chassis axle & spine linkage connecting the 4 corners
-    let strut_col = Color::from_rgb8(0x28, 0x2e, 0x3a);
+    let strut_col = TEXT_MUTED;
     let axle_cx = rx + 22.0 * sc;
     let front_ay = ry + 14.5 * sc;
     let rear_ay = ry + 47.5 * sc;
@@ -1865,69 +1972,104 @@ pub fn draw_hud<S: PaintSink + ?Sized>(
                 sim.phase == RacePhase::Countdown,
             );
 
-            // Race alerts (lap banner / wrong-way warning)
             if sim.phase == RacePhase::Racing {
-                if sim.banner_timer > 0.0 {
-                    let a = (sim.banner_timer.clamp(0.0, 1.0) * 255.0) as u8;
+                let feedback = &sim.feedback;
+                if feedback.gain_seconds > 0. && feedback.gain != 0 {
+                    let gain = feedback.gain;
+                    let color = if gain > 0 {
+                        TELEM_OPTIMAL
+                    } else {
+                        TELEM_REDLINE
+                    };
+                    painter
+                        .fill(stripe(Rect::new(20., 115., 133., 139.), 6.), BG_PLATE)
+                        .draw();
+                    draw_text(
+                        painter,
+                        font_cx,
+                        layout_cx,
+                        &format!("{gain:+} PLACE{}", if gain.abs() > 1 { "S" } else { "" }),
+                        32.,
+                        132.,
+                        13.,
+                        FontWeight::BLACK,
+                        color,
+                        TextAlign::Left,
+                        FontKind::Display,
+                    );
+                }
+                for (i, occupied) in frankenrace_sim::race_feedback::alongside(&player, &sim.cars)
+                    .iter()
+                    .enumerate()
+                {
+                    if *occupied {
+                        let side = if i == 0 { 1. } else { -1. };
+                        let x = if i == 0 { 12. } else { hud_vw - 12. };
+                        let cy = vh * 0.52;
+                        let mut arrow = BezPath::new();
+                        arrow.move_to((x, cy));
+                        arrow.line_to((x + side * 18., cy - 21.));
+                        arrow.line_to((x + side * 18., cy + 21.));
+                        arrow.close_path();
+                        painter.fill(&arrow, ACCENT_LIME).draw();
+                        painter.stroke(&arrow, &Stroke::new(2.), BG_WELL).draw();
+                    }
+                }
+                let notice = if sim.wrong_way_timer > 0.25 {
+                    Some(("WRONG WAY", "Turn around to rejoin", TELEM_REDLINE))
+                } else if let Some((ruling, _)) = &feedback.denial {
+                    Some(("GATE DENIED", ruling.as_str(), TELEM_REDLINE))
+                } else if feedback.worn {
+                    Some(("TIRES WORN", "Box for fresh tires", TELEM_REDLINE))
+                } else if sim.banner_timer > 0. {
+                    Some((
+                        sim.banner_text.as_str(),
+                        sim.banner_sub.as_str(),
+                        if sim.banner_text == "PERSONAL BEST" {
+                            TELEM_PURPLE
+                        } else {
+                            ACCENT_LIME
+                        },
+                    ))
+                } else {
+                    None
+                };
+                if let Some((title, detail, color)) = notice {
+                    let cx = hud_vw * 0.5;
+                    let y = if hud_vw >= 940. { 25. } else { 148. };
+                    painter
+                        .fill(
+                            stripe(Rect::new(cx - 181., y, cx + 181., y + 59.), 13.),
+                            BG_PLATE,
+                        )
+                        .draw();
                     draw_text_skewed(
                         painter,
                         font_cx,
                         layout_cx,
-                        &sim.banner_text,
-                        hud_vw * 0.5,
-                        149.0,
-                        32.0,
+                        title,
+                        cx,
+                        y + 27.,
+                        25.,
                         FontWeight::BLACK,
-                        Color::from_rgba8(218, 255, 54, a),
-                        Some(Color::from_rgba8(0, 0, 0, a)),
+                        color,
+                        None,
                         TextAlign::Center,
                         FontKind::Display,
-                        -8.0,
+                        -7.,
                     );
                     draw_text(
                         painter,
                         font_cx,
                         layout_cx,
-                        &sim.banner_sub,
-                        hud_vw * 0.5,
-                        172.0,
-                        13.5,
+                        detail,
+                        cx,
+                        y + 47.,
+                        13.,
                         FontWeight::BOLD,
-                        Color::from_rgba8(0xf0, 0xf2, 0xf5, a),
+                        TEXT_PRIMARY,
                         TextAlign::Center,
-                        FontKind::Mono,
-                    );
-                }
-                if sim.wrong_way_timer > 0.25 {
-                    let pulse = (0.65 + 0.35 * (sim.race_time * 15.0).sin()) as f32;
-                    let ax = hud_vw * 0.5 - 104.0;
-                    let ay = 184.0;
-                    draw_chamfered_plate(
-                        painter,
-                        ax,
-                        ay,
-                        208.0,
-                        38.0,
-                        8.0,
-                        Color::from_rgba8(230, 46, 58, (235.0 * pulse) as u8),
-                        ACCENT_XENON,
-                        Color::BLACK,
-                        true,
-                    );
-                    draw_text_skewed(
-                        painter,
-                        font_cx,
-                        layout_cx,
-                        "! WRONG WAY !",
-                        hud_vw * 0.5,
-                        ay + 27.0,
-                        20.0,
-                        FontWeight::BLACK,
-                        Color::WHITE,
-                        Some(Color::BLACK),
-                        TextAlign::Center,
-                        FontKind::Display,
-                        -8.0,
+                        FontKind::Sans,
                     );
                 }
             }

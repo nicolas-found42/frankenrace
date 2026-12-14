@@ -20,6 +20,7 @@ pub const LAB_DOCK_HEIGHT_PX: f64 = 60.0;
 pub enum KeyCommand {
     ToggleMute,
     ToggleHud,
+    Back,
     CallPit,
     Restart,
     StartGrid,
@@ -317,7 +318,37 @@ fn decode_jpg_brush(path: &Path) -> Option<ImageBrush> {
     Some(ImageBrush::new(data))
 }
 
+/// Drive transitions with simulation frame time so headless replays are repeatable.
+pub struct Presentation {
+    pub drawer: f64,
+    pub station: f64,
+    pub elapsed: f64,
+    pub previous: PitTab,
+}
+
+impl Presentation {
+    fn advance(&mut self, dt: f64, open: bool, tab: PitTab) {
+        let step = dt / 0.24;
+        self.drawer = (self.drawer + if open { step } else { -step }).clamp(0., 1.);
+        let target = match tab {
+            PitTab::Lab => 0.,
+            PitTab::Garage => 1.,
+            PitTab::Race => 2.,
+        };
+        self.station += (target - self.station) * (1. - (-24. * dt).exp());
+        if (self.station - target).abs() < 0.001 {
+            self.station = target;
+        }
+        self.elapsed += dt;
+    }
+
+    pub fn open_fraction(&self) -> f64 {
+        self.drawer * self.drawer * (3. - 2. * self.drawer)
+    }
+}
+
 pub struct AppState {
+    pub presentation: Presentation,
     pub sim: WeekendSim,
     pub resources: RenderResources,
     pub visual3d: Visual3dTracker,
@@ -377,6 +408,12 @@ impl AppState {
             viewport: (1000.0, 680.0),
             window_width: 1360.0,
             active_tab,
+            presentation: Presentation {
+                drawer: 1.,
+                station: if headless { 2. } else { 0. },
+                elapsed: 1.,
+                previous: PitTab::Lab,
+            },
             last_wet_invocations: 0,
             track_city_filter: CityFilter::All,
             garage_slot: 0,
@@ -424,6 +461,17 @@ impl AppState {
     }
 
     pub fn switch_tab(&mut self, tab: PitTab) {
+        if self.active_tab != tab {
+            self.sim.audio.play_selection();
+        }
+        self.change_tab(tab);
+    }
+
+    fn change_tab(&mut self, tab: PitTab) {
+        if self.active_tab != tab {
+            self.presentation.previous = self.active_tab;
+            self.presentation.elapsed = 0.;
+        }
         self.active_tab = tab;
         self.visual3d.snap_interpolation();
         match tab {
@@ -441,6 +489,31 @@ impl AppState {
                 }
             }
             PitTab::Garage => {}
+        }
+    }
+
+    pub fn back_target(&self) -> Option<PitTab> {
+        if self.active_tab == PitTab::Race && self.sim.started {
+            return None;
+        }
+        Some(if self.presentation.previous == self.active_tab {
+            PitTab::Race
+        } else {
+            self.presentation.previous
+        })
+    }
+
+    pub fn back(&mut self) {
+        if let Some(tab) = self.back_target() {
+            self.sim.audio.play_panel(false);
+            self.change_tab(tab);
+        }
+    }
+
+    pub fn set_wall(&mut self, open: bool) {
+        if self.pit_wall_open != open {
+            self.sim.audio.play_panel(open);
+            self.pit_wall_open = open;
         }
     }
 
@@ -583,6 +656,7 @@ impl AppState {
 
         for cmd in pending {
             match cmd {
+                KeyCommand::Back => self.back(),
                 KeyCommand::ToggleHud => self.sim.show_hud = !self.sim.show_hud,
                 KeyCommand::ToggleMute => {
                     self.sim.audio.toggle_mute();
@@ -613,7 +687,7 @@ impl AppState {
                     }
                 }
                 KeyCommand::TogglePitWall => {
-                    self.pit_wall_open = !self.pit_wall_open;
+                    self.set_wall(!self.pit_wall_open);
                 }
                 KeyCommand::CycleCamera => {
                     self.visual3d.camera_mode = self.visual3d.camera_mode.next_driving();
@@ -665,6 +739,8 @@ impl AppState {
             }
         }
 
+        self.presentation
+            .advance(dt, self.pit_wall_open, self.active_tab);
         let (vw, vh) = self.viewport;
         let view_w = vw.max(320.0);
         let view_h = vh.max(240.0);
@@ -772,23 +848,17 @@ impl AppState {
         self.frame_counter = self.frame_counter.wrapping_add(1);
 
         // Publish immutable 3D render snapshot for shared-device `FrankenraceRenderer`
-        let stage_frac = if !self.pit_wall_open {
-            [0.0, 1.0]
-        } else if self.is_rail_overlay() {
-            // Center a stationary showroom car in the uncovered area. Keep the driving
-            // camera stable when the player opens the drawer during a race.
-            if self.active_tab == PitTab::Garage {
-                [
-                    0.,
-                    ((vw - PIT_WALL_OVERLAY_WIDTH_PX) / vw.max(1.)).clamp(0.4, 1.) as f32,
-                ]
-            } else {
-                [0., 1.]
-            }
+        let fraction = self.presentation.open_fraction();
+        // Keep the car in the visible stage, including at the minimum window width.
+        let wall = if self.is_rail_overlay() {
+            PIT_WALL_OVERLAY_WIDTH_PX
         } else {
-            let total = (vw + PIT_WALL_WIDTH_PX).max(640.0);
-            [0.0, (vw / total).clamp(0.4, 0.92) as f32]
+            PIT_WALL_WIDTH_PX
         };
+        let stage_frac = [
+            0.,
+            (1. - fraction * wall / self.window_width.max(640.)).clamp(0.4, 1.) as f32,
+        ];
         let showroom_slot = if self.active_tab == PitTab::Garage {
             Some(self.garage_slot)
         } else {
@@ -911,6 +981,45 @@ impl AppState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reversing_drawer_motion_preserves_progress() {
+        let mut motion = Presentation {
+            drawer: 0.,
+            station: 0.,
+            elapsed: 0.,
+            previous: PitTab::Lab,
+        };
+        motion.advance(0.06, true, PitTab::Garage);
+        let quarter = motion.open_fraction();
+        assert!(quarter > 0. && quarter < 0.5);
+        motion.advance(0.06, true, PitTab::Garage);
+        assert_eq!(motion.open_fraction(), 0.5);
+        motion.advance(0.06, false, PitTab::Lab);
+        assert_eq!(motion.open_fraction(), quarter);
+        motion.advance(2., false, PitTab::Lab);
+        assert_eq!(motion.open_fraction(), 0.);
+        assert_eq!(motion.station, 0.);
+    }
+
+    #[test]
+    fn back_preserves_the_active_session_and_lab_resets_timing() {
+        let mut state = AppState::new(true, Default::default()).expect("AppState");
+        state.sim.start_from_grid();
+        state.sim.feedback.split = Some((2, 0.8));
+        state.switch_tab(PitTab::Garage);
+        state.back();
+        assert_eq!(state.active_tab, PitTab::Race);
+        state.back();
+        assert_eq!(state.active_tab, PitTab::Race);
+        assert!(state.sim.started);
+        assert_eq!(state.sim.feedback.split, Some((2, 0.8)));
+        state.switch_tab(PitTab::Lab);
+        assert_eq!(state.sim.feedback.split, None);
+        state.switch_tab(PitTab::Garage);
+        state.back();
+        assert_eq!(state.active_tab, PitTab::Lab);
+    }
 
     #[test]
     fn garage_tab_captures_keyboard_during_live_race() {

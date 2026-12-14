@@ -65,6 +65,22 @@ impl AudioEngine {
         }
     }
 
+    pub fn play_selection(&self) {
+        ffi::zig_synth_tone(780., 0.048, 0, 0., 0.095);
+    }
+
+    pub fn play_panel(&self, opening: bool) {
+        let (first, second) = if opening { (523., 784.) } else { (659., 392.) };
+        ffi::zig_synth_tone(first, 0.075, 0, 0., 0.105);
+        ffi::zig_synth_tone(second, 0.105, 0, 0.052, 0.105);
+    }
+
+    pub fn play_warning(&self) {
+        for delay in [0., 0.17] {
+            ffi::zig_synth_tone(1175., 0.115, 1, delay, 0.22);
+        }
+    }
+
     pub fn play_lap_chime(&self) {
         ffi::zig_synth_tone(587.33, 0.14, 1, 0.0, 0.22);
         ffi::zig_synth_tone(880.0, 0.26, 1, 0.11, 0.24);

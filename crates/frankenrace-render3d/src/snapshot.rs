@@ -561,13 +561,23 @@ impl Visual3dTracker {
         let mut cars = Vec::with_capacity(sim.cars.len());
         let mut player_index = 0;
 
+        // The Lab can have only the player on track. Borrow that position for an
+        // absent entrant's preview without changing the live car or the lineup.
+        let preview = showroom_slot
+            .and_then(|slot| frankenrace_sim::ROSTER.get(slot).copied())
+            .filter(|name| !sim.cars.iter().any(|car| car.name == *name));
         for (idx, car) in sim.cars.iter().enumerate() {
             if car.is_player {
                 player_index = idx;
             }
-            let spec = sim.car_model_for(car.name);
-            let gear = sim.effective_running_gear(car.name);
-            let slot = frankenrace_sim::roster_slot(car.name).min(3);
+            let driver = if car.is_player {
+                preview.unwrap_or(car.name)
+            } else {
+                car.name
+            };
+            let spec = sim.car_model_for(driver);
+            let gear = sim.effective_running_gear(driver);
+            let slot = frankenrace_sim::roster_slot(driver).min(3);
 
             let can_interp = self.has_prev_state
                 && self.prev_cars.len() == sim.cars.len()
@@ -708,7 +718,7 @@ impl Visual3dTracker {
             };
 
             cars.push(CarSnapshot3d {
-                name: car.name,
+                name: driver,
                 model_id: spec.id.clone(),
                 vehicle_class: spec.vehicle_class.clone(),
                 is_player: car.is_player,
@@ -921,6 +931,25 @@ pub fn shared_stage_3d() -> SharedStage3d {
 mod tests {
     use super::*;
     use glam::Vec4;
+
+    #[test]
+    fn garage_previews_absent_rivals_without_replacing_the_lab_player() {
+        let mut sim = WeekendSim::new(true).expect("sim");
+        sim.enter_lab_mode();
+        let mut tracker = Visual3dTracker::new();
+        let initial = sim.car_model_for("YOU").id.clone();
+        for (slot, name) in frankenrace_sim::ROSTER.iter().enumerate() {
+            tracker.slot_paint_index[slot] = slot + 1;
+            let snap = tracker.build_snapshot(&sim, 0., [0., 1.], Some(slot));
+            let subject = &snap.cars[snap.showroom_car_index];
+            assert_eq!(subject.name, *name);
+            assert_eq!(subject.model_id, sim.car_model_for(name).id);
+            assert_eq!(subject.paint_index, slot + 1);
+        }
+        let snap = tracker.build_snapshot(&sim, 0., [0., 1.], None);
+        assert_eq!(snap.cars[snap.player_index].model_id, initial);
+        assert_eq!(sim.player().name, "YOU");
+    }
 
     #[test]
     fn coordinate_basis_matches_sim_heading_dive_and_roll_conventions() {
