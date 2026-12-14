@@ -78,6 +78,33 @@ class TestForza(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "geometry"):
                 verify_model(path)
 
+    def test_brake_fit_separates_the_extra_interval_from_the_complete_stop(self):
+        base = {
+            "targets": [0.0] * 4 + [40.0, 110.0],
+            "efficiency": 0.8,
+            "clutch": 0.7,
+            "fields": dict(
+                drag_area_m2=1.0, tire_mu=1.0, lateral_mu=1.0, service_brake_mu=1.0
+            ),
+        }
+        # Both distances are 4 m too long. The upper-speed interval is correct.
+        errors = dict(
+            t60=1.0,
+            trap_mps=1.0,
+            top_mps=1.0,
+            g60=1.0,
+            stop60_m=44 / 40,
+            stop100_m=114 / 110,
+        )
+        row = copy.deepcopy(base)
+        corrections(row, base, errors)
+        self.assertGreater(row["fields"]["service_brake_mu"], 1.1)
+        self.assertLess(row["high_speed_brake_mu"], 1.0)
+        self.assertAlmostEqual(row["high_speed_brake_mu"], 1 / 1.1**0.1)
+        base["targets"][5] = 40.0
+        with self.assertRaisesRegex(ValueError, "strictly increasing"):
+            corrections(row, base, errors)
+
     def test_bounded_fit_preserves_gears_and_ignores_held_out_metrics(self):
         base = {
             "efficiency": 0.8,

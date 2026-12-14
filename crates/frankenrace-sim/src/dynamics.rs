@@ -440,6 +440,13 @@ fn step_chassis_with_trace(
     let v = -sin * road_vx + cos * road_vy;
     let (steer_sin, steer_cos) = steer.sin_cos();
     let speed = u.hypot(v);
+    let brake_mu = spec.service_brake_mu.unwrap_or(spec.tire_mu);
+    let service_grip = spec
+        .forza
+        .and_then(|f| f.high_speed_brake_mu)
+        .map_or(brake_mu, |high| {
+            crate::forza::service_grip(brake_mu, high, speed)
+        });
     let rear_steer = spec
         .rear_steering
         .map_or(0.0, |law| law.rear_angle_rad(steer, spec.steering_lock_rad, speed));
@@ -558,7 +565,7 @@ fn step_chassis_with_trace(
             && pedals.brake > 0.0
             && pedals.brake >= limiter_brake
         {
-            spec.service_brake_mu.unwrap_or(spec.tire_mu) * road.grip
+            service_grip * road.grip
         } else {
             longitudinal_mu
         };
@@ -914,7 +921,7 @@ fn step_chassis_with_trace(
             wheel_long_mu[i] = spec.tire_mu * corner_grip;
             wheel_lat_mu[i] = spec.lateral_mu.unwrap_or(spec.tire_mu) * corner_grip;
             wheel_service_mu[i] = if service_braking_active && !c.on_grass {
-                spec.service_brake_mu.unwrap_or(spec.tire_mu) * corner_grip
+                service_grip * corner_grip
             } else {
                 wheel_long_mu[i]
             };
@@ -929,7 +936,7 @@ fn step_chassis_with_trace(
             1.0
         };
         let s_mu = if service_braking_active && !road.on_grass {
-            spec.service_brake_mu.unwrap_or(spec.tire_mu) * uniform_surface_grip * hydro_scale
+            service_grip * uniform_surface_grip * hydro_scale
         } else {
             longitudinal_mu * hydro_scale
         };

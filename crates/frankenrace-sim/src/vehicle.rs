@@ -885,6 +885,7 @@ impl RunningGear {
                 steer_rate: Some(stock.steer_rate),
                 steering: Some(stock.steering),
                 clutch: stock.clutch,
+                high_speed_brake_mu: stock.high_speed_brake_mu,
                 launch_rpm: Some(stock.launch_rpm),
                 torque_end_rpm: local
                     .torque_curve

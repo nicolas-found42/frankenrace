@@ -30,11 +30,29 @@ def corrections(row, base, errors):
     # to compound grip. Keep both within a narrow range of the initial setup.
     row["clutch"] = min(1.0, max(0.5, row["clutch"] * errors["t60"] ** 2.4))
     adjust(fields, ref, "tire_mu", errors["t60"] ** 0.72, 0.15)
-    adjust(fields, ref, "service_brake_mu", errors["stop60_m"] ** 1.05, 0.18)
+    if "stop100_m" in errors:
+        # The longer stop includes the shorter interval. Compare the extra
+        # distance separately to avoid applying a low-speed error twice.
+        d60, d100 = base["targets"][4:6]
+        if not 0 < d60 < d100:
+            raise ValueError("Expected strictly increasing stop distances")
+        ratio = (errors["stop100_m"] * d100 - errors["stop60_m"] * d60) / (d100 - d60)
+        if not math.isfinite(ratio) or ratio <= 0:
+            raise ValueError("Invalid high-speed braking interval")
+        low = errors["stop60_m"]
+        # Smooth blending couples both intervals. Compensate for overlap.
+        initial = ref["service_brake_mu"]
+        high = row.get("high_speed_brake_mu", initial)
+        row["high_speed_brake_mu"] = min(
+            1.35 * initial, max(0.65 * initial, high * ratio**1.1 / low**0.1)
+        )
+        adjust(fields, ref, "service_brake_mu", low**1.2 / ratio**0.2, 0.68)
+    else:
+        adjust(fields, ref, "service_brake_mu", errors["stop60_m"] ** 1.05, 0.18)
     adjust(fields, ref, "lateral_mu", errors["g60"] ** -0.9, 0.15)
 
 
-def fit(pack, binary, work, passes):
+def fit(pack, binary, work, passes, single_brake=False):
     original = copy.deepcopy(pack["profiles"])
     best = {}
     for iteration in range(passes + 1):
@@ -55,17 +73,21 @@ def fit(pack, binary, work, passes):
             errors.setdefault(key, {})[r["metric"]] = ratio
         for key, row in pack["profiles"].items():
             e = errors[key]
+            if single_brake:
+                e.pop("stop100_m", None)
             if not all(e.values()):
                 if key not in best:
                     raise ValueError(f"Missing baseline results for {key}")
                 pack["profiles"][key] = copy.deepcopy(best[key][1])
                 continue
             # Retain the best measured combination per car. Leave quarter-mile
-            # time, 100 mph acceleration/braking and 120 mph cornering out of the loss.
+            # time, 100 mph acceleration and 120 mph cornering out of the loss.
             loss = sum(
                 math.log(e[k]) ** 2
                 for k in ("t60", "trap_mps", "top_mps", "stop60_m", "g60")
             )
+            if "stop100_m" in e:
+                loss += math.log(e["stop100_m"]) ** 2
             if key not in best or loss < best[key][0]:
                 best[key] = loss, copy.deepcopy(row)
             if iteration < passes:
@@ -81,6 +103,11 @@ def main():
         "--binary", type=Path, default=Path("target/release/examples/forza_compare")
     )
     parser.add_argument("--passes", type=int, default=6)
+    parser.add_argument(
+        "--single-brake",
+        action="store_true",
+        help="Hold out 100 mph braking and fit one coefficient per car",
+    )
     args = parser.parse_args()
     path = args.assets / "forza-4.json"
     pack = json.loads(path.read_text())
@@ -90,7 +117,7 @@ def main():
         (Path(tmp) / "cars").symlink_to(
             (args.assets / "cars").resolve(), target_is_directory=True
         )
-        fit(pack, args.binary.resolve(), Path(tmp), args.passes)
+        fit(pack, args.binary.resolve(), Path(tmp), args.passes, args.single_brake)
     candidate = path.with_suffix(".fitted")
     candidate.write_text(json.dumps(pack, allow_nan=False, separators=(",", ":")))
     candidate.replace(path)

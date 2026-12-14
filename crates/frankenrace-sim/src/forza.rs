@@ -21,6 +21,7 @@ pub(crate) struct Stock {
     pub steer_rate: f64,
     pub steering: Steering,
     pub efficiency: f64,
+    pub high_speed_brake_mu: Option<f64>,
     pub compound: u32,
 }
 
@@ -30,9 +31,17 @@ pub struct Handling {
     pub(crate) clutch: f64,
     pub(crate) launch_rpm: Option<f64>,
     pub(crate) torque_end_rpm: Option<f64>,
+    pub(crate) high_speed_brake_mu: Option<f64>,
     pub(crate) steer_rate: Option<f64>,
     pub(crate) steering: Option<Steering>,
     pub(crate) hz: f64,
+}
+
+// Effective service-brake friction from two energy ranges. Keep the function
+// continuous through a stop and independent of the speed at pedal application.
+pub(crate) fn service_grip(low: f64, high: f64, speed_mps: f64) -> f64 {
+    let t = ((speed_mps.abs() - 15.) / 20.).clamp(0., 1.);
+    low + (high - low) * t * t * (3. - 2. * t)
 }
 
 #[derive(Debug, Deserialize, Clone, Copy)]
@@ -184,6 +193,7 @@ impl Pack {
             tire: self.compounds.get(&family)?,
             launch_rpm: None,
             torque_end_rpm: None,
+            high_speed_brake_mu: None,
             steer_rate: None,
             steering: None,
             hz: self.hz,
@@ -211,6 +221,8 @@ impl Pack {
                                 && p.launch_rpm >= 0.
                                 && p.shift_s >= 0.
                                 && p.efficiency > 0.
+                                && p.high_speed_brake_mu
+                                    .is_none_or(|mu| (0.2..=2.0).contains(&mu))
                                 && p.steer_rate > 0.
                                 && p.steering.minimum > 0.
                                 && p.steering.filtered >= p.steering.minimum
@@ -286,6 +298,19 @@ mod tests {
             },
             camber_x: effect(),
             camber_y: effect(),
+        }
+    }
+
+    #[test]
+    fn service_grip_is_continuous_bounded_and_symmetric() {
+        assert_eq!(service_grip(0.5, 1., 0.), 0.5);
+        assert_eq!(service_grip(0.5, 1., 25.), 0.75);
+        assert_eq!(service_grip(0.5, 1., -25.), 0.75);
+        assert_eq!(service_grip(0.5, 1., 50.), 1.);
+        for i in 1..=500 {
+            let v = i as f64 * 0.1;
+            let change = service_grip(1., 0.5, v - 0.1) - service_grip(1., 0.5, v);
+            assert!((0.0..0.004).contains(&change));
         }
     }
 
