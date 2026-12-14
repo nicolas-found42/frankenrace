@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 
-def corrections(row, base, errors):
+def corrections(row, base, errors, refine_launch=False):
     """Adjust losses and tire force scales, leaving stock gearing and torque intact."""
 
     def adjust(target, origin, name, factor, limit):
@@ -30,6 +30,20 @@ def corrections(row, base, errors):
     # to compound grip. Keep both within a narrow range of the initial setup.
     row["clutch"] = min(1.0, max(0.5, row["clutch"] * errors["t60"] ** 2.4))
     adjust(fields, ref, "tire_mu", errors["t60"] ** 0.72, 0.15)
+    # Once the clutch fully engages, estimate first-gear losses separately
+    # from the high-gear fit. Never deliver more than the engine produces.
+    if (
+        refine_launch
+        and (row["clutch"] == 1.0 or "first_efficiency" in row)
+        and len(fields["gears"]) > 1
+        and not fields.get("cvt")
+    ):
+        first = row.get("first_efficiency", row["efficiency"])
+        row["first_efficiency"] = min(
+            0.98,
+            base["efficiency"] * 1.25,
+            max(row["efficiency"], first * errors["t60"] ** 0.90),
+        )
     if "stop100_m" in errors:
         # The longer stop includes the shorter interval. Compare the extra
         # distance separately to avoid applying a low-speed error twice.
@@ -91,7 +105,7 @@ def fit(pack, binary, work, passes, single_brake=False):
             if key not in best or loss < best[key][0]:
                 best[key] = loss, copy.deepcopy(row)
             if iteration < passes:
-                corrections(row, original[key], e)
+                corrections(row, original[key], e, refine_launch=iteration >= 6)
     pack["profiles"] = {k: v[1] for k, v in best.items()}
     pack["calibration_passes"] = passes
 
@@ -102,7 +116,12 @@ def main():
     parser.add_argument(
         "--binary", type=Path, default=Path("target/release/examples/forza_compare")
     )
-    parser.add_argument("--passes", type=int, default=6)
+    parser.add_argument(
+        "--passes",
+        type=int,
+        default=10,
+        help="Total calibration passes. Passes after six also refine first-gear losses.",
+    )
     parser.add_argument(
         "--single-brake",
         action="store_true",

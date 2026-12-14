@@ -1647,7 +1647,19 @@ fn drive_force_with_policy_detailed(
     } else {
         engine_brake_scale * spec.torque_nm * (1.0 - throttle) * (speed / 3.0).tanh()
     };
-    let force = (tractive_torque - coast_torque) * ratio * spec.drive_efficiency / spec.tire_radius_m;
+    let efficiency = if state.gear == 1
+        && !state.reverse_selected
+        && gear_count > 1
+        && spec.cvt.is_none()
+        && tractive_torque > 0.
+    {
+        spec.forza
+            .and_then(|f| f.first_efficiency)
+            .unwrap_or(spec.drive_efficiency)
+    } else {
+        spec.drive_efficiency
+    };
+    let force = (tractive_torque - coast_torque) * ratio * efficiency / spec.tire_radius_m;
     (force, dt_trace)
 }
 

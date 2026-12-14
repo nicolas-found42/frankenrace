@@ -22,6 +22,7 @@ pub(crate) struct Stock {
     pub steering: Steering,
     pub center: Option<CenterDiff>,
     pub efficiency: f64,
+    pub first_efficiency: Option<f64>,
     pub high_speed_brake_mu: Option<f64>,
     pub compound: u32,
 }
@@ -30,6 +31,7 @@ pub(crate) struct Stock {
 pub struct Handling {
     pub(crate) tire: &'static Compound,
     pub(crate) clutch: f64,
+    pub(crate) first_efficiency: Option<f64>,
     pub(crate) launch_rpm: Option<f64>,
     pub(crate) torque_end_rpm: Option<f64>,
     pub(crate) high_speed_brake_mu: Option<f64>,
@@ -228,6 +230,7 @@ impl Pack {
         };
         Some(Handling {
             clutch: 0.6,
+            first_efficiency: None,
             tire: self.compounds.get(&family)?,
             launch_rpm: None,
             torque_end_rpm: None,
@@ -260,6 +263,7 @@ impl Pack {
                                 && p.launch_rpm >= 0.
                                 && p.shift_s >= 0.
                                 && p.efficiency > 0.
+                                && p.first_efficiency.is_none_or(|e| e > 0. && e <= 1.)
                                 && p.high_speed_brake_mu
                                     .is_none_or(|mu| (0.2..=2.0).contains(&mu))
                                 && p.steer_rate > 0.

@@ -105,6 +105,31 @@ class TestForza(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "strictly increasing"):
             corrections(row, base, errors)
 
+    def test_first_gear_fit_is_bounded_and_skips_cvt_and_direct_drive(self):
+        base = {
+            "efficiency": 0.8,
+            "clutch": 1.0,
+            "fields": dict(
+                gears=[3.0, 1.0],
+                drag_area_m2=1.0,
+                tire_mu=1.0,
+                lateral_mu=1.0,
+                service_brake_mu=1.0,
+            ),
+        }
+        errors = dict(t60=2.0, trap_mps=1.0, top_mps=1.0, g60=1.0, stop60_m=1.0)
+        row = copy.deepcopy(base)
+        corrections(row, base, errors)
+        self.assertNotIn("first_efficiency", row)
+        corrections(row, base, errors, refine_launch=True)
+        self.assertEqual(row["first_efficiency"], 0.98)
+        self.assertEqual(row["efficiency"], 0.8)
+        for updates in (dict(gears=[1.0]), dict(cvt={"min_ratio": 1.0})):
+            row = copy.deepcopy(base)
+            row["fields"].update(updates)
+            corrections(row, base, errors, refine_launch=True)
+            self.assertNotIn("first_efficiency", row)
+
     def test_bounded_fit_preserves_gears_and_ignores_held_out_metrics(self):
         base = {
             "efficiency": 0.8,
