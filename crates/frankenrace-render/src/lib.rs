@@ -4,6 +4,7 @@ pub mod assets;
 pub mod format;
 pub mod hud;
 pub mod lap_plot;
+pub mod lettering;
 pub mod text;
 pub mod wet_surface;
 

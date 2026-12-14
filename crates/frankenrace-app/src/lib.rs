@@ -45,6 +45,10 @@ mod desktop {
             let Ok(mut ctrl) = self.control.lock() else {
                 return false;
             };
+            if code == KeyCode::Escape && pressed && !repeat {
+                ctrl.commands.push(KeyCommand::Back);
+                return true;
+            }
             if ctrl.ui_capturing_keys {
                 ctrl.input = Default::default();
                 if pressed && !repeat && code == KeyCode::Enter {
@@ -287,21 +291,17 @@ mod desktop {
                     }
                 }
                 WindowEvent::MouseWheel { delta, .. } => {
-                    let scroll = match delta {
-                        MouseScrollDelta::LineDelta(_dx, dy) => *dy,
+                    let (dx, dy) = match delta {
+                        MouseScrollDelta::LineDelta(dx, dy) => (*dx, *dy),
                         MouseScrollDelta::PixelDelta(pos) => {
-                            (pos.y / (32.0 * self.scale_factor.max(0.5))) as f32
+                            let unit = 32.0 * self.scale_factor.max(0.5);
+                            ((pos.x / unit) as f32, (pos.y / unit) as f32)
                         }
                     };
-                    if scroll.abs() > 1e-4
-                        && let Some((lx, ly)) = self.cursor_pos_logical
+                    if let Some((x, y)) = self.cursor_pos_logical
                         && let Ok(mut ctrl) = self.control.lock()
                     {
-                        let (sw, sh) = ctrl.stage_bounds_px;
-                        if ctrl.lab_drag_enabled && lx >= 0.0 && ly >= 0.0 && lx <= sw && ly <= sh
-                        {
-                            ctrl.cam_scroll_delta += scroll;
-                        }
+                        ctrl.scroll_stage(x, y, dx, dy);
                     }
                 }
                 WindowEvent::KeyboardInput {

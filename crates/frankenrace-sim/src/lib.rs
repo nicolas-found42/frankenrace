@@ -13,6 +13,7 @@ pub mod mc3_handling;
 mod motorcycle;
 pub mod physics;
 pub mod proving_ground;
+pub mod race_feedback;
 pub mod telemetry;
 pub mod tire;
 pub mod track_catalog;

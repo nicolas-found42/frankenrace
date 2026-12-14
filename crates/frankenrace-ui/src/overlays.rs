@@ -60,33 +60,28 @@ pub fn dealership_banner_overlay(state: &AppState) -> Option<impl WidgetView<App
         trans_str,
     ];
     let compact = state.is_rail_overlay() && state.pit_wall_open;
-    let banner_w = if compact { 580.0 } else { 650.0 };
+    let banner_w = state.garage_banner_width();
 
     Some(
         sized_box(chamfered_plate(
             12.0,
             true,
             flex_row((
-                (!compact).then(|| {
-                    flex_col((
-                        crate::theme::race_mark(),
-                        label("GARAGE")
-                            .font(display_font())
-                            .text_size(13.)
-                            .weight(FontWeight::BLACK)
-                            .color(TEXT_PRIMARY),
-                    ))
-                    .cross_axis_alignment(CrossAxisAlignment::Center)
-                    .gap(5.px())
-                }),
+                (!compact).then(|| crate::theme::garage_plate(slot)),
                 flex_col((
                     flex_row((
                         homologation_stamp(&spec.game_short),
                         label(trim_chars(
                             &clean_car_title(spec),
-                            if slot > 0 { 18 } else { 24 },
+                            if compact {
+                                15
+                            } else if slot > 0 {
+                                18
+                            } else {
+                                22
+                            },
                         ))
-                        .text_size(if compact { 18. } else { 22. })
+                        .text_size(if compact { 19. } else { 30. })
                         .font(display_font())
                         .weight(FontWeight::BLACK)
                         .color(TEXT_PRIMARY),
@@ -126,11 +121,80 @@ pub fn dealership_banner_overlay(state: &AppState) -> Option<impl WidgetView<App
                 .gap(5.px()),
             ))
             .cross_axis_alignment(CrossAxisAlignment::Center)
-            .padding(Padding::from_vh(7.px(), 14.px()))
+            .padding(Padding::from_vh(9.px(), 14.px()))
             .gap(10.px()),
         ))
-        .dims((banner_w.px(), 102.px())),
+        .dims((banner_w.px(), 104.px())),
     )
+}
+
+/// Short opening and finish beats leave the track visible until the full sheet appears.
+pub fn session_callout(state: &AppState, finish: bool) -> impl WidgetView<AppState> + use<> {
+    let player = state.sim.player();
+    let (headline, caption) = if finish {
+        let title = if player.finish_rank == 1 && state.sim.session.records_round() {
+            "VICTORY".to_string()
+        } else {
+            format!("FINISH   /   P{}", player.finish_rank)
+        };
+        (
+            title,
+            format!(
+                "{}   /   {}",
+                state.sim.session.name(),
+                frankenrace_sim::format_time(player.finish_time)
+            ),
+        )
+    } else {
+        (
+            trim_chars(&state.sim.active_route().name, 21).to_ascii_uppercase(),
+            format!(
+                "{}   /   {:.2} km   /   {} lap{}   /   {} cars",
+                state.sim.session.name(),
+                state.sim.active_route().length_m / 1000.,
+                state.sim.total_laps,
+                if state.sim.total_laps == 1 { "" } else { "s" },
+                state.sim.cars.len()
+            ),
+        )
+    };
+    let win = finish && player.finish_rank == 1 && state.sim.session.records_round();
+    sized_box(chamfered_plate(
+        14.,
+        false,
+        flex_row((
+            (!finish).then(crate::pit_wall::circuit_preview),
+            finish.then(crate::theme::race_mark),
+            flex_col((
+                label(headline)
+                    .text_size(if win {
+                        42.
+                    } else if finish {
+                        34.
+                    } else {
+                        24.
+                    })
+                    .font(display_font())
+                    .weight(FontWeight::BLACK)
+                    .color(ACCENT_LIME),
+                label(caption)
+                    .text_size(13.)
+                    .font(mono_font())
+                    .color(TEXT_PRIMARY),
+            ))
+            .main_axis_alignment(MainAxisAlignment::Center)
+            .gap(3.px())
+            .padding(Padding::from_vh(
+                if finish { 12.px() } else { 20.px() },
+                0.px(),
+            )),
+            win.then(crate::theme::race_mark),
+        ))
+        .main_axis_alignment(MainAxisAlignment::Center)
+        .cross_axis_alignment(CrossAxisAlignment::Center)
+        .gap(15.px()),
+    ))
+    .dims((500.px(), 90.px()))
 }
 
 pub fn grid_sheet_overlay(state: &AppState) -> Option<impl WidgetView<AppState> + use<>> {

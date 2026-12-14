@@ -40,10 +40,11 @@ struct FrameUniforms {
     sky_horizon: vec4<f32>,     // rgb = horizon, w = bloom_strength
     wet_bounds: vec4<f32>,      // xy = world min xz (m), zw = inv_span xz (1/m)
     post_params: vec4<f32>,     // x = bloom_threshold, y = active_lights, z = active_spots, w = has_wet_map
-    env_params: vec4<f32>,      // x = env_cube_ready (0/1), y = shadow_cascade_idx (for shadow pass), z = rendering_env_cube, w = active_car_shadows
+    env_params: vec4<f32>,      // x = env_cube_ready (0/1), y = showroom lighting, z = rendering_env_cube, w = active_car_shadows
     lights: array<LightPoint, 48>,
     spots: array<SpotBeam, 12>,
-    car_ao: array<CarShadowBox, 4>,
+    car_ao: array<CarShadowBox, 12>,
+    convoy: vec4<f32>,          // selected shadow index, wide shot weight, car height, reserved
 }
 
 struct CarUniforms {
@@ -245,10 +246,11 @@ fn eval_car_contact_ao(world_pos: vec3<f32>) -> f32 {
         let below_fade = smoothstep(-0.45, -0.05, dy);
         let v_fade = select(below_fade, above_fade, dy >= 0.0);
         // Rounded-box signed distance to exact chassis footprint so bumper/wheel edges feel planted
-        let q = abs(vec2<f32>(lx, lz)) - vec2<f32>(box.half_ext.x * 0.96, box.half_ext.y * 0.94);
+        let rounding = select(0., min(0.38, box.half_ext.y * 0.5), frame.env_params.y > 1.5);
+        let q = abs(vec2<f32>(lx, lz)) - vec2<f32>(box.half_ext.x * 0.96, box.half_ext.y * 0.94) + vec2<f32>(rounding);
         let outside_d = length(max(q, vec2<f32>(0.0)));
         let inside_d = min(max(q.x, q.y), 0.0);
-        let sdf = outside_d + inside_d;
+        let sdf = outside_d + inside_d - rounding;
         if (sdf < 0.65) {
             let core = (1.0 - smoothstep(-0.12, 0.22, sdf)) * 0.86;
             let penumbra = (1.0 - smoothstep(0.0, 0.62, sdf)) * 0.42;
@@ -438,11 +440,70 @@ fn vs_fullscreen(@builtin(vertex_index) vid: u32) -> FullscreenOut {
     return out;
 }
 
+// Procedural cyclorama. Use the same camera ray for the background
+// and the floor behind a reflected vehicle, including contact shadows.
+fn studio(ray: vec3<f32>) -> vec3<f32> {
+    let eye = frame.camera_pos.xyz;
+    let floor_p = eye + ray * (-eye.y / min(-0.00001, ray.y));
+    let p = floor_p.xz;
+    // Widen the pool of light along with the camera to ground the outer cars.
+    let wide = frame.convoy.y;
+    let scale = mix(1.0, max(1.0, length(eye) / 8.3), wide);
+    let radius = length(p) / scale;
+    let angle = atan2(ray.z, ray.x);
+    let steel = vec3<f32>(0.087, 0.121, 0.185);
+    let lamp = vec3<f32>(0.53, 0.79, 1.0);
+    let intensity = 0.68 + 0.32 * cos(4.0 * angle + 2.8);
+    let height = ray.y + eye.y / 16.0;
+    let panels = abs(fract(angle * 13.0) - 0.5);
+    let edge = 1.0 - smoothstep(0.0, 0.007, panels);
+    let wash = exp(-abs(height * 5.8)) * intensity;
+    let strip = abs(height - 0.021);
+    let wall = steel * (0.032 + wash * 0.69) * (1.0 - edge * 0.32)
+        + lamp * (exp(-strip * 400.0) * 0.46 + exp(-strip * 28.0) * 0.08) * intensity;
+    let ellipse = p * vec2<f32>(0.24, 0.36) / scale;
+    let pool = 0.62 * exp(-dot(ellipse, ellipse));
+    let ao = eval_car_contact_ao(floor_p);
+    let mirror = 0.07 * exp(-abs(radius - 8.0) * 0.46) * intensity;
+    let border = abs(radius - 3.72);
+    let band = (1.0 - smoothstep(0.004, 0.014, border)) * 0.23;
+    let tick = abs(fract(atan2(p.x, p.y) * 22.9183) - 0.5);
+    let ticks = (1.0 - smoothstep(0.0, 0.012, tick))
+        * (1.0 - smoothstep(0.04, 0.05, border)) * 0.54;
+    var marker = vec3<f32>(0.0);
+    if wide > 0.001 {
+        let chosen = frame.car_ao[u32(frame.convoy.x)];
+        let delta = p - chosen.pos_yaw.xz;
+        let q = abs(delta) - chosen.half_ext.xy - vec2<f32>(0.06, 0.10);
+        let line = abs(length(max(q, vec2<f32>(0.0))) + min(max(q.x, q.y), 0.0) - 0.18);
+        let glow = exp(-line * 28.0 / sqrt(scale)) * 0.85 + exp(-line * 5.0) * 0.2;
+        marker = vec3<f32>(0.74, 1.0, 0.11) * wide * glow;
+    }
+    let deck = (band + ticks) * (1.0 - wide);
+    let ground = (steel * (pool * 2.0 + 0.15 + deck) + lamp * mirror + marker) * ao * ao;
+    let background = mix(ground, wall, smoothstep(8.0, 16.0, radius));
+    if wide < 0.35 { return background; }
+
+    // A down chevron stays legible when the floor outline is edge-on.
+    let center = frame.car_ao[u32(frame.convoy.x)].pos_yaw.xyz;
+    let pointer = center + vec3<f32>(0.0, frame.convoy.z + 0.46, 0.0);
+    let axis = normalize(pointer - eye);
+    let right = normalize(cross(axis, vec3<f32>(0.0, 1.0, 0.0)));
+    let up = cross(right, axis);
+    let uv = vec2<f32>(dot(ray, right), dot(ray, up));
+    let mask = max(abs(uv.x) - 0.009, abs(uv.y - 0.65 * abs(uv.x)) - 0.0025);
+    let alpha = (1.0 - smoothstep(-0.0005, 0.0005, mask)) * smoothstep(0.35, 0.88, wide);
+    return mix(background, vec3<f32>(1.7, 2.5, 0.05), alpha);
+}
+
 @fragment
 fn fs_sky(in: FullscreenOut) -> @location(0) vec4<f32> {
     let ndc = vec4<f32>(in.uv.x * 2.0 - 1.0, (1.0 - in.uv.y) * 2.0 - 1.0, 1.0, 1.0);
     let wp = frame.inv_view_proj * ndc;
     let dir = normalize(wp.xyz / wp.w - frame.camera_pos.xyz);
+    if frame.env_params.y > 1.5 {
+        return vec4<f32>(studio(dir), 1.);
+    }
     let show_stars = frame.env_params.z < 0.5;
     return vec4<f32>(eval_sky_radiance(dir, show_stars), 1.0);
 }
@@ -694,6 +755,12 @@ fn fs_world(in: WorldVertOut) -> @location(0) vec4<f32> {
 
     lit += eval_dynamic_lights(in.world_pos, n, v, albedo, metallic, roughness, clearcoat) * car_ao;
 
+    if (frame.env_params.y > 0.5) {
+        // A pool of light anchored to the parked vehicle. Preserve contact shadows.
+        let radius = length(in.world_pos.xz * vec2<f32>(0.72, 1.0));
+        let pool = (1.0 - smoothstep(1.0, 4.8, radius)) * max(n.y, 0.0);
+        lit += vec3<f32>(0.13, 0.16, 0.24) * pool * car_ao * car_ao;
+    }
     return vec4<f32>(apply_fog(lit, in.world_pos), alpha);
 }
 
@@ -710,13 +777,18 @@ struct CarVertOut {
     @location(5) clearcoat: f32,
     @location(6) world_tangent: vec4<f32>,
     @location(7) local_pos: vec3<f32>,
+    @location(8) @interpolate(flat) mirrored: u32,
 }
 
 @vertex
-fn vs_car(v: CarVertIn) -> CarVertOut {
+fn vs_car(v: CarVertIn, @builtin(instance_index) inst: u32) -> CarVertOut {
     var out: CarVertOut;
     let wp = car_u.model * vec4<f32>(v.pos, 1.0);
-    out.clip_pos = frame.view_proj * wp;
+    // Only Studio submits a second instance, mirrored through the floor.
+    out.mirrored = inst;
+    var projected = wp;
+    if inst > 0u { projected.y = -wp.y; }
+    out.clip_pos = frame.view_proj * projected;
     out.world_pos = wp.xyz;
     let wn = (car_u.model * vec4<f32>(v.normal, 0.0)).xyz;
     out.world_normal = normalize(wn);
@@ -732,6 +804,19 @@ fn vs_car(v: CarVertIn) -> CarVertOut {
     out.clearcoat = v.clearcoat;
     out.local_pos = v.pos;
     return out;
+}
+
+// Reflect long overhead panels and two side strips in the clear coat.
+// Intersection in stage space keeps each highlight fixed to a light as the camera orbits.
+fn studio_lights(p: vec3<f32>, ray: vec3<f32>, blur: f32) -> vec3<f32> {
+    let top = p.xz + ray.xz * (4.2 - p.y) / max(0.001, ray.y);
+    let u = abs(abs(top.y) - 1.85);
+    let ceiling = (1.0 - smoothstep(0.14, 0.19 + blur, u))
+        * (1.0 - smoothstep(3.8, 4.2 + blur, abs(top.x))) * step(0.0, ray.y);
+    let flank = p.xy + ray.xy * (4.0 - sign(ray.z) * p.z) / max(0.001, abs(ray.z));
+    let side = (1.0 - smoothstep(0.17, 0.25 + blur, abs(flank.y - 2.55)))
+        * (1.0 - smoothstep(3.4, 3.8 + blur, abs(flank.x)));
+    return vec3<f32>(3.55, 3.5, 3.4) * ceiling + vec3<f32>(2.7, 3.2, 4.0) * side;
 }
 
 const STRICT_ALPHA_CUTOFF: f32 = 0.48;
@@ -751,7 +836,10 @@ fn fs_pane(in: CarVertOut) -> @location(0) vec4<f32> {
     // authored opacity for absorption, leaving the cabin and road visible.
     let f = 0.08 + 0.92 * pow(1.0 - clamp(ndv, 0.0, 1.0), 5.0);
     let alpha = f + (1.0 - f) * tex.a * 0.71;
-    let env = sample_env_ibl(reflect(-v, n), 0.04);
+    var env = sample_env_ibl(reflect(-v, n), 0.04);
+    if (frame.env_params.y > 0.5) {
+        env += studio_lights(in.world_pos, reflect(-v, n), 0.12);
+    }
     // Straight-alpha blending multiplies the reflected radiance by alpha.
     return vec4<f32>(apply_fog(env * f / alpha, in.world_pos), alpha);
 }
@@ -1003,7 +1091,19 @@ fn fs_car(in: CarVertOut) -> @location(0) vec4<f32> {
 
     lit += eval_dynamic_lights(in.world_pos, n_base, v, albedo, metallic, roughness, clearcoat);
     lit += emissive;
-
+    if (frame.env_params.y > 0.5) {
+        let key = max(dot(n_base, normalize(vec3<f32>(0.76, 0.78, 0.43))), 0.0);
+        let rim = pow(1.0 - ndv_coat, 3.0) * smoothstep(-0.5, 0.5, n_coat.y);
+        lit += albedo * (0.31 + 0.98 * key) * ao;
+        lit += vec3<f32>(0.12, 0.20, 0.36) * rim * clearcoat;
+        lit += studio_lights(in.world_pos, refl_coat, roughness) * cc_fres * coat_gain * ao;
+    }
+    if in.mirrored > 0u {
+        let reflected = in.world_pos * vec3<f32>(1., -1., 1.);
+        let floor_color = studio(normalize(reflected - frame.camera_pos.xyz));
+        let strength = exp(-max(0., in.world_pos.y) * 2.8) * 0.21;
+        return vec4<f32>(mix(floor_color, min(lit * 0.45, vec3<f32>(0.8)), strength), 1.);
+    }
     return vec4<f32>(apply_fog(lit, in.world_pos), 1.0);
 }
 

@@ -318,7 +318,7 @@ fn race_grid_assignment_section(state: &AppState) -> impl WidgetView<AppState> +
     .cross_axis_alignment(CrossAxisAlignment::Stretch)
 }
 
-fn circuit_preview() -> impl WidgetView<AppState> {
+pub(crate) fn circuit_preview() -> impl WidgetView<AppState> {
     sized_box(
         canvas(|state: &mut AppState, _, scene: &mut Scene, size: Size| {
             let mut painter = Painter::new(scene);
@@ -1484,10 +1484,11 @@ fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<
     flex_col((
         section_bar("VIEWPORT CAMERA PRESETS", None),
         flex_col((
-            muted_text("Left-drag 3D stage to orbit, scroll wheel to zoom."),
+            muted_text("Drag to orbit. Scroll the stage to zoom."),
+            muted_text("Scroll the car banner or swipe sideways to browse."),
             // 4-Button Camera Preset Strip (no orbit/distance sliders)
             flex_row((
-                preset_btn("3/4 Front", 0.56, 0.22, 5.6),
+                preset_btn("3/4 Front", 0.875, 0.15, 5.8),
                 preset_btn("Side Profile", 1.57, 0.14, 5.8),
                 preset_btn("Rear", std::f32::consts::PI, 0.20, 5.4),
                 preset_btn("Wheel", 1.15, 0.10, 3.2),
@@ -1500,12 +1501,13 @@ fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<
         section_bar("BACKDROP LOCATION", None),
         flex_col((
             flex_row((
+                loc_tile("Studio", Some(frankenrace_render3d::garage::STUDIO)),
                 loc_tile("Track", None),
                 loc_tile("Shibuya", Some("ss_shibuya")),
-                loc_tile("Times Sq", Some("ss_times")),
             ))
             .gap(4.px()),
             flex_row((
+                loc_tile("Times Sq", Some("ss_times")),
                 loc_tile("San Marco", Some("ss_sanmarco")),
                 loc_tile("Gion", Some("ss_gion")),
             ))
@@ -1622,17 +1624,28 @@ fn garage_tab(state: &AppState) -> impl WidgetView<AppState> + use<> {
         ),
         sized_box(
             flex_row((
-                micro_tab_button("Catalog", sub == GarageSubTab::Catalog, |s: &mut AppState| {
-                    s.garage_subtab = GarageSubTab::Catalog;
-                })
+                micro_tab_button(
+                    "Catalog",
+                    sub == GarageSubTab::Catalog,
+                    |s: &mut AppState| {
+                        s.sim.audio.play_selection();
+                        s.garage_subtab = GarageSubTab::Catalog;
+                    },
+                )
                 .flex(1.0),
                 micro_tab_button("Tuning", sub == GarageSubTab::Tuning, |s: &mut AppState| {
+                    s.sim.audio.play_selection();
                     s.garage_subtab = GarageSubTab::Tuning;
                 })
                 .flex(1.0),
-                micro_tab_button("Showroom", sub == GarageSubTab::Showroom, |s: &mut AppState| {
-                    s.garage_subtab = GarageSubTab::Showroom;
-                })
+                micro_tab_button(
+                    "Showroom",
+                    sub == GarageSubTab::Showroom,
+                    |s: &mut AppState| {
+                        s.sim.audio.play_selection();
+                        s.garage_subtab = GarageSubTab::Showroom;
+                    },
+                )
                 .flex(1.0),
             ))
             .gap(2.px()),
@@ -1691,7 +1704,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
     };
     sized_box(
         flex_col((
-            crate::theme::station_header(station),
+            crate::theme::station_header(station, state.presentation.station),
             flex_row((
                 mode_tab_button("Lab", tab == PitTab::Lab, |s: &mut AppState| {
                     s.switch_tab(PitTab::Lab);
@@ -1716,6 +1729,14 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
             .constrain_horizontal(true)
             .must_fill(true)
             .flex(1.0),
+            state.back_target().map(|target| {
+                let label = match target {
+                    PitTab::Lab => "Back to Lab",
+                    PitTab::Garage => "Back to Garage",
+                    PitTab::Race => "Back to Race",
+                };
+                crate::theme::keycap_button("ESC", label, false, false, AppState::back)
+            }),
             if state.keyboard_captured_by_ui() {
                 Box::new(
                     flex_row((
@@ -1727,7 +1748,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
                             s.sim.show_hud = !s.sim.show_hud
                         })
                         .flex(1.),
-                        ghost_button("Hide wall", |s| s.pit_wall_open = false).flex(1.),
+                        ghost_button("Hide wall", |s| s.set_wall(false)).flex(1.),
                     ))
                     .gap(3.px()),
                 ) as Box<AnyWidgetView<AppState>>
@@ -1751,7 +1772,7 @@ pub fn pit_wall_rail(state: &AppState) -> impl WidgetView<AppState> + use<> {
                         )
                         .flex(1.),
                         crate::theme::keycap_button("TAB", "Hide wall", false, false, |s| {
-                            s.pit_wall_open = false
+                            s.set_wall(false)
                         })
                         .flex(1.),
                     ))

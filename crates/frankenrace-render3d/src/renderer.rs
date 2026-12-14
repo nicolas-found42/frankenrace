@@ -17,6 +17,7 @@ use crate::asset_format::{
     WINDSCREEN_NODE, WorldDrawGroup, WorldVertex, find_assets3d_dir,
 };
 use crate::camera::CameraRig3d;
+use crate::garage::MAX_CONVOY;
 use crate::procedural_track::build_procedural_track;
 use crate::sky::evaluate_atmosphere;
 use crate::snapshot::{Camera3dMode, CarSnapshot3d, RenderSnapshot3d};
@@ -74,7 +75,8 @@ struct FrameUniforms {
     env_params: [f32; 4],
     lights: [GpuLightPoint; MAX_DYNAMIC_LIGHTS],
     spots: [GpuSpotBeam; MAX_DYNAMIC_SPOTS],
-    car_ao: [GpuCarShadowBox; 4],
+    car_ao: [GpuCarShadowBox; MAX_CONVOY],
+    convoy: [f32; 4],
 }
 
 #[repr(C)]
@@ -115,6 +117,8 @@ struct GpuWorld {
 }
 
 struct GpuCar {
+    // Some baked meshes are centered on the axles, others on the body.
+    body_center_x: f32,
     vbuf: wgpu::Buffer,
     ibuf: wgpu::Buffer,
     nodes: Vec<CarNodeRange>,
@@ -137,12 +141,13 @@ impl GpuCar {
         offset: u32,
         uniforms: &wgpu::BindGroup,
         fallback: &wgpu::BindGroup,
+        mirror: bool,
     ) {
         pass.set_bind_group(1, self.tex_bind_group.as_ref().unwrap_or(fallback), &[]);
         pass.set_bind_group(2, uniforms, &[offset]);
         pass.set_vertex_buffer(0, self.vbuf.slice(..));
         pass.set_index_buffer(self.ibuf.slice(..), wgpu::IndexFormat::Uint32);
-        pass.draw_indexed(indices, 0, 0..1);
+        pass.draw_indexed(indices, 0, 0..if mirror { 2 } else { 1 });
     }
 }
 
@@ -1752,9 +1757,21 @@ impl Renderer3d {
                 ],
             })
         });
+        let (rear, front) = baked
+            .vertices
+            .iter()
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), v| {
+                (lo.min(v.pos[0]), hi.max(v.pos[0]))
+            });
+        let body_center_x = if rear < front {
+            (rear + front) * 0.5
+        } else {
+            car.body_center_offset_m
+        };
         self.cars.insert(
             car.model_id.clone(),
             GpuCar {
+                body_center_x,
                 vbuf,
                 ibuf,
                 windscreen: take_windscreen(&mut baked.nodes),
@@ -2047,7 +2064,18 @@ impl Renderer3d {
         snap: &RenderSnapshot3d,
     ) -> bool {
         self.ensure_targets(width, height);
-        self.ensure_world(snap);
+        let showroom = snap.camera_mode == Camera3dMode::GarageShowroom;
+        let studio = showroom && snap.showroom_scene_id.as_deref() == Some(crate::garage::STUDIO);
+        if !studio {
+            self.ensure_world(snap);
+        }
+        // Browsing a long catalog must not retain every full-resolution GPU
+        // model. Keep the current convoy and the shared accessory when trimming.
+        if showroom && self.cars.len() >= 16 {
+            self.cars.retain(|id, _| {
+                id == "__gt_wing" || snap.cars.iter().any(|car| car.model_id == *id)
+            });
+        }
         for car in &snap.cars {
             self.ensure_car(car);
         }
@@ -2058,9 +2086,11 @@ impl Renderer3d {
             false
         };
 
-        let is_tokyo = self.world.as_ref().is_some_and(|w| w.is_tokyo);
+        // Keep the race world resident without drawing it behind the studio.
+        let backdrop = self.world.as_ref().filter(|_| !studio);
+        let is_tokyo = backdrop.is_some_and(|w| w.is_tokyo);
         let rain = snap.showers.iter().copied().fold(0.0f32, f32::max);
-        let atmo = evaluate_atmosphere(snap.time_of_day_hours, snap.max_water, rain, is_tokyo);
+        let mut atmo = evaluate_atmosphere(snap.time_of_day_hours, snap.max_water, rain, is_tokyo);
 
         let sx0 = (snap.stage_x_range[0].clamp(0.0, 0.9) * width as f32).floor();
         let sx1 = (snap.stage_x_range[1].clamp(0.1, 1.0) * width as f32).ceil();
@@ -2068,27 +2098,66 @@ impl Renderer3d {
         let sh = height.max(32) as f32;
         let aspect = sw / sh;
 
-        let is_showroom_stage =
-            snap.camera_mode == Camera3dMode::GarageShowroom && snap.showroom_scene_id.is_some();
-        // When inspecting a car inside a GT4 Photo Travel 3D Showroom, place ONLY the showcase car
-        // centered cleanly at (0, 0, 0) on the Shibuya / Times Square / San Marco / Gion pad!
+        let is_showroom_stage = showroom && snap.showroom_scene_id.is_some();
         let mut effective_snap = snap.clone();
-        if is_showroom_stage
-            && let Some(show_car) = effective_snap.cars.get(effective_snap.showroom_car_index).cloned()
-        {
-            let mut parked = show_car;
-            parked.pos_m = Vec3::ZERO;
-            parked.heading_rad = 0.0;
-            parked.road_pitch_rad = 0.0;
-            parked.road_roll_rad = 0.0;
-            parked.roll_rad = 0.0;
-            parked.pitch_rad = 0.0;
-            parked.heave_m = 0.0;
-            effective_snap.cars = vec![parked];
-            effective_snap.showroom_car_index = 0;
+        if is_showroom_stage && effective_snap.showroom_car_index < effective_snap.cars.len() {
+            if studio {
+                atmo = evaluate_atmosphere(12.8, 0., 0., false);
+                atmo.bloom_strength = 0.19;
+                effective_snap.max_water = 0.;
+                effective_snap.skids.clear();
+                effective_snap.particles.clear();
+            }
+            atmo.ambient_sky += Vec3::splat(0.11);
+            atmo.ambient_ground += Vec3::splat(0.07);
+            // The Garage supplies the complete moving lineup. Standalone captures may
+            // instead supply the whole grid and request a single parked car.
+            if snap.garage_motion.is_none() {
+                effective_snap.cars.swap(0, snap.showroom_car_index);
+                effective_snap.cars.truncate(1);
+                effective_snap.showroom_car_index = 0;
+            }
             effective_snap.player_index = 0;
+            for parked in &mut effective_snap.cars {
+                parked.pos_m = Vec3::ZERO;
+                parked.heading_rad = 0.;
+                parked.road_pitch_rad = 0.;
+                parked.road_roll_rad = 0.;
+                parked.roll_rad = 0.;
+                parked.pitch_rad = 0.;
+                parked.heave_m = 0.;
+                parked.bike_lean_rad = 0.;
+                parked.speed_mps = 0.;
+            }
         }
-        let cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
+        if showroom && let Some(car) = effective_snap.cars.get(effective_snap.showroom_car_index) {
+            let (length, height) = snap
+                .garage_motion
+                .as_ref()
+                .map_or((car.length_m, car.height_m), |motion| {
+                    (motion.length, motion.height)
+                });
+            let fit = if studio {
+                // Leave room for the banner and slot strip on compact stages.
+                (length / (3.55 * aspect)).max(height / 1.5).clamp(0.9, 2.1)
+            } else {
+                (length / (4.5 * aspect)).clamp(0.88, 1.65)
+            };
+            effective_snap.orbit_distance_m *= fit;
+        }
+        let mut cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
+        if let Some(motion) = &snap.garage_motion {
+            motion.stage(&mut effective_snap, &mut cam, aspect);
+            // Match visual bumpers to the layout without moving the shadow
+            // or changing the parked pose when the camera comes back down.
+            for car in &mut effective_snap.cars {
+                if let Some(mesh) = self.cars.get(&car.model_id) {
+                    let shift = (car.body_center_offset_m - mesh.body_center_x) * motion.marker;
+                    car.pos_m += car.forward_xz() * shift;
+                    car.body_center_offset_m -= shift;
+                }
+            }
+        }
         self.last_camera = cam;
         let view = cam.view_matrix();
         let proj = cam.proj_matrix(aspect);
@@ -2194,7 +2263,7 @@ impl Renderer3d {
             cpass.set_bind_group(0, &self.pass_dyn_bg, &[dyn_off]);
             cpass.draw(0..3, 0..1);
 
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 cpass.set_vertex_buffer(0, world.vbuf.slice(..));
                 cpass.set_index_buffer(world.ibuf.slice(..), wgpu::IndexFormat::Uint32);
 
@@ -2225,11 +2294,14 @@ impl Renderer3d {
             }
         }
 
-        // ---- Gather 48 nearest streetlamps, 12 headlamp spot cones, and 4 car contact AO boxes ----
-        let mut gpu_lights = [GpuLightPoint { pos_radius: [0.0; 4], color_int: [0.0; 4] }; MAX_DYNAMIC_LIGHTS];
+        // ---- Gather 48 nearest streetlamps, 12 headlamp spot cones, and car contact AO boxes ----
+        let mut gpu_lights = [GpuLightPoint {
+            pos_radius: [0.0; 4],
+            color_int: [0.0; 4],
+        }; MAX_DYNAMIC_LIGHTS];
         let mut light_count = 0usize;
 
-        if let Some(world) = &self.world
+        if let Some(world) = backdrop
             && atmo.night_factor > 0.05
         {
             let mut sorted: Vec<(f32, &StreetlampPoint)> = world
@@ -2262,9 +2334,12 @@ impl Renderer3d {
             0.0
         };
 
-        let mut car_ao = [GpuCarShadowBox { pos_yaw: [0.0; 4], half_ext: [0.0; 4] }; 4];
+        let mut car_ao = [GpuCarShadowBox {
+            pos_yaw: [0.0; 4],
+            half_ext: [0.0; 4],
+        }; MAX_CONVOY];
         for (ci, car) in effective_snap.cars.iter().enumerate() {
-            if ci < 4 {
+            if ci < MAX_CONVOY {
                 let fwd = car.forward_xz();
                 let center = car.pos_m + fwd * car.body_center_offset_m;
                 let ao_half_w = if car.is_motorcycle {
@@ -2343,17 +2418,38 @@ impl Renderer3d {
                 atmo.bloom_threshold,
                 light_count as f32,
                 spot_count as f32,
-                if snap.is_dijon && self.wet_gpu.is_some() { 1.0 } else { 0.0 },
+                if snap.is_dijon && self.wet_gpu.is_some() {
+                    1.0
+                } else {
+                    0.0
+                },
             ],
             env_params: [
                 1.0, // live cubemap is always seeded!
+                if studio {
+                    2.
+                } else if is_showroom_stage {
+                    1.
+                } else {
+                    0.
+                },
                 0.0,
-                0.0,
-                effective_snap.cars.len().min(4) as f32,
+                effective_snap.cars.len().min(MAX_CONVOY) as f32,
             ],
             lights: gpu_lights,
             spots: gpu_spots,
             car_ao,
+            convoy: [
+                effective_snap.showroom_car_index as f32,
+                snap.garage_motion
+                    .as_ref()
+                    .map_or(0., |motion| motion.marker),
+                effective_snap
+                    .cars
+                    .get(effective_snap.showroom_car_index)
+                    .map_or(0., |c| c.height_m),
+                0.,
+            ],
         };
         self.queue
             .write_buffer(&self.frame_buf, 0, bytemuck::bytes_of(&frame_u));
@@ -2561,7 +2657,7 @@ impl Renderer3d {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 spass.set_pipeline(&self.shadow_world_pipeline);
                 spass.set_bind_group(0, &self.pass_dyn_bg, &[dyn_off]);
                 spass.set_vertex_buffer(0, world.vbuf.slice(..));
@@ -2622,7 +2718,7 @@ impl Renderer3d {
             pass.draw(0..3, 0..1);
 
             // 2b. Frustum-culled World Opaque / Road / Cutout / Water
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 pass.set_vertex_buffer(0, world.vbuf.slice(..));
                 pass.set_index_buffer(world.ibuf.slice(..), wgpu::IndexFormat::Uint32);
 
@@ -2651,6 +2747,7 @@ impl Renderer3d {
                         cmd.dyn_offset,
                         &self.car_dyn_bg,
                         &self.default_car_tex_bg,
+                        studio,
                     );
                 }
             }
@@ -2664,11 +2761,12 @@ impl Renderer3d {
                     offset,
                     &self.car_dyn_bg,
                     &self.default_car_tex_bg,
+                    studio,
                 );
             }
 
             // 2d. World Translucent & Additive Neon (`sb=2`, `sb=3`)
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 pass.set_vertex_buffer(0, world.vbuf.slice(..));
                 pass.set_index_buffer(world.ibuf.slice(..), wgpu::IndexFormat::Uint32);
 
@@ -2708,6 +2806,7 @@ impl Renderer3d {
                         offset,
                         &self.car_dyn_bg,
                         &self.default_car_tex_bg,
+                        false,
                     );
                 }
             }
@@ -3007,6 +3106,7 @@ fn build_gt_wing_gpu(device: &wgpu::Device) -> GpuCar {
         usage: wgpu::BufferUsages::INDEX,
     });
     GpuCar {
+        body_center_x: 0.,
         vbuf,
         ibuf,
         windscreen: None,
