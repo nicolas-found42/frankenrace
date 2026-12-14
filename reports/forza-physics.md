@@ -40,29 +40,45 @@ Press **Tab** and search the garage for **FM4** or **FM4 NSX**. The [catalog](..
 
 ## What drives the car
 
-The [stock profile](../tools/carmodels/import_forza.py) supplies dimensions, mass, front weight fraction, driven wheels, gearing, stock torque curve shape, springs, damping, axle geometry, tire dimensions, brake scaling, and aerodynamic inputs. The importer blends hybrid torque before normalizing to the stock peak. The [wheel solver](../crates/frankenrace-sim/src/driveline.rs) uses [disc friction curves](../crates/frankenrace-sim/src/forza.rs) interpolated over slip and load, with temperature, wear and camber corrections. With the pack enabled, other four-wheel cars use a compound family selected by grip and retain their own powertrain and geometry. Motorcycles retain their original handling. The disc setting of 359 Hz limits the maximum substep duration to 1/359 s. A 120 Hz update therefore uses three substeps, effectively 360 Hz.
+The [stock profile](../tools/carmodels/import_forza.py) supplies dimensions, mass, front weight fraction, driven wheels, gearing, stock torque curve shape, springs, damping, axle geometry, tire dimensions, brake scaling, and aerodynamic inputs. The importer blends hybrid torque before normalizing to the stock peak. For 72 of the 74 AWD profiles, the selected differential has a nonzero center coupling. The solver transfers torque toward the slower axle according to the stock capacity, input reference and relative-speed limit. The coupling law is an approximation. The remaining two profiles retain their fixed stock splits.
+
+The stock torque maps continue past nominal redline. At the nominal shift speed, top gear falls more than 5% short of the stored peak speed for 42 cars. In final gear, the engine now follows the stock torque curve to its zero endpoint with an estimated quadratic power reduction above redline. The lower gears continue shifting at their regular limits.
+
+The [wheel solver](../crates/frankenrace-sim/src/driveline.rs) uses [disc friction curves](../crates/frankenrace-sim/src/forza.rs) interpolated over slip and load, with temperature, wear and camber corrections. With the pack enabled, other four-wheel cars use a compound family selected by grip and retain their own powertrain and geometry. Motorcycles retain their original handling. The disc setting of 359 Hz limits the maximum substep duration to 1/359 s. A 120 Hz update therefore uses three substeps, effectively 360 Hz.
 
 Frankenrace still executes its own chassis, combined-slip, heat, collision, assist, and surface logic. The projection of simultaneous slip, pressure effects, drivetrain losses, aero reference speed, suspension conversions and differential scaling remain sources of uncertainty. The [manual input path](../crates/frankenrace-sim/src/weekend.rs) uses the car's filtered angle and a speed-dependent curvature estimate for keyboard and gamepad. Wheel inputs retain the mechanical range. The stock NSX input test exercises 29° and 42° at rest. The underlying retail equations and steering response over time remain unverified.
 
 ## Measured performance
 
-The [comparison](../crates/frankenrace-sim/examples/forza_compare.rs) runs the actual dynamics on level dry pavement at 120 Hz. It measures interpolated standing-start crossings without rollout, peak speed over at most 180 seconds, and full braking from initialized rolling conditions to below 0.1 m/s. The cornering proxy measures the best half-second block during a steering ramp within 3.5% of the requested speed. Rolling starts allow the 120 mph test even for cars unable to accelerate to that speed. The exact retail test protocol is unknown.
+The [comparison](../crates/frankenrace-sim/examples/forza_compare.rs) runs the actual dynamics on level dry pavement at 120 Hz. It measures interpolated standing-start crossings without rollout, peak speed over at most 180 seconds, and full braking from initialized rolling conditions to below 0.1 m/s. The cornering proxy measures the best sliding half-second window during a steering ramp within 3.5% of the requested speed. Rolling starts allow the 120 mph test even for cars unable to accelerate to that speed. The exact retail test protocol is unknown.
 
-The [six-pass calibration](../tools/carmodels/calibrate_forza.py) adjusts drive efficiency, drag, clutch engagement and grip multipliers within bounds. Only five metrics enter the per-car loss. The other four were monitored during development, so they are useful cross-checks with no claim of blind validation. The runtime does not look up benchmark outcomes. Here, before means the current importer before fitting. All errors are absolute percentages relative to the positive disc simulation fields.
+The [offline calibration](../tools/carmodels/calibrate_forza.py) adjusts drive efficiency, drag, clutch engagement and grip multipliers within bounds. After six passes the next four allow a separate first-gear efficiency for launches that reach full clutch engagement. This preserves the stock gears and torque map and bounds the first-gear efficiency at 98%. The runtime does not look up target performance. Quarter-mile time, 0–100 mph time and lateral g at 120 mph are excluded from the per-car loss, though they were monitored during development. These are cross-checks, with no claim of blind validation.
+
+The braking fit uses both measured stopping distances where available. It adjusts the high-speed coefficient from the difference between the two distances. The solver blends the two coefficients continuously between 15 and 35 m/s, regardless of starting speed. Both the blend and the coefficients are estimates. To test with the 100 mph result held out, add `--single-brake` to the calibration command after a fresh import. With one coefficient the 100 mph stopping-distance median absolute error was 1.63% and the 90th percentile was 5.86%. The two-coefficient fit should be assessed separately since it directly uses these observations.
+
+Here, before means the current importer before fitting. All errors are absolute percentages relative to the positive disc simulation fields. Peak speed and lateral g are proxies under the conditions above.
 
 | Metric | Comparisons | Used in fit | Median before | Median after | 90th percentile after |
 |---|---:|:---:|---:|---:|---:|
-| 0–60 mph | 500 | Yes | 4.36% | 0.11% | 4.19% |
-| 0–100 mph | 496 | No | 3.35% | 1.52% | 4.24% |
-| Quarter-mile time | 500 | No | 1.49% | 0.74% | 2.04% |
-| Quarter-mile speed | 500 | Yes | 1.51% | 0.04% | 0.69% |
-| 60–0 mph distance | 500 | Yes | 2.37% | <0.01% | 0.04% |
-| 100–0 mph distance | 496 | No | 2.85% | 1.67% | 5.93% |
-| Peak speed | 500 | Yes | 1.65% | 0.01% | 3.56% |
-| Lateral g at 60 mph | 500 | Yes | 2.50% | 0.01% | 0.13% |
-| Lateral g at 120 mph | 500 | No | 3.23% | 2.26% | 4.05% |
+| 0–60 mph | 500 | Yes | 4.31% | 0.02% | 0.43% |
+| 0–100 mph | 496 | No | 3.33% | 1.51% | 4.40% |
+| Quarter-mile time | 500 | No | 1.48% | 0.50% | 1.63% |
+| Quarter-mile speed | 500 | Yes | 1.51% | 0.01% | 0.29% |
+| 60–0 mph distance | 500 | Yes | 2.37% | <0.01% | 0.03% |
+| 100–0 mph distance | 496 | Yes | 2.85% | <0.01% | 0.34% |
+| Peak speed | 500 | Yes | 1.54% | <0.01% | 0.12% |
+| Lateral g at 60 mph | 500 | Yes | 2.69% | <0.01% | 0.01% |
+| Lateral g at 120 mph | 500 | No | 3.17% | 1.86% | 3.43% |
 
-All 4,492 eligible comparisons produced measurements. Four cars have zero 100 mph references, excluding eight comparisons. There were 34 errors over 10%. For example, the 2009 Mercedes ML 63 AMG stopped from 60 mph in 52.39 m against 94.32 m stored on disc. The 1992 Bugatti EB110 SS reached 60 mph in 3.49 s against 3.03 s. Exact parity fails even on the summaries.
+All 4,492 eligible comparisons produced measurements. Four cars have zero 100 mph references, excluding eight comparisons. Of the measurements, 3,553 were within 1% and 4,429 within 5%. Three exceeded 10% error, all on the 0–100 mph cross-check.
+
+| Car | Disc time | Measured time | Signed error |
+|---|---:|---:|---:|
+| 2011 Ford Ka | 77.70 s | 89.18 s | +14.77% |
+| 2011 Vauxhall Agila | 48.92 s | 55.92 s | +14.33% |
+| 1998 TVR Cerbera | 7.50 s | 6.73 s | −10.23% |
+
+The initial six-pass implementation at commit `448aa7a` had 34 errors above 10%. Both the measurement and the fit changed during the second pass. In particular, the earlier lateral test discarded the final incomplete block before breakaway. The sliding window includes that portion if there is a full half-second of qualifying samples. On the Ferrari FXX the 120 mph proxy increased from 1.076 g to 1.279 g against 1.380 g on disc. This difference partly reflects the improved measurement. The Mercedes ML 63 AMG now stops from 60 mph in 94.32 m versus 52.39 m previously, directly fitted to the disc target of 94.32 m. Exact parity remains unverified.
 
 ## Replaying a reference run
 
