@@ -139,6 +139,17 @@ def profile(db, car):
     split = {1: 1, 2: 0, 3: 1 - diff["RearToqueSplit"]}[car["DriveTypeID"]]
     gears = [gearbox[f"GearRatio{i}"] for i in range(1, gearbox["NumGears"])]
     torque, start, inertia = engine_curve(db, car)
+    spin_up = None
+    if start > 0:
+        engine = stock("Engine")["EngineID"]
+        cam = one(db, "List_UpgradeEngineCamshaft", "EngineID", engine, True)
+        wheel = one(db, "List_UpgradeEngineFlywheel", "EngineID", engine, True)
+        spin_up = {
+            "idle_rpm": cam["StallRPM"],
+            # Estimated from closed-throttle coast in the HL360 458 capture.
+            "overrun_scale": 0.15,
+            "free_inertia_kg_m2": inertia + wheel["MomentInertia"],
+        }
     geom = {
         axis: body["PristineBoundingBoxMax" + axis]
         - body["PristineBoundingBoxMin" + axis]
@@ -270,6 +281,7 @@ def profile(db, car):
         "compound": compound_id,
         "clutch": 0.78,
         "launch_rpm": start,
+        "spin_up": spin_up,
         "shift_s": gearbox["GearShiftTime"],
         "efficiency": 0.955 * car["GameTorqueScale"],
         "steering": {

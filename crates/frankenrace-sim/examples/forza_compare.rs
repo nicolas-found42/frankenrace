@@ -84,6 +84,9 @@ fn lateral(initial: &CarState, g: &RunningGear, v: f64) -> Option<f64> {
 fn measure(initial: &CarState, g: &RunningGear, quick: bool) -> [Option<f64>; 9] {
     let mut out = [None; 9];
     let mut c = initial.clone();
+    if let Some(rpm) = g.forza.and_then(|f| f.staged_rpm()) {
+        c.dynamics.rpm = rpm;
+    }
     c.throttle = 1.;
     let mut last = 0.;
     let mut peak = 0_f64;

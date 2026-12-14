@@ -889,6 +889,7 @@ impl RunningGear {
                 first_efficiency: stock.first_efficiency,
                 high_speed_brake_mu: stock.high_speed_brake_mu,
                 launch_rpm: Some(stock.launch_rpm),
+                spin_up: stock.spin_up,
                 torque_end_rpm: local
                     .torque_curve
                     .last()

@@ -142,6 +142,25 @@ pub fn advance(
     advance_on_road(car, spec, Road::new(grip, on_grass, draft, speed_limit_mps, [0.0; 2]), dt);
 }
 
+/// Record each solver step on the same dry, level surface used for offline replays.
+pub fn trace_flat_road(
+    car: &mut CarState,
+    spec: &RunningGear,
+    dt: f64,
+) -> Vec<crate::SubstepTrace> {
+    let mut steps = Vec::new();
+    let road = Road::new(1., false, 0., f64::INFINITY, [0.; 2]);
+    advance_on_road_with_trace(
+        car,
+        spec,
+        road,
+        dt,
+        ShiftPolicy::Automatic,
+        Some(&mut steps),
+    );
+    steps
+}
+
 /// Advances a named-gear rolling test with an already engaged conventional clutch.
 /// Returns false when the car cannot enter or continue the test above modeled idle.
 pub fn advance_recovery(car: &mut CarState, spec: &RunningGear, dt: f64) -> bool {
@@ -1058,11 +1077,16 @@ fn step_chassis_with_trace(
     }
 
     if !static_held {
+        let shaft_limited = spec.forza.is_some_and(|f| f.spin_up.is_some())
+            && state.gear == 1
+            && !state.reverse_selected
+            && throttle > 0.;
         let max_drive_omega = if overall_ratio > 0.0 && spec.redline_rpm > 0.0 {
             // Allow ~14% tire slip headroom above synchronous redline speed so gears always
             // reach road-speed upshift threshold cleanly without hanging before redline.
             let limit_rpm = torque_limit_rpm(spec, state);
-            let gear_ceiling = limit_rpm * TAU / (60.0 * overall_ratio) * 1.14;
+            let headroom = if shaft_limited { 1.02 } else { 1.14 };
+            let gear_ceiling = limit_rpm * TAU / (60.0 * overall_ratio) * headroom;
             if let Some(limit) = spec.governed_speed_mps {
                 gear_ceiling.min(limit / spec.tire_radius_m.max(0.05) * 1.01)
             } else {
@@ -1077,6 +1101,7 @@ fn step_chassis_with_trace(
             let c_alpha = spec.cornering_stiffness_per_load[axle] * width_c_scales[axle];
             let step_out = step_wheel_with_compound(
                 spec.forza.map(|f| f.tire),
+                shaft_limited,
                 state.wheels[i].omega_rad_s,
                 wheel_v_long[i],
                 wheel_slip_angle[i],
@@ -1542,9 +1567,24 @@ fn drive_force_with_policy_detailed(
                     let next_pull = full_torque(spec, wheel_rpm * next_ratio) * next_ratio;
                     if throttle >= 0.90 {
                         // At full demand use available wheel force up to the current gear's limit.
-                        locked_rpm >= spec.redline_rpm || next_pull > 1.005 * current_pull
+                        // Request the shift early enough to leave room for the gear change.
+                        // Estimate the remaining revs from longitudinal acceleration instead
+                        // of advancing every car's shift by a fixed fraction of redline.
+                        let rise = if spec.forza.is_some_and(|f| f.spin_up.is_some()) {
+                            (state.ax_mps2.max(0.) * spec.shift_time_s * ratio * 60.
+                                / (TAU * spec.tire_radius_m))
+                                .min(spec.redline_rpm * 0.08)
+                        } else {
+                            0.
+                        };
+                        locked_rpm + rise >= spec.redline_rpm || next_pull > 1.005 * current_pull
                     } else {
-                        locked_rpm > spec.redline_rpm * 0.97
+                        let coast_limit = if spec.forza.is_some_and(|f| f.spin_up.is_some()) {
+                            0.94
+                        } else {
+                            0.97
+                        };
+                        locked_rpm > spec.redline_rpm * coast_limit
                             || (locked_rpm > spec.power_rpm && next_pull > 1.03 * current_pull)
                     }
                 };
@@ -1610,7 +1650,42 @@ fn drive_force_with_policy_detailed(
     } else {
         idle + (launch_rpm - idle) * throttle
     };
-    let target_rpm = locked_rpm.max(rpm_floor);
+    // At rest the unloaded engine has to spin up before the launch clutch bites.
+    // This is distinct from the reflected inertia with the driveline engaged.
+    if let Some(spin) = spec.forza.and_then(|f| f.spin_up)
+        && !state.reverse_selected
+        && state.gear == 1
+        && state.shift_remaining_s <= 0.
+        && forward_road_speed_mps.abs() < 0.3
+        && throttle > 0.
+        && state.rpm.max(idle) < rpm_floor
+    {
+        let rpm = state.rpm.max(idle);
+        let alpha = throttle * full_torque(spec, rpm) / spin.free_inertia_kg_m2;
+        if alpha > 0. {
+            state.rpm = (rpm + dt * alpha * 60. / TAU).min(rpm_floor);
+            dt_trace.clutch_factor = 0.;
+            return (0., dt_trace);
+        }
+    }
+    // Under power a spinning driven axle can reach the limiter long before the
+    // road-speed shift point. Keep shift decisions tied to ground speed.
+    let target_rpm = if spec.forza.is_some_and(|f| f.spin_up.is_some())
+        && state.gear == 1
+        && !state.reverse_selected
+        && throttle > 0.
+        && state.wheels_initialized
+    {
+        let axle = |i: usize| 0.5 * (state.wheels[i].omega_rad_s + state.wheels[i + 1].omega_rad_s);
+        let driven = axle(RL) + state.active_front_drive_fraction * (axle(FL) - axle(RL));
+        let shaft_rpm = driven * ratio * 60. / TAU;
+        shaft_rpm
+            .min(spec.redline_rpm * 1.02)
+            .max(locked_rpm)
+            .max(rpm_floor)
+    } else {
+        locked_rpm.max(rpm_floor)
+    };
     let shifting = state.shift_remaining_s > 0.0;
     let (next_boost, turbo_mult) =
         step_turbo_boost(state.turbo_boost, spec.turbo, target_rpm, throttle, shifting, dt);
@@ -1655,6 +1730,14 @@ fn drive_force_with_policy_detailed(
             * clutch
     };
     let engine_brake_scale = spec.effective_drivetrain_inertia().engine_brake_scale;
+    // Closed-throttle pumping losses grow with shaft speed. The low-speed
+    // estimate and the additional overrun loss are separated in the profile.
+    let engine_brake_scale = if let Some(spin) = spec.forza.and_then(|f| f.spin_up) {
+        let blend = ((locked_rpm - idle) / (0.65 * spec.redline_rpm - idle).max(1.)).clamp(0., 1.);
+        engine_brake_scale + spin.overrun_scale * blend
+    } else {
+        engine_brake_scale
+    };
     let coast_torque = if direct_drive {
         0.0
     } else {
@@ -1704,6 +1787,10 @@ pub(crate) fn ai_launch_throttle(
     let driven_speed = rear_rolling + spec.front_drive_fraction * (front_rolling - rear_rolling);
     let fits = |throttle| {
         let mut state = car.dynamics;
+        // Forecast force after clutch engagement, even while the real engine is spinning up.
+        if let Some(rpm) = spec.forza.and_then(|f| f.staged_rpm()) {
+            state.rpm = state.rpm.max(rpm);
+        }
         drive_force(
             &mut state,
             spec,
@@ -1785,7 +1872,9 @@ fn full_torque(spec: &RunningGear, rpm: f64) -> f64 {
 }
 
 fn idle_rpm(spec: &RunningGear) -> f64 {
-    IDLE_RPM.min(spec.redline_rpm * 0.24)
+    spec.forza
+        .and_then(|f| f.spin_up)
+        .map_or(IDLE_RPM.min(spec.redline_rpm * 0.24), |s| s.idle_rpm)
 }
 
 fn curve_torque(points: &[[f64; 2]], rpm: f64) -> f64 {
@@ -2358,6 +2447,33 @@ mod tests {
             ),
             0.0
         );
+    }
+
+    #[test]
+    fn free_engine_spin_precedes_clutch_engagement() {
+        let mut spec = fixture();
+        spec.forza = Some(crate::forza::tests::launch_fixture());
+        spec.torque_curve = &[[0., 200.], [7000., 200.]];
+        let mut state = DynamicsState::default();
+        let step = |state: &mut DynamicsState| drive_force(state, &spec, 0., 1., 0.001, 0.);
+        assert_eq!(step(&mut state), 0.);
+        assert!((state.rpm - (800. + 0.001 * 200. / 0.25 * 60. / TAU)).abs() < 1e-8);
+        for _ in 0..500 {
+            if state.rpm >= 3000. {
+                break;
+            }
+            assert_eq!(step(&mut state), 0.);
+        }
+        assert_eq!(state.rpm, 3000.);
+        assert!(step(&mut state) > 0.);
+        state.wheels_initialized = true;
+        let omega = 4000. * TAU / (60. * spec.fixed_drive_ratio(0));
+        for wheel in &mut state.wheels {
+            wheel.omega_rad_s = omega;
+        }
+        step(&mut state);
+        assert!((state.rpm - 4000.).abs() < 1e-8);
+        assert_eq!(state.gear, 1);
     }
 
     #[test]

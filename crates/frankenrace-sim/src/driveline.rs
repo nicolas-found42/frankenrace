@@ -291,6 +291,7 @@ pub fn step_wheel_rotation(
 ) -> WheelStepOutput {
     step_wheel_with_compound(
         None,
+        false,
         omega_init,
         v_long,
         slip_angle_rad,
@@ -317,6 +318,7 @@ pub fn step_wheel_rotation(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step_wheel_with_compound(
     tire: Option<&crate::forza::Compound>,
+    shaft_limited: bool,
     omega_init: f64,
     v_long: f64,
     slip_angle_rad: f64,
@@ -453,7 +455,12 @@ pub(crate) fn step_wheel_with_compound(
         let max_burnout_omega = (v_long.abs() + 1.35 * v_ref) / r;
         if effective_drive * next_omega > 0.0 {
             let ceiling = if max_drive_omega_rad_s.is_finite() && max_drive_omega_rad_s > 0.0 {
-                max_burnout_omega.min(max_drive_omega_rad_s * 1.02)
+                if shaft_limited {
+                    // Driven speed can exceed the road-relative cap during a standing burnout.
+                    max_drive_omega_rad_s
+                } else {
+                    max_burnout_omega.min(max_drive_omega_rad_s * 1.02)
+                }
             } else {
                 max_burnout_omega
             };

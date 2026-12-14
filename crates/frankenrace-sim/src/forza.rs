@@ -19,6 +19,7 @@ pub(crate) struct Stock {
     pub fields: Fields,
     pub clutch: f64,
     pub launch_rpm: f64,
+    pub spin_up: Option<SpinUp>,
     pub shift_s: f64,
     pub steer_rate: f64,
     pub steering: Steering,
@@ -29,11 +30,19 @@ pub(crate) struct Stock {
     pub compound: u32,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) struct SpinUp {
+    pub idle_rpm: f64,
+    pub free_inertia_kg_m2: f64,
+    pub overrun_scale: f64,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Handling {
     pub(crate) tire: &'static Compound,
     pub(crate) clutch: f64,
     pub(crate) first_efficiency: Option<f64>,
+    pub(crate) spin_up: Option<SpinUp>,
     pub(crate) launch_rpm: Option<f64>,
     pub(crate) torque_end_rpm: Option<f64>,
     pub(crate) high_speed_brake_mu: Option<f64>,
@@ -218,6 +227,13 @@ impl Compound {
     }
 }
 
+impl Handling {
+    /// Engine speed for a staged acceleration benchmark with the clutch held open.
+    pub fn staged_rpm(self) -> Option<f64> {
+        self.spin_up.and(self.launch_rpm)
+    }
+}
+
 impl Pack {
     pub(crate) fn for_grip(&'static self, mu: f64) -> Option<Handling> {
         // Vehicles without a stock FM4 identity keep their own suspension,
@@ -236,6 +252,7 @@ impl Pack {
             first_efficiency: None,
             tire: self.compounds.get(&family)?,
             launch_rpm: None,
+            spin_up: None,
             torque_end_rpm: None,
             high_speed_brake_mu: None,
             steer_rate: None,
@@ -266,6 +283,12 @@ impl Pack {
                             self.compounds.contains_key(&p.compound)
                                 && (0.0..=1.0).contains(&p.clutch)
                                 && p.launch_rpm >= 0.
+                                && p.spin_up.is_none_or(|s| {
+                                    s.idle_rpm > 0.
+                                        && s.idle_rpm < p.launch_rpm
+                                        && s.free_inertia_kg_m2 > 0.
+                                        && (0.0..=1.0).contains(&s.overrun_scale)
+                                })
                                 && p.shift_s >= 0.
                                 && p.efficiency > 0.
                                 && p.first_efficiency.is_none_or(|e| e > 0. && e <= 1.)
@@ -322,8 +345,30 @@ pub(crate) fn pack() -> Option<&'static Pack> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    pub(crate) fn launch_fixture() -> Handling {
+        static TIRE: OnceLock<Compound> = OnceLock::new();
+        Handling {
+            tire: TIRE.get_or_init(test_tire),
+            clutch: 0.8,
+            first_efficiency: None,
+            launch_rpm: Some(3000.),
+            spin_up: Some(SpinUp {
+                idle_rpm: 800.,
+                free_inertia_kg_m2: 0.25,
+                overrun_scale: 0.15,
+            }),
+            torque_end_rpm: None,
+            high_speed_brake_mu: None,
+            steer_rate: None,
+            steering: None,
+            center: None,
+            hz: 360.,
+            aero: None,
+        }
+    }
 
     fn test_tire() -> Compound {
         let axis = |limit| Axis {
