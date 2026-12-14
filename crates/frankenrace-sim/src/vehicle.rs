@@ -886,6 +886,11 @@ impl RunningGear {
                 steering: Some(stock.steering),
                 clutch: stock.clutch,
                 launch_rpm: Some(stock.launch_rpm),
+                torque_end_rpm: local
+                    .torque_curve
+                    .last()
+                    .filter(|point| point[1] == 0. && point[0] > local.redline_rpm)
+                    .map(|point| point[0]),
                 hz: pack.hz,
             });
             return local;

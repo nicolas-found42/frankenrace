@@ -1026,7 +1026,8 @@ fn step_chassis_with_trace(
         let max_drive_omega = if overall_ratio > 0.0 && spec.redline_rpm > 0.0 {
             // Allow ~14% tire slip headroom above synchronous redline speed so gears always
             // reach road-speed upshift threshold cleanly without hanging before redline.
-            let gear_ceiling = spec.redline_rpm * TAU / (60.0 * overall_ratio) * 1.14;
+            let limit_rpm = torque_limit_rpm(spec, state);
+            let gear_ceiling = limit_rpm * TAU / (60.0 * overall_ratio) * 1.14;
             if let Some(limit) = spec.governed_speed_mps {
                 gear_ceiling.min(limit / spec.tire_radius_m.max(0.05) * 1.01)
             } else {
@@ -1582,10 +1583,15 @@ fn drive_force_with_policy_detailed(
         return (0.0, dt_trace);
     }
     state.rpm = target_rpm;
-    // Keep rated torque available through the declared redline. Taper across a
-    // small overspeed band to avoid abrupt fuel-cut cycling in the final gear.
+    // Smoothly roll off above the shift point. The quadratic taper is an estimate
+    // for stock maps with an explicit zero-torque endpoint.
+    let limit_rpm = torque_limit_rpm(spec, state);
     let overrun = (locked_rpm - spec.redline_rpm).max(0.0);
-    let fuel = (1.0 - overrun / (0.015 * spec.redline_rpm)).clamp(0.0, 1.0);
+    let fuel = if limit_rpm > spec.redline_rpm {
+        1.0 - (overrun / (limit_rpm - spec.redline_rpm)).min(1.).powi(2)
+    } else {
+        (1.0 - overrun / (0.015 * spec.redline_rpm)).clamp(0.0, 1.0)
+    };
     let clutch = if direct_drive || coupled_recovery {
         1.0
     } else {
@@ -1602,7 +1608,7 @@ fn drive_force_with_policy_detailed(
         0.0
     } else {
         direction
-            * full_torque(spec, state.rpm.min(spec.redline_rpm))
+            * full_torque(spec, state.rpm.min(limit_rpm))
             * turbo_mult
             * throttle
             * fuel
@@ -1695,6 +1701,19 @@ fn cvt_drive_ratio(
         .clamp(cvt.min_ratio, cvt.max_ratio);
     // Exact integration of a first-order response with a constant target in this substep.
     current + (target_ratio - current) * -(-dt / 0.20).exp_m1()
+}
+
+// The stock redline determines shifts. In the last gear the disc's torque
+// samples continue above that speed and taper to zero at the end of the map.
+fn torque_limit_rpm(spec: &RunningGear, state: &DynamicsState) -> f64 {
+    if !state.reverse_selected
+        && state.gear == spec.gear_count
+        && spec.cvt.is_none()
+        && let Some(end) = spec.forza.and_then(|f| f.torque_end_rpm)
+    {
+        return end;
+    }
+    spec.redline_rpm
 }
 
 fn full_torque(spec: &RunningGear, rpm: f64) -> f64 {
@@ -2190,6 +2209,37 @@ mod tests {
             );
             assert_eq!(state.cvt_ratio, Some(range.min_ratio));
         }
+    }
+
+    #[test]
+    fn fm4_overrun_only_uses_the_tail_in_top_gear_and_stops_at_the_last_sample() {
+        let Some(car) = crate::car_catalog().by_id("forza-4/che_camaroz28_79") else {
+            return;
+        };
+        let spec = car.running_gear();
+        let end = spec.torque_curve.last().unwrap()[0];
+        assert!(end > spec.redline_rpm);
+        let mut state = DynamicsState {
+            gear: spec.gear_count,
+            shift_cooldown_s: 1.,
+            ..Default::default()
+        };
+        let ratio = spec.fixed_drive_ratio(state.gear - 1);
+        let speed = |rpm| TAU * rpm * spec.tire_radius_m / (60. * ratio);
+        let middle = (end + spec.redline_rpm) * 0.5;
+        let expected =
+            full_torque(&spec, middle) * 0.75 * ratio * spec.drive_efficiency / spec.tire_radius_m;
+        let force = drive_force(&mut state, &spec, speed(middle), 1., MAX_SUBSTEP_S, 0.);
+        assert!(force > 0. && (force - expected).abs() < 1e-6);
+        assert_eq!(
+            drive_force(&mut state, &spec, speed(end + 1.), 1., MAX_SUBSTEP_S, 0.),
+            0.
+        );
+        state.reverse_selected = true;
+        assert_eq!(torque_limit_rpm(&spec, &state), spec.redline_rpm);
+        state.reverse_selected = false;
+        state.gear -= 1;
+        assert_eq!(torque_limit_rpm(&spec, &state), spec.redline_rpm);
     }
 
     #[test]
