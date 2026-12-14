@@ -834,7 +834,27 @@ fn step_chassis_with_trace(
     driveline_trace.asm_drive_trim = asm_drive_trim;
     driveline_trace.flywheel_accel_scale = flywheel_accel_scale;
     let total_drive_torque_nm = drive_force * flywheel_accel_scale * spec.tire_radius_m;
-    let front_axle_torque_nm = total_drive_torque_nm * front_drive_share;
+    let mut front_axle_torque_nm = total_drive_torque_nm * front_drive_share;
+    if let Some(center) = spec.forza.and_then(|f| f.center)
+        && !state.reverse_selected
+        && total_drive_torque_nm > 0.0
+    {
+        // Correct for the different rolling radii on staggered tires.
+        let axle_speed =
+            |i: usize| state.wheels[i].omega_rad_s * wheel_radii[i] / spec.tire_radius_m;
+        let delta = (axle_speed(FL) + axle_speed(FR) - axle_speed(RL) - axle_speed(RR)) * 0.5;
+        front_axle_torque_nm = center.front_torque(
+            total_drive_torque_nm,
+            front_axle_torque_nm,
+            delta,
+            spec.final_drive,
+            dr_inertia
+                .front_wheel_kg_m2
+                .min(dr_inertia.rear_wheel_kg_m2),
+            dt,
+        );
+        state.active_front_drive_fraction = front_axle_torque_nm / total_drive_torque_nm;
+    }
     let rear_axle_torque_nm = total_drive_torque_nm - front_axle_torque_nm;
     let steer_frac = if spec.steering_lock_rad > 1e-6 {
         (steer / spec.steering_lock_rad).clamp(-1.0, 1.0)

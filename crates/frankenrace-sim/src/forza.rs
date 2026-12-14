@@ -20,6 +20,7 @@ pub(crate) struct Stock {
     pub shift_s: f64,
     pub steer_rate: f64,
     pub steering: Steering,
+    pub center: Option<CenterDiff>,
     pub efficiency: f64,
     pub high_speed_brake_mu: Option<f64>,
     pub compound: u32,
@@ -34,7 +35,44 @@ pub struct Handling {
     pub(crate) high_speed_brake_mu: Option<f64>,
     pub(crate) steer_rate: Option<f64>,
     pub(crate) steering: Option<Steering>,
+    pub(crate) center: Option<CenterDiff>,
     pub(crate) hz: f64,
+}
+
+#[derive(Debug, Deserialize, Clone, Copy)]
+pub(crate) struct CenterDiff {
+    capacity_nm: f64,
+    relative_limit: f64,
+    reference_nm: f64,
+}
+
+impl CenterDiff {
+    fn valid(self) -> bool {
+        self.capacity_nm > 0. && self.relative_limit > 0. && self.reference_nm > 0.
+    }
+
+    // Approximate the center clutch as a torque-limited viscous coupling at
+    // the prop shaft. Transfer only existing drive torque, toward the slower
+    // axle, and never reverse the speed difference within one substep.
+    pub(crate) fn front_torque(
+        self,
+        total: f64,
+        front: f64,
+        delta_omega: f64,
+        final_drive: f64,
+        inertia: f64,
+        dt: f64,
+    ) -> f64 {
+        if total <= 0. || dt <= 0. {
+            return front;
+        }
+        let engagement = (total / (final_drive * self.reference_nm)).min(1.);
+        let capacity = self.capacity_nm * final_drive * engagement;
+        let fraction = (delta_omega * final_drive / self.relative_limit).clamp(-1., 1.);
+        let equalize = inertia * delta_omega.abs() / dt;
+        let transfer = (fraction * capacity).clamp(-equalize, equalize);
+        (front - transfer).clamp(0., total)
+    }
 }
 
 // Effective service-brake friction from two energy ranges. Keep the function
@@ -196,6 +234,7 @@ impl Pack {
             high_speed_brake_mu: None,
             steer_rate: None,
             steering: None,
+            center: None,
             hz: self.hz,
         })
     }
@@ -227,6 +266,7 @@ impl Pack {
                                 && p.steering.minimum > 0.
                                 && p.steering.filtered >= p.steering.minimum
                                 && p.steering.max_g > 0.
+                                && p.center.is_none_or(CenterDiff::valid)
                                 && p.fields.valid_forza()
                         })
             })
@@ -299,6 +339,23 @@ mod tests {
             camber_x: effect(),
             camber_y: effect(),
         }
+    }
+
+    #[test]
+    fn center_limits_drive_transfer_to_the_slower_axle() {
+        let diff = CenterDiff {
+            capacity_nm: 300.,
+            relative_limit: 50.,
+            reference_nm: 50.,
+        };
+        let split = |delta| diff.front_torque(4000., 1600., delta, 3., 1.5, 1. / 360.);
+        assert_eq!(split(0.), 1600.);
+        assert_eq!(split(30.), 700.);
+        assert_eq!(split(-30.), 2500.);
+        assert_eq!(diff.front_torque(4000., 1600., 1., 3., 1., 0.1), 1590.);
+        assert_eq!(diff.front_torque(50., 20., 30., 3., 1.5, 1. / 360.), 0.);
+        assert_eq!(diff.front_torque(50., 20., -30., 3., 1.5, 1. / 360.), 50.);
+        assert_eq!(diff.front_torque(-40., -20., 10., 3., 1.5, 1. / 360.), -20.);
     }
 
     #[test]

@@ -257,8 +257,16 @@ def profile(db, car):
         tire_radius_m=split * tires["front_radius_m"]
         + (1 - split) * tires["rear_radius_m"],
     )
+    center = None
+    if car["DriveTypeID"] == 3 and diff["CenterLimitedSlipTorqueAccel"] > 0:
+        center = {
+            "capacity_nm": diff["CenterLimitedSlipTorqueAccel"],
+            "relative_limit": diff["CenterLimitedSlipRelVelClamp"],
+            "reference_nm": diff["CenterLimitedSlipAccelDefInputTorque"],
+        }
     return {
         "fields": fields,
+        "center": center,
         "compound": compound_id,
         "clutch": 0.78,
         "launch_rpm": start,

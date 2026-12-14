@@ -884,6 +884,7 @@ impl RunningGear {
                 tire: &pack.compounds[&stock.compound],
                 steer_rate: Some(stock.steer_rate),
                 steering: Some(stock.steering),
+                center: stock.center,
                 clutch: stock.clutch,
                 high_speed_brake_mu: stock.high_speed_brake_mu,
                 launch_rpm: Some(stock.launch_rpm),
