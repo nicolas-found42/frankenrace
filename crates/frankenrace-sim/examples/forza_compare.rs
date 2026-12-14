@@ -59,7 +59,10 @@ fn stop(initial: &CarState, g: &RunningGear, v: f64) -> Option<f64> {
 fn lateral(initial: &CarState, g: &RunningGear, v: f64) -> Option<f64> {
     let mut c = rolling(initial, g, v);
     let mut best = 0_f64;
-    let mut block = 0.;
+    // Slide a full half-second window one tick at a time. Disjoint blocks
+    // discarded the last valid part of the ramp just before breakaway.
+    let mut window = [0.; 60];
+    let mut sum = 0.;
     for i in 0..960 {
         c.steer = 0.22 * (i as f64 / 960.) / g.steering_lock_rad;
         c.throttle = ((v - c.speed / SCALE) * 1.5 + 0.15).clamp(0., 1.);
@@ -67,10 +70,12 @@ fn lateral(initial: &CarState, g: &RunningGear, v: f64) -> Option<f64> {
         if (speed - v).abs() > v * 0.035 || c.v_lat.abs() > 0.2 * c.speed {
             break;
         }
-        block += c.dynamics.ay_mps2.abs() / 9.80665;
-        if i % 60 == 59 {
-            best = best.max(block / 60.);
-            block = 0.;
+        let slot = i % window.len();
+        sum -= window[slot];
+        window[slot] = c.dynamics.ay_mps2.abs() / 9.80665;
+        sum += window[slot];
+        if i + 1 >= window.len() {
+            best = best.max(sum / window.len() as f64);
         }
     }
     (best > 0.).then_some(best)
