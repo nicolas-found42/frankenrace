@@ -369,8 +369,8 @@ pub struct Visual3dTracker {
 }
 
 impl Visual3dTracker {
-    pub const DEFAULT_ORBIT_YAW_RAD: f32 = 0.55;
-    pub const DEFAULT_ORBIT_PITCH_RAD: f32 = 0.22;
+    pub const DEFAULT_ORBIT_YAW_RAD: f32 = 0.875;
+    pub const DEFAULT_ORBIT_PITCH_RAD: f32 = 0.15;
     pub const DEFAULT_ORBIT_DISTANCE_M: f32 = 5.8;
 
     pub fn new() -> Self {

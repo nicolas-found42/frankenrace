@@ -137,12 +137,13 @@ impl GpuCar {
         offset: u32,
         uniforms: &wgpu::BindGroup,
         fallback: &wgpu::BindGroup,
+        mirror: bool,
     ) {
         pass.set_bind_group(1, self.tex_bind_group.as_ref().unwrap_or(fallback), &[]);
         pass.set_bind_group(2, uniforms, &[offset]);
         pass.set_vertex_buffer(0, self.vbuf.slice(..));
         pass.set_index_buffer(self.ibuf.slice(..), wgpu::IndexFormat::Uint32);
-        pass.draw_indexed(indices, 0, 0..1);
+        pass.draw_indexed(indices, 0, 0..if mirror { 2 } else { 1 });
     }
 }
 
@@ -2047,7 +2048,18 @@ impl Renderer3d {
         snap: &RenderSnapshot3d,
     ) -> bool {
         self.ensure_targets(width, height);
-        self.ensure_world(snap);
+        let showroom = snap.camera_mode == Camera3dMode::GarageShowroom;
+        let studio = showroom && snap.showroom_scene_id.as_deref() == Some(crate::garage::STUDIO);
+        if !studio {
+            self.ensure_world(snap);
+        }
+        // Browsing a long catalog must not retain every full-resolution GPU
+        // model. Keep the current pair and the shared accessory when trimming.
+        if showroom && self.cars.len() >= 16 {
+            self.cars.retain(|id, _| {
+                id == "__gt_wing" || snap.cars.iter().any(|car| car.model_id == *id)
+            });
+        }
         for car in &snap.cars {
             self.ensure_car(car);
         }
@@ -2058,7 +2070,9 @@ impl Renderer3d {
             false
         };
 
-        let is_tokyo = self.world.as_ref().is_some_and(|w| w.is_tokyo);
+        // Keep the race world resident without drawing it behind the studio.
+        let backdrop = self.world.as_ref().filter(|_| !studio);
+        let is_tokyo = backdrop.is_some_and(|w| w.is_tokyo);
         let rain = snap.showers.iter().copied().fold(0.0f32, f32::max);
         let mut atmo = evaluate_atmosphere(snap.time_of_day_hours, snap.max_water, rain, is_tokyo);
 
@@ -2068,39 +2082,47 @@ impl Renderer3d {
         let sh = height.max(32) as f32;
         let aspect = sw / sh;
 
-        let is_showroom_stage =
-            snap.camera_mode == Camera3dMode::GarageShowroom && snap.showroom_scene_id.is_some();
-        // When inspecting a car inside a GT4 Photo Travel 3D Showroom, place ONLY the showcase car
-        // centered cleanly at (0, 0, 0) on the Shibuya / Times Square / San Marco / Gion pad!
+        let is_showroom_stage = showroom && snap.showroom_scene_id.is_some();
         let mut effective_snap = snap.clone();
-        if is_showroom_stage
-            && let Some(show_car) = effective_snap
-                .cars
-                .get(effective_snap.showroom_car_index)
-                .cloned()
-        {
-            // Softbox fill keeps both flanks legible when rotating away from the sun.
-            atmo.ambient_sky += Vec3::new(0.45, 0.47, 0.54);
-            atmo.ambient_ground += Vec3::new(0.32, 0.30, 0.28);
-            atmo.exposure *= 1.14;
-            let mut parked = show_car;
-            parked.pos_m = Vec3::ZERO;
-            parked.heading_rad = 0.0;
-            parked.road_pitch_rad = 0.0;
-            parked.road_roll_rad = 0.0;
-            parked.roll_rad = 0.0;
-            parked.pitch_rad = 0.0;
-            parked.heave_m = 0.0;
-            effective_snap.cars = vec![parked];
-            effective_snap.showroom_car_index = 0;
+        if is_showroom_stage && effective_snap.showroom_car_index < effective_snap.cars.len() {
+            if studio {
+                atmo = evaluate_atmosphere(12.8, 0., 0., false);
+                atmo.bloom_strength = 0.19;
+                effective_snap.max_water = 0.;
+                effective_snap.skids.clear();
+                effective_snap.particles.clear();
+            }
+            atmo.ambient_sky += Vec3::splat(0.11);
+            atmo.ambient_ground += Vec3::splat(0.07);
+            // The Garage owns the two-car exchange. Standalone captures may
+            // instead supply the whole grid and request a single parked car.
+            if snap.garage_motion.is_none() {
+                effective_snap.cars.swap(0, snap.showroom_car_index);
+                effective_snap.cars.truncate(1);
+                effective_snap.showroom_car_index = 0;
+            }
             effective_snap.player_index = 0;
+            for parked in &mut effective_snap.cars {
+                parked.pos_m = Vec3::ZERO;
+                parked.heading_rad = 0.;
+                parked.road_pitch_rad = 0.;
+                parked.road_roll_rad = 0.;
+                parked.roll_rad = 0.;
+                parked.pitch_rad = 0.;
+                parked.heave_m = 0.;
+                parked.bike_lean_rad = 0.;
+                parked.speed_mps = 0.;
+            }
         }
-        // Preserve manual orbit and wheel zoom. Frame a larger car on wide stages
-        // and leave room for the door-to-door view on compact displays.
-        if snap.camera_mode == Camera3dMode::GarageShowroom
-            && let Some(car) = effective_snap.cars.get(effective_snap.showroom_car_index)
-        {
-            let fit = (car.length_m / (4.5 * aspect)).clamp(0.88, 1.65);
+        if showroom && let Some(car) = effective_snap.cars.get(effective_snap.showroom_car_index) {
+            let fit = if studio {
+                // Leave room for the banner and slot strip on compact stages.
+                (car.length_m / (3.55 * aspect))
+                    .max(car.height_m / 1.5)
+                    .clamp(0.9, 2.1)
+            } else {
+                (car.length_m / (4.5 * aspect)).clamp(0.88, 1.65)
+            };
             effective_snap.orbit_distance_m *= fit;
         }
         let mut cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
@@ -2212,7 +2234,7 @@ impl Renderer3d {
             cpass.set_bind_group(0, &self.pass_dyn_bg, &[dyn_off]);
             cpass.draw(0..3, 0..1);
 
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 cpass.set_vertex_buffer(0, world.vbuf.slice(..));
                 cpass.set_index_buffer(world.ibuf.slice(..), wgpu::IndexFormat::Uint32);
 
@@ -2244,10 +2266,13 @@ impl Renderer3d {
         }
 
         // ---- Gather 48 nearest streetlamps, 12 headlamp spot cones, and 4 car contact AO boxes ----
-        let mut gpu_lights = [GpuLightPoint { pos_radius: [0.0; 4], color_int: [0.0; 4] }; MAX_DYNAMIC_LIGHTS];
+        let mut gpu_lights = [GpuLightPoint {
+            pos_radius: [0.0; 4],
+            color_int: [0.0; 4],
+        }; MAX_DYNAMIC_LIGHTS];
         let mut light_count = 0usize;
 
-        if let Some(world) = &self.world
+        if let Some(world) = backdrop
             && atmo.night_factor > 0.05
         {
             let mut sorted: Vec<(f32, &StreetlampPoint)> = world
@@ -2361,11 +2386,21 @@ impl Renderer3d {
                 atmo.bloom_threshold,
                 light_count as f32,
                 spot_count as f32,
-                if snap.is_dijon && self.wet_gpu.is_some() { 1.0 } else { 0.0 },
+                if snap.is_dijon && self.wet_gpu.is_some() {
+                    1.0
+                } else {
+                    0.0
+                },
             ],
             env_params: [
                 1.0, // live cubemap is always seeded!
-                0.0,
+                if studio {
+                    2.
+                } else if is_showroom_stage {
+                    1.
+                } else {
+                    0.
+                },
                 0.0,
                 effective_snap.cars.len().min(4) as f32,
             ],
@@ -2579,7 +2614,7 @@ impl Renderer3d {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 spass.set_pipeline(&self.shadow_world_pipeline);
                 spass.set_bind_group(0, &self.pass_dyn_bg, &[dyn_off]);
                 spass.set_vertex_buffer(0, world.vbuf.slice(..));
@@ -2640,7 +2675,7 @@ impl Renderer3d {
             pass.draw(0..3, 0..1);
 
             // 2b. Frustum-culled World Opaque / Road / Cutout / Water
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 pass.set_vertex_buffer(0, world.vbuf.slice(..));
                 pass.set_index_buffer(world.ibuf.slice(..), wgpu::IndexFormat::Uint32);
 
@@ -2669,6 +2704,7 @@ impl Renderer3d {
                         cmd.dyn_offset,
                         &self.car_dyn_bg,
                         &self.default_car_tex_bg,
+                        studio,
                     );
                 }
             }
@@ -2682,11 +2718,12 @@ impl Renderer3d {
                     offset,
                     &self.car_dyn_bg,
                     &self.default_car_tex_bg,
+                    studio,
                 );
             }
 
             // 2d. World Translucent & Additive Neon (`sb=2`, `sb=3`)
-            if let Some(world) = &self.world {
+            if let Some(world) = backdrop {
                 pass.set_vertex_buffer(0, world.vbuf.slice(..));
                 pass.set_index_buffer(world.ibuf.slice(..), wgpu::IndexFormat::Uint32);
 
@@ -2726,6 +2763,7 @@ impl Renderer3d {
                         offset,
                         &self.car_dyn_bg,
                         &self.default_car_tex_bg,
+                        false,
                     );
                 }
             }

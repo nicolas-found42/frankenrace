@@ -179,7 +179,11 @@ fn draw_keycap_legend<S: PaintSink + ?Sized>(
     }
 
     let items: &[(&str, &str)] = if garage_mode {
-        &[("L-DRAG", "Orbit"), ("SCROLL", "Zoom")]
+        &[
+            ("L-DRAG", "Orbit"),
+            ("SCROLL", "Zoom"),
+            ("SCROLL BANNER", "Cars"),
+        ]
     } else if vw < 920.0 {
         &[
             ("WASD", "Drive"),

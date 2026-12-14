@@ -48,9 +48,38 @@ pub struct SharedControl {
     pub cam_drag_dx: f32,
     pub cam_drag_dy: f32,
     pub cam_scroll_delta: f32,
+    // Visible Garage stage and centered car banner widths, in logical pixels.
+    pub garage_scroll_area: Option<(f64, f64)>,
+    pub garage_scroll_lines: f32,
     pub cam_stick_x: f32,
     pub cam_stick_y: f32,
     pub window_width: f64,
+}
+
+impl SharedControl {
+    /// Horizontal swipes browse the stage. A vertical wheel still zooms unless
+    /// it is over the vehicle banner. Leave Pit Wall scrolling to Masonry.
+    pub fn scroll_stage(&mut self, x: f64, y: f64, dx: f32, dy: f32) {
+        let (width, height) = self.stage_bounds_px;
+        if !self.lab_drag_enabled || !(0.0..=width).contains(&x) || !(0.0..=height).contains(&y) {
+            return;
+        }
+        if let Some((stage, banner)) = self.garage_scroll_area {
+            if x > stage {
+                return;
+            }
+            let over_banner = (14.0..118.0).contains(&y) && (x - stage / 2.).abs() <= banner / 2.;
+            if dx.abs() > dy.abs() || over_banner {
+                let lines = if dx.abs() > dy.abs() { -dx } else { -dy };
+                if lines * self.garage_scroll_lines < 0. {
+                    self.garage_scroll_lines = 0.;
+                }
+                self.garage_scroll_lines += lines;
+                return;
+            }
+        }
+        self.cam_scroll_delta += dy;
+    }
 }
 
 /// Apply radial deadzone to gamepad right-stick camera input and return normalized axes in `[-1, 1]`.
@@ -399,10 +428,12 @@ impl AppState {
             sim.enter_lab_mode();
             PitTab::Lab
         };
+        let mut visual3d = Visual3dTracker::new();
+        visual3d.showroom_scene_id = Some(frankenrace_render3d::garage::STUDIO.into());
         let mut state = Self {
             sim,
             resources: RenderResources::new(),
-            visual3d: Visual3dTracker::new(),
+            visual3d,
             garage_switch: Default::default(),
             pit_wall_open: true,
             control,
@@ -607,6 +638,7 @@ impl AppState {
 
         self.sim.poll_lab_report_status();
 
+        let mut batch = false;
         let (pending, cam_drag_dx, cam_drag_dy, cam_scroll, cam_stick_x, cam_stick_y, live_win_w) =
             if let Ok(mut guard) = self.control.lock() {
                 self.input = guard.input;
@@ -614,6 +646,13 @@ impl AppState {
                 let dx = std::mem::take(&mut guard.cam_drag_dx);
                 let dy = std::mem::take(&mut guard.cam_drag_dy);
                 let scroll = std::mem::take(&mut guard.cam_scroll_delta);
+                let picks = guard.garage_scroll_lines.trunc();
+                guard.garage_scroll_lines -= picks;
+                if self.active_tab == PitTab::Garage && picks != 0. {
+                    batch = picks.abs() > 1.;
+                    self.sim
+                        .cycle_slot_model(self.garage_slot, self.garage_filter, picks as isize);
+                }
                 let sx = guard.cam_stick_x;
                 let sy = guard.cam_stick_y;
                 let ww = guard.window_width;
@@ -876,7 +915,7 @@ impl AppState {
             stage_frac,
             showroom_slot,
         );
-        self.garage_switch.advance(&mut snap3d, dt as f32);
+        self.garage_switch.advance(&mut snap3d, dt as f32, batch);
         if let Some(motion) = snap3d.garage_motion {
             let (rpm, throttle, slip) = motion.sound();
             let displayed = &snap3d.cars[snap3d.showroom_car_index];
@@ -917,8 +956,32 @@ impl AppState {
         if let Ok(mut guard) = self.control.lock() {
             guard.ui_capturing_keys = self.keyboard_captured_by_ui();
             guard.stage_bounds_px = self.viewport;
-            guard.lab_drag_enabled =
-                self.sim.is_lab_mode() || self.active_tab == PitTab::Garage;
+            guard.garage_scroll_area = (self.active_tab == PitTab::Garage).then(|| {
+                let reserved = if self.is_rail_overlay() {
+                    PIT_WALL_OVERLAY_WIDTH_PX * self.presentation.open_fraction()
+                } else {
+                    0.
+                };
+                let width = self.viewport.0 - reserved;
+                let banner = if self.presentation.elapsed >= 0.45 {
+                    self.garage_banner_width()
+                } else {
+                    0.
+                };
+                (width, banner.min((width - 32.).max(0.)))
+            });
+            if guard.garage_scroll_area.is_none() {
+                guard.garage_scroll_lines = 0.;
+            }
+            guard.lab_drag_enabled = self.sim.is_lab_mode() || self.active_tab == PitTab::Garage;
+        }
+    }
+
+    pub fn garage_banner_width(&self) -> f64 {
+        if self.is_rail_overlay() && self.pit_wall_open {
+            580.
+        } else {
+            786.
         }
     }
 
@@ -1039,6 +1102,40 @@ mod tests {
         state.switch_tab(PitTab::Garage);
         state.back();
         assert_eq!(state.active_tab, PitTab::Lab);
+    }
+
+    #[test]
+    fn banner_wheel_and_side_swipes_browse_without_stealing_zoom_or_rail_scroll() {
+        let mut state = AppState::new(true, Default::default()).unwrap();
+        state.switch_tab(PitTab::Garage);
+        state.presentation.elapsed = 1.;
+        state.advance_fixed_frame(1. / 60.);
+        let original = state.sim.car_model_for("YOU").id.clone();
+        let zoom = state.visual3d.orbit_distance_m;
+        {
+            let mut ctrl = state.control.lock().unwrap();
+            ctrl.scroll_stage(500., 60., 0., -0.4);
+            ctrl.scroll_stage(500., 60., 0., -0.7);
+            ctrl.scroll_stage(1250., 60., 0., -4.);
+        }
+        state.advance_fixed_frame(1. / 60.);
+        assert_ne!(state.sim.car_model_for("YOU").id, original);
+        assert_eq!(state.visual3d.orbit_distance_m, zoom);
+        state
+            .control
+            .lock()
+            .unwrap()
+            .scroll_stage(500., 360., 1., 0.1);
+        state.advance_fixed_frame(1. / 60.);
+        assert_eq!(state.sim.car_model_for("YOU").id, original);
+        assert_eq!(state.visual3d.orbit_distance_m, zoom);
+        state
+            .control
+            .lock()
+            .unwrap()
+            .scroll_stage(500., 360., 0., 1.);
+        state.advance_fixed_frame(1. / 60.);
+        assert!(state.visual3d.orbit_distance_m < zoom);
     }
 
     #[test]

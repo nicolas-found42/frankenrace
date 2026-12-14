@@ -1,22 +1,45 @@
-//! Garage choreography runs on presentation time, even when the Lab clock is stopped.
-//! Keep the departing mesh and its paint alive independently of the live lineup.
-use crate::{Camera3dMode, Camera3dState, CarSnapshot3d, RenderSnapshot3d, snapshot::Particle3d};
+//! Rolling exchange. The presentation clock keeps running while the Lab is paused.
+//! Only the two vehicles actually crossing the stage need a render snapshot.
+use crate::{Camera3dMode, Camera3dState, CarSnapshot3d, RenderSnapshot3d};
 use glam::Vec3;
+use std::f32::consts::PI;
 
-const EXIT: f32 = 1.15;
-const ENTRY: f32 = 1.05;
-const SETTLE: f32 = 0.26;
+pub const STUDIO: &str = "studio";
+const NORMAL_SECONDS: f32 = 82. / 60.;
+const QUICK_SECONDS: f32 = 0.32;
+// Before this point the follower is still out of shot. Defer uploading its mesh
+// so picks skipped during an initial burst never reach the GPU.
+const ENTER: f32 = 0.14;
 
 #[derive(Default)]
 pub struct GarageSwitch {
-    displayed: Option<CarSnapshot3d>,
+    parked: Option<CarSnapshot3d>,
+    exchange: Option<Exchange>,
     route: String,
     scene: Option<String>,
-    motion: Option<GarageMotion>,
+}
+
+struct Exchange {
+    incoming: CarSnapshot3d,
+    motion: GarageMotion,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct GarageMotion {
+    progress: f32,
+    side: f32,
+    quick: bool,
+    // Keep the current camera path continuous if a second pick accelerates it.
+    short_arc: bool,
+    spacing: f32,
+}
+
+fn same_vehicle(a: &CarSnapshot3d, b: &CarSnapshot3d) -> bool {
+    a.model_id == b.model_id && a.name == b.name
 }
 
 impl GarageSwitch {
-    pub fn advance(&mut self, snap: &mut RenderSnapshot3d, dt: f32) {
+    pub fn advance(&mut self, snap: &mut RenderSnapshot3d, dt: f32, batch: bool) {
         snap.garage_motion = None;
         if snap.camera_mode != Camera3dMode::GarageShowroom
             || snap.showroom_car_index >= snap.cars.len()
@@ -27,55 +50,102 @@ impl GarageSwitch {
         if self.scene != snap.showroom_scene_id || self.route != snap.route_id {
             self.scene.clone_from(&snap.showroom_scene_id);
             self.route.clone_from(&snap.route_id);
-            self.displayed = None;
-            self.motion = None;
+            self.parked = None;
+            self.exchange = None;
+        }
+        let selected = &snap.cars[snap.showroom_car_index];
+        let parked = self.parked.get_or_insert_with(|| selected.clone());
+        // Reversing back to the parked model before the follower appears
+        // should ease out the departure, never bring in a duplicate car.
+        let reversing = self.exchange.as_ref().is_some_and(|exchange| {
+            exchange.motion.progress < ENTER && same_vehicle(parked, selected)
+        });
+        let mut finishing = false;
+        if let Some(exchange) = &mut self.exchange {
+            let motion = &mut exchange.motion;
+            let changed = !same_vehicle(&exchange.incoming, selected);
+            motion.quick |= changed || batch;
+            if motion.progress < ENTER && changed && !reversing {
+                motion.short_arc = true;
+            }
+            if !changed || (motion.progress < ENTER && !reversing) {
+                exchange.incoming.clone_from(selected);
+            }
+            // Once a car is visible, keep its mesh until it reaches the mark.
+            // The current selection is the only pending request, never a FIFO.
+            if changed && motion.progress >= ENTER {
+                finishing = true;
+            }
+        } else if same_vehicle(parked, selected) {
+            parked.clone_from(selected);
+        } else {
+            self.exchange = Some(Exchange::new(selected, snap.orbit_yaw_rad, batch));
+        }
+        if let Some(exchange) = &mut self.exchange {
+            let seconds = if finishing {
+                0.21
+            } else if exchange.motion.quick {
+                QUICK_SECONDS
+            } else {
+                NORMAL_SECONDS
+            };
+            let step = dt.clamp(0., 0.1) / seconds;
+            exchange.motion.progress += if reversing { -step } else { step };
+            if reversing && exchange.motion.progress <= 0. {
+                parked.clone_from(selected);
+                self.exchange = None;
+            } else if exchange.motion.progress >= 1. {
+                parked.clone_from(&exchange.incoming);
+                self.exchange = (!same_vehicle(parked, selected))
+                    .then(|| Exchange::new(selected, snap.orbit_yaw_rad, true));
+            }
         }
 
-        let selected = &snap.cars[snap.showroom_car_index];
-        let shown = self.displayed.get_or_insert_with(|| selected.clone());
-        let changed = shown.model_id != selected.model_id || shown.name != selected.name;
-        if self.motion.is_none() && changed {
-            self.motion = Some(GarageMotion {
-                elapsed: 0.,
-                side: snap.orbit_yaw_rad.sin().signum(),
-            });
-        }
-        if let Some(motion) = &mut self.motion {
-            let t = &mut motion.elapsed;
-            // Additional picks during departure replace the destination. Once visible,
-            // finish the approach briskly before launching again, never swap in view.
-            let before = *t;
-            *t += dt.max(0.) * if changed && before >= EXIT { 2.5 } else { 1. };
-            if before < EXIT && *t >= EXIT {
-                shown.clone_from(selected);
-            }
-            if *t >= EXIT + ENTRY + SETTLE {
-                self.motion = None;
-            } else {
-                snap.garage_motion = Some(*motion);
-            }
-        }
-        if !changed {
-            shown.clone_from(selected);
-        }
-        // Use one fixed parking spot, even if the driver is elsewhere on the grid.
-        if let Some(anchor) = snap.cars.get(snap.player_index) {
-            shown.pos_m = anchor.pos_m;
-            shown.heading_rad = anchor.heading_rad;
-            shown.road_pitch_rad = anchor.road_pitch_rad;
-            shown.road_roll_rad = anchor.road_roll_rad;
+        // Anchor both models to the same spot even when the selected driver is
+        // elsewhere on the track. Never change the simulation's cars or camera.
+        let anchor = snap.cars.get(snap.player_index).unwrap_or(selected);
+        let place = |car: &mut CarSnapshot3d| {
+            car.pos_m = anchor.pos_m;
+            car.heading_rad = anchor.heading_rad;
+            car.road_pitch_rad = anchor.road_pitch_rad;
+            car.road_roll_rad = anchor.road_roll_rad;
+        };
+        place(parked);
+        if let Some(exchange) = &mut self.exchange {
+            let follower = &mut exchange.incoming;
+            place(follower);
+            // Include asymmetric overhangs when matching a long nose to a short tail.
+            exchange.motion.spacing =
+                0.65 + 0.5 * (parked.length_m + follower.length_m) + follower.body_center_offset_m
+                    - parked.body_center_offset_m;
         }
         snap.cars.clear();
-        snap.cars.push(shown.clone());
+        snap.cars.push(parked.clone());
         snap.showroom_car_index = 0;
         snap.player_index = 0;
+        if let Some(exchange) = &self.exchange {
+            snap.garage_motion = Some(exchange.motion);
+            if exchange.motion.progress >= ENTER {
+                snap.cars.push(exchange.incoming.clone());
+                snap.showroom_car_index = usize::from(exchange.motion.progress >= 0.5);
+            }
+        }
     }
 }
 
-#[derive(Clone, Copy, Debug)]
-pub struct GarageMotion {
-    elapsed: f32,
-    side: f32,
+impl Exchange {
+    fn new(car: &CarSnapshot3d, yaw: f32, quick: bool) -> Self {
+        Self {
+            incoming: car.clone(),
+            motion: GarageMotion {
+                progress: 0.,
+                side: yaw.sin().signum(),
+                quick,
+                short_arc: quick,
+                spacing: 0.,
+            },
+        }
+    }
 }
 
 fn smooth(x: f32) -> f32 {
@@ -83,95 +153,95 @@ fn smooth(x: f32) -> f32 {
     t * t * (3. - 2. * t)
 }
 
+// Accelerate up to the handoff, then clear the edge of the stage.
+// Reversing this curve produces a braking arrival with zero final speed.
+fn travel(t: f32, spacing: f32, runout: f32) -> f32 {
+    let q = 2. * t;
+    if q < 1. {
+        spacing * 0.5 * q * q
+    } else {
+        spacing * (q - 0.5) + runout * (q - 1.).powi(3)
+    }
+}
+
+fn roll(car: &mut CarSnapshot3d, distance: f32) {
+    let direction = car.forward_xz() + Vec3::Y * car.road_pitch_rad.tan();
+    car.pos_m += direction * distance;
+    for wheel in &mut car.wheels {
+        wheel.spin_rad += distance / wheel.radius_m.max(0.15);
+    }
+}
+
 impl GarageMotion {
     /// Normalized engine revs, throttle and tire slip for the existing synth.
     pub fn sound(self) -> (f32, bool, f32) {
-        if self.elapsed < EXIT {
-            let t = self.elapsed / EXIT;
-            let slip = smooth(t / 0.14) * (1. - smooth((t - 0.26) / 0.33));
-            (
-                0.14 + 0.73 * smooth(t / 0.38) - 0.32 * smooth((t - 0.6) / 0.4),
-                t < 0.72,
-                0.55 * slip,
-            )
-        } else {
-            let t = (self.elapsed - EXIT) / ENTRY;
-            (0.46 * (1. - smooth(t)), false, 0.)
-        }
+        let t = self.progress;
+        let rpm = 0.13 + 0.64 * smooth(t / 0.38) - 0.71 * smooth((t - 0.38) / 0.58);
+        (
+            rpm,
+            t < 0.42 && !self.quick,
+            if self.quick {
+                0.
+            } else {
+                0.12 * (PI * t).sin()
+            },
+        )
     }
 
-    /// Called after parking and orbit fitting, before lights, shadows and wheel transforms.
+    /// Apply after fitting the parked camera, before lighting and transform uploads.
     pub(crate) fn stage(self, snap: &mut RenderSnapshot3d, cam: &mut Camera3dState, aspect: f32) {
-        let Some(car) = snap.cars.first_mut() else {
+        let t = self.progress;
+        let u = ((t - 0.04) / 0.92).clamp(0., 1.);
+        let wave = (PI * t).sin();
+        let arc = wave * wave;
+        let [lead, rest @ ..] = snap.cars.as_mut_slice() else {
             return;
         };
-        let origin = car.pos_m;
-        let forward = car.forward_xz() + Vec3::Y * car.road_pitch_rad.tan();
-        let leaving = self.elapsed < EXIT;
-        let u = (self.elapsed / EXIT).min(1.);
-        let v = ((self.elapsed - EXIT) / ENTRY).clamp(0., 1.);
-        // Track the rear wheel from a low angle, then pan back to meet the new nose.
-        // Both shots share the same eye and aim at the cut, regardless of vehicle size.
-        let sweep = smooth(u) * (1. - smooth(v / 0.91));
-        let pan = smooth((u - 0.24) / 0.76) * (1. - smooth(v / 0.66));
-        let aim = origin + forward * (3.8 * pan);
-        let radius = 4.35 * 0.425 / (cam.fov_y_rad * 0.5).tan();
-        let yaw = snap.orbit_yaw_rad;
-        // Keep the departing tail outside the frame at the handoff on wide stages.
-        let wide = smooth((aspect - 1.24) / 1.1);
-        // Keep the chosen side through a drag across the nose or the tail.
-        let delta = self.side * (2.06 - 0.48 * wide) - yaw;
-        let angle = yaw + delta.sin().atan2(delta.cos()) * sweep;
+        let origin = lead.pos_m;
+        let forward = lead.forward_xz();
+        let side = lead.right_xz();
         let offset = cam.eye - origin;
-        let distance = offset.x.hypot(offset.z) * (1. - sweep) + radius * sweep;
-        cam.eye = aim
-            + (car.forward_xz() * angle.cos() + car.right_xz() * angle.sin()) * distance
-            + Vec3::Y * (offset.y * (1. - sweep) + 0.95 * sweep);
-        cam.target = cam.target.lerp(origin + Vec3::Y * 0.62, sweep) + forward * (3.8 * pan);
+        let yaw = snap.orbit_yaw_rad;
+        let delta = self.side * 1.535 - yaw;
+        let turn = delta.sin().atan2(delta.cos());
+        let half_width = (cam.fov_y_rad * 0.5).tan() * aspect;
+        let radius = offset.x.hypot(offset.z);
+        let height = cam.target.y - origin.y;
+        let spacing = self.spacing.max(2.);
+        let fit = (0.91 * spacing / half_width).max(4.05);
+        let aim_y = rest.first().map_or(height, |follower| {
+            (lead.height_m + follower.height_m) * 0.24
+        });
+        // The two fitted parked views meet at one common side shot. Neither
+        // the selected model nor a zoomed-in wheel preset can snap the lens.
+        let blend = smooth((t.min(1. - t) - ENTER) / (0.5 - ENTER));
+        let intensity = if self.short_arc { 0.32 } else { 1. };
+        let angle = yaw + turn * arc * intensity;
+        let distance = radius + (fit - radius) * blend;
+        let pan = 0.78 * (2. * PI * t).sin() * wave * intensity;
+        let lift = offset.y + (aim_y + 0.53 - offset.y) * blend;
+        cam.target += forward * pan + Vec3::Y * ((aim_y - height) * blend);
+        cam.eye = origin
+            + forward * (angle.cos() * distance + pan)
+            + side * (angle.sin() * distance)
+            + Vec3::Y * lift;
 
-        let travel = if leaving {
-            11.5 * u.powf(2.65) + 5. * wide * u.powi(6)
-        } else {
-            -7.0 * (1. - v).powi(2)
-        };
-        car.pos_m += forward * travel;
-        let slip = if leaving { 5. * smooth(u / 0.56) } else { 0. };
-        for (i, wheel) in car.wheels.iter_mut().enumerate() {
-            let distance = travel + if i >= 2 { slip } else { 0. };
-            wheel.spin_rad += distance / wheel.radius_m.max(0.15);
-        }
-        if leaving {
-            car.pitch_rad -= 0.033 * smooth(u / 0.18) * (1. - smooth((u - 0.34) / 0.6));
-            // Emit at historical rear contact patches so smoke lingers behind the car.
-            for i in 0..24 {
-                let birth = i as f32 * 0.023;
-                let age = (self.elapsed - birth) / 0.53;
-                if !(0.0..1.0).contains(&age) {
-                    continue;
-                }
-                let wheel = &car.wheels[2 + i % 2];
-                let seed = (i as f32 * 0.618).fract();
-                let x = 11.5 * (birth / EXIT).powf(2.65) + wheel.body_offset_m[0];
-                snap.particles.push(Particle3d {
-                    pos: origin
-                        + forward * (x - age * (0.3 + seed))
-                        + car.right_xz() * (wheel.body_offset_m[1] + (seed - 0.5) * age)
-                        + Vec3::Y * (0.09 + age * 0.32 + seed * 0.16),
-                    vel: -forward * 3.,
-                    size_m: 0.28 + 0.55 * age,
-                    alpha: 1. - age,
-                    color_id: 2,
-                    seed,
-                });
-            }
-        } else {
-            let rebound = ((self.elapsed - EXIT - ENTRY) / SETTLE).clamp(0., 1.);
-            let dive = smooth((v - 0.54) / 0.46)
-                * (1. - smooth(rebound))
-                * (rebound * std::f32::consts::PI * 1.5).cos();
-            car.pitch_rad += 0.031 * dive;
-            car.heave_m += 0.014 * dive;
-            car.braking_visual |= v > 0.4 && rebound < 0.65;
+        // For end-on views, bend the distant end of the driveway out of
+        // sight instead of sending a vehicle directly through the camera.
+        let reach = radius * half_width;
+        let runout = (reach * 1.4).max(4.6);
+        let bend = (reach * 2. + 3.) * (1. - smooth((yaw.sin().abs() - 0.2) / 0.55));
+        let lateral = side * (-self.side * yaw.cos() * bend);
+        lead.pos_m += lateral * ((u - 0.52) / 0.36).clamp(0., 1.).powi(2);
+        roll(lead, travel(u, spacing, runout));
+        lead.pitch_rad -= 0.028 * smooth(t / 0.14) * (1. - smooth((t - 0.42) / 0.34));
+        if let Some(follower) = rest.first_mut() {
+            follower.pos_m -= lateral * ((0.48 - u) / 0.36).clamp(0., 1.).powi(2);
+            roll(follower, -travel(1. - u, spacing, runout));
+            follower.braking_visual = (0.51..0.96).contains(&t);
+            follower.pitch_rad +=
+                0.029 * smooth((t - 0.5) / 0.22) * (1. - smooth((t - 0.80) / 0.12))
+                    - 0.007 * smooth((t - 0.9) / 0.045) * (1. - smooth((t - 0.945) / 0.055));
         }
     }
 }
@@ -182,111 +252,145 @@ mod tests {
     use crate::{CameraRig3d, Visual3dTracker};
     use frankenrace_sim::WeekendSim;
 
-    fn at(elapsed: f32) -> GarageMotion {
-        GarageMotion { elapsed, side: 1. }
-    }
-
     fn fixture() -> RenderSnapshot3d {
         let mut sim = WeekendSim::new(true).unwrap();
         sim.enter_lab_mode();
-        Visual3dTracker::new().build_snapshot(&sim, 0., [0., 1.], Some(0))
-    }
-
-    #[test]
-    fn frozen_lab_coalesces_picks_and_keeps_departing_paint() {
-        let mut snap = fixture();
-        let mut switch = GarageSwitch::default();
-        switch.advance(&mut snap, 0.);
-        snap.cars[0].paint_index = 3;
-        switch.advance(&mut snap, 0.1);
-        assert!(snap.garage_motion.is_none());
-        let first = snap.cars[0].model_id.clone();
-        snap.cars[0].model_id = "skipped".into();
-        snap.cars[0].paint_index = 5;
-        switch.advance(&mut snap, 0.4);
-        assert_eq!(snap.cars[0].model_id, first);
-        assert_eq!(snap.cars[0].paint_index, 3);
-        snap.cars[0].model_id = "last".into();
-        switch.advance(&mut snap, EXIT - 0.39);
-        assert_eq!(snap.cars[0].model_id, "last");
-        assert!(snap.garage_motion.is_some());
-        switch.advance(&mut snap, ENTRY + SETTLE);
-        assert!(snap.garage_motion.is_none());
-        assert_eq!(snap.cars[0].model_id, "last");
-    }
-
-    #[test]
-    fn changing_views_cancels_a_switch_and_preserves_race_cars() {
-        let mut snap = fixture();
-        let mut switch = GarageSwitch::default();
-        switch.advance(&mut snap, 0.);
-        snap.cars[0].model_id = "next".into();
-        switch.advance(&mut snap, 0.2);
-        assert!(snap.garage_motion.is_some());
-        snap.showroom_scene_id = Some("ss_times".into());
-        switch.advance(&mut snap, 0.2);
-        assert!(snap.garage_motion.is_none());
-        snap.cars[0].model_id = "other".into();
-        switch.advance(&mut snap, 0.2);
-        snap.camera_mode = Camera3dMode::TightChase;
-        snap.cars.push(snap.cars[0].clone());
-        switch.advance(&mut snap, 0.1);
-        assert_eq!(snap.cars.len(), 2);
-        assert!(snap.garage_motion.is_none());
-        snap.camera_mode = Camera3dMode::GarageShowroom;
-        snap.cars[0].model_id = "returned".into();
-        switch.advance(&mut snap, 0.1);
-        assert!(snap.garage_motion.is_none());
-    }
-
-    #[test]
-    fn handoff_keeps_the_camera_continuous_and_both_models_offscreen() {
-        let mut snap = fixture();
+        let mut snap = Visual3dTracker::new().build_snapshot(&sim, 0., [0., 1.], Some(0));
         snap.cars[0].pos_m = Vec3::ZERO;
         snap.cars[0].heading_rad = 0.;
         snap.cars[0].road_pitch_rad = 0.;
-        for aspect in [0.7, 1.2, 1.78, 2.4] {
-            let project = |time: f32, yaw: f32, edge: f32| {
-                let mut frame = snap.clone();
-                frame.orbit_yaw_rad = yaw;
-                let mut cam = CameraRig3d::new().update(&frame, |_, _| None);
-                at(time).stage(&mut frame, &mut cam, aspect);
-                let corner = frame.cars[0].pos_m + Vec3::new(edge, 0.6, -1.);
-                let clip = cam.proj_matrix(aspect) * cam.view_matrix() * corner.extend(1.);
-                assert!(
-                    clip.w < 0. || clip.x.abs() > clip.w,
-                    "{time} {aspect} {clip:?}"
-                );
-                cam
-            };
-            let out = project(EXIT - 0.0001, 0.001, -2.6);
-            let incoming = project(EXIT, -0.001, 2.6);
-            assert!(out.eye.distance(incoming.eye) < 0.001);
-            assert!(out.target.distance(incoming.target) < 0.001);
-        }
+        snap
+    }
+
+    fn tick(switch: &mut GarageSwitch, input: &RenderSnapshot3d, id: &str) -> RenderSnapshot3d {
+        let mut snap = input.clone();
+        snap.cars[0].model_id = id.into();
+        switch.advance(&mut snap, 1. / 60., false);
+        snap
     }
 
     #[test]
-    fn launch_spins_rear_tires_and_entry_returns_to_orbit() {
-        let snap = fixture();
-        let cam = CameraRig3d::new().update(&snap, |_, _| None);
-        let parked = &snap.cars[0];
-        let mut launch = snap.clone();
-        at(EXIT * 0.3).stage(&mut launch, &mut cam.clone(), 1.2);
-        assert!(!launch.particles.is_empty());
-        let car = &launch.cars[0];
-        assert!((car.pos_m - parked.pos_m).dot(parked.forward_xz()) > 0.);
-        assert!(car.wheels[2].spin_rad > car.wheels[0].spin_rad);
-        let mut entry = snap.clone();
-        at(EXIT + ENTRY * 0.9).stage(&mut entry, &mut cam.clone(), 1.2);
-        assert!(entry.cars[0].braking_visual);
-        assert!(entry.cars[0].pitch_rad > parked.pitch_rad);
-        let mut end_cam = cam;
-        let mut end = snap.clone();
-        at(EXIT + ENTRY + SETTLE).stage(&mut end, &mut end_cam, 1.2);
-        assert!(end_cam.eye.distance(cam.eye) < 0.001);
-        assert!(end_cam.target.distance(cam.target) < 0.001);
-        assert_eq!(end.cars[0].pos_m, parked.pos_m);
-        assert_eq!(end.cars[0].wheels[0].spin_rad, parked.wheels[0].spin_rad);
+    fn single_pick_overlaps_then_parks_with_original_orbit() {
+        let mut base = fixture();
+        let mut switch = GarageSwitch::default();
+        tick(&mut switch, &base, "old");
+        base.cars[0].paint_index = 3;
+        assert!(tick(&mut switch, &base, "old").garage_motion.is_none());
+        base.cars[0].paint_index = 5;
+        let mut rig = CameraRig3d::new();
+        let mut previous = None;
+        let mut overlap = false;
+        for frame in 1..=84 {
+            let mut snap = tick(&mut switch, &base, "new");
+            let Some(motion) = snap.garage_motion else {
+                assert!((82..=83).contains(&frame), "{frame}");
+                assert!(overlap);
+                assert_eq!(snap.cars.len(), 1);
+                assert_eq!(snap.cars[0].model_id, "new");
+                assert_eq!(snap.cars[0].paint_index, 5);
+                assert_eq!(snap.cars[0].pos_m, Vec3::ZERO);
+                assert_eq!(snap.orbit_yaw_rad, base.orbit_yaw_rad);
+                return;
+            };
+            let mut cam = rig.update(&snap, |_, _| None);
+            motion.stage(&mut snap, &mut cam, 1.2);
+            if let Some(last) = previous {
+                assert!(cam.eye.distance(last) < 0.6);
+            }
+            previous = Some(cam.eye);
+            let lead = &snap.cars[0];
+            assert_eq!(lead.paint_index, 3);
+            if frame == 41 {
+                assert_eq!(snap.cars.len(), 2);
+                let follower = &snap.cars[1];
+                assert_eq!(follower.model_id, "new");
+                assert!(lead.pos_m.x > 0. && follower.pos_m.x < 0.);
+                assert!(lead.wheels[0].spin_rad > follower.wheels[0].spin_rad);
+                assert!((lead.pos_m.x - follower.pos_m.x - lead.length_m - 0.65).abs() < 0.01);
+                overlap = true;
+            }
+            if frame == 62 {
+                assert!(snap.cars[1].pitch_rad > 0.);
+                assert!(snap.cars[1].braking_visual);
+            }
+        }
+        panic!("single switch never settled");
+    }
+
+    #[test]
+    fn fast_scrolling_skips_early_picks_and_latches_visible_models() {
+        let base = fixture();
+        let mut switch = GarageSwitch::default();
+        tick(&mut switch, &base, "parked");
+        for _ in 0..5 {
+            let snap = tick(&mut switch, &base, "skipped");
+            assert_eq!(snap.cars.len(), 1);
+        }
+        let early = tick(&mut switch, &base, "visible");
+        assert_eq!(early.cars.len(), 1);
+        let visible = tick(&mut switch, &base, "visible");
+        assert_eq!(visible.cars[1].model_id, "visible");
+        let next = tick(&mut switch, &base, "pending");
+        assert_eq!(next.cars[1].model_id, "visible");
+        for frame in 1..=34 {
+            let snap = tick(&mut switch, &base, "latest");
+            assert!(!snap.cars.iter().any(|car| car.model_id == "pending"));
+            if snap.garage_motion.is_none() {
+                assert!(frame <= 32);
+                assert_eq!(snap.cars[0].model_id, "latest");
+                let fresh = tick(&mut switch, &base, "normal");
+                assert!(!fresh.garage_motion.unwrap().quick);
+                return;
+            }
+        }
+        panic!("scroll backlog");
+    }
+
+    #[test]
+    fn early_reversal_returns_to_parked_car_without_showing_a_duplicate() {
+        let base = fixture();
+        let mut switch = GarageSwitch::default();
+        tick(&mut switch, &base, "parked");
+        for _ in 0..10 {
+            tick(&mut switch, &base, "other");
+        }
+        for _ in 0..4 {
+            let snap = tick(&mut switch, &base, "parked");
+            assert_eq!(snap.cars.len(), 1);
+            assert_eq!(snap.cars[0].model_id, "parked");
+        }
+        assert!(switch.exchange.is_none());
+    }
+
+    #[test]
+    fn one_frame_batch_uses_quick_path_even_without_a_second_event() {
+        let mut base = fixture();
+        let mut switch = GarageSwitch::default();
+        tick(&mut switch, &base, "parked");
+        base.cars[0].model_id = "batch".into();
+        for _ in 0..20 {
+            let mut snap = base.clone();
+            switch.advance(&mut snap, 1. / 60., true);
+        }
+        assert!(switch.exchange.is_none());
+        assert_eq!(switch.parked.unwrap().model_id, "batch");
+    }
+
+    #[test]
+    fn changing_views_cancels_motion_and_preserves_race_grid() {
+        let mut base = fixture();
+        let mut switch = GarageSwitch::default();
+        tick(&mut switch, &base, "old");
+        assert!(tick(&mut switch, &base, "new").garage_motion.is_some());
+        base.showroom_scene_id = Some("ss_times".into());
+        assert!(tick(&mut switch, &base, "new").garage_motion.is_none());
+        tick(&mut switch, &base, "old");
+        base.camera_mode = Camera3dMode::TightChase;
+        base.cars.push(base.cars[0].clone());
+        let race = tick(&mut switch, &base, "race");
+        assert!(race.garage_motion.is_none());
+        assert_eq!(race.cars.len(), 2);
+        base.camera_mode = Camera3dMode::GarageShowroom;
+        assert!(tick(&mut switch, &base, "returned").garage_motion.is_none());
     }
 }

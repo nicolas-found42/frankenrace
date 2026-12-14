@@ -1484,10 +1484,11 @@ fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<
     flex_col((
         section_bar("VIEWPORT CAMERA PRESETS", None),
         flex_col((
-            muted_text("Left-drag 3D stage to orbit, scroll wheel to zoom."),
+            muted_text("Drag to orbit. Scroll the stage to zoom."),
+            muted_text("Scroll the car banner or swipe sideways to browse."),
             // 4-Button Camera Preset Strip (no orbit/distance sliders)
             flex_row((
-                preset_btn("3/4 Front", 0.56, 0.22, 5.6),
+                preset_btn("3/4 Front", 0.875, 0.15, 5.8),
                 preset_btn("Side Profile", 1.57, 0.14, 5.8),
                 preset_btn("Rear", std::f32::consts::PI, 0.20, 5.4),
                 preset_btn("Wheel", 1.15, 0.10, 3.2),
@@ -1500,12 +1501,13 @@ fn garage_showroom_section(state: &AppState) -> impl WidgetView<AppState> + use<
         section_bar("BACKDROP LOCATION", None),
         flex_col((
             flex_row((
+                loc_tile("Studio", Some(frankenrace_render3d::garage::STUDIO)),
                 loc_tile("Track", None),
                 loc_tile("Shibuya", Some("ss_shibuya")),
-                loc_tile("Times Sq", Some("ss_times")),
             ))
             .gap(4.px()),
             flex_row((
+                loc_tile("Times Sq", Some("ss_times")),
                 loc_tile("San Marco", Some("ss_sanmarco")),
                 loc_tile("Gion", Some("ss_gion")),
             ))

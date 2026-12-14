@@ -60,7 +60,7 @@ pub fn dealership_banner_overlay(state: &AppState) -> Option<impl WidgetView<App
         trans_str,
     ];
     let compact = state.is_rail_overlay() && state.pit_wall_open;
-    let banner_w = if compact { 580.0 } else { 786.0 };
+    let banner_w = state.garage_banner_width();
 
     Some(
         sized_box(chamfered_plate(

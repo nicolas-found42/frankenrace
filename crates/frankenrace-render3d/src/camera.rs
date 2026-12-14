@@ -235,13 +235,21 @@ impl CameraRig3d {
             }
             Camera3dMode::Orbit | Camera3dMode::GarageShowroom => {
                 let yaw = car.heading_rad + snap.orbit_yaw_rad;
+                // A longer lens gives the front and rear wheels more natural proportions.
+                let showcase = snap.camera_mode == Camera3dMode::GarageShowroom
+                    && snap.showroom_scene_id.is_some();
                 let pitch = snap.orbit_pitch_rad.clamp(0.06, 1.15);
-                let dist = snap.orbit_distance_m.clamp(2.4, 22.0);
+                let dist =
+                    snap.orbit_distance_m.clamp(2.4, 22.0) * if showcase { 1.29 } else { 1.0 };
                 let horiz = dist * pitch.cos();
                 let eye = car.pos_m
-                    + Vec3::new(yaw.cos() * horiz, dist * pitch.sin() + 0.65, yaw.sin() * horiz);
+                    + Vec3::new(
+                        yaw.cos() * horiz,
+                        dist * pitch.sin() + 0.65,
+                        yaw.sin() * horiz,
+                    );
                 let target = car.pos_m + Vec3::Y * (car.height_m * 0.48);
-                (eye, target, 46.0)
+                (eye, target, if showcase { 34.0 } else { 46.0 })
             }
             Camera3dMode::Broadcast => {
                 // Trackside heroic camera anchored ahead and outside the car's heading, rotatable via drag.

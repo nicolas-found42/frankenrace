@@ -6,7 +6,7 @@
 //!
 //! Usage:
 //!   cargo run -p frankenrace-app --example ui_capture -- --out-dir <dir>
-//! Add --garage-switch for two Showroom vehicle changes at 30 fps.
+//! Add --garage-switch for a single pick and two rapid scroll bursts at 60 fps.
 //! Add --sequence for 30 fps scripted motion and 48 kHz mono f32 audio.
 //! The synth mixes to disk only. No device is opened.
 
@@ -372,22 +372,34 @@ fn main() {
         let mut state = new_headless_state();
         state.switch_tab(PitTab::Garage);
         state.garage_subtab = GarageSubTab::Showroom;
-        state.visual3d.showroom_scene_id = Some("ss_times".into());
+        state.presentation.elapsed = 1.;
+        state.presentation.station = 1.;
+        state.sim.set_car_model(0, "gran-turismo-4/gt4_mazd0023");
         use std::io::{BufWriter, Write};
         let mut audio = BufWriter::new(fs::File::create(out_dir.join("sound.f32")).unwrap());
         state.sim.audio.toggle_mute();
         let original = state.sim.car_model_for("YOU").id.clone();
-        for frame in 0..180 {
-            let click = match frame {
-                15 => Some((755., 48.)),
-                100 => Some((725., 66.)),
-                _ => None,
-            };
-            let img = render_frame(&mut renderer, &runtime, &mut state, 1360, 820, 0., click);
-            if matches!(frame, 15 | 100) {
-                assert_eq!(state.sim.car_model_for("YOU").id == original, frame == 100);
+        for frame in 0..360 {
+            let click = (frame == 30).then_some((755., 66.));
+            if (144..=174).step_by(6).any(|f| f == frame) {
+                state
+                    .control
+                    .lock()
+                    .unwrap()
+                    .scroll_stage(480., 66., 0., -1.);
             }
-            if matches!(frame, 94 | 179) {
+            if (244..=280).step_by(6).any(|f| f == frame) {
+                state
+                    .control
+                    .lock()
+                    .unwrap()
+                    .scroll_stage(480., 410., 1., 0.);
+            }
+            let img = render_frame(&mut renderer, &runtime, &mut state, 1360, 820, 0., click);
+            if matches!(frame, 30 | 218 | 359) {
+                assert_eq!(state.sim.car_model_for("YOU").id == original, frame == 359);
+            }
+            if matches!(frame, 120 | 212 | 318) {
                 let stage = shared_stage_3d();
                 let bridge = stage.lock().unwrap();
                 let snap = &bridge.latest;
@@ -398,10 +410,8 @@ fn main() {
                 assert_eq!(snap.cars[snap.showroom_car_index].model_id, model.id);
             }
             img.save(out_dir.join(format!("{frame:04}.png"))).unwrap();
-            let mut sound = [0.0; 1600];
-            frankenrace_runtimes::ffi::zig_synth_mix(&mut sound[..800], 1);
-            state.advance_fixed_frame(1. / 60.);
-            frankenrace_runtimes::ffi::zig_synth_mix(&mut sound[800..], 1);
+            let mut sound = [0.0; 800];
+            frankenrace_runtimes::ffi::zig_synth_mix(&mut sound, 1);
             for x in sound {
                 audio.write_all(&x.to_le_bytes()).unwrap();
             }
@@ -989,7 +999,10 @@ fn capture_sequence(
                 let stage = shared_stage_3d();
                 let bridge = stage.lock().expect("stage lock");
                 let snap = &bridge.latest;
-                assert!(snap.garage_motion.is_some());
+                // The return click on frame 37 precedes the second car's entry.
+                // By frame 39 we should be parked again with no duplicate.
+                assert_eq!(snap.garage_motion.is_some(), frame == 35);
+                assert_eq!(snap.cars.len(), 1);
                 let model = state.sim.car_model_for(frankenrace_sim::ROSTER[0]);
                 assert_eq!(snap.cars[snap.showroom_car_index].model_id, model.id);
             }
