@@ -5,3 +5,4 @@ dist/
 recordings/
 languages/csharp/obj/
 assets3d/
+.afk/physics/
