@@ -487,6 +487,25 @@ fn run(
     options: RunOptions<'_>,
     trace: &mut Option<BufWriter<File>>,
 ) -> Result<Report<'static>, Box<dyn Error>> {
+    let spec = car_catalog()
+        .by_id(id)
+        .ok_or_else(|| format!("unknown car asset ID {id}"))?;
+    run_with_gear(
+        spec.id.as_str(),
+        spec.running_gear(),
+        initial,
+        options,
+        trace,
+    )
+}
+
+fn run_with_gear(
+    id: &'static str,
+    mut gear: frankenrace_sim::vehicle::RunningGear,
+    initial: &CarState,
+    options: RunOptions<'_>,
+    trace: &mut Option<BufWriter<File>>,
+) -> Result<Report<'static>, Box<dyn Error>> {
     let RunOptions {
         supplemental,
         dt,
@@ -497,17 +516,12 @@ fn run(
         measure_top_speed,
         skidpad_start,
     } = options;
-    let spec = car_catalog()
-        .by_id(id)
-        .ok_or_else(|| format!("unknown car asset ID {id}"))?;
-    let id = spec.id.as_str();
     let has_reference = |name| {
         reference(id, name).is_some()
             || additional_reference(id, name).is_some()
             || !supplemental.get(id, name).is_empty()
     };
     let metric = |name, unit, value| metric(id, name, unit, value, supplemental);
-    let mut gear = spec.running_gear();
     let test_load = if let Some(total_mass_kg) = test_mass_kg {
         if added_payload_kg.is_some() {
             return Err("--payload-kg and --test-mass-kg are mutually exclusive".into());
@@ -1355,11 +1369,25 @@ mod tests {
         }
     }
 
+    // These published controls were measured with the bundled tires at 240 Hz.
+    // An optional local tire pack must not redefine the reference fixture.
+    fn run_bundled(
+        id: &str,
+        initial: &CarState,
+        options: RunOptions<'_>,
+        trace: &mut Option<BufWriter<File>>,
+    ) -> Result<Report<'static>, Box<dyn Error>> {
+        let model = car_catalog().by_id(id).unwrap();
+        let mut gear = model.running_gear();
+        gear.forza = None;
+        run_with_gear(model.id.as_str(), gear, initial, options, trace)
+    }
+
     #[test]
     fn documented_cl_rollout_subtracts_only_the_interpolated_three_mph_origin() {
         let mut initial = initial_car();
         (initial.x, initial.y, initial.angle) = (0.0, 0.0, 0.0);
-        let report = run(
+        let report = run_bundled(
             "gran-turismo-4/gt4_acra0009",
             &initial,
             RunOptions::default(),
@@ -1416,7 +1444,7 @@ mod tests {
         let id = "gran-turismo-4/gt4_mazd0013";
         let initial = initial_car();
         let run_lap = |dt| {
-            run(
+            run_bundled(
                 id,
                 &initial,
                 RunOptions {
@@ -1445,7 +1473,7 @@ mod tests {
                 skidpad_start,
                 ..RunOptions::default()
             };
-            run(id, &initial, options, &mut None).expect("run vehicle benchmark")
+            run_bundled(id, &initial, options, &mut None).expect("run vehicle benchmark")
         };
         let mazda = "gran-turismo-4/gt4_mazd0013";
         let chained = benchmark(mazda, 1.0 / 120.0, SkidpadStart::Chained)

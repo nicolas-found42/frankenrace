@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Physics inspector · Frankenrace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5f6;
+      color: #17232e;
+      font:
+        14px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+    header {
+      background: #12212e;
+      color: white;
+      padding: 18px 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    b.logo {
+      font-size: 16px;
+      font-style: italic;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    b.logo:before {
+      content: "///";
+      color: #72efbd;
+      margin-right: 9px;
+      letter-spacing: 2px;
+    }
+    header span {
+      color: #b4c9d6;
+    }
+    main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 22px 4% 56px;
+    }
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid #cad3d9;
+      color: inherit;
+      background: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    button,
+    select,
+    input[type="range"] {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #f0f5f5;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 150px;
+    }
+    #car {
+      flex: 2;
+      min-width: 190px;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -0.8px;
+      margin: 24px 0 2px;
+    }
+    small,
+    .note {
+      color: #526677;
+      font-size: 13px;
+    }
+    code,
+    td,
+    output {
+      font:
+        13px/1.5 ui-monospace,
+        Menlo,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    nav {
+      margin: 16px 0 0;
+      gap: 4px;
+    }
+    nav button {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      padding: 11px 14px;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+    }
+    nav button[aria-pressed="true"] {
+      color: #006e62;
+      border-color: #008377;
+    }
+    section {
+      background: white;
+      border: 1px solid #d0d9de;
+      padding: 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    #plot {
+      width: 100%;
+      height: 215px;
+      display: block;
+      cursor: crosshair;
+    }
+    #slider {
+      width: calc(100% - 44px);
+      margin-left: 44px;
+      padding: 0;
+      accent-color: #087d70;
+    }
+    #stamp,
+    #download {
+      margin-left: auto;
+    }
+    .measured {
+      color: #007366;
+    }
+    .sim {
+      color: #994409;
+    }
+    #legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 15px 0 6px;
+      font-weight: 600;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      table-layout: fixed;
+      margin-top: 12px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      text-align: left;
+      color: #455666;
+      background: #edf2f5;
+      letter-spacing: 0.4px;
+      font-size: 12px;
+    }
+    td,
+    th {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e4eaee;
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+    td:nth-child(n + 2) {
+      color: #006e62;
+    }
+    tr:hover {
+      background: #f7fafa;
+    }
+    #more {
+      margin-top: 10px;
+    }
+    #help {
+      margin: 0 0 14px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #112433;
+      color: #ccffe7;
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+    #count {
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 650px) {
+      main {
+        padding: 12px;
+      }
+      section {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      nav button {
+        padding: 8px 6px;
+      }
+      td,
+      th {
+        padding: 6px 4px;
+      }
+      td {
+        font-size: 11px;
+      }
+      #car {
+        flex-basis: 100%;
+      }
+      #stamp {
+        margin-left: 0;
+      }
+    }
+  </style>
+  <header>
+    <div><b class="logo">Frankenrace</b> &nbsp; / &nbsp; Physics inspector</div>
+    <span id="status" role="status">Loading local records…</span>
+  </header>
+  <main hidden>
+    <div class="row">
+      <select id="game" aria-label="Game">
+        <option value="">All games</option>
+      </select>
+      <input type="search" id="find" placeholder="Find a car or ID" aria-label="Find a car" />
+      <select id="car" aria-label="Car"></select>
+    </div>
+    <h1></h1>
+    <code id="identity"></code>
+    <nav aria-label="Data source">
+      <button data-tab="effective">Vehicle inputs</button><button data-tab="source">Source records</button>
+      <button data-tab="probes">Simulation</button><button data-tab="settings">Game settings</button>
+      <button data-tab="recording">FM4 telemetry</button>
+    </nav>
+    <section id="timeline" hidden>
+      <div class="row">
+        <select id="view" aria-label="Recording"></select>
+        <select id="channel" aria-label="Signal"></select
+        ><output id="stamp"></output>
+      </div>
+      <div id="legend"></div>
+      <canvas id="plot" aria-label="Signal by packet index"></canvas>
+      <input type="range" id="slider" aria-label="Packet index" min="0" value="0" />
+      <div class="row">
+        <small id="range"></small><small>Plot by packet order · Use arrow keys for single frames</small>
+      </div>
+      <details>
+        <summary>Raw packet · 311 bytes</summary>
+        <pre id="hex"></pre>
+      </details>
+    </section>
+    <section>
+      <p id="help" class="note"></p>
+      <div class="row">
+        <select id="phase" aria-label="Maneuver">
+          <option>2.00 s · Full throttle</option>
+          <option>2.50 s · Brake and steer</option>
+        </select>
+        <input type="search" id="filter" placeholder="Filter fields or values" aria-label="Filter fields" />
+        <small id="count"></small>
+        <button id="download">Export JSON ↓</button>
+      </div>
+      <table>
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+      <button id="more" hidden>Show more fields</button>
+    </section>
+    <small
+      >Local snapshot · Wheel order FL, FR, RL, RR · Blank cells indicate unavailable data. See physics.sqlite
+      for full source tables when disc data is installed.</small
+    >
+  </main>
+  <script id="payload" type="application/octet-stream">
+    PAYLOAD_BASE64
+  </script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const text = (tag, value, cls = "") => {
+      const el = document.createElement(tag);
+      el.textContent = value;
+      el.className = cls;
+      return el;
+    };
+    function flatten(value, path = "", out = {}) {
+      if (value !== null && typeof value === "object") {
+        for (const [key, item] of Object.entries(value)) {
+          flatten(item, Array.isArray(value) ? path + "[" + key + "]" : (path ? path + "." : "") + key, out);
+        }
+      } else out[path] = value;
+      return out;
+    }
+    async function start() {
+      const compressed = Uint8Array.from(atob($("payload").textContent), (c) => c.charCodeAt(0));
+      $("payload").remove();
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const { cars, settings, runs, views, car } = await new Response(stream).json();
+      const ids = Object.keys(cars).sort((a, b) => cars[a].name.localeCompare(cars[b].name));
+      const packets = runs.reduce((sum, r) => sum + r.length, 0);
+      $("status").textContent =
+        ids.length.toLocaleString() + " cars  /  " + packets.toLocaleString() + " packets";
+      const games = new Set(ids.map((id) => cars[id].game));
+      for (const game of [...games].sort()) $("game").add(new Option(game, game));
+      let tab = views.length ? "recording" : "effective",
+        current = car || ids[0],
+        columns,
+        shown,
+        limit,
+        data;
+      const buttons = document.querySelectorAll("nav button");
+      const active = () => views[$("view").selectedIndex];
+      const frame = (i) => runs[active().run][active().start + i];
+      const cursor = () => +$("slider").value;
+      views.forEach((v, i) => {
+        const label = v.sim ? "Replay " + (i + 1) + " · " + (v.count / 60).toFixed(2) + " s" : v.name;
+        $("view").add(new Option(label + " · " + v.count + " frames", i));
+      });
+      const signals = ["speed_mps", "rpm", "gear", "fl_rad_s", "fr_rad_s", "rl_rad_s", "rr_rad_s"];
+      if (views.length) {
+        for (const key of new Set([...signals, ...Object.keys(frame(0))])) {
+          if (!["capture", "run", "frame", "arrival_s", "packet", "timestamp_ms"].includes(key))
+            $("channel").add(new Option(key, key));
+        }
+      }
+      function catalog() {
+        const query = $("find").value.toLowerCase().trim();
+        const visible = ids.filter(
+          (id) =>
+            (!$("game").value || cars[id].game === $("game").value) &&
+            (cars[id].name + " " + id).toLowerCase().includes(query),
+        );
+        $("car").replaceChildren(...visible.map((id) => new Option(cars[id].name + " · " + id, id)));
+        if (!visible.length) $("car").add(new Option("No matches", ""));
+        current = visible.includes(current) ? current : visible[0];
+        $("car").value = current || "";
+        selectCar();
+      }
+      function selectCar() {
+        current = $("car").value;
+        const item = cars[current];
+        document.querySelector("h1").textContent = item?.name || "No matching car";
+        $("identity").textContent =
+          current + (item?.ordinal != null ? "  /  Disc ordinal " + item.ordinal : "");
+        for (const btn of buttons) {
+          btn.disabled = !item;
+          btn.hidden = btn.dataset.tab === "recording" && !views.length;
+        }
+        if (!item || (current !== car && tab === "recording")) tab = "effective";
+        render();
+      }
+      function render() {
+        const item = cars[current];
+        for (const btn of buttons) btn.setAttribute("aria-pressed", String(tab === btn.dataset.tab));
+        $("timeline").hidden = tab !== "recording";
+        $("phase").hidden = tab !== "probes";
+        $("download").disabled = !item;
+        limit = 150;
+        if (tab === "recording") {
+          draw();
+          return;
+        }
+        const info = {
+          effective:
+            "Effective vehicle settings selected by the race catalog. FM4 handling curves and fitted multipliers are in Source records.",
+          source:
+            "Imported records and derived profiles. FM4 disc.* shows stock database rows when available. Other games use the local extraction and specification files.",
+          probes:
+            "Frankenrace simulation on dry level pavement at 60 Hz. Full throttle for two seconds, then full brake and 0.2 left steer for half a second. Includes the last solver substep at each snapshot.",
+          settings:
+            "Shared settings from the available game files. FM4 INI and XML entries retain their original line order.",
+        };
+        $("help").textContent = item ? info[tab] : "Clear the search or choose another game.";
+        data = !item
+          ? {}
+          : tab === "probes"
+            ? item.probes[$("phase").selectedIndex]
+            : tab === "settings"
+              ? settings[item.game] || {}
+              : item[tab];
+        columns = { Value: flatten(data) };
+        table();
+      }
+      function table() {
+        const query = $("filter").value.toLowerCase().trim();
+        const names = Object.keys(columns);
+        const keys = new Set(Object.values(columns).flatMap((col) => Object.keys(col)));
+        shown = [...keys].filter(
+          (k) => !query || [k, ...names.map((n) => columns[n][k])].join(" ").toLowerCase().includes(query),
+        );
+        $("count").textContent = shown.length.toLocaleString() + " fields";
+        const header = document.createElement("tr");
+        for (const label of ["Field", ...names]) header.append(text("th", label));
+        document.querySelector("thead").replaceChildren(header);
+        const body = document.querySelector("tbody");
+        body.replaceChildren();
+        if (!shown.length)
+          body.insertRow().insertCell().textContent = query
+            ? "No matching fields"
+            : "No source file available";
+        for (const key of shown.slice(0, limit)) {
+          const tr = body.insertRow();
+          tr.insertCell().textContent = key;
+          for (const name of names) tr.insertCell().textContent = columns[name][key] ?? "";
+        }
+        $("more").hidden = shown.length <= limit;
+      }
+      function draw() {
+        const view = active(),
+          i = cursor(),
+          sample = frame(i),
+          sim = view.sim?.[i],
+          signal = $("channel").value;
+        const { packet, ...observed } = sample;
+        data = { observed, packet, simulation: sim };
+        columns = { HL360: { [signal]: observed[signal], ...observed } };
+        if (sim) columns.Frankenrace = flatten(sim);
+        $("help").textContent =
+          (sim
+            ? "Replayed with " +
+              current +
+              " on dry level pavement. Positive errors mean the simulation read higher. "
+            : "Full session. Packets carry no car ID. ") +
+          "HL360 Dash omits yaw, lateral acceleration and surface rumble. Slip and suspension channels are provisional.";
+        $("stamp").textContent = "Frame " + sample.frame + "  /  " + sample.timestamp_ms + " ms";
+        $("range").textContent = frame(0).timestamp_ms + " – " + frame(view.count - 1).timestamp_ms + " ms";
+        $("hex").textContent = packet
+          .match(/.{1,32}/g)
+          .map((s, j) => (j * 16).toString(16).padStart(4, "0") + "   " + s.match(/../g).join(" "))
+          .join("\n");
+        const values = Array.from({ length: view.count }, (_, idx) => frame(idx)[signal]);
+        const predicted =
+          sim && signals.includes(signal) && Number.isFinite(sim[signal])
+            ? view.sim.map((s) => s[signal])
+            : null;
+        const fmt = (x) => (Number.isFinite(x) ? +x.toFixed(4) : "—");
+        $("legend").replaceChildren(text("span", "HL360   " + fmt(values[i]), "measured"));
+        if (predicted) {
+          const rms = Math.sqrt(predicted.reduce((s, p, j) => s + (p - values[j]) ** 2, 0) / view.count);
+          $("legend").append(
+            text("span", "Frankenrace   " + fmt(predicted[i]), "sim"),
+            text("span", "RMS error   " + fmt(rms)),
+          );
+        }
+        const plot = $("plot"),
+          w = plot.clientWidth,
+          h = plot.clientHeight,
+          ratio = window.devicePixelRatio;
+        plot.width = w * ratio;
+        plot.height = h * ratio;
+        const ctx = plot.getContext("2d");
+        ctx.scale(ratio, ratio);
+        const all = values.concat(predicted || []).filter(Number.isFinite);
+        const lo = all.reduce((a, b) => Math.min(a, b), 0),
+          hi = all.reduce((a, b) => Math.max(a, b), 0) || (lo === 0 ? 1 : 0);
+        const x = (j) => 52 + ((w - 60) * j) / Math.max(view.count - 1, 1),
+          y = (v) => 10 + ((h - 20) * (hi - v)) / (hi - lo || 1);
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#536774";
+        for (let n = 0; n < 5; n++) {
+          const v = lo + ((hi - lo) * n) / 4,
+            py = y(v);
+          ctx.fillText(String(+v.toFixed(2)), 0, py + 4);
+          ctx.fillStyle = "#e3e9ec";
+          ctx.fillRect(52, py, w - 60, 1);
+          ctx.fillStyle = "#536774";
+        }
+        function line(points, color) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          let pen = false;
+          points.forEach((v, j) => {
+            if (!Number.isFinite(v)) {
+              pen = false;
+              return;
+            }
+            if (pen) ctx.lineTo(x(j), y(v));
+            else ctx.moveTo(x(j), y(v));
+            pen = true;
+          });
+          ctx.stroke();
+        }
+        line(values, "#008377");
+        if (predicted) line(predicted, "#d46b22");
+        ctx.fillStyle = "#17232e";
+        ctx.fillRect(x(i), 0, 1, h);
+        table();
+      }
+      function setView() {
+        if (!views.length) return;
+        $("slider").max = active().count - 1;
+        $("slider").value = Math.floor(active().count / 2);
+      }
+      for (const btn of buttons)
+        btn.onclick = () => {
+          tab = btn.dataset.tab;
+          $("filter").value = "";
+          if (tab === "recording" && current !== car) {
+            current = car;
+            $("game").value = "";
+            $("find").value = "";
+            catalog();
+          } else render();
+        };
+      $("find").oninput = $("game").onchange = catalog;
+      $("car").onchange = selectCar;
+      $("phase").onchange = render;
+      $("filter").oninput = () => {
+        limit = 150;
+        table();
+      };
+      $("more").onclick = () => {
+        limit += 500;
+        table();
+      };
+      $("view").onchange = () => {
+        setView();
+        render();
+      };
+      $("slider").oninput = $("channel").onchange = draw;
+      $("plot").onclick = (e) => {
+        $("slider").value = Math.round(
+          ((e.offsetX - 52) / Math.max(e.target.clientWidth - 60, 1)) * (active().count - 1),
+        );
+        draw();
+      };
+      window.onresize = () => {
+        if (tab === "recording") draw();
+      };
+      $("download").onclick = () => {
+        const a = document.createElement("a");
+        const id = tab === "recording" && !active().sim ? null : current;
+        a.download = (id || "session").replace("/", "-") + "-" + tab + ".json";
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify({ id, tab, data }, null, 2)], { type: "application/json" }),
+        );
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      document.querySelector("main").hidden = false;
+      setView();
+      catalog();
+    }
+    start().catch((e) => {
+      $("status").textContent = "Could not open snapshot · " + e.message;
+      console.error(e);
+    });
+  </script>
+</html>

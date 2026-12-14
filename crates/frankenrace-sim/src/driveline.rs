@@ -289,6 +289,56 @@ pub fn step_wheel_rotation(
     temp_c: f64,
     dt: f64,
 ) -> WheelStepOutput {
+    step_wheel_with_compound(
+        None,
+        false,
+        omega_init,
+        v_long,
+        slip_angle_rad,
+        radius_m,
+        effective_inertia_kg_m2,
+        drive_torque_nm,
+        max_drive_omega_rad_s,
+        brake_torque_cap_nm,
+        abs_enabled,
+        load_n,
+        ref_load_n,
+        drive_mu_x,
+        brake_mu_x,
+        base_mu_y,
+        cornering_stiffness_per_load,
+        camber_rad,
+        side_sign,
+        temp_c,
+        dt,
+    )
+}
+
+/// Use the selected load-dependent slip curves when a local tire pack is available.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn step_wheel_with_compound(
+    tire: Option<&crate::forza::Compound>,
+    shaft_limited: bool,
+    omega_init: f64,
+    v_long: f64,
+    slip_angle_rad: f64,
+    radius_m: f64,
+    effective_inertia_kg_m2: f64,
+    drive_torque_nm: f64,
+    max_drive_omega_rad_s: f64,
+    brake_torque_cap_nm: f64,
+    abs_enabled: bool,
+    load_n: f64,
+    ref_load_n: f64,
+    drive_mu_x: f64,
+    brake_mu_x: f64,
+    base_mu_y: f64,
+    cornering_stiffness_per_load: f64,
+    camber_rad: f64,
+    side_sign: f64,
+    temp_c: f64,
+    dt: f64,
+) -> WheelStepOutput {
     let r = radius_m.max(0.05);
     let i_eff = effective_inertia_kg_m2.max(0.25);
     let v_ref = v_long.abs().max(WHEEL_SLIP_SOFT_SPEED);
@@ -296,9 +346,12 @@ pub fn step_wheel_rotation(
     let mut omega = omega_init;
     let mut abs_active = false;
 
-    // Two damped implicit Newton iterations give high accuracy and unconditional stability
-    // across 30..480 Hz even under extreme downforce (787B / Formula GT) or full lockup.
-    let sub_iters = 2;
+    // The tabulated curves need finer integration through the peak on long steps.
+    let sub_iters = if tire.is_some() && dt > 1.0 / 359.0 {
+        4
+    } else {
+        2
+    };
     let sub_dt = dt / f64::from(sub_iters);
     let mut last_fx = 0.0;
     let mut last_fy = 0.0;
@@ -335,18 +388,38 @@ pub fn step_wheel_rotation(
             drive_mu_x
         };
 
-        let (fx, _fy, dfx_dkappa) = crate::tire::combined_slip_force(
-            kappa,
-            slip_angle_rad,
-            load_n,
-            ref_load_n,
-            mu_x,
-            base_mu_y,
-            cornering_stiffness_per_load,
-            camber_rad,
-            side_sign,
-            temp_c,
-        );
+        let forces = |slip| {
+            if let Some(tire) = tire {
+                tire.forces(
+                    slip,
+                    slip_angle_rad,
+                    load_n,
+                    mu_x,
+                    base_mu_y,
+                    camber_rad,
+                    side_sign,
+                    temp_c,
+                )
+            } else {
+                crate::tire::combined_slip_force_detailed(
+                    slip,
+                    slip_angle_rad,
+                    load_n,
+                    ref_load_n,
+                    mu_x,
+                    base_mu_y,
+                    cornering_stiffness_per_load,
+                    camber_rad,
+                    side_sign,
+                    temp_c,
+                )
+            }
+        };
+        let crate::tire::TireCombinedDetail {
+            fx_n: fx,
+            dfx_dkappa,
+            ..
+        } = forces(kappa);
 
         let dfx_domega = dfx_dkappa * r / v_ref;
         let denom = i_eff + sub_dt * r * dfx_domega;
@@ -382,7 +455,12 @@ pub fn step_wheel_rotation(
         let max_burnout_omega = (v_long.abs() + 1.35 * v_ref) / r;
         if effective_drive * next_omega > 0.0 {
             let ceiling = if max_drive_omega_rad_s.is_finite() && max_drive_omega_rad_s > 0.0 {
-                max_burnout_omega.min(max_drive_omega_rad_s * 1.02)
+                if shaft_limited {
+                    // Driven speed can exceed the road-relative cap during a standing burnout.
+                    max_drive_omega_rad_s
+                } else {
+                    max_burnout_omega.min(max_drive_omega_rad_s * 1.02)
+                }
             } else {
                 max_burnout_omega
             };
@@ -394,18 +472,7 @@ pub fn step_wheel_rotation(
 
         omega = next_omega;
         last_kappa = ((omega * r - v_long) / v_ref).clamp(-1.5, 1.5);
-        last_detail = crate::tire::combined_slip_force_detailed(
-            last_kappa,
-            slip_angle_rad,
-            load_n,
-            ref_load_n,
-            mu_x,
-            base_mu_y,
-            cornering_stiffness_per_load,
-            camber_rad,
-            side_sign,
-            temp_c,
-        );
+        last_detail = forces(last_kappa);
         last_fx = last_detail.fx_n;
         last_fy = last_detail.fy_n;
     }

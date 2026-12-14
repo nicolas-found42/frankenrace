@@ -186,6 +186,7 @@ impl InputState {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GamepadInput {
+    pub(crate) wheel: bool,
     pub(crate) steer: f64,
     pub(crate) throttle: f64,
     pub(crate) brake: f64,
@@ -202,6 +203,7 @@ impl GamepadInput {
             }
         }
         Self {
+            wheel: true,
             steer: clamp_axis(steer, -1.0),
             throttle: clamp_axis(accelerator, 0.0),
             brake: clamp_axis(brake, 0.0),
@@ -219,6 +221,7 @@ impl GamepadInput {
             }
         }
         Self {
+            wheel: false,
             steer: scale(steer.abs(), STICK_DEADZONE).copysign(steer),
             throttle: scale(right_trigger, TRIGGER_DEADZONE),
             brake: scale(left_trigger, TRIGGER_DEADZONE),

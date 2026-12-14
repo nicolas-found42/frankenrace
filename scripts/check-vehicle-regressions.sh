@@ -3,6 +3,10 @@ set -euo pipefail
 
 REPORT_DIR="$1"
 test -d "$REPORT_DIR"
+# The published receipts describe the bundled fleet. Keep local model packs
+# out of this comparison even when launched from a populated checkout.
+export FRANKENRACE_ASSETS3D_DIR="$REPORT_DIR/bundled-assets"
+mkdir -p "$FRANKENRACE_ASSETS3D_DIR"
 
 target/release/examples/vehicle_inputs | python3 -c '
 import json, sys

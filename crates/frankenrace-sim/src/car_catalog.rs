@@ -16,16 +16,18 @@ pub enum GameFilter {
     MidnightClub3,
     MidnightClubLA,
     FordRacing2,
+    Forza4,
 }
 
 impl GameFilter {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::All,
         Self::GranTurismo4,
         Self::GranTurismo,
         Self::MidnightClub3,
         Self::MidnightClubLA,
         Self::FordRacing2,
+        Self::Forza4,
     ];
 
     pub fn slug(self) -> Option<&'static str> {
@@ -35,6 +37,7 @@ impl GameFilter {
             Self::GranTurismo => Some("gran-turismo"),
             Self::MidnightClub3 => Some("midnight-club-3-remix"),
             Self::MidnightClubLA => Some("midnight-club-los-angeles"),
+            Self::Forza4 => Some("forza-4"),
             Self::FordRacing2 => Some("ford-racing-2"),
         }
     }
@@ -46,6 +49,7 @@ impl GameFilter {
             Self::GranTurismo => "GT1",
             Self::MidnightClub3 => "MC3",
             Self::MidnightClubLA => "MCLA",
+            Self::Forza4 => "FM4",
             Self::FordRacing2 => "FR2",
         }
     }
@@ -57,6 +61,7 @@ impl GameFilter {
             Self::GranTurismo => "Gran Turismo",
             Self::MidnightClub3 => "Midnight Club 3",
             Self::MidnightClubLA => "Midnight Club LA",
+            Self::Forza4 => "Forza Motorsport 4",
             Self::FordRacing2 => "Ford Racing 2",
         }
     }
@@ -67,7 +72,12 @@ impl GameFilter {
 
     pub fn next(self) -> Self {
         let i = Self::ALL.iter().position(|&g| g == self).unwrap_or(0);
-        Self::ALL[(i + 1) % Self::ALL.len()]
+        let next = Self::ALL[(i + 1) % Self::ALL.len()];
+        if next == Self::Forza4 && crate::forza::pack().is_none() {
+            Self::All
+        } else {
+            next
+        }
     }
 
     pub fn from_slug(s: &str) -> Self {
@@ -76,6 +86,7 @@ impl GameFilter {
             "gran-turismo" | "gt1" => Self::GranTurismo,
             "midnight-club-3-remix" | "mc3" => Self::MidnightClub3,
             "midnight-club-los-angeles" | "mcla" => Self::MidnightClubLA,
+            "forza-4" | "fm4" => Self::Forza4,
             "ford-racing-2" | "fr2" => Self::FordRacing2,
             _ => Self::All,
         }
@@ -221,6 +232,9 @@ impl CarCatalog {
         let mut raw: RawCarCatalog =
             serde_json::from_str(CAR_CATALOG_JSON).expect("valid assets/cars/catalog.json");
         assert!(!raw.cars.is_empty(), "car catalog must not be empty");
+        if let Some(pack) = crate::forza::pack() {
+            raw.cars.extend_from_slice(&pack.cars);
+        }
         let mut index_by_id = HashMap::with_capacity(raw.cars.len());
         let mut search_index = Vec::with_capacity(raw.cars.len());
         for (i, c) in raw.cars.iter().enumerate() {
@@ -373,7 +387,7 @@ mod tests {
     #[test]
     fn catalog_contains_all_1262_non_traffic_vehicles_with_valid_geometry() {
         let cat = car_catalog();
-        assert_eq!(cat.cars.len(), 1262);
+        assert_eq!(cat.cars.len() - cat.count_by_game(GameFilter::Forza4), 1262);
         assert_eq!(cat.count_by_game(GameFilter::GranTurismo4), 730);
         assert_eq!(cat.count_by_game(GameFilter::GranTurismo), 339);
         assert_eq!(cat.count_by_game(GameFilter::MidnightClub3), 94);

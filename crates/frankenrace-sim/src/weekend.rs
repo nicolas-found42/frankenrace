@@ -22,7 +22,7 @@ const PIT_APPROACH_PAD: f64 = 0.52;
 
 struct CarPhysicsFrame {
     gear: RunningGear,
-    slipstream: f64,
+    slipstream: crate::forza::aero::Draft,
     speed_cap: f64,
     basis: Option<CarBasis>,
     strongest_wall: Option<crate::barrier_impact::WallStrike>,
@@ -1248,7 +1248,13 @@ impl WeekendSim {
             dt,
         );
         self.cars[i].wear = new_wear;
-        self.cars[i].grip = new_grip;
+        let handling = self.effective_running_gear(self.cars[i].name);
+        self.cars[i].grip = if let Some(f) = handling.forza {
+            // Replace the linear wear term, keeping the wet/dry compound response.
+            new_grip / (1.0 - 0.13 * new_wear) * f.tire.wear_scale(new_wear)
+        } else {
+            new_grip
+        };
 
         // 3. Java shared driver (when AI or finished)
         if (!self.cars[i].is_player || self.auto_drive || self.cars[i].finished)
@@ -1276,7 +1282,6 @@ impl WeekendSim {
             return None;
         }
 
-        let handling = self.effective_running_gear(self.cars[i].name);
         // 5. Kotlin manual controls
         if self.cars[i].is_player && !self.auto_drive && !self.cars[i].finished {
             let gamepad = input.active_gamepad();
@@ -1316,7 +1321,19 @@ impl WeekendSim {
             let c = &mut self.cars[i];
             c.ai_blocked_since_s = None;
             c.ai_reverse_until_s = None;
-            c.steer = new_steer;
+            let steer_scale = if !self.lab_pending_script
+                && !gamepad.is_some_and(|pad| pad.wheel)
+                && let Some(filter) = handling.forza.and_then(|f| f.steering)
+            {
+                filter.scale(
+                    c.speed / crate::WORLD_UNITS_PER_METER,
+                    handling.wheelbase_m,
+                    handling.steering_lock_rad,
+                )
+            } else {
+                1.0
+            };
+            c.steer = new_steer * steer_scale;
             c.throttle = gamepad.map_or_else(|| f64::from(pedals & 1), |pad| pad.throttle);
             c.brake = gamepad.map_or_else(|| f64::from((pedals >> 1) & 1), |pad| pad.brake);
             c.handbrake = (pedals & 4) != 0;
@@ -1354,8 +1371,12 @@ impl WeekendSim {
                     raw_brake: gamepad.map_or(f64::from(input.brake), |p| p.brake),
                     raw_handbrake: input.handbrake,
                     raw_reverse: input.reverse,
-                    filtered_steer: new_steer,
-                    script_or_ai_steer: if self.lab_pending_script { raw_steer } else { new_steer },
+                    filtered_steer: c.steer,
+                    script_or_ai_steer: if self.lab_pending_script {
+                        raw_steer
+                    } else {
+                        c.steer
+                    },
                     script_or_ai_throttle: c.throttle,
                     script_or_ai_brake: c.brake,
                     actuator_steer_rad: c.wheel_angle,
@@ -1380,12 +1401,16 @@ impl WeekendSim {
             .map(|i| self.prepare_car(i, dt, input))
             .collect();
         let mut frame: Vec<_> = prepared
-            .into_iter()
+            .iter()
+            .copied()
             .enumerate()
             .map(|(i, gear)| {
                 gear.map(|gear| CarPhysicsFrame {
                     gear,
-                    slipstream: self.slipstream_factor(i),
+                    slipstream: gear.forza.and_then(|f| f.aero).map_or_else(
+                        || self.slipstream_factor(i).into(),
+                        |aero| aero.draft(i, &gear, &self.cars, &prepared),
+                    ),
                     speed_cap: if self.flags[sector_of(self.cars[i].s)] != 0 {
                         YELLOW_SPEED_CAP
                     } else {
@@ -1398,7 +1423,12 @@ impl WeekendSim {
             })
             .collect();
         let route = self.active_route();
-        let slices = crate::dynamics::chassis_substeps(dt);
+        let slices = frame
+            .iter()
+            .flatten()
+            .map(|car| crate::dynamics::vehicle_substeps(dt, &car.gear))
+            .max()
+            .unwrap_or(1);
         let h = dt / slices as f64;
         let scale = crate::WORLD_UNITS_PER_METER;
         let is_lab = self.mode == crate::lab::SimMode::Lab;
@@ -3850,6 +3880,79 @@ pub(crate) mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn fm4_race_pair_loses_front_and_rear_load_in_the_wake() {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+        if crate::forza::pack().and_then(|p| p.aero.as_ref()).is_none() {
+            return;
+        }
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).unwrap();
+        for i in 0..2 {
+            sim.set_car_model(i, "forza-4/acu_15_arx01b_08");
+        }
+        let mut measure = |gap: f64| {
+            sim.start_weekend();
+            sim.cars.retain(|car| matches!(car.name, "YOU" | "NOVA"));
+            assert_eq!(sim.cars.len(), 2);
+            sim.phase = RacePhase::Racing;
+            sim.active = true;
+            sim.auto_drive = false;
+            let (x, y, angle) = sim.lane_at(27., 0.);
+            let (sin, cos) = angle.sin_cos();
+            for car in &mut sim.cars {
+                let offset = if car.is_player { 0. } else { gap * SCALE };
+                car.x = x + cos * offset;
+                car.y = y + sin * offset;
+                car.angle = angle;
+                car.speed = 50. * SCALE;
+                car.v_fwd = car.speed;
+                car.vx = cos * car.speed;
+                car.vy = sin * car.speed;
+                car.seg_idx = 27;
+                car.s = 27.;
+                car.lat = 0.;
+            }
+            sim.step_cars(1. / 360., InputState::default());
+            let state = &sim.player().dynamics;
+            [state.front_axle.aero_load_n, state.rear_axle.aero_load_n]
+        };
+        let clean = measure(65.);
+        let following = measure(6.);
+        let leading = measure(-6.);
+        for i in 0..2 {
+            assert!(following[i] > 0. && following[i] < leading[i] && leading[i] < clean[i]);
+        }
+        assert!(following[0] / clean[0] < following[1] / clean[1]);
+    }
+
+    #[test]
+    fn stock_fm4_pad_uses_filtered_lock_while_a_physical_wheel_keeps_full_lock() {
+        let Some(model) = crate::car_catalog().by_id("forza-4/acu_nsx_97") else {
+            return;
+        };
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).unwrap();
+        sim.set_car_model(0, &model.id);
+        sim.start_from_grid();
+        sim.auto_drive = false;
+        sim.phase = RacePhase::Racing;
+        let mut steer = |pad| {
+            let input = InputState {
+                gamepad: Some(pad),
+                ..InputState::default()
+            };
+            for _ in 0..30 {
+                sim.step(1.0 / 60.0, input, 1000.0, 640.0);
+            }
+            sim.player().steer
+        };
+        let pad = steer(crate::GamepadInput::from_standard_axes(1., 0., 0.));
+        let wheel = steer(crate::GamepadInput::from_wheel_axes(1., 0., 0.));
+        assert!((pad - 29. / 42.).abs() < 1e-6, "{pad}");
+        assert_eq!(wheel, 1.);
     }
 
     #[test]
