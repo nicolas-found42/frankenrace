@@ -119,7 +119,7 @@ python3 tools/carmodels/physics_inspector.py --carmodels ../carmodels \
   --capture run.dat --car forza-4/fer_f142_10 --output .afk/physics/raw
 ```
 
-Read the session and frame numbers from the plot or `packets.csv`. Repeat the second command with a different output directory and one or more `--window RUN START COUNT` options. COUNT intervals require COUNT + 1 packets. The car identity is supplied by the operator. Start stationary in first gear. A replay rejects menu frames, gaps, reverse, manual clutch and handbrake. Input at frame i is paired with the observation at i + 1. Pedals divide by 255 and the signed steering byte changes sign for left-positive controls. Check device filtering before using a steering trace as chassis input.
+Repeat `--capture` for additional recordings of the same car. Each file starts a new session and gets its own fingerprint. Read the session and frame numbers from the plot or `packets.csv`. Repeat the second command with a different output directory and one or more `--window RUN START COUNT` options. COUNT intervals require COUNT + 1 packets. The car identity is supplied by the operator. Start stationary in first gear. A replay rejects menu frames, gaps, reverse, manual clutch and handbrake. Input at frame i is paired with the observation at i + 1. Pedals divide by 255 and the signed steering byte changes sign for left-positive controls. Check device filtering before using a steering trace as chassis input.
 
 ### What the December 14 recording established
 
@@ -136,9 +136,9 @@ Exclude shader stalls, reverse starts and a launch with a packet gap. Two window
 | Rear left (rad/s) | 13.77 | 8.65 | 13.85 | 6.30 |
 | Rear right (rad/s) | 13.70 | 8.55 | 13.90 | 6.28 |
 
-The first replay used the prior fitted pack at `d0ccc93`. With the new pack, 499 combustion profiles spin up from the camshaft stall value using the sum of engine and flywheel inertia. At 0.2 s after full throttle the Ferrari reached 4,245 RPM against 4,248 observed. The estimated first-gear wheel ceiling, shift anticipation and extra closed-throttle loss at high RPM are solver assumptions. The final shift change lowered RPM RMS from 1,064 to 1,029 on the longer run while increasing rear-left wheel RMS from 7.44 to 8.65 rad/s. The maximum speed error still reached 4.34 m/s during braking.
+The first replay used the prior fitted pack at `d0ccc93`. With the new pack, 499 combustion profiles spin up from the camshaft stall value using the sum of engine and flywheel inertia. At 0.2 s after full throttle the Ferrari reached 4,245 RPM against 4,249 observed. The estimated first-gear wheel ceiling, shift anticipation and extra closed-throttle loss at high RPM are solver assumptions. The final shift change lowered RPM RMS from 1,064 to 1,029 on the longer run while increasing rear-left wheel RMS from 7.44 to 8.65 rad/s. The maximum speed error still reached 4.34 m/s during braking.
 
-The game settings, track grade, tire state and assists have not been matched to a flat-road simulation. Slip and travel values are provisional. This output does not supply yaw rate or lateral acceleration. Empty observations are excluded from errors. More cars, surfaces and steering and braking maneuvers with independent chassis measurements are required to establish handling equivalence.
+The game settings, track grade, tire state and assists have not been matched to a flat-road simulation. Slip and travel values are provisional. This output does not supply yaw rate, lateral acceleration or surface rumble. Empty observations are excluded from errors. More cars, surfaces and steering and braking maneuvers with independent chassis measurements are required to establish handling equivalence.
 
 ## Replaying a reference run
 

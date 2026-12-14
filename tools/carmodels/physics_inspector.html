@@ -338,7 +338,7 @@
       const signals = ["speed_mps", "rpm", "gear", "fl_rad_s", "fr_rad_s", "rl_rad_s", "rr_rad_s"];
       if (views.length) {
         for (const key of new Set([...signals, ...Object.keys(frame(0))])) {
-          if (!["run", "frame", "arrival_s", "packet", "timestamp_ms"].includes(key))
+          if (!["capture", "run", "frame", "arrival_s", "packet", "timestamp_ms"].includes(key))
             $("channel").add(new Option(key, key));
         }
       }
@@ -440,7 +440,7 @@
               current +
               " on dry level pavement. Positive errors mean the simulation read higher. "
             : "Full session. Packets carry no car ID. ") +
-          "HL360 Dash does not report yaw or lateral acceleration. Slip and suspension channels are provisional.";
+          "HL360 Dash omits yaw, lateral acceleration and surface rumble. Slip and suspension channels are provisional.";
         $("stamp").textContent = "Frame " + sample.frame + "  /  " + sample.timestamp_ms + " ms";
         $("range").textContent = frame(0).timestamp_ms + " – " + frame(view.count - 1).timestamp_ms + " ms";
         $("hex").textContent = packet

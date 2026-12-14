@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from forza_telemetry import HEADER, decode, packets, replay
-from physics_inspector import stock_records
+from physics_inspector import sessions, stock_records
 
 
 def packet(stamp=0, driving=1):
@@ -37,11 +37,20 @@ class InspectorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     list(packets(path))
 
+    def test_sessions_preserve_file_boundaries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [Path(folder) / str(i) for i in range(2)]
+            for n, path in enumerate(paths):
+                path.write_bytes(HEADER.pack(1, 311) + packet(10 + n))
+            rows = [(r["capture"], r["run"], r["frame"]) for r, _ in sessions(paths)]
+            self.assertEqual(rows, [(0, 0, 0), (1, 1, 0)])
+
     def test_only_report_written_channels(self):
         row = decode(packet())
         self.assertEqual(row["rpm"], 1234.5)
         self.assertEqual(row["rr_rad_s"], 4)
         self.assertNotIn("yaw_rad_s", row)
+        self.assertNotIn("fl_surface_rumble", row)
         self.assertIsNone(decode(packet(driving=0))["rpm"])
         with self.assertRaises(ValueError):
             decode(packet() + bytes(13))

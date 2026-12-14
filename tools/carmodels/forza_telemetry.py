@@ -17,7 +17,7 @@ ARRAYS = {
     "travel_normalized": 68,
     "slip_ratio": 84,
     "rad_s": 100,
-    "surface_rumble": 148,
+    # Surface rumble at offset 148 is reserved but unavailable in this build.
     "slip_angle": 164,
     "combined_slip": 180,
     "travel_m": 196,

@@ -189,8 +189,8 @@ def garage(args, db):
     )
     if args.media:
         fingerprint(db, "disc database", args.media / "db/gamedb.slt")
-    if args.capture:
-        fingerprint(db, "HL360 Dash", args.capture)
+    for i, path in enumerate(args.capture):
+        fingerprint(db, f"HL360 Dash {i}", path)
     fingerprint(db, "catalog", ASSETS / "cars/catalog.json")
     catalog = load(ASSETS / "cars/catalog.json")["cars"]
     path = args.assets / "forza-4.json"
@@ -266,13 +266,28 @@ def garage(args, db):
     return cars, settings
 
 
+def sessions(paths):
+    """Never join packets across files, even if their clocks happen to line up."""
+    offset = 0
+    for capture, path in enumerate(paths):
+        last_run = None
+        for row, raw in packets(path):
+            row["capture"] = capture
+            row["run"] += offset
+            last_run = row["run"]
+            yield row, raw
+        if last_run is None:
+            raise ValueError(f"Empty recording: {path}")
+        offset = last_run + 1
+
+
 def captures(args, db):
     runs = defaultdict(list)
     if not args.capture:
         return [], []
     with (args.output / "packets.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
-        for row, raw in packets(args.capture):
+        for row, raw in sessions(args.capture):
             if not runs:
                 writer.writerow(row)
                 columns = ",".join(row)
@@ -303,7 +318,8 @@ def captures(args, db):
             raise ValueError("Window outside recording")
         rows = runs[run][start : start + count + 1]
         name = f"run-{run}-{start}"
-        trace = replay(rows, args.car, f"HL360 Dash {args.capture.name} {name}")
+        recording = args.capture[rows[0]["capture"]]
+        trace = replay(rows, args.car, f"HL360 Dash {recording.name} {name}")
         path = args.output / (name + ".json")
         path.write_text(compact(trace))
         trace_path = args.output / (name + ".ndjson")
@@ -346,7 +362,13 @@ def main():
     parser.add_argument("--assets", type=Path, default=ROOT / "assets3d")
     parser.add_argument("--bin", type=Path, default=ROOT / "target/release/examples")
     parser.add_argument("--output", type=Path, default=ROOT / ".afk/physics")
-    parser.add_argument("--capture", type=Path)
+    parser.add_argument(
+        "--capture",
+        type=Path,
+        action="append",
+        default=[],
+        help="Repeat for additional recordings of the same car",
+    )
     parser.add_argument("--car", help="User-supplied identity for replay windows")
     parser.add_argument(
         "--window",
