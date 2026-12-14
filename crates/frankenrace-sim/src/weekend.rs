@@ -22,7 +22,7 @@ const PIT_APPROACH_PAD: f64 = 0.52;
 
 struct CarPhysicsFrame {
     gear: RunningGear,
-    slipstream: f64,
+    slipstream: crate::forza::aero::Draft,
     speed_cap: f64,
     basis: Option<CarBasis>,
     strongest_wall: Option<crate::barrier_impact::WallStrike>,
@@ -1401,12 +1401,16 @@ impl WeekendSim {
             .map(|i| self.prepare_car(i, dt, input))
             .collect();
         let mut frame: Vec<_> = prepared
-            .into_iter()
+            .iter()
+            .copied()
             .enumerate()
             .map(|(i, gear)| {
                 gear.map(|gear| CarPhysicsFrame {
                     gear,
-                    slipstream: self.slipstream_factor(i),
+                    slipstream: gear.forza.and_then(|f| f.aero).map_or_else(
+                        || self.slipstream_factor(i).into(),
+                        |aero| aero.draft(i, &gear, &self.cars, &prepared),
+                    ),
                     speed_cap: if self.flags[sector_of(self.cars[i].s)] != 0 {
                         YELLOW_SPEED_CAP
                     } else {
@@ -3876,6 +3880,52 @@ pub(crate) mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn fm4_race_pair_loses_front_and_rear_load_in_the_wake() {
+        use crate::WORLD_UNITS_PER_METER as SCALE;
+        if crate::forza::pack().and_then(|p| p.aero.as_ref()).is_none() {
+            return;
+        }
+        let _guard = REPLAY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut sim = WeekendSim::new(true).unwrap();
+        for i in 0..2 {
+            sim.set_car_model(i, "forza-4/acu_15_arx01b_08");
+        }
+        let mut measure = |gap: f64| {
+            sim.start_weekend();
+            sim.cars.retain(|car| matches!(car.name, "YOU" | "NOVA"));
+            assert_eq!(sim.cars.len(), 2);
+            sim.phase = RacePhase::Racing;
+            sim.active = true;
+            sim.auto_drive = false;
+            let (x, y, angle) = sim.lane_at(27., 0.);
+            let (sin, cos) = angle.sin_cos();
+            for car in &mut sim.cars {
+                let offset = if car.is_player { 0. } else { gap * SCALE };
+                car.x = x + cos * offset;
+                car.y = y + sin * offset;
+                car.angle = angle;
+                car.speed = 50. * SCALE;
+                car.v_fwd = car.speed;
+                car.vx = cos * car.speed;
+                car.vy = sin * car.speed;
+                car.seg_idx = 27;
+                car.s = 27.;
+                car.lat = 0.;
+            }
+            sim.step_cars(1. / 360., InputState::default());
+            let state = &sim.player().dynamics;
+            [state.front_axle.aero_load_n, state.rear_axle.aero_load_n]
+        };
+        let clean = measure(65.);
+        let following = measure(6.);
+        let leading = measure(-6.);
+        for i in 0..2 {
+            assert!(following[i] > 0. && following[i] < leading[i] && leading[i] < clean[i]);
+        }
+        assert!(following[0] / clean[0] < following[1] / clean[1]);
     }
 
     #[test]

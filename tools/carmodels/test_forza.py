@@ -11,10 +11,41 @@ from pathlib import Path
 
 from calibrate_forza import corrections
 from forza_models import preview, verify_model
-from import_forza import engine_curve, one
+from import_forza import aero_settings, engine_curve, one
 
 
 class TestForza(unittest.TestCase):
+    def test_wake_preserves_axle_scales_and_checks_panel_drag(self):
+        from collections import defaultdict
+
+        settings = defaultdict(lambda: 1.0)
+        for key in (
+            "Speed",
+            "StartZBox",
+            "StartZFade",
+            "EndZFadeBox",
+            "StartXFadeCarWidthScale",
+            "EndXFadeCarWidthScale",
+            "FollowingFormulaResult",
+        ):
+            for i in "01":
+                settings[f"Drafting\\Draft{key}{i}"] = float(i)
+        for key in ("FollowingFormulaDownforceWeight", "FollowingFormulaDragWeight"):
+            settings[f"Drafting\\Draft{key}"] = 1.0
+        for role in ("Following", "Leading"):
+            for i in ("0", "1") if role == "Following" else ("",):
+                for panel in ("Front", "Body", "Rear"):
+                    settings[f"Drafting\\Draft{role}{panel}DragScale{i}"] = 0.8
+                for panel in ("Front", "Rear"):
+                    settings[f"Drafting\\Draft{role}{panel}DownforceScale{i}"] = 0.7
+        settings[r"Drafting\DraftFollowingFrontDownforceScale1"] = 0.6
+        aero = aero_settings(settings)
+        self.assertEqual(aero["following"][1], {"drag": 0.8, "front": 0.6, "rear": 0.7})
+        self.assertEqual(aero["speed"], [0.0, 1.0])
+        settings[r"Drafting\DraftLeadingBodyDragScale"] = 0.9
+        with self.assertRaisesRegex(ValueError, "panel drag"):
+            aero_settings(settings)
+
     def test_duplicate_or_missing_stock_is_not_an_arbitrary_upgrade(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)

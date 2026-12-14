@@ -340,7 +340,7 @@ pub(crate) struct Road {
     base_grip: f64,
     on_grass: bool,
     rolling_multiplier: f64,
-    drag_multiplier: f64,
+    draft: crate::forza::aero::Draft,
     speed_limit_mps: f64,
     gradient: [f64; 2],
     water: f64,
@@ -352,14 +352,20 @@ pub(crate) struct Road {
 
 impl Road {
     /// `gradient` is signed rise per horizontal meter on the world X/Y axes.
-    pub(crate) fn new(grip: f64, on_grass: bool, draft: f64, speed_limit_mps: f64, gradient: [f64; 2]) -> Self {
+    pub(crate) fn new(
+        grip: f64,
+        on_grass: bool,
+        draft: impl Into<crate::forza::aero::Draft>,
+        speed_limit_mps: f64,
+        gradient: [f64; 2],
+    ) -> Self {
         let base_grip = grip.max(0.0);
         Self {
             grip: base_grip * if on_grass { 0.53 } else { 1.0 },
             base_grip,
             on_grass,
             rolling_multiplier: if on_grass { 3.0 } else { 1.0 },
-            drag_multiplier: 1.0 - 0.22 * draft.clamp(0.0, 1.0),
+            draft: draft.into(),
             speed_limit_mps,
             gradient,
             water: 0.0,
@@ -508,15 +514,17 @@ fn step_chassis_with_trace(
     let base_aero = aero_load(spec.lift_area_m2, speed) * ground_effect;
     let (front_aero, rear_aero) = if let Some([front_area, rear_area]) = spec.axle_lift_area_m2 {
         (
-            aero_load(front_area, speed) * ground_effect + fan_front,
-            aero_load(rear_area, speed) * ground_effect + active_rear_aero + fan_rear,
+            aero_load(front_area, speed) * ground_effect,
+            aero_load(rear_area, speed) * ground_effect + active_rear_aero,
         )
     } else {
         (
-            base_aero * spec.front_weight + fan_front,
-            base_aero * (1.0 - spec.front_weight) + active_rear_aero + fan_rear,
+            base_aero * spec.front_weight,
+            base_aero * (1.0 - spec.front_weight) + active_rear_aero,
         )
     };
+    let front_aero = front_aero * road.draft.front + fan_front;
+    let rear_aero = rear_aero * road.draft.rear + fan_rear;
     let total_aero = front_aero + rear_aero;
     let tyre_load = (static_load + total_aero).max(0.0);
 
@@ -1316,7 +1324,7 @@ fn step_chassis_with_trace(
     }
 }
 
-fn aero_load(area_m2: f64, speed: f64) -> f64 {
+pub(crate) fn aero_load(area_m2: f64, speed: f64) -> f64 {
     0.5 * AIR_DENSITY * area_m2 * speed.powi(2)
 }
 
@@ -1344,12 +1352,17 @@ fn road_resistance_split(
         return (0.0, 0.0, 0.0, 0.0, 0.0);
     }
 
+    let drag_multiplier = road.draft.drag
+        * spec
+            .forza
+            .and_then(|f| f.aero)
+            .map_or(1., |a| a.drag_at(speed));
     let aero_per_speed = 0.5 * AIR_DENSITY * spec.drag_area_m2 * speed;
     if let Some([constant, linear, quadratic]) = spec.road_load {
         // Measured coastdown A/B/C already includes the clean-air rolling and
-        // aero losses. Subtract only an estimated drafting increment.
+        // aero losses. Apply only the change in aero loss.
         let loss = constant * (speed / 0.4).tanh() + linear * speed + quadratic * speed.powi(2);
-        let draft_reduction = aero_per_speed * speed * (1.0 - road.drag_multiplier);
+        let draft_reduction = aero_per_speed * speed * (1.0 - drag_multiplier);
         let baseline_rolling = constant.max(0.0).min(loss.max(0.0));
         let extra_rolling = baseline_rolling * (road.rolling_multiplier - 1.0);
         let loss_per_speed = (loss + extra_rolling - draft_reduction).max(0.0) / speed;
@@ -1361,7 +1374,7 @@ fn road_resistance_split(
     } else {
         let rolling_x =
             -tyre_load * spec.rolling_coeff * road.rolling_multiplier * (u / 0.4).tanh();
-        let drag_per_speed = aero_per_speed * road.drag_multiplier;
+        let drag_per_speed = aero_per_speed * drag_multiplier;
         let aero_x = -drag_per_speed * u;
         let aero_y = -drag_per_speed * v;
         (rolling_x + aero_x, aero_y, aero_x, aero_y, rolling_x)
@@ -1922,7 +1935,7 @@ mod tests {
             base_grip: grip,
             on_grass: false,
             rolling_multiplier: 1.0,
-            drag_multiplier: 1.0,
+            draft: crate::forza::aero::Draft::CLEAN,
             speed_limit_mps: f64::INFINITY,
             gradient: [0.0; 2],
             water: 0.0,
@@ -2096,6 +2109,34 @@ mod tests {
                 prev_ratio = ratio;
             }
         }
+    }
+
+    #[test]
+    fn drafting_changes_each_axle_independently_of_the_fan() {
+        let mut gear = crate::car_catalog()
+            .by_id("gran-turismo-4/gt4_bmw_0011")
+            .unwrap()
+            .running_gear();
+        gear.axle_lift_area_m2 = Some([1., 2.]);
+        gear.fan_downforce_n = 1000.;
+        let mut state = DynamicsState::default();
+        let mut surface = road(1.);
+        surface.draft = crate::forza::aero::Draft {
+            drag: 0.75,
+            front: 0.5,
+            rear: 0.8,
+        };
+        step_chassis(
+            &mut motion(40.),
+            &mut state,
+            &gear,
+            0.,
+            Pedals::default(),
+            surface,
+            MAX_SUBSTEP_S,
+        );
+        assert!((state.front_axle.aero_load_n - (450. + aero_load(0.5, 40.))).abs() < 1e-6);
+        assert!((state.rear_axle.aero_load_n - (550. + aero_load(1.6, 40.))).abs() < 1e-6);
     }
 
     #[test]
@@ -2413,7 +2454,7 @@ mod tests {
             (0.0, 0.0)
         );
         let draft = Road {
-            drag_multiplier: 0.78,
+            draft: 1.0.into(),
             ..clean
         };
         let (draft_fx, _) = road_resistance(&spec, draft, weight, speed, 0.0, speed);

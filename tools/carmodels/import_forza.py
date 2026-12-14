@@ -282,6 +282,46 @@ def profile(db, car):
     }
 
 
+def aero_settings(settings):
+    """Retain the two authored endpoints for each speed and wake curve."""
+    draft = {
+        key.removeprefix("Drafting\\Draft"): value
+        for key, value in settings.items()
+        if key.startswith("Drafting\\Draft")
+    }
+
+    def pair(name):
+        return [draft[name + i] for i in "01"]
+
+    def scales(role, i):
+        drag = [
+            draft[role + panel + "DragScale" + i] for panel in ("Front", "Body", "Rear")
+        ]
+        if len(set(drag)) != 1:
+            raise ValueError("Separate panel drag scales require separate drag areas")
+        return {
+            "drag": drag[0],
+            "front": draft[role + "FrontDownforceScale" + i],
+            "rear": draft[role + "RearDownforceScale" + i],
+        }
+
+    return {
+        "drag_speed": [settings[f"HighSpeedDragSpeed{i}MetersSec"] for i in "01"],
+        "drag_scale": [settings[f"HighSpeedDragScale{i}"] for i in "01"],
+        "speed": pair("Speed"),
+        "start": pair("StartZBox"),
+        "fade": pair("StartZFade"),
+        "end": pair("EndZFadeBox"),
+        "lateral_start": pair("StartXFadeCarWidthScale"),
+        "lateral_end": pair("EndXFadeCarWidthScale"),
+        "downforce_weight": draft["FollowingFormulaDownforceWeight"],
+        "drag_weight": draft["FollowingFormulaDragWeight"],
+        "load": pair("FollowingFormulaResult"),
+        "following": [scales("Following", i) for i in "01"],
+        "leading": scales("Leading", ""),
+    }
+
+
 def extract(db, directory, settings):
     db.row_factory = sqlite3.Row
     compounds = {
@@ -346,6 +386,7 @@ def extract(db, directory, settings):
         "identities": identities,
         "profiles": profiles,
         "compounds": compounds,
+        "aero": aero_settings(settings),
         "hz": settings["CarPhysicsUpdateHz"],
     }
 
@@ -379,7 +420,11 @@ def main():
         settings = {
             v[0]: float(v[1])
             for line in read("Media/physics/PhysicsSettings.ini").decode().splitlines()
-            if (v := line.split()) and v[0] == "CarPhysicsUpdateHz"
+            if (v := line.split())
+            and (
+                v[0] == "CarPhysicsUpdateHz"
+                or v[0].startswith(("HighSpeedDrag", "Drafting\\Draft"))
+            )
         }
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "db"

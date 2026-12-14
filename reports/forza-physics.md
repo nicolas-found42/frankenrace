@@ -46,6 +46,10 @@ The stock torque maps continue past nominal redline. At the nominal shift speed,
 
 The [wheel solver](../crates/frankenrace-sim/src/driveline.rs) uses [disc friction curves](../crates/frankenrace-sim/src/forza.rs) interpolated over slip and load, with temperature, wear and camber corrections. With the pack enabled, other four-wheel cars use a compound family selected by grip and retain their own powertrain and geometry. Motorcycles retain their original handling. The disc setting of 359 Hz limits the maximum substep duration to 1/359 s. A 120 Hz update therefore uses three substeps, effectively 360 Hz.
 
+The [race wake model](../crates/frankenrace-sim/src/forza/aero.rs) reads separate front and rear downforce changes for both cars, a drag reduction, speed-dependent wake dimensions and an independent high-speed drag ramp from `Media/physics/PhysicsSettings.ini`. It interpolates between the authored endpoints, assumes the force inputs refer to 50 mph and takes the strongest aligned wake. The interpolation, fade at close range, heading and elevation checks and choice of a single wake are estimates. Earlier packs without this section keep the original drag-only slipstream until reimported.
+
+In a paired race test at 50 m/s, the Acura ARX-01b carried 1,811 N at the front and 2,942 N at the rear in clean air. With another ARX-01b six metres ahead, these dropped to 893 N and 1,848 N. With the other car six metres behind, the loads were 1,793 N and 2,795 N. These are simulated loads. The disc provides no matching race trace. The high-speed drag ramp changed the solo fit only for the SSC Ultimate Aero. Its top speed error increased from 0.61% to 0.69%.
+
 Frankenrace still executes its own chassis, combined-slip, heat, collision, assist, and surface logic. The projection of simultaneous slip, pressure effects, drivetrain losses, aero reference speed, suspension conversions and differential scaling remain sources of uncertainty. The [manual input path](../crates/frankenrace-sim/src/weekend.rs) uses the car's filtered angle and a speed-dependent curvature estimate for keyboard and gamepad. Wheel inputs retain the mechanical range. The stock NSX input test exercises 29° and 42° at rest. The underlying retail equations and steering response over time remain unverified.
 
 ## Measured performance
@@ -77,6 +81,8 @@ All 4,492 eligible comparisons produced measurements. Four cars have zero 100 mp
 | 2011 Ford Ka | 77.70 s | 89.18 s | +14.77% |
 | 2011 Vauxhall Agila | 48.92 s | 55.92 s | +14.33% |
 | 1998 TVR Cerbera | 7.50 s | 6.73 s | −10.23% |
+
+To test sensitivity, I repeated the three 0–100 mph runs with drag area decreased and increased by 0.5%, leaving all other values fixed. The Ka took 86.29–92.63 s and the Agila took 55.33–56.55 s. Their target top speeds are only 100.69 and 103.29 mph. The Cerbera shifted by less than 0.001 s in either direction. None of those perturbations explains the full discrepancy. The installed pack retains the fleet calibration, without car-specific overrides.
 
 The initial six-pass implementation at commit `448aa7a` had 34 errors above 10%. Both the measurement and the fit changed during the second pass. In particular, the earlier lateral test discarded the final incomplete block before breakaway. The sliding window includes that portion if there is a full half-second of qualifying samples. On the Ferrari FXX the 120 mph proxy increased from 1.076 g to 1.279 g against 1.380 g on disc. This difference partly reflects the improved measurement. The Mercedes ML 63 AMG now stops from 60 mph in 94.32 m versus 52.39 m previously, directly fitted to the disc target of 94.32 m. Exact parity remains unverified.
 

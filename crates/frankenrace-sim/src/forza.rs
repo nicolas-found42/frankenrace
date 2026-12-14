@@ -1,4 +1,5 @@
 //! Optional stock physics and articulated models built from local disc media.
+pub(crate) mod aero;
 use crate::{CarModelSpec, vehicle::Fields};
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
@@ -10,6 +11,7 @@ pub(crate) struct Pack {
     pub profiles: HashMap<u32, Stock>,
     pub compounds: HashMap<u32, Compound>,
     pub hz: f64,
+    pub aero: Option<aero::Aero>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -39,6 +41,7 @@ pub struct Handling {
     pub(crate) steering: Option<Steering>,
     pub(crate) center: Option<CenterDiff>,
     pub(crate) hz: f64,
+    pub(crate) aero: Option<&'static aero::Aero>,
 }
 
 #[derive(Debug, Deserialize, Clone, Copy)]
@@ -239,12 +242,14 @@ impl Pack {
             steering: None,
             center: None,
             hz: self.hz,
+            aero: self.aero.as_ref(),
         })
     }
 
     fn valid(&self) -> bool {
         let mut ids = std::collections::HashSet::new();
         (240.0..=600.0).contains(&self.hz)
+            && self.aero.as_ref().is_none_or(aero::Aero::valid)
             && self.compounds.values().all(Compound::valid)
             && self.cars.iter().all(|c| {
                 c.game == "forza-4"

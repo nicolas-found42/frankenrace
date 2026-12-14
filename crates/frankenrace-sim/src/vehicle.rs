@@ -895,6 +895,7 @@ impl RunningGear {
                     .filter(|point| point[1] == 0. && point[0] > local.redline_rpm)
                     .map(|point| point[0]),
                 hz: pack.hz,
+                aero: pack.aero.as_ref(),
             });
             return local;
         }
