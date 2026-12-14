@@ -273,6 +273,7 @@ pub struct RenderSnapshot3d {
     pub gantry_green: bool,
     /// Optional garage preview car model ID when in `Camera3dMode::GarageShowroom`.
     pub showroom_car_index: usize,
+    pub garage_motion: Option<crate::garage::GarageMotion>,
     pub showroom_scene_id: Option<String>,
 }
 
@@ -305,6 +306,7 @@ impl Default for RenderSnapshot3d {
             gantry_red_mask: 0,
             gantry_green: true,
             showroom_car_index: 0,
+            garage_motion: None,
             showroom_scene_id: None,
         }
     }
@@ -872,6 +874,7 @@ impl Visual3dTracker {
             gantry_red_mask: sim.red_mask,
             gantry_green: sim.green,
             showroom_car_index,
+            garage_motion: None,
             showroom_scene_id: self.showroom_scene_id.clone(),
         }
     }

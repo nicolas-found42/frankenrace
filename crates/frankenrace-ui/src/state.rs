@@ -352,6 +352,7 @@ pub struct AppState {
     pub sim: WeekendSim,
     pub resources: RenderResources,
     pub visual3d: Visual3dTracker,
+    garage_switch: frankenrace_render3d::garage::GarageSwitch,
     pub pit_wall_open: bool,
     pub control: Arc<Mutex<SharedControl>>,
     pub input: InputState,
@@ -402,6 +403,7 @@ impl AppState {
             sim,
             resources: RenderResources::new(),
             visual3d: Visual3dTracker::new(),
+            garage_switch: Default::default(),
             pit_wall_open: true,
             control,
             input: InputState::default(),
@@ -469,6 +471,9 @@ impl AppState {
 
     fn change_tab(&mut self, tab: PitTab) {
         if self.active_tab != tab {
+            if self.active_tab == PitTab::Garage {
+                self.sim.audio.silence_engine();
+            }
             self.presentation.previous = self.active_tab;
             self.presentation.elapsed = 0.;
         }
@@ -864,13 +869,28 @@ impl AppState {
         } else {
             None
         };
-        let snap3d = self.visual3d.build_snapshot_interpolated(
+        let mut snap3d = self.visual3d.build_snapshot_interpolated(
             &self.sim,
             visual_dt,
             interp_alpha,
             stage_frac,
             showroom_slot,
         );
+        self.garage_switch.advance(&mut snap3d, dt as f32);
+        if let Some(motion) = snap3d.garage_motion {
+            let (rpm, throttle, slip) = motion.sound();
+            let displayed = &snap3d.cars[snap3d.showroom_car_index];
+            if frankenrace_sim::car_catalog()
+                .by_id(&displayed.model_id)
+                .is_some_and(|model| model.running_gear().electric_drive)
+            {
+                self.sim.audio.set_tires_only(slip);
+            } else {
+                self.sim.audio.set_engine(rpm, throttle, slip);
+            }
+        } else if self.active_tab == PitTab::Garage {
+            self.sim.audio.silence_engine();
+        }
         if let Ok(mut bridge) = shared_stage_3d().lock() {
             bridge.latest = snap3d;
             bridge.capture_sim_tick = self.sim.lab.sim_tick;

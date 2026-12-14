@@ -2103,7 +2103,10 @@ impl Renderer3d {
             let fit = (car.length_m / (4.5 * aspect)).clamp(0.88, 1.65);
             effective_snap.orbit_distance_m *= fit;
         }
-        let cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
+        let mut cam = self.camera_rig.update(&effective_snap, |_a, _b| None);
+        if let Some(motion) = effective_snap.garage_motion {
+            motion.stage(&mut effective_snap, &mut cam, aspect);
+        }
         self.last_camera = cam;
         let view = cam.view_matrix();
         let proj = cam.proj_matrix(aspect);
